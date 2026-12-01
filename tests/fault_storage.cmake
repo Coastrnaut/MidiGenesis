@@ -39,3 +39,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_fault_edit_race PRIVATE mg_workspace_qt)
     set_tests_properties(test_fault_edit_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
 endif()
+
+# MG-566: provider consent and privacy race (the tests/qt glob adds the target): the real local OpenAI-compatible adapter
+# and guarded transport through the provider factory against a scripted loopback server; withdrawal while one request
+# runs and two wait, branch switch and restart send nothing, completed results stay stored, payload equals the preview.
+if(TARGET test_fault_consent_race)
+    target_link_libraries(test_fault_consent_race PRIVATE mg_workspace_qt)
+    set_tests_properties(test_fault_consent_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

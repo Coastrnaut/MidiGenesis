@@ -12765,6 +12765,31 @@
       "informs": [
         "MG-565"
       ]
+    },
+    {
+      "id": "S924",
+      "category": "legal-license",
+      "title": "Regulation (EU) 2016/679 (General Data Protection Regulation), Article 7(3) and Article 5(1)(c)",
+      "authors": "European Parliament and Council of the European Union",
+      "year": "2016",
+      "venue": "Official Journal of the European Union, L 119",
+      "doi": "none",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetches on 2026-12-01 (MG-566 research): the EUR-Lex page returned no text to the fetcher, so Article 7 was read from the gdpr-info.eu reproduction",
+      "claim": "Consent may be withdrawn at any time; withdrawal does not affect the lawfulness of processing based on consent before it, and withdrawing must be as easy as giving consent. Article 5(1)(c) requires data to be adequate, relevant and limited to what is necessary.",
+      "locator": "Article 7(3); Article 5(1)(c)",
+      "method": "Primary legal text.",
+      "limitations": "Read through an unofficial reproduction; no legal compliance claim is made; musical prompts are usually not personal data. Used as a design principle only.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "After the person revokes consent nothing new is sent (queued requests refused before the transport, the running one cancelled), results completed before the revocation stay stored, and requests carry only the minimized, redacted payload.",
+      "alternatives": "Discarding completed results on revocation (rejected: destroys the person's work); keeping queued requests alive until restart (rejected).",
+      "test": "tests/qt/test_fault_consent_race.cpp",
+      "decision": "MG-566: revocation stops every new transmission at once, keeps completed results, survives restart (the persistent grant is gone), and the transmitted body equals the minimized preview.",
+      "informs": [
+        "MG-566"
+      ]
     }
   ],
   "feature_map": {
@@ -15263,6 +15288,11 @@
       "sources": [
         "S922",
         "S923"
+      ]
+    },
+    "MG-566": {
+      "sources": [
+        "S924"
       ]
     }
   },
