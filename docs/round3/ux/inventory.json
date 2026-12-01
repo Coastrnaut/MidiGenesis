@@ -1572,10 +1572,12 @@
       "title": "",
       "modal": true,
       "entries": [
-        "function:ExportAssistantDialog::askReplace"
+        "function:ExportAssistantDialog::askReplace",
+        "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
-        "src/gui/export_assistant_dialog.cpp"
+        "src/gui/export_assistant_dialog.cpp",
+        "src/gui/track_manager_panel.cpp"
       ],
       "controls": []
     },
@@ -1697,7 +1699,7 @@
     {
       "id": "control:central/pianoKeyboard",
       "owner": "central",
-      "type": "mg::gui::PianoKeyboardWidget",
+      "type": "mg::gui::KeyAuditionStrip",
       "kind": "custom",
       "text": "",
       "tool_tip": "Press a key to hear it through the active track's instrument. Keyboard: Up/Down choose a key, Space or Enter plays it while held, Escape stops.",

@@ -1,0 +1,22 @@
+﻿# MG-335 red phase: core.workspace_health_standalone against a stub health.cpp; base 3389214 plus uncommitted tests
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 546: core.workspace_health_standalone
+1/1 Test #546: core.workspace_health_standalone ...***Failed  Required regular expression not found. Regex=[workspace_health_check: OK
+]  0.03 sec
+CHECK failed: r.writesAllowed && r.issues.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_health_check.cpp:67)
+CHECK failed: CODE(svc->commit(editOf(svc.value(), 61), Actor::user()), "ws.health.corrupt") (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_health_check.cpp:129)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	546 - core.workspace_health_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:980
++ ... | Out-Null; ctest --preset windows-msvc-release -R "^core\.workspace_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

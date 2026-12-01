@@ -1,0 +1,165 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start 258: test_workspace_durability
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.23 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.23 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.20 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.25 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.36 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.29 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.19 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.24 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.19 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.27 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.20 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    0.86 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.91 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.22 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.29 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.23 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.31 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.33 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.31 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.24 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.31 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.24 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    1.11 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    1.18 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.17 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.21 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.29 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.23 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.41 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.45 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    0.16 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.29 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.18 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.16 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.18 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.33 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.23 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.20 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.16 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.21 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.17 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.27 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.21 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.17 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.32 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.16 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.40 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    1.07 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.77 sec
+    Start 257: test_workspace_writer
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.27 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.27 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.16 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.18 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.26 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.19 sec
+    Start 257: test_workspace_writer
+    Test #258: test_workspace_durability ........   Passed    0.15 sec
+    Start 258: test_workspace_durability
+    Test #258: test_workspace_durability ........   Passed    0.14 sec
+    Start 258: test_workspace_durability
+    Test #257: test_workspace_writer ............   Passed    0.93 sec
+    Start 257: test_workspace_writer
+1/2 Test #258: test_workspace_durability ........   Passed    0.83 sec
+    Test #257: test_workspace_writer ............   Passed    0.17 sec
+    Start 257: test_workspace_writer
+    Test #257: test_workspace_writer ............   Passed    0.17 sec
+    Start 257: test_workspace_writer
+    Test #257: test_workspace_writer ............   Passed    0.29 sec
+    Start 257: test_workspace_writer
+    Test #257: test_workspace_writer ............   Passed    0.18 sec
+    Start 257: test_workspace_writer
+2/2 Test #257: test_workspace_writer ............   Passed    0.40 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  12.60 sec

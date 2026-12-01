@@ -1,0 +1,75 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc-core
+      Start 154: cli.generate
+      Start 252: core.regression_repin_clean
+      Start  54: cli.av_package
+      Start  57: cli.midi_export
+      Start 290: core.timeline_navigation
+      Start 285: core.timeline_hierarchy
+      Start 289: core.timeline_range
+      Start 291: core.section_edit
+      Start 287: core.timeline_markers
+      Start 286: core.timeline_readonly
+      Start 288: core.timeline_lanes
+      Start  32: core.cloud_regression
+      Start  65: oracle.smf_reader_selftest
+      Start  66: oracle.tempo_map
+      Start 121: oracle.rng_reference
+      Start 122: oracle.metric_families
+ 1/35 Test #252: core.regression_repin_clean ..........   Passed    0.33 sec
+      Start 255: core.regression_repin_new
+ 2/35 Test #154: cli.generate .........................   Passed    0.37 sec
+ 3/35 Test #286: core.timeline_readonly ...............   Passed    0.14 sec
+      Start 165: cli.export
+      Start 123: oracle.metric_calibration
+ 4/35 Test #121: oracle.rng_reference .................   Passed    0.05 sec
+      Start 124: oracle.multiobjective_ranking
+ 5/35 Test #288: core.timeline_lanes ..................   Passed    0.14 sec
+      Start 125: oracle.study_statistics
+ 6/35 Test  #57: cli.midi_export ......................   Passed    0.37 sec
+      Start  63: oracle.production_midi
+ 7/35 Test  #65: oracle.smf_reader_selftest ...........   Passed    0.09 sec
+      Start  64: oracle.production_midi_negative
+ 8/35 Test  #66: oracle.tempo_map .....................   Passed    0.09 sec
+      Start 126: oracle.validity_statistics
+ 9/35 Test #287: core.timeline_markers ................   Passed    0.25 sec
+      Start 249: oracle.visual_fixture
+10/35 Test #291: core.section_edit ....................   Passed    0.33 sec
+      Start 250: core.regression_library
+11/35 Test  #63: oracle.production_midi ...............   Passed    0.11 sec
+      Start 251: core.regression_selftest
+12/35 Test #249: oracle.visual_fixture ................   Passed    0.09 sec
+      Start 253: core.regression_repin_no_reason
+13/35 Test #253: core.regression_repin_no_reason ......   Passed    0.03 sec
+      Start 254: core.regression_repin_empty_reason
+14/35 Test #124: oracle.multiobjective_ranking ........   Passed    0.22 sec
+      Start 257: core.regression_check_missing_pins
+15/35 Test #254: core.regression_repin_empty_reason ...   Passed    0.03 sec
+      Start 279: core.pianoroll_palette_oracle
+16/35 Test #257: core.regression_check_missing_pins ...   Passed    0.03 sec
+      Start 292: core.track_ops
+17/35 Test  #32: core.cloud_regression ................   Passed    0.38 sec
+18/35 Test #292: core.track_ops .......................   Passed    0.06 sec
+19/35 Test  #64: oracle.production_midi_negative ......   Passed    0.51 sec
+20/35 Test #279: core.pianoroll_palette_oracle ........   Passed    0.31 sec
+21/35 Test #289: core.timeline_range ..................   Passed    0.91 sec
+22/35 Test #123: oracle.metric_calibration ............   Passed    0.74 sec
+23/35 Test  #54: cli.av_package .......................   Passed    1.52 sec
+      Start  55: oracle.visual_feed_alignment
+24/35 Test  #55: oracle.visual_feed_alignment .........   Passed    0.11 sec
+25/35 Test #126: oracle.validity_statistics ...........   Passed    1.25 sec
+26/35 Test #125: oracle.study_statistics ..............   Passed    1.54 sec
+27/35 Test #290: core.timeline_navigation .............   Passed    3.07 sec
+28/35 Test #285: core.timeline_hierarchy ..............   Passed    3.15 sec
+29/35 Test #255: core.regression_repin_new ............   Passed    5.41 sec
+      Start 256: core.regression_repin_exists
+30/35 Test #256: core.regression_repin_exists .........   Passed    0.02 sec
+31/35 Test #250: core.regression_library ..............   Passed    5.31 sec
+32/35 Test #165: cli.export ...........................   Passed    9.45 sec
+      Start 247: oracle.cli_bundle
+33/35 Test #247: oracle.cli_bundle ....................   Passed    0.11 sec
+34/35 Test #251: core.regression_selftest .............   Passed   10.78 sec
+35/35 Test #122: oracle.metric_families ...............   Passed   37.77 sec
+
+100% tests passed out of 35
+
+Total Test time (real) =  38.18 sec

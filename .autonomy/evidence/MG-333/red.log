@@ -1,0 +1,27 @@
+﻿# MG-333 red phase: core.workspace_legacy_import_standalone against a stub legacy_import.cpp (every call fails); base 21df05c plus uncommitted tests
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 544: core.workspace_legacy_import_standalone
+1/1 Test #544: core.workspace_legacy_import_standalone ...***Failed  Required regular expression not found. Regex=[workspace_legacy_import_check: OK
+]  0.06 sec
+CHECK failed: legacyFormatForPath("a/b/Song.MGPROJ") == LegacyFormat::Project (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:284)
+CHECK failed: paths.size() == 3 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:151)
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:75)
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:121)
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:168)
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:212)
+CHECK failed: pr.ok() && jr.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_legacy_import_check.cpp:248)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.15 sec
+
+The following tests FAILED:
+	544 - core.workspace_legacy_import_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:376
++ ... | Out-Null; ctest --preset windows-msvc-release -R "^core\.workspace_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

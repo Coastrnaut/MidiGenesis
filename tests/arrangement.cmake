@@ -1,0 +1,43 @@
+# Round 3 arrangement editing (MG-437..MG-441). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# and run in every preset including core-only; the Qt panel tests live in tests/gui.
+
+# MG-437: section move/duplicate/resize/split with note and harmony policy: per-item oracle, preview == commit, undo
+# exact, every lock kind refused with the song unchanged, stale, meter and argument refusals, 10,000-note timing.
+add_executable(section_edit_check core_standalone/section_edit_check.cpp)
+target_link_libraries(section_edit_check PRIVATE mg_core)
+mg_apply_flags(section_edit_check)
+add_test(NAME core.section_edit COMMAND section_edit_check)
+set_tests_properties(core.section_edit PROPERTIES PASS_REGULAR_EXPRESSION "section_edit_check: OK" TIMEOUT 300)
+
+
+# MG-438: track management - identities, exact undo, confirmation-bound removal, locks, channel choice, group
+# persistence (byte-identical songs without groups) and contrast-checked layer colours.
+add_executable(track_ops_check core_standalone/track_ops_check.cpp)
+target_link_libraries(track_ops_check PRIVATE mg_core)
+mg_apply_flags(track_ops_check)
+add_test(NAME core.track_ops COMMAND track_ops_check)
+set_tests_properties(core.track_ops PROPERTIES PASS_REGULAR_EXPRESSION "track_ops_check: OK" TIMEOUT 300)
+
+# MG-439: harmony lane - bar/beat positions and keys vs hand-computed values (4/4 -> 3/4, key change), every edit kind
+# preview == commit with exact undo and non-harmony bytes unchanged, locks, invalid input, new overlaps, stale refs.
+add_executable(harmony_lane_check core_standalone/harmony_lane_check.cpp)
+target_link_libraries(harmony_lane_check PRIVATE mg_core)
+mg_apply_flags(harmony_lane_check)
+add_test(NAME core.harmony_lane COMMAND harmony_lane_check)
+set_tests_properties(core.harmony_lane PROPERTIES PASS_REGULAR_EXPRESSION "harmony_lane_check: OK" TIMEOUT 300)
+
+# MG-440: motif lane - occurrences and relations against the applied MG-033 transform (oracle), tagged-note coverage,
+# labelled unknowns (altered, rhythm, out of scale, simultaneous, unstored), read-only and deterministic.
+add_executable(motif_lane_check core_standalone/motif_lane_check.cpp)
+target_link_libraries(motif_lane_check PRIVATE mg_core)
+mg_apply_flags(motif_lane_check)
+add_test(NAME core.motif_lane COMMAND motif_lane_check)
+set_tests_properties(core.motif_lane PROPERTIES PASS_REGULAR_EXPRESSION "motif_lane_check: OK" TIMEOUT 300)
+
+# MG-441: energy curve - measured values equal the MG-276 evaluation view, targets from covering sections, target-only
+# edits with exact undo and refusals, generation requests that never change the song.
+add_executable(energy_curve_check core_standalone/energy_curve_check.cpp)
+target_link_libraries(energy_curve_check PRIVATE mg_core)
+mg_apply_flags(energy_curve_check)
+add_test(NAME core.energy_curve COMMAND energy_curve_check)
+set_tests_properties(core.energy_curve PROPERTIES PASS_REGULAR_EXPRESSION "energy_curve_check: OK" TIMEOUT 300)

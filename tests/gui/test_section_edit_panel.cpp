@@ -1,0 +1,147 @@
+// MG-437 section editing panel (offscreen): every control has a spoken name; preview then commit by keyboard is one
+// undo step equal to the preview; a document change invalidates the preview; a refused (locked) preview keeps commit
+// disabled and the song unchanged.
+#include <QComboBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QtTest>
+
+#include "accessible_naming.h"
+#include "document.h"
+#include "section_edit_panel.h"
+#include "midigenesis/arrange/section_edit.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+bool same(const Composition& a, const Composition& b) { return toJson(a).dump() == toJson(b).dump(); }
+Composition song() {
+    Composition c;
+    const char* labels[] = {"intro", "verse", "chorus"};
+    for (int i = 0; i < 3; ++i) {
+        Section s;
+        s.label = labels[i];
+        s.startBar = i * 2;
+        s.bars = 2;
+        c.sections.push_back(s);
+    }
+    Track t;
+    t.id = c.allocateId();
+    t.name = "lead";
+    for (int b = 0; b < 6; ++b) t.notes.push_back({c.allocateId(), Tick(b) * 1920, 480, 60 + b, 90});
+    c.tracks.push_back(t);
+    return c;
+}
+int undoDepth(StudioDocument& doc) {
+    int n = 0;
+    while (doc.canUndo()) { doc.undo(); ++n; }
+    for (int i = 0; i < n; ++i) doc.redo();
+    return n;
+}
+}  // namespace
+
+class TestSectionEditPanel : public QObject {
+    Q_OBJECT
+private slots:
+    void namesAndKeyboardCommit() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        SectionEditPanel panel(&doc);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+
+        auto* section = panel.findChild<QComboBox*>("sectionEditSection");
+        auto* target = panel.findChild<QComboBox*>("sectionEditTarget");
+        auto* preview = panel.findChild<QPushButton*>("sectionEditPreview");
+        auto* commit = panel.findChild<QPushButton*>("sectionEditCommit");
+        QVERIFY(section && target && preview && commit);
+        QCOMPARE(section->count(), 3);
+        QCOMPARE(target->count(), 4);  // before each section + after the last
+        QVERIFY(!commit->isEnabled());
+
+        const int depth = undoDepth(doc);  // before the preview: undo/redo are document changes that invalidate it
+        // Keyboard: chorus (index 2) before verse (index 1).
+        section->setFocus();
+        QTest::keyClick(section, Qt::Key_End);
+        QCOMPARE(section->currentIndex(), 2);
+        target->setFocus();
+        QTest::keyClick(target, Qt::Key_Home);
+        QTest::keyClick(target, Qt::Key_Down);
+        QCOMPARE(target->currentIndex(), 1);
+        preview->setFocus();
+        QTest::keyClick(preview, Qt::Key_Space);
+        QVERIFY(panel.hasValidPreview());
+        QVERIFY(commit->isEnabled());
+        QVERIFY(panel.summaryText().contains("Move section 'chorus' before 'verse'"));
+
+        const Composition before = doc.comp();
+        const auto expected = arrange::previewSectionEdit(before, panel.request());
+        QVERIFY(expected.ok());
+        commit->setFocus();
+        QTest::keyClick(commit, Qt::Key_Space);
+        QVERIFY2(same(doc.comp(), expected->result), qPrintable(panel.statusText()));
+        QVERIFY(panel.statusText().contains("one undo step"));
+        QVERIFY(!commit->isEnabled());
+        QCOMPARE(undoDepth(doc), depth + 1);
+        doc.undo();
+        QVERIFY(same(doc.comp(), before));
+    }
+
+    void documentChangeInvalidatesPreview() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        SectionEditPanel panel(&doc);
+        panel.findChild<QComboBox*>("sectionEditOperation")->setCurrentIndex(1);  // duplicate
+        QVERIFY(panel.preview());
+        QVERIFY(doc.apply("velocity", [](Composition& c) { c.tracks[0].notes[0].velocity = 10; return okStatus(); }));
+        QVERIFY(!panel.hasValidPreview());
+        QVERIFY(!panel.findChild<QPushButton*>("sectionEditCommit")->isEnabled());
+        const Composition now = doc.comp();
+        QVERIFY(!panel.commit());
+        QVERIFY(same(doc.comp(), now));
+    }
+
+    void lockedPreviewRefused() {
+        StudioDocument doc;
+        Composition c = song();
+        c.tracks[0].locked = true;
+        doc.setComposition(c, "load");
+        SectionEditPanel panel(&doc);
+        panel.setSection(2);
+        panel.findChild<QComboBox*>("sectionEditTarget")->setCurrentIndex(0);
+        QVERIFY(!panel.preview());
+        QVERIFY(panel.summaryText().contains("section.locked"));
+        QVERIFY(panel.summaryText().contains("'lead'"));
+        QVERIFY(!panel.findChild<QPushButton*>("sectionEditCommit")->isEnabled());
+        QVERIFY(same(doc.comp(), c));
+        // Markers only: allowed with the locked track.
+        panel.findChild<QComboBox*>("sectionEditNotePolicy")->setCurrentIndex(1);
+        QVERIFY(panel.preview());
+        QVERIFY(panel.commit());
+        QVERIFY(doc.comp().tracks == c.tracks);
+        QCOMPARE(QString::fromStdString(doc.comp().sections[0].label), QString("chorus"));
+    }
+
+    void resizeAndSplitUseBars() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        SectionEditPanel panel(&doc);
+        panel.findChild<QComboBox*>("sectionEditOperation")->setCurrentIndex(3);  // split
+        auto* bars = panel.findChild<QSpinBox*>("sectionEditValue");
+        QVERIFY(bars->isEnabled());
+        QVERIFY(!panel.findChild<QComboBox*>("sectionEditNotePolicy")->isEnabled());
+        bars->setValue(1);
+        QVERIFY(panel.preview());
+        QVERIFY(panel.commit());
+        QCOMPARE(doc.comp().sections.size(), std::size_t(4));
+        QCOMPARE(panel.findChild<QComboBox*>("sectionEditSection")->count(), 4);
+    }
+};
+
+QTEST_MAIN(TestSectionEditPanel)
+#include "test_section_edit_panel.moc"

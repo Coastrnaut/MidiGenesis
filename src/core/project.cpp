@@ -132,15 +132,17 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
 }
 
 // ---------------- project ----------------
-Status saveProject(const std::string& path, const Composition& c) {
+std::string projectText(const Composition& c) {
     std::string body = toJson(c).dump(1);
     Json wrapper = Json::object();
     wrapper["format"] = "midigenesis.project";
     wrapper["formatVersion"] = 1;
     wrapper["contentSha256"] = sha256Hex(body);
     std::string header = wrapper.dump();
-    return writeTextAtomic(path, header + "\n" + body + "\n");
+    return header + "\n" + body + "\n";
 }
+
+Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
 
 Result<Composition> loadProject(const std::string& path) {
     auto text = readText(path);

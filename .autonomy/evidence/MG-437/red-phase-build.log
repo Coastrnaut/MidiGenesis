@@ -1,0 +1,30 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/src/gui/section_edit_panel.cpp
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/src/gui/section_edit_panel.h
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/gui/test_section_edit_panel.cpp
+  1>Checking Build System
+  CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc/CMakeFiles/generate.stamp is out-of-date.
+    the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc/CMakeFiles/cmake.verify_globs'
+    is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc/CMakeFiles/generate.stamp.depend'
+    result='-1'
+  -- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+  -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+  -- Configuring done (1.6s)
+  -- Generating done (38.3s)
+  -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target section_edit_check
+  section_edit_check.cpp
+section_edit_check.obj : error LNK2019: unresolved external symbol "public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::arrange::SectionEditPreview::text(void)const " (?text@SectionEditPreview@arrange@mg@@QEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) referenced in function "int __cdecl `anonymous namespace'::checkMove(void)" (?checkMove@?A0x8a1dc0fd@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\section_edit_check.vcxproj]
+section_edit_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::arrange::SectionEditPreview> __cdecl mg::arrange::previewSectionEdit(struct mg::Composition const &,struct mg::arrange::SectionEditRequest const &)" (?previewSectionEdit@arrange@mg@@YA?AV?$Result@USectionEditPreview@arrange@mg@@@2@AEBUComposition@2@AEBUSectionEditRequest@12@@Z) referenced in function "int __cdecl `anonymous namespace'::checkLocks(void)" (?checkLocks@?A0x8a1dc0fd@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\section_edit_check.vcxproj]
+section_edit_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl mg::arrange::commitSectionEdit(struct mg::Composition &,struct mg::arrange::SectionEditRequest const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?commitSectionEdit@arrange@mg@@YA?AV?$Result@UUnit@mg@@@2@AEAUComposition@2@AEBUSectionEditRequest@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "int __cdecl `anonymous namespace'::checkStaleAndStructure(void)" (?checkStaleAndStructure@?A0x8a1dc0fd@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\section_edit_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\Release\section_edit_check.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\section_edit_check.vcxproj]

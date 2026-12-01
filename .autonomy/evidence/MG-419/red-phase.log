@@ -1,0 +1,3 @@
+# MG-419 red phase 2026-11-30 at 31d7cd9 plus uncommitted MG-419 tests and stubbed src/pianoroll/select.cpp; failure expected (a first run crashed on a test-fixture reference bug, fixed before this run)
+CHECK failed: ids(r.selected) == std::set<StableId>{a1} (C:\GIT\MidiGenesis\.claude\worktrees\agent-ac7c9ba5d07f9f204\tests\core_standalone\pianoroll_selection_check.cpp:388)
+exit 1

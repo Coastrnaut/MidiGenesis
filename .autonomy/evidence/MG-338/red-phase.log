@@ -1,0 +1,31 @@
+﻿MG-338 red phase (stub store methods; service ignores decisions; no After hook phase), base e6b23b684c4d5e778add754abeb19d9196130247, 2026-11-30T21:01:19.9211924-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start  31: core.workspace_atomic_standalone
+1/3 Test  #31: core.workspace_atomic_standalone ....***Failed  Required regular expression not found. Regex=[workspace_atomic_check: OK
+]  0.03 sec
+CHECK failed: f.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_atomic_check.cpp:91)
+
+    Start 260: test_workspace_atomic
+2/3 Test #260: test_workspace_atomic ...............***Failed    0.09 sec
+
+    Start 261: governance.workspace_fault_oracle
+3/3 Test #261: governance.workspace_fault_oracle ...***Failed  Required regular expression not found. Regex=[workspace_fault_oracle: OK
+]  0.13 sec
+FAIL fixture exited 1: workspace_fault_fixture: ws.store.unimplemented: red
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   0.37 sec
+
+The following tests FAILED:
+	 31 - core.workspace_atomic_standalone (Failed)
+	260 - test_workspace_atomic (Failed)
+	261 - governance.workspace_fault_oracle (Failed)
+ctest : Errors while running CTest
+At line:1 char:582
++ ... ng utf8 $f; ctest --test-dir build\windows-msvc -C Release -R "worksp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

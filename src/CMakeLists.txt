@@ -1,9 +1,9 @@
 # Module boundaries (MG-009):
-#   mg_core      : core, midi, theory, generators, analysis, evolution, export, mgl, orchestration, workspace, pianoroll, timeline (pure C++20, NO Qt)
+#   mg_core      : core, midi, theory, generators, analysis, evolution, export, mgl, orchestration, workspace, pianoroll, timeline, arrange (pure C++20, NO Qt)
 #   midigenesis  : CLI executable, links mg_core only
 #   mg_qtsupport : Qt Core/Network/Sql/Multimedia services (AI client, library DB, playback)
 #   midigenesis_studio : Qt Widgets GUI, links mg_qtsupport + mg_core
-set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration workspace pianoroll timeline)
+set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration workspace pianoroll timeline arrange)
 set(MG_CORE_SOURCES "")
 foreach(mod IN LISTS MG_CORE_MODULES)
     file(GLOB _src CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${mod}/*.cpp")
@@ -62,6 +62,7 @@ mg_apply_flags(midigenesis_mcp)
 if(MIDIGENESIS_BUILD_QT)
     add_subdirectory(qt)
     add_subdirectory(workspace_qt)
+    add_subdirectory(cli_ws)
     add_subdirectory(gui)
     add_subdirectory(visualhost)
 endif()

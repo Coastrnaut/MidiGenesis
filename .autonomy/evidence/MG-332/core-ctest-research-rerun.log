@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc-core
+    Start 142: research.review_gate
+    Start 143: research.review_gate_negative
+    Start 122: research.round3_negative
+    Start 119: research.round3_mg306
+    Start 121: research.round3_mg308
+    Start 117: research.round3_mg304
+    Start 118: research.round3_mg305
+    Start 120: research.round3_mg307
+1/8 Test #142: research.review_gate .............   Passed    0.10 sec
+2/8 Test #119: research.round3_mg306 ............   Passed    0.08 sec
+3/8 Test #121: research.round3_mg308 ............   Passed    0.08 sec
+4/8 Test #117: research.round3_mg304 ............   Passed    0.08 sec
+5/8 Test #120: research.round3_mg307 ............   Passed    0.08 sec
+6/8 Test #118: research.round3_mg305 ............   Passed    0.09 sec
+7/8 Test #143: research.review_gate_negative ....   Passed    0.20 sec
+8/8 Test #122: research.round3_negative .........   Passed    9.52 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   9.56 sec

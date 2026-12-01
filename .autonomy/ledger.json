@@ -33330,13 +33330,86 @@
       "spec_path": "specs/327-mg-327-document-bridge",
       "scope": "Adapt StudioDocument to workspace service rather than separate mutable canonical state",
       "acceptance": "Manual edits and agent approvals share base revision and lock checks",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:42+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -33356,13 +33429,86 @@
       "spec_path": "specs/328-mg-328-mgl-bridge",
       "scope": "Unify plan editor draft, compiled plan and manual MIDI edit semantics",
       "acceptance": "Manual edits mark plan detached or update explicit patches; no destructive recompile",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -33382,13 +33528,86 @@
       "spec_path": "specs/329-mg-329-workbench-bridge",
       "scope": "Migrate existing MG-293 proposals, preview, compare and audition to workspace APIs",
       "acceptance": "No regressions; accepted result matches preview hash",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:47+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -33408,13 +33627,86 @@
       "spec_path": "specs/330-mg-330-composer-session-bridge",
       "scope": "Replace panel-owned authoritative state with durable session service",
       "acceptance": "Switch workspaces or close/reopen panel without losing task or proposal",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -33434,13 +33726,86 @@
       "spec_path": "specs/331-mg-331-mcp-bridge",
       "scope": "Route approved local MCP workspace operations through same revision-aware API",
       "acceptance": "Untrusted client cannot write directly to DB or bypass grant/lock checks",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:51+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -36307,13 +36672,86 @@
       "spec_path": "specs/416-mg-416-piano-keyboard",
       "scope": "Add 128-pitch labeled keyboard, black/white keys, scroll and audition",
       "acceptance": "Pitch labels correct; audio note-off on cancel/focus loss",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -36333,13 +36771,86 @@
       "spec_path": "specs/417-mg-417-grid-and-snap",
       "scope": "Beat/bar/tuplet subdivisions, variable meter, snap override and quantize preview",
       "acceptance": "Exact tick positions; no snapping drift",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:56+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -36359,13 +36870,86 @@
       "spec_path": "specs/418-mg-418-zoom-and-pan",
       "scope": "Horizontal/vertical zoom, wheel modifiers, scroll and fit selection/song",
       "acceptance": "Cursor-anchored zoom and predictable pan at DPI scales",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:01:58+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -36385,13 +36969,86 @@
       "spec_path": "specs/419-mg-419-selection-tools",
       "scope": "Lasso, range, shift/control selection, note IDs and clear selection",
       "acceptance": "Keyboard and mouse equivalence; visible selection count",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:00+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -36411,13 +37068,86 @@
       "spec_path": "specs/420-mg-420-note-creation",
       "scope": "Draw notes with active track, snap, duration and velocity defaults",
       "acceptance": "No creation on locked tracks; one durable edit on gesture completion",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:03+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -37224,13 +37954,86 @@
       "spec_path": "specs/437-mg-437-section-editing",
       "scope": "Move, duplicate, resize and split sections with explicit note/harmony policy",
       "acceptance": "Preview then transactional commit; locked content preserved",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -37250,13 +38053,86 @@
       "spec_path": "specs/438-mg-438-track-management",
       "scope": "Rename, reorder, add/remove, color, instrument and group tracks",
       "acceptance": "Stable IDs, confirmation for destructive operations; undo exact",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:08+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -37276,13 +38152,86 @@
       "spec_path": "specs/439-mg-439-harmony-lane",
       "scope": "Display chords/key changes aligned to bars and editable inspector",
       "acceptance": "No stale chord references; locking and preview enforced",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -37302,13 +38251,86 @@
       "spec_path": "specs/440-mg-440-motif-lane",
       "scope": "Show motif occurrences and related transformations",
       "acceptance": "Derived from stored motifs/lineage; unknowns labeled",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -37328,13 +38350,86 @@
       "spec_path": "specs/441-mg-441-energy-curve",
       "scope": "Show intended vs measured energy with editable plan targets",
       "acceptance": "Changes only target values unless generation explicitly requested",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:14+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -38691,13 +39786,86 @@
       "spec_path": "specs/485-mg-485-provider-budget-ledger",
       "scope": "Persist session and per-role reservations, attempts, actual/estimated usage and failure states",
       "acceptance": "Concurrent calls cannot overspend configured reservation; restart retains usage",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -39113,13 +40281,86 @@
       "spec_path": "specs/490-mg-490-audit-persistence",
       "scope": "Store provider/model, request IDs/hashes, tool names, usage, outcome and candidate ID without raw transcript",
       "acceptance": "Audit survives restart and links exact musical result",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:19+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -39139,13 +40380,86 @@
       "spec_path": "specs/491-mg-491-optional-encrypted-transcripts",
       "scope": "Use Windows DPAPI for opted-in redacted request/response text, TTL and deletion",
       "acceptance": "Default off; ciphertext at rest; cannot decrypt under wrong user; no plaintext fallback",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -39165,13 +40479,86 @@
       "spec_path": "specs/492-mg-492-transcript-controls",
       "scope": "Show retention, delete, export exclusion and DPAPI portability limits",
       "acceptance": "Deleting transcript leaves song, candidate, history and minimal audit intact",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:24+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -39191,13 +40578,86 @@
       "spec_path": "specs/493-mg-493-provider-failover-policy",
       "scope": "Honor existing authentication handling; no switching accounts to evade limits, no automatic remote fallback",
       "acceptance": "Rate-limit/spend errors pause with manual authorized choice and accounting",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:26+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -40256,13 +41716,86 @@
       "spec_path": "specs/517-mg-517-per-track-meters",
       "scope": "Display observed audio levels, clipping and inactive tracks",
       "acceptance": "No simulated activity; logical mode labeled in tests",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -40282,13 +41815,86 @@
       "spec_path": "specs/518-mg-518-playback-cache",
       "scope": "Cache immutable rendered audio by revision/instrument/region/settings hash",
       "acceptance": "Invalidation on edits and provider proposals; bounded cache",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:31+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -40308,13 +41914,86 @@
       "spec_path": "specs/519-mg-519-streaming-preview",
       "scope": "Research chunked rendering for long songs; use safe worker buffering",
       "acceptance": "No GUI block; cancellation, underrun reporting and measured latency",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:33+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -40334,13 +42013,86 @@
       "spec_path": "specs/520-mg-520-piano-key-audition",
       "scope": "Play clicked note through active instrument and stop on release",
       "acceptance": "No stuck notes on focus loss or cancel",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3b19bd22280dbbb60a992c64b74032f5be9c172a",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-01T04:02:36+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [],
@@ -42255,7 +44007,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-01T01:51:21+00:00",
+  "updated_utc": "2026-12-01T04:02:38+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

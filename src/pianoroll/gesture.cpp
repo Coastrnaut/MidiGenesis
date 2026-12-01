@@ -46,6 +46,11 @@ void RollGesture::syncSelection(const Scene& scene) {
         const NoteItem* n = scene.findNote(t.noteId);
         return !n || n->trackId != t.trackId || !scope_.contains(t.trackId);
     });
+    // MG-419: a cursor on a note that no longer exists (or left the scope) is dropped.
+    if (cursor_) {
+        const NoteItem* c = scene.findNote(cursor_);
+        if (!c || !scope_.contains(c->trackId)) cursor_ = 0;
+    }
 }
 
 void RollGesture::select(NoteTarget t, bool additive) {
@@ -72,6 +77,16 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
     }
     cancelPick();
     cancel();
+    // MG-420: in the draw tool a press that does not hit an editable note of the scope starts a new note.
+    if (tool_ == RollTool::Draw) {
+        bool onEditable = false;
+        if (!scope_.empty()) {
+            const HitPolicy pol = scope_.mode == EditMode::Focus ? HitPolicy::ActiveTrackOnly : HitPolicy::AllEditable;
+            for (const auto& cand : hitTest(scene, order, vp, x, y, pol).candidates)
+                onEditable |= cand.editable && scope_.contains(cand.trackId);
+        }
+        if (!onEditable) return startDraw(scene, vp, x, y);
+    }
     if (scope_.empty()) {
         std::string why = scope_.excluded.empty() ? std::string("no_active") : scope_.excluded.front().reason;
         if (!scope_.excluded.empty() && scope_.excluded.front().trackId)
@@ -98,10 +113,17 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
             return refuse("pianoroll.ghost_not_editable",
                           "Note " + id(c.noteId) + " belongs to track " + id(c.trackId) + " (context). " + how);
         }
-        // Empty space: a plain click clears the selection.
-        if (additive || selection_.empty()) return changed(false);
-        selection_.clear();
-        return changed(true);
+        // Empty space (MG-419): start a lasso, or a time range with Alt. A plain press clears the selection first (as
+        // before MG-419); Shift adds and Ctrl toggles what the lasso covers on release.
+        const bool cleared = !additive && !shift_ && !selection_.empty();
+        if (cleared) selection_.clear();
+        state_ = State::Marquee;
+        marqueeRange_ = alt_;
+        marqueeMode_ = additive ? SelectMode::Toggle : shift_ ? SelectMode::Add : SelectMode::Replace;
+        marqueeBase_ = selection_;
+        pressX_ = curX_ = x;
+        pressY_ = curY_ = y;
+        return changed(cleared);
     }
     // MG-415: never guess between overlapping editable notes. With two or more candidates the press uses a candidate
     // that is already selected; if none is (or the press is additive), the musician picks from a list first.
@@ -128,10 +150,15 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
     }
     const HitCandidate& target = *chosen;
     const std::vector<NoteTarget> before = selection_;
+    if (shift_ && !additive) {  // MG-419: Shift+click adds the note (no toggle, no drag)
+        selection_ = combineSelection(selection_, {{target.noteId, target.trackId}}, SelectMode::Add);
+        return changed(selection_ != before);
+    }
     if (additive) {
         select({target.noteId, target.trackId}, true);
         return changed(selection_ != before);
     }
+    if (const NoteItem* tn = scene.findNote(target.noteId)) setDefaultVelocity(tn->velocity);  // MG-420
     const bool inSel = std::any_of(selection_.begin(), selection_.end(), [&](const NoteTarget& t) { return t.noteId == target.noteId; });
     if (!inSel) select({target.noteId, target.trackId}, false);
     state_ = State::Pressed;
@@ -144,6 +171,24 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
 
 void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y) {
     if (state_ == State::Idle) return;
+    if (state_ == State::Drawing) {  // MG-420: lengthen the preview; leaving the pitch range cancels
+        const int p = vp.pitchAtY(y);
+        if (p < kMinPitch || p > kMaxPitch) {
+            cancel();
+            return;
+        }
+        curX_ = x;
+        curY_ = y;
+        const Tick tp = std::clamp<Tick>(vp.firstTickAtX(x), 0, kMaxTick);
+        const Tick end = snapping() ? snapTick(tp, snap_.division, *snapMap_) : tp;
+        draw_.duration = std::clamp<Tick>(end - draw_.start, draw_.minDuration, kMaxTick - draw_.start);
+        return;
+    }
+    if (state_ == State::Marquee) {  // MG-419: the lasso rectangle is the only preview
+        curX_ = x;
+        curY_ = y;
+        return;
+    }
     if (state_ == State::Pressed && std::abs(x - pressX_) <= kDragThresholdPx && std::abs(y - pressY_) <= kDragThresholdPx) return;
     state_ = State::Dragging;
     Tick dt = vp.firstTickAtX(x) - vp.firstTickAtX(pressX_);
@@ -166,10 +211,18 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
     preview_.deltaTick = preview_.deltaDuration = 0;
     preview_.deltaPitch = 0;
     if (!preview_.active) return;
+    // MG-417: snap the pressed note's start (Move) or end (Resize) from the total displacement (never accumulated).
+    const NoteItem* anchor = snapping() ? scene.findNote(pressNote_) : nullptr;
     if (pressKind_ == EditKind::Move) {
+        if (anchor) dt = snapTick(anchor->start + dt, snap_.division, *snapMap_) - anchor->start;
         preview_.deltaTick = std::clamp<Tick>(dt, -minStart, kMaxTick - maxEnd);
         preview_.deltaPitch = std::clamp(dp, kMinPitch - minPitch, kMaxPitch - maxPitch);
     } else {
+        if (anchor) {
+            Tick end = snapTick(anchor->end() + dt, snap_.division, *snapMap_);
+            if (end <= anchor->start) end = gridNext(anchor->start, snap_.division, *snapMap_);  // >= one grid step
+            dt = end - anchor->end();
+        }
         preview_.deltaDuration = std::clamp<Tick>(dt, 1 - minDur, kMaxTick - maxEnd);
     }
 }
@@ -190,6 +243,37 @@ NoteEdit RollGesture::makeEdit(EditKind kind) const {
 
 GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y) {
     if (state_ == State::Idle) return {};
+    if (state_ == State::Drawing) {
+        move(scene, vp, x, y);
+        GestureResult r;
+        if (state_ == State::Drawing && draw_.active) {
+            r.kind = GestureResult::Kind::Edit;
+            r.edit.kind = EditKind::Create;
+            r.edit.scopeToken = scope_.token();
+            r.edit.creations = {{draw_.trackId, draw_.start, draw_.duration, draw_.pitch, draw_.velocity}};
+            defaultVelocity_ = draw_.velocity;
+        }
+        cancel();
+        return r;
+    }
+    if (state_ == State::Marquee) {
+        curX_ = x;
+        curY_ = y;
+        const bool dragged = std::abs(x - pressX_) > kDragThresholdPx || std::abs(y - pressY_) > kDragThresholdPx;
+        GestureResult r;
+        if (dragged) {
+            const PixelRect rc = marqueeRect();
+            const std::vector<NoteTarget> picked =
+                marqueeRange_ ? notesStartingIn(scene, scope_, {vp.firstTickAtX(rc.x), vp.firstTickAtX(rc.x + rc.w)})
+                              : notesInRect(scene, scope_, vp, rc);
+            std::vector<NoteTarget> next = combineSelection(marqueeBase_, picked, marqueeMode_);
+            const bool c = next != selection_;
+            selection_ = std::move(next);
+            r = changed(c);
+        }
+        cancel();
+        return r;
+    }
     move(scene, vp, x, y);
     GestureResult r;
     const bool nonzero = preview_.active && (preview_.deltaTick != 0 || preview_.deltaPitch != 0 || preview_.deltaDuration != 0);
@@ -202,6 +286,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
 }
 
 void RollGesture::cancel() {
+    draw_ = DrawPreview{};
     state_ = State::Idle;
     preview_ = DragPreview{};
     pressNote_ = 0;
@@ -253,6 +338,140 @@ GestureResult RollGesture::nudge(const Scene& scene, Tick deltaTick, int deltaPi
     }
     preview_ = DragPreview{};
     return r;
+}
+
+PixelRect RollGesture::marqueeRect() const {
+    const std::int64_t x0 = std::min(pressX_, curX_), x1 = std::max(pressX_, curX_);
+    const std::int64_t y0 = std::min(pressY_, curY_), y1 = std::max(pressY_, curY_);
+    return {x0, y0, x1 - x0 + 1, y1 - y0 + 1};
+}
+
+GestureResult RollGesture::stepCursor(const Scene& scene, CursorStep step, bool extend) {
+    cancel();
+    cursor_ = roll::stepCursor(scene, scope_, cursor_, step);
+    const NoteItem* n = cursor_ ? scene.findNote(cursor_) : nullptr;
+    if (!n) return {};
+    const std::vector<NoteTarget> before = selection_;
+    const NoteTarget t{n->noteId, n->trackId};
+    selection_ = extend ? combineSelection(selection_, {t}, SelectMode::Add) : std::vector<NoteTarget>{t};
+    return changed(selection_ != before);
+}
+
+GestureResult RollGesture::toggleCursor(const Scene& scene) {
+    cancel();
+    const NoteItem* n = cursor_ ? scene.findNote(cursor_) : nullptr;
+    if (!n || n->locked || !scope_.contains(n->trackId)) return {};
+    selection_ = combineSelection(selection_, {{n->noteId, n->trackId}}, SelectMode::Toggle);
+    return changed(true);
+}
+
+GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {
+    cancel();
+    const std::vector<NoteTarget> order = scopeOrder(scene, scope_);
+    if (order.empty()) return {};
+    std::size_t at = first ? order.size() - 1 : 0;  // no cursor: the whole order
+    for (std::size_t i = 0; i < order.size(); ++i)
+        if (order[i].noteId == cursor_) at = i;
+    std::vector<NoteTarget> picked;
+    if (first) picked.assign(order.begin(), order.begin() + std::ptrdiff_t(at) + 1);
+    else picked.assign(order.begin() + std::ptrdiff_t(at), order.end());
+    std::sort(picked.begin(), picked.end(), [](const NoteTarget& a, const NoteTarget& b) { return a.noteId < b.noteId; });
+    cursor_ = first ? order.front().noteId : order.back().noteId;
+    const std::vector<NoteTarget> before = selection_;
+    selection_ = combineSelection(selection_, picked, SelectMode::Add);
+    return changed(selection_ != before);
+}
+
+GestureResult RollGesture::clearSelection() {
+    cancel();
+    if (selection_.empty()) return {};
+    selection_.clear();
+    return changed(true);
+}
+
+GestureResult RollGesture::selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode, IdSelection* report) {
+    cancel();
+    IdSelection r = resolveIds(scene, scope_, ids);
+    const std::vector<NoteTarget> before = selection_;
+    selection_ = combineSelection(selection_, r.selected, mode);
+    if (report) *report = std::move(r);
+    return changed(selection_ != before);
+}
+
+GestureResult RollGesture::refuseDraw() const {
+    std::string why = "no_active";
+    for (const auto& ex : scope_.excluded)
+        if (ex.trackId == activeTrack_) why = ex.reason;
+    if (activeTrack_ && why == "no_active" && !scope_.contains(activeTrack_)) why = "not in the edit scope";
+    const std::string msg = "Cannot draw into track " + id(activeTrack_) + ": " + why + ".";
+    return refuse(why == "track_locked" ? "pianoroll.track_locked" : "pianoroll.no_edit_scope", msg);
+}
+
+namespace {
+Tick beatTicks(const TimeMap* map) { return map ? Tick(map->ppq()) : Tick(480); }
+}  // namespace
+
+GestureResult RollGesture::startDraw(const Scene&, const Viewport& vp, std::int64_t x, std::int64_t y) {
+    if (!activeTrack_ || !scope_.contains(activeTrack_)) return refuseDraw();
+    const int pitch = vp.pitchAtY(y);
+    if (pitch < kMinPitch || pitch > kMaxPitch)
+        return refuse("pianoroll.create_out_of_range", "There is no pitch here to draw a note on.");
+    const Tick t = std::clamp<Tick>(vp.firstTickAtX(x), 0, kMaxTick - 1);
+    const bool snap = snapping();
+    const Tick start = snap ? std::min(gridFloor(t, snap_.division, *snapMap_), kMaxTick - 1) : t;
+    Tick len = snap ? gridNext(start, snap_.division, *snapMap_) - start : beatTicks(snapMap_);
+    len = std::clamp<Tick>(len, 1, kMaxTick - start);
+    draw_ = DrawPreview{true, activeTrack_, start, len, len, pitch, defaultVelocity_};
+    state_ = State::Drawing;
+    pressX_ = curX_ = x;
+    pressY_ = curY_ = y;
+    return {};
+}
+
+GestureResult RollGesture::createAtCursor(const Scene& scene, const Viewport& vp) {
+    cancel();
+    if (!activeTrack_ || !scope_.contains(activeTrack_)) return refuseDraw();
+    const NoteItem* c = cursor_ ? scene.findNote(cursor_) : nullptr;
+    const bool snap = snapping();
+    Tick start = 0;
+    int pitch = 60;
+    if (c) {
+        start = snap ? gridNext(c->start, snap_.division, *snapMap_) : c->start + beatTicks(snapMap_);
+        pitch = c->pitch;
+    } else {
+        const Tick left = std::max<Tick>(0, vp.firstTickAtX(0));
+        start = snap ? (left == 0 ? 0 : gridNext(left - 1, snap_.division, *snapMap_)) : left;
+    }
+    start = std::min(start, kMaxTick - 1);
+    Tick len = snap ? gridNext(start, snap_.division, *snapMap_) - start : beatTicks(snapMap_);
+    len = std::clamp<Tick>(len, 1, kMaxTick - start);
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit.kind = EditKind::Create;
+    r.edit.scopeToken = scope_.token();
+    r.edit.creations = {{activeTrack_, start, len, pitch, defaultVelocity_}};
+    return r;
+}
+
+void RollGesture::setSnap(const SnapSettings& settings, const TimeMap* map) {
+    snap_ = settings;
+    snapMap_ = map;
+}
+
+GestureResult RollGesture::nudgeGrid(const Scene& scene, int steps) {
+    const Tick beat = snapMap_ ? snapMap_->ppq() : 480;
+    if (!snapping() || steps == 0) return nudge(scene, Tick(steps) * beat, 0);
+    // Anchor: the selected note with the earliest start (ties: lowest ID; the selection is ID-ordered).
+    const NoteItem* anchor = nullptr;
+    for (const auto& t : selection_)
+        if (const NoteItem* n = scene.findNote(t.noteId))
+            if (!anchor || n->start < anchor->start) anchor = n;
+    if (!anchor) return nudge(scene, 0, 0);
+    Tick pos = anchor->start;
+    for (int i = 0; i < std::abs(steps); ++i)
+        pos = steps > 0 ? gridNext(pos, snap_.division, *snapMap_)
+                        : (pos <= 0 ? 0 : gridFloor(pos - 1, snap_.division, *snapMap_));
+    return nudge(scene, pos - anchor->start, 0);
 }
 
 GestureResult RollGesture::changeVelocity(const Scene& scene, int deltaVelocity) {

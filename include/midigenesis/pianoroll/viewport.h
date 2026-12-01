@@ -63,6 +63,7 @@ struct Viewport {
     // Errors: pianoroll.viewport_size, pianoroll.row_height, pianoroll.zoom_out_of_range, pianoroll.scroll_out_of_range.
     Status validate() const;
     void clampScroll();
+    bool operator==(const Viewport&) const = default;  // MG-418: exact pan round trips
 };
 
 }  // namespace mg::roll

@@ -1,0 +1,18 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target motif_lane_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  motif_lane_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+motif_lane_check.obj : error LNK2019: unresolved external symbol "public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::arrange::MotifRelation::label(void)const " (?label@MotifRelation@arrange@mg@@QEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) referenced in function "int __cdecl `anonymous namespace'::checkOccurrences(void)" (?checkOccurrences@?A0x452f0c6c@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
+motif_lane_check.obj : error LNK2019: unresolved external symbol "public: unsigned __int64 __cdecl mg::arrange::MotifLane::occurrenceCount(void)const " (?occurrenceCount@MotifLane@arrange@mg@@QEBA_KXZ) referenced in function "int __cdecl `anonymous namespace'::checkOccurrences(void)" (?checkOccurrences@?A0x452f0c6c@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
+motif_lane_check.obj : error LNK2019: unresolved external symbol "public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::arrange::MotifLane::text(void)const " (?text@MotifLane@arrange@mg@@QEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) referenced in function "int __cdecl `anonymous namespace'::checkOccurrences(void)" (?checkOccurrences@?A0x452f0c6c@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
+motif_lane_check.obj : error LNK2019: unresolved external symbol "struct mg::arrange::MotifLane __cdecl mg::arrange::buildMotifLane(struct mg::Composition const &)" (?buildMotifLane@arrange@mg@@YA?AUMotifLane@12@AEBUComposition@2@@Z) referenced in function "int __cdecl `anonymous namespace'::checkOccurrences(void)" (?checkOccurrences@?A0x452f0c6c@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
+motif_lane_check.obj : error LNK2019: unresolved external symbol "struct mg::arrange::MotifRelation __cdecl mg::arrange::relateToMotif(struct mg::MotifDef const &,class std::vector<int,class std::allocator<int> > const &,class std::vector<__int64,class std::allocator<__int64> > const &,int)" (?relateToMotif@arrange@mg@@YA?AUMotifRelation@12@AEBUMotifDef@2@AEBV?$vector@HV?$allocator@H@std@@@std@@AEBV?$vector@_JV?$allocator@_J@std@@@6@H@Z) referenced in function "int __cdecl `anonymous namespace'::checkRelations(void)" (?checkRelations@?A0x452f0c6c@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\Release\motif_lane_check.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\motif_lane_check.vcxproj]
