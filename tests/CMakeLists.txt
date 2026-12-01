@@ -1581,6 +1581,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 # detail and inline correction (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
 
+# Round 3 agent contribution visualization (MG-472..MG-476): findings, handoffs, conflicts, result summaries and stage
+# history (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
+
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 

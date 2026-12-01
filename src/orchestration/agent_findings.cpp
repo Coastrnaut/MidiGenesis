@@ -1,0 +1,405 @@
+// Agent findings view (MG-472). See include/midigenesis/orchestration/agent_findings.h.
+#include "midigenesis/orchestration/agent_findings.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <set>
+#include <utility>
+
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/orchestration/durable_critique.h"
+#include "midigenesis/orchestration/proposal_detail.h"
+#include "midigenesis/workspace/content_hash.h"
+
+namespace mg::orch {
+
+namespace {
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+// One line of valid UTF-8 without control characters.
+bool cleanLine(std::string_view s) {
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {
+            if (c < 0x20 || c == 0x7f) return false;
+            ++i;
+            continue;
+        }
+        int n = 0;
+        if ((c & 0xE0) == 0xC0 && c >= 0xC2) n = 1;
+        else if ((c & 0xF0) == 0xE0) n = 2;
+        else if ((c & 0xF8) == 0xF0 && c <= 0xF4) n = 3;
+        else return false;
+        if (i + static_cast<std::size_t>(n) >= s.size()) return false;
+        for (int k = 1; k <= n; ++k)
+            if ((static_cast<unsigned char>(s[i + static_cast<std::size_t>(k)]) & 0xC0) != 0x80) return false;
+        i += static_cast<std::size_t>(n) + 1;
+    }
+    return true;
+}
+
+bool unit(double v) { return std::isfinite(v) && v >= 0.0 && v <= 1.0; }
+
+std::string num(double v) {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.4g", v);
+    return buf;
+}
+
+Status validateFinding(const CriticFinding& f) {
+    if (f.bar < 1 || f.bars < 1) return fail("orch.findings.record", "a finding needs a first bar and a bar count of at least 1");
+    if (!unit(f.severity) || !unit(f.confidence)) return fail("orch.findings.record", "severity and confidence are between 0 and 1");
+    if (!std::isfinite(f.value) || !std::isfinite(f.typical) || !std::isfinite(f.deviation))
+        return fail("orch.findings.record", "measured values must be finite numbers");
+    for (const std::string* s : {&f.text, &f.suggestion})
+        if (s->size() > kMaxFindingTextBytes || !cleanLine(*s))
+            return fail("orch.findings.record", "explanations and suggestions are one line of at most 500 bytes");
+    for (const std::string* s : {&f.metric, &f.kind, &f.track, &f.id, &f.suggestedRole})
+        if (s->size() > 128 || !cleanLine(*s)) return fail("orch.findings.record", "names are one line of at most 128 bytes");
+    if (f.noteIds.size() > 32) return fail("orch.findings.record", "a finding cites at most 32 notes");
+    return okStatus();
+}
+
+Json reportJson(const ws::TaskId& task, const std::string& role, const CriticReport& r) {
+    Json j = Json::object();
+    j["schema"] = Json(kCriticFindingsSchema);
+    j["task"] = Json(task.str());
+    j["role"] = Json(role);
+    j["basis"] = Json(r.basis);
+    Json ms = Json::array();
+    for (const auto& m : r.metrics) ms.push(Json(m));
+    j["metrics"] = ms;
+    Json us = Json::array();
+    for (const auto& u : r.unknowns) {
+        Json o = Json::object();
+        o["metric"] = Json(u.metric);
+        o["reason"] = Json(u.reason);
+        us.push(o);
+    }
+    j["unknowns"] = us;
+    Json fs = Json::array();
+    for (const auto& f : r.findings) {
+        Json o = Json::object();
+        o["id"] = Json(f.id);
+        o["metric"] = Json(f.metric);
+        o["kind"] = Json(f.kind);
+        o["bar"] = Json(f.bar);
+        o["bars"] = Json(f.bars);
+        o["track"] = Json(f.track);
+        o["value"] = Json(f.value);
+        o["typical"] = Json(f.typical);
+        o["deviation"] = Json(f.deviation);
+        o["severity"] = Json(f.severity);
+        o["confidence"] = Json(f.confidence);
+        Json ns = Json::array();
+        for (StableId n : f.noteIds) ns.push(Json(static_cast<std::int64_t>(n)));
+        o["noteIds"] = ns;
+        o["locked"] = Json(f.locked);
+        o["suggestedRole"] = Json(f.suggestedRole);
+        o["text"] = Json(f.text);
+        o["suggestion"] = Json(f.suggestion);
+        fs.push(o);
+    }
+    j["findings"] = fs;
+    return j;
+}
+
+int sourceOrder(FindingSource s) {
+    switch (s) {
+        case FindingSource::Critic: return 0;
+        case FindingSource::CritiqueRound: return 1;
+        case FindingSource::Result: return 2;
+    }
+    return 3;
+}
+
+std::string shortHash(const std::string& h) { return h.substr(0, std::min<std::size_t>(12, h.size())); }
+
+}  // namespace
+
+std::string_view findingSourceName(FindingSource s) {
+    switch (s) {
+        case FindingSource::Critic: return "critic";
+        case FindingSource::Result: return "result";
+        case FindingSource::CritiqueRound: return "critique_round";
+    }
+    return "critic";
+}
+
+std::string_view severityLevelName(SeverityLevel l) {
+    switch (l) {
+        case SeverityLevel::High: return "high";
+        case SeverityLevel::Medium: return "medium";
+        case SeverityLevel::Low: return "low";
+        case SeverityLevel::NotRecorded: return "not recorded";
+    }
+    return "not recorded";
+}
+
+SeverityLevel severityLevelOf(std::optional<double> s) {
+    if (!s) return SeverityLevel::NotRecorded;
+    if (*s >= kHighSeverity) return SeverityLevel::High;
+    if (*s >= kMediumSeverity) return SeverityLevel::Medium;
+    return SeverityLevel::Low;
+}
+
+Result<std::size_t> recordCriticFindings(ws::WorkspaceService& song, ws::IdGenerator& ids, const ws::TaskId& task, const CriticReport& report,
+                                         ws::UtcTime at) {
+    if (report.findings.size() > kMaxCriticFindings) return fail("orch.findings.record", "a critic report holds at most 64 findings");
+    for (const auto& f : report.findings)
+        if (auto s = validateFinding(f); !s.ok()) return s.error();
+    if (report.basis.size() > 2000 || report.metrics.size() > 256 || report.unknowns.size() > 256)
+        return fail("orch.findings.record", "the report's basis, metrics or unknowns are too large");
+    if (report.findings.empty()) return std::size_t{0};
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; the findings are not saved");
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    auto tx = song.store().write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto row = w.task(task);
+    if (!row.ok()) return row.error();
+    if (!row.value()) return fail("orch.findings.task", "no durable task " + task.str());
+    const std::string bytes = reportJson(task, row.value()->role, report).dump();
+    const std::string hash = ws::contentHash(ws::BlobKind::Diagnostic, bytes);
+    auto evs = w.eventsFor(task.str());
+    if (!evs.ok()) return evs.error();
+    for (const auto& e : evs.value()) {
+        if (e.kind != kCriticFindingsEvent) continue;
+        auto p = Json::parse(e.payload);
+        if (p.ok() && p.value()["record"].asString() == hash) return std::size_t{0};
+    }
+    if (auto p = w.writeBlobs().put(ws::BlobKind::Diagnostic, bytes); !p.ok()) return p.error();
+    Json payload = Json::object();
+    payload["schema"] = Json(kCriticFindingsSchema);
+    payload["record"] = Json(hash);
+    payload["findings"] = Json(static_cast<std::int64_t>(report.findings.size()));
+    if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kCriticFindingsEvent, task.str(), payload.dump(), at}); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return std::size_t{1};
+}
+
+std::string NavigationTarget::text() const {
+    std::string t = (track.empty() ? std::string("all tracks") : track) + ", bars " + std::to_string(fromBar) + "-" + std::to_string(toBar);
+    if (!inSong) t += " (outside the song)";
+    else if (!sections.empty()) {
+        t += " (";
+        for (std::size_t i = 0; i < sections.size(); ++i) t += (i ? ", " : "") + sections[i];
+        t += ")";
+    }
+    if (!notes.empty()) {
+        t += ", notes";
+        for (StableId n : notes) t += " " + std::to_string(n);
+    }
+    if (!missingNotes.empty()) {
+        t += ", no longer present:";
+        for (StableId n : missingNotes) t += " " + std::to_string(n);
+    }
+    return t;
+}
+
+NavigationTarget resolveTarget(const Composition& score, const std::string& track, int bar, int bars, const std::vector<StableId>& notes) {
+    NavigationTarget t;
+    t.track = track;
+    t.fromBar = std::max(1, bar);
+    t.toBar = t.fromBar + std::max(1, bars) - 1;
+    t.fromTick = score.timeMap.barToTick(t.fromBar - 1);
+    t.toTick = score.timeMap.barToTick(t.toBar);
+    int length = 0;
+    for (const auto& s : score.sections) {
+        const int from = s.startBar + 1, to = s.startBar + s.bars;
+        length = std::max(length, to);
+        if (s.bars > 0 && from <= t.toBar && to >= t.fromBar) t.sections.push_back(s.label);
+    }
+    std::set<StableId> present;
+    Tick end = 0;
+    for (const auto& tr : score.tracks)
+        for (const auto& n : tr.notes) {
+            present.insert(n.id);
+            end = std::max(end, n.end());
+        }
+    if (end > 0) length = std::max(length, score.timeMap.tickToBar(end - 1).bar + 1);
+    t.inSong = t.fromBar <= length;
+    if (!t.inSong) t.sections.clear();
+    for (StableId n : notes) (present.count(n) ? t.notes : t.missingNotes).push_back(n);
+    return t;
+}
+
+std::vector<std::string> metricCaveats(std::string_view metric) {
+    const auto* spec = analysis::findMetricSpec(std::string(metric));
+    if (!spec) return {kUnregisteredMetricCaveat};
+    std::vector<std::string> c;
+    c.push_back("What a higher value means: " + spec->direction);
+    c.push_back(spec->kind == analysis::MetricKind::Descriptor
+                    ? "Kind: descriptor - a neutral measurement of a property."
+                    : "Kind: conformance - high values follow a conventional stylistic preference, not a judgement of taste.");
+    c.push_back("Advisory range of the normalized value: " + num(spec->targetLow) + " to " + num(spec->targetHigh) + " (genre-neutral, advisory only).");
+    if (!spec->unknownWhen.empty()) c.push_back("Unknown when: " + spec->unknownWhen);
+    c.push_back(kMeasurementBasis);
+    return c;
+}
+
+std::string AgentFinding::where() const { return target.text(); }
+
+std::string AgentFinding::text() const {
+    std::string t = severity ? std::string(severityLevelName(level)) + " severity (" + num(*severity) + ")" : std::string("severity not recorded");
+    t += " - " + role + " (" + std::string(findingSourceName(source)) + ", task " + taskKey + ") - " + where() + ": " + explanation;
+    if (value && typical) {
+        t += " [" + metric + " measured " + num(*value) + " against a typical " + num(*typical);
+        if (deviation) t += ", deviation " + num(*deviation);
+        t += "]";
+    }
+    if (locked) t += " The material is locked.";
+    if (!suggestion.empty()) t += " Suggestion (advisory): " + suggestion;
+    return t;
+}
+
+std::string FindingsView::text() const {
+    std::string t = "Findings of session " + session.str() + " on branch " + branch + ": " + std::to_string(findings.size()) + "\n";
+    if (findings.empty()) t += "No findings were recorded for this session.\n";
+    for (const auto& f : findings) t += "- " + f.text() + "\n";
+    for (const auto& n : notes) t += "Note: " + n + "\n";
+    return t;
+}
+
+Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionService& sessions, const ws::SessionId& session) {
+    auto sv = sessions.load(session);
+    if (!sv.ok()) return sv.error();
+    const auto& v = sv.value();
+    auto head = song.snapshot(v.record.branch.str());
+    if (!head.ok()) return head.error();
+    const Composition& score = head.value().envelope.score;
+    FindingsView out;
+    out.session = session;
+    out.branch = head.value().branch.name;
+    auto rd = song.store().read();
+    if (!rd.ok()) return rd.error();
+    auto& r = *rd.value();
+    for (const auto& task : v.tasks) {
+        auto evs = r.eventsFor(task.record.id.str());
+        if (!evs.ok()) return evs.error();
+        auto base = [&](FindingSource src, const ws::EventRecord& e) {
+            AgentFinding f;
+            f.source = src;
+            f.task = task.record.id;
+            f.taskKey = task.key;
+            f.role = task.record.role;
+            f.at = e.createdAt;
+            return f;
+        };
+        auto note = [&](const std::string& what, const Error& err) {
+            out.notes.push_back("task " + task.key + ": " + what + " could not be read (" + err.code + ")");
+        };
+        for (const auto& e : evs.value()) {
+            if (e.kind == kCriticFindingsEvent) {
+                auto p = Json::parse(e.payload);
+                if (!p.ok()) {
+                    note("a critic findings event", p.error());
+                    continue;
+                }
+                const std::string hash = p.value()["record"].asString();
+                auto bytes = r.blobs().get(hash, ws::BlobKind::Diagnostic);
+                if (!bytes.ok()) {
+                    note("critic findings record " + shortHash(hash), bytes.error());
+                    continue;
+                }
+                auto j = Json::parse(bytes.value());
+                if (!j.ok() || j.value()["schema"].asString() != kCriticFindingsSchema || !j.value()["findings"].isArray()) {
+                    note("critic findings record " + shortHash(hash), Error{"orch.findings.record", "malformed"});
+                    continue;
+                }
+                for (const auto& x : j.value()["findings"].asArray()) {
+                    AgentFinding f = base(FindingSource::Critic, e);
+                    f.record = hash;
+                    f.metric = x["metric"].asString();
+                    f.kind = x["kind"].asString();
+                    f.bar = static_cast<int>(x["bar"].asInt(1));
+                    f.bars = static_cast<int>(x["bars"].asInt(1));
+                    f.track = x["track"].asString();
+                    if (x["value"].isNumber()) f.value = x["value"].asDouble();
+                    if (x["typical"].isNumber()) f.typical = x["typical"].asDouble();
+                    if (x["deviation"].isNumber()) f.deviation = x["deviation"].asDouble();
+                    if (x["severity"].isNumber()) f.severity = x["severity"].asDouble();
+                    if (x["confidence"].isNumber()) f.confidence = x["confidence"].asDouble();
+                    for (const auto& n : x["noteIds"].asArray()) f.noteIds.push_back(static_cast<StableId>(n.asInt()));
+                    f.locked = x["locked"].isBool() && x["locked"].asBool();
+                    f.explanation = x["text"].asString();
+                    f.suggestion = x["suggestion"].asString();
+                    out.findings.push_back(std::move(f));
+                }
+            } else if (e.kind == kCandidateRationaleEvent) {
+                auto p = Json::parse(e.payload);
+                if (!p.ok()) {
+                    note("a rationale event", p.error());
+                    continue;
+                }
+                const std::string hash = p.value()["record"].asString();
+                auto bytes = r.blobs().get(hash, ws::BlobKind::Candidate);
+                if (!bytes.ok()) {
+                    note("rationale record " + shortHash(hash), bytes.error());
+                    continue;
+                }
+                auto j = Json::parse(bytes.value());
+                if (!j.ok() || j.value()["schema"].asString() != kCandidateRationaleSchema || !j.value()["findings"].isArray()) {
+                    note("rationale record " + shortHash(hash), Error{"orch.rationale.record", "malformed"});
+                    continue;
+                }
+                for (const auto& x : j.value()["findings"].asArray()) {
+                    AgentFinding f = base(FindingSource::Result, e);
+                    f.record = hash;
+                    f.kind = "stated";
+                    f.candidate = j.value()["candidate"].asString();
+                    f.track = x["track"].asString();
+                    f.bar = static_cast<int>(x["bar"].asInt(1));
+                    f.bars = 1;
+                    f.explanation = x["message"].asString();
+                    out.findings.push_back(std::move(f));
+                }
+            } else if (e.kind == kCritiqueRoundEvent) {
+                auto p = Json::parse(e.payload);
+                if (!p.ok()) {
+                    note("a critique round record", p.error());
+                    continue;
+                }
+                auto round = critiqueRoundFromJson(p.value());
+                if (!round.ok()) {
+                    note("a critique round record", round.error());
+                    continue;
+                }
+                const auto& c = round.value().citation;
+                AgentFinding f = base(FindingSource::CritiqueRound, e);
+                f.record = e.id.str();
+                f.metric = c.metric;
+                f.kind = c.kind;
+                f.track = c.track;
+                f.bar = c.bar;
+                f.bars = c.bars;
+                f.value = c.value;
+                f.typical = c.typical;
+                f.deviation = c.deviation;
+                f.explanation = "Critique round " + std::to_string(round.value().round) + " of loop " + round.value().loop + " targeted " + c.metric +
+                                " (" + c.kind + " slice); the round was " + (round.value().kept ? "kept" : "rolled back") +
+                                (round.value().reason.empty() ? std::string() : ": " + round.value().reason) + ".";
+                out.findings.push_back(std::move(f));
+            }
+        }
+    }
+    for (auto& f : out.findings) {
+        f.level = severityLevelOf(f.severity);
+        f.caveats = f.metric.empty() ? std::vector<std::string>{kStatedFindingCaveat} : metricCaveats(f.metric);
+        f.target = resolveTarget(score, f.track, f.bar, f.bars, f.noteIds);
+    }
+    std::stable_sort(out.findings.begin(), out.findings.end(), [](const AgentFinding& a, const AgentFinding& b) {
+        if (a.severity.has_value() != b.severity.has_value()) return a.severity.has_value();
+        if (a.severity && b.severity && *a.severity != *b.severity) return *a.severity > *b.severity;
+        if (a.bar != b.bar) return a.bar < b.bar;
+        if (a.track != b.track) return a.track < b.track;
+        return sourceOrder(a.source) < sourceOrder(b.source);
+    });
+    return out;
+}
+
+}  // namespace mg::orch

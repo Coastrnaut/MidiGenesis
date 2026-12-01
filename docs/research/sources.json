@@ -12272,6 +12272,156 @@
       ]
     },
     {
+      "id": "S850",
+      "category": "hci",
+      "title": "People + AI Guidebook: Explainability + Trust",
+      "authors": "Google PAIR (People + AI Research)",
+      "year": "n.d.",
+      "venue": "Google PAIR, People + AI Guidebook (pair.withgoogle.com)",
+      "doi": "none",
+      "url": "https://pair.withgoogle.com/chapter/explainability-trust/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-472 research)",
+      "claim": "Explanations should help people calibrate trust; confidence should be shown only when it informs decisions, and a categorical display (for example high, medium, low) needs defined cut-offs; systems should admit gaps in their data rather than overstate certainty.",
+      "locator": "Manage influence on user decisions (confidence display formats); Help users calibrate their trust",
+      "method": "Practitioner design guidance from Google's PAIR team.",
+      "limitations": "Guidance, not a controlled study; no publication date shown on the page; general AI products, not music tools.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Showing severity only as recorded, as words with fixed cut-offs, and saying 'severity not recorded' otherwise, avoids implying certainty the records do not hold.",
+      "alternatives": "Numeric severity only (rejected: needs context to read); derive a severity for records without one (rejected: invents a judgement).",
+      "test": "tests/core_standalone/agent_findings_check.cpp (levels and 'not recorded'); tests/gui/test_agent_findings_panel.cpp (severity words)",
+      "decision": "MG-472: severity levels high >= 0.67, medium >= 0.34, low otherwise, only from a recorded severity; other findings say 'severity not recorded'.",
+      "informs": [
+        "MG-472"
+      ]
+    },
+    {
+      "id": "S851",
+      "category": "design-system",
+      "title": "Visual Studio Code documentation: Code navigation and editing (Errors & warnings)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "code.visualstudio.com documentation",
+      "doi": "none",
+      "url": "https://code.visualstudio.com/docs/editing/editingevolved",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-472 research)",
+      "claim": "Errors and warnings from tasks, language services or linters are rendered inline at their location and in the overview ruler, summarized in the status bar, listed in a Problems panel opened by keyboard shortcut, and stepped through with keyboard commands that show the problem in place.",
+      "locator": "Errors & warnings",
+      "method": "Official product documentation.",
+      "limitations": "Describes a code editor, not a music editor; the page does not state that clicking a Problems entry jumps to it.",
+      "provenance_license": "Paraphrased; nothing copied; no UI code or artwork reused.",
+      "design_hypothesis": "A single findings list where every entry carries its exact location and can be activated by keyboard to jump there lets a musician move from a finding to the bars and notes it names without searching.",
+      "alternatives": "Locations as text only (rejected: no direct navigation); overlays only in the roll (deferred: MG-470 timeline and the shell).",
+      "test": "tests/core_standalone/agent_findings_check.cpp (navigation target oracle); tests/gui/test_agent_findings_panel.cpp (Enter and double-click emit the target)",
+      "decision": "MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.",
+      "informs": [
+        "MG-472"
+      ]
+    },
+    {
+      "id": "S852",
+      "category": "api-spec",
+      "title": "PROV-O: The PROV Ontology",
+      "authors": "Timothy Lebo, Satya Sahoo, Deborah McGuinness (eds.), W3C",
+      "year": "2013",
+      "venue": "W3C Recommendation, 30 April 2013",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-o/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-473 research)",
+      "claim": "PROV-O's starting-point terms describe provenance with three classes - Entity, Activity and Agent - and properties such as used, wasGeneratedBy, wasDerivedFrom, wasAssociatedWith and wasInformedBy, so that what an activity consumed, what it produced, who was responsible and which earlier activity informed it can be traced.",
+      "locator": "Section 3.1 Starting Point Terms; Section 4.1",
+      "method": "W3C Recommendation (standard specification).",
+      "limitations": "An ontology for provenance interchange, not a user interface guideline; MidiGenesis uses its concepts, not its RDF serialization.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Showing each task as an activity that used a base version, generated candidates, was associated with a role and provider profile and was informed by its prerequisite tasks lets the person trace the actual hand-offs without any conversation text.",
+      "alternatives": "Show prior conversations as the hand-off (rejected: section 6 requires structured state; transcripts are optional and off by default); a re-planned graph (rejected: must trace the stored graph).",
+      "test": "tests/core_standalone/agent_handoff_check.cpp (inputs, outputs, stored edges and traces oracle); tests/gui/test_agent_handoff_panel.cpp",
+      "decision": "MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.",
+      "informs": [
+        "MG-473"
+      ]
+    },
+    {
+      "id": "S853",
+      "category": "daw-practice",
+      "title": "About merge conflicts (GitHub Docs)",
+      "authors": "GitHub",
+      "year": "2026",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-474 research)",
+      "claim": "Merges usually happen automatically, but when competing changes touch the same lines (or one side deletes what the other edits) the tool cannot safely decide which version to keep; the merge stays blocked until a person resolves every conflict by choosing the content that remains.",
+      "locator": "Merge conflicts; Resolving merge conflicts",
+      "method": "Official product documentation.",
+      "limitations": "Text files and version control, not music; describes one product's workflow.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Listing each collision of specialist proposals with its exact overlap and offering only compare, rebase (replay when nothing overlaps) and reject keeps the person in charge of conflicting music and never combines it silently.",
+      "alternatives": "Automatic merge of both proposals (rejected: AutoCreator section 5 forbids automatic merging of conflicting notes); last-writer-wins (rejected: silently drops work).",
+      "test": "tests/core_standalone/task_conflicts_check.cpp (exactly compare/rebase/reject, conflict recorded instead of merged); tests/gui/test_task_conflict_panel.cpp (no merge button)",
+      "decision": "MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.",
+      "informs": [
+        "MG-474"
+      ]
+    },
+    {
+      "id": "S854",
+      "category": "daw-practice",
+      "title": "About pull request reviews (GitHub Docs)",
+      "authors": "GitHub",
+      "year": "2026",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-475 research)",
+      "claim": "A review ends in one of three decisions - comment, approve or request changes - and review conversations appear in the pull request timeline so the team can track feedback and decisions.",
+      "locator": "Review decision types; review conversations in the timeline",
+      "method": "Official product documentation.",
+      "limitations": "Code review, not music; the page does not describe dismissed reviews or retention details.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Summarizing every specialist output as a small set of outcomes (accepted, rejected, revision requested, withdrawn, waiting) with the recorded reason, while the full artifact stays on record, lets the person review a session at a glance without losing the details.",
+      "alternatives": "A free-text narrative written by a model (rejected: could invent reasons); listing only accepted outputs (rejected: hides rejected and withdrawn work).",
+      "test": "tests/core_standalone/result_summaries_check.cpp (outcome and reason oracle, artifacts verified); tests/gui/test_result_summary_panel.cpp",
+      "decision": "MG-475: every output with its outcome and recorded reason (or 'no reason recorded'), referencing the stored artifact; result summaries quoted only under their heading.",
+      "informs": [
+        "MG-475"
+      ]
+    },
+    {
+      "id": "S855",
+      "category": "orchestration",
+      "title": "Event Sourcing pattern (Azure Architecture Center)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Azure Architecture Center (page dated 2026-03-27)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-476 research)",
+      "claim": "An append-only event store is the system of record; materialized views are read-only projections that can be regenerated by replaying events; events are immutable and never updated (only compensated by new events); adding timestamps and incremental identifiers keeps the order of events for an entity.",
+      "locator": "Solution; Pattern advantages; Problems and considerations (Versioning events, Event ordering)",
+      "method": "Vendor architecture guidance.",
+      "limitations": "Architecture guidance for distributed systems, not user interface research; MidiGenesis applies the projection idea to one session's records.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A stage history built only as a projection of the stored session events and checkpoints is identical after reopening and cannot show completions or times that were never recorded.",
+      "alternatives": "Infer stage completion from task states (rejected: recomputed history); estimate times (rejected: imaginary history).",
+      "test": "tests/core_standalone/stage_history_check.cpp (entries equal stored events, reopen byte-identical, no completion from tasks); tests/gui/test_stage_history_panel.cpp",
+      "decision": "MG-476: stage rows only from recorded stage changes, timeline of session events and branch checkpoints in stored order with recorded UTC times.",
+      "informs": [
+        "MG-476"
+      ]
+    },
+    {
       "id": "S870",
       "category": "api-spec",
       "title": "git-log: show commit logs",
@@ -14821,6 +14971,32 @@
     "MG-390": {
       "sources": [
         "S874"
+      ]
+    },
+    "MG-472": {
+      "sources": [
+        "S850",
+        "S851"
+      ]
+    },
+    "MG-473": {
+      "sources": [
+        "S852"
+      ]
+    },
+    "MG-474": {
+      "sources": [
+        "S853"
+      ]
+    },
+    "MG-475": {
+      "sources": [
+        "S854"
+      ]
+    },
+    "MG-476": {
+      "sources": [
+        "S855"
       ]
     }
   },
