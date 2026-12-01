@@ -215,6 +215,8 @@ public:
     // "Saving..." while a store is in flight and never "Saved" before the commit.
     bool storesOffUiThread() const;
     bool storeInFlight() const;
+    // Measurement hook (default true): false keeps every store on the calling thread (the pre-MG-547 behaviour).
+    void setOffThreadStoreAllowed(bool allowed);
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
@@ -270,6 +272,7 @@ private:
     UndoHistory history_{200};
     QString path_, journalPath_;
     bool dirty_ = false;
+    bool offThreadAllowed_ = true;  // MG-547
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
     std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states
