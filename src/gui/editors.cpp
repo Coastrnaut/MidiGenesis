@@ -226,6 +226,11 @@ TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(pare
     connect(this, &QTableWidget::cellClicked, this, [this](int row, int) {
         if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
     });
+    // MG-527: keyboard track switch: arrow to a row and press Enter (item activation).
+    connect(this, &QAbstractItemView::activated, this, [this](const QModelIndex& ix) {
+        const int row = ix.row();
+        if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
+    });
     refresh();
 }
 void TrackPanel::refresh() {

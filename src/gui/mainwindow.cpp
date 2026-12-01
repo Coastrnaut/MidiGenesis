@@ -254,7 +254,8 @@ void MainWindow::buildMenus() {
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
     file->addSeparator();
-    act(file, tr("&Quit"), "actionQuit", QKeySequence::Quit, [this] { close(); });
+    // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
+    act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
     act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
     act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
@@ -301,26 +302,69 @@ void MainWindow::buildMenus() {
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
     });
-    auto* transport = menuBar()->addMenu(tr("&Transport"));
+    act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
+        KeyboardShortcutsDialog dlg(keymap_, this);
+        dlg.exec();
+    });
+    // MG-527: Tools keeps Alt+T (Windows convention); Transport moved from the conflicting Alt+T to Alt+N.
+    auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
     auto* view = menuBar()->addMenu(tr("&View"));
-    act(view, tr("Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
-    act(view, tr("Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
-    act(view, tr("High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
-    auto* rm = act(view, tr("Reduce motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
+    // MG-527: every View command has a distinct access key.
+    act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
+    act(view, tr("&Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
+    act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
+    auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
-    act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
+    act(view, tr("&Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
     });
-    act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+    act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
-    act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    // MG-527: reopen every panel from the keyboard (12 had no menu command); show, raise in its tab group, focus inside.
+    auto* panels = view->addMenu(tr("&Panels"));
+    act(panels, tr("&Tracks"), "actionShowTracks", QKeySequence(), [this] { showPanel("dockTracks"); });
+    act(panels, tr("&Chords"), "actionShowChords", QKeySequence(), [this] { showPanel("dockChords"); });
+    act(panels, tr("&Quality"), "actionShowQuality", QKeySequence(), [this] { showPanel("dockQuality"); });
+    act(panels, tr("&Variations"), "actionShowVariations", QKeySequence(), [this] { showPanel("dockVariations"); });
+    act(panels, tr("&Models"), "actionShowModels", QKeySequence(), [this] { showPanel("dockModels"); });
+    act(panels, tr("&Evaluation"), "actionShowEvaluation", QKeySequence(), [this] { showPanel("dockEvaluation"); });
+    act(panels, tr("M&GL plan"), "actionShowMgl", QKeySequence(), [this] { showPanel("dockMgl"); });
+    act(panels, tr("Ge&nerators"), "actionShowGenerators", QKeySequence(), [this] { showPanel("dockGenerators"); });
+    act(panels, tr("Composer &session"), "actionShowComposerSession", QKeySequence(), [this] { showPanel("dockComposerSession"); });
+    act(panels, tr("&Provider studio"), "actionShowProviderStudio", QKeySequence(), [this] { showPanel("dockProviderStudio"); });
+    act(panels, tr("&Jobs"), "actionShowJobs", QKeySequence(), [this] { showPanel("dockJobs"); });
+    act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });
     auto* help = menuBar()->addMenu(tr("&Help"));
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
+    // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
+    keymap_ = new KeyActionMap(this);
+    {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        const QStringList skipped = keymap_->load(*s);
+        if (!skipped.isEmpty())
+            statusBar()->showMessage(tr("Keyboard shortcuts: %1 saved binding(s) ignored, defaults kept (%2). See Tools > Keyboard shortcuts.")
+                                         .arg(skipped.size())
+                                         .arg(skipped.join(QStringLiteral("; "))));
+    }
+    connect(keymap_, &KeyActionMap::bindingsChanged, this, [this] {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        keymap_->save(*s);
+        s->sync();
+    });
+}
+
+void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    auto* d = findChild<QDockWidget*>(dockName);
+    if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
+    d->show();
+    d->raise();
+    focusFirstIn(d->widget());
 }
 
 void MainWindow::togglePlayback() {

@@ -51,16 +51,36 @@
       "mnemonic": "T",
       "actions": [
         "action:actionExtensions",
-        "action:actionGenerateExtension"
+        "action:actionGenerateExtension",
+        "action:actionKeyboardShortcuts"
       ]
     },
     {
       "id": "menu:Transport",
       "title": "Transport",
-      "mnemonic": "T",
+      "mnemonic": "N",
       "actions": [
         "action:actionPlay",
         "action:actionStop"
+      ]
+    },
+    {
+      "id": "menu:View/Panels",
+      "title": "View/Panels",
+      "mnemonic": "P",
+      "actions": [
+        "action:actionShowTracks",
+        "action:actionShowChords",
+        "action:actionShowQuality",
+        "action:actionShowVariations",
+        "action:actionShowModels",
+        "action:actionShowEvaluation",
+        "action:actionShowMgl",
+        "action:actionShowGenerators",
+        "action:actionShowComposerSession",
+        "action:actionShowProviderStudio",
+        "action:actionShowJobs",
+        "action:actionShowLibrary"
       ]
     },
     {
@@ -153,8 +173,8 @@
       "text": "Quit",
       "objectName": "actionQuit",
       "mnemonic": "Q",
-      "shortcut": "Exit",
-      "shortcut_native": "Exit",
+      "shortcut": "Ctrl+Q",
+      "shortcut_native": "Ctrl+Q",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -244,6 +264,18 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionKeyboardShortcuts",
+      "menu": "menu:Tools",
+      "text": "Keyboard shortcuts...",
+      "objectName": "actionKeyboardShortcuts",
+      "mnemonic": "K",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionPlay",
       "menu": "menu:Transport",
       "text": "Play/Pause",
@@ -272,7 +304,7 @@
       "menu": "menu:View",
       "text": "Light theme",
       "objectName": "actionThemeLight",
-      "mnemonic": "",
+      "mnemonic": "L",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -284,7 +316,7 @@
       "menu": "menu:View",
       "text": "Dark theme",
       "objectName": "actionThemeDark",
-      "mnemonic": "",
+      "mnemonic": "D",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -296,7 +328,7 @@
       "menu": "menu:View",
       "text": "High contrast",
       "objectName": "actionThemeHighContrast",
-      "mnemonic": "",
+      "mnemonic": "H",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -308,7 +340,7 @@
       "menu": "menu:View",
       "text": "Reduce motion",
       "objectName": "actionReducedMotion",
-      "mnemonic": "",
+      "mnemonic": "M",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": true,
@@ -320,7 +352,7 @@
       "menu": "menu:View",
       "text": "Instrument preview",
       "objectName": "actionInstrumentPreview",
-      "mnemonic": "",
+      "mnemonic": "I",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -332,7 +364,7 @@
       "menu": "menu:View",
       "text": "Composer workbench",
       "objectName": "actionComposerWorkbench",
-      "mnemonic": "",
+      "mnemonic": "W",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -344,12 +376,156 @@
       "menu": "menu:View",
       "text": "Save layout",
       "objectName": "actionSaveLayout",
-      "mnemonic": "",
+      "mnemonic": "Y",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
+    },
+    {
+      "id": "action:actionShowTracks",
+      "menu": "menu:View/Panels",
+      "text": "Tracks",
+      "objectName": "actionShowTracks",
+      "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockTracks"
+    },
+    {
+      "id": "action:actionShowChords",
+      "menu": "menu:View/Panels",
+      "text": "Chords",
+      "objectName": "actionShowChords",
+      "mnemonic": "C",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockChords"
+    },
+    {
+      "id": "action:actionShowQuality",
+      "menu": "menu:View/Panels",
+      "text": "Quality",
+      "objectName": "actionShowQuality",
+      "mnemonic": "Q",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockQuality"
+    },
+    {
+      "id": "action:actionShowVariations",
+      "menu": "menu:View/Panels",
+      "text": "Variations",
+      "objectName": "actionShowVariations",
+      "mnemonic": "V",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockVariations"
+    },
+    {
+      "id": "action:actionShowModels",
+      "menu": "menu:View/Panels",
+      "text": "Models",
+      "objectName": "actionShowModels",
+      "mnemonic": "M",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockModels"
+    },
+    {
+      "id": "action:actionShowEvaluation",
+      "menu": "menu:View/Panels",
+      "text": "Evaluation",
+      "objectName": "actionShowEvaluation",
+      "mnemonic": "E",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockEvaluation"
+    },
+    {
+      "id": "action:actionShowMgl",
+      "menu": "menu:View/Panels",
+      "text": "MGL plan",
+      "objectName": "actionShowMgl",
+      "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockMgl"
+    },
+    {
+      "id": "action:actionShowGenerators",
+      "menu": "menu:View/Panels",
+      "text": "Generators",
+      "objectName": "actionShowGenerators",
+      "mnemonic": "N",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockGenerators"
+    },
+    {
+      "id": "action:actionShowComposerSession",
+      "menu": "menu:View/Panels",
+      "text": "Composer session",
+      "objectName": "actionShowComposerSession",
+      "mnemonic": "S",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockComposerSession"
+    },
+    {
+      "id": "action:actionShowProviderStudio",
+      "menu": "menu:View/Panels",
+      "text": "Provider studio",
+      "objectName": "actionShowProviderStudio",
+      "mnemonic": "P",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockProviderStudio"
+    },
+    {
+      "id": "action:actionShowJobs",
+      "menu": "menu:View/Panels",
+      "text": "Jobs",
+      "objectName": "actionShowJobs",
+      "mnemonic": "J",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockJobs"
+    },
+    {
+      "id": "action:actionShowLibrary",
+      "menu": "menu:View/Panels",
+      "text": "Library",
+      "objectName": "actionShowLibrary",
+      "mnemonic": "L",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:dockLibrary"
     },
     {
       "id": "action:actionAbout",
@@ -377,7 +553,7 @@
       "accessible_name": "Tracks",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowTracks",
       "controls": [
         "control:dockTracks/trackPanel"
       ]
@@ -394,7 +570,7 @@
       "accessible_name": "Chords",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowChords",
       "controls": [
         "control:dockChords/chordEditor"
       ]
@@ -416,7 +592,7 @@
       "accessible_name": "Quality",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowQuality",
       "controls": [
         "control:dockQuality/QTableWidget:Metrics"
       ]
@@ -438,7 +614,7 @@
       "accessible_name": "Variations",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowVariations",
       "controls": [
         "control:dockVariations/QTableWidget:Candidates",
         "control:dockVariations/QPushButton:Use selected"
@@ -463,7 +639,7 @@
       "accessible_name": "Models",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowModels",
       "controls": [
         "control:dockModels/QTableWidget:Model manifest entries",
         "control:dockModels/QLineEdit:http://127.0.0.1:1234/v1 (optional local",
@@ -520,7 +696,7 @@
       "accessible_name": "Evaluation",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowEvaluation",
       "controls": [
         "control:dockEvaluation/QTabWidget:Plot ; Self-similarity ; Curves ; Tracks",
         "control:dockEvaluation/QTableView:Self-similarity matrix",
@@ -551,7 +727,7 @@
       "accessible_name": "MGL plan",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowMgl",
       "controls": [
         "control:dockMgl/mglCheck",
         "control:dockMgl/mglFormat",
@@ -583,7 +759,7 @@
       "accessible_name": "Generators",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowGenerators",
       "controls": [
         "control:dockGenerators/generatorSearch",
         "control:dockGenerators/generatorCategory",
@@ -626,7 +802,7 @@
       "accessible_name": "Composer session",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowComposerSession",
       "controls": [
         "control:dockComposerSession/sessionGenre",
         "control:dockComposerSession/sessionDuration",
@@ -663,7 +839,7 @@
       "accessible_name": "Provider studio",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowProviderStudio",
       "controls": [
         "control:dockProviderStudio/studioMode",
         "control:dockProviderStudio/studioCheck",
@@ -739,7 +915,7 @@
       "accessible_name": "Jobs",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowJobs",
       "controls": [
         "control:dockJobs/QTableWidget:Jobs"
       ]
@@ -814,7 +990,7 @@
       "accessible_name": "Library",
       "closable": true,
       "floatable": true,
-      "menu_action": "",
+      "menu_action": "action:actionShowLibrary",
       "controls": [
         "control:dockLibrary/QLineEdit:Search library",
         "control:dockLibrary/QTableWidget:Library results",
@@ -889,6 +1065,27 @@
         "control:ExtensionsDialog/extensionDisable",
         "control:ExtensionsDialog/extensionRescan",
         "control:ExtensionsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:KeyboardShortcutsDialog",
+      "kind": "live",
+      "class": "mg::gui::KeyboardShortcutsDialog",
+      "title": "Keyboard shortcuts",
+      "modal": true,
+      "entries": [
+        "action:actionKeyboardShortcuts"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:KeyboardShortcutsDialog/keymapTable",
+        "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
+        "control:KeyboardShortcutsDialog/keymapAssign",
+        "control:KeyboardShortcutsDialog/keymapClear",
+        "control:KeyboardShortcutsDialog/keymapReset",
+        "control:KeyboardShortcutsDialog/QPushButton:Close"
       ]
     },
     {
@@ -2159,7 +2356,7 @@
       "owner": "dock:dockGenerators",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Export MIDI... (Alt+E)",
+      "text": "Export MIDI... (Alt+X)",
       "tool_tip": "",
       "accessible_name": "Export preview as MIDI",
       "has_object_name": true,
@@ -3595,6 +3792,90 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/keymapTable",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Commands and their shortcuts",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "Press shortcut",
+      "tool_tip": "",
+      "accessible_name": "",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/keymapAssign",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Assign",
+      "tool_tip": "",
+      "accessible_name": "Assign the new key to the selected command",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/keymapClear",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Clear",
+      "tool_tip": "",
+      "accessible_name": "Remove the shortcut of the selected command",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/keymapReset",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reset all",
+      "tool_tip": "",
+      "accessible_name": "Reset every shortcut to its default",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardShortcutsDialog/QPushButton:Close",
+      "owner": "dialog:KeyboardShortcutsDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -3631,11 +3912,11 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockGenerators/Alt+E",
+      "id": "shortcut:dock:dockGenerators/Alt+X",
       "owner": "dock:dockGenerators",
       "kind": "QShortcut",
-      "sequence": "Alt+E",
-      "sequence_native": "Alt+E",
+      "sequence": "Alt+X",
+      "sequence_native": "Alt+X",
       "context": "widget-with-children"
     },
     {
@@ -3675,12 +3956,6 @@
       ]
     },
     {
-      "sequence": "Alt+E",
-      "ids": [
-        "shortcut:dock:dockGenerators/Alt+E"
-      ]
-    },
-    {
       "sequence": "Alt+K",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+K"
@@ -3696,6 +3971,12 @@
       "sequence": "Alt+R",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+R"
+      ]
+    },
+    {
+      "sequence": "Alt+X",
+      "ids": [
+        "shortcut:dock:dockGenerators/Alt+X"
       ]
     },
     {
@@ -3723,6 +4004,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Q",
+      "ids": [
+        "action:actionQuit"
+      ]
+    },
+    {
       "sequence": "Ctrl+R",
       "ids": [
         "action:actionRegenerate"
@@ -3747,12 +4034,6 @@
       ]
     },
     {
-      "sequence": "Exit",
-      "ids": [
-        "action:actionQuit"
-      ]
-    },
-    {
       "sequence": "Space",
       "ids": [
         "action:actionPlay"
@@ -3760,26 +4041,14 @@
     }
   ],
   "gaps": {
-    "docks_without_menu_action": [
-      "dock:dockTracks",
-      "dock:dockChords",
-      "dock:dockQuality",
-      "dock:dockVariations",
-      "dock:dockModels",
-      "dock:dockEvaluation",
-      "dock:dockMgl",
-      "dock:dockGenerators",
-      "dock:dockComposerSession",
-      "dock:dockProviderStudio",
-      "dock:dockJobs",
-      "dock:dockLibrary"
-    ],
+    "docks_without_menu_action": [],
     "actions_without_shortcut": [
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionGenerateExtension",
+      "action:actionKeyboardShortcuts",
       "action:actionThemeLight",
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
@@ -3787,6 +4056,18 @@
       "action:actionInstrumentPreview",
       "action:actionComposerWorkbench",
       "action:actionSaveLayout",
+      "action:actionShowTracks",
+      "action:actionShowChords",
+      "action:actionShowQuality",
+      "action:actionShowVariations",
+      "action:actionShowModels",
+      "action:actionShowEvaluation",
+      "action:actionShowMgl",
+      "action:actionShowGenerators",
+      "action:actionShowComposerSession",
+      "action:actionShowProviderStudio",
+      "action:actionShowJobs",
+      "action:actionShowLibrary",
       "action:actionAbout"
     ],
     "controls_without_accessible_name": [],
@@ -3817,26 +4098,13 @@
       "control:CompositionWizard/QPushButton:Apply prompt",
       "control:CompositionWizard/QPushButton:OK",
       "control:CompositionWizard/QPushButton:Cancel",
-      "control:ExtensionsDialog/QPushButton:Close"
+      "control:ExtensionsDialog/QPushButton:Close",
+      "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
+      "control:KeyboardShortcutsDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
-    "duplicate_mnemonics": [
-      {
-        "scope": "menubar",
-        "mnemonic": "T",
-        "ids": [
-          "menu:Tools",
-          "menu:Transport"
-        ]
-      }
-    ],
-    "local_shortcuts_shadowing_menu_mnemonics": [
-      {
-        "sequence": "Alt+E",
-        "id": "shortcut:dock:dockGenerators/Alt+E",
-        "menu": "menu:Edit"
-      }
-    ],
+    "duplicate_mnemonics": [],
+    "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
       "dialog:QFileDialog:Export evaluation",
@@ -3851,10 +4119,10 @@
     ]
   },
   "counts": {
-    "menus": 7,
-    "actions": 23,
+    "menus": 8,
+    "actions": 36,
     "docks": 14,
-    "controls": 179,
-    "dialogs": 17
+    "controls": 185,
+    "dialogs": 18
   }
 }
