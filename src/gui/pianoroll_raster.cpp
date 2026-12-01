@@ -159,6 +159,16 @@ DrawList LayeredRollWidget::currentDrawList() const {
             dl.batches.insert(it, std::move(b));
         }
     }
+    // MG-414: in multi-track mode the scope is always visible as a banner (text, not colour only).
+    if (gesture_.scope().mode == EditMode::MultiTrack && !scopeText_.isEmpty()) {
+        DrawBatch t;
+        t.layer = DrawLayer::Label;
+        t.kind = CmdKind::Texts;
+        dl.styles.push_back({theme_.text, theme_.text, FillPattern::Solid, Outline::None});
+        t.style = std::uint32_t(dl.styles.size() - 1);
+        t.texts.push_back({4, 2, scopeText_.toStdString()});
+        dl.batches.push_back(std::move(t));
+    }
     return dl;
 }
 
@@ -174,7 +184,18 @@ void LayeredRollWidget::setEditScope(const EditScope& scope) {
         for (StableId t : scope.tracks) ids << QString::number(t);
         modeText_ = tr("Multi-track mode: editing tracks %1.").arg(ids.join(QStringLiteral(", ")));
     }
-    setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_);
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::setScopeDescription(const QString& text) {
+    scopeText_ = text;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::updateAccessibleText() {
+    QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_;
+    if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
+    setAccessibleDescription(d);
     update();
 }
 
@@ -192,13 +213,16 @@ void LayeredRollWidget::handle(const GestureResult& r) {
                 emit editRefused(QStringLiteral("pianoroll.no_sink"), statusText_);
                 break;
             }
-            const Status st = sink_->submit(r.edit, gesture_.scope());
+            const NoteEdit edit = r.edit;  // the sink may refresh the view (and this gesture) before returning
+            const Status st = sink_->submit(edit, gesture_.scope());
             if (st.ok()) {
-                statusText_ = QString::fromStdString(r.edit.label());
+                statusText_ = QString::fromStdString(edit.label());
                 emit editApplied(statusText_);
             } else {
                 statusText_ = QString::fromStdString(st.error().message);
                 emit editRefused(QString::fromStdString(st.error().code), statusText_);
+                if (st.error().code == "pianoroll.scope_unconfirmed")
+                    emit scopeConfirmationRequired(statusText_ + QLatin1Char(' ') + scopeText_);
             }
             break;
         }
@@ -235,6 +259,28 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         gesture_.cancel();
         update();
         return;
+    }
+    // MG-414 keyboard paths: each press is at most one edit through the same sink checks.
+    if (!scene_) return QWidget::keyPressEvent(e);
+    const bool shift = e->modifiers().testFlag(Qt::ShiftModifier);
+    const Tick beat = timeMap_ ? timeMap_->ppq() : 480;
+    switch (e->key()) {
+        case Qt::Key_Up: handle(gesture_.nudge(*scene_, 0, shift ? 12 : 1)); return;
+        case Qt::Key_Down: handle(gesture_.nudge(*scene_, 0, shift ? -12 : -1)); return;
+        case Qt::Key_Right: handle(gesture_.nudge(*scene_, beat, 0)); return;
+        case Qt::Key_Left: handle(gesture_.nudge(*scene_, -beat, 0)); return;
+        case Qt::Key_Plus:
+        case Qt::Key_Equal: handle(gesture_.changeVelocity(*scene_, 8)); return;
+        case Qt::Key_Minus: handle(gesture_.changeVelocity(*scene_, -8)); return;
+        case Qt::Key_Return:
+        case Qt::Key_Enter: emit scopeConfirmationRequested(); return;
+        case Qt::Key_A:
+            if (e->modifiers().testFlag(Qt::ControlModifier)) {
+                handle(gesture_.selectAll(*scene_));
+                return;
+            }
+            break;
+        default: break;
     }
     QWidget::keyPressEvent(e);
 }

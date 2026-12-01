@@ -66,11 +66,16 @@ public:
     const mg::roll::RollGesture& gesture() const { return gesture_; }
     QString modeText() const { return modeText_; }      // e.g. "Focus mode: editing track 6 only; other tracks are context."
     QString statusText() const { return statusText_; }  // last refusal or applied edit
+    // MG-414: scope description shown as a banner (multi-track mode) and in the accessible description.
+    void setScopeDescription(const QString& text);
+    QString scopeDescription() const { return scopeText_; }
 
 signals:
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
+    void scopeConfirmationRequested();                       // Enter pressed (MG-414)
+    void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -89,7 +94,8 @@ private:
     mg::roll::RenderTheme theme_;
     mg::roll::RollGesture gesture_;
     mg::roll::EditSink* sink_ = nullptr;
-    QString modeText_, statusText_;
+    QString modeText_, statusText_, scopeText_;
+    void updateAccessibleText();
     void handle(const mg::roll::GestureResult& r);
 };
 

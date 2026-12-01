@@ -182,6 +182,67 @@ GestureResult RollGesture::deleteSelection() {
     return r;
 }
 
+GestureResult RollGesture::selectAll(const Scene& scene) {
+    cancel();
+    std::vector<NoteTarget> all;
+    for (const auto& t : scene.tracks()) {
+        if (!scope_.contains(t.trackId)) continue;
+        for (const auto& n : t.items)
+            if (!n.locked) all.push_back({n.noteId, n.trackId});
+    }
+    std::sort(all.begin(), all.end(), [](const NoteTarget& a, const NoteTarget& b) { return a.noteId < b.noteId; });
+    const bool c = all != selection_;
+    selection_ = std::move(all);
+    return changed(c);
+}
+
+GestureResult RollGesture::nudge(const Scene& scene, Tick deltaTick, int deltaPitch) {
+    cancel();
+    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0;
+    int minPitch = kMaxPitch, maxPitch = kMinPitch;
+    for (const auto& t : selection_)
+        if (const NoteItem* n = scene.findNote(t.noteId)) {
+            minStart = std::min(minStart, n->start);
+            maxEnd = std::max(maxEnd, n->end());
+            minPitch = std::min(minPitch, n->pitch);
+            maxPitch = std::max(maxPitch, n->pitch);
+        }
+    if (maxEnd == 0) return {};
+    preview_.kind = EditKind::Move;
+    preview_.deltaTick = std::clamp<Tick>(deltaTick, -minStart, kMaxTick - maxEnd);
+    preview_.deltaPitch = std::clamp(deltaPitch, kMinPitch - minPitch, kMaxPitch - maxPitch);
+    GestureResult r;
+    if (preview_.deltaTick != 0 || preview_.deltaPitch != 0) {
+        r.kind = GestureResult::Kind::Edit;
+        r.edit = makeEdit(EditKind::Move);
+    }
+    preview_ = DragPreview{};
+    return r;
+}
+
+GestureResult RollGesture::changeVelocity(const Scene& scene, int deltaVelocity) {
+    cancel();
+    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    int minV = 127, maxV = 1;
+    bool any = false;
+    for (const auto& t : selection_)
+        if (const NoteItem* n = scene.findNote(t.noteId)) {
+            minV = std::min(minV, n->velocity);
+            maxV = std::max(maxV, n->velocity);
+            any = true;
+        }
+    if (!any) return {};
+    const int dv = std::clamp(deltaVelocity, 1 - minV, 127 - maxV);
+    GestureResult r;
+    if (dv != 0) {
+        r.kind = GestureResult::Kind::Edit;
+        r.edit = makeEdit(EditKind::Velocity);
+        r.edit.deltaVelocity = dv;
+    }
+    return r;
+}
+
 std::vector<PixelRect> previewRects(const Scene& scene, const Viewport& vp, const DragPreview& p) {
     std::vector<PixelRect> out;
     if (!p.active) return out;

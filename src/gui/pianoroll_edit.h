@@ -8,6 +8,8 @@
 // and gesture code do not change. Not wired into MainWindow (the old single-track roll stays the default editor).
 #include <QObject>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -29,11 +31,19 @@ public:
     void setLayers(const mg::roll::TrackLayerModel& layers);
     Status setActiveTrack(StableId trackId);  // errors as TrackLayerModel::setActive
     mg::roll::EditScope currentScope() const;
+    // MG-414 explicit multi-track editing (view state only; never saved in the song).
+    void setFocusMode();
+    void setMultiTrack(std::vector<StableId> chosen);
+    mg::roll::EditMode mode() const { return mode_; }
+    const std::vector<StableId>& chosenTracks() const { return chosen_; }
+    const std::string& confirmedToken() const { return confirmed_; }
+    QString scopeDescription() const;
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
 
     Status submit(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) override;
 
 public slots:
+    void confirmScope();  // confirms the CURRENT scope; any later scope change needs a new confirmation
     void refresh();  // rebuild scene from the document, reconcile layers, push scene/layers/scope to the view
 
 private:
@@ -41,6 +51,9 @@ private:
     LayeredRollWidget* view_;
     mg::roll::TrackLayerModel layers_;
     std::shared_ptr<const mg::roll::Scene> scene_;
+    mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;
+    std::vector<StableId> chosen_;
+    std::string confirmed_;
 };
 
 }  // namespace mg::gui
