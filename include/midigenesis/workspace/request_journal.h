@@ -11,6 +11,8 @@
 // The journal performs no network access and never dispatches requests. Part of mg_core: no Qt, no network.
 #include <cstddef>
 #include <functional>
+#include <string_view>
+#include <utility>
 #include <optional>
 #include <string>
 #include <vector>
@@ -65,6 +67,10 @@ struct IntentInput {
     std::string requestDigest;                      // SHA-256 hex of the exact request bytes (64 lowercase hex)
     std::optional<std::int64_t> budgetLimitMicros;  // the session's limit; the intent is refused above it
     std::optional<AttemptId> retryOf;               // MG-341: an explicit retry of an earlier attempt
+    // Integration with the MG-485 provider budget ledger (migration 0006): a reserved provider attempt that holds this
+    // request's money reservation. The journal then keeps no reservation of its own (reserveMicros must be 0) and
+    // every journal total reads the charge from the ledger row, so the request is charged exactly once.
+    std::optional<ProviderAttemptId> providerAttempt;
 };
 struct Intent {
     AttemptId attempt;
@@ -73,18 +79,43 @@ struct Intent {
 };
 // Proof that the dispatch mark of an attempt is committed. Only RequestJournal::beginDispatch creates one; a sender
 // (provider transport) takes a permit, so no request can be sent without a recorded intent and dispatch mark.
+// Move-only and single-use: it cannot be copied, a moved-from permit is spent, and consume() succeeds once, so a faulty
+// transport cannot send twice on one permit (one committed dispatch mark = at most one request).
 class DispatchPermit {
 public:
+    DispatchPermit(const DispatchPermit&) = delete;
+    DispatchPermit& operator=(const DispatchPermit&) = delete;
+    DispatchPermit(DispatchPermit&& other) noexcept
+        : attempt_(std::move(other.attempt_)), digest_(std::move(other.digest_)), live_(std::exchange(other.live_, false)) {}
+    DispatchPermit& operator=(DispatchPermit&& other) noexcept {
+        if (this != &other) {
+            attempt_ = std::move(other.attempt_);
+            digest_ = std::move(other.digest_);
+            live_ = std::exchange(other.live_, false);
+        }
+        return *this;
+    }
+    ~DispatchPermit() = default;
+
     const AttemptId& attempt() const { return attempt_; }
     const std::string& requestDigest() const { return digest_; }
+    bool valid() const { return live_; }  // false once consumed or moved from
+    // Spends the permit immediately before the request bytes are sent. Errors: ws.journal.permit_spent (already
+    // consumed or moved from: the transport must not send).
+    Status consume() {
+        if (!live_) return Status::fail("ws.journal.permit_spent", "this dispatch permit was already used; a permit allows one send");
+        live_ = false;
+        return okStatus();
+    }
 
 private:
     friend class RequestJournal;
     DispatchPermit(AttemptId a, std::string d) : attempt_(std::move(a)), digest_(std::move(d)) {}
     AttemptId attempt_;
     std::string digest_;
+    bool live_ = true;
 };
-struct BudgetUsage {
+struct JournalBudgetUsage {
     std::int64_t countedMicros = 0;       // what the limit is compared with
     std::int64_t reservedOpenMicros = 0;  // intent, dispatched and uncertain reservations
     std::int64_t knownSpentMicros = 0;    // reported costs
@@ -144,10 +175,16 @@ public:
     // intent -> dispatched (compare-and-set) + dispatched_at + attempt.dispatched event, committed before returning.
     // Errors: ws.journal.state (not in state intent: never dispatched twice), ws.journal.not_found, ws.store.*.
     Result<DispatchPermit> beginDispatch(const AttemptId& attempt);
-    // beginDispatch, then send(permit) only if the mark committed. The sender's own failure is returned as is; the
-    // attempt then stays dispatched (outcome unknown) until a receipt, failure or recovery records it.
-    Status dispatch(const AttemptId& attempt, const std::function<Status(const DispatchPermit&)>& send);
-    Result<BudgetUsage> budgetUsage(const SessionId& session);
+    // beginDispatch, then send(permit) only if the mark committed; the permit is moved into the sender (it cannot be
+    // kept or copied). The sender's own failure is returned as is; the attempt then stays dispatched (outcome unknown)
+    // until a receipt, failure or recovery records it.
+    Status dispatch(const AttemptId& attempt, const std::function<Status(DispatchPermit)>& send);
+    // The session's journal view. Attempts linked to a provider ledger attempt count that row's charge (never a copy).
+    Result<JournalBudgetUsage> budgetUsage(const SessionId& session);
+    // The single accounted total for a request session whose provider calls are charged to the MG-485 session budget
+    // `budgetLabel`: every ledger attempt of that budget counted once by the ledger's own charge rule, plus the journal
+    // attempts of `session` that hold their own reservation (no provider link). Errors: ws.budget.no_session, ws.store.*.
+    Result<std::int64_t> accountedMicros(const SessionId& session, std::string_view budgetLabel);
 
     // ---- MG-341 in-flight uncertainty ----
     // A dispatched request whose response ended early (e.g. a stream without its completion marker): attempt failed,

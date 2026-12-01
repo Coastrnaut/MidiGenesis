@@ -6,6 +6,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/provider_budget.h"
 
 namespace mg::ws {
 
@@ -255,13 +256,33 @@ bool isDigest(const std::string& d) {
     return d.size() == 64 && std::all_of(d.begin(), d.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
 
-Result<BudgetUsage> usageOf(StoreReader& rd, const SessionId& session) {
+// The ledger row a journal entry links (migration 0006), or none.
+Result<std::optional<ProviderAttemptRecord>> linkedProviderAttempt(StoreReader& rd, const std::optional<JournalEntry>& e) {
+    if (!e || !e->providerAttempt) return std::optional<ProviderAttemptRecord>{};
+    auto pa = rd.providerAttempt(*e->providerAttempt);
+    if (!pa.ok()) return pa.error();
+    if (!pa.value()) return Result<std::optional<ProviderAttemptRecord>>::fail("ws.journal.not_found", "linked provider attempt is missing");
+    return pa.value();
+}
+
+Result<JournalBudgetUsage> usageOf(StoreReader& rd, const SessionId& session) {
     auto attempts = rd.attemptsForSession(session);
     if (!attempts.ok()) return attempts.error();
-    BudgetUsage u;
+    JournalBudgetUsage u;
     for (const auto& a : attempts.value()) {
         auto e = rd.journalEntry(a.id);
         if (!e.ok()) return e.error();
+        auto linked = linkedProviderAttempt(rd, e.value());
+        if (!linked.ok()) return linked.error();
+        if (linked.value()) {
+            // One accounting truth: the money of a linked request lives in the provider ledger row only.
+            const ProviderAttemptRecord& pa = *linked.value();
+            u.countedMicros += attemptCharge(pa).costMicros.value_or(0);
+            if (attemptStateOpen(pa.state) || pa.state == AttemptState::Uncertain) u.reservedOpenMicros += pa.reservedCostMicros.value_or(0);
+            if (pa.usageKnown && pa.costMicros) u.knownSpentMicros += *pa.costMicros;
+            ++u.attempts;
+            continue;
+        }
         u.countedMicros += countedMicros(a, e.value());
         if (a.state == DispatchState::Intent || a.state == DispatchState::Dispatched || a.state == DispatchState::Uncertain)
             u.reservedOpenMicros += a.reservedBudgetMicros;
@@ -310,19 +331,33 @@ Result<Intent> RequestJournal::recordIntent(const IntentInput& in) {
         if (!prev.ok()) return prev.error();
         if (!prev.value()) return R::fail("ws.journal.not_found", "no attempt " + in.retryOf->str() + " to retry");
     }
+    std::int64_t linkedReserve = 0;
+    if (in.providerAttempt) {
+        if (in.reserveMicros != 0)
+            return R::fail("ws.journal.invalid", "a request linked to a provider ledger attempt keeps no reservation of its own");
+        auto pa = w.providerAttempt(*in.providerAttempt);
+        if (!pa.ok()) return pa.error();
+        if (!pa.value()) return R::fail("ws.journal.not_found", "no provider attempt " + in.providerAttempt->str());
+        if (pa.value()->state != AttemptState::Reserved)
+            return R::fail("ws.journal.state", "provider attempt " + in.providerAttempt->str() + " is " +
+                                                   std::string(attemptStateName(pa.value()->state)) + "; only a fresh reservation can be linked");
+        linkedReserve = attemptCharge(*pa.value()).costMicros.value_or(0);
+    }
     auto usage = usageOf(w, task.value()->session);
     if (!usage.ok()) return usage.error();
-    const std::int64_t counted = usage->countedMicros + in.reserveMicros;
+    const std::int64_t counted = usage->countedMicros + in.reserveMicros + linkedReserve;
     if (in.budgetLimitMicros && counted > *in.budgetLimitMicros)
         return R::fail("ws.journal.budget", "the reservation of " + std::to_string(in.reserveMicros) + " would raise the session's usage to " +
                                                 std::to_string(counted) + " above its limit of " + std::to_string(*in.budgetLimitMicros));
     const UtcTime t = now();
     AttemptRecord a{attemptId.value(), in.task, DispatchState::Intent, in.reserveMicros, {}, std::nullopt, t, t};
-    JournalEntry e{a.id, in.billable, in.requestDigest, in.retryOf, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
+    JournalEntry e{a.id, in.billable, in.requestDigest, in.retryOf, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t,
+                   in.providerAttempt};
     if (auto s = w.insertAttempt(a); !s.ok()) return s.error();
     if (auto s = w.insertJournalEntry(e); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "attempt.intent", a.id.str(),
-                   payload({{"billable", Json(in.billable)}, {"reserved_micros", Json(in.reserveMicros)},
+                   payload({{"billable", Json(in.billable)}, {"provider_attempt", in.providerAttempt ? Json(in.providerAttempt->str()) : Json()},
+                            {"reserved_micros", Json(in.reserveMicros)},
                             {"retry_of", in.retryOf ? Json(in.retryOf->str()) : Json()}, {"task", Json(in.task.str())}}),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
@@ -361,17 +396,44 @@ Result<DispatchPermit> RequestJournal::beginDispatch(const AttemptId& attempt) {
     return DispatchPermit(attempt, entry.requestDigest);
 }
 
-Status RequestJournal::dispatch(const AttemptId& attempt, const std::function<Status(const DispatchPermit&)>& send) {
+Status RequestJournal::dispatch(const AttemptId& attempt, const std::function<Status(DispatchPermit)>& send) {
+    if (!send) return Status::fail("ws.journal.invalid", "no sender");  // checked first: a mark is never left without a sender
     auto permit = beginDispatch(attempt);
     if (!permit.ok()) return permit.error();  // nothing was sent
-    if (!send) return Status::fail("ws.journal.invalid", "no sender");
-    return send(permit.value());
+    return send(std::move(permit).take());    // the sender owns the only permit
 }
 
-Result<BudgetUsage> RequestJournal::budgetUsage(const SessionId& session) {
+Result<JournalBudgetUsage> RequestJournal::budgetUsage(const SessionId& session) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
     return usageOf(*rd.value(), session);
+}
+
+Result<std::int64_t> RequestJournal::accountedMicros(const SessionId& session, std::string_view budgetLabel) {
+    using R = Result<std::int64_t>;
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    StoreReader& r = *rd.value();
+    auto budget = r.sessionBudget(budgetLabel);
+    if (!budget.ok()) return budget.error();
+    if (!budget.value()) return R::fail("ws.budget.no_session", "no session budget '" + std::string(budgetLabel) + "'");
+    auto ledgerAttempts = r.providerAttempts(budget.value()->id);
+    if (!ledgerAttempts.ok()) return ledgerAttempts.error();
+    // Ledger rows: each counted once by the ledger's own rule (sumUsage is what ProviderBudgetLedger::usage reports).
+    std::int64_t total = sumUsage(ledgerAttempts.value()).knownCostMicros;
+    auto attempts = r.attemptsForSession(session);
+    if (!attempts.ok()) return attempts.error();
+    for (const auto& a : attempts.value()) {
+        auto e = r.journalEntry(a.id);
+        if (!e.ok()) return e.error();
+        if (e.value() && e.value()->providerAttempt) {
+            // Linked to a ledger row: already in `total` when it belongs to this budget; a link into another budget is
+            // charged there, never here.
+            continue;
+        }
+        total += countedMicros(a, e.value());
+    }
+    return total;
 }
 
 // ---------------- MG-341 in-flight uncertainty ----------------

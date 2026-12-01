@@ -885,6 +885,12 @@ private:
             !std::all_of(e.requestDigest.begin(), e.requestDigest.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }))
             return fail("ws.store.constraint", "request digest must be 64 lowercase hex characters");
         if (e.resolvedBy && (e.resolvedBy->empty() || e.resolvedBy->size() > 32)) return fail("ws.store.constraint", "resolved_by out of bounds");
+        if (e.providerAttempt) {  // migration 0006: existing provider attempt, linked by at most one entry
+            if (!findAttempt(s_, *e.providerAttempt)) return fail("ws.store.constraint", "journal provider attempt does not exist");
+            for (const auto& [id, x] : s_.journal)
+                if (id != e.attempt && x.providerAttempt && *x.providerAttempt == *e.providerAttempt)
+                    return fail("ws.store.constraint", "provider attempt is already linked to another journal entry");
+        }
         return okStatus();
     }
     Status checkAttemptFields(std::int64_t reserved, const Usage& u, const std::optional<std::string>& responseHash) const {

@@ -724,7 +724,8 @@ std::vector<QVariant> journalValues(const JournalEntry& e, bool idLast) {
                             optText(e.retryOf ? std::optional<std::string>(e.retryOf->str()) : std::nullopt), optTime(e.dispatchedAt),
                             text(std::string(responseStateName(e.responseState))),
                             optText(e.resolution ? std::optional<std::string>(std::string(resolutionName(*e.resolution))) : std::nullopt),
-                            optText(e.resolvedBy), timeText(e.createdAt), timeText(e.updatedAt)};
+                            optText(e.resolvedBy), timeText(e.createdAt), timeText(e.updatedAt),
+                            optText(e.providerAttempt ? std::optional<std::string>(e.providerAttempt->str()) : std::nullopt)};
     if (idLast) v.push_back(text(e.attempt.str()));
     else v.insert(v.begin(), text(e.attempt.str()));
     return v;
@@ -733,12 +734,14 @@ std::vector<QVariant> journalValues(const JournalEntry& e, bool idLast) {
 Result<std::optional<JournalEntry>> readJournalEntry(const Impl& impl, const AttemptId& id) {
     auto q = runSql(impl,
                     "SELECT billable, request_digest, retry_of, dispatched_at, response_state, resolution, resolved_by, created_at, "
-                    "updated_at FROM request_journal WHERE attempt_id = ?",
+                    "updated_at, provider_attempt_id FROM request_journal WHERE attempt_id = ?",
                     {text(id.str())});
     if (!q.ok()) return q.error();
     if (!q.value().next()) return std::optional<JournalEntry>{};
     const QSqlQuery& r = q.value();
     auto retry = optIdOf<IdKind::Attempt>(r.value(2));
+    auto provider = optIdOf<IdKind::ProviderAttempt>(r.value(9));
+    if (!provider.ok()) return provider.error();
     auto state = enumOf(responseStateFromName(str(r.value(4))), "response state");
     auto c = timeOf(r.value(7));
     auto u = timeOf(r.value(8));
@@ -746,7 +749,7 @@ Result<std::optional<JournalEntry>> readJournalEntry(const Impl& impl, const Att
                            u.ok() ? nullptr : &u.error()})
         if (e) return *e;
     JournalEntry e{id, r.value(0).toLongLong() == 1, str(r.value(1)), retry.value(), std::nullopt, state.value(), std::nullopt, std::nullopt,
-                   c.value(), u.value()};
+                   c.value(), u.value(), provider.value()};
     if (!r.value(3).isNull()) {
         auto d = timeOf(r.value(3));
         if (!d.ok()) return d.error();
@@ -1101,14 +1104,14 @@ public:
         if (done_) return closed();
         return statusOf(runSql(impl_,
                                "INSERT INTO request_journal (attempt_id, billable, request_digest, retry_of, dispatched_at, response_state, "
-                               "resolution, resolved_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               "resolution, resolved_by, created_at, updated_at, provider_attempt_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                journalValues(e, false)));
     }
     Status updateJournalEntry(const JournalEntry& e) override {
         if (done_) return closed();
         auto q = runSql(impl_,
                         "UPDATE request_journal SET billable = ?, request_digest = ?, retry_of = ?, dispatched_at = ?, response_state = ?, "
-                        "resolution = ?, resolved_by = ?, created_at = ?, updated_at = ? WHERE attempt_id = ?",
+                        "resolution = ?, resolved_by = ?, created_at = ?, updated_at = ?, provider_attempt_id = ? WHERE attempt_id = ?",
                         journalValues(e, true));
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "no journal entry for " + e.attempt.str());

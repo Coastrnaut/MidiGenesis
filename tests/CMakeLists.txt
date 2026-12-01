@@ -254,6 +254,13 @@ target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
 add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
+# crash recovery; move-only single-use DispatchPermit. Every preset.
+add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
+target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_budget_link_core_check)
+add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
+set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
@@ -551,6 +558,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
     target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
+    mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
+    target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
