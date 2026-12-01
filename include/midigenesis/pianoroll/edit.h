@@ -67,6 +67,7 @@ struct NewNote {
     Tick duration = 0;
     int pitch = 60;
     int velocity = 100;
+    Articulation articulation = Articulation::Normal;  // MG-422: kept by copy/paste (appended)
     bool operator==(const NewNote&) const = default;
 };
 

@@ -132,3 +132,12 @@ target_link_libraries(pianoroll_move_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_move_check)
 add_test(NAME core.pianoroll_move COMMAND pianoroll_move_check)
 set_tests_properties(core.pianoroll_move PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_move_check: OK" TIMEOUT 300)
+
+# MG-422: copy, paste, duplicate - clipboard snapshot, bar placement across meter changes, explicit track mappings and
+# refusals, lock at apply, randomized paste/duplicate operations through the core UndoHistory (relative timing,
+# attributes, new distinct IDs, mapped tracks only, byte-exact undo).
+add_executable(pianoroll_clipboard_check core_standalone/pianoroll_clipboard_check.cpp)
+target_link_libraries(pianoroll_clipboard_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_clipboard_check)
+add_test(NAME core.pianoroll_clipboard COMMAND pianoroll_clipboard_check)
+set_tests_properties(core.pianoroll_clipboard PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_clipboard_check: OK" TIMEOUT 300)

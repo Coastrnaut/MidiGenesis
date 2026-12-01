@@ -345,6 +345,10 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    // MG-422: clipboard contents and paste mapping.
+    if (!clipboard_.empty())
+        d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
+                                                                     QString::fromStdString(mapping_.describe()));
     // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
     if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
@@ -470,6 +474,96 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
         updateAccessibleText();
     }
     update();
+}
+
+void LayeredRollWidget::setPasteMapping(const TrackMapping& mapping) {
+    mapping_ = mapping;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::refuseClipboard(const mg::Error& e) {
+    statusText_ = QString::fromStdString(e.message);
+    emit editRefused(QString::fromStdString(e.code), statusText_);
+    updateAccessibleText();
+}
+
+bool LayeredRollWidget::copySelection() {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto clip = copyNotes(*song_, gesture_.selection());
+    if (!clip.ok()) {
+        refuseClipboard(clip.error());
+        return false;
+    }
+    clipboard_ = std::move(clip).take();
+    nextPasteBar_ = clipboard_.lastBar + 1;
+    statusText_ = tr("Copied %1.").arg(QString::fromStdString(clipboard_.describe()));
+    updateAccessibleText();
+    return true;
+}
+
+int LayeredRollWidget::nextPasteBar() const { return nextPasteBar_ >= 0 ? nextPasteBar_ : clipboard_.lastBar + 1; }
+
+bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); }
+
+bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
+    if (!edit.ok()) {
+        refuseClipboard(edit.error());
+        return false;
+    }
+    return submitPaste(edit.value(), bar, std::size_t(clipboard_.lastBar - clipboard_.firstBar + 1));
+}
+
+bool LayeredRollWidget::duplicateSelection() {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto clip = copyNotes(*song_, gesture_.selection());
+    if (!clip.ok()) {
+        refuseClipboard(clip.error());
+        return false;
+    }
+    const int bar = clip.value().lastBar + 1;
+    auto edit = pasteEdit(*song_, clip.value(), bar, TrackMapping{}, gesture_.scope());
+    if (!edit.ok()) {
+        refuseClipboard(edit.error());
+        return false;
+    }
+    return submitPaste(edit.value(), bar, std::size_t(clip.value().lastBar - clip.value().firstBar + 1));
+}
+
+bool LayeredRollWidget::submitPaste(const NoteEdit& edit, int bar, std::size_t barSpan) {
+    // One Create edit through the sink; afterwards the notes the paste created (new IDs in the target tracks) become
+    // the selection, and the next keyboard paste goes after this one.
+    const Composition before = *song_;
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit = edit;
+    handle(r);
+    if (!song_) return false;
+    std::vector<StableId> targets;
+    for (const auto& n : edit.creations) targets.push_back(n.trackId);
+    std::vector<StableId> fresh;
+    for (StableId id : newNotesAfter(before, *song_))
+        for (const auto& t : song_->tracks)
+            if (std::find(targets.begin(), targets.end(), t.id) != targets.end())
+                for (const auto& n : t.notes)
+                    if (n.id == id) fresh.push_back(id);
+    if (fresh.empty()) return false;  // refused (status and editRefused already set by handle)
+    nextPasteBar_ = bar + int(barSpan);
+    const QString label = statusText_;
+    adoptSelection(fresh);
+    statusText_ = label;
+    updateAccessibleText();
+    return true;
 }
 
 void LayeredRollWidget::updateHover(const QPoint& p) {
@@ -634,6 +728,26 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
         return;
+    }
+    // MG-422 copy / paste / duplicate (Ctrl+C, Ctrl+V, Ctrl+Shift+V, Ctrl+D; no Alt).
+    if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::AltModifier)) {
+        const bool shiftHeld = e->modifiers().testFlag(Qt::ShiftModifier);
+        if (e->key() == Qt::Key_C && !shiftHeld) { copySelection(); return; }
+        if (e->key() == Qt::Key_D && !shiftHeld) { duplicateSelection(); return; }
+        if (e->key() == Qt::Key_V) {
+            std::int64_t ax = 0, ay = 0;
+            int bar = nextPasteBar();
+            if (keyboardAnchor(ax, ay) && song_) bar = song_->timeMap.tickToBar(std::max<Tick>(0, vp_.firstTickAtX(ax))).bar;
+            if (shiftHeld) {
+                TrackMapping active;
+                active.mode = MappingMode::ActiveTrack;
+                active.activeTrack = gesture_.activeTrack();
+                pasteAtBar(bar, active);
+            } else {
+                pasteAtBar(bar);
+            }
+            return;
+        }
     }
     // MG-421 keyboard edge resizing (checked before the Ctrl selection keys): Alt+Shift+Left/Right move the end edge,
     // Alt+Ctrl+Left/Right the start edge, by one grid position (one beat without snapping); one edit per press.
