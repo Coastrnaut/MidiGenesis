@@ -49,7 +49,19 @@ Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& bytes, std::size_
 int eventOrderRank(const RawEvent& e);
 
 // ---- Score conversion ----
-SmfFile compositionToSmf(const Composition& c);
+// SMF export version (owner decision 2026-12-01 on the REAPER import findings: "Fix both, versioned").
+//  V1: historical bytes; stored notes are written as they are, so same-key overlapping notes stay overlapped.
+//  V2: in the written file only, a note that starts while the previous note of the same key still sounds on the track
+//      ends that previous note one tick before the restart (keeping at least one tick); a unison double that cannot
+//      fit restarts one tick after the shortened note and keeps its own end. Note count is preserved and the stored
+//      composition is not changed. Every new export uses V2; V1 stays available to reproduce historical files.
+enum class SmfExportVersion { V1 = 1, V2 = 2 };
+inline constexpr int kSmfExportVersion = 2;
+SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V2);
+SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, anything else -> V2
+// Stem and per-track files (version 2): names the tempo/conductor track (track 0) after the part on track 1, so the
+// first track name a DAW sees is the part's. No-op when the file has fewer than two tracks or the part has no name.
+void namePartFile(SmfFile& f);
 
 struct ImportWarning {
     std::string code;

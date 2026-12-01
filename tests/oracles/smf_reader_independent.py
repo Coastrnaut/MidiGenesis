@@ -269,6 +269,26 @@ def lane_events(lane, ppq, meters):
     return out
 
 
+def resolve_same_key_overlaps(notes):
+    """SMF export version 2 rule, derived here from its written definition (not from the C++ writer):
+    within one track, notes are taken in (start, pitch, id) order; when a note starts while the previous note of the
+    same pitch still sounds, that previous note ends one tick before the restart (but keeps at least one tick); if the
+    restart is not after that new end (unison doubles), the restarting note starts one tick after it and keeps its
+    own end (at least one tick). notes: iterable of (id, start, duration, pitch, velocity).
+    Returns a list of (start, end, pitch, velocity)."""
+    work = [[n[0], n[1], n[1] + n[2], n[3], n[4]] for n in sorted(notes, key=lambda n: (n[1], n[3], n[0]))]
+    last = {}
+    for n in work:
+        p = last.get(n[3])
+        if p is not None and n[1] < p[2]:
+            p[2] = max(p[1] + 1, min(p[2], n[1] - 1))
+            if n[1] <= p[2]:
+                n[1] = p[2] + 1
+                n[2] = max(n[2], n[1] + 1)
+        last[n[3]] = n
+    return [(n[1], n[2], n[3], n[4]) for n in work]
+
+
 def load_project(path):
     text = Path(path).read_text(encoding="utf-8")
     header, _, body = text.partition("\n")
@@ -290,7 +310,13 @@ def check_export(folder, project=None, lanes_doc=None):
             bad.append("%s: got %r want %r" % (what, got, want))
 
     expect("format", meta.get("format"), "mg.stems")
-    expect("version", meta.get("version"), 1)
+    version = meta.get("version")
+    if version not in (1, 2):
+        bad.append("version: got %r want 1 or 2" % version)
+    # version 2 (SMF export version 2): same-key overlaps resolved, stems name the conductor track after the part
+    v2 = version == 2
+    if v2:
+        expect("smf_export_version", meta.get("smf_export_version"), 2)
     ppq = meta["ppq"]
     song_bytes = (folder / meta["song"]["file"]).read_bytes()
     expect("song.sha256", hashlib.sha256(song_bytes).hexdigest(), meta["song"]["sha256"])
@@ -329,13 +355,31 @@ def check_export(folder, project=None, lanes_doc=None):
         expect(tag + ".bytes", len(data), s["bytes"])
         stem = parse_smf(data)
         expect(tag + ".tracks", len(stem["tracks"]), 2)
-        expect(tag + ".conductor_chunk", stem["chunks"][0] == song["chunks"][0], True)
+        if v2:
+            # same tempo/meter/key/marker events as the song's conductor; only the track name is the part's name
+            strip = lambda evs: [e for e in evs if not (e["kind"] == "meta" and e["type"] == 0x03)]
+            expect(tag + ".conductor_events", strip(stem["tracks"][0]) == strip(cond), True)
+            names = [e["data"].decode("latin-1") for e in stem["tracks"][0] if e["kind"] == "meta" and e["type"] == 0x03]
+            part = [e["data"].decode("latin-1") for e in song["tracks"][idx] if e["kind"] == "meta" and e["type"] == 0x03]
+            expect(tag + ".first_track_name", names[:1], part[:1])
+        else:
+            expect(tag + ".conductor_chunk", stem["chunks"][0] == song["chunks"][0], True)
         expect(tag + ".track_chunk", stem["chunks"][1] == song["chunks"][idx], True)
         trk = stem["tracks"][1]
         expect(tag + ".eot", trk[-1]["tick"], end)
         chan = [e for e in trk if e["kind"] not in ("meta", "sysex")]
         expect(tag + ".channel", sorted({e["ch"] for e in chan}), [s["channel"] - 1])
         spans = note_spans(trk)
+        if v2:
+            active, overl = {}, 0
+            for e in trk:
+                k = (e.get("ch"), e.get("key"))
+                if e["kind"] == "note_on":
+                    overl += 1 if active.get(k) else 0
+                    active[k] = active.get(k, 0) + 1
+                elif e["kind"] == "note_off" and active.get(k):
+                    active[k] -= 1
+            expect(tag + ".same_key_overlaps", overl, 0)
         apply_map = s["articulation"] == "applied"
         musical = [x for x in spans if not (apply_map and x[2] in ks_pitches)]
         keys = [x for x in spans if apply_map and x[2] in ks_pitches]
@@ -356,8 +400,13 @@ def check_export(folder, project=None, lanes_doc=None):
             pnotes = [(n[1], n[3], n[5]) for n in ptrack["notes"]]
             # Overlapping notes of equal pitch cannot be paired unambiguously from a MIDI stream, so onsets and
             # releases are compared as separate multisets.
-            expect(tag + ".project_onsets", sorted((n[1], n[3], n[4]) for n in ptrack["notes"]), sorted((x[0], x[2], x[3]) for x in musical))
-            expect(tag + ".project_releases", sorted((n[1] + n[2], n[3]) for n in ptrack["notes"]), sorted((x[1], x[2]) for x in musical))
+            if v2:
+                # version 2 writes no same-key overlaps, so notes pair exactly with the resolved project notes
+                want = sorted(resolve_same_key_overlaps([(n[0], n[1], n[2], n[3], max(1, min(127, n[4]))) for n in ptrack["notes"]]))
+                expect(tag + ".project_notes_v2", want, sorted(musical))
+            else:
+                expect(tag + ".project_onsets", sorted((n[1], n[3], n[4]) for n in ptrack["notes"]), sorted((x[0], x[2], x[3]) for x in musical))
+                expect(tag + ".project_releases", sorted((n[1] + n[2], n[3]) for n in ptrack["notes"]), sorted((x[1], x[2]) for x in musical))
             if apply_map:
                 want_ks, want_cc, clamped, mixed = expected_articulation(pnotes, amap)
                 expect(tag + ".keyswitches", keys, want_ks)
