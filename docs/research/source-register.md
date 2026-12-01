@@ -5607,6 +5607,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.
 - Informs: MG-500
 
+### Round 3 loop region audition source (MG-501)
+
+**S884** Steinberg Media Technologies (2023). *Pre-Roll and Post-Roll (WaveLab Cast 2 help)*. Steinberg WaveLab Cast 2 operation manual (online help). No DOI; <https://download.steinberg.net/downloads_software/WaveLab_Cast_2/help/en/wavelab/topics/playback/transport_bar_pre_roll_and_post_roll_c.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-501 research))
+
+- Claim (Pre-Roll and Post-Roll (transport bar)): Pre-roll starts playback a short time before a chosen point or range start and post-roll keeps playing a short time after an end point; the reference can be an anchor or a range boundary; the times are shown on the ruler and set from the transport bar.
+- Method: Official product documentation.
+- Limitations / opposing findings: An audio editor's time-based pre/post roll; no looping semantics or bar grid; describes one product; year of the help page is approximate (WaveLab Cast 2 release era).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Hearing selected bars with a bar of context before and after (and looping that window) lets the musician judge a passage where it joins its neighbours; counting context in bars keeps the musical grid across tempo changes.
+- Alternatives: Seconds-based pre/post roll (rejected: cuts bars at tempo changes); loop only the selected bars (rejected: no context).
+- Test: tests/core_standalone/loop_region_check.cpp (hand-written window ticks and seconds across tempo and meter changes); tests/gui/test_loop_region_audition.cpp
+- Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
+- Informs: MG-501
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5795,6 +5809,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-498 | S881 (reused: S427) |
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
+| MG-501 | S884 |
 
 ## Excluded candidates (not counted)
 

@@ -12270,6 +12270,31 @@
       "informs": [
         "MG-500"
       ]
+    },
+    {
+      "id": "S884",
+      "category": "daw-practice",
+      "title": "Pre-Roll and Post-Roll (WaveLab Cast 2 help)",
+      "authors": "Steinberg Media Technologies",
+      "year": "2023",
+      "venue": "Steinberg WaveLab Cast 2 operation manual (online help)",
+      "doi": "none",
+      "url": "https://download.steinberg.net/downloads_software/WaveLab_Cast_2/help/en/wavelab/topics/playback/transport_bar_pre_roll_and_post_roll_c.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-501 research)",
+      "claim": "Pre-roll starts playback a short time before a chosen point or range start and post-roll keeps playing a short time after an end point; the reference can be an anchor or a range boundary; the times are shown on the ruler and set from the transport bar.",
+      "locator": "Pre-Roll and Post-Roll (transport bar)",
+      "method": "Official product documentation.",
+      "limitations": "An audio editor's time-based pre/post roll; no looping semantics or bar grid; describes one product; year of the help page is approximate (WaveLab Cast 2 release era).",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Hearing selected bars with a bar of context before and after (and looping that window) lets the musician judge a passage where it joins its neighbours; counting context in bars keeps the musical grid across tempo changes.",
+      "alternatives": "Seconds-based pre/post roll (rejected: cuts bars at tempo changes); loop only the selected bars (rejected: no context).",
+      "test": "tests/core_standalone/loop_region_check.cpp (hand-written window ticks and seconds across tempo and meter changes); tests/gui/test_loop_region_audition.cpp",
+      "decision": "MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.",
+      "informs": [
+        "MG-501"
+      ]
     }
   ],
   "feature_map": {
@@ -14680,6 +14705,11 @@
     "MG-500": {
       "sources": [
         "S883"
+      ]
+    },
+    "MG-501": {
+      "sources": [
+        "S884"
       ]
     }
   },

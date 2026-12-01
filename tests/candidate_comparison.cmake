@@ -37,3 +37,14 @@ set_tests_properties(core.ab_audition PROPERTIES PASS_REGULAR_EXPRESSION "ab_aud
 if(TEST test_ab_audition)
   set_tests_properties(test_ab_audition PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-501: loop region audition - hand-written tick and second boundaries across a tempo change (bar 9) and a meter
+# change (bar 11) for every bar and context windows, clamping at both ends, refusals, song unchanged.
+add_executable(loop_region_check core_standalone/loop_region_check.cpp)
+target_link_libraries(loop_region_check PRIVATE mg_core)
+mg_apply_flags(loop_region_check)
+add_test(NAME core.loop_region COMMAND loop_region_check)
+set_tests_properties(core.loop_region PROPERTIES PASS_REGULAR_EXPRESSION "loop_region_check: OK" TIMEOUT 300)
+if(TEST test_loop_region_audition)
+  set_tests_properties(test_loop_region_audition PROPERTIES RUN_SERIAL TRUE)
+endif()
