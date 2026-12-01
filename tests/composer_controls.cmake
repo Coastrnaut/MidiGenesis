@@ -70,3 +70,9 @@ set_tests_properties(core.composer_access PROPERTIES PASS_REGULAR_EXPRESSION "co
 if(TARGET test_composer_accessibility)
     set_tests_properties(test_composer_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-466: composer journey gate (studio window over a real song workspace; full draft, review, provider switch, region
+# revision, close/reopen, export; mocks only, nothing sent).
+if(TARGET test_composer_journey)
+    set_tests_properties(test_composer_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+endif()

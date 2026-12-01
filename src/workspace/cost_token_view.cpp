@@ -225,6 +225,9 @@ Result<std::vector<BudgetPeriod>> budgetPeriods(WorkspaceStore& store, const std
         if (o["from"].isString()) add(o["from"].asString(), "renewal");
         if (o["to"].isString()) add(o["to"].asString(), "renewal");
     }
+    auto stored = rd.sessionBudgets();  // MG-466: every stored budget period
+    if (!stored.ok()) return stored.error();
+    for (const auto& b : stored.value()) add(b.sessionLabel, "stored");
     auto audit = rd.providerAuditEntries(kAuditScan);
     if (!audit.ok()) return audit.error();
     for (const auto& a : audit.value()) add(a.sessionLabel, "audit");

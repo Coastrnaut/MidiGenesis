@@ -67,7 +67,7 @@ struct CostTokenView {
 struct BudgetPeriod {
     std::string label;
     bool exists = false;  // a session budget with this label is stored
-    std::string source;   // audit | renewal | configured (the first one that named it)
+    std::string source;   // renewal | stored | audit | configured (the first one that named it)
 };
 
 // Errors: ws.budget.label (empty or longer than 64 bytes), ws.store.*.

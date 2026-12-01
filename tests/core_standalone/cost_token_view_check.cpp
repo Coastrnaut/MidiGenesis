@@ -282,7 +282,7 @@ int main() {
     CT_CHECK(byLabel["song-a"].exists && byLabel["song-a"].source == "renewal");
     CT_CHECK(byLabel["song-a-2"].exists && byLabel["song-a-2"].source == "renewal");
     CT_CHECK(!byLabel["song-audit"].exists && byLabel["song-audit"].source == "audit");
-    CT_CHECK(byLabel["song-b"].exists && byLabel["song-b"].source == "configured");
+    CT_CHECK(byLabel["song-b"].exists && byLabel["song-b"].source == "stored");  // MG-466: stored periods are listed without a label
     CT_CHECK(!byLabel["song-configured"].exists);
     {
         auto again = costTokenView(store, "song-a");

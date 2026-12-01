@@ -14942,6 +14942,10 @@
       "sources": [
         "S833"
       ]
+    },
+    "MG-466": {
+      "sources": [],
+      "rationale": "No external source needed: the journey gate is an end-to-end test of MG-447..465 over their already-sourced designs (reuses S794 test doubles and the MG-356 durability sources); evidence is the gate report."
     }
   },
   "excluded": [

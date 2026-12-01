@@ -414,6 +414,10 @@ them to be non-empty.
 | S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
 | S873 | git-gc: cleanup unnecessary files and optimize the local repository | official page | 2026-12-01 | MG-389 |
 | S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
+| S830 | People + AI Guidebook: Errors + Graceful Failure | official page | 2026-12-01 | MG-462 |
+| S831 | Token counting (Claude Platform documentation) | official page | 2026-12-01 | MG-463 |
+| S832 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-464 |
+| S833 | Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2 | official page | 2026-12-01 | MG-465 |
 
 ## URL equivalences
 
