@@ -5052,6 +5052,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.
 - Informs: MG-468
 
+**S843** Microsoft (2026). *Guidelines for progress controls (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-469 research); Types of progress, Is this the right control? and Progress controls best practices read.).
+
+- Claim (Types of progress; Is this the right control? (ProgressBar, No progress indication necessary); Progress controls best practices): A determinate progress control shows a percentage and is for operations with a known duration or predictable end; when the completion time is unknown an indeterminate control is used, and for background work that does not need constant attention plain text status can be enough; a line of text may still be needed to say what is underway.
+- Limitations / opposing findings: Written for WinUI controls and single operations; it does not address a matrix of many tasks of unknown duration.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Agent tasks have no known duration, so a percentage would be invented; each cell shows the stored state word with exact task counts instead.
+- Alternatives: A determinate percent bar per cell from done/total tasks (rejected: implies a duration and equal task sizes); an indeterminate animation per cell (rejected: motion without information).
+- Test: tests/core_standalone/agentviz_progress_map_check.cpp (no percent or estimate in any cell; exact counts)
+- Decision: MG-469: progress map cells show one stored status word with a symbol and exact task counts per status, never a percentage, bar or time estimate.
+- Informs: MG-469
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5825,6 +5836,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-461 | S823 (reused: S310, S790, S821) |
 | MG-467 | S840 (reused: S720, S427) |
 | MG-468 | S841, S842 |
+| MG-469 | S843 (reused: S622, S691) |
 
 ## Excluded candidates (not counted)
 

@@ -412,6 +412,7 @@ them to be non-empty.
 | S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
 | S841 | Cards: UI-Component Definition | official page | 2026-12-01 | MG-468 |
 | S842 | HAX Toolkit Guideline 11: Make clear why the system did what i... | official page | 2026-12-01 | MG-468 |
+| S843 | Guidelines for progress controls (Windows apps) | official page | 2026-12-01 | MG-469 |
 
 ## URL equivalences
 
