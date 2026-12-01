@@ -30,16 +30,17 @@ Result<ws::BranchRecord> branchOf(ws::StoreReader& r, const ws::BranchId& id) {
     return fail("orch.session.corrupt", "the session's target branch is missing");
 }
 
-// Newest plan decision for `digest` among `ds` (oldest first).
-std::optional<DecisionChoice> planChoiceFor(const std::vector<ModeDecision>& ds, const std::string& digest) {
-    std::optional<DecisionChoice> c;
-    for (const auto& d : ds)
-        if (d.subject == DecisionSubject::Plan && d.planDigest == digest) c = d.choice;
-    return c;
-}
 }  // namespace
 
-std::string_view decisionSubjectName(DecisionSubject s) { return s == DecisionSubject::Plan ? "plan" : "patch"; }
+std::string_view decisionSubjectName(DecisionSubject s) {
+    switch (s) {
+        case DecisionSubject::Plan: return "plan";
+        case DecisionSubject::Patch: return "patch";
+        case DecisionSubject::Milestone: return "milestone";
+        case DecisionSubject::Promotion: return "promotion";
+    }
+    return "plan";
+}
 
 std::string_view decisionChoiceName(DecisionChoice c) {
     switch (c) {
@@ -51,8 +52,8 @@ std::string_view decisionChoiceName(DecisionChoice c) {
 }
 
 std::optional<DecisionSubject> decisionSubjectFromName(std::string_view n) {
-    if (n == "plan") return DecisionSubject::Plan;
-    if (n == "patch") return DecisionSubject::Patch;
+    for (auto s : {DecisionSubject::Plan, DecisionSubject::Patch, DecisionSubject::Milestone, DecisionSubject::Promotion})
+        if (decisionSubjectName(s) == n) return s;
     return std::nullopt;
 }
 
@@ -86,6 +87,7 @@ Json modeDecisionToJson(const ModeDecision& d) {
     j["planDigest"] = Json(d.planDigest);
     if (d.task) j["task"] = Json(d.task->str());
     if (!d.candidate.empty()) j["candidate"] = Json(d.candidate);
+    if (!d.milestone.empty()) j["milestone"] = Json(d.milestone);
     j["baseRevision"] = Json(d.baseRevision.str());
     if (d.resultRevision) j["resultRevision"] = Json(d.resultRevision->str());
     return j;
@@ -116,12 +118,14 @@ Result<ModeDecision> modeDecisionFromJson(const Json& j, const ws::EventId& even
         d.task = t.value();
     }
     if (j.contains("candidate")) d.candidate = j["candidate"].asString();
+    if (j.contains("milestone")) d.milestone = j["milestone"].asString();
     if (j.contains("resultRevision")) {
         auto r = ws::RevisionId::parse(j["resultRevision"].asString());
         if (!r.ok()) return bad("resultRevision");
         d.resultRevision = r.value();
     }
     if (d.subject == DecisionSubject::Patch && (!d.task || d.candidate.empty())) return bad("patch without task or candidate");
+    if (d.subject == DecisionSubject::Milestone && d.milestone.empty()) return bad("milestone without a name");
     return d;
 }
 
@@ -138,6 +142,118 @@ Result<std::vector<ModeDecision>> sessionDecisions(ws::StoreReader& reader, cons
         out.push_back(std::move(d).take());
     }
     return out;
+}
+
+std::optional<DecisionChoice> planChoiceFor(const std::vector<ModeDecision>& ds, const std::string& digest) {
+    std::optional<DecisionChoice> c;
+    for (const auto& d : ds)
+        if (d.subject == DecisionSubject::Plan && d.planDigest == digest) c = d.choice;
+    return c;
+}
+
+Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
+                                        ws::UtcTime at, bool withDecisionRecord) {
+    auto tx = store.write();
+    if (!tx.ok()) return tx.error();
+    auto& t = *tx.value();
+    if (withDecisionRecord) {
+        auto did = ids.next<ws::IdKind::Decision>();
+        if (!did.ok()) return did.error();
+        d.id = did.value();
+    }
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    d.event = eid.value();
+    d.at = at;
+    if (withDecisionRecord) {
+        ws::DecisionRecord rec{d.id, decisionKindOf(d.choice), std::nullopt, d.baseRevision, d.resultRevision, d.actor, d.rationale, at};
+        if (auto s = t.insertDecision(rec); !s.ok()) return s.error();
+    }
+    if (auto s = t.appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, session.str(), modeDecisionToJson(d).dump(), at}); !s.ok())
+        return s.error();
+    if (auto s = t.commit(); !s.ok()) return s.error();
+    return d;
+}
+
+Result<ModeDecision> decidePlanFor(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& v,
+                                   DecisionChoice choice, const TaskActor& actor, std::string rationale) {
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
+    if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is " + std::string(ws::sessionStatusName(v.record.status)));
+    ModeDecision d;
+    d.subject = DecisionSubject::Plan;
+    d.choice = choice;
+    d.actor = actor.label();
+    d.rationale = std::move(rationale);
+    d.planDigest = planDigest(v.graph);
+    {
+        auto reader = song.store().read();
+        if (!reader.ok()) return reader.error();
+        auto b = branchOf(*reader.value(), v.record.branch);
+        if (!b.ok()) return b.error();
+        if (!b.value().head) return fail("orch.session.corrupt", "the session's target branch has no version");
+        d.baseRevision = *b.value().head;
+    }
+    return recordModeDecision(song.store(), ids, v.record.id, std::move(d), at, true);
+}
+
+Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
+                                     const SessionView& v, ws::DocumentBridge& person, std::string_view candidateRecordHash,
+                                     DecisionChoice choice, const TaskActor& actor, std::string rationale, std::string_view area) {
+    const std::string cand = "orch." + std::string(area) + ".candidate";
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
+    if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is " + std::string(ws::sessionStatusName(v.record.status)));
+    const std::string digest = planDigest(v.graph);
+    {
+        auto reader = song.store().read();
+        if (!reader.ok()) return reader.error();
+        auto ds = sessionDecisions(*reader.value(), v.record.id);
+        if (!ds.ok()) return ds.error();
+        if (planChoiceFor(ds.value(), digest) != DecisionChoice::Approve)
+            return Error{"orch." + std::string(area) + ".plan_pending", "the person has not approved this plan yet"};
+    }
+    auto loaded = loadCandidate(song, candidateRecordHash);
+    if (!loaded.ok()) return loaded.error();
+    const CandidateRecord& rec = loaded.value().record;
+    const SessionTaskView* tv = v.task(rec.task);
+    if (!tv) return Error{cand, "the candidate belongs to a task of another session"};
+    if (tv->state != TaskState::WaitingApproval)
+        return Error{cand, "task '" + tv->key + "' is " + std::string(taskStateName(tv->state)) + ", not waiting approval"};
+    if (person.head().branch.id != v.record.branch) return Error{cand, "the decision must be made on the session's branch"};
+
+    ModeDecision d;
+    d.subject = DecisionSubject::Patch;
+    d.choice = choice;
+    d.actor = actor.label();
+    d.rationale = rationale;
+    d.planDigest = digest;
+    d.task = rec.task;
+    d.candidate = std::string(candidateRecordHash);
+    d.baseRevision = rec.baseRevision;
+
+    TaskState to = TaskState::Failed;
+    std::string reason = "rejected by the person";
+    if (choice == DecisionChoice::Approve) {
+        to = TaskState::Succeeded;
+        reason = "approved by the person";
+        if (auto r = person.refresh(); !r.ok()) return r.error();
+        if (person.head().revision.envelopeHash == rec.candidateHash) {
+            // A repeat after a stop between the person's commit and the decision record: the head already holds the
+            // candidate's content, so no second version is written.
+            d.resultRevision = person.head().revision.id;
+        } else {
+            auto c = approveCandidate(person, rec, "approve candidate for task " + tv->key);
+            if (!c.ok()) return c.error();
+            d.resultRevision = c.value().revision;
+        }
+    } else if (choice == DecisionChoice::Revise) {
+        to = TaskState::Queued;
+        reason = "sent back for revision by the person";
+    }
+    if (!rationale.empty()) reason += ": " + rationale;
+    if (reason.size() > kMaxTransitionReasonBytes) reason.resize(kMaxTransitionReasonBytes);
+    auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, tv->transitionCount(), to, actor, std::move(reason));
+    if (!moved.ok()) return moved.error();
+    return recordModeDecision(song.store(), ids, v.record.id, std::move(d), at, true);
 }
 
 GuidedMode::GuidedMode(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)
@@ -207,113 +323,22 @@ Result<TaskTransition> GuidedMode::transition(const ws::TaskId& task, TaskState 
     return sessions_->transition(task, expectedFrom, expectedCount, to, actor, std::move(reason));
 }
 
-Result<ModeDecision> GuidedMode::record(const ws::SessionId& session, ModeDecision d) {
-    auto tx = song_->store().write();
-    if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
-    const ws::UtcTime at = now();
-    auto did = ids_->next<ws::IdKind::Decision>();
-    if (!did.ok()) return did.error();
-    auto eid = ids_->next<ws::IdKind::Event>();
-    if (!eid.ok()) return eid.error();
-    d.id = did.value();
-    d.event = eid.value();
-    d.at = at;
-    ws::DecisionRecord rec{d.id, decisionKindOf(d.choice), std::nullopt, d.baseRevision, d.resultRevision, d.actor, d.rationale, at};
-    if (auto s = t.insertDecision(rec); !s.ok()) return s.error();
-    if (auto s = t.appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, session.str(), modeDecisionToJson(d).dump(), at}); !s.ok())
-        return s.error();
-    if (auto s = t.commit(); !s.ok()) return s.error();
-    return d;
-}
-
 Result<ModeDecision> GuidedMode::decidePlan(const ws::SessionId& session, DecisionChoice choice, const TaskActor& actor, std::string rationale) {
     if (auto s = checkPersonDecision(actor, rationale, "guided"); !s.ok()) return s.error();
-    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
     auto view = sessions_->load(session);
     if (!view.ok()) return view.error();
-    const SessionView& v = view.value();
-    if (v.record.mode != ws::SessionMode::Guided) return fail("orch.guided.mode", "the session is not in guided mode");
-    if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is " + std::string(ws::sessionStatusName(v.record.status)));
-    ModeDecision d;
-    d.subject = DecisionSubject::Plan;
-    d.choice = choice;
-    d.actor = actor.label();
-    d.rationale = std::move(rationale);
-    d.planDigest = planDigest(v.graph);
-    {
-        auto reader = song_->store().read();
-        if (!reader.ok()) return reader.error();
-        auto b = branchOf(*reader.value(), v.record.branch);
-        if (!b.ok()) return b.error();
-        if (!b.value().head) return fail("orch.session.corrupt", "the session's target branch has no version");
-        d.baseRevision = *b.value().head;
-    }
-    return record(session, std::move(d));
+    if (view.value().record.mode != ws::SessionMode::Guided) return fail("orch.guided.mode", "the session is not in guided mode");
+    return decidePlanFor(*song_, *ids_, now(), view.value(), choice, actor, std::move(rationale));
 }
 
 Result<ModeDecision> GuidedMode::decidePatch(const ws::SessionId& session, ws::DocumentBridge& person, std::string_view candidateRecordHash,
                                              DecisionChoice choice, const TaskActor& actor, std::string rationale) {
     if (auto s = checkPersonDecision(actor, rationale, "guided"); !s.ok()) return s.error();
-    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
     auto view = sessions_->load(session);
     if (!view.ok()) return view.error();
-    const SessionView& v = view.value();
-    if (v.record.mode != ws::SessionMode::Guided) return fail("orch.guided.mode", "the session is not in guided mode");
-    if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is " + std::string(ws::sessionStatusName(v.record.status)));
-    const std::string digest = planDigest(v.graph);
-    {
-        auto reader = song_->store().read();
-        if (!reader.ok()) return reader.error();
-        auto ds = sessionDecisions(*reader.value(), session);
-        if (!ds.ok()) return ds.error();
-        if (planChoiceFor(ds.value(), digest) != DecisionChoice::Approve)
-            return fail("orch.guided.plan_pending", "the person has not approved this plan yet");
-    }
-    auto loaded = loadCandidate(*song_, candidateRecordHash);
-    if (!loaded.ok()) return loaded.error();
-    const CandidateRecord& cand = loaded.value().record;
-    const SessionTaskView* tv = v.task(cand.task);
-    if (!tv) return fail("orch.guided.candidate", "the candidate belongs to a task of another session");
-    if (tv->state != TaskState::WaitingApproval)
-        return fail("orch.guided.candidate", "task '" + tv->key + "' is " + std::string(taskStateName(tv->state)) + ", not waiting approval");
-    if (person.head().branch.id != v.record.branch)
-        return fail("orch.guided.candidate", "the approval must be made on the session's target branch");
-
-    ModeDecision d;
-    d.subject = DecisionSubject::Patch;
-    d.choice = choice;
-    d.actor = actor.label();
-    d.rationale = rationale;
-    d.planDigest = digest;
-    d.task = cand.task;
-    d.candidate = std::string(candidateRecordHash);
-    d.baseRevision = cand.baseRevision;
-
-    TaskState to = TaskState::Failed;
-    std::string reason = "rejected by the person";
-    if (choice == DecisionChoice::Approve) {
-        to = TaskState::Succeeded;
-        reason = "approved by the person";
-        if (auto r = person.refresh(); !r.ok()) return r.error();
-        if (person.head().revision.envelopeHash == cand.candidateHash) {
-            // A repeat after a stop between the person's commit and the decision record: the head already holds the
-            // candidate's content, so no second version is written.
-            d.resultRevision = person.head().revision.id;
-        } else {
-            auto c = approveCandidate(person, cand, "approve candidate for task " + tv->key);
-            if (!c.ok()) return c.error();
-            d.resultRevision = c.value().revision;
-        }
-    } else if (choice == DecisionChoice::Revise) {
-        to = TaskState::Queued;
-        reason = "sent back for revision by the person";
-    }
-    if (!rationale.empty()) reason += ": " + rationale;
-    if (reason.size() > kMaxTransitionReasonBytes) reason.resize(kMaxTransitionReasonBytes);
-    auto moved = sessions_->transition(cand.task, TaskState::WaitingApproval, tv->transitionCount(), to, actor, std::move(reason));
-    if (!moved.ok()) return moved.error();
-    return record(session, std::move(d));
+    if (view.value().record.mode != ws::SessionMode::Guided) return fail("orch.guided.mode", "the session is not in guided mode");
+    return decideCandidate(*song_, *sessions_, *ids_, now(), view.value(), person, candidateRecordHash, choice, actor, std::move(rationale),
+                           "guided");
 }
 
 }  // namespace mg::orch

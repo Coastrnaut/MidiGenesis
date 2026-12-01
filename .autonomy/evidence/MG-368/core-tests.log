@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4ca20fcdc8c3a488/build/windows-msvc-core
+    Start 24: core.orchestration_standalone
+    Start  4: core.orchestration_tasks
+    Start  6: core.orchestration_headers
+    Start 95: core.guided_mode
+    Start 94: core.collaborative_mode
+1/5 Test  #4: core.orchestration_tasks .........   Passed    0.34 sec
+2/5 Test  #6: core.orchestration_headers .......   Passed    0.25 sec
+3/5 Test #95: core.guided_mode .................   Passed    0.74 sec
+4/5 Test #94: core.collaborative_mode ..........   Passed    2.18 sec
+5/5 Test #24: core.orchestration_standalone ....   Passed   20.86 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  21.15 sec

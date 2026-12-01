@@ -32,9 +32,9 @@ inline constexpr const char* kModeDecisionSchema = "mg.mode.decision/1";
 inline constexpr const char* kModeDecisionEvent = "mode.decision";
 inline constexpr std::size_t kMaxDecisionRationaleBytes = 2000;
 
-enum class DecisionSubject { Plan, Patch };
+enum class DecisionSubject { Plan, Patch, Milestone, Promotion };  // MG-368 adds milestone and promotion
 enum class DecisionChoice { Approve, Reject, Revise };
-std::string_view decisionSubjectName(DecisionSubject s);  // plan | patch
+std::string_view decisionSubjectName(DecisionSubject s);  // plan | patch | milestone | promotion
 std::string_view decisionChoiceName(DecisionChoice c);    // approve | reject | revise
 std::optional<DecisionSubject> decisionSubjectFromName(std::string_view n);
 std::optional<DecisionChoice> decisionChoiceFromName(std::string_view n);
@@ -52,6 +52,7 @@ struct ModeDecision {
     std::string planDigest;
     std::optional<ws::TaskId> task;  // patch only
     std::string candidate;           // patch only: MG-363 record hash
+    std::string milestone;           // milestone only (MG-368)
     ws::RevisionId baseRevision;
     std::optional<ws::RevisionId> resultRevision;  // patch approval only
     ws::UtcTime at;
@@ -104,7 +105,6 @@ public:
 
 private:
     ws::UtcTime now() const;
-    Result<ModeDecision> record(const ws::SessionId& session, ModeDecision d);
     ws::WorkspaceService* song_;
     SessionService* sessions_;
     ws::IdGenerator* ids_;
@@ -113,5 +113,20 @@ private:
 
 // Shared with MG-368/MG-369: refuses anything but the person (orch.<area>.not_permitted) and invalid rationale.
 Status checkPersonDecision(const TaskActor& actor, std::string_view rationale, std::string_view area);
+// Newest plan decision for `digest` among `decisions` (oldest first).
+std::optional<DecisionChoice> planChoiceFor(const std::vector<ModeDecision>& decisions, const std::string& digest);
+// Writes the MG-338 decision record (unless `withDecisionRecord` is false: the record was written with the version it
+// produced, and d.id names it) and one mode.decision event, in one store transaction. Fills id, event and time.
+Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
+                                        ws::UtcTime at, bool withDecisionRecord = true);
+// The person's plan decision on `view` (closed sessions refused); base revision = the target branch head.
+Result<ModeDecision> decidePlanFor(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
+                                   DecisionChoice choice, const TaskActor& actor, std::string rationale);
+// The person's decision on a stored candidate of a task of `view` waiting approval; `person` must be attached to the
+// session's branch; the plan must be approved. Approve = the person's compare-and-commit (idempotent after a stop),
+// MG-357 approve, decision; reject / revise = MG-357 move, decision. Errors use orch.<area>.*.
+Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
+                                     const SessionView& view, ws::DocumentBridge& person, std::string_view candidateRecordHash,
+                                     DecisionChoice choice, const TaskActor& actor, std::string rationale, std::string_view area);
 
 }  // namespace mg::orch
