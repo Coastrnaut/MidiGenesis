@@ -188,6 +188,11 @@ them to be non-empty.
 | S503 | WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Int... | official page | 2026-11-30 | MG-415 |
 | S504 | Modes in User Interfaces: When They Help and When They Hurt Users | official page | 2026-11-30 | MG-413, MG-414 |
 | S505 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-11-30 | MG-414, MG-415 |
+| S510 | Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navig... | official page | 2026-11-30 | MG-432, MG-433, MG-434, MG-435, MG-436 |
+| S511 | A review of overview+detail, zooming, and focus+context interfaces | bibliographic record | 2026-11-30 | MG-432, MG-436 |
+| S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
+| S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
+| S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
 
 ## URL equivalences
 
