@@ -1,0 +1,14 @@
+# MG-549 verification (2026-12-01, worktree branch on top of 8359ce17) - context loss and remote session SIMULATED
+Red phase: red-phase.log (kRemoteRecheckMs/describeFallback missing; tests written first)
+Release build (cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16): exit 0, /W4 /WX clean
+ctest --preset windows-msvc-release -j 16 -R "render_fallback|layered_roll|accessible_alerts|accessible_naming|
+  focus_traversal|pianoroll_backend|notifications": 31/31 passed (includes core.pianoroll_render_fallback,
+  test_render_fallback, test_layered_roll_accel, test_accessible_alerts, test_accessible_naming, test_focus_traversal)
+  test_render_fallback printed: "MG-549 simulated remote session detected after 1787 ms (check interval 2000 ms)"
+Qt-free core (owner rule 2026-12-01: Release presets; the old core Debug build directory was deleted):
+  cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-release -j 16: exit 0;
+  ctest --preset windows-msvc-core-release -R "render_fallback|pianoroll_backend|memory_budget|core.jobs|workspace_autosave": 5/5 passed
+python -I scripts/research_check.py: OK (473 sources)
+Owner-pending (not claimed): real GPU reset/device removal; real Remote Desktop and RemoteFX vGPU sessions.
+Converge: converged (FR-001..FR-005, SC-001..SC-003); tasks.md unchanged by converge
+Checklists left unchecked for the lead: requirements.md 16 items, fallback.md 15 items

@@ -5335,3 +5335,27 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: core.memory_budget_standalone (validation range); test_memory_budget
 - Decision: MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.
 - Informs: MG-548
+
+**S816** The Qt Company (living document (Qt 6)). *QOpenGLWidget Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qopenglwidget.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); resource initialization and cleanup, context sharing, isValid and limitations read.)
+
+- Claim (Resource Initialization and Cleanup; Context Sharing; isValid(); Limitations and Other Considerations): The widget's context can be destroyed and recreated (for example when it is moved to another top-level window), after which initializeGL runs again; QOpenGLContext::aboutToBeDestroyed is the hook for cleanup; isValid reports false until the widget is shown and its resources initialised; adding the first such widget can recreate the native window.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Does not describe GPU driver resets or what happens when OpenGL is entirely unavailable; context loss in practice depends on the driver.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Keeping every editing state (gesture, selection, viewport, overlays, accessible list) in the roll widget and treating the GL surface as a disposable presentation lets a lost or recreated context fall back to the raster path without losing work.
+- Alternatives: Recreating the GL surface on loss (flapping on unstable drivers); keeping state in the GL surface (lost with the context).
+- Test: test_render_fallback dragAcrossContextLossCommitsSameEdit; test_layered_roll_accel
+- Decision: MG-549: any accelerated -> software transition keeps the roll's state, is told once, and the roll does not switch back by itself.
+- Informs: MG-549
+
+**S817** Microsoft (living document (page updated 2025)). *Detecting the Remote Desktop Services environment*. Microsoft Learn, Win32 Remote Desktop Services. DOI none; <https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.)
+
+- Claim (IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example): Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\System\CurrentControlSet\Control\Terminal Server\GlassSessionId.
+- Method: Platform documentation with sample code.
+- Limitations / opposing findings: Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.
+- Alternatives: WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).
+- Test: test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending
+- Decision: MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.
+- Informs: MG-549
