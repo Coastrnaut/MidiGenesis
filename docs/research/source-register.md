@@ -4063,6 +4063,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
 - Informs: MG-544, MG-545
 
+**S756** Jakob Nielsen (Nielsen Norman Group) (1993 (excerpt from Usability Engineering; page updated 2014)). *Response Times: The 3 Important Limits*. Nielsen Norman Group articles. DOI none; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.)
+
+- Claim (The three response-time limits (0.1 s, 1 s, 10 s)): About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.
+- Method: Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.
+- Limitations / opposing findings: Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.
+- Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
+- Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
+- Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
+- Informs: MG-545
+
+**S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
+
+- Claim (QCoreApplication::sendEvent; QCoreApplication::postEvent): sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.
+- Alternatives: OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).
+- Test: perf.interaction_latency_smoke; recorded report (effect checks)
+- Decision: MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.
+- Informs: MG-545
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |

@@ -299,6 +299,8 @@ them to be non-empty.
 | S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
 | S754 | Measure performance with the RAIL model | official page | 2026-12-01 | MG-544, MG-545 |
 | S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545 |
+| S756 | Response Times: The 3 Important Limits | official page | 2026-12-01 | MG-545 |
+| S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 
 ## URL equivalences
 
