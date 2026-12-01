@@ -104,6 +104,8 @@ std::vector<StableId> audibleTracks(const Composition& c) {
 Status setTrackProgram(Composition& c, StableId tid, int program) {
     Track* t = track(c, tid);
     if (!t) return Status::fail("edit.no_track", "unknown track");
+    // MG-520 (MG-515 follow-up): the instrument is track content; a locked track keeps it (as setTrackInstrument does).
+    if (t->locked) return Status::fail("edit.locked", "the track is locked: unlock it to change its instrument");
     if (program < 0 || program > 127) return Status::fail("edit.range", "program must be 0..127");
     t->program = program;
     return okStatus();

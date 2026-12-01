@@ -4,6 +4,7 @@
 #include <QAction>
 #include <QDockWidget>
 #include <QLabel>
+#include <QPushButton>
 #include <QStatusBar>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -158,6 +159,75 @@ private slots:
         play->trigger();  // everything preview-muted: nothing to preview, refused with a message
         QVERIFY(!t->isPlaying());
         QVERIFY(w.statusBar()->currentMessage().contains("Nothing to preview"));
+    }
+
+    void metersShowObservedLevelsInLogicalMode() {  // MG-517 (logical playback: no audio device in this test)
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c = piece();
+        c.tracks[1].muted = true;
+        w.document()->setComposition(c, "test");
+        QCoreApplication::processEvents();
+        auto* m = w.trackMixer();
+        for (const char* n : {"mixerMeterMode", "mixerMasterMeter", "mixerMeterReset"}) {
+            auto* wdg = m->findChild<QWidget*>(n);  // MG-529: labels speak their text and keep the caption as description
+            QVERIFY2(wdg && !(wdg->accessibleName().isEmpty() && wdg->accessibleDescription().isEmpty()), n);
+        }
+        QVERIFY(m->meterModeText().contains("No song audio loaded"));
+        const StableId a = w.document()->comp().tracks[0].id, b = w.document()->comp().tracks[1].id;
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+        const int undo = undoDepth(w.document());
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(w.transport()->isPlaying());
+        QVERIFY(w.measureMeters().ok());
+        w.transport()->seek(0.1);
+        m->refreshMeters();
+        QVERIFY2(m->meterModeText().contains("logical playhead"), qPrintable(m->meterModeText()));
+        QVERIFY(m->meterModeText().contains("not from device output"));
+        QVERIFY2(m->meterText(a).contains("dBFS peak"), qPrintable(m->meterText(a)));
+        QCOMPARE(m->meterText(b), QString("Inactive: muted"));
+        QVERIFY(m->masterMeterText().contains("dBFS peak"));
+        // Stopped: nothing is sounding, so no level is shown.
+        w.findChild<QAction*>("actionStop")->trigger();
+        m->refreshMeters();
+        QCOMPARE(m->meterText(a), QString("silent"));
+        QCOMPARE(undoDepth(w.document()), undo);  // FR-010: measuring is not an edit (undo/redo here invalidates the audio)
+        // An edit makes the audio stale: meters clear instead of showing the old levels.
+        QVERIFY(m->setMute(b, false));
+        QCoreApplication::processEvents();
+        m->refreshMeters();
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+        QCOMPARE(m->meterText(b), QString("No song audio loaded"));
+        m->findChild<QPushButton*>("mixerMeterReset")->click();  // harmless without audio
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+    }
+
+    void clipLatchesAndResetClears() {  // MG-517 T021: a dense loud chord drives its stem past full scale
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c;
+        c.timeMap.setTempo(0, 120);
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Loud";
+        for (int p = 0; p < 40; ++p) t.notes.push_back({c.allocateId(), 960, 480, 36 + p, 127});  // at 1.0 s
+        c.tracks.push_back(t);
+        w.document()->setComposition(c, "test");
+        QCoreApplication::processEvents();
+        auto* m = w.trackMixer();
+        const StableId id = w.document()->comp().tracks[0].id;
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(w.measureMeters().ok());
+        QVERIFY(w.transport()->isPlaying());
+        QVERIFY(w.meters()->timeline() && w.meters()->timeline()->tracks[0].clippedSamples > 0);
+        w.transport()->seek(0.2);
+        m->refreshMeters();
+        QVERIFY2(!m->meterText(id).contains("CLIP"), qPrintable(m->meterText(id)));
+        w.transport()->seek(1.9);  // the playhead passed the chord
+        m->refreshMeters();
+        QVERIFY2(m->meterText(id).contains(" CLIP"), qPrintable(m->meterText(id)));
+        m->findChild<QPushButton*>("mixerMeterReset")->click();
+        QVERIFY2(!m->meterText(id).contains("CLIP"), qPrintable(m->meterText(id)));
     }
 };
 

@@ -407,6 +407,24 @@ target_link_libraries(mixer_core_check PRIVATE mg_core)
 mg_apply_flags(mixer_core_check)
 add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
 set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+# MG-517: Qt-free per-track meter check (observed stem levels, inactive tracks, logical label), every preset.
+add_executable(meters_core_check core_standalone/meters_check.cpp)
+target_link_libraries(meters_core_check PRIVATE mg_core)
+mg_apply_flags(meters_core_check)
+add_test(NAME core.meters_standalone COMMAND meters_core_check)
+set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
+# MG-518: Qt-free render cache check (content keys, hit/miss, invalidation), every preset.
+add_executable(render_cache_core_check core_standalone/render_cache_check.cpp)
+target_link_libraries(render_cache_core_check PRIVATE mg_core)
+mg_apply_flags(render_cache_core_check)
+add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
+set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
+# MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
+add_executable(streaming_core_check core_standalone/streaming_check.cpp)
+target_link_libraries(streaming_core_check PRIVATE mg_core)
+mg_apply_flags(streaming_core_check)
+add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
+set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
@@ -512,7 +530,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition PROPERTIES RUN_SERIAL TRUE)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
