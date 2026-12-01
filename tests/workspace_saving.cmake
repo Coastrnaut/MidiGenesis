@@ -31,3 +31,15 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_journal PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_journal PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-345: graceful shutdown - step order, pending edit and drafts kept with a close checkpoint, close during generation
+# (restart rule: interrupted / uncertain, queued and received results untouched, nothing sent), injected failures never
+# record a normal close nor delete anything, refused edits reported, read-only writes nothing.
+add_executable(workspace_shutdown_core_check core_standalone/workspace_shutdown_check.cpp)
+target_link_libraries(workspace_shutdown_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_shutdown_core_check)
+add_test(NAME core.workspace_shutdown_standalone COMMAND workspace_shutdown_core_check)
+set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
+if(TARGET test_studio_shutdown)
+    set_tests_properties(test_studio_shutdown PROPERTIES RUN_SERIAL TRUE)
+endif()

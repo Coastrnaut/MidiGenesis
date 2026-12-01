@@ -59,7 +59,10 @@ public:
     Status autosave();
     bool hasRecovery() const;
     Status recover();
-    void clearJournal();
+    // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
+    // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).
+    void clearJournal(bool force = false);
+    bool journalWrittenByThisWindow() const { return journalWritten_; }
 
     // ---- MG-327 workspace attachment ----
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
@@ -116,6 +119,13 @@ public:
     bool requestJournalMaintenance();
     std::optional<ws::MaintenanceReport> journalReport() const;  // last finished report
 
+    // ---- MG-345 graceful shutdown ----
+    // Stops new dispatch (the hook), stores the pending edit, marks running tasks interrupted/uncertain and writes the
+    // close checkpoint - only after everything before it succeeded. Ok when the close was recorded (or nothing had to be
+    // written: legacy mode, read-only view). On failure nothing is deleted and recovery stays available. `summary`
+    // receives one plain sentence.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr);
+
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
     // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
@@ -153,6 +163,7 @@ private:
     UndoHistory history_{200};
     QString path_, journalPath_;
     bool dirty_ = false;
+    bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
     QString lastErrorCode_;
     std::unique_ptr<WorkspaceLink> ws_;
