@@ -76,6 +76,19 @@ struct OpenedWorkspace {
     LockDiagnosis diagnosis;
 };
 
+// MG-332: read-only diagnosis for inspection tools. Opens <dir>/workspace.lock for reading only (never creating,
+// truncating or writing it), takes a shared lock on the lock byte with fail-immediately and releases it at once, and
+// reads the holder description. `held` is true while a writer holds the exclusive lock. The momentary shared lock can
+// make a writer that starts in that same instant open read-only (the existing, safe fallback). Errors: ws.lock.dir, ws.lock.io.
+struct LockProbe {
+    bool lockFileExists = false;
+    bool held = false;
+    std::optional<LockHolder> holder;
+    bool descriptionReadable = true;
+    std::string message;  // one sentence, no paths
+};
+Result<LockProbe> probeLock(const std::string& workspaceDir);
+
 // Acquires the project lock and opens <dir>/workspace.sqlite writable (created when new), or, when another session
 // holds the lock, opens it read-only and returns the holder diagnosis. Errors: ws.lock.*, store errors.
 Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std::string& appVersion);

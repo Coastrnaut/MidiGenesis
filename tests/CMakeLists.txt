@@ -491,6 +491,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:workspace_lock_holder>")
     add_dependencies(test_workspace_lock workspace_lock_holder)
     set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
+    include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
     add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
     target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_sqlite_fixture)
@@ -656,6 +658,10 @@ if(Python3_FOUND)
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
+    # MG-336: every edit path is listed and ends in the workspace service (inventory checked against the tree).
+    add_test(NAME governance.edit_paths_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_edit_paths_check.py")
+    add_test(NAME governance.edit_paths COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/edit_paths_check.py")
+    set_tests_properties(governance.edit_paths PROPERTIES PASS_REGULAR_EXPRESSION "edit_paths_check: OK")
     # MG-144: threat register traceability, generated threat model and tool-surface policy
     add_test(NAME governance.threat_model_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_threat_check.py")
     add_test(NAME governance.threat_model COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/threat_check.py")
@@ -1189,5 +1195,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
 # Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
+# Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
