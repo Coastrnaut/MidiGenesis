@@ -449,7 +449,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `localProfilePort` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `localProfiles` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `loopbackConsentRequired` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-486: ask before contacting model servers on this computer (default off) |
-| `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks |
+| `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks; MG-464: over hand-edited music (or music without an accepted plan) it compiles only on a second Apply |
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
@@ -458,7 +458,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mglEditor` | control | MGL plan dock content | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 |  |
 | `mglFormat` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglPreview` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
-| `mglPreviewButton` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglPreviewButton` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-464 labelled Dry run: the generator-free preview of what a compile would change |
 | `mglSeed` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |

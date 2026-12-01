@@ -16,3 +16,10 @@ target_link_libraries(cost_token_view_check PRIVATE mg_core)
 mg_apply_flags(cost_token_view_check)
 add_test(NAME core.cost_token_view COMMAND cost_token_view_check)
 set_tests_properties(core.cost_token_view PROPERTIES PASS_REGULAR_EXPRESSION "cost_token_view_check: OK" TIMEOUT 300)
+
+# MG-464: MGL compile guard (decision table: a compile never replaces hand-edited music without a second Apply).
+add_executable(mgl_compile_guard_check core_standalone/mgl_compile_guard_check.cpp)
+target_link_libraries(mgl_compile_guard_check PRIVATE mg_core)
+mg_apply_flags(mgl_compile_guard_check)
+add_test(NAME core.mgl_compile_guard COMMAND mgl_compile_guard_check)
+set_tests_properties(core.mgl_compile_guard PROPERTIES PASS_REGULAR_EXPRESSION "mgl_compile_guard_check: OK" TIMEOUT 300)

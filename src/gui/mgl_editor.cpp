@@ -1,5 +1,7 @@
 #include "mgl_editor.h"
 
+#include "midigenesis/workspace/mgl_compile_guard.h"
+
 #include <QAbstractItemView>
 #include <QCompleter>
 #include <QHBoxLayout>
@@ -120,8 +122,12 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     };
     checkBtn_ = button(tr("Check"), "mglCheck", tr("Check plan"));
     formatBtn_ = button(tr("Format"), "mglFormat", tr("Format plan"));
-    previewBtn_ = button(tr("Preview"), "mglPreviewButton", tr("Preview plan"));
+    previewBtn_ = button(tr("Dry run"), "mglPreviewButton", tr("Dry run plan"));  // MG-464: the MG-160 generator-free preview
+    previewBtn_->setAccessibleDescription(tr("Shows what compiling this plan would change in the current song, without changing it"));
     applyBtn_ = button(tr("Apply"), "mglApply", tr("Apply plan"));
+    applyBtn_->setAccessibleDescription(
+        tr("Compiles the plan into a new version after a current dry run. If the song has notes edited by hand since the last "
+           "compile, or music without an accepted plan, press Apply a second time to confirm; Undo returns to the previous version"));
     completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
     saveDraftBtn_ = button(tr("Save draft"), "mglSaveDraft", tr("Save plan draft"));  // MG-328: workspace draft, not the plan
     auto* seedLabel = new QLabel(tr("Seed"), this);
@@ -189,6 +195,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(saveDraftBtn_, &QPushButton::clicked, this, [this] { saveDraft(); });
     connect(doc_, &StudioDocument::changed, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
+    connect(text_, &QPlainTextEdit::textChanged, this, [this] { armedKey_.clear(); });  // MG-464: an edit needs a new confirmation
     // MG-343: the editor text is a draft kept by the periodic checkpoint (nothing is written per keystroke).
     connect(text_, &QPlainTextEdit::textChanged, this, [this] {
         if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
@@ -364,6 +371,25 @@ bool MglEditorPanel::applyPlan() {
         return false;
     }
     if (doc_->attached()) {  // MG-328: one explicit mgl_compile version through the workspace (stale and lock checks)
+        // MG-464: never replace hand-edited music (or music without an accepted plan) without a second Apply bound to
+        // exactly this dry run, song version and seed.
+        const auto ps = doc_->planStatus().state;
+        ws::CompileGuardInput gi;
+        gi.planState = ps == "attached" ? ws::PlanState::Attached : ps == "detached" ? ws::PlanState::Detached : ws::PlanState::None;
+        for (const auto& t : doc_->comp().tracks) gi.songHasNotes = gi.songHasNotes || !t.notes.empty();
+        gi.planValid = true;      // checked above
+        gi.dryRunCurrent = true;  // checked above
+        const std::string key = ws::confirmationKey(previewRevision_, doc_->revisionToken().toStdString(), seed());
+        gi.confirmed = !armedKey_.empty() && armedKey_ == key;
+        const auto guard = ws::compileGuard(gi);
+        if (guard.outcome == ws::CompileGuardOutcome::NeedsConfirmation) {
+            armedKey_ = key;
+            const std::size_t changes = c.preview ? c.preview->changes.size() : 0;
+            refuse(guard.code, guard.message + " Dry run: " + std::to_string(changes) + " planned change(s).",
+                   "review the dry run, then press Apply again");
+            return false;
+        }
+        armedKey_.clear();
         QString why;
         if (!doc_->commitPlan(planText(), seed(), previewToken_, tr("Apply MGL plan"), &why)) {
             refuse(doc_->lastErrorCode().toStdString(), "apply refused: " + why.toStdString(), "preview again, then apply");

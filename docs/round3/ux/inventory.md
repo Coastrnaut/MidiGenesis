@@ -301,7 +301,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 |---|---|---|---|---|---|
 | `control:dockMgl/mglCheck` | QPushButton | Check | Check plan | yes | no |
 | `control:dockMgl/mglFormat` | QPushButton | Format | Format plan | yes | no |
-| `control:dockMgl/mglPreviewButton` | QPushButton | Preview | Preview plan | yes | no |
+| `control:dockMgl/mglPreviewButton` | QPushButton | Dry run | Dry run plan | yes | no |
 | `control:dockMgl/mglApply` | QPushButton | Apply | Apply plan | yes | no |
 | `control:dockMgl/mglComplete` | QPushButton | Complete | Complete word | yes | no |
 | `control:dockMgl/mglSaveDraft` | QPushButton | Save draft | Save plan draft | yes | no |
