@@ -66,6 +66,8 @@
         "action:actionStop",
         "action:actionRecordArm",
         "action:actionRecord",
+        "action:actionPlayExternal",
+        "action:actionMidiPanic",
         "action:actionMidiDevices"
       ]
     },
@@ -340,6 +342,30 @@
       "mnemonic": "R",
       "shortcut": "Ctrl+Shift+R",
       "shortcut_native": "Ctrl+Shift+R",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPlayExternal",
+      "menu": "menu:Transport",
+      "text": "Play on external MIDI device",
+      "objectName": "actionPlayExternal",
+      "mnemonic": "X",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMidiPanic",
+      "menu": "menu:Transport",
+      "text": "MIDI panic (all notes off)",
+      "objectName": "actionMidiPanic",
+      "mnemonic": "N",
+      "shortcut": "",
+      "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1278,7 +1304,8 @@
       "controls": [
         "control:MidiDevicesDialog/midiInputDevice",
         "control:MidiDevicesDialog/midiRefresh",
-        "control:MidiDevicesDialog/QPushButton:Close"
+        "control:MidiDevicesDialog/QPushButton:Close",
+        "control:MidiDevicesDialog/midiOutputDevice"
       ]
     },
     {
@@ -4610,6 +4637,21 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiOutputDevice",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "MIDI output device",
+      "spoken_name": "MIDI output device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -4803,6 +4845,8 @@
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
+      "action:actionPlayExternal",
+      "action:actionMidiPanic",
       "action:actionMidiDevices",
       "action:actionThemeLight",
       "action:actionThemeDark",
@@ -4883,9 +4927,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 44,
+    "actions": 46,
     "docks": 16,
-    "controls": 205,
+    "controls": 206,
     "dialogs": 23
   }
 }

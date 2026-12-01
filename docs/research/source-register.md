@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515, MG-520, MG-521
+- Informs: MG-295, MG-515, MG-520, MG-521, MG-523
 
 
 ### Round 3 workspace storage (18)
@@ -3062,7 +3062,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).
 - Test: docs/round3/research/mg-521-midi-input.md (API decision)
 - Decision: MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.
-- Informs: MG-521
+- Informs: MG-521, MG-523
 
 **S605** Ableton (2024). *Live 12 Reference Manual, 10.5.11 Quantizing Notes*. ableton.com. No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-522 research)).
 
@@ -3074,6 +3074,28 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Test: tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate
 - Decision: MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.
 - Informs: MG-522
+
+**S603** Microsoft (2024). *midiOutShortMsg function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Parameters (dwMsg packing); Return value; Remarks): A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.
+- Limitations / opposing findings: Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.
+- Alternatives: midiStream* buffered output (deferred: harder to stop instantly and to test).
+- Test: tests/gui/test_midi_output.cpp
+- Decision: MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.
+- Informs: MG-523
+
+**S604** Microsoft (2024). *midiOutReset function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutreset>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Remarks): midiOutReset turns off every note on every channel. It does this by sending a note-off for each note on each channel and switching the sustain controller off on each channel. Pending system-exclusive buffers are returned without an EOX byte.
+- Limitations / opposing findings: It does not reset other controllers or programs.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Explicit messages make the reset observable on the mock port; midiOutReset is a backstop on real hardware.
+- Alternatives: midiOutReset alone (rejected: not observable in mock tests and leaves controllers set).
+- Test: tests/gui/test_midi_output.cpp safeResetSilencesEveryChannel
+- Decision: MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.
+- Informs: MG-523
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3316,6 +3338,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-520 | S300, S151 |
 | MG-521 | S600, S601, S602, S151 |
 | MG-522 | S605, S601 |
+| MG-523 | S603, S604, S602, S151 |
 
 ## Excluded candidates (not counted)
 

@@ -56,6 +56,8 @@ public:
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
         // MG-521: MIDI input interface; empty = native WinMM. Tests inject qt::MockMidiInputPort (MOCK evidence).
         std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
+        // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
+        std::function<std::unique_ptr<qt::MidiOutputPort>()> midiOutputPortFactory;
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -92,6 +94,9 @@ public:
     qt::MidiInputService* midiInput() { return midiInput_; }     // MG-521 (opens nothing until a device is chosen)
     MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
     MidiRecorder* midiRecorder() { return recorder_; }            // MG-522
+    qt::MidiOutputService* midiOutput() { return midiOutput_; }   // MG-523 (opens nothing until a device is chosen)
+    // MG-523: sends the current song to the external MIDI output (stops the in-app transport first).
+    Status playExternal();
     TakeReviewDialog* takeReviewDialog() { return takeReview_; }  // MG-522 (created when a take is first stopped)
     // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
     Status measureMeters();
@@ -196,6 +201,7 @@ private:
     qt::MidiInputService* midiInput_ = nullptr;      // MG-521
     MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521
     MidiRecorder* recorder_ = nullptr;                 // MG-522
+    qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
     void toggleRecording();                            // MG-522
     ProviderStudio* providerStudio_ = nullptr;  // MG-292

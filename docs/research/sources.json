@@ -2982,7 +2982,8 @@
         "MG-295",
         "MG-515",
         "MG-520",
-        "MG-521"
+        "MG-521",
+        "MG-523"
       ]
     },
     {
@@ -7308,7 +7309,8 @@
       "alternatives": "Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).",
       "test": "docs/round3/research/mg-521-midi-input.md (API decision)",
       "informs": [
-        "MG-521"
+        "MG-521",
+        "MG-523"
       ]
     },
     {
@@ -7333,6 +7335,54 @@
       "test": "tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate",
       "informs": [
         "MG-522"
+      ]
+    },
+    {
+      "id": "S603",
+      "category": "api-spec",
+      "title": "midiOutShortMsg function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-523 research)",
+      "claim": "A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.",
+      "locator": "Parameters (dwMsg packing); Return value; Remarks",
+      "limitations": "Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.",
+      "design_hypothesis": "Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.",
+      "alternatives": "midiStream* buffered output (deferred: harder to stop instantly and to test).",
+      "test": "tests/gui/test_midi_output.cpp",
+      "informs": [
+        "MG-523"
+      ]
+    },
+    {
+      "id": "S604",
+      "category": "api-spec",
+      "title": "midiOutReset function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutreset",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-523 research)",
+      "claim": "midiOutReset turns off every note on every channel. It does this by sending a note-off for each note on each channel and switching the sustain controller off on each channel. Pending system-exclusive buffers are returned without an EOX byte.",
+      "locator": "Remarks",
+      "limitations": "It does not reset other controllers or programs.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.",
+      "design_hypothesis": "Explicit messages make the reset observable on the mock port; midiOutReset is a backstop on real hardware.",
+      "alternatives": "midiOutReset alone (rejected: not observable in mock tests and leaves controllers set).",
+      "test": "tests/gui/test_midi_output.cpp safeResetSilencesEveryChannel",
+      "informs": [
+        "MG-523"
       ]
     }
   ],
@@ -8982,6 +9032,14 @@
       "sources": [
         "S605",
         "S601"
+      ]
+    },
+    "MG-523": {
+      "sources": [
+        "S603",
+        "S604",
+        "S602",
+        "S151"
       ]
     }
   },

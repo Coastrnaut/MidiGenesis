@@ -34,6 +34,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |
 | `actionRecordArm` | Transport > Record arm active track | window | none | Alt+N, A |
 | `actionRecord` | Transport > Record | window | Ctrl+Shift+R | Ctrl+Shift+R or Alt+N, R |
+| `actionPlayExternal` | Transport > Play on external MIDI device | window | none | Alt+N, X |
+| `actionMidiPanic` | Transport > MIDI panic (all notes off) | window | none | Alt+N, N |
 | `actionMidiDevices` | Transport > MIDI devices... | window | none | Alt+N, D |
 | `actionThemeLight` | View > Light theme | window | none | Alt+V, L |
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |

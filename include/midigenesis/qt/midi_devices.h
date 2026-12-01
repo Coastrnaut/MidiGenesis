@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/midi/live.h"
+#include "midigenesis/midi/output_schedule.h"
 
 namespace mg::qt {
 
@@ -114,6 +115,113 @@ private:
     quint64 generation_ = 0;
     QTimer presence_;
     QElapsedTimer opened_;
+};
+
+
+// ------------------------------------------------------------------------------------------------ MG-523 output
+// MidiOutputPort abstracts one native output API: WinMM midiOut* (S603, S604) or MockMidiOutputPort (MOCK timing
+// evidence). MidiOutputService opens a device only on an explicit choice, plays a composition by sending its
+// scheduled short messages at their due time from a monotonic clock (a 2 ms timer on the GUI thread), tracks the notes
+// it has struck, and always ends with the safe reset (explicit note-offs for sounding notes, then sustain off, All
+// Sound Off, Reset All Controllers and All Notes Off on all 16 channels, then the native reset). A failed send is a
+// device loss: playback stops and nothing else is opened.
+class MidiOutputPort {
+public:
+    virtual ~MidiOutputPort() = default;
+    virtual QString apiName() const = 0;
+    virtual QStringList deviceNames() = 0;
+    // Errors: midi.device_busy, midi.device_missing, midi.open_failed.
+    virtual Status open(int index) = 0;
+    // Errors: midi.device_lost (the device disappeared), midi.send_failed.
+    virtual Status send(std::uint32_t packed) = 0;
+    virtual void reset() = 0;  // native all-notes-off (midiOutReset); no-op for the mock
+    virtual void close() = 0;
+    virtual bool isOpen() const = 0;
+};
+
+std::unique_ptr<MidiOutputPort> makeWinMmOutputPort();
+
+// Test double (MOCK evidence only): records every sent message with the time of the service clock.
+class MockMidiOutputPort : public MidiOutputPort {
+public:
+    struct Sent {
+        std::uint32_t packed = 0;
+        std::int64_t atMs = 0;
+    };
+    // What the mock observed; shared so a test can read it after the studio (and this port) are destroyed.
+    struct Log {
+        std::vector<Sent> sent;
+        int resets = 0, opens = 0, closes = 0, attempts = 0;
+    };
+    QString apiName() const override { return QStringLiteral("mock"); }
+    QStringList deviceNames() override { return devices_; }
+    Status open(int index) override;
+    Status send(std::uint32_t packed) override;
+    void reset() override { ++log_->resets; }
+    void close() override {
+        if (open_) ++log_->closes;
+        open_ = false;
+    }
+    bool isOpen() const override { return open_; }
+    void setDevices(const QStringList& names) { devices_ = names; }
+    void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    void unplug() { lost_ = true; }  // the next send fails as a lost device
+    std::shared_ptr<Log> log() const { return log_; }
+
+private:
+    QStringList devices_;
+    std::function<std::int64_t()> clock_;
+    std::shared_ptr<Log> log_ = std::make_shared<Log>();
+    bool open_ = false, lost_ = false;
+};
+
+class MidiOutputService : public QObject {
+    Q_OBJECT
+public:
+    enum class State { Off, Connected, Lost, Failed };
+    explicit MidiOutputService(std::unique_ptr<MidiOutputPort> port, QObject* parent = nullptr);
+    ~MidiOutputService() override;  // safe reset, then close
+    MidiOutputPort* port() { return port_.get(); }
+    QStringList devices();
+    Status choose(const QString& name);  // "" = None
+    void turnOff();
+    State state() const { return state_; }
+    QString deviceName() const { return name_; }
+    QString reason() const { return reason_; }
+    QString statusText() const;
+    // Plays `c` from `fromSeconds` (mute/solo respected). Errors: midi.no_output (not connected), midi.empty.
+    Status play(const Composition& c, double fromSeconds = 0.0);
+    // Stops playback and sends the safe reset (also when idle: the panic command).
+    void stop();
+    void panic() { stop(); }
+    bool playing() const { return playing_; }
+    std::size_t soundingNotes() const { return sounding_.size(); }
+    // Test hooks (MOCK timing): replace the monotonic clock and send everything due now.
+    void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    void pump();
+    std::size_t pendingMessages() const { return schedule_.size() - next_; }
+    static constexpr int kTimerIntervalMs = 2;
+
+signals:
+    void stateChanged();
+    void playingChanged(bool playing);
+
+private:
+    bool sendOrLose(std::uint32_t packed);
+    void setState(State s, const QString& reason);
+    void lose(const QString& reason);
+    std::int64_t now() const;
+    std::unique_ptr<MidiOutputPort> port_;
+    State state_ = State::Off;
+    QString name_, reason_;
+    std::vector<midi::output::TimedMessage> schedule_;
+    std::size_t next_ = 0;
+    std::int64_t startMs_ = 0;
+    bool playing_ = false;
+    std::vector<std::pair<int, int>> sounding_;
+    std::function<std::int64_t()> clock_;
+    QElapsedTimer mono_;
+    QTimer timer_;
 };
 
 }  // namespace mg::qt
