@@ -13521,6 +13521,264 @@
       ]
     },
     {
+      "id": "S910",
+      "category": "api-spec",
+      "title": "Terminating a Process (Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2025",
+      "venue": "Microsoft Learn, Win32 processes and threads documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/terminating-a-process",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-558 research); introduction and 'How Processes are Terminated' read.",
+      "claim": "A process ended with TerminateProcess has all its threads stopped at once without running further code: termination handlers do not run and attached DLLs receive no detach notification, unlike ExitProcess; kernel objects are closed and the process object becomes signalled.",
+      "locator": "Terminating a Process (introduction); How Processes are Terminated",
+      "method": "Vendor reference documentation.",
+      "limitations": "Describes process termination only; it says nothing about data the operating system or the drive still holds in caches, so a terminated process is not a model of a power cut.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-558..MG-562: crash points are produced by TerminateProcess (QProcess::kill or the helper terminating itself) so that no destructor, close, flush or atexit code of the killed program can write after the acknowledged point; evidence is labelled process-kill simulation.",
+      "design_hypothesis": "If no code of the killed program can run after the point, anything found after reopening was durable at that point.",
+      "alternatives": "Graceful exit (rejected: runs clean-up code); in-process simulated restart (rejected: the process does not die); debugger breaks (rejected: not reproducible in CTest).",
+      "test": "test_crash_before_dispatch; test_crash_after_dispatch; test_crash_after_candidate; test_crash_during_approval; test_crash_during_manual_edit",
+      "informs": [
+        "MG-558",
+        "MG-559",
+        "MG-560",
+        "MG-561",
+        "MG-562"
+      ]
+    },
+    {
+      "id": "S911",
+      "category": "evaluation",
+      "title": "Crash-Only Software",
+      "authors": "George Candea; Armando Fox",
+      "year": "2003",
+      "venue": "9th Workshop on Hot Topics in Operating Systems (HotOS IX), USENIX",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/hotos-ix/crash-only-software",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "USENIX paper page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+      "claim": "Crash-only software stops only by crashing and starts only by running recovery, so the recovery path is the ordinary startup path and is exercised constantly; this is argued to give more reliable code and faster recovery.",
+      "locator": "Abstract",
+      "method": "Position paper with design argument for Internet services.",
+      "limitations": "Position paper, abstract-level verification; Internet services rather than a desktop editor; does not measure desktop crash recovery.",
+      "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+      "decision": "MG-558..MG-562: every crash test reopens the song through the studio's ordinary startup (StudioDocument::attachWorkspace with its scan and default Recover), not through a separate test-only recovery routine.",
+      "design_hypothesis": "Testing the real startup path after a kill finds recovery defects that a dedicated recovery function test would miss.",
+      "alternatives": "Call the core recovery function directly (kept as an inner check only).",
+      "test": "test_crash_before_dispatch (reopenInStudio); test_crash_after_dispatch; test_crash_after_candidate",
+      "informs": [
+        "MG-558",
+        "MG-559",
+        "MG-560"
+      ]
+    },
+    {
+      "id": "S912",
+      "category": "evaluation",
+      "title": "Torturing Databases for Fun and Profit",
+      "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
+      "year": "2014",
+      "venue": "11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14)",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "USENIX presentation page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+      "claim": "A framework that injects simulated power faults under ACID-exercising workloads found erroneous behaviour in all eight databases it tested, including reproducible data loss in commercial systems.",
+      "locator": "Abstract",
+      "method": "Record/replay power-fault injection with ranked fault points and multi-layer tracing.",
+      "limitations": "Power faults at the block-device level; MidiGenesis tests kill processes only and cannot reproduce such faults; the tested systems and versions differ from the SQLite build used here.",
+      "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+      "decision": "MG-558..MG-562: the evidence states that a process kill is not a power fault; the hardware power cut stays an owner step (MG-351). Each fault test enumerates its kill points systematically and each has a sensitivity check so a silent loss cannot pass.",
+      "design_hypothesis": "Durability claims hold only for the fault model that was actually injected; naming the model prevents overclaiming.",
+      "alternatives": "Claim crash safety from process kills alone (rejected: different fault model).",
+      "test": "test_crash_during_approval (every statement of the approval transaction); test_crash_during_manual_edit",
+      "informs": [
+        "MG-558",
+        "MG-561",
+        "MG-562"
+      ]
+    },
+    {
+      "id": "S913",
+      "category": "algorithmic",
+      "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+      "authors": "C. Mohan; Don Haderle; Bruce Lindsay; Hamid Pirahesh; Peter Schwarz",
+      "year": "1992",
+      "venue": "ACM Transactions on Database Systems 17(1), pp. 94-162",
+      "doi": "10.1145/128765.128770",
+      "url": "https://doi.org/10.1145/128765.128770",
+      "access_date": "2026-12-01",
+      "verification_level": "bibliographic record",
+      "verified_via": "Crossref metadata for the DOI read on 2026-12-01 (MG-561 research); publisher page refused automated access; full text not read.",
+      "claim": "The paper defines a write-ahead-logging recovery method in which a transaction's effects are either completely redone or completely undone after a crash, so recovery never exposes a partly applied transaction.",
+      "locator": "Title and bibliographic record (write-ahead logging, transaction recovery)",
+      "method": "Recovery algorithm design for database systems.",
+      "limitations": "Bibliographic verification only; MidiGenesis relies on SQLite's own journal rather than implementing ARIES; the claim is used only as the all-or-nothing oracle for a committed approval.",
+      "provenance_license": "Bibliographic citation; nothing copied.",
+      "decision": "MG-561: after a kill at any statement of the approval transaction the reopened song shows either the old head with the candidate still waiting or the new head with the decision recorded, never a mixture; an acknowledged approval is never lost.",
+      "design_hypothesis": "Checking the all-or-nothing outcome at every statement boundary is the observable form of transaction atomicity.",
+      "alternatives": "Check only before and after the commit (rejected: misses partial states inside the transaction).",
+      "test": "test_crash_during_approval",
+      "informs": [
+        "MG-561"
+      ]
+    },
+    {
+      "id": "S920",
+      "category": "security",
+      "title": "How AccessCheck Works",
+      "authors": "Microsoft",
+      "year": "2025",
+      "venue": "Microsoft Learn, Win32 security and identity documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-563 research)",
+      "claim": "The system examines the ACEs of an object's DACL in order and stops at the first access-denied ACE that denies any requested right to a trustee in the thread's token, or when allowed ACEs grant all requested rights; otherwise access is implicitly denied, so ACE order matters.",
+      "locator": "DACLs (sequence of ACE evaluation and the Thread A / Thread B example)",
+      "method": "Official platform documentation.",
+      "limitations": "Describes the access check generally; does not cover the SQLite engine's behaviour when a write is denied (read-only fallback) or privileges such as backup that bypass checks.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "An explicit deny ACE for the current user placed first in a temporary file's DACL produces a real 'permission denied' for writes (and, on a folder, for creating the journal file) without other accounts or administrator rights, and the owner can always restore the original DACL.",
+      "alternatives": "Running the test as another user (rejected: credentials); only the read-only attribute (kept, but it is not an access-control check).",
+      "test": "tests/workspace_qt/test_fault_disk_access.cpp (permissionFaults)",
+      "decision": "MG-563: permission faults are produced for real with the read-only attribute and explicit deny ACEs on the song file and its folder inside a test temporary folder, always undone; each must give a typed refusal with nothing written and never a 'saved' indicator.",
+      "informs": [
+        "MG-563"
+      ]
+    },
+    {
+      "id": "S921",
+      "category": "format-spec",
+      "title": "Database File Format (section 4, The Write-Ahead Log)",
+      "authors": "SQLite project",
+      "year": "2025",
+      "venue": "SQLite documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/fileformat2.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-564 research)",
+      "claim": "A write-ahead log frame is valid only if its two salt values match the log header and its cumulative checksum, computed over the header and every frame up to it, matches; a frame whose page-count field is non-zero is a commit frame, and readers use a page only from the last valid frame that is or is followed by a commit frame.",
+      "locator": "4.1 WAL File Format; 4.2 Checksum Algorithm; 4.5 Reader Algorithm",
+      "method": "Official file format specification.",
+      "limitations": "The page does not spell out the exact scan-stop logic of recovery (left to the WAL-index document); the cumulative checksum implies that frames after the first invalid one cannot validate. Says nothing about application-level records.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reopening a song whose journal was cut short or partly damaged lands exactly on the last fully written commit, which is an acknowledged version, with exactly the history before it.",
+      "alternatives": "Killing a writer process mid-commit (covered by MG-351 and MG-558..562); trusting recovery without checking the landing version (rejected).",
+      "test": "tests/workspace_qt/test_fault_corruption.cpp (incompleteJournal: every frame boundary, every mid-frame cut, three damaged frames)",
+      "decision": "MG-564: interrupted journals are reproduced by copying the song file and its journal while open, then cutting or damaging the journal copy; every case must recover to an acknowledged version with its exact history and a clean integrity check.",
+      "informs": [
+        "MG-564"
+      ]
+    },
+    {
+      "id": "S922",
+      "category": "evaluation",
+      "title": "Finding and Reproducing Heisenbugs in Concurrent Programs",
+      "authors": "Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gerard Basler, Piramanayagam Arumuga Nainar, Iulian Neamtiu",
+      "year": "2008",
+      "venue": "8th USENIX Symposium on Operating Systems Design and Implementation (OSDI '08), pp. 267-280",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/osdi-08/finding-and-reproducing-heisenbugs-concurrent-programs",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the USENIX page and the paper's first page (abstract and introduction) on 2026-12-01 (MG-565 research)",
+      "claim": "Taking control of thread scheduling and systematically enumerating interleavings finds concurrency errors that stress testing misses and reproduces each erroneous interleaving exactly, without raising thread counts to provoke races.",
+      "locator": "Abstract; section 1 Introduction",
+      "method": "Tool paper with evaluation on large code bases.",
+      "limitations": "Only the abstract and introduction were read; the tool controls Win32 scheduling directly, which this project does not; preemption bounding is not used here.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Enumerating every interleaving of the person's and the assistant's steps on the single writer queue, each on a fresh copy of the song, checks the stale-approval rule deterministically and reproducibly.",
+      "alternatives": "Random stress only (kept as a complement, rejected as the sole method).",
+      "test": "tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)",
+      "decision": "MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.",
+      "informs": [
+        "MG-565"
+      ]
+    },
+    {
+      "id": "S923",
+      "category": "evaluation",
+      "title": "A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs",
+      "authors": "Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte",
+      "year": "2010",
+      "venue": "Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010)",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research)",
+      "claim": "With a bug's depth defined as the number of ordering constraints needed to trigger it, a randomized priority scheduler finds a depth-d bug in one run with n threads and k steps with probability at least 1/(n k^(d-1)); many common bugs have small depth.",
+      "locator": "Abstract",
+      "method": "Algorithm with a probabilistic guarantee and an empirical evaluation.",
+      "limitations": "Abstract only; this project uses seeded random delays with real threads rather than the priority scheduler, so the bound does not transfer exactly.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Seeded randomized runs with real threads complement the exhaustive two-actor enumeration; recorded seeds make every failing run reproducible.",
+      "alternatives": "Unseeded stress (rejected: not reproducible).",
+      "test": "tests/workspace_qt/test_fault_edit_race.cpp (randomizedThreads, seeds printed)",
+      "decision": "MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.",
+      "informs": [
+        "MG-565"
+      ]
+    },
+    {
+      "id": "S924",
+      "category": "legal-license",
+      "title": "Regulation (EU) 2016/679 (General Data Protection Regulation), Article 7(3) and Article 5(1)(c)",
+      "authors": "European Parliament and Council of the European Union",
+      "year": "2016",
+      "venue": "Official Journal of the European Union, L 119",
+      "doi": "none",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetches on 2026-12-01 (MG-566 research): the EUR-Lex page returned no text to the fetcher, so Article 7 was read from the gdpr-info.eu reproduction",
+      "claim": "Consent may be withdrawn at any time; withdrawal does not affect the lawfulness of processing based on consent before it, and withdrawing must be as easy as giving consent. Article 5(1)(c) requires data to be adequate, relevant and limited to what is necessary.",
+      "locator": "Article 7(3); Article 5(1)(c)",
+      "method": "Primary legal text.",
+      "limitations": "Read through an unofficial reproduction; no legal compliance claim is made; musical prompts are usually not personal data. Used as a design principle only.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "After the person revokes consent nothing new is sent (queued requests refused before the transport, the running one cancelled), results completed before the revocation stay stored, and requests carry only the minimized, redacted payload.",
+      "alternatives": "Discarding completed results on revocation (rejected: destroys the person's work); keeping queued requests alive until restart (rejected).",
+      "test": "tests/qt/test_fault_consent_race.cpp",
+      "decision": "MG-566: revocation stops every new transmission at once, keeps completed results, survives restart (the persistent grant is gone), and the transmitted body equals the minimized preview.",
+      "informs": [
+        "MG-566"
+      ]
+    },
+    {
+      "id": "S925",
+      "category": "format-spec",
+      "title": "Single File Database",
+      "authors": "SQLite project",
+      "year": "2025",
+      "venue": "SQLite documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/onefile.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-567 research)",
+      "claim": "An SQLite database is a single ordinary disk file whose format is cross-platform: it can be copied between 32-bit and 64-bit machines and between big-endian and little-endian architectures; journal files exist only during transactions.",
+      "locator": "Single File Database (whole page)",
+      "method": "Official documentation.",
+      "limitations": "Does not cover application-level dependencies (paths, keys, encrypted columns) inside the file; no second Windows machine or account was used.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A song archive whose snapshot carries no absolute paths, keys or DPAPI-protected content opens unchanged in another folder, process and user profile, so it is portable to another machine.",
+      "alternatives": "Copying the live workspace folder (rejected: journal side files, paths).",
+      "test": "tests/qt/test_fault_archive_portability.cpp",
+      "decision": "MG-567: the archive is imported by a separate process with another user profile into a path with spaces and non-ASCII characters; the canonical state must be byte-identical; no transcript, key text or source path may travel.",
+      "informs": [
+        "MG-567"
+      ]
+    },
+    {
       "id": "S940",
       "category": "api-spec",
       "title": "ctest(1) command-line reference",
@@ -16356,6 +16614,64 @@
     "MG-511": {
       "sources": [
         "S906"
+      ]
+    },
+    "MG-558": {
+      "sources": [
+        "S910",
+        "S911",
+        "S912"
+      ]
+    },
+    "MG-559": {
+      "sources": [
+        "S910",
+        "S911"
+      ]
+    },
+    "MG-560": {
+      "sources": [
+        "S910",
+        "S911"
+      ]
+    },
+    "MG-561": {
+      "sources": [
+        "S910",
+        "S912",
+        "S913"
+      ]
+    },
+    "MG-562": {
+      "sources": [
+        "S910",
+        "S912"
+      ]
+    },
+    "MG-563": {
+      "sources": [
+        "S920"
+      ]
+    },
+    "MG-564": {
+      "sources": [
+        "S921"
+      ]
+    },
+    "MG-565": {
+      "sources": [
+        "S922",
+        "S923"
+      ]
+    },
+    "MG-566": {
+      "sources": [
+        "S924"
+      ]
+    },
+    "MG-567": {
+      "sources": [
+        "S925"
       ]
     },
     "MG-552": {

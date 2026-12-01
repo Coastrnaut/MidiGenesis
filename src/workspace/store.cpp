@@ -1020,6 +1020,8 @@ public:
             owner_.state_ = std::move(next);
         }
         lock_.unlock();
+        // MG-563 test hook: the change is published, yet the caller sees a failure (uncertain outcome).
+        if (owner_.reportNextCommitFailed_.exchange(false)) return fail("ws.store.io", "commit outcome uncertain (test hook)");
         return okStatus();
     }
 
@@ -1089,6 +1091,7 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
 bool MemoryWorkspaceStore::readOnly() const { return readOnly_; }
 void MemoryWorkspaceStore::setReadOnly(bool readOnly) { readOnly_ = readOnly; }
 void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
+void MemoryWorkspaceStore::reportNextCommitFailedForTest() { reportNextCommitFailed_ = true; }
 
 bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {
     std::lock_guard w(writer_);

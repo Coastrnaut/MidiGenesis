@@ -240,11 +240,73 @@ int checkCrashAndRecover() {
     return 0;
 }
 
+// MG-558 regression: a workspace written without studio checkpoints (CLI, MCP or agent writer) whose process died with
+// a request in flight. Under the project lock nobody else can hold that request, so the scan must report the workspace
+// dirty (the in-flight request is not a pending decision yet) and Recover must make it an uncertain request the person
+// decides about; nothing is sent.
+int checkInFlightWithoutCheckpoint() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "song");
+    CHECK(svc.ok());
+    auto head = svc->snapshot("main");
+    CHECK(head.ok());
+    IdGenerator& ids = processIdGenerator();
+    const UtcTime t = utcNow();
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Guided, std::nullopt, "{}", SessionStatus::Active, t, t};
+    TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "melody", "bars 1-4", head->revision.id, "[]", "[]", "pp_0011223344556677", 9, 1,
+                    TaskStatus::Running, "", t, t};
+    {
+        auto tx = store.write();
+        CHECK(tx.ok());
+        CHECK(tx.value()->insertSession(s).ok() && tx.value()->insertTask(task).ok() && tx.value()->commit().ok());
+    }
+    RequestJournal journal(store);
+    IntentInput in;
+    in.task = task.id;
+    in.reserveMicros = 1000;
+    in.requestDigest = std::string(64, 'e');
+    auto intent = journal.recordIntent(in);
+    CHECK(intent.ok());
+    CHECK(journal.beginDispatch(intent->attempt).ok());  // the process dies here, before any answer
+    const std::size_t eventsBefore = store.read().value()->events(100000).value().size();
+    auto scan = scanRecovery(svc.value());
+    CHECK(scan.ok());
+    CHECK(scan->condition == SessionCondition::Dirty && scan->needsAttention());
+    bool named = false;
+    for (const auto& r : scan->reasons) named = named || r.find("in flight") != std::string::npos;
+    CHECK(named);
+    CHECK(store.read().value()->events(100000).value().size() == eventsBefore);  // the scan writes nothing
+    auto rec = recoverSession(svc.value(), journal);
+    CHECK(rec.ok());
+    CHECK(rec->pendingDecisions.size() == 1 && rec->pendingDecisions.front().outcome == Outcome::Unknown);
+    auto again = scanRecovery(svc.value());
+    CHECK(again.ok());
+    for (const auto& r : again->reasons) CHECK(r.find("in flight") == std::string::npos);  // recovered: no longer in flight
+    // MG-560 regression (finding F2): a plain request session (policy without the mg.session/1 schema; the MG-339..341
+    // journal-only sessions) is not an orchestration session and must not be reported as unreadable.
+    for (const auto& r : again->reasons) CHECK(r.find("could not be read") == std::string::npos);
+    // A session that claims the orchestration schema but cannot be loaded is still reported (nothing hidden).
+    {
+        WorkspaceSessionRecord broken{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Guided, std::nullopt,
+                                      "{\"schema\":\"mg.session/1\"}", SessionStatus::Active, t, t};
+        auto tx = store.write();
+        CHECK(tx.ok());
+        CHECK(tx.value()->insertSession(broken).ok() && tx.value()->commit().ok());
+    }
+    auto withBroken = scanRecovery(svc.value());
+    CHECK(withBroken.ok());
+    bool reported = false;
+    for (const auto& r : withBroken->reasons) reported = reported || r.find("could not be read") != std::string::npos;
+    CHECK(reported);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
     if (checkCleanAndInterrupted()) return 1;
     if (checkCrashAndRecover()) return 1;
+    if (checkInFlightWithoutCheckpoint()) return 1;
     std::puts("workspace_recovery_check: OK");
     return 0;
 }

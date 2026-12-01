@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/session_service.h"
 
 // Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md.
@@ -29,6 +30,15 @@ namespace {
 bool unfinished(SessionStatus s) {
     return s == SessionStatus::Active || s == SessionStatus::Paused || s == SessionStatus::Interrupted;
 }
+// MG-560 (finding F2): plain request sessions (MG-339..341 journal-only sessions, policy without the mg.session/1
+// schema) are not orchestration sessions and are not loaded through the MG-359 service. A policy that is not a JSON
+// object, or that names the orchestration schema, is treated as an orchestration session so that damage is reported.
+bool orchestrationPolicy(const std::string& policy) {
+    auto j = Json::parse(policy);
+    if (!j.ok() || !j.value().isObject()) return true;
+    const Json& schema = j.value()["schema"];
+    return schema.isString() && schema.asString() == orch::kSessionPolicySchema;
+}
 bool resumable(orch::TaskState s) {
     using orch::TaskState;
     return s == TaskState::Running || s == TaskState::Interrupted || s == TaskState::Uncertain || s == TaskState::Ready ||
@@ -38,6 +48,7 @@ bool resumable(orch::TaskState s) {
 
 Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch) {
     RecoveryScan s;
+    std::size_t inFlight = 0;
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
     s.head = std::move(head).take();
@@ -53,6 +64,7 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
     std::vector<std::string> unreadable;
     for (const auto& rec : list.value()) {
         if (!unfinished(rec.status)) continue;
+        if (!orchestrationPolicy(rec.policy)) continue;  // MG-560: a plain request session has no lifecycle to load
         auto view = sessions.load(rec.id);
         if (!view.ok()) {  // reported, never repaired or deleted here; the rest of the workspace still recovers
             unreadable.push_back(view.error().code);
@@ -77,6 +89,18 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         auto p = reader.value()->proposals(ProposalStatus::Pending, kRecoveryListLimit);
         if (!p.ok()) return p.error();
         s.pendingProposals = std::move(p).take();
+        // MG-558: a request still marked dispatched at open time whose task is still running. Under the project lock no
+        // other process can hold it, so it was left in flight by a process that stopped (also in workspaces written
+        // without studio checkpoints). A graceful close (MG-345) has already moved such a task to uncertain or
+        // interrupted; that case stays "interrupted".
+        auto attempts = reader.value()->attempts(std::nullopt, 100000);
+        if (!attempts.ok()) return attempts.error();
+        for (const auto& a : attempts.value()) {
+            if (a.state != DispatchState::Dispatched) continue;
+            auto task = reader.value()->task(a.task);
+            if (!task.ok()) return task.error();
+            if (task.value() && task.value()->status == TaskStatus::Running) ++inFlight;
+        }
     }
     RequestJournal journal(service.store());
     auto d = journal.pendingDecisions(kRecoveryListLimit);
@@ -92,7 +116,10 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
     } else if (s.checkpoint->record.revision != s.head.revision.id) {
         s.reasons.push_back("versions were stored after the last normal close");
     }
-    const bool dirty = !s.activeTasks.empty() ||
+    if (inFlight > 0)
+        s.reasons.push_back(std::to_string(inFlight) +
+                            " request(s) were in flight when the program stopped; Recover marks them uncertain for your decision");
+    const bool dirty = inFlight > 0 || !s.activeTasks.empty() ||
                        (s.checkpoint && (s.checkpoint->record.reason != CheckpointReason::Close ||
                                          s.checkpoint->record.revision != s.head.revision.id));
     if (dirty) s.condition = SessionCondition::Dirty;
