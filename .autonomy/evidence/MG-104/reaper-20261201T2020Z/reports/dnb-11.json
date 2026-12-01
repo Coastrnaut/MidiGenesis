@@ -1,0 +1,205 @@
+{
+  "import_seconds": 0.235384,
+  "input": "dnb-11.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "intro",
+      "qn": 0,
+      "region": false,
+      "sec": 0
+    },
+    {
+      "name": "drop1",
+      "qn": 64,
+      "region": false,
+      "sec": 22.325568
+    },
+    {
+      "name": "breakdown",
+      "qn": 192,
+      "region": false,
+      "sec": 66.976704
+    },
+    {
+      "name": "drop2",
+      "qn": 256,
+      "region": false,
+      "sec": 89.302272
+    },
+    {
+      "name": "outro",
+      "qn": 384,
+      "region": false,
+      "sec": 133.953408
+    }
+  ],
+  "reaper_version": "7.86/x64",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0,
+      "bpm": 172.000103,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0,
+      "sec": 0,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 4,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 448,
+          "is_midi": true,
+          "length_sec": 156.278976,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0,
+            "first_note_sec": 0,
+            "last_note_end_qn": 447.875,
+            "last_note_end_sec": 156.235371,
+            "note_channels": [
+              9
+            ],
+            "notes": 1563,
+            "other_channel_events": {},
+            "pitch_max": 50,
+            "pitch_min": 36,
+            "program_changes": [],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "drums",
+          "takes": 1
+        }
+      ],
+      "name": "drums"
+    },
+    {
+      "index": 1,
+      "items": [
+        {
+          "end_qn": 384,
+          "is_midi": true,
+          "length_sec": 133.953408,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0,
+            "first_note_sec": 0,
+            "last_note_end_qn": 383.96875,
+            "last_note_end_sec": 133.942507,
+            "note_channels": [
+              0
+            ],
+            "notes": 768,
+            "other_channel_events": {},
+            "pitch_max": 28,
+            "pitch_min": 28,
+            "program_changes": [
+              {
+                "channel": 0,
+                "program": 38,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "bass",
+          "takes": 1
+        }
+      ],
+      "name": "bass"
+    },
+    {
+      "index": 2,
+      "items": [
+        {
+          "end_qn": 448,
+          "is_midi": true,
+          "length_sec": 156.278976,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0.002083,
+            "first_note_sec": 0.000727,
+            "last_note_end_qn": 448,
+            "last_note_end_sec": 156.278976,
+            "note_channels": [
+              1
+            ],
+            "notes": 89,
+            "other_channel_events": {},
+            "pitch_max": 71,
+            "pitch_min": 52,
+            "program_changes": [
+              {
+                "channel": 1,
+                "program": 89,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "pad",
+          "takes": 1
+        }
+      ],
+      "name": "pad"
+    },
+    {
+      "index": 3,
+      "items": [
+        {
+          "end_qn": 381,
+          "is_midi": true,
+          "length_sec": 132.906897,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64,
+            "first_note_sec": 22.325568,
+            "last_note_end_qn": 380.997917,
+            "last_note_end_sec": 132.90617,
+            "note_channels": [
+              2
+            ],
+            "notes": 185,
+            "other_channel_events": {},
+            "pitch_max": 91,
+            "pitch_min": 76,
+            "program_changes": [
+              {
+                "channel": 2,
+                "program": 81,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "lead",
+          "takes": 1
+        }
+      ],
+      "name": "lead"
+    }
+  ]
+}

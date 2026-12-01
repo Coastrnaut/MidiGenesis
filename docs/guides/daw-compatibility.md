@@ -13,9 +13,26 @@ per-track files carrying the same tempo map, WAV format/duration, and every mani
 | Ableton Live | no (only the Ableton USB audio driver is present) | no | pending |
 | Logic Pro | not available on Windows | no | pending (macOS only) |
 | Cubase | no | no | pending |
-| REAPER | no | no | pending |
+| REAPER | yes: 7.86/x64 portable, evaluation licence (owner approved 2026-12-01) | yes, 2026-12-01, automated ReaScript import (41 files) | observed: tracks, notes, key ranges, note starts, programs, controller lanes, tempo/meter and markers agree with the independent reader; findings below |
 
-No DAW result is claimed until a person performs the import below and records it.
+No result is claimed for a DAW until its import has been observed and recorded. The REAPER result is in
+`.autonomy/evidence/MG-104/reaper-20261201T2020Z/` (README.md, reports/, comparison.json). CTest
+`governance.daw_reaper_reports` re-checks the committed reports against the independent reader without REAPER.
+
+### REAPER findings (observed, not yet changed in the exporter)
+- Single-track files (stems, `tracks/NN_*.mid`) import as one REAPER track named after the song title on the
+  conductor track, not after the instrument.
+- Same-key overlapping notes on one channel (present in several generated parts) are ambiguous in MIDI. REAPER ends
+  the sounding note when the key is struck again, so those notes' durations change (counts and starts agree).
+- Items end at the last bar with content rather than at End Of Track. All items start at 0, so files stay aligned.
+
+### Re-running the REAPER check
+1. Make the exports, write a jobs file (`<input .mid>` TAB `<output .json>` per line), then run
+   `powershell -NoProfile -File scripts/daw/run_reaper_import.ps1 -Reaper <reaper.exe> -Jobs <jobs.tsv> -OutDir <dir>`.
+   This launches REAPER once, minimized, with a 300 s cap. It answers REAPER's "MIDI File Import" question with expand
+   tracks, tempo map and markers, and REAPER is terminated as soon as the reports are written.
+2. Put the inputs (with `inputs/manifest.json`) and `reports/` in `.autonomy/evidence/MG-104/reaper-<timestamp>/`,
+   then run `python -I scripts/daw/reaper_report_compare.py <run dir> --write`.
 
 ## Manual check procedure (per DAW)
 1. Export a bundle of the reference song with `midigenesis export <project> --dir <dir> --name <name>`
