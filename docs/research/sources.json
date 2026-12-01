@@ -5165,7 +5165,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.",
       "informs": [
-        "MG-407"
+        "MG-407",
+        "MG-549"
       ]
     },
     {
@@ -5815,6 +5816,7 @@
       "decision": "Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.",
       "informs": [
         "MG-316",
+        "MG-355",
         "MG-491",
         "MG-492"
       ]
@@ -5918,7 +5920,9 @@
       "test": "MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.",
       "decision": "Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-352",
+        "MG-356"
       ]
     },
     {
@@ -10124,7 +10128,9 @@
       "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
       "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
       "informs": [
-        "MG-347"
+        "MG-347",
+        "MG-352",
+        "MG-353"
       ]
     },
     {
@@ -10949,7 +10955,8 @@
       "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
       "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
       "informs": [
-        "MG-542"
+        "MG-542",
+        "MG-548"
       ]
     },
     {
@@ -11180,7 +11187,784 @@
       ]
     },
     {
+      "id": "S760",
+      "category": "api-spec",
+      "title": "QSplitter Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qsplitter.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.",
+      "method": "Official API documentation read; behaviour reproduced in an automated widget test.",
+      "locator": "Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)",
+      "claim": "Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.",
+      "limitations": "API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.",
+      "design_hypothesis": "A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.",
+      "alternatives": "Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).",
+      "test": "tests/gui/test_responsive_layout.cpp (editSplitter)",
+      "informs": [
+        "MG-402"
+      ]
+    },
+    {
+      "id": "S761",
+      "category": "design-system",
+      "title": "Screen sizes and breakpoints for responsive design (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps design guidance (page dated 2026-07-13)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.",
+      "method": "Platform design guidance read; applied as logical window sizes in automated scale runs.",
+      "locator": "Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)",
+      "claim": "Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.",
+      "limitations": "Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.",
+      "design_hypothesis": "Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.",
+      "alternatives": "A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.",
+      "test": "tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)",
+      "informs": [
+        "MG-402"
+      ]
+    },
+    {
+      "id": "S762",
+      "category": "design-system",
+      "title": "Icons in Windows apps",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps development guidance (page dated 2026-09-19)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.",
+      "method": "Platform design guidance read; applied to the shell's original icon set and checked by automated tests.",
+      "locator": "Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label",
+      "claim": "Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.",
+      "limitations": "Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.",
+      "decision": "MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.",
+      "design_hypothesis": "Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.",
+      "alternatives": "Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).",
+      "test": "tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp",
+      "informs": [
+        "MG-403"
+      ]
+    },
+    {
+      "id": "S763",
+      "category": "api-spec",
+      "title": "QIconEngine Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qiconengine.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.",
+      "method": "Official API documentation read; behaviour exercised by a widget test at three toolkit scales.",
+      "locator": "Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)",
+      "claim": "A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.",
+      "limitations": "API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).",
+      "design_hypothesis": "Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.",
+      "alternatives": "Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).",
+      "test": "tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)",
+      "informs": [
+        "MG-403"
+      ]
+    },
+    {
+      "id": "S764",
+      "category": "format-spec",
+      "title": "UPSERT (SQLite SQL language)",
+      "authors": "SQLite project",
+      "year": "2026",
+      "venue": "SQLite documentation, SQL As Understood By SQLite",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_upsert.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-404 research); sections 2 Description, 2.1 Examples, 3 Limitations and 4 History read.",
+      "method": "Official SQL reference read; behaviour exercised against the project's SQLite workspace store.",
+      "locator": "2 Description (ON CONFLICT DO UPDATE, excluded. qualifier, uniqueness constraints only); 3 Limitations (DO UPDATE uses ABORT); 4 History (3.24.0, 2018-06-04)",
+      "claim": "An INSERT with ON CONFLICT(target) DO UPDATE SET col = excluded.col updates the existing row when a uniqueness or primary-key constraint would fail; it applies to uniqueness constraints only, and any violation inside the update aborts the whole statement.",
+      "limitations": "Reference documentation; the project's own CHECK constraints (value at most 4096 bytes) still apply and abort the statement, which the service turns into an error.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-404: one view preference row per (scope, key) is written with a single UPSERT on the view_preferences primary key inside a write transaction; no revision, event or decision row is written.",
+      "design_hypothesis": "A single-row upsert keeps view saving cheap and idempotent and cannot touch the song history.",
+      "alternatives": "DELETE then INSERT (two statements); a view revision in the history (rejected: fills the history with view noise and changes the head).",
+      "test": "tests/core_standalone/shell_view_session_check.cpp; tests/gui/test_session_view_restore.cpp",
+      "informs": [
+        "MG-404"
+      ]
+    },
+    {
+      "id": "S765",
+      "category": "design-system",
+      "title": "Store and retrieve settings and other app data (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps development guidance (page dated 2026-04-08)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/data/store-and-retrieve-app-data",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-404 research); introduction (app data vs user data), Settings, Local app data and Versioning your app data read.",
+      "method": "Platform guidance read; applied to the split between song data and view preferences.",
+      "locator": "Introduction (app data: runtime state, settings, preferences; user data: documents the user values); Settings (store user preferences and application state); Local app data; Versioning your app data",
+      "claim": "Runtime state and user preferences are app data, distinct from user data such as documents; app data should not hold anything the user would see as irreplaceable, and its format should carry a version so a later app can migrate or ignore it.",
+      "limitations": "Written for packaged apps and their ApplicationData API; the studio is unpackaged and uses QSettings and the workspace's view_preferences table instead; the guidance is applied by analogy.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.",
+      "design_hypothesis": "Keeping view state out of the song keeps the music revision unchanged by any view change and lets a damaged view be discarded safely.",
+      "alternatives": "Saving the view inside the song file or revision (rejected: changes the music revision and the history on every scroll).",
+      "test": "tests/core_standalone/shell_view_session_check.cpp (version, damaged text, no revision)",
+      "informs": [
+        "MG-404"
+      ]
+    },
+    {
+      "id": "S766",
+      "category": "design-system",
+      "title": "Positioning Objects on Multiple Display Monitors (Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2018",
+      "venue": "Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.",
+      "method": "Platform guidance read; implemented as a Qt-free placement rule with a table test.",
+      "locator": "Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area",
+      "claim": "A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.",
+      "limitations": "Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.",
+      "design_hypothesis": "Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.",
+      "alternatives": "Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).",
+      "test": "tests/core_standalone/shell_aux_windows_check.cpp (placement table)",
+      "informs": [
+        "MG-405"
+      ]
+    },
+    {
+      "id": "S767",
+      "category": "api-spec",
+      "title": "QScreen Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qscreen.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.",
+      "method": "Official API documentation read; used to feed the placement rule with the screens' available areas.",
+      "locator": "Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()",
+      "claim": "Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.",
+      "limitations": "On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.",
+      "design_hypothesis": "Using available geometry keeps reopened windows clear of the task bar on every monitor.",
+      "alternatives": "Full screen geometry (a title strip could land under the task bar).",
+      "test": "tests/gui/test_aux_windows.cpp (placement on the offscreen screens)",
+      "informs": [
+        "MG-405"
+      ]
+    },
+    {
+      "id": "S768",
+      "category": "api-spec",
+      "title": "QSettings Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Core module",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qsettings.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.",
+      "method": "Official API documentation read; used to decide which per-user settings both shells share.",
+      "locator": "Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)",
+      "claim": "Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.",
+      "limitations": "Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.",
+      "design_hypothesis": "One store with shared keys cannot drift between shells, and absent keys never break startup.",
+      "alternatives": "Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).",
+      "test": "tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)",
+      "informs": [
+        "MG-406"
+      ]
+    },
+    {
+      "id": "S769",
+      "category": "api-spec",
+      "title": "QMainWindow Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Widgets module",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qmainwindow.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.",
+      "method": "Official API documentation read; used to decide that dock arrangements are saved per shell.",
+      "locator": "saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()",
+      "claim": "A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.",
+      "limitations": "The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.",
+      "design_hypothesis": "Separate keys per panel set make switching shells in either direction harmless.",
+      "alternatives": "One shared key (Studio 2.0 would show consolidated classic docks or hide its own).",
+      "test": "tests/gui/test_shell_parity.cpp (arrangement per shell)",
+      "informs": [
+        "MG-406"
+      ]
+    },
+    {
+      "id": "S770",
+      "category": "format-spec",
+      "title": "ALTER TABLE",
+      "authors": "SQLite project",
+      "year": "living page",
+      "venue": "SQLite documentation (lang_altertable.html)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_altertable.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.",
+      "method": "Engine documentation read; reproduced by failure injection at every migration statement.",
+      "locator": "8. Making Other Kinds Of Table Schema Changes",
+      "claim": "The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.",
+      "limitations": "The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.",
+      "design_hypothesis": "If a failure is injected before any migration statement, the database stays at the starting version with every row.",
+      "alternatives": "One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).",
+      "test": "tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)",
+      "informs": [
+        "MG-352"
+      ]
+    },
+    {
+      "id": "S771",
+      "category": "format-spec",
+      "title": "APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10",
+      "authors": "PKWARE Inc.",
+      "year": "2022",
+      "venue": "PKWARE application note (revised 2022-11-01)",
+      "doi": "none",
+      "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.",
+      "method": "Format specification read; reproduced by writing and independently re-reading archives and by crafted malformed archives in the tests.",
+      "locator": "4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name",
+      "claim": "A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.",
+      "limitations": "The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.",
+      "provenance_license": "PKWARE specification paraphrased; nothing copied.",
+      "decision": "MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.",
+      "design_hypothesis": "If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.",
+      "alternatives": "Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).",
+      "test": "tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp",
+      "informs": [
+        "MG-353",
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S772",
+      "category": "security",
+      "title": "Naming Files, Paths, and Namespaces",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.",
+      "method": "Platform documentation read; reproduced as an entry-name rule table and crafted hostile archive names in the tests.",
+      "locator": "File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths",
+      "claim": "Windows names must not contain the reserved characters < > : \" / \\ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.",
+      "limitations": "Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.",
+      "design_hypothesis": "If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.",
+      "alternatives": "Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).",
+      "test": "tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)",
+      "informs": [
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S773",
+      "category": "security",
+      "title": "A better zip bomb",
+      "authors": "David Fifield",
+      "year": "2019",
+      "venue": "13th USENIX Workshop on Offensive Technologies (WOOT 19)",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/woot19/presentation/fifield",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.",
+      "method": "Abstract read; reproduced by crafted archives with overlapping entries and declared expansion ratios in the tests.",
+      "locator": "Abstract",
+      "claim": "Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.",
+      "limitations": "Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "decision": "MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.",
+      "design_hypothesis": "If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.",
+      "alternatives": "Streaming decompression with an output cap (not needed: compressed entries are refused).",
+      "test": "tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)",
+      "informs": [
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S774",
+      "category": "security",
+      "title": "Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)",
+      "authors": "M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST)",
+      "year": "2010",
+      "venue": "NIST Special Publication 800-132",
+      "doi": "none",
+      "url": "https://csrc.nist.gov/pubs/sp/800/132/final",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.",
+      "method": "Abstract read; informs a deferred design only (no implementation).",
+      "locator": "Abstract; keywords (salt, iteration count)",
+      "claim": "Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.",
+      "limitations": "Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.",
+      "provenance_license": "NIST publication page paraphrased; nothing copied.",
+      "decision": "MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.",
+      "design_hypothesis": "A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.",
+      "alternatives": "DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).",
+      "test": "none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)",
+      "informs": [
+        "MG-355"
+      ]
+    },
+    {
+      "id": "S780",
+      "category": "api-spec",
+      "title": "Keyboard accessibility - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-11-10)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.",
+      "locator": "Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.",
+      "alternatives": "Keys documented only in the F1 reference; a modal onboarding wizard.",
+      "test": "core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)",
+      "decision": "MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S781",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.",
+      "locator": "Intent; Benefits",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content; used here as a desktop design target, not a conformance claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.",
+      "alternatives": "Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.",
+      "test": "test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)",
+      "decision": "MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.",
+      "informs": [
+        "MG-539",
+        "MG-541"
+      ]
+    },
+    {
+      "id": "S782",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.",
+      "locator": "Intent",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.",
+      "alternatives": "Listen as the only next action; a sound when the song is ready.",
+      "test": "core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)",
+      "decision": "MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S783",
+      "category": "accessibility",
+      "title": "Contrast themes - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.",
+      "locator": "Introduction; Contrast colors; Best practices; Hard-coded colors",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.",
+      "alternatives": "Checking only the studio's own High contrast theme; automated palette checks only.",
+      "test": "governance.accessibility_review (HC1..HC3 present, pending, limitations listed)",
+      "decision": "MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S784",
+      "category": "accessibility",
+      "title": "Change color contrast in Windows",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support, Windows accessibility",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.",
+      "locator": "Turn contrast themes on or off (Windows 11)",
+      "method": "Vendor end-user help page.",
+      "limitations": "Describes the user procedure only; no design guidance.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.",
+      "alternatives": "Linking to general help only.",
+      "test": "governance.accessibility_review (How to start section references S784)",
+      "decision": "MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S785",
+      "category": "api-spec",
+      "title": "QEvent Class (Qt 6): QEvent::ShortcutOverride",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6.12 documentation)",
+      "venue": "Qt documentation, Qt Core",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qevent.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-541 research)",
+      "claim": "Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.",
+      "locator": "enum QEvent::Type, ShortcutOverride",
+      "method": "Vendor API reference.",
+      "limitations": "Describes the mechanism only; it does not say which keys a widget should claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.",
+      "alternatives": "Moving Play/Pause off Space; per-widget key handlers.",
+      "test": "test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)",
+      "decision": "MG-541: application-wide ButtonSpaceGuard installed by the studio window.",
+      "informs": [
+        "MG-541"
+      ]
+    },
+    {
+      "id": "S790",
+      "category": "orchestration",
+      "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+      "authors": "Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin",
+      "year": "2024 (v5 2025)",
+      "venue": "arXiv preprint 2408.04667",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2408.04667",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research)",
+      "claim": "Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.",
+      "locator": "Abstract",
+      "method": "Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).",
+      "limitations": "Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.",
+      "alternatives": "Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).",
+      "decision": "MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S791",
+      "category": "orchestration",
+      "title": "Idempotent requests (Stripe API reference)",
+      "authors": "Stripe",
+      "year": "2026 (living documentation)",
+      "venue": "docs.stripe.com",
+      "doi": "none",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.",
+      "locator": "Idempotent requests",
+      "method": "Official API reference of a payment provider (behaviour description).",
+      "limitations": "Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.",
+      "alternatives": "Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.",
+      "decision": "MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S792",
+      "category": "orchestration",
+      "title": "Events and Event History (Temporal documentation)",
+      "authors": "Temporal Technologies",
+      "year": "2026 (living documentation)",
+      "venue": "docs.temporal.io",
+      "doi": "none",
+      "url": "https://docs.temporal.io/workflow-execution/event",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).",
+      "locator": "What is an Event History?; Activity Events; What is a Side Effect?",
+      "method": "Official product documentation of a durable-execution engine.",
+      "limitations": "Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.",
+      "alternatives": "Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).",
+      "decision": "MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S793",
+      "category": "orchestration",
+      "title": "Parallel tool use (Claude Platform documentation)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "platform.claude.com",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).",
+      "locator": "Execution semantics; Disable parallel tool use",
+      "method": "Official API documentation (behaviour description).",
+      "limitations": "Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.",
+      "alternatives": "Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).",
+      "test": "tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).",
+      "decision": "MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.",
+      "informs": [
+        "MG-496"
+      ]
+    },
+    {
+      "id": "S794",
+      "category": "orchestration",
+      "title": "Mocks Aren't Stubs",
+      "authors": "Martin Fowler",
+      "year": "2007",
+      "venue": "martinfowler.com",
+      "doi": "none",
+      "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.",
+      "locator": "Test Doubles; State vs. Behavior Verification",
+      "method": "Practitioner article (terminology after Meszaros).",
+      "limitations": "Terminology and testing style; no statement about language models.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.",
+      "alternatives": "Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).",
+      "test": "tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).",
+      "decision": "MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.",
+      "informs": [
+        "MG-496"
+      ]
+    },
+    {
       "id": "S810",
+      "category": "hci",
+      "title": "Preventing User Errors: Avoiding Conscious Mistakes",
+      "authors": "Page Laubheimer, Nielsen Norman Group",
+      "year": "2015",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-mistakes/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-452 research)",
+      "claim": "Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.",
+      "locator": "Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions",
+      "method": "Practitioner usability guidance from a research consultancy; no new study reported.",
+      "limitations": "General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.",
+      "alternatives": "Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).",
+      "test": "tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)",
+      "decision": "MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.",
+      "informs": [
+        "MG-452"
+      ]
+    },
+    {
+      "id": "S811",
+      "category": "daw-practice",
+      "title": "Ableton Live 12 Reference Manual: MIDI Tools",
+      "authors": "Ableton AG",
+      "year": "2024 (living manual, version 12)",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-453 research)",
+      "claim": "Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.",
+      "locator": "11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "limitations": "Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.",
+      "provenance_license": "Ableton documentation paraphrased; no text, artwork or UI copied.",
+      "design_hypothesis": "A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.",
+      "alternatives": "Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).",
+      "test": "tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp",
+      "decision": "MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.",
+      "informs": [
+        "MG-453"
+      ]
+    },
+    {
+      "id": "S812",
+      "category": "hci",
+      "title": "Reviewing proposed changes in a pull request (GitHub Docs)",
+      "authors": "GitHub, Inc.",
+      "year": "2026 (living documentation)",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-454 research)",
+      "claim": "Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.",
+      "locator": "About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review",
+      "method": "Vendor documentation of a code review workflow; no usability study.",
+      "limitations": "Software code review, not music; describes one platform's conventions.",
+      "provenance_license": "GitHub documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.",
+      "alternatives": "Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).",
+      "test": "tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp",
+      "decision": "MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.",
+      "informs": [
+        "MG-454"
+      ]
+    },
+    {
+      "id": "S813",
+      "category": "hci",
+      "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+      "authors": "Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman",
+      "year": "2023",
+      "venue": "NeurIPS 2023 (arXiv:2305.04388)",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2305.04388",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research)",
+      "claim": "Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.",
+      "locator": "Abstract",
+      "method": "Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).",
+      "limitations": "Older models and specific biasing setups; read at abstract level only; says nothing about music.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.",
+      "alternatives": "Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).",
+      "test": "tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp",
+      "decision": "MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.",
+      "informs": [
+        "MG-455"
+      ]
+    },
+    {
+      "id": "S814",
+      "category": "format-spec",
+      "title": "PROV-DM: The PROV Data Model",
+      "authors": "Luc Moreau, Paolo Missier (editors), W3C",
+      "year": "2013",
+      "venue": "W3C Recommendation",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-456 research)",
+      "claim": "A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.",
+      "locator": "Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)",
+      "method": "Standards document (provenance data model).",
+      "limitations": "A generic provenance model; it prescribes no storage format or music semantics.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.",
+      "alternatives": "Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).",
+      "test": "tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp",
+      "decision": "MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.",
+      "informs": [
+        "MG-456"
+      ]
+    },
+    {
+      "id": "S815",
       "category": "api-spec",
       "title": "QThreadPool Class (Qt 6)",
       "authors": "The Qt Company",
@@ -11205,7 +11989,7 @@
       ]
     },
     {
-      "id": "S811",
+      "id": "S816",
       "category": "api-spec",
       "title": "Threads and QObjects (Qt 6)",
       "authors": "The Qt Company",
@@ -11230,32 +12014,7 @@
       ]
     },
     {
-      "id": "S812",
-      "category": "api-spec",
-      "title": "std::stop_token (C++20)",
-      "authors": "cppreference.com contributors",
-      "year": "living document",
-      "venue": "cppreference.com",
-      "doi": "none",
-      "url": "https://en.cppreference.com/w/cpp/thread/stop_token",
-      "access_date": "2026-12-01",
-      "verification_level": "publisher page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); description, stop_requested and the relation to stop_source and jthread read.",
-      "claim": "A stop token is a read-only view of a shared stop state; cancellation is cooperative: code polls stop_requested() and decides when to finish, while a stop_source (or jthread's destructor) issues the request.",
-      "locator": "std::stop_token: description, stop_requested, notes on stop_source and jthread",
-      "method": "Community-maintained language reference summarising the C++20 standard.",
-      "limitations": "Not the standard text itself; we use our own shared atomic flag with the same cooperative semantics for portability across the two MSVC toolsets in CI.",
-      "provenance_license": "Cited and paraphrased only; no text copied.",
-      "design_hypothesis": "Each job gets a shared cancel flag the body polls; cancellation of a running job is a request, and the measured cancel-to-stop latency depends on the body's polling interval.",
-      "alternatives": "std::jthread/std::stop_token directly (equivalent; kept own token for toolset parity); pre-emptive termination (unsafe, S813).",
-      "test": "core.jobs_standalone cancel-to-stop latency (50 jobs polling every 1 ms)",
-      "decision": "MG-547: mg::jobs::CancelToken (shared atomic flag) with cooperative semantics.",
-      "informs": [
-        "MG-547"
-      ]
-    },
-    {
-      "id": "S813",
+      "id": "S817",
       "category": "api-spec",
       "title": "TerminateThread function (processthreadsapi.h)",
       "authors": "Microsoft",
@@ -11280,32 +12039,7 @@
       ]
     },
     {
-      "id": "S814",
-      "category": "api-spec",
-      "title": "PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)",
-      "authors": "Microsoft",
-      "year": "living document (page updated 2024)",
-      "venue": "Microsoft Learn, Win32 API reference",
-      "doi": "none",
-      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-548 research); member descriptions read.",
-      "claim": "PrivateUsage (like PagefileUsage) is the process's commit charge, the total private memory the memory manager has committed for it; PeakWorkingSetSize is the peak working set in bytes.",
-      "locator": "Members: PrivateUsage, PagefileUsage, PeakWorkingSetSize",
-      "method": "Platform API documentation.",
-      "limitations": "Process-wide counters include allocator slack, other threads and libraries; deltas around one action are approximations, and freed memory may stay committed in the heap.",
-      "provenance_license": "Cited and paraphrased only; no text copied.",
-      "design_hypothesis": "Commit charge before and after an action in a single-threaded measurement measures what a long session can exhaust; comparing it with an element-storage estimate validates the estimate used for the caps.",
-      "alternatives": "Heap walking (slow, allocator-specific); working set only (depends on paging and trimming).",
-      "test": "memory_budget_bench (song_copy factor, workspace slope, legacy growth); perf.memory_budget_record",
-      "decision": "MG-548: the bench reads PrivateUsage around each action and records the peak working set.",
-      "informs": [
-        "MG-548"
-      ]
-    },
-    {
-      "id": "S815",
+      "id": "S818",
       "category": "api-spec",
       "title": "Memory Limits for Windows and Windows Server Releases",
       "authors": "Microsoft",
@@ -11330,32 +12064,7 @@
       ]
     },
     {
-      "id": "S816",
-      "category": "api-spec",
-      "title": "QOpenGLWidget Class (Qt 6)",
-      "authors": "The Qt Company",
-      "year": "living document (Qt 6)",
-      "venue": "Qt 6 documentation",
-      "doi": "none",
-      "url": "https://doc.qt.io/qt-6/qopenglwidget.html",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-549 research); resource initialization and cleanup, context sharing, isValid and limitations read.",
-      "claim": "The widget's context can be destroyed and recreated (for example when it is moved to another top-level window), after which initializeGL runs again; QOpenGLContext::aboutToBeDestroyed is the hook for cleanup; isValid reports false until the widget is shown and its resources initialised; adding the first such widget can recreate the native window.",
-      "locator": "Resource Initialization and Cleanup; Context Sharing; isValid(); Limitations and Other Considerations",
-      "method": "Framework API documentation.",
-      "limitations": "Does not describe GPU driver resets or what happens when OpenGL is entirely unavailable; context loss in practice depends on the driver.",
-      "provenance_license": "Cited and paraphrased only; no text copied.",
-      "design_hypothesis": "Keeping every editing state (gesture, selection, viewport, overlays, accessible list) in the roll widget and treating the GL surface as a disposable presentation lets a lost or recreated context fall back to the raster path without losing work.",
-      "alternatives": "Recreating the GL surface on loss (flapping on unstable drivers); keeping state in the GL surface (lost with the context).",
-      "test": "test_render_fallback dragAcrossContextLossCommitsSameEdit; test_layered_roll_accel",
-      "decision": "MG-549: any accelerated -> software transition keeps the roll's state, is told once, and the roll does not switch back by itself.",
-      "informs": [
-        "MG-549"
-      ]
-    },
-    {
-      "id": "S817",
+      "id": "S819",
       "category": "api-spec",
       "title": "Detecting the Remote Desktop Services environment",
       "authors": "Microsoft",
@@ -13614,24 +14323,141 @@
         "S759"
       ]
     },
+    "MG-494": {
+      "sources": [
+        "S790",
+        "S791",
+        "S792"
+      ]
+    },
+    "MG-496": {
+      "sources": [
+        "S793",
+        "S794"
+      ]
+    },
+    "MG-539": {
+      "sources": [
+        "S780",
+        "S781",
+        "S782"
+      ]
+    },
+    "MG-541": {
+      "sources": [
+        "S781",
+        "S785"
+      ]
+    },
+    "MG-540": {
+      "sources": [
+        "S783",
+        "S784"
+      ]
+    },
+    "MG-352": {
+      "sources": [
+        "S459",
+        "S700",
+        "S770"
+      ]
+    },
+    "MG-353": {
+      "sources": [
+        "S700",
+        "S771"
+      ]
+    },
+    "MG-354": {
+      "sources": [
+        "S771",
+        "S772",
+        "S773"
+      ]
+    },
+    "MG-355": {
+      "sources": [
+        "S454",
+        "S774"
+      ]
+    },
+    "MG-356": {
+      "sources": [
+        "S459"
+      ]
+    },
+    "MG-402": {
+      "sources": [
+        "S760",
+        "S761"
+      ]
+    },
+    "MG-403": {
+      "sources": [
+        "S762",
+        "S763"
+      ]
+    },
+    "MG-404": {
+      "sources": [
+        "S764",
+        "S765"
+      ]
+    },
+    "MG-405": {
+      "sources": [
+        "S766",
+        "S767"
+      ]
+    },
+    "MG-406": {
+      "sources": [
+        "S768",
+        "S769"
+      ]
+    },
+    "MG-452": {
+      "sources": [
+        "S810"
+      ]
+    },
+    "MG-453": {
+      "sources": [
+        "S811"
+      ]
+    },
+    "MG-454": {
+      "sources": [
+        "S812"
+      ]
+    },
+    "MG-455": {
+      "sources": [
+        "S813"
+      ]
+    },
+    "MG-456": {
+      "sources": [
+        "S814"
+      ]
+    },
     "MG-547": {
       "sources": [
-        "S810",
-        "S811",
-        "S812",
-        "S813"
+        "S815",
+        "S816",
+        "S817"
       ]
     },
     "MG-548": {
       "sources": [
-        "S814",
-        "S815"
+        "S750",
+        "S818"
       ]
     },
     "MG-549": {
       "sources": [
-        "S816",
-        "S817"
+        "S421",
+        "S819"
       ]
     }
   },

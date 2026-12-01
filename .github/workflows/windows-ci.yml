@@ -7,10 +7,16 @@ on:
   pull_request:
 permissions:
   contents: read
+# One run per ref at a time; a newer push replaces a queued (not yet started) run, a started run finishes.
+concurrency:
+  group: windows-ci-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  build-test:
+  # The Debug compile check runs on its own runner in parallel with Release build and tests: together they no longer
+  # fit in one 60-minute job (the Debug build alone took about 42 minutes on the hosted runner on 2026-12-01).
+  build-debug:
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +32,22 @@ jobs:
         run: cmake --preset windows-msvc-vs2022
       - name: Build Debug (compile check; Debug tests are not run)
         run: cmake --build --preset windows-msvc-vs2022-debug -j 4
+  build-test:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # ledger audits resolve recorded gate revisions
+      - name: Install Qt 6.8 (MSVC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Configure
+        run: cmake --preset windows-msvc-vs2022
       - name: Build Release
         run: cmake --build --preset windows-msvc-vs2022-release -j 4
       - name: Test Release (headless)

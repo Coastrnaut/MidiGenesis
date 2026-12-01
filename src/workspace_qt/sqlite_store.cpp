@@ -12,11 +12,17 @@
 
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
+#include <fstream>
 #include <initializer_list>
+#include <random>
 #include <sstream>
+#include <system_error>
 #include <thread>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/transcripts.h"
@@ -30,6 +36,7 @@ struct SqliteWorkspaceStore::Impl {
     bool inTransaction = false;
     QString path;  // MG-344: database file (the journal is "<path>-wal")
     DurabilityReport durability;  // MG-337: computed at open from the read-back settings
+    std::optional<MigrationBackupInfo> migrationBackup;  // MG-352: published by this open before migrating
     // MG-337/MG-338 test-only statement hook; active between a successful BEGIN IMMEDIATE and the end of that
     // write transaction. Mutable: statement helpers take the Impl by const reference.
     StatementHook hook;
@@ -830,6 +837,13 @@ Result<std::vector<TranscriptInfo>> transcriptInfosOf(Result<QSqlQuery> q) {
     }
     return out;
 }
+// MG-404 view preferences (bound parameters only).
+Result<std::optional<std::string>> readViewPreference(const Impl& impl, std::string_view scope, std::string_view key) {
+    auto q = runSql(impl, "SELECT value FROM view_preferences WHERE scope = ? AND key = ?", {text(std::string(scope)), text(std::string(key))});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<std::string>{};
+    return std::optional<std::string>(q.value().value(0).toString().toStdString());
+}
 Result<std::optional<TranscriptSettingsRecord>> readTranscriptSettings(const Impl& impl) {
     auto q = runSql(impl, "SELECT enabled, retention_days, updated_at FROM transcript_settings WHERE singleton = 1");
     if (!q.ok()) return q.error();
@@ -1043,7 +1057,10 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::vector<TaskRecord>> tasks(const SessionId& id) override { return readTasks(impl_, id); }              \
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }                 \
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
+    Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
+        return readViewPreference(impl_, scope, key);                                                                    \
+    }
 
 // MG-347: backup inventory (constant SQL only).
 Result<std::size_t> countRows(const Impl& impl, const char* sql) {
@@ -1387,6 +1404,14 @@ public:
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
     }
+    Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime at) override {
+        if (done_) return closed();
+        // One UPSERT on the (scope, key) primary key (S764); the schema's CHECKs enforce the column limits.
+        return statusOf(runSql(impl_,
+                               "INSERT INTO view_preferences (scope, key, value, updated_at) VALUES (?, ?, ?, ?) "
+                               "ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+                               {text(std::string(scope)), text(std::string(key)), text(std::string(value)), timeText(at)}));
+    }
     Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
         if (done_) return closed();
         return statusOf(runSql(impl_,
@@ -1502,14 +1527,23 @@ std::int64_t walFileBytes(const Impl& impl) {
 }
 
 // Applies pending migrations atomically and verifies the recorded migration hashes.
-Status migrate(Impl& impl, int userVersion) {
+Status migrate(Impl& impl, int userVersion,
+               const std::function<std::optional<Error>(int version, int statementIndex)>& hook = {}) {
     auto plan = planMigrations(userVersion);
     if (!plan.ok()) return plan.error();
     if (!plan.value().empty()) {
         if (impl.readOnly) return Status::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
         if (auto s = runPlain(impl, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s;
+        int statementIndex = 0;  // MG-352: counts every migration statement of this open from 1
         for (const auto& m : plan.value()) {
             for (const auto& stmt : splitSqlStatements(std::string(m.sql))) {
+                ++statementIndex;
+                if (hook) {
+                    if (auto injected = hook(m.version, statementIndex)) {
+                        (void)runPlain(impl, QStringLiteral("ROLLBACK"));
+                        return *injected;
+                    }
+                }
                 if (auto s = runPlain(impl, QString::fromStdString(stmt)); !s.ok()) {
                     (void)runPlain(impl, QStringLiteral("ROLLBACK"));
                     return s;
@@ -1569,6 +1603,96 @@ Status recordDurability(Impl& impl) {
     return okStatus();
 }
 
+// MG-352: pre-migration safety copy, taken before any pragma of the open changes the file. The MG-347 snapshot (VACUUM
+// INTO a new file, switched to the rollback journal, nothing scrubbed) goes into a staging folder; the copy is checked on
+// its own read-only connection (integrity, foreign keys, starting version, application id), hashed, described by an
+// mg.migration-backup/1 manifest and published by renaming the staging folder. Messages carry no paths.
+Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, const Impl& impl, const SqliteOptions& options,
+                                                 int fromVersion) {
+    using R = Result<MigrationBackupInfo>;
+    namespace fs = std::filesystem;
+    const auto refuse = [](const std::string& why) {
+        return R::fail("ws.migration.backup", "the safety copy before the schema upgrade failed (" + why + "); the workspace was not changed");
+    };
+    const fs::path dbPath = pathFromUtf8(impl.path.toUtf8().toStdString());
+    const fs::path root = options.migrationBackupRoot.empty() ? dbPath.parent_path() / kMigrationBackupDirectoryName
+                                                              : pathFromUtf8(options.migrationBackupRoot);
+    std::error_code ec;
+    fs::create_directories(root, ec);
+    if (ec || !fs::is_directory(root, ec) || fs::is_symlink(root, ec)) return refuse("the folder cannot be created");
+    std::random_device rd;
+    const UtcTime now = utcNow();
+    const std::string name = migrationBackupFolderName(fromVersion, kSchemaVersion, now, rd());
+    const fs::path finalDir = root / name;
+    const fs::path staging = root / (".staging-" + name);
+    if (fs::exists(finalDir, ec) || fs::exists(staging, ec)) return refuse("a folder of that name exists");
+    if (!fs::create_directory(staging, ec) || ec) return refuse("the staging folder cannot be created");
+    struct Cleanup {
+        fs::path p;
+        bool armed = true;
+        ~Cleanup() {
+            if (!armed) return;
+            std::error_code e;
+            fs::remove_all(p, e);
+        }
+    } cleanup{staging};
+    const fs::path file = staging / kMigrationBackupDatabaseFile;
+    // The engine writes one consistent snapshot of the committed state (never a copy of the live file).
+    if (auto v = store.snapshotInto(pathToUtf8(file), {}); !v.ok()) return refuse("the snapshot could not be written: " + v.error().code);
+    // Check the copy on its own read-only connection.
+    {
+        const QString conn = QStringLiteral("mg_migration_copy_%1").arg(++g_connectionCounter);
+        std::string problem;
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), conn);
+            db.setDatabaseName(QString::fromStdString(pathToUtf8(file)));
+            db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY;QSQLITE_OPEN_NOFOLLOW"));
+            if (!db.open()) {
+                problem = "the copy cannot be opened";
+            } else {
+                QSqlQuery q(db);
+                const auto value = [&](const char* sql) -> QString {
+                    if (!q.exec(QString::fromLatin1(sql)) || !q.next()) return QStringLiteral("<error>");
+                    return q.value(0).toString();
+                };
+                if (value("PRAGMA integrity_check") != QStringLiteral("ok")) problem = "the copy failed the integrity check";
+                else if (value("SELECT count(*) FROM pragma_foreign_key_check") != QStringLiteral("0")) problem = "the copy has foreign key problems";
+                else if (value("PRAGMA user_version").toInt() != fromVersion) problem = "the copy has a different schema version";
+                else if (value("PRAGMA application_id").toLongLong() != kApplicationId) problem = "the copy is not a workspace";
+                q.finish();
+                db.close();
+            }
+        }
+        QSqlDatabase::removeDatabase(conn);
+        if (!problem.empty()) return refuse(problem);
+    }
+    auto hashed = sha256File(pathToUtf8(file));
+    if (!hashed.ok()) return refuse("the copy cannot be read back");
+    MigrationBackupManifest m;
+    m.id = name;
+    m.createdAt = now;
+    m.fromVersion = fromVersion;
+    m.toVersion = kSchemaVersion;
+    m.fileSha256 = hashed.value().first;
+    m.fileBytes = hashed.value().second;
+    {
+        std::ofstream out(staging / kMigrationBackupManifestFile, std::ios::binary | std::ios::trunc);
+        const std::string json = migrationManifestToJson(m);
+        out.write(json.data(), static_cast<std::streamsize>(json.size()));
+        out.flush();
+        if (!out) return refuse("the manifest cannot be written");
+    }
+    fs::rename(staging, finalDir, ec);
+    if (ec) return refuse("the copy could not be published");
+    cleanup.armed = false;
+    auto verified = verifyMigrationBackupFolder(pathToUtf8(finalDir));
+    if (!verified.ok() || !(verified.value() == m)) {
+        fs::remove_all(finalDir, ec);  // an unverified copy is not kept as if it were one
+        return refuse("the published copy does not verify");
+    }
+    return MigrationBackupInfo{pathToUtf8(finalDir), m};
+}
+
 }  // namespace
 
 SqliteWorkspaceStore::SqliteWorkspaceStore(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
@@ -1626,6 +1750,20 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (tables.value() == 0 && options.readOnly) return R::fail("ws.store.not_workspace", "the file holds no workspace");
     if (userVersion.value() > kSchemaVersion)
         return R::fail("ws.schema.newer", "workspace schema " + std::to_string(userVersion.value()) + " was written by a newer MidiGenesis");
+    // MG-352: an existing workspace at an older schema gets a verified safety copy of its unchanged state before this
+    // open changes anything (journal mode, limits, rows); a read-only open cannot upgrade and writes nothing.
+    {
+        auto state = classifySchema(tables.value(), userVersion.value());
+        if (!state.ok()) return state.error();
+        if (state.value() == SchemaState::Upgrade) {
+            if (options.readOnly)
+                return R::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
+            if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
+            auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
+            if (!copy.ok()) return copy.error();
+            im.migrationBackup = std::move(copy).take();
+        }
+    }
 
     // Connection settings, outside any transaction, then read back (effective values, not requests). MG-337: the
     // rollback journal is requested only when WAL did not take effect and the caller explicitly chose the fallback.
@@ -1668,7 +1806,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (report.refusal) return *report.refusal;
     im.durability = report;
 
-    if (auto s = migrate(im, userVersion.value()); !s.ok()) return s.error();
+    if (auto s = migrate(im, userVersion.value(), options.migrationHookForTest); !s.ok()) return s.error();
     if (!options.readOnly)
         if (auto s = recordDurability(im); !s.ok()) return s.error();
     return store;
@@ -1704,6 +1842,8 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
 
 const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
+
+const std::optional<MigrationBackupInfo>& SqliteWorkspaceStore::migrationBackup() const { return impl_->migrationBackup; }
 
 // MG-344: journal status; read-only opens and non-WAL journals report supported = false (never maintained there).
 Result<JournalStatus> SqliteWorkspaceStore::journalStatus() {

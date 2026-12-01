@@ -391,6 +391,14 @@ public:
     virtual Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) = 0;
     virtual Result<std::vector<EventRecord>> eventsFor(std::string_view subject) = 0;
 
+    // MG-404 view preferences (table view_preferences): a person's view of a song (never music). Default: unsupported,
+    // so wrapping stores in tests keep compiling; the memory and SQLite stores implement it.
+    virtual Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) {
+        (void)scope;
+        (void)key;
+        return Error{"ws.store.unsupported", "this store keeps no view preferences"};
+    }
+
     // MG-347: what a backup manifest describes (version ids, sorted blob hashes, record counts, schema version).
     // Stores without an inventory report ws.store.not_supported.
     virtual Result<SnapshotInventory> inventory() {
@@ -442,6 +450,14 @@ public:
     virtual Status updateSession(const WorkspaceSessionRecord& s) = 0;
     virtual Status updateTask(const TaskRecord& t) = 0;
     virtual Status insertTaskDependency(const TaskDependencyRow& d) = 0;
+    // MG-404: inserts or replaces one view preference row (scope 1..64 bytes, key 1..128, value <= 4096 bytes).
+    virtual Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime at) {
+        (void)scope;
+        (void)key;
+        (void)value;
+        (void)at;
+        return Status::fail("ws.store.unsupported", "this store keeps no view preferences");
+    }
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

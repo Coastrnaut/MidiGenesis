@@ -7,5 +7,5 @@
   already keeps durable history, legacy mode is the migration fallback).
 - Decision: reuse the existing byte-bounded LRU render cache and make its cap configurable from settings. Rationale:
   already measured and tested (MG-518).
-- Sources (S814..S815): Microsoft PROCESS_MEMORY_COUNTERS_EX (PrivateUsage), Microsoft "Memory Limits for Windows and
+- Sources (S750 existing, S818): Microsoft PROCESS_MEMORY_COUNTERS_EX (PrivateUsage), Microsoft "Memory Limits for Windows and
   Windows Server Releases" (user address space) - recorded in docs/research/sources.json.

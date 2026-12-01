@@ -41,6 +41,7 @@
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
 #include "shell_presentation.h"
+#include "midigenesis/shell/theme.h"
 
 class QTimer;
 
@@ -75,6 +76,8 @@ public:
         bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
         // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
         // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
+        // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
+        // built in code without this option stays classic, so classic tests keep testing the classic studio.
         QString shell;
     };
     explicit MainWindow(QWidget* parent = nullptr);
@@ -151,8 +154,15 @@ public:
 
     void saveLayout();
     bool restoreLayout();
-    void applyTheme(const QString& name);  // "light", "dark", "high-contrast"
-    QString theme() const { return theme_; }
+    void applyTheme(const QString& name);  // "light", "dark", "high-contrast" (an explicit choice, MG-533)
+    QString theme() const { return theme_; }  // the resolved theme's name
+    // MG-403: theme choice (Follow system theme by default), saved per user in ui/theme; the resolved token theme.
+    void setThemeChoice(mg::shell::ThemeChoice choice, bool save = true);
+    mg::shell::ThemeChoice themeChoice() const { return themeChoice_; }
+    mg::roll::Theme resolvedTheme() const { return resolvedTheme_; }
+    void refreshSystemTheme();  // re-reads the system setting (applies only while following the system)
+    // Tests: replaces the system reading with (dark, high contrast); an empty function restores the real reading.
+    static void setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe);
     void setReducedMotion(bool on);
     bool reducedMotion() const { return reducedMotion_; }
     // MG-536: View > Follow playhead (shell shared playhead and layered rolls); stored at once.
@@ -162,6 +172,12 @@ public:
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
+    // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
+    // answer is a cancelled dialog). The save command itself is unchanged.
+    void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
+    // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
+    // the document's file, or the path chosen in the save dialog. False when nothing was saved.
+    bool saveCommand();
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
@@ -177,6 +193,10 @@ public:
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
     // Backup as New Workspace... after its two folder prompts.
     QString restoreBackup(const QString& backupDir, const QString& target);
+    // MG-353: exports the open song workspace to the new .mgarchive file `target`; one plain sentence (no paths).
+    QString exportArchive(const QString& target);
+    // MG-354: checks the archive completely and imports it into the new folder `target`; one plain sentence (no paths).
+    QString importArchive(const QString& archive, const QString& target);
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
@@ -223,6 +243,7 @@ signals:
 
 protected:
     void closeEvent(QCloseEvent* e) override;
+    void changeEvent(QEvent* e) override;  // MG-403: a system theme change re-reads the system setting
     bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
@@ -288,6 +309,10 @@ private:
     StudioShell* shell_ = nullptr;               // MG-393 (studio2 only)
     friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
+    mg::shell::ThemeChoice themeChoice_ = mg::shell::kDefaultThemeChoice;  // MG-403
+    mg::roll::Theme resolvedTheme_ = mg::roll::Theme::Light;
+    void applyResolvedTheme(mg::roll::Theme t);
+    QString loadThemeSetting() const;
     bool reducedMotion_ = false;
     bool followPlayhead_ = true;  // MG-536
     void applyReducedMotion(bool on);
@@ -297,6 +322,8 @@ private:
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
+    std::function<QString()> savePathProvider_;  // MG-539
+    QString askSavePath();
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;

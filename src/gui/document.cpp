@@ -106,9 +106,8 @@ QString StudioDocument::revisionToken() const {
 }
 
 QString StudioDocument::displayToken() const {
-    if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
-    const QString committed = qs(ws_->bridge->token());
-    return ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
+    const QString committed = committedRevisionToken();  // MG-406: one source for both non-flushing reads
+    return ws_ && ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
 }
 
 QString StudioDocument::committedRevisionToken() const {
@@ -471,6 +470,7 @@ Status StudioDocument::load(const QString& path) {
     dirty_ = false;
     ++legacySeq_;
     emit changed();
+    emit projectOpened();  // MG-404
     return okStatus();
 }
 
@@ -909,6 +909,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     dirty_ = false;
     ok();
     emit changed();
+    emit projectOpened();  // MG-404
     return okStatus();
 }
 
@@ -944,6 +945,15 @@ std::optional<ws::BackupStatus> StudioDocument::backupStatus() const {
 QString StudioDocument::backupStatusText() const {
     if (!ws_ || !ws_->backups) return {};
     return qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
+}
+
+Result<ws::ArchiveReport> StudioDocument::exportArchive(const QString& target) {
+    if (!ws_ || !ws_->store) return Error{"doc.ws.no_workspace", "portable archives are made from a song workspace"};
+    QString error;
+    if (!flushPending(&error)) return Error{lastErrorCode_.toStdString(), "pending edits could not be stored; nothing was exported"};
+    ws::ArchiveRequest request;
+    request.target = target.toUtf8().toStdString();
+    return ws::exportArchive(*ws_->store, request, ws::sqliteStoreOpener());
 }
 
 QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }

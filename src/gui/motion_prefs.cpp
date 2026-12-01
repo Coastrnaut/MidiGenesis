@@ -10,15 +10,9 @@
 #include <QSettings>
 #include <memory>
 
-#ifdef Q_OS_WIN
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
-
 #include "midigenesis/timeline/navigation.h"
 #include "pianoroll_raster.h"
+#include "system_prefs.h"
 
 namespace mg::gui {
 
@@ -44,11 +38,8 @@ const char* effectName(Qt::UIEffect e) {
 
 bool systemAnimationsEnabled() {
     if (g_systemOverride) return *g_systemOverride;
-#ifdef Q_OS_WIN
-    BOOL on = TRUE;
-    if (SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &on, 0)) return on != FALSE;
-#endif
-    return true;
+    // The host reading, or "on" when the test suite pins system preferences (system_prefs.h).
+    return resolveAnimations(systemPrefsMode(), hostAnimationsEnabled());
 }
 
 void setSystemAnimationsForTest(std::optional<bool> value) { g_systemOverride = value; }

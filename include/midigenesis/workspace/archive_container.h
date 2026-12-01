@@ -1,0 +1,52 @@
+#pragma once
+// Single-file container for portable archives (MG-353; import validation MG-354). Contract: specs/353-mg-353-portable-archive/contracts/archive.md. The container is the ZIP format
+// (PKWARE APPNOTE) restricted to what MidiGenesis writes: stored entries only (method 0, no compression), no
+// encryption, no data descriptors, no ZIP64, no extra fields, UTF-8 names (general purpose flag bit 11), at most 4 GiB
+// - 1 per entry and in total. Any ZIP tool can list and extract it. The reader parses the end of central directory, the
+// central directory and every local header and reports their raw fields so the importer (MG-354) can refuse anything
+// outside the subset before writing a byte. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+
+namespace mg::ws {
+
+std::uint32_t crc32Update(std::uint32_t crc, const unsigned char* data, std::size_t size);  // crc starts at 0
+
+struct ContainerSource {
+    std::string name;      // entry name (forward slashes)
+    std::string filePath;  // UTF-8 path of a regular file, or empty to use `bytes`
+    std::string bytes;
+};
+// Writes a new container file `target` (refused when it exists: ws.archive.exists). Streams file sources in 1 MiB
+// chunks. Errors: ws.archive.exists, ws.archive.io, ws.archive.too_large.
+Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries);
+
+struct ContainerEntry {
+    std::string name;
+    std::uint16_t versionMadeBy = 0, versionNeeded = 0, flags = 0, method = 0;
+    std::uint32_t crc32 = 0;
+    std::uint64_t compressedSize = 0, uncompressedSize = 0;
+    std::uint32_t externalAttributes = 0;
+    std::uint64_t localHeaderOffset = 0;
+    std::uint64_t dataOffset = 0;  // first byte of the entry data (after the local header)
+    bool localMatchesCentral = false;  // local header name, sizes, crc, method and flags equal the central record
+};
+struct ContainerLimits {
+    std::uint64_t maxArchiveBytes = 0xFFFFFFFFull;
+    std::size_t maxEntries = 256;
+    std::size_t maxNameBytes = 240;
+};
+// Parses the directory without extracting. Errors: ws.archive.format (not a container / truncated / inconsistent
+// offsets), ws.archive.limit.
+Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& path, const ContainerLimits& limits = {});
+// Copies one stored entry to the new file `target` (refused when it exists), checking CRC-32 and size while copying.
+// Errors: ws.archive.exists, ws.archive.io, ws.archive.crc, ws.archive.method.
+Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target);
+// Reads one small stored entry into memory (at most `limit` bytes), checking CRC-32.
+Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit);
+
+}  // namespace mg::ws

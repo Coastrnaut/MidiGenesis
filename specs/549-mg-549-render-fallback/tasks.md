@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Add sources S816..S817 to `docs/research/sources.json`, `docs/research/source-register.md`, `docs/round3/research/research-review.md`
+- [X] T001 Add source S819 and reuse S421 (renumbered from S816..S817 after an ID collision) to `docs/research/sources.json`, `docs/research/source-register.md`, `docs/round3/research/research-review.md`
 
 ## Phase 2: Foundational (tests first)
 

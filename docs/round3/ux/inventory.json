@@ -28,6 +28,8 @@
         "action:actionBackupNow",
         "action:actionBackupNamed",
         "action:actionRestoreBackup",
+        "action:actionExportArchive",
+        "action:actionImportArchive",
         "action:actionBackupStatus",
         "action:actionQuit"
       ]
@@ -124,6 +126,7 @@
       "title": "View",
       "mnemonic": "V",
       "actions": [
+        "action:actionThemeSystem",
         "action:actionThemeLight",
         "action:actionThemeDark",
         "action:actionThemeHighContrast",
@@ -255,6 +258,30 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Check a backup completely and restore it into a new song workspace folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionExportArchive",
+      "menu": "menu:File",
+      "text": "Export Portable Archive...",
+      "objectName": "actionExportArchive",
+      "mnemonic": "A",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Save the whole song with its history as one verified .mgarchive file",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionImportArchive",
+      "menu": "menu:File",
+      "text": "Import Portable Archive as New Workspace...",
+      "objectName": "actionImportArchive",
+      "mnemonic": "I",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Check a portable archive completely and import it into a new song workspace folder",
       "shows_dock": ""
     },
     {
@@ -594,6 +621,18 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionThemeSystem",
+      "menu": "menu:View",
+      "text": "Follow system theme",
+      "objectName": "actionThemeSystem",
+      "mnemonic": "S",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionThemeLight",
       "menu": "menu:View",
       "text": "Light theme",
@@ -601,7 +640,7 @@
       "mnemonic": "L",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -613,7 +652,7 @@
       "mnemonic": "D",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -625,7 +664,7 @@
       "mnemonic": "H",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -1709,6 +1748,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Choose a portable archive",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Choose a portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionImportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Export evaluation",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1733,6 +1786,20 @@
       ],
       "files": [
         "src/gui/export_assistant_dialog.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Export portable archive",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionExportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -1841,6 +1908,7 @@
       "title": "New song workspace folder",
       "modal": true,
       "entries": [
+        "action:actionImportArchive",
         "action:actionRestoreBackup"
       ],
       "files": [
@@ -1884,7 +1952,7 @@
       "modal": true,
       "entries": [
         "action:actionSave",
-        "function:MainWindow::closeEvent"
+        "function:MainWindow::askSavePath"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2032,6 +2100,34 @@
       ],
       "files": [
         "src/gui/transcript_controls.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Export portable archive",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Export portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionExportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Import portable archive",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Import portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionImportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -5638,6 +5734,8 @@
       "action:actionBackupNow",
       "action:actionBackupNamed",
       "action:actionRestoreBackup",
+      "action:actionExportArchive",
+      "action:actionImportArchive",
       "action:actionBackupStatus",
       "action:actionRetrySave",
       "action:actionSaveRecoveryCopy",
@@ -5652,6 +5750,7 @@
       "action:actionPlayExternal",
       "action:actionMidiPanic",
       "action:actionMidiDevices",
+      "action:actionThemeSystem",
       "action:actionThemeLight",
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
@@ -5727,6 +5826,7 @@
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
+      "dialog:QFileDialog:Export portable archive",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
@@ -5740,6 +5840,7 @@
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
+      "dialog:QMessageBox:Import portable archive",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
@@ -5750,9 +5851,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 70,
+    "actions": 73,
     "docks": 16,
     "controls": 219,
-    "dialogs": 39
+    "dialogs": 43
   }
 }

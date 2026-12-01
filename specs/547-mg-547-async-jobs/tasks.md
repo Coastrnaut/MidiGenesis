@@ -6,7 +6,7 @@
 ## Phase 1: Setup
 
 - [X] T001 Confirm the drag-release prerequisite fix is committed (off-UI-thread store, `.autonomy/evidence/MG-545/fix-*`) and record the dependency in `docs/round3/research/async-jobs.md`
-- [X] T002 Add sources S810..S813 (QThreadPool, Threads and QObjects, std::stop_token, TerminateThread) to `docs/research/sources.json`, `docs/research/source-register.md` and `docs/round3/research/research-review.md`
+- [X] T002 Add sources S815..S817 (QThreadPool, Threads and QObjects, TerminateThread; renumbered from S810..S813 after an ID collision) to `docs/research/sources.json`, `docs/research/source-register.md` and `docs/round3/research/research-review.md`
 
 ## Phase 2: Foundational (tests first)
 

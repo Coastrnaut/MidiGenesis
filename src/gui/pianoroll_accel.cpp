@@ -22,7 +22,7 @@ namespace mg::gui {
 
 using namespace mg::roll;
 
-// MG-549 (S817): SM_REMOTESESSION reports a RemoteFX vGPU remote session as local, so a session whose id differs from
+// MG-549 (S819): SM_REMOTESESSION reports a RemoteFX vGPU remote session as local, so a session whose id differs from
 // Terminal Server\GlassSessionId (the local console session) is remote too. A missing key keeps the metrics answer.
 bool isRemoteSessionNow() {
 #if defined(_WIN32)

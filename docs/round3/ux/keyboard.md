@@ -12,6 +12,13 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
   or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
   its menu does; Escape closes and returns focus. Unavailable commands are listed with the reason and never run.
+- Space on a focused button (MG-541): Space presses the button that has focus (push, tool, check and radio buttons)
+  in every studio window and dock instead of running Play/Pause; with focus anywhere else Space is Play/Pause.
+- First song with the keyboard only (MG-539, Studio 2.0 Compose page): on a first run (no stored workspace) focus starts in
+  the song description; type, press Ctrl+Enter to create (Enter keeps typing line breaks, Tab and Shift+Tab leave the
+  field), then Tab to Listen, Open in Edit or Save song, or press Ctrl+S. Listening is optional: if playback does not
+  start the page says so and offers Open in Edit. The page shows these keys as text, built from this map. Ctrl+Enter
+  belongs to the description field only and is not a window command.
 - Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
 
 ## Bindings
@@ -27,6 +34,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
 | `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
+| `actionExportArchive` | File > Export Portable Archive... | window | none | Alt+F, A |
+| `actionImportArchive` | File > Import Portable Archive as New Workspace... | window | none | Alt+F, I |
 | `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
@@ -55,6 +64,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionPlayExternal` | Transport > Play on external MIDI device | window | none | Alt+N, X |
 | `actionMidiPanic` | Transport > MIDI panic (all notes off) | window | none | Alt+N, N |
 | `actionMidiDevices` | Transport > MIDI devices... | window | none | Alt+N, D |
+| `actionThemeSystem` | View > Follow system theme | window | none | Alt+V, S |
 | `actionThemeLight` | View > Light theme | window | none | Alt+V, L |
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |
@@ -179,8 +189,10 @@ Automated evidence only. The table shows that the key paths exist and work in Qt
 
 ## Studio 2.0 shell (`--shell=studio2`)
 
-The Studio 2.0 shell (migration flag, MG-393 onward; the classic studio above stays the default) has every binding of
-the table above, unchanged, plus the commands below. CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
+The Studio 2.0 shell (MG-393 onward; the default since the MG-406 parity gate, with the classic studio behind
+`--shell=classic`) has every binding of the table above, unchanged, plus the commands below. Key overrides are one map
+for both shells (`keymap/` settings); CTest `test_shell_parity` compares every classic menu command's keys, default
+and overridden, with the Studio 2.0 window (docs/round3/ux/shell-parity.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
 compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
 transport stay as they are.
 
@@ -195,6 +207,12 @@ transport stay as they are.
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
+| `actionOpenAnalysisWindow` | View > Undocked views > Analysis window | window | none | Alt+V, U, A |
+| `actionFoldLeft` | View > Panel areas > Fold left panels | window | Ctrl+F7 | Ctrl+F7 or Alt+V, N, L |
+| `actionFoldRight` | View > Panel areas > Fold right panels | window | Ctrl+F8 | Ctrl+F8 or Alt+V, N, R |
+| `actionFoldBottom` | View > Panel areas > Fold bottom panels | window | Ctrl+F9 | Ctrl+F9 or Alt+V, N, B |
+| `actionFocusEditor` | View > Panel areas > Focus on editor | window | Ctrl+F11 | Ctrl+F11 or Alt+V, N, F |
 | `actionShowTrackManager` | View > Panels > Track manager | window | none | Alt+V, P, R |
 | `actionShowSectionEdit` | View > Panels > Section inspector | window | none | Alt+V, P, I |
 | `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
@@ -213,3 +231,9 @@ failed and runs Edit > Retry save. In this shell View > Panels > Models and Prov
 dock on the matching tab, and Composer session / View > Composer workbench open the AI composer dock (MG-399); the
 keys and access paths are unchanged. The notification banner under the header (MG-400) never takes focus; its
 buttons are reached with Tab, and View > Panels > Notifications shows the history and details.
+View > Panel areas (MG-402) folds the left, right or bottom panel area (Ctrl+F7, Ctrl+F8, Ctrl+F9) or all three
+(Focus on editor, Ctrl+F11); the same command again brings back exactly the panels that were open. Opening a panel
+of a folded area from View > Panels unfolds that area. The Edit page dividers between the arrangement strip, the roll
+and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.
+View > Undocked views (MG-405) opens another editor or analysis window of the same song (at most two of each); a
+window is reached with Alt+Tab and closed with Alt+F4, which stops nothing but that view.

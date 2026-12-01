@@ -2056,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316, MG-491, MG-492
+- Informs: MG-316, MG-491, MG-492, MG-355
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2106,7 +2106,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Promise zero data loss (unsupported).
 - Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
 - Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
-- Informs: MG-316
+- Informs: MG-316, MG-352, MG-356
 
 **S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
 
@@ -2406,7 +2406,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.
-- Informs: MG-407
+- Informs: MG-407, MG-549
 
 **S422** The Qt Company (2026 (Qt 6 documentation, current)). *2D Painting Example (Qt OpenGL)*. Qt documentation, examples. No DOI; <https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the example page).
 
@@ -4414,6 +4414,93 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
 - Informs: MG-401
 
+**S760** The Qt Company (2026). *QSplitter Class (Qt 6)*. Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qsplitter.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.).
+
+- Claim (Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)): Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.
+- Limitations / opposing findings: API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.
+- Alternatives: Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).
+- Test: tests/gui/test_responsive_layout.cpp (editSplitter)
+- Decision: MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.
+- Informs: MG-402
+
+**S761** Microsoft (2026). *Screen sizes and breakpoints for responsive design (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-13). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.).
+
+- Claim (Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)): Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.
+- Limitations / opposing findings: Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.
+- Alternatives: A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.
+- Test: tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)
+- Decision: MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.
+- Informs: MG-402
+
+**S762** Microsoft (2026). *Icons in Windows apps*. Microsoft Learn, Windows apps development guidance (page dated 2026-09-19). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.).
+
+- Claim (Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label): Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.
+- Limitations / opposing findings: Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.
+- Design hypothesis: Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.
+- Alternatives: Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).
+- Test: tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp
+- Decision: MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.
+- Informs: MG-403
+
+**S763** The Qt Company (2026). *QIconEngine Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qiconengine.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.).
+
+- Claim (Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)): A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.
+- Limitations / opposing findings: API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.
+- Alternatives: Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).
+- Test: tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)
+- Decision: MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).
+- Informs: MG-403
+
+**S764** SQLite project (2026). *UPSERT (SQLite SQL language)*. SQLite documentation, SQL As Understood By SQLite. No DOI; <https://www.sqlite.org/lang_upsert.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); sections 2 Description, 2.1 Examples, 3 Limitations and 4 History read.).
+
+- Claim (2 Description (ON CONFLICT DO UPDATE, excluded. qualifier, uniqueness constraints only); 3 Limitations (DO UPDATE uses ABORT); 4 History (3.24.0, 2018-06-04)): An INSERT with ON CONFLICT(target) DO UPDATE SET col = excluded.col updates the existing row when a uniqueness or primary-key constraint would fail; it applies to uniqueness constraints only, and any violation inside the update aborts the whole statement.
+- Limitations / opposing findings: Reference documentation; the project's own CHECK constraints (value at most 4096 bytes) still apply and abort the statement, which the service turns into an error.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: A single-row upsert keeps view saving cheap and idempotent and cannot touch the song history.
+- Alternatives: DELETE then INSERT (two statements); a view revision in the history (rejected: fills the history with view noise and changes the head).
+- Test: tests/core_standalone/shell_view_session_check.cpp; tests/gui/test_session_view_restore.cpp
+- Decision: MG-404: one view preference row per (scope, key) is written with a single UPSERT on the view_preferences primary key inside a write transaction; no revision, event or decision row is written.
+- Informs: MG-404
+
+**S765** Microsoft (2026). *Store and retrieve settings and other app data (Windows apps)*. Microsoft Learn, Windows apps development guidance (page dated 2026-04-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/data/store-and-retrieve-app-data>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); introduction (app data vs user data), Settings, Local app data and Versioning your app data read.).
+
+- Claim (Introduction (app data: runtime state, settings, preferences; user data: documents the user values); Settings (store user preferences and application state); Local app data; Versioning your app data): Runtime state and user preferences are app data, distinct from user data such as documents; app data should not hold anything the user would see as irreplaceable, and its format should carry a version so a later app can migrate or ignore it.
+- Limitations / opposing findings: Written for packaged apps and their ApplicationData API; the studio is unpackaged and uses QSettings and the workspace's view_preferences table instead; the guidance is applied by analogy.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping view state out of the song keeps the music revision unchanged by any view change and lets a damaged view be discarded safely.
+- Alternatives: Saving the view inside the song file or revision (rejected: changes the music revision and the history on every scroll).
+- Test: tests/core_standalone/shell_view_session_check.cpp (version, damaged text, no revision)
+- Decision: MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.
+- Informs: MG-404
+
+**S766** Microsoft (2018). *Positioning Objects on Multiple Display Monitors (Win32 apps)*. Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11). No DOI; <https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.).
+
+- Claim (Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area): A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.
+- Limitations / opposing findings: Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.
+- Alternatives: Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).
+- Test: tests/core_standalone/shell_aux_windows_check.cpp (placement table)
+- Decision: MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.
+- Informs: MG-405
+
+**S767** The Qt Company (2026). *QScreen Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qscreen.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.).
+
+- Claim (Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()): Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.
+- Limitations / opposing findings: On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Using available geometry keeps reopened windows clear of the task bar on every monitor.
+- Alternatives: Full screen geometry (a title strip could land under the task bar).
+- Test: tests/gui/test_aux_windows.cpp (placement on the offscreen screens)
+- Decision: MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.
+- Informs: MG-405
 ### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
 
 **S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
@@ -4425,7 +4512,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
 - Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
 - Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
-- Informs: MG-347
+- Informs: MG-347, MG-352, MG-353
 
 **S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
 
@@ -4673,7 +4760,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
 - Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
 - Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
-- Informs: MG-542
+- Informs: MG-542, MG-548
 
 **S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
 
@@ -4782,6 +4869,155 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)
 - Decision: MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).
 - Informs: MG-546
+
+**S780** Microsoft (living document (page dated 2026-11-10)). *Keyboard accessibility - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts): Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.
+- Limitations / opposing findings: Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.
+- Alternatives: Keys documented only in the F1 reference; a modal onboarding wizard.
+- Test: core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)
+- Decision: MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.
+- Informs: MG-539
+
+**S781** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent; Benefits): Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.
+- Limitations / opposing findings: Targets web content; used here as a desktop design target, not a conformance claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.
+- Alternatives: Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.
+- Test: test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)
+- Decision: MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.
+- Informs: MG-539, MG-541
+
+**S782** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent): Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.
+- Limitations / opposing findings: Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.
+- Alternatives: Listen as the only next action; a sound when the song is ready.
+- Test: core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)
+- Decision: MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.
+- Informs: MG-539
+
+**S783** Microsoft (living document (page dated 2026-08-29)). *Contrast themes - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Introduction; Contrast colors; Best practices; Hard-coded colors): Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.
+- Limitations / opposing findings: Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.
+- Alternatives: Checking only the studio's own High contrast theme; automated palette checks only.
+- Test: governance.accessibility_review (HC1..HC3 present, pending, limitations listed)
+- Decision: MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.
+- Informs: MG-540
+
+**S784** Microsoft (living document). *Change color contrast in Windows*. Microsoft Support, Windows accessibility. No DOI; <https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Turn contrast themes on or off (Windows 11)): In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.
+- Limitations / opposing findings: Describes the user procedure only; no design guidance.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.
+- Alternatives: Linking to general help only.
+- Test: governance.accessibility_review (How to start section references S784)
+- Decision: MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.
+- Informs: MG-540
+
+**S785** The Qt Company (living document (Qt 6.12 documentation)). *QEvent Class (Qt 6): QEvent::ShortcutOverride*. Qt documentation, Qt Core. No DOI; <https://doc.qt.io/qt-6/qevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-541 research)).
+
+- Claim (enum QEvent::Type, ShortcutOverride): Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.
+- Limitations / opposing findings: Describes the mechanism only; it does not say which keys a widget should claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.
+- Alternatives: Moving Play/Pause off Space; per-widget key handlers.
+- Test: test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)
+- Decision: MG-541: application-wide ButtonSpaceGuard installed by the studio window.
+- Informs: MG-541
+### Round 3 migration safety sources (MG-352)
+
+**S770** SQLite project (living page). *ALTER TABLE*. SQLite documentation (lang_altertable.html). No DOI; <https://www.sqlite.org/lang_altertable.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.).
+
+- Claim (8. Making Other Kinds Of Table Schema Changes): The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.
+- Limitations / opposing findings: The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: If a failure is injected before any migration statement, the database stays at the starting version with every row.
+- Alternatives: One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).
+- Test: tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)
+- Decision: MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.
+- Informs: MG-352
+
+### Round 3 portable archive sources (MG-353)
+
+**S771** PKWARE Inc. (2022). *APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10*. PKWARE application note (revised 2022-11-01). No DOI; <https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.).
+
+- Claim (4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name): A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.
+- Limitations / opposing findings: The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.
+- Provenance / licence: PKWARE specification paraphrased; nothing copied.
+- Design hypothesis: If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.
+- Alternatives: Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).
+- Test: tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp
+- Decision: MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.
+- Informs: MG-353, MG-354
+
+### Round 3 archive import sources (MG-354)
+
+**S772** Microsoft (2024). *Naming Files, Paths, and Namespaces*. Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28). No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.).
+
+- Claim (File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths): Windows names must not contain the reserved characters < > : " / \ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.
+- Limitations / opposing findings: Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.
+- Alternatives: Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)
+- Decision: MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.
+- Informs: MG-354
+
+**S773** David Fifield (2019). *A better zip bomb*. 13th USENIX Workshop on Offensive Technologies (WOOT 19). No DOI; <https://www.usenix.org/conference/woot19/presentation/fifield>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.).
+
+- Claim (Abstract): Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.
+- Limitations / opposing findings: Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.
+- Alternatives: Streaming decompression with an output cap (not needed: compressed entries are refused).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)
+- Decision: MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.
+- Informs: MG-354
+
+### Round 3 portable transcript sources (MG-355)
+
+**S774** M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST) (2010). *Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)*. NIST Special Publication 800-132. No DOI; <https://csrc.nist.gov/pubs/sp/800/132/final>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.).
+
+- Claim (Abstract; keywords (salt, iteration count)): Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.
+- Limitations / opposing findings: Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.
+- Provenance / licence: NIST publication page paraphrased; nothing copied.
+- Design hypothesis: A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.
+- Alternatives: DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).
+- Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
+- Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
+- Informs: MG-355
+**S768** The Qt Company (2026). *QSettings Class (Qt 6)*. Qt 6 documentation, Qt Core module. No DOI; <https://doc.qt.io/qt-6/qsettings.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.).
+
+- Claim (Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)): Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.
+- Limitations / opposing findings: Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: One store with shared keys cannot drift between shells, and absent keys never break startup.
+- Alternatives: Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).
+- Test: tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)
+- Decision: MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.
+- Informs: MG-406
+
+**S769** The Qt Company (2026). *QMainWindow Class (Qt 6)*. Qt 6 documentation, Qt Widgets module. No DOI; <https://doc.qt.io/qt-6/qmainwindow.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.).
+
+- Claim (saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()): A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.
+- Limitations / opposing findings: The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Separate keys per panel set make switching shells in either direction harmless.
+- Alternatives: One shared key (Studio 2.0 would show consolidated classic docks or hide its own).
+- Test: tests/gui/test_shell_parity.cpp (arrangement per shell)
+- Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
+- Informs: MG-406
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5080,9 +5316,146 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.
 - Informs: MG-375
 
+### Round 3 resume/retry routing sources (MG-494)
+
+**S790** Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin (2024 (v5 2025)). *Non-Determinism of "Deterministic" LLM Settings*. arXiv preprint 2408.04667. No DOI; <https://arxiv.org/abs/2408.04667>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research))
+
+- Claim (Abstract): Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.
+- Method: Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).
+- Limitations / opposing findings: Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.
+- Alternatives: Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).
+- Decision: MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.
+- Informs: MG-494
+
+**S791** Stripe (2026 (living documentation)). *Idempotent requests (Stripe API reference)*. docs.stripe.com. No DOI; <https://docs.stripe.com/api/idempotent_requests>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
+
+- Claim (Idempotent requests): A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.
+- Method: Official API reference of a payment provider (behaviour description).
+- Limitations / opposing findings: Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.
+- Alternatives: Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.
+- Decision: MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.
+- Informs: MG-494
+
+**S792** Temporal Technologies (2026 (living documentation)). *Events and Event History (Temporal documentation)*. docs.temporal.io. No DOI; <https://docs.temporal.io/workflow-execution/event>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
+
+- Claim (What is an Event History?; Activity Events; What is a Side Effect?): The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).
+- Method: Official product documentation of a durable-execution engine.
+- Limitations / opposing findings: Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.
+- Alternatives: Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).
+- Decision: MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.
+- Informs: MG-494
+
+### Round 3 provider integration gate sources (MG-496)
+
+**S793** Anthropic (2026 (living documentation)). *Parallel tool use (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Execution semantics; Disable parallel tool use): By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).
+- Method: Official API documentation (behaviour description).
+- Limitations / opposing findings: Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.
+- Alternatives: Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).
+- Test: tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).
+- Decision: MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.
+- Informs: MG-496
+
+**S794** Martin Fowler (2007). *Mocks Aren't Stubs*. martinfowler.com. No DOI; <https://martinfowler.com/articles/mocksArentStubs.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Test Doubles; State vs. Behavior Verification): Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.
+- Method: Practitioner article (terminology after Meszaros).
+- Limitations / opposing findings: Terminology and testing style; no statement about language models.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.
+- Alternatives: Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).
+- Test: tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).
+- Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
+- Informs: MG-496
+
+### Round 3 plan editing source (MG-452)
+
+**S810** Page Laubheimer, Nielsen Norman Group (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-452 research))
+
+- Claim (Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions): Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.
+- Method: Practitioner usability guidance from a research consultancy; no new study reported.
+- Limitations / opposing findings: General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.
+- Alternatives: Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).
+- Test: tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)
+- Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
+- Informs: MG-452
+
+### Round 3 region instruction source (MG-453)
+
+**S811** Ableton AG (2024 (living manual, version 12)). *Ableton Live 12 Reference Manual: MIDI Tools*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/midi-tools/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-453 research))
+
+- Claim (11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools): Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.
+- Method: Vendor documentation read for interaction conventions; no product testing.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.
+- Provenance / licence: Ableton documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.
+- Alternatives: Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).
+- Test: tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp
+- Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
+- Informs: MG-453
+
+### Round 3 approval inbox source (MG-454)
+
+**S812** GitHub, Inc. (2026 (living documentation)). *Reviewing proposed changes in a pull request (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-454 research))
+
+- Claim (About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review): Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.
+- Method: Vendor documentation of a code review workflow; no usability study.
+- Limitations / opposing findings: Software code review, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.
+- Alternatives: Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).
+- Test: tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp
+- Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
+- Informs: MG-454
+
+### Round 3 proposal detail source (MG-455)
+
+**S813** Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman (2023). *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS 2023 (arXiv:2305.04388). No DOI; <https://arxiv.org/abs/2305.04388>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research))
+
+- Claim (Abstract): Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.
+- Method: Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).
+- Limitations / opposing findings: Older models and specific biasing setups; read at abstract level only; says nothing about music.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.
+- Alternatives: Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).
+- Test: tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp
+- Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
+- Informs: MG-455
+
+### Round 3 inline correction source (MG-456)
+
+**S814** Luc Moreau, Paolo Missier (editors), W3C (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-456 research))
+
+- Claim (Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)): A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.
+- Method: Standards document (provenance data model).
+- Limitations / opposing findings: A generic provenance model; it prescribes no storage format or music semantics.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.
+- Alternatives: Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).
+- Test: tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp
+- Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
+- Informs: MG-456
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
+| MG-539 | S780, S781, S782 |
+| MG-540 | S783, S784 |
+| MG-541 | S781, S785 |
 |---|---|
 | MG-302 | S300, S301, S302 |
 | MG-303 | S303 |
@@ -5229,6 +5602,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-402 | S760, S761 |
+| MG-403 | S762, S763 |
+| MG-404 | S764, S765 |
+| MG-405 | S766, S767 |
 | MG-530 | S710, S711 |
 | MG-535 | S712 |
 | MG-536 | S713 |
@@ -5239,6 +5616,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-384 | S732 |
 | MG-385 | S733 |
 | MG-386 | S734 |
+| MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
+| MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-352 | S770, S700, S459 |
+| MG-353 | S771, S700 |
+| MG-354 | S772, S773, S771 |
+| MG-355 | S774, S454 |
+| MG-356 | S459 |
+| MG-406 | S768, S769 |
+| MG-452 | S810 (reused: S310, S680) |
+| MG-453 | S811 (reused: S560) |
+| MG-454 | S812 (reused: S310) |
+| MG-455 | S813 (reused: S310) |
+| MG-456 | S814 (reused: S811) |
 
 ## Excluded candidates (not counted)
 
@@ -5264,7 +5654,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
 | Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
 
-**S810** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
+**S815** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
 
 - Claim (QThreadPool::start, tryStart, maxThreadCount, tryTake): start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.
 - Method: Framework API documentation.
@@ -5276,7 +5666,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.
 - Informs: MG-547
 
-**S811** The Qt Company (living document (Qt 6)). *Threads and QObjects (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/threads-qobject.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.)
+**S816** The Qt Company (living document (Qt 6)). *Threads and QObjects (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/threads-qobject.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.)
 
 - Claim (QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads): Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.
 - Method: Framework API documentation.
@@ -5288,19 +5678,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).
 - Informs: MG-547
 
-**S812** cppreference.com contributors (living document). *std::stop_token (C++20)*. cppreference.com. DOI none; <https://en.cppreference.com/w/cpp/thread/stop_token>. Accessed 2026-12-01; verification: publisher page (One read-only page fetch on 2026-12-01 (MG-547 research); description, stop_requested and the relation to stop_source and jthread read.)
-
-- Claim (std::stop_token: description, stop_requested, notes on stop_source and jthread): A stop token is a read-only view of a shared stop state; cancellation is cooperative: code polls stop_requested() and decides when to finish, while a stop_source (or jthread's destructor) issues the request.
-- Method: Community-maintained language reference summarising the C++20 standard.
-- Limitations / opposing findings: Not the standard text itself; we use our own shared atomic flag with the same cooperative semantics for portability across the two MSVC toolsets in CI.
-- Provenance / licence: Cited and paraphrased only; no text copied.
-- Design hypothesis: Each job gets a shared cancel flag the body polls; cancellation of a running job is a request, and the measured cancel-to-stop latency depends on the body's polling interval.
-- Alternatives: std::jthread/std::stop_token directly (equivalent; kept own token for toolset parity); pre-emptive termination (unsafe, S813).
-- Test: core.jobs_standalone cancel-to-stop latency (50 jobs polling every 1 ms)
-- Decision: MG-547: mg::jobs::CancelToken (shared atomic flag) with cooperative semantics.
-- Informs: MG-547
-
-**S813** Microsoft (living document (page updated 2025)). *TerminateThread function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.)
+**S817** Microsoft (living document (page updated 2025)). *TerminateThread function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.)
 
 - Claim (TerminateThread, Remarks): Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.
 - Method: Platform API documentation.
@@ -5312,19 +5690,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.
 - Informs: MG-547
 
-**S814** Microsoft (living document (page updated 2024)). *PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); member descriptions read.)
-
-- Claim (Members: PrivateUsage, PagefileUsage, PeakWorkingSetSize): PrivateUsage (like PagefileUsage) is the process's commit charge, the total private memory the memory manager has committed for it; PeakWorkingSetSize is the peak working set in bytes.
-- Method: Platform API documentation.
-- Limitations / opposing findings: Process-wide counters include allocator slack, other threads and libraries; deltas around one action are approximations, and freed memory may stay committed in the heap.
-- Provenance / licence: Cited and paraphrased only; no text copied.
-- Design hypothesis: Commit charge before and after an action in a single-threaded measurement measures what a long session can exhaust; comparing it with an element-storage estimate validates the estimate used for the caps.
-- Alternatives: Heap walking (slow, allocator-specific); working set only (depends on paging and trimming).
-- Test: memory_budget_bench (song_copy factor, workspace slope, legacy growth); perf.memory_budget_record
-- Decision: MG-548: the bench reads PrivateUsage around each action and records the peak working set.
-- Informs: MG-548
-
-**S815** Microsoft (living document (page updated 2025)). *Memory Limits for Windows and Windows Server Releases*. Microsoft Learn, Win32 memory management. DOI none; <https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.)
+**S818** Microsoft (living document (page updated 2025)). *Memory Limits for Windows and Windows Server Releases*. Microsoft Learn, Win32 memory management. DOI none; <https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.)
 
 - Claim (Memory and Address Space Limits table; Physical Memory Limits: Windows 11): A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).
 - Method: Platform documentation.
@@ -5336,19 +5702,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.
 - Informs: MG-548
 
-**S816** The Qt Company (living document (Qt 6)). *QOpenGLWidget Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qopenglwidget.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); resource initialization and cleanup, context sharing, isValid and limitations read.)
-
-- Claim (Resource Initialization and Cleanup; Context Sharing; isValid(); Limitations and Other Considerations): The widget's context can be destroyed and recreated (for example when it is moved to another top-level window), after which initializeGL runs again; QOpenGLContext::aboutToBeDestroyed is the hook for cleanup; isValid reports false until the widget is shown and its resources initialised; adding the first such widget can recreate the native window.
-- Method: Framework API documentation.
-- Limitations / opposing findings: Does not describe GPU driver resets or what happens when OpenGL is entirely unavailable; context loss in practice depends on the driver.
-- Provenance / licence: Cited and paraphrased only; no text copied.
-- Design hypothesis: Keeping every editing state (gesture, selection, viewport, overlays, accessible list) in the roll widget and treating the GL surface as a disposable presentation lets a lost or recreated context fall back to the raster path without losing work.
-- Alternatives: Recreating the GL surface on loss (flapping on unstable drivers); keeping state in the GL surface (lost with the context).
-- Test: test_render_fallback dragAcrossContextLossCommitsSameEdit; test_layered_roll_accel
-- Decision: MG-549: any accelerated -> software transition keeps the roll's state, is told once, and the roll does not switch back by itself.
-- Informs: MG-549
-
-**S817** Microsoft (living document (page updated 2025)). *Detecting the Remote Desktop Services environment*. Microsoft Learn, Win32 Remote Desktop Services. DOI none; <https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.)
+**S819** Microsoft (living document (page updated 2025)). *Detecting the Remote Desktop Services environment*. Microsoft Learn, Win32 Remote Desktop Services. DOI none; <https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.)
 
 - Claim (IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example): Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\System\CurrentControlSet\Control\Terminal Server\GlassSessionId.
 - Method: Platform documentation with sample code.

@@ -1,12 +1,12 @@
 # Research notes: MG-549 Render fallback
 
-Sources: S816 (Qt QOpenGLWidget), S817 (Microsoft Detecting the Remote Desktop Services environment); MG-429's sources
+Sources: S421 (Qt QOpenGLWidget, recorded by MG-407), S819 (Microsoft Detecting the Remote Desktop Services environment); MG-429's sources
 for the render path. Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|
-| S816 QOpenGLWidget | the context can be destroyed and recreated; initializeGL runs again; aboutToBeDestroyed is the cleanup hook; isValid false until shown | the GL surface is a disposable presentation; all editing state stays in the roll, so a loss falls back without losing work | recreate the surface on loss (flapping); state in the surface | `test_render_fallback`, `test_layered_roll_accel` |
-| S817 Remote Desktop detection | remote sessions should drop graphic effects; SM_REMOTESESSION misses RemoteFX vGPU sessions; compare the session id with GlassSessionId | check both every 2 s while accelerated to catch a connection made after start | WTS session notifications; SM_REMOTESESSION only (MG-429) | `test_render_fallback` (simulated reader) |
+| S421 QOpenGLWidget | the context can be destroyed and recreated; initializeGL runs again; aboutToBeDestroyed is the cleanup hook; isValid false until shown | the GL surface is a disposable presentation; all editing state stays in the roll, so a loss falls back without losing work | recreate the surface on loss (flapping); state in the surface | `test_render_fallback`, `test_layered_roll_accel` |
+| S819 Remote Desktop detection | remote sessions should drop graphic effects; SM_REMOTESESSION misses RemoteFX vGPU sessions; compare the session id with GlassSessionId | check both every 2 s while accelerated to catch a connection made after start | WTS session notifications; SM_REMOTESESSION only (MG-429) | `test_render_fallback` (simulated reader) |
 
 ## What was built (on top of MG-429)
 

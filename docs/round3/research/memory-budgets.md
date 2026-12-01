@@ -1,12 +1,12 @@
 # Research notes: MG-548 Memory budgets
 
-Sources: S814 (Microsoft PROCESS_MEMORY_COUNTERS_EX), S815 (Microsoft Memory Limits for Windows releases).
+Sources: S750 (Microsoft PROCESS_MEMORY_COUNTERS_EX, recorded by MG-542), S818 (Microsoft Memory Limits for Windows releases).
 Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|
-| S814 PROCESS_MEMORY_COUNTERS_EX | PrivateUsage = the process's commit charge (private memory committed); PeakWorkingSetSize = peak working set | Commit before/after an action measures what a long session exhausts; compare with an element-storage estimate | heap walks; working set only | `memory_budget_bench`, `perf.memory_budget_record` |
-| S815 Memory limits | 64-bit user address space is 128 TB; physical memory depends on the edition (128 GB Home, 2 TB Pro) | installed memory, not address space, bounds the studio, so caps are owner-set byte budgets | fraction of RAM; no caps | `core.memory_budget_standalone`, `test_memory_budget` |
+| S750 PROCESS_MEMORY_COUNTERS_EX | PrivateUsage = the process's commit charge (private memory committed); PeakWorkingSetSize = peak working set | Commit before/after an action measures what a long session exhausts; compare with an element-storage estimate | heap walks; working set only | `memory_budget_bench`, `perf.memory_budget_record` |
+| S818 Memory limits | 64-bit user address space is 128 TB; physical memory depends on the edition (128 GB Home, 2 TB Pro) | installed memory, not address space, bounds the studio, so caps are owner-set byte budgets | fraction of RAM; no caps | `core.memory_budget_standalone`, `test_memory_budget` |
 
 ## What was built
 
