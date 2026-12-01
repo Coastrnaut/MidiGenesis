@@ -17,3 +17,11 @@ target_link_libraries(track_ops_check PRIVATE mg_core)
 mg_apply_flags(track_ops_check)
 add_test(NAME core.track_ops COMMAND track_ops_check)
 set_tests_properties(core.track_ops PROPERTIES PASS_REGULAR_EXPRESSION "track_ops_check: OK" TIMEOUT 300)
+
+# MG-439: harmony lane - bar/beat positions and keys vs hand-computed values (4/4 -> 3/4, key change), every edit kind
+# preview == commit with exact undo and non-harmony bytes unchanged, locks, invalid input, new overlaps, stale refs.
+add_executable(harmony_lane_check core_standalone/harmony_lane_check.cpp)
+target_link_libraries(harmony_lane_check PRIVATE mg_core)
+mg_apply_flags(harmony_lane_check)
+add_test(NAME core.harmony_lane COMMAND harmony_lane_check)
+set_tests_properties(core.harmony_lane PROPERTIES PASS_REGULAR_EXPRESSION "harmony_lane_check: OK" TIMEOUT 300)

@@ -205,6 +205,20 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `trackManagerAddRole` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 new track role; not docked yet |
 | `trackManagerAdd` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 add track; not docked yet |
 | `trackManagerStatus` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 status; not docked yet |
+| `harmonyLanePanel` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 Harmony lane panel; not docked yet |
+| `harmonyLaneList` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chords and key changes by bar and beat; not docked yet |
+| `harmonyEditKind` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 harmony change kind; not docked yet |
+| `harmonySymbol` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chord symbol; not docked yet |
+| `harmonyBar` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 bar; not docked yet |
+| `harmonyBeat` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 beat; not docked yet |
+| `harmonyLength` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 length in beats; not docked yet |
+| `harmonyLock` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chord lock; not docked yet |
+| `harmonyKeyTonic` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 key tonic; not docked yet |
+| `harmonyKeyScale` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 key scale; not docked yet |
+| `harmonyPreview` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 preview; not docked yet |
+| `harmonyCommit` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 commit as one undo step; not docked yet |
+| `harmonySummary` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 preview summary; not docked yet |
+| `harmonyStatus` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 status; not docked yet |
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |

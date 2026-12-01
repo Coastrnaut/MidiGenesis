@@ -195,6 +195,7 @@ them to be non-empty.
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
 | S570 | Live 12 Reference Manual: Arrangement View (6.11 Using the ...Tim... | official page | 2026-11-30 | MG-437 |
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
+| S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 
 ## URL equivalences
 
