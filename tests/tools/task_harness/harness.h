@@ -155,6 +155,7 @@ void registerNewUserJourneys(std::vector<Journey>& out);  // MG-553: new_user, n
 void registerProfessionalJourneys(std::vector<Journey>& out);  // MG-554: professional
 void registerGuidedJourneys(std::vector<Journey>& out);  // MG-555: guided
 void registerCollaborativeJourneys(std::vector<Journey>& out);  // MG-556: collaborative
+void registerAutonomousJourneys(std::vector<Journey>& out);  // MG-557: autonomous
 
 // Shared helpers for journeys.
 int noteCount(const Composition& c);
