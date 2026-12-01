@@ -1,0 +1,48 @@
+# Round 3 agent contribution visualization - findings, handoffs, conflicts, result summaries and stage history
+# (MG-472..MG-476). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset
+# including core-only; the Qt panel tests live in tests/gui.
+
+# MG-472: agent findings view - critic findings records (validated, idempotent, refusals), findings from critic,
+# rationale and critique round records with recorded severity only, order, navigation targets (ticks, sections, present
+# and missing notes), registry caveats, stated-finding label, damaged records as notes, read-only, 64x64 timing smoke.
+add_executable(agent_findings_check core_standalone/agent_findings_check.cpp)
+target_link_libraries(agent_findings_check PRIVATE mg_core)
+mg_apply_flags(agent_findings_check)
+add_test(NAME core.agent_findings COMMAND agent_findings_check)
+set_tests_properties(core.agent_findings PROPERTIES PASS_REGULAR_EXPRESSION "agent_findings_check: OK" TIMEOUT 300)
+
+# MG-473: agent handoff view - inputs (base version, sequence, head status), hand-off history, outputs with decisions and
+# result versions, task.result outcomes, stored edges and traces against the plan oracle, stale labels and "behind the
+# branch", summaries only under the MG-455 heading, damaged records as notes, reopen equal, 64-task timing smoke.
+add_executable(agent_handoff_check core_standalone/agent_handoff_check.cpp)
+target_link_libraries(agent_handoff_check PRIVATE mg_core)
+mg_apply_flags(agent_handoff_check)
+add_test(NAME core.agent_handoff COMMAND agent_handoff_check)
+set_tests_properties(core.agent_handoff PROPERTIES PASS_REGULAR_EXPRESSION "agent_handoff_check: OK" TIMEOUT 300)
+
+# MG-474: task conflict view - scope overlap oracle over the stored graph, one proposal conflict with its exact overlap,
+# exactly compare/rebase/reject (no merge), compare stores nothing, rebase unchanged/rebased/conflict through MG-365,
+# person-only reject through the mode decision, read-only refusals, damaged records as notes, timing smoke.
+add_executable(task_conflicts_check core_standalone/task_conflicts_check.cpp)
+target_link_libraries(task_conflicts_check PRIVATE mg_core)
+mg_apply_flags(task_conflicts_check)
+add_test(NAME core.task_conflicts COMMAND task_conflicts_check)
+set_tests_properties(core.task_conflicts PROPERTIES PASS_REGULAR_EXPRESSION "task_conflicts_check: OK" TIMEOUT 300)
+
+# MG-475: agent result summaries - accepted, rejected, withdrawn (superseded, conflict, stale, task cancelled) and
+# waiting outputs with reasons copied from records, quarantined results, counts, grouping, artifacts load and verify,
+# record counts unchanged, summaries only under the MG-455 heading, reopen identical, timing smoke.
+add_executable(result_summaries_check core_standalone/result_summaries_check.cpp)
+target_link_libraries(result_summaries_check PRIVATE mg_core)
+mg_apply_flags(result_summaries_check)
+add_test(NAME core.result_summaries COMMAND result_summaries_check)
+set_tests_properties(core.result_summaries PROPERTIES PASS_REGULAR_EXPRESSION "result_summaries_check: OK" TIMEOUT 300)
+
+# MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
+# recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
+# records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
+add_executable(stage_history_check core_standalone/stage_history_check.cpp)
+target_link_libraries(stage_history_check PRIVATE mg_core)
+mg_apply_flags(stage_history_check)
+add_test(NAME core.stage_history COMMAND stage_history_check)
+set_tests_properties(core.stage_history PROPERTIES PASS_REGULAR_EXPRESSION "stage_history_check: OK" TIMEOUT 300)

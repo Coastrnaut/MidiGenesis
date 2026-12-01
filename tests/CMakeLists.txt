@@ -819,6 +819,18 @@ if(MIDIGENESIS_BUILD_QT)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 
+    # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (scripts/owner). CTest
+    # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
+    add_executable(midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
+    target_link_libraries(midi_roundtrip_probe PRIVATE mg_qtsupport mg_core Qt6::Core)
+    mg_apply_flags(midi_roundtrip_probe)
+    add_test(NAME midi.roundtrip_probe_self_check COMMAND midi_roundtrip_probe --self-check)
+    add_test(NAME midi.roundtrip_probe_self_check_drop COMMAND midi_roundtrip_probe --self-check-drop)
+    add_test(NAME midi.roundtrip_probe_list COMMAND midi_roundtrip_probe --list)
+    set_tests_properties(midi.roundtrip_probe_self_check midi.roundtrip_probe_self_check_drop midi.roundtrip_probe_list PROPERTIES
+        PASS_REGULAR_EXPRESSION "midi_roundtrip_probe: done"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
     # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
     set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
     # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
@@ -1012,6 +1024,10 @@ if(Python3_FOUND)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
+    # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
+    add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
+    set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)
+    add_test(NAME governance.owner_scripts_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py" --self-test)
     add_test(NAME governance.baseline_report COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" report --check-stale)
     # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
     # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
@@ -1214,6 +1230,12 @@ add_test(NAME export.musicxml_xsd
             "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK")
+# MG-142: the same exports validated by a second, independent validator (.NET System.Xml.Schema; offline).
+add_test(NAME export.musicxml_xsd_dotnet
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0" -DENGINE=dotnet
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_dotnet"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
+set_tests_properties(export.musicxml_xsd_dotnet PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK \\(dotnet\\)")
 # MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
 if(Python3_EXECUTABLE)
   foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
@@ -1558,6 +1580,14 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 # Round 3 AI composer workspace review (MG-452..MG-456): plan editing, region instructions, approval inbox, proposal
 # detail and inline correction (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
+
+# Round 3 agent contribution visualization (MG-472..MG-476): findings, handoffs, conflicts, result summaries and stage
+# history (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
+
+# Round 3 candidate comparison and audition (MG-497..MG-501): candidate browser, note diff, side-by-side roll, A/B
+# playback and loop region audition (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
 
 # Round 3 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
 # dashboard and the visualization integration (Qt-free checks in every preset).

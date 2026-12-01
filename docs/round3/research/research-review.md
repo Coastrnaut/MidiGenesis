@@ -409,6 +409,12 @@ them to be non-empty.
 | S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
 | S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
+| S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
+| S851 | Visual Studio Code documentation: Code navigation and editing (Er... | official page | 2026-12-01 | MG-472 |
+| S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |
+| S853 | About merge conflicts (GitHub Docs) | official page | 2026-12-01 | MG-474 |
+| S854 | About pull request reviews (GitHub Docs) | official page | 2026-12-01 | MG-475 |
+| S855 | Event Sourcing pattern (Azure Architecture Center) | official page | 2026-12-01 | MG-476 |
 | S860 | Search User Interfaces, Chapter 8: Integrating Navigation with Se... | full text | 2026-12-01 | MG-477 |
 | S861 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-477 |
 | S862 | DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow ... | official page | 2026-12-01 | MG-478 |
@@ -420,6 +426,11 @@ them to be non-empty.
 | S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
 | S873 | git-gc: cleanup unnecessary files and optimize the local repository | official page | 2026-12-01 | MG-389 |
 | S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
+| S880 | Filters vs. Facets: Definitions | official page | 2026-12-01 | MG-497 |
+| S881 | git-diff Documentation (--color-moved) | official page | 2026-12-01 | MG-498 |
+| S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
+| S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
+| S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
 
 ## URL equivalences
 
