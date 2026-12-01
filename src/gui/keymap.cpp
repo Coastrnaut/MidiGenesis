@@ -9,6 +9,7 @@
 #include <QKeyEvent>
 #include <QKeySequenceEdit>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMainWindow>
 #include <QMenu>
 #include <QMenuBar>
@@ -322,6 +323,8 @@ KeyboardShortcutsDialog::KeyboardShortcutsDialog(KeyActionMap* map, QWidget* par
     edit_->setObjectName(QStringLiteral("keymapEditor"));
     edit_->setAccessibleName(tr("New shortcut key"));
     keyLabel->setBuddy(edit_);
+    // MG-529: the editor's internal line edit is what receives text; it carries the same spoken name.
+    for (QLineEdit* le : edit_->findChildren<QLineEdit*>()) le->setAccessibleName(edit_->accessibleName());
     edit_->installEventFilter(this);
     for (QWidget* c : edit_->findChildren<QWidget*>()) c->installEventFilter(this);
     assign_ = new QPushButton(tr("&Assign"), this);

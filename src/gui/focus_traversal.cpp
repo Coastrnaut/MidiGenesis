@@ -1,5 +1,7 @@
 #include "focus_traversal.h"
 
+#include "accessible_naming.h"
+
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QDockWidget>
@@ -30,6 +32,7 @@ bool inRoot(const QWidget* root, const QWidget* w) { return root == w || root->i
 
 FocusNavigator::FocusNavigator(QMainWindow* window) : QObject(window), window_(window) {
     normalizeTabKeys(window_);
+    exposeLabelTextTree(window_);  // MG-529 naming policy
     qApp->installEventFilter(this);
 }
 
@@ -50,7 +53,10 @@ bool FocusNavigator::belongsToWindow(const QWidget* w) const {
 }
 
 bool FocusNavigator::eventFilter(QObject* watched, QEvent* event) {
-    if (event->type() == QEvent::Polish && watched->isWidgetType() && belongsToWindow(static_cast<QWidget*>(watched))) normalizeOne(watched);
+    if (event->type() == QEvent::Polish && watched->isWidgetType() && belongsToWindow(static_cast<QWidget*>(watched))) {
+        normalizeOne(watched);
+        exposeLabelText(static_cast<QWidget*>(watched));  // MG-529: labels speak their live text
+    }
     return QObject::eventFilter(watched, event);
 }
 

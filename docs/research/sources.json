@@ -5915,6 +5915,54 @@
       "informs": [
         "MG-528"
       ]
+    },
+    {
+      "id": "S496",
+      "category": "accessibility",
+      "title": "Expose basic accessibility information (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/basic-accessibility-information",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-529 research)",
+      "locator": "sections 'Accessible name', 'Role and value' (note on repeating role terms), 'Accessible description (optional)', 'Accessible names from dynamic data'",
+      "claim": "Every element that conveys meaning or supports interaction needs an accessible name; buttons take it from visible text and image-only buttons need an explicit text equivalent of the action. Names must not repeat the role or type, because screen readers append the control type. The name is the short primary identifier; extra context belongs in the description, read on demand. Names produced from dynamic data must be checked after the data is bound.",
+      "limitations": "WinUI/XAML guidance; Qt Widgets reach UI Automation through Qt's own bridge. No measurement of comprehension.",
+      "provenance_license": "Official documentation paraphrased; nothing copied.",
+      "decision": "MG-529: the scan requires a non-empty, letter-bearing name that does not end with the control type; status captions move to the description so the live text is the name; track rows get spoken descriptions built from the song data.",
+      "design_hypothesis": "Short, unique, type-free names plus descriptions for context make each control identifiable by ear.",
+      "alternatives": "Keep fixed captions as names (rejected: hides the status); put everything in the name (rejected: long, repetitive announcements).",
+      "test": "tests/gui/test_accessible_naming.cpp plantedDefectsAreReported, windowScanHasNoDefects, statusLabelsSpeakTheirText, trackRowsAreSpoken.",
+      "informs": [
+        "MG-529"
+      ]
+    },
+    {
+      "id": "S497",
+      "category": "api-spec",
+      "title": "QWidget Class: accessibleName and accessibleDescription (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6.11)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-529 research); only the accessibleName, accessibleDescription and focusPolicy entries were read",
+      "locator": "Property Documentation: accessibleName, accessibleDescription",
+      "claim": "accessibleName is the primary name assistive technology announces and must be set when the widget shows no text; it is empty by default. accessibleDescription conveys what the widget does, adds context to a short name and falls back to the tool tip when empty.",
+      "limitations": "Property reference; how Qt combines the property with visible text for each widget type is defined by QAccessible interfaces, which the scan reads directly instead of assuming.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "decision": "MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.",
+      "design_hypothesis": "Reading the exposed name rather than the property avoids false passes and false failures.",
+      "alternatives": "Property-only checks as in the MG-119 smoke (kept as a subset).",
+      "test": "tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.",
+      "informs": [
+        "MG-529"
+      ]
     }
   ],
   "feature_map": {
@@ -7302,6 +7350,12 @@
         "S491",
         "S494",
         "S495"
+      ]
+    },
+    "MG-529": {
+      "sources": [
+        "S496",
+        "S497"
       ]
     }
   },

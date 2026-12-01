@@ -8,6 +8,8 @@
 #include <QSpinBox>
 #include <QWheelEvent>
 
+#include "midigenesis/pianoroll/naming.h"
+
 namespace mg::gui {
 
 // MG-528: visible keyboard focus for the custom canvases: a 2 px outline in the theme highlight colour.
@@ -230,6 +232,10 @@ void ChordEditor::refresh() {
 }
 
 // ---------------- MG-112 track controls ----------------
+void TrackPanel::setColorTheme(roll::Theme t) {
+    colorTheme_ = t;
+    refresh();
+}
 TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(parent), doc_(doc) {
     setObjectName("trackPanel"); nameTableCornerButton(this);
     setAccessibleName(tr("Track controls"));
@@ -254,7 +260,15 @@ void TrackPanel::refresh() {
     for (int i = 0; i < rowCount(); ++i) {
         const Track& t = c.tracks[static_cast<std::size_t>(i)];
         StableId id = t.id;
-        setItem(i, Name, new QTableWidgetItem(QString::fromStdString(t.name)));
+        {
+            // MG-529: colour swatch from the MG-410 palette plus a spoken description (number, name, colour words,
+            // pattern, role, states), so the track colour is never the only cue.
+            auto* nameItem = new QTableWidgetItem(QString::fromStdString(t.name));
+            const roll::TrackStyle st = roll::trackStyle(roll::TrackPalette::builtin(), t.id, colorTheme_);
+            nameItem->setData(Qt::DecorationRole, QColor(st.color.r, st.color.g, st.color.b));
+            nameItem->setData(Qt::AccessibleTextRole, QString::fromStdString(roll::trackDescription(st, t.name, roleName(t.role), roll::TrackStates{t.muted, t.solo, t.locked})));
+            setItem(i, Name, nameItem);
+        }
         setItem(i, Role, new QTableWidgetItem(QString::fromStdString(roleName(t.role))));
         auto mkCheck = [&](int col, bool val, const QString& name, std::function<void(Track&, bool)> setter) {
             auto* cb = new QCheckBox(this);

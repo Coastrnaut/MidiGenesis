@@ -433,6 +433,7 @@ void MainWindow::applyTheme(const QString& name) {
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     theme_ = name == "dark" || name == "high-contrast" ? name : "light";
+    tracks_->setColorTheme(theme_ == "dark" ? roll::Theme::Dark : theme_ == "high-contrast" ? roll::Theme::HighContrast : roll::Theme::Light);  // MG-529
 }
 
 void MainWindow::setReducedMotion(bool on) {

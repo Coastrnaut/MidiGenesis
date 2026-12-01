@@ -6,6 +6,7 @@
 
 #include "document.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/pianoroll/palette.h"
 
 class QLabel;
 
@@ -119,6 +120,9 @@ class TrackPanel : public QTableWidget {
 public:
     explicit TrackPanel(StudioDocument* doc, QWidget* parent = nullptr);
     void refresh();
+    // MG-529: palette theme for the track colour swatch and the spoken colour words (follows MainWindow::applyTheme).
+    void setColorTheme(roll::Theme t);
+    roll::Theme colorTheme() const { return colorTheme_; }
     enum Column { Name, Role, Mute, Solo, Lock, Program, Channel, ColumnCount };
 
 signals:
@@ -127,6 +131,7 @@ signals:
 private:
     StudioDocument* doc_;
     bool updating_ = false;
+    roll::Theme colorTheme_ = roll::Theme::Light;
 };
 
 }  // namespace mg::gui

@@ -74,4 +74,8 @@ The window is divided into regions (MG-528). Tab and Shift+Tab move through the 
 | 5 | `dockLibrary` | Front panel of the right stack (Library by default) |
 | 6 | `dockJobs` | Front panel of the bottom stack (Jobs by default) |
 
+## Spoken names (MG-529)
+
+Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).
+
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.

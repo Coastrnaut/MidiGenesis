@@ -155,6 +155,8 @@ them to be non-empty.
 | S493 | QKeySequence Class (Qt 6) | official page | 2026-11-30 | MG-527 |
 | S494 | Keyboard Focus in Widgets (Qt 6) | official page | 2026-11-30 | MG-528 |
 | S495 | Keyboard accessibility (Windows apps) | official page | 2026-11-30 | MG-528 |
+| S496 | Expose basic accessibility information (Windows apps) | official page | 2026-11-30 | MG-529 |
+| S497 | QWidget Class: accessibleName and accessibleDescription (Qt 6) | official page | 2026-11-30 | MG-529 |
 
 ## URL equivalences
 
