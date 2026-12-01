@@ -1183,6 +1183,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
     # Round 3 research review gate (MG-316).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
+    # Round 3 documentation guides (MG-575..MG-577).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_guides.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).

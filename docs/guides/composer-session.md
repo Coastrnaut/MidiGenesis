@@ -3,6 +3,9 @@
 The studio's **Composer session** dock is the front end of the MG-218 coordinator. Its source is in
 `src/gui/composer_session.h` and `src/gui/composer_session.cpp`.
 
+For song sessions of a workspace project (modes, role routing, what is saved when, interrupted work), see the
+[AI composer guide](ai-composer.md).
+
 ## Starting a session
 
 You can start a session in two ways:
