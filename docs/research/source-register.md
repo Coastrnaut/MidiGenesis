@@ -5210,6 +5210,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 AI composer workspace control sources (MG-457..MG-461)
+
+**S820** The Qt Company (2026 (living documentation, Qt 6)). *QSpinBox Class (Qt Widgets, Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qspinbox.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-457 research))
+
+- Claim (Detailed Description): A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.
+- Method: Official API documentation.
+- Limitations / opposing findings: Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.
+- Alternatives: Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).
+- Test: tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).
+- Decision: MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.
+- Informs: MG-457
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5374,6 +5388,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-457 | S820 (reused: S326, S327, S398, S622) |
 
 ## Excluded candidates (not counted)
 
