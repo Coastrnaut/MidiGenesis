@@ -53,7 +53,7 @@ and export need `--grant export.render`. Every tool, its capabilities and its si
 [the protocol page](../mcp/protocol.md#tools-mg-183).
 
 **Registering the server in a host.** Use absolute paths and a dedicated workspace folder; the recipe for Claude
-Desktop and Claude Code is in [registering the server](../mcp/protocol.md#registering-the-server-windows-documented-recipe--not-exercised-against-the-real-apps-here).
+Desktop and Claude Code is in [registering the server](../mcp/protocol.md#registering-the-server-mg-198).
 A host-configuration helper, tool fuzzing and quotas, the tool-count target and an end-to-end host run are
 still being implemented (MG-198..MG-201); until they land, configure the host by hand as shown there.
 
