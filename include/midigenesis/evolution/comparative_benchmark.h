@@ -8,8 +8,10 @@
 //   A2  the same plan as round-1 plan JSON -> MGL migration 0 -> 1 -> MGL compiler (round-2 path), no critique
 //   A1  A2 followed by offline critique-guided refinement (MG-281) with the shared proposal budget
 //   A3  direct preset request (no plan sections) followed by the same refinement and budget
-// Real-model arms (local LLM, Claude direct MGL, Claude tools, A4) are reported as blocked: no owner consent,
-// credentials or budget, no provider call, mocks never count. Prompt sets are hash-checked before they are parsed;
+// Real-model arms (local LLM, Claude direct MGL, Claude tools, A4) are reported as blocked in the offline benchmark;
+// since the owner decision of 2026-12-01 they can be run through generateRealArm with an injected ai::ModelProvider
+// (the developer tool tests/tools/real_validation.cpp builds the real chains; the core never opens a connection),
+// under one matched budget for every real arm; mocks never count. Prompt sets are hash-checked before they are parsed;
 // development mode refuses a holdout set, so the sealed holdout is read only in the owner-run final evaluation.
 // Results are differences in registered conformance metrics, never quality claims. Pure C++20, no Qt, no network.
 #include <atomic>
@@ -20,6 +22,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/paired_stats.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -83,6 +86,16 @@ struct Cell {
     double fitnessStart = 0.0, fitnessEnd = 0.0;
     std::string note;
     double millis = 0.0;                               // wall time (not part of the deterministic report)
+    // real-model arms only (real == true): measured provider usage of this cell
+    bool real = false;
+    bool mock = false;                                 // scripted mock (protocol test): never a result
+    std::string model;                                 // response model reported by the provider
+    int requests = 0, repairs = 0, toolCalls = 0;
+    std::int64_t inputTokens = 0, outputTokens = 0, reasoningTokens = 0, cacheWriteTokens = 0, cacheReadTokens = 0;
+    bool usageComplete = true;                         // every response reported usage
+    double usd = 0.0;                                  // computed by the caller from the official price (0 for local)
+    std::string mglSha256;                             // the accepted plan text
+    std::vector<std::string> stopReasons;              // per request
 };
 
 struct ComparisonResult {
@@ -107,6 +120,7 @@ struct BenchReport {
     std::vector<ComparisonResult> comparisons;
     std::vector<stats::HolmResult> family;
     std::vector<std::string> limitations;
+    Json realRun;                                      // metadata of a real-model run (null for offline-only reports)
 };
 
 // Generates one arm for one prompt and seed and fills the cell (no comparison). bench.unknown_arm for other arms.
@@ -115,6 +129,40 @@ Result<Composition> generateArm(const std::string& arm, const Prompt& p, std::ui
 Result<BenchReport> runBenchmark(const PromptSet& set, const BenchConfig& c, const std::atomic<bool>* cancel = nullptr);
 // Comparisons from cells (used by runBenchmark and by the committed-report check).
 void computeComparisons(BenchReport& r);
+
+// ---------------- real-model arms (owner, 2026-12-01: "Build + Qwen + Claude") ----------------
+// The provider is injected (any ai::ModelProvider; the core never opens a connection). Every real arm runs the same
+// procedure under the same budget: the same system prompt (the MG-163 MGL reference plus the engine catalog), the same
+// user text (the prompt and its hints), the same max_tokens and repair count; the plan the model answers is compiled with
+// the cell's seed by the MGL compiler. Arms differ only in the provider and in whether the two read-only MGL tools are
+// offered. A4 is the claude-direct-mgl plan followed by the A1 critique refinement with the shared proposal budget
+// (no further request). Scripted mocks are refused unless the budget allows them (protocol tests); mocks never count.
+enum class RealArmMode { DirectMgl, ToolLoop };
+struct RealArm {
+    std::string id;           // local-llm | local-llm-tools | claude-direct-mgl | claude-tools
+    std::string provider;     // "local" | "claude"
+    RealArmMode mode = RealArmMode::DirectMgl;
+    std::string description;
+};
+const std::vector<RealArm>& realArms();
+const RealArm* findRealArm(const std::string& id);
+struct RealArmBudget {
+    int maxTokens = 8192;          // per request, every arm and provider
+    int maxRepairs = 2;            // repair turns after an unparsable or uncompilable answer, every arm
+    int maxToolIterations = 6;     // provider calls per tool loop (tool arms only)
+    bool allowMock = false;        // protocol tests only; a mock cell is marked and never a result
+};
+Status validateRealBudget(const RealArmBudget& b);   // bench.bad_config
+std::string realArmSystemPrompt();                    // identical for every real arm
+std::string realArmUserText(const Prompt& p);         // identical for every real arm
+std::vector<ai::ClientTool> realArmTools(std::uint64_t seed);   // mgl_check, mgl_engines (read only)
+std::string extractMgl(const std::string& answer);    // the MGL (or JSON) document inside a model answer
+// Generates one real-arm cell. Provider failures are recorded in the cell (status failed, error = failure code) and
+// returned as an error; *mglOut receives the accepted plan text. bench.unknown_arm, bench.mock_refused.
+Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std::uint64_t seed, const BenchConfig& c, const RealArmBudget& b,
+                                    ai::ModelProvider& provider, Cell* cell, std::string* mglOut = nullptr);
+// A4 from an accepted claude-direct-mgl composition: the A1 refinement with c.critiqueBudget; fills the cell.
+void refineToA4(Composition piece, const Prompt& p, std::uint64_t seed, const BenchConfig& c, const Cell& source, Cell* cell);
 
 Json reportToJson(const BenchReport& r);              // deterministic: no wall time
 Json timingToJson(const BenchReport& r);              // wall time per arm (machine-dependent)
