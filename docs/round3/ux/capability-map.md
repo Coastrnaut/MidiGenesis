@@ -84,6 +84,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `takeKeep` | control | Review recording dialog | Edit | Both | Review recording > Keep recording | 1 | MG-522: one undo step or one workspace version |
 | `takeKeepQuantized` | control | Review recording dialog | Edit | Both | Review recording > Keep quantized | 1 | MG-522: keeps the quantized preview as one step |
 | `takeDiscard` | control | Review recording dialog | Edit | Both | Review recording > Discard recording | 1 | MG-522: drops the recording; song unchanged |
+| `actionPlayExternal` | action | Transport > Play on external MIDI device | Global | Both | Transport menu > Play on external MIDI device; command search | 2 | MG-523: sends the song to the chosen MIDI output; stops the in-app preview first |
+| `actionMidiPanic` | action | Transport > MIDI panic (all notes off) | Global | Both | Transport menu > MIDI panic | 2 | MG-523: safe reset on every channel of the MIDI output |
+| `midiOutputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI output | 2 | MG-523: None or a device; choosing opens it |
+| `midiOutputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (output status line) | 1 | MG-523: off, connected, playing, disconnected or failed |
 | `actionMidiDevices` | action | Transport > MIDI devices... | Global | Both | Transport menu > MIDI devices; command search | 2 | MG-521: choose the MIDI input device; nothing opens until chosen |
 | `midiDevicesDialog` | control | MIDI devices dialog (non-modal) | Global | Both | Transport menu > MIDI devices | 1 | MG-521 device choice, status and activity |
 | `midiInputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI input | 2 | MG-521: None or a device; choosing opens it |

@@ -9,6 +9,8 @@
 #include "midigenesis/qt/midi_devices.h"
 
 class QComboBox;
+class QFormLayout;
+class QVBoxLayout;
 class QLabel;
 class QPushButton;
 
@@ -20,6 +22,8 @@ public:
     using RememberedFn = std::function<QString()>;
     MidiDevicesDialog(qt::MidiInputService* input, RememberedFn rememberedInput, QWidget* parent = nullptr);
     void refresh();  // re-lists devices (the only place that enumerates)
+    // MG-523: adds the MIDI output row (combo and status); the remembered output is only preselected.
+    void attachOutput(qt::MidiOutputService* output, RememberedFn rememberedOutput);
 
 private:
     void chooseIndex(int index);
@@ -33,6 +37,13 @@ private:
     QLabel* activity_;
     bool updating_ = false;
     bool empty_ = false;
+    void syncOutput();
+    qt::MidiOutputService* output_ = nullptr;
+    RememberedFn rememberedOutput_;
+    QFormLayout* form_ = nullptr;
+    QVBoxLayout* root_ = nullptr;
+    QComboBox* outputCombo_ = nullptr;
+    QLabel* outputStatus_ = nullptr;
 };
 
 }  // namespace mg::gui

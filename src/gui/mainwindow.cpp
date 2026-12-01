@@ -87,6 +87,16 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
+Status MainWindow::playExternal() {  // MG-523
+    // One sound source (FR-007): the in-app transport stops before the external device plays.
+    if (transport_->isPlaying()) transport_->stop();
+    auto st = midiOutput_->play(doc_->comp());
+    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName())
+                                : (st.error().code == "midi.no_output" ? tr("Choose a MIDI output first (Transport > MIDI devices).")
+                                                                        : tr("Nothing to play: no unmuted track has notes")));
+    return st;
+}
+
 void MainWindow::toggleRecording() {  // MG-522
     QString err;
     const bool ok = recorder_->recording() ? recorder_->stop(&err) : recorder_->start(&err);
@@ -103,6 +113,10 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
             std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
             return s->value("midi/inputDevice").toString();
         }, this);
+        midiDevicesDialog_->attachOutput(midiOutput_, [this] {  // MG-523
+            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            return s->value("midi/outputDevice").toString();
+        });
     }
     return midiDevicesDialog_;
 }
@@ -246,6 +260,16 @@ void MainWindow::build() {
                 s->setValue("midi/inputDevice", midiInput_->deviceName());
             }
             statusBar()->showMessage(midiInput_->statusText());
+        });
+        // MG-523: external MIDI output; opened only on an explicit choice; every stop sends the safe reset.
+        midiOutput_ = new qt::MidiOutputService(opt_.midiOutputPortFactory ? opt_.midiOutputPortFactory() : qt::makeWinMmOutputPort(), this);
+        connect(midiOutput_, &qt::MidiOutputService::stateChanged, this, [this] {
+            using S = qt::MidiOutputService::State;
+            if (midiOutput_->state() == S::Connected || midiOutput_->state() == S::Off) {
+                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                s->setValue("midi/outputDevice", midiOutput_->deviceName());
+            }
+            statusBar()->showMessage(midiOutput_->statusText());
         });
         // MG-522: recording into the explicitly armed track; a take starts at the song playhead when the song holds
         // the transport, else at the start. Status messages never move the focus.
@@ -429,6 +453,14 @@ void MainWindow::buildMenus() {
     });
     arm->setCheckable(true);
     act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
+    // MG-523: external MIDI output and the panic (safe reset: all notes off on every channel).
+    act(transport, tr("Play on e&xternal MIDI device"), "actionPlayExternal", QKeySequence(), [this] { playExternal(); });
+    act(transport, tr("MIDI pa&nic (all notes off)"), "actionMidiPanic", QKeySequence(), [this] {
+        midiOutput_->panic();
+        statusBar()->showMessage(midiOutput_->state() == qt::MidiOutputService::State::Connected
+                                     ? tr("MIDI panic: all notes off sent to %1").arg(midiOutput_->deviceName())
+                                     : tr("MIDI panic: no MIDI output is connected"));
+    });
     act(transport, tr("MIDI &devices..."), "actionMidiDevices", QKeySequence(), [this] {  // MG-521
         auto* d = midiDevicesDialog();
         d->refresh();
@@ -513,6 +545,7 @@ void MainWindow::togglePlayback() {
     // MG-512: Space pauses the playing song; otherwise it plays the song, claiming the single transport (which stops
     // an instrument preview or candidate audition and tells it so). Fresh paused song material resumes where it was.
     using transport::TransportOwner;
+    if (midiOutput_->playing()) midiOutput_->stop();  // MG-523: one sound source; the external device gets the safe reset
     if (transport_->isPlaying() && transport_->isOwner(TransportOwner::Song)) {
         transport_->pause();
         statusBar()->showMessage(transport_->describe());
@@ -540,6 +573,7 @@ Status MainWindow::measureMeters() {
 
 void MainWindow::stopPlayback() {
     transport_->stop();
+    if (midiOutput_->playing()) midiOutput_->stop();  // MG-523: Stop also ends external playback with the safe reset
     statusBar()->showMessage(tr("Stopped"));
 }
 

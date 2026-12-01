@@ -2,6 +2,7 @@
 #include "midigenesis/qt/midi_devices.h"
 
 #include <QHash>
+#include <algorithm>
 #include <QMetaObject>
 
 #ifdef _WIN32
@@ -286,6 +287,228 @@ QString MidiInputService::statusText() const {
             if (reason_ == "midi.device_missing") return tr("MIDI input: %1 is not connected").arg(name_);
             if (reason_ == "midi.no_port") return tr("MIDI input: no MIDI interface is available");
             return tr("MIDI input: %1 could not be opened (%2)").arg(name_, reason_);
+    }
+    return {};
+}
+
+// ------------------------------------------------------------------------------------------------ MG-523 output
+
+#ifdef _WIN32
+namespace {
+class WinMmOutputPort final : public MidiOutputPort {
+public:
+    ~WinMmOutputPort() override { close(); }
+    QString apiName() const override { return QStringLiteral("WinMM"); }
+    QStringList deviceNames() override {
+        QStringList names;
+        const UINT n = midiOutGetNumDevs();
+        for (UINT i = 0; i < n; ++i) {
+            MIDIOUTCAPSW caps{};
+            if (midiOutGetDevCapsW(i, &caps, sizeof(caps)) == MMSYSERR_NOERROR)
+                names << QString::fromWCharArray(caps.szPname);
+            else
+                names << QStringLiteral("MIDI output %1").arg(i + 1);
+        }
+        return names;
+    }
+    Status open(int index) override {
+        close();
+        HMIDIOUT h = nullptr;
+        const MMRESULT r = midiOutOpen(&h, static_cast<UINT>(index), 0, 0, CALLBACK_NULL);
+        if (r == MMSYSERR_ALLOCATED) return Status::fail("midi.device_busy", "the MIDI output device is in use by another program");
+        if (r == MMSYSERR_BADDEVICEID || r == MMSYSERR_NODRIVER) return Status::fail("midi.device_missing", "the MIDI output device is not connected");
+        if (r != MMSYSERR_NOERROR) return Status::fail("midi.open_failed", "the MIDI output device could not be opened (WinMM error " + std::to_string(r) + ")");
+        h_ = h;
+        return okStatus();
+    }
+    Status send(std::uint32_t packed) override {
+        if (!h_) return Status::fail("midi.device_lost", "the MIDI output device is not open");
+        const MMRESULT r = midiOutShortMsg(h_, packed);  // S603: may return only after the message was sent
+        if (r == MMSYSERR_NOERROR) return okStatus();
+        if (r == MMSYSERR_INVALHANDLE || r == MMSYSERR_NODRIVER) return Status::fail("midi.device_lost", "the MIDI output device was disconnected");
+        return Status::fail("midi.send_failed", "the MIDI output device did not accept a message (WinMM error " + std::to_string(r) + ")");
+    }
+    void reset() override {
+        if (h_) midiOutReset(h_);  // S604: note-off for every note on every channel, sustain off
+    }
+    void close() override {
+        if (!h_) return;
+        midiOutReset(h_);
+        midiOutClose(h_);
+        h_ = nullptr;
+    }
+    bool isOpen() const override { return h_ != nullptr; }
+
+private:
+    HMIDIOUT h_ = nullptr;
+};
+}  // namespace
+std::unique_ptr<MidiOutputPort> makeWinMmOutputPort() { return std::make_unique<WinMmOutputPort>(); }
+#else
+namespace {
+class NoOutputPort final : public MidiOutputPort {
+public:
+    QString apiName() const override { return QStringLiteral("none"); }
+    QStringList deviceNames() override { return {}; }
+    Status open(int) override { return Status::fail("midi.device_missing", "no native MIDI output on this platform"); }
+    Status send(std::uint32_t) override { return Status::fail("midi.device_lost", "no native MIDI output"); }
+    void reset() override {}
+    void close() override {}
+    bool isOpen() const override { return false; }
+};
+}  // namespace
+std::unique_ptr<MidiOutputPort> makeWinMmOutputPort() { return std::make_unique<NoOutputPort>(); }
+#endif
+
+Status MockMidiOutputPort::open(int index) {
+    if (index < 0 || index >= devices_.size()) return Status::fail("midi.device_missing", "the MIDI output device is not connected");
+    open_ = true;
+    lost_ = false;
+    ++log_->opens;
+    return okStatus();
+}
+
+Status MockMidiOutputPort::send(std::uint32_t packed) {
+    ++log_->attempts;
+    if (!open_ || lost_) return Status::fail("midi.device_lost", "the MIDI output device was disconnected");
+    log_->sent.push_back({packed, clock_ ? clock_() : 0});
+    return okStatus();
+}
+
+MidiOutputService::MidiOutputService(std::unique_ptr<MidiOutputPort> port, QObject* parent) : QObject(parent), port_(std::move(port)) {
+    mono_.start();
+    timer_.setTimerType(Qt::PreciseTimer);
+    timer_.setInterval(kTimerIntervalMs);
+    connect(&timer_, &QTimer::timeout, this, &MidiOutputService::pump);
+}
+
+MidiOutputService::~MidiOutputService() {
+    if (state_ == State::Connected) stop();
+    if (port_) port_->close();
+}
+
+std::int64_t MidiOutputService::now() const { return clock_ ? clock_() : mono_.elapsed(); }
+
+QStringList MidiOutputService::devices() { return port_ ? disambiguateDeviceNames(port_->deviceNames()) : QStringList{}; }
+
+void MidiOutputService::setState(State s, const QString& reason) {
+    state_ = s;
+    reason_ = reason;
+    emit stateChanged();
+}
+
+Status MidiOutputService::choose(const QString& name) {
+    if (name.isEmpty()) {
+        turnOff();
+        return okStatus();
+    }
+    if (state_ == State::Connected) stop();
+    if (port_) port_->close();
+    name_ = name;
+    if (!port_) {
+        setState(State::Failed, QStringLiteral("midi.no_port"));
+        return Status::fail("midi.no_port", "no MIDI output interface is available");
+    }
+    const int index = devices().indexOf(name);
+    if (index < 0) {
+        setState(State::Failed, QStringLiteral("midi.device_missing"));
+        return Status::fail("midi.device_missing", "the MIDI output device '" + name.toStdString() + "' is not connected");
+    }
+    auto st = port_->open(index);
+    if (!st) {
+        setState(State::Failed, QString::fromStdString(st.error().code));
+        return st;
+    }
+    setState(State::Connected, QString());
+    return okStatus();
+}
+
+void MidiOutputService::turnOff() {
+    if (state_ == State::Connected) stop();
+    if (port_) port_->close();
+    name_.clear();
+    setState(State::Off, QString());
+}
+
+Status MidiOutputService::play(const Composition& c, double fromSeconds) {
+    if (state_ != State::Connected) return Status::fail("midi.no_output", "choose a MIDI output device first (Transport > MIDI devices)");
+    if (playing_) stop();
+    auto schedule = midi::output::scheduleComposition(c, fromSeconds);
+    const bool hasNote = std::any_of(schedule.begin(), schedule.end(), [](const midi::output::TimedMessage& m) { return (m.packed & 0xF0u) == 0x90u; });
+    if (!hasNote) return Status::fail("midi.empty", "nothing to play: no unmuted track has notes");
+    schedule_ = std::move(schedule);
+    next_ = 0;
+    sounding_.clear();
+    startMs_ = now();
+    playing_ = true;
+    emit playingChanged(true);
+    pump();  // time-zero messages (program changes, first notes) go out immediately
+    if (playing_) timer_.start();
+    return okStatus();
+}
+
+bool MidiOutputService::sendOrLose(std::uint32_t packed) {
+    auto st = port_->send(packed);
+    if (st) return true;
+    lose(QString::fromStdString(st.error().code) == "midi.device_lost" ? QStringLiteral("disconnected") : QString::fromStdString(st.error().code));
+    return false;
+}
+
+void MidiOutputService::lose(const QString& reason) {
+    timer_.stop();
+    const bool was = playing_;
+    playing_ = false;
+    schedule_.clear();
+    next_ = 0;
+    sounding_.clear();  // the device is gone: nothing can be sent to it any more
+    if (port_) port_->close();
+    setState(State::Lost, reason);
+    if (was) emit playingChanged(false);
+}
+
+void MidiOutputService::pump() {
+    if (!playing_) return;
+    const std::int64_t elapsed = now() - startMs_;
+    while (next_ < schedule_.size() && schedule_[next_].seconds * 1000.0 <= static_cast<double>(elapsed)) {
+        const std::uint32_t m = schedule_[next_++].packed;
+        if (!sendOrLose(m)) return;
+        const int status = static_cast<int>(m & 0xF0u), ch = static_cast<int>(m & 0x0Fu), pitch = static_cast<int>((m >> 8) & 0x7Fu);
+        const int vel = static_cast<int>((m >> 16) & 0x7Fu);
+        if (status == 0x90 && vel > 0) {
+            sounding_.emplace_back(ch, pitch);
+        } else if (status == 0x80 || (status == 0x90 && vel == 0)) {
+            auto it = std::find(sounding_.begin(), sounding_.end(), std::make_pair(ch, pitch));
+            if (it != sounding_.end()) sounding_.erase(it);
+        }
+    }
+    if (next_ >= schedule_.size()) stop();  // end of song: the safe reset as on every other stop path
+}
+
+void MidiOutputService::stop() {
+    timer_.stop();
+    const bool was = playing_;
+    playing_ = false;
+    schedule_.clear();
+    next_ = 0;
+    if (state_ == State::Connected) {
+        // Safe reset (S151, S604): struck notes first, then every channel's controllers, then the native reset.
+        for (std::uint32_t m : midi::output::safeResetMessages(sounding_))
+            if (!sendOrLose(m)) break;
+        if (state_ == State::Connected) port_->reset();
+    }
+    sounding_.clear();
+    if (was) emit playingChanged(false);
+}
+
+QString MidiOutputService::statusText() const {
+    switch (state_) {
+        case State::Off: return tr("MIDI output: off");
+        case State::Connected: return playing_ ? tr("MIDI output: %1 (playing)").arg(name_) : tr("MIDI output: %1 (connected)").arg(name_);
+        case State::Lost: return tr("MIDI output: %1 disconnected").arg(name_);
+        case State::Failed:
+            if (reason_ == "midi.device_busy") return tr("MIDI output: %1 is in use by another program").arg(name_);
+            if (reason_ == "midi.device_missing") return tr("MIDI output: %1 is not connected").arg(name_);
+            return tr("MIDI output: %1 could not be opened (%2)").arg(name_, reason_);
     }
     return {};
 }
