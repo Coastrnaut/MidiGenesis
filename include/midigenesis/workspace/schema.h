@@ -15,7 +15,7 @@
 
 namespace mg::ws {
 
-inline constexpr int kSchemaVersion = 1;
+inline constexpr int kSchemaVersion = 2;  // 1: MG-319 initial; 2: MG-485 provider budget ledger
 inline constexpr std::int32_t kApplicationId = 1296520011;  // 0x4D47574B "MGWK"
 inline constexpr const char* kMinSqliteVersion = "3.37.0";
 
@@ -55,6 +55,8 @@ struct SchemaInfo {
 SchemaInfo parseSchema(std::string_view ddl);
 // Empty when the DDL satisfies every structural rule.
 std::vector<SchemaIssue> validateSchema(std::string_view ddl);
+// All migrations concatenated in order (the DDL of a database at kSchemaVersion), for the structural validator.
+std::string fullSchemaDdl();
 // Tables every workspace schema must declare (autocreator.md section 5).
 const std::vector<std::string_view>& requiredTables();
 

@@ -327,6 +327,43 @@ private slots:
         QCOMPARE(seam.last->calls(), 1);
     }
 
+    // MG-485: the workspace budget layer reserves durably before the adapter is reached and refuses past the limit.
+    void persistentBudgetLayerReservesBeforeAdapter() {
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        mg::ws::ProviderBudgetLedger ledger(*store);
+        mg::ws::BudgetLimitValues lim;
+        lim.maxRequests = 2;
+        QVERIFY(ledger.openSession("factory-test", lim).ok());
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {okResponse(), okResponse(), okResponse()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<mg::ws::DirectBudgetPort>(*store), "factory-test",
+                                                                    "melody", "prof_local"};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "persistent_budget", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        auto third = chain.value()->send(simpleRequest());
+        QVERIFY(!third.ok);
+        QCOMPARE(QString::fromStdString(third.failure.code), QStringLiteral("budget.persistent_refused"));
+        QCOMPARE(seam.last->calls(), 2);  // refused before the adapter
+        auto u = ledger.usage("factory-test");
+        QVERIFY(u.ok());
+        QCOMPARE(u->requests, std::int64_t{2});
+        QCOMPARE(u->inputTokens, std::int64_t{6});  // reported usage (3 + 3) replaced the reservations
+        ProviderChainOptions bad;
+        bad.local = loopbackConfig();
+        bad.persistentBudget = ProviderChainOptions::PersistentBudget{};
+        auto refused = f.build(std::move(bad));
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("factory.persistent_budget"));
+    }
+
     void defaultBudgetNeverRetriesRateLimits() {
         ProviderFactory f;
         MockSeam seam{localCaps()};

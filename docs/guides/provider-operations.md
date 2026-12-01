@@ -163,6 +163,30 @@ wrapped around any provider:
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
 limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
 
+### Workspace budget ledger (MG-485)
+
+The MG-176 ledger above lives in memory, one per provider chain. The workspace ledger
+(`midigenesis/workspace/provider_budget.h`, migration `0002_provider_budget.sql`) keeps limits and usage in the
+project, so they survive closing the app and hold across every chain working on the same song.
+
+- **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
+  arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
+  currency. 0 means unlimited. A role budget never lifts the session limit.
+- **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
+  `persistent_budget`, directly below `budget`), every attempt reserves its worst case first: one request, the
+  pessimistic input estimate, the full `max_tokens` and, when you entered a price, the worst-case cost rounded up.
+  The reservation is one workspace write transaction. The check counts charges plus open reservations plus this one,
+  so calls that race through the writer queue, or through two store handles, cannot overspend. Refused attempts are
+  never sent (`budget.persistent_refused`). If the reservation cannot be stored (read-only workspace, disk error),
+  nothing is sent (`budget.persistent_unavailable`).
+- **Settlement.** Reported usage replaces the reservation. Without reported usage, a completed or failed-after-send
+  attempt stays charged at its reservation. A failure before sending releases it. Usage above the reservation is
+  charged and flagged as an overrun. An unknown price is shown as unknown, never as zero, and refuses a reservation
+  under a cost limit.
+- **Restart.** Attempts that were reserved or dispatched when the app stopped become *uncertain* on recovery and stay
+  charged. Recovery sends nothing and never retries. A retry is always a new attempt with its own reservation.
+- Rows hold labels, opaque profile ids and codes. They never hold prompts, answers, keys, e-mail addresses or paths.
+
 ## Provider resilience (MG-177)
 
 Every provider failure is typed (`midigenesis/ai/resilience.h`), with a short remediation hint that

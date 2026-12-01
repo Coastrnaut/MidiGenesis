@@ -1171,7 +1171,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Living page.
 - Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
 - Decision: Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.
-- Informs: MG-317
+- Informs: MG-317, MG-485
 
 
 **S377** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *STRICT Tables*. sqlite.org. No DOI; <https://www.sqlite.org/stricttables.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/stricttables.html).
@@ -2566,6 +2566,32 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-489
 
 
+### Round 3 provider ledger, audit and transcript sources (MG-485, MG-490..MG-493)
+
+**S530** SQLite project (D. R. Hipp et al.) (living document). *Partial Indexes*. sqlite.org. No DOI; <https://www.sqlite.org/partialindex.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 research)).
+
+- Claim (Sections 2 (Creating Partial Indexes), 2.1 (Unique Partial Indexes), 4 (Supported Versions)): A partial index is a CREATE INDEX with a WHERE clause that indexes only the rows for which the expression is true; a UNIQUE partial index enforces uniqueness only among those rows. Partial indexes exist since SQLite 3.8.0; the WHERE expression may not use subqueries, other tables, non-deterministic functions or bound parameters.
+- Limitations / opposing findings: Living document; describes the engine, not the MidiGenesis schema. Files with partial indexes cannot be read by SQLite before 3.8.0 (the workspace already requires 3.37.0).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Uniqueness enforced by the engine survives bugs in any single code path and concurrent writers.
+- Alternatives: Application-only uniqueness (kept as well, for the in-memory store); a separate table per budget kind (rejected: duplicates the limit columns).
+- Test: tests/scripts/test_workspace_schema.py test_provider_budget_constraints (duplicate session label, duplicate role budget).
+- Decision: MG-485: migration 0002 enforces one session budget per session label (UNIQUE partial index WHERE kind = 'session') and one role budget per role in a session (UNIQUE partial index WHERE kind = 'role') in the database itself, in addition to the ledger's own checks.
+- Informs: MG-485
+
+
+**S531** Anthropic (living document). *Rate limits (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/api/rate-limits>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 and MG-493 research)).
+
+- Claim (About rate limits; Spend limits (Reaching your spend cap, Setting your own spend limit); Rate limits; Response headers (retry-after)): Organizations have monthly spend limits and rate limits measured in requests, input tokens and output tokens per minute; exceeding a rate limit returns HTTP 429, with a retry-after header when there is one; reaching the tier spend cap also returns 429 (rate_limit_error, error_code enforced_spend_limit_reached) without retry-after, and retrying fails until access resumes; a user-set spend limit returns 400; output-token limits count actual tokens, not max_tokens.
+- Limitations / opposing findings: Living vendor document about the Claude API only; local OpenAI-compatible servers have their own (or no) limits. Provider-side limits are enforced after the fact and per organization, not per MidiGenesis session.
+- Provenance / licence: Vendor documentation paraphrased; nothing copied.
+- Design hypothesis: A conservative local reservation in the dimensions the provider meters keeps the musician's own limit binding even though the provider enforces its limits only per organization and after the fact.
+- Alternatives: Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).
+- Test: tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.
+- Decision: MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.
+- Informs: MG-485
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2772,6 +2798,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-487 | S436, S437 |
 | MG-488 | S438, S437, S441 |
 | MG-489 | S439, S440, S441, S442, S443, S444 |
+| MG-485 | S530, S531, S376 |
 
 ## Excluded candidates (not counted)
 

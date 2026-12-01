@@ -8,7 +8,7 @@
 namespace mg::ws {
 namespace {
 
-constexpr std::string_view kPrefixes[] = {"wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk"};
+constexpr std::string_view kPrefixes[] = {"wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk", "bdg", "pat"};
 constexpr int kHyphens[] = {8, 13, 18, 23};
 
 int hexValue(char c) {
