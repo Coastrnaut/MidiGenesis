@@ -5311,3 +5311,27 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains
 - Decision: MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.
 - Informs: MG-547
+
+**S814** Microsoft (living document (page updated 2024)). *PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); member descriptions read.)
+
+- Claim (Members: PrivateUsage, PagefileUsage, PeakWorkingSetSize): PrivateUsage (like PagefileUsage) is the process's commit charge, the total private memory the memory manager has committed for it; PeakWorkingSetSize is the peak working set in bytes.
+- Method: Platform API documentation.
+- Limitations / opposing findings: Process-wide counters include allocator slack, other threads and libraries; deltas around one action are approximations, and freed memory may stay committed in the heap.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Commit charge before and after an action in a single-threaded measurement measures what a long session can exhaust; comparing it with an element-storage estimate validates the estimate used for the caps.
+- Alternatives: Heap walking (slow, allocator-specific); working set only (depends on paging and trimming).
+- Test: memory_budget_bench (song_copy factor, workspace slope, legacy growth); perf.memory_budget_record
+- Decision: MG-548: the bench reads PrivateUsage around each action and records the peak working set.
+- Informs: MG-548
+
+**S815** Microsoft (living document (page updated 2025)). *Memory Limits for Windows and Windows Server Releases*. Microsoft Learn, Win32 memory management. DOI none; <https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.)
+
+- Claim (Memory and Address Space Limits table; Physical Memory Limits: Windows 11): A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).
+- Method: Platform documentation.
+- Limitations / opposing findings: Gives ceilings, not the RAM of a given machine; the practical bound is installed RAM plus paging file (commit limit), which varies per host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Address space is never the constraint for the studio; installed memory is, so caps are byte budgets the owner can set (16 MB to 64 GB) rather than fixed step counts.
+- Alternatives: Caps as a fraction of installed RAM (changes behaviour between machines without the owner choosing); no caps (200 copies of a 1M-note song can exceed typical RAM).
+- Test: core.memory_budget_standalone (validation range); test_memory_budget
+- Decision: MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.
+- Informs: MG-548
