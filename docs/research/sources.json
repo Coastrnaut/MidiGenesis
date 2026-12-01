@@ -11178,6 +11178,106 @@
       "informs": [
         "MG-546"
       ]
+    },
+    {
+      "id": "S810",
+      "category": "api-spec",
+      "title": "QThreadPool Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qthreadpool.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.",
+      "claim": "start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.",
+      "locator": "QThreadPool::start, tryStart, maxThreadCount, tryTake",
+      "method": "Framework API documentation.",
+      "limitations": "Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.",
+      "alternatives": "QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).",
+      "test": "core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs",
+      "decision": "MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S811",
+      "category": "api-spec",
+      "title": "Threads and QObjects (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/threads-qobject.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.",
+      "claim": "Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.",
+      "locator": "QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads",
+      "method": "Framework API documentation.",
+      "limitations": "States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).",
+      "alternatives": "Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).",
+      "test": "test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest",
+      "decision": "MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S812",
+      "category": "api-spec",
+      "title": "std::stop_token (C++20)",
+      "authors": "cppreference.com contributors",
+      "year": "living document",
+      "venue": "cppreference.com",
+      "doi": "none",
+      "url": "https://en.cppreference.com/w/cpp/thread/stop_token",
+      "access_date": "2026-12-01",
+      "verification_level": "publisher page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); description, stop_requested and the relation to stop_source and jthread read.",
+      "claim": "A stop token is a read-only view of a shared stop state; cancellation is cooperative: code polls stop_requested() and decides when to finish, while a stop_source (or jthread's destructor) issues the request.",
+      "locator": "std::stop_token: description, stop_requested, notes on stop_source and jthread",
+      "method": "Community-maintained language reference summarising the C++20 standard.",
+      "limitations": "Not the standard text itself; we use our own shared atomic flag with the same cooperative semantics for portability across the two MSVC toolsets in CI.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Each job gets a shared cancel flag the body polls; cancellation of a running job is a request, and the measured cancel-to-stop latency depends on the body's polling interval.",
+      "alternatives": "std::jthread/std::stop_token directly (equivalent; kept own token for toolset parity); pre-emptive termination (unsafe, S813).",
+      "test": "core.jobs_standalone cancel-to-stop latency (50 jobs polling every 1 ms)",
+      "decision": "MG-547: mg::jobs::CancelToken (shared atomic flag) with cooperative semantics.",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S813",
+      "category": "api-spec",
+      "title": "TerminateThread function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.",
+      "claim": "Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.",
+      "locator": "TerminateThread, Remarks",
+      "method": "Platform API documentation.",
+      "limitations": "Windows-specific; argues against forced termination but gives no guidance on cooperative designs.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.",
+      "alternatives": "Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).",
+      "test": "core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains",
+      "decision": "MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.",
+      "informs": [
+        "MG-547"
+      ]
     }
   ],
   "feature_map": {
@@ -13412,6 +13512,14 @@
       "sources": [
         "S758",
         "S759"
+      ]
+    },
+    "MG-547": {
+      "sources": [
+        "S810",
+        "S811",
+        "S812",
+        "S813"
       ]
     }
   },

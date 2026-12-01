@@ -5263,3 +5263,51 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
 | Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
 | Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
+
+**S810** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
+
+- Claim (QThreadPool::start, tryStart, maxThreadCount, tryTake): start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.
+- Alternatives: QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).
+- Test: core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs
+- Decision: MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.
+- Informs: MG-547
+
+**S811** The Qt Company (living document (Qt 6)). *Threads and QObjects (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/threads-qobject.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.)
+
+- Claim (QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads): Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.
+- Method: Framework API documentation.
+- Limitations / opposing findings: States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).
+- Alternatives: Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).
+- Test: test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest
+- Decision: MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).
+- Informs: MG-547
+
+**S812** cppreference.com contributors (living document). *std::stop_token (C++20)*. cppreference.com. DOI none; <https://en.cppreference.com/w/cpp/thread/stop_token>. Accessed 2026-12-01; verification: publisher page (One read-only page fetch on 2026-12-01 (MG-547 research); description, stop_requested and the relation to stop_source and jthread read.)
+
+- Claim (std::stop_token: description, stop_requested, notes on stop_source and jthread): A stop token is a read-only view of a shared stop state; cancellation is cooperative: code polls stop_requested() and decides when to finish, while a stop_source (or jthread's destructor) issues the request.
+- Method: Community-maintained language reference summarising the C++20 standard.
+- Limitations / opposing findings: Not the standard text itself; we use our own shared atomic flag with the same cooperative semantics for portability across the two MSVC toolsets in CI.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Each job gets a shared cancel flag the body polls; cancellation of a running job is a request, and the measured cancel-to-stop latency depends on the body's polling interval.
+- Alternatives: std::jthread/std::stop_token directly (equivalent; kept own token for toolset parity); pre-emptive termination (unsafe, S813).
+- Test: core.jobs_standalone cancel-to-stop latency (50 jobs polling every 1 ms)
+- Decision: MG-547: mg::jobs::CancelToken (shared atomic flag) with cooperative semantics.
+- Informs: MG-547
+
+**S813** Microsoft (living document (page updated 2025)). *TerminateThread function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.)
+
+- Claim (TerminateThread, Remarks): Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.
+- Method: Platform API documentation.
+- Limitations / opposing findings: Windows-specific; argues against forced termination but gives no guidance on cooperative designs.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.
+- Alternatives: Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).
+- Test: core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains
+- Decision: MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.
+- Informs: MG-547

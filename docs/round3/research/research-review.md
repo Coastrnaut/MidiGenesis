@@ -366,6 +366,10 @@ them to be non-empty.
 | S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
+| S810 | QThreadPool Class (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S811 | Threads and QObjects (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S812 | std::stop_token (C++20) | publisher page | 2026-12-01 | MG-547 |
+| S813 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
 
 ## URL equivalences
 
