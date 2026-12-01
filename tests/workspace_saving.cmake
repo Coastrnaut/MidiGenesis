@@ -44,6 +44,14 @@ if(TARGET test_studio_shutdown)
     set_tests_properties(test_studio_shutdown PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
+# transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
+add_executable(workspace_journal_lifecycle_core_check core_standalone/workspace_journal_lifecycle_check.cpp)
+target_link_libraries(workspace_journal_lifecycle_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_journal_lifecycle_core_check)
+add_test(NAME core.workspace_journal_lifecycle_standalone COMMAND workspace_journal_lifecycle_core_check)
+set_tests_properties(core.workspace_journal_lifecycle_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_journal_lifecycle_check: OK")
+
 # MG-346: startup recovery - clean / interrupted / dirty from durable markers, read-only scan, next task, recover marks
 # uncertain and interrupted while keeping score, drafts and proposals, pending decisions listed, nothing sent.
 add_executable(workspace_recovery_core_check core_standalone/workspace_recovery_check.cpp)
