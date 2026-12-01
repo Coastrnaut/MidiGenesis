@@ -1,0 +1,96 @@
+{
+  "import_seconds": 0.182993,
+  "input": "bundle-trance-104__tracks__01_drums.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "intro",
+      "qn": 0,
+      "region": false,
+      "sec": 0
+    },
+    {
+      "name": "build",
+      "qn": 64,
+      "region": false,
+      "sec": 30
+    },
+    {
+      "name": "theme",
+      "qn": 192,
+      "region": false,
+      "sec": 90
+    },
+    {
+      "name": "breakdown",
+      "qn": 320,
+      "region": false,
+      "sec": 150
+    },
+    {
+      "name": "climax",
+      "qn": 384,
+      "region": false,
+      "sec": 180
+    },
+    {
+      "name": "outro",
+      "qn": 576,
+      "region": false,
+      "sec": 270
+    }
+  ],
+  "reaper_version": "7.86/x64",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0,
+      "bpm": 128,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0,
+      "sec": 0,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 1,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64,
+            "first_note_sec": 30,
+            "last_note_end_qn": 575.875,
+            "last_note_end_sec": 269.941406,
+            "note_channels": [
+              9
+            ],
+            "notes": 1839,
+            "other_channel_events": {},
+            "pitch_max": 50,
+            "pitch_min": 36,
+            "program_changes": [],
+            "text_sysex_by_type": {
+              "-2": 1,
+              "3": 2,
+              "6": 6
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "drums",
+          "takes": 1
+        }
+      ],
+      "name": "drums"
+    }
+  ]
+}

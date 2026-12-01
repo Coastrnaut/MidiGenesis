@@ -3612,5 +3612,6 @@
     "last_note_end": "same-key overlapping notes on one channel: REAPER shortens the earlier note, so the last note-off moves; counts and starts still agree",
     "last_note_end_sec": "follows last_note_end",
     "track_names": "single-track files (stems, per-track bundle files): REAPER names the track after the first track-name event in the file, which is the song title on the conductor track"
-  }
+  },
+  "smf_export_version": 1
 }

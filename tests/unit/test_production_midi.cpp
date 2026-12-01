@@ -294,7 +294,7 @@ private slots:
         QCOMPARE(entries, 1);  // no staging folder left behind
         auto meta = Json::parse(readFile(dir / "stems.json")).value();
         QCOMPARE(meta["format"].asString(), std::string("mg.stems"));
-        QCOMPARE(meta["version"].asInt(), std::int64_t(1));
+        QCOMPARE(meta["version"].asInt(), std::int64_t(2));  // SMF export version 2 (owner 2026-12-01: "Fix both, versioned")
         QCOMPARE(meta["ppq"].asInt(), std::int64_t(480));
         QCOMPARE(meta["end_tick"].asInt(), std::int64_t(7680));
         QCOMPARE(meta["bars"].asInt(), std::int64_t(4));
@@ -311,12 +311,14 @@ private slots:
         auto stemBytes = readFile(dir / "stems" / "01-Lead.mid");
         QCOMPARE(stems[0]["sha256"].asString(), sha256Hex(stemBytes));
         QCOMPARE(meta["song"]["sha256"].asString(), r.value().songSha256);
-        // Stems share the song's conductor track and end.
+        // Stems share the song's conductor track and end; version 2 names the stem's conductor after its part.
         const std::string songBytes = readFile(dir / "Fixture song.mid");
         auto songFile = midi::readSmf(std::vector<std::uint8_t>(songBytes.begin(), songBytes.end())).value();
         auto stem = midi::readSmf(std::vector<std::uint8_t>(stemBytes.begin(), stemBytes.end())).value();
         QCOMPARE(stem.tracks.size(), std::size_t(2));
-        QCOMPARE(midi::writeSmf(midi::SmfFile{1, 480, {stem.tracks[0]}}), midi::writeSmf(midi::SmfFile{1, 480, {songFile.tracks[0]}}));
+        auto songConductor = midi::SmfFile{1, 480, {songFile.tracks[0], stem.tracks[1]}};
+        midi::namePartFile(songConductor);
+        QCOMPARE(midi::writeSmf(midi::SmfFile{1, 480, {stem.tracks[0]}}), midi::writeSmf(midi::SmfFile{1, 480, {songConductor.tracks[0]}}));
         QCOMPARE(stem.tracks[1].events.back().tick, songFile.tracks[0].events.back().tick);
         auto checklist = readFile(dir / "daw_import_checklist.md");
         QVERIFY(checklist.find("120") != std::string::npos);

@@ -1,0 +1,15 @@
+$ python -I <repo>\tests\oracles\smf_reader_independent.py <exports>\prod-tempo-meter --project <exports>\tempo-meter.mgproj
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+exit 0
+$ python -I <repo>\tests\oracles\smf_reader_independent.py <exports>\prod-synthwave-default --project <exports>\synthwave-295.mgproj
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+exit 0
+$ python -I <repo>\tests\oracles\smf_reader_independent.py <exports>\prod-synthwave-keyswitch-lanes --project <exports>\synthwave-295.mgproj --lanes <repo>\tests\fixtures\production\lanes_expression.json
+production ok: files=7 notes=1040 keyswitches=5 lane_events=78 mismatches=0
+exit 0
+$ python -I <repo>\tests\oracles\smf_reader_independent.py <exports>\prod-synthwave-cc-basic --project <exports>\synthwave-295.mgproj
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+exit 0
+$ python -I <repo>\tests\oracles\smf_reader_independent.py <exports>\prod-jazz-user-map --project <exports>\jazz-2950.mgproj
+production ok: files=5 notes=1097 keyswitches=3 lane_events=0 mismatches=0
+exit 0

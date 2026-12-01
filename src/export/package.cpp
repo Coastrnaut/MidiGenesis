@@ -431,6 +431,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["environment"] = env;
     auto lin = c.metadata.find("lineage");
     j["lineage"] = lin == c.metadata.end() ? std::string("direct") : lin->second;
+    j["midiExportVersion"] = midi::kSmfExportVersion;
     j["midiSha256"] = sha256Hex(midi::writeSmf(midi::compositionToSmf(c)));
     j["dependencies"] = "see docs/licenses/dependencies.json";
     return j;
@@ -448,7 +449,9 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     r.deterministic = true;
     auto c = gen::composeSong(requestFromImpl(m["request"]));
     if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
-    std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value())));
+    // Manifests written before the version field hold the version 1 (historical) MIDI hash.
+    const int ver = m.contains("midiExportVersion") ? static_cast<int>(m["midiExportVersion"].asInt(1)) : 1;
+    std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value(), midi::smfExportVersionFromInt(ver))));
     r.identical = got == expected;
     r.reason = r.identical ? "identical canonical MIDI" : "MIDI differs (expected " + expected.substr(0, 12) + ", got " + got.substr(0, 12) + ")";
     return r;
@@ -459,7 +462,9 @@ namespace {
 std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {
     Composition one = c;
     one.tracks = {c.tracks[ti]};
-    return midi::writeSmf(midi::compositionToSmf(one));
+    auto f = midi::compositionToSmf(one);
+    midi::namePartFile(f);  // SMF export version 2: the part name is the first track name a DAW sees
+    return midi::writeSmf(f);
 }
 }  // namespace
 
@@ -554,6 +559,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     for (auto& t : c.tracks) notes += t.notes.size();
     Json manifest = Json::object();
     manifest["schema"] = "midigenesis.bundle";
+    manifest["midiExportVersion"] = midi::kSmfExportVersion;
     manifest["title"] = c.title;
     manifest["ppq"] = c.timeMap.ppq();
     manifest["tempoBpm"] = c.timeMap.bpmAt(0);

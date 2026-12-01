@@ -15,7 +15,9 @@ from the product reader) and compares, per file:
   item_end     item end vs the track's End Of Track (informational: DAWs may trim or extend items)
   same_key_overlaps  informational: note-ons while the same key already sounds on that channel (ambiguous in MIDI)
 
-KNOWN_FINDINGS lists the observed REAPER behaviours recorded in the run notes; every other check must agree.
+KNOWN_FINDINGS lists the REAPER behaviours observed on SMF export version 1 files (run reaper-20261201T2020Z); they
+are accepted only for version 1 runs. Version 2 (owner 2026-12-01: "Fix both, versioned") fixes both, so a version 2
+run accepts no findings, and the newest run must be version 2. Every other check must always agree.
 
 Usage:
   python -I scripts/daw/reaper_report_compare.py RUN_DIR [--write]
@@ -219,7 +221,9 @@ def compare(exp: dict, rep: dict) -> dict:
 
 def run(run_dir: Path, write: bool) -> int:
     manifest = json.loads((run_dir / "inputs" / "manifest.json").read_text(encoding="utf-8"))
-    result, bad, known = {"files": {}}, 0, 0
+    # SMF export version of the imported files (manifests from before version 2 carry no field: version 1).
+    version = int(manifest.get("smf_export_version", 1))
+    result, bad, known = {"files": {}, "smf_export_version": version}, 0, 0
     for name, sha in sorted(manifest["files"].items()):
         mid = run_dir / "inputs" / name
         if hashlib.sha256(mid.read_bytes()).hexdigest() != sha:
@@ -243,7 +247,7 @@ def run(run_dir: Path, write: bool) -> int:
                 state = "agree"
             elif k in INFO_CHECKS:
                 state = "info"
-            elif k in KNOWN_FINDINGS and (k == "track_names" or overlaps):
+            elif version == 1 and k in KNOWN_FINDINGS and (k == "track_names" or overlaps):
                 state = "finding"
                 known += 1
             else:
@@ -259,8 +263,13 @@ def run(run_dir: Path, write: bool) -> int:
     elif rec.is_file() and rec.read_text(encoding="utf-8") != text:
         print("comparison.json differs from the recomputed comparison")
         return 1
-    print(f"reaper reports: files={len(result['files'])} unexplained_disagreements={bad} recorded_findings={known}")
+    print(f"reaper reports: files={len(result['files'])} smf_export_version={version} "
+          f"unexplained_disagreements={bad} recorded_findings={known}")
     return 0 if bad == 0 else 1
+
+
+def latest_version(run_dir: Path) -> int:
+    return int(json.loads((run_dir / "inputs" / "manifest.json").read_text(encoding="utf-8")).get("smf_export_version", 1))
 
 def main(argv):
     if len(argv) < 2:
@@ -277,6 +286,11 @@ def main(argv):
     for r in runs:
         print(f"== {r.name}")
         rc |= run(r, False)
+    # The newest run must be of the current export version (2), where the version 1 findings are fixed: there the
+    # known findings are not accepted, so any track-name or overlap difference fails as DIFFER.
+    if latest_version(runs[-1]) < 2:
+        print(f"newest run {runs[-1].name} imports SMF export version {latest_version(runs[-1])}; version 2 required")
+        rc = 1
     print("daw_reaper_reports: OK" if rc == 0 else "daw_reaper_reports: FAILED")
     return rc
 

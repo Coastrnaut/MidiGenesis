@@ -66,7 +66,8 @@ std::string fx9(double v) {
     return s == "-0.000000000" ? "0.000000000" : s;
 }
 
-std::string midiHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c))); }
+// Historical fingerprint: the regression library (library_v1) pins SMF export version 1 bytes.
+std::string midiHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V1))); }
 
 // ------------------------------------------------------------------ pin files
 std::optional<PinFile> parsePins(const std::string& text, std::string& err) {
@@ -149,7 +150,7 @@ void handLines(const std::string& name, const Composition& c, Computed& out) {
         notes += t.notes.size();
         if (t.notes.empty()) ++empty;
     }
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V1));
     // Export round trip: (a) every sounding track's notes (start, duration, pitch, velocity) and channel survive
     // export + import, in track order; (b) a second export/import cycle reproduces the first re-export byte for byte.
     std::string rtNotes = "0", rtStable = "0";
@@ -174,8 +175,8 @@ void handLines(const std::string& name, const Composition& c, Computed& out) {
     };
     if (auto back = import(bytes)) {
         rtNotes = sounding(*back) == sounding(c) ? "1" : "0";
-        const auto again = midi::writeSmf(midi::compositionToSmf(*back));
-        if (auto back2 = import(again)) rtStable = midi::writeSmf(midi::compositionToSmf(*back2)) == again ? "1" : "0";
+        const auto again = midi::writeSmf(midi::compositionToSmf(*back, midi::SmfExportVersion::V1));
+        if (auto back2 = import(again)) rtStable = midi::writeSmf(midi::compositionToSmf(*back2, midi::SmfExportVersion::V1)) == again ? "1" : "0";
     }
     auto add = [&](const std::string& f, const std::string& v) { out.lines.push_back({name, f, v}); };
     add("midi_sha256", sha256Hex(bytes));

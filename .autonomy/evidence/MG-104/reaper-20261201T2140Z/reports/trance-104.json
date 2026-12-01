@@ -1,0 +1,328 @@
+{
+  "import_seconds": 0.353846,
+  "input": "trance-104.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "intro",
+      "qn": 0,
+      "region": false,
+      "sec": 0
+    },
+    {
+      "name": "build",
+      "qn": 64,
+      "region": false,
+      "sec": 30
+    },
+    {
+      "name": "theme",
+      "qn": 192,
+      "region": false,
+      "sec": 90
+    },
+    {
+      "name": "breakdown",
+      "qn": 320,
+      "region": false,
+      "sec": 150
+    },
+    {
+      "name": "climax",
+      "qn": 384,
+      "region": false,
+      "sec": 180
+    },
+    {
+      "name": "outro",
+      "qn": 576,
+      "region": false,
+      "sec": 270
+    }
+  ],
+  "reaper_version": "7.86/x64",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0,
+      "bpm": 128,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0,
+      "sec": 0,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 7,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64,
+            "first_note_sec": 30,
+            "last_note_end_qn": 575.875,
+            "last_note_end_sec": 269.941406,
+            "note_channels": [
+              9
+            ],
+            "notes": 1839,
+            "other_channel_events": {},
+            "pitch_max": 50,
+            "pitch_min": 36,
+            "program_changes": [],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "drums",
+          "takes": 1
+        }
+      ],
+      "name": "drums"
+    },
+    {
+      "index": 1,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0.002083,
+            "first_note_sec": 0.000977,
+            "last_note_end_qn": 575.98125,
+            "last_note_end_sec": 269.991211,
+            "note_channels": [
+              0
+            ],
+            "notes": 1152,
+            "other_channel_events": {},
+            "pitch_max": 55,
+            "pitch_min": 33,
+            "program_changes": [
+              {
+                "channel": 0,
+                "program": 38,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "bass",
+          "takes": 1
+        }
+      ],
+      "name": "bass"
+    },
+    {
+      "index": 2,
+      "items": [
+        {
+          "end_qn": 577,
+          "is_midi": true,
+          "length_sec": 270.46875,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64,
+            "first_note_sec": 30,
+            "last_note_end_qn": 576.0125,
+            "last_note_end_sec": 270.005859,
+            "note_channels": [
+              1
+            ],
+            "notes": 672,
+            "other_channel_events": {},
+            "pitch_max": 69,
+            "pitch_min": 48,
+            "program_changes": [
+              {
+                "channel": 1,
+                "program": 4,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "piano",
+          "takes": 1
+        }
+      ],
+      "name": "piano"
+    },
+    {
+      "index": 3,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64,
+            "first_note_sec": 30,
+            "last_note_end_qn": 575.991667,
+            "last_note_end_sec": 269.996094,
+            "note_channels": [
+              2
+            ],
+            "notes": 945,
+            "other_channel_events": {},
+            "pitch_max": 91,
+            "pitch_min": 67,
+            "program_changes": [
+              {
+                "channel": 2,
+                "program": 81,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "lead",
+          "takes": 1
+        }
+      ],
+      "name": "lead"
+    },
+    {
+      "index": 4,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64.004167,
+            "first_note_sec": 30.001953,
+            "last_note_end_qn": 575.989583,
+            "last_note_end_sec": 269.995117,
+            "note_channels": [
+              3
+            ],
+            "notes": 224,
+            "other_channel_events": {},
+            "pitch_max": 77,
+            "pitch_min": 55,
+            "program_changes": [
+              {
+                "channel": 3,
+                "program": 48,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "strings",
+          "takes": 1
+        }
+      ],
+      "name": "strings"
+    },
+    {
+      "index": 5,
+      "items": [
+        {
+          "end_qn": 640,
+          "is_midi": true,
+          "length_sec": 300,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0,
+            "first_note_sec": 0,
+            "last_note_end_qn": 640,
+            "last_note_end_sec": 300,
+            "note_channels": [
+              4
+            ],
+            "notes": 371,
+            "other_channel_events": {},
+            "pitch_max": 70,
+            "pitch_min": 48,
+            "program_changes": [
+              {
+                "channel": 4,
+                "program": 89,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "pad",
+          "takes": 1
+        }
+      ],
+      "name": "pad"
+    },
+    {
+      "index": 6,
+      "items": [
+        {
+          "end_qn": 576,
+          "is_midi": true,
+          "length_sec": 270,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 64.002083,
+            "first_note_sec": 30.000977,
+            "last_note_end_qn": 575.927083,
+            "last_note_end_sec": 269.96582,
+            "note_channels": [
+              5
+            ],
+            "notes": 1792,
+            "other_channel_events": {},
+            "pitch_max": 82,
+            "pitch_min": 60,
+            "program_changes": [
+              {
+                "channel": 5,
+                "program": 81,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "arpeggio",
+          "takes": 1
+        }
+      ],
+      "name": "arpeggio"
+    }
+  ]
+}
