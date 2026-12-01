@@ -140,6 +140,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
     if (o.accounts && o.local)
         return fail("factory.accounts_local", "key-file account failover applies to Claude only");
+    if (o.persistentBudget && !o.persistentBudget->port)
+        return fail("factory.persistent_budget", "a workspace provider budget binding needs its ledger port");
+    if (o.persistentAudit && !o.persistentAudit->port)
+        return fail("factory.persistent_audit", "a workspace audit binding needs its audit port");
     BudgetLimits limits;
     if (o.budget) {
         limits = *o.budget;
@@ -206,6 +210,30 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
+    if (o.persistentBudget) {
+        mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
+                                      chain->planModel_};
+        chain->persistentPort_ = o.persistentBudget->port;
+        auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
+        persistentBudgetLayer = layer.get();
+        push(std::move(layer), "persistent_budget");
+    }
+    if (o.failoverPolicy) {
+        chain->pausePort_ = o.failoverPolicy->port;
+        mg::ws::FailoverPolicyProvider::AttemptSource attempts;
+        if (persistentBudgetLayer) attempts = [persistentBudgetLayer] { return persistentBudgetLayer->lastAttempt(); };
+        mg::ws::FailoverPolicyProvider::KeyFileActive keyFile;
+        if (o.accounts) {
+            std::weak_ptr<AccountPool> pool = o.accounts;
+            keyFile = [pool] {
+                auto p = pool.lock();
+                return p && p->activeIndex() >= 0;
+            };
+        }
+        push(std::make_unique<mg::ws::FailoverPolicyProvider>(*cur, chain->pausePort_.get(), std::move(attempts), std::move(keyFile)),
+             "failover_policy");
+    }
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
@@ -218,6 +246,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->claudeCfg_ = o.claude;
     chain->localCfg_ = o.local;
     push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
+    if (o.persistentAudit) {
+        chain->auditPort_ = o.persistentAudit->port;
+        mg::ws::PersistentAuditProvider::AttemptSource attempts;
+        if (persistentBudgetLayer) attempts = [persistentBudgetLayer] { return persistentBudgetLayer->lastAttempt(); };
+        auto layer = std::make_unique<mg::ws::PersistentAuditProvider>(
+            *cur, *chain->auditPort_,
+            mg::ws::AuditBinding{o.persistentAudit->sessionLabel, o.persistentAudit->role, o.persistentAudit->providerProfile},
+            std::move(attempts));
+        chain->persistentAudit_ = layer.get();
+        push(std::move(layer), "persistent_audit");
+    }
     if (o.audit) {
         chain->audit_ = o.audit;
     } else {

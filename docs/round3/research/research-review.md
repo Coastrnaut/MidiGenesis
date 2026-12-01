@@ -193,6 +193,11 @@ them to be non-empty.
 | S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
+| S530 | Partial Indexes | official page | 2026-11-30 | MG-485 |
+| S531 | Rate limits (Claude Platform documentation) | official page | 2026-11-30 | MG-485, MG-493 |
+| S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
+| S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
+| S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
 
 ## URL equivalences
 

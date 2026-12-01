@@ -4,6 +4,7 @@
 // e-mail addresses.
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -12,6 +13,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/workspace/provider_pause.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -327,6 +330,75 @@ private slots:
         QCOMPARE(seam.last->calls(), 1);
     }
 
+    // MG-485: the workspace budget layer reserves durably before the adapter is reached and refuses past the limit.
+    void persistentBudgetLayerReservesBeforeAdapter() {
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        mg::ws::ProviderBudgetLedger ledger(*store);
+        mg::ws::BudgetLimitValues lim;
+        lim.maxRequests = 2;
+        QVERIFY(ledger.openSession("factory-test", lim).ok());
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {okResponse(), okResponse(), okResponse()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<mg::ws::DirectBudgetPort>(*store), "factory-test",
+                                                                    "melody", "prof_local"};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "persistent_budget", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        auto third = chain.value()->send(simpleRequest());
+        QVERIFY(!third.ok);
+        QCOMPARE(QString::fromStdString(third.failure.code), QStringLiteral("budget.persistent_refused"));
+        QCOMPARE(seam.last->calls(), 2);  // refused before the adapter
+        auto u = ledger.usage("factory-test");
+        QVERIFY(u.ok());
+        QCOMPARE(u->requests, std::int64_t{2});
+        QCOMPARE(u->inputTokens, std::int64_t{6});  // reported usage (3 + 3) replaced the reservations
+        ProviderChainOptions bad;
+        bad.local = loopbackConfig();
+        bad.persistentBudget = ProviderChainOptions::PersistentBudget{};
+        auto refused = f.build(std::move(bad));
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("factory.persistent_budget"));
+    }
+
+    // MG-490: the workspace audit layer records every exchange (with its MG-485 attempt) and never the text.
+    void persistentAuditLayerRecordsExchanges() {
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        mg::ws::BudgetLimitValues lim;
+        lim.maxRequests = 1;
+        QVERIFY(mg::ws::ProviderBudgetLedger(*store).openSession("audit-test", lim).ok());
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {okResponse("ANSWER-TEXT-XYZ")};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<mg::ws::DirectBudgetPort>(*store), "audit-test",
+                                                                    "melody", "prof_local"};
+        o.persistentAudit = ProviderChainOptions::PersistentAudit{std::make_shared<mg::ws::DirectAuditPort>(*store), "audit-test",
+                                                                  "melody", "prof_local"};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "persistent_audit", "privacy", "budget", "persistent_budget", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);  // budget refusal is audited too
+        QCOMPARE(chain.value()->persistentAudit()->auditFailures(), 0);
+        auto rows = mg::ws::ProviderAuditLog(*store).entries(10);
+        QVERIFY(rows.ok());
+        QCOMPARE(rows.value().size(), std::size_t(2));
+        QVERIFY(rows.value()[0].outcome == mg::ws::AuditOutcome::Completed && rows.value()[0].attempt);
+        QVERIFY(rows.value()[1].outcome == mg::ws::AuditOutcome::Refused);
+        QCOMPARE(QString::fromStdString(rows.value()[0].requestHash), QString::fromStdString(chain.value()->audit().records.front().requestHash));
+        QVERIFY(rows.value()[0].responseHash && *rows.value()[0].responseHash == chain.value()->audit().records.front().responseHash);
+    }
+
     void defaultBudgetNeverRetriesRateLimits() {
         ProviderFactory f;
         MockSeam seam{localCaps()};
@@ -388,6 +460,75 @@ private slots:
         if (switches) {
             QVERIFY(!notices.empty());
             QCOMPARE(notices.front().kind, AccountNoticeKind::Switched);
+        }
+    }
+
+    // MG-493: rate limit, overload and spend limit pause the work through the full chain: one adapter call, no account
+    // switch, no other provider, a pending pause in the workspace with the MG-485 attempt; 401 still fails over.
+    void failoverPolicyPausesLimits_data() {
+        QTest::addColumn<int>("kind");
+        QTest::addColumn<int>("status");
+        QTest::addColumn<bool>("pauses");
+        QTest::newRow("rate limit 429") << int(FailureKind::RateLimited) << 429 << true;
+        QTest::newRow("overloaded 529") << int(FailureKind::Overloaded) << 529 << true;
+        QTest::newRow("spend limit 402") << int(FailureKind::SpendLimit) << 402 << true;
+        QTest::newRow("authentication 401") << int(FailureKind::Authentication) << 401 << false;
+    }
+    void failoverPolicyPausesLimits() {
+        QFETCH(int, kind);
+        QFETCH(int, status);
+        QFETCH(bool, pauses);
+        QTemporaryDir dir;
+        ConsentStore consent(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        consent.grant(req, ConsentScope::Session);
+        auto ws = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        QVERIFY(mg::ws::WorkspaceService::create(*ws, "failover").ok());
+        QVERIFY(mg::ws::ProviderBudgetLedger(*ws).openSession("failover-test", mg::ws::BudgetLimitValues{}).ok());
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        auto first = failResponse(static_cast<FailureKind>(kind), status);
+        first.failure.retryable = true;
+        first.failure.retryAfterMs = 1;
+        seam.script = {first, okResponse()};
+        seam.install(f);
+        auto pool = std::make_shared<AccountPool>();
+        pool->setAccounts({{"account-a", "sk-ant-api03-FAKEFAKEFAKE-aaaaaaaaaaaaaaaaaaaa-QA11", 1, 2},
+                           {"account-b", "sk-ant-api03-FAKEFAKEFAKE-bbbbbbbbbbbbbbbbbbbb-QB22", 4, 5}});
+        pool->selectIndex(0);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &consent;
+        o.consentRequest = req;
+        o.accounts = pool;
+        BudgetLimits retrying;
+        retrying.maxRateLimitRetries = 2;  // even with retries configured, a pause is never retried automatically
+        o.budget = retrying;
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<mg::ws::DirectBudgetPort>(*ws), "failover-test",
+                                                                    "melody", "prof_claude"};
+        o.failoverPolicy = ProviderChainOptions::FailoverPolicy{std::make_shared<mg::ws::DirectPausePort>(*ws)};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const auto& layers = chain.value()->layers();
+        const auto budgetAt = std::find(layers.begin(), layers.end(), "budget");
+        QVERIFY(budgetAt != layers.end() && *(budgetAt + 1) == "failover_policy" && *(budgetAt + 2) == "persistent_budget");
+        auto r = chain.value()->send(simpleRequest());
+        auto pending = mg::ws::ProviderPauseLog(*ws).pending();
+        QVERIFY(pending.ok());
+        if (pauses) {
+            QVERIFY(!r.ok);
+            QVERIFY(!r.failure.retryable);
+            QCOMPARE(seam.last->calls(), 1);       // no automatic retry, no other provider
+            QCOMPARE(pool->activeIndex(), 0);      // no account switch to evade the limit
+            QCOMPARE(pending.value().size(), std::size_t(1));
+        } else {
+            QVERIFY(r.ok);                          // existing key-file failover: the second account answered
+            QCOMPARE(pool->activeIndex(), 1);
+            QCOMPARE(seam.last->calls(), 2);
+            QVERIFY(pending.value().empty());
         }
     }
 
