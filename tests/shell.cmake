@@ -15,9 +15,16 @@ mg_apply_flags(shell_switcher_check)
 add_test(NAME core.shell_switcher COMMAND shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
 
+# MG-394: Simple mode brief compiler and first-song flow (refusals, overrides, offline compose, state table, journey).
+add_executable(shell_simple_check core_standalone/shell_simple_check.cpp)
+target_link_libraries(shell_simple_check PRIVATE mg_core)
+mg_apply_flags(shell_simple_check)
+add_test(NAME core.shell_simple COMMAND shell_simple_check)
+set_tests_properties(core.shell_simple PROPERTIES PASS_REGULAR_EXPRESSION "shell_simple_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
-    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher)
+    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

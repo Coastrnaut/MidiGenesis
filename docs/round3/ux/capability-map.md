@@ -431,6 +431,18 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `historyList` | control | Studio 2.0 shell, History workspace | History | Both | History tab | 1 | Revisions shown this session; revision graph in later features |
 | `velocityLane` | control | Not yet placed (velocity lane under the layered roll, MG-423) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Velocity bars of the roll's notes; one undo step per gesture |
 | `expressionLane` | control | Not yet placed (controller/expression lane under the layered roll, MG-424) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Sustain, CC, pitch bend, pressure, articulation lanes |
+| `simpleState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-394 state of the first-song flow in words |
+| `simplePrompt` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; the description field | 1 | MG-394 description in the musician's words |
+| `simpleStyle` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Style | 1 | Optional; From the description by default |
+| `simpleTempo` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Tempo | 1 | Optional; 40-200 BPM |
+| `simpleLength` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Length | 1 | Optional; 60-1,200 seconds |
+| `simpleKey` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Key | 1 | Optional; major or minor keys |
+| `simpleCreate` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Create song | 1 | MG-394 primary action 1; offline engine, one job |
+| `simpleCancel` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab while a song is being created | 1 | Cancels the job; the song is unchanged |
+| `simpleNext` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; labelled Listen, Open in Edit or Try again | 1 | MG-394 named next action |
+| `simpleProgress` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Actual job state; no percentage or estimate |
+| `simpleSaveState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Saved version, read-only or not saved to a file |
+| `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

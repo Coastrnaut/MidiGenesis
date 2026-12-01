@@ -3625,6 +3625,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: The switcher is a QTabBar whose tab data is the workspace id; currentChanged sets the shared model's workspace; pages live in a separate stacked widget.
 - Informs: MG-393
 
+**S674** Raluca Budiu (Nielsen Norman Group) (2017). *Wizards: Definition and Design Recommendations*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/wizards/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Recommendations: when to use wizards, showing steps, naming the next step): Wizards help novices with infrequent processes but add clicks for repeated use, block other work when modal and make resumption hard; show the steps with the current one highlighted and label the next action by name rather than a generic Next.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: General guidance without a step-count limit; not specific to music software; no measurement for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A non-modal Simple-mode page that names the single next action (Create song, Listen, Open in Edit) keeps the first song within three primary actions without blocking the rest of the studio.
+- Alternatives: The modal composition wizard (Generate > Compose) as the only route.
+- Test: ux.studio2_first_song (MG-314 harness: primary actions <= 3); test_simple_mode (next action per state).
+- Decision: Simple mode is an inline page with prompt, settings, actual job state and a next-action button labelled by its action; the modal wizard stays available for advanced options.
+- Informs: MG-394
+
+**S675** Kate Kaplan (Nielsen Norman Group) (2021). *Designing Empty States in Complex Applications: 3 Guidelines*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/empty-state-interface-design/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Guidelines 1-3: communicate system status, increase learnability, provide direct pathways): Empty states should say what state the system is in, teach briefly in context how to fill the area, and offer direct pathways (buttons or links) to start the key task.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Guidance, not an experiment; examples are business applications, not music tools.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: An empty song opens on a Compose page that states that the song is empty, shows one sentence of guidance and offers the prompt and Create song directly.
+- Alternatives: An empty piano roll with no guidance.
+- Test: test_simple_mode (empty-song state text and next action).
+- Decision: When the song has no notes the Simple Compose page shows its state, a short instruction and the prompt with Create song as the primary action.
+- Informs: MG-394
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3892,6 +3916,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-336 | S596 |
 | MG-392 | S670, S671 |
 | MG-393 | S672, S673 |
+| MG-394 | S674, S675 |
 
 ## Excluded candidates (not counted)
 
