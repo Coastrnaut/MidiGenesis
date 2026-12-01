@@ -473,6 +473,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:workspace_lock_holder>")
     add_dependencies(test_workspace_lock workspace_lock_holder)
     set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
+    include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
     add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
     target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_sqlite_fixture)

@@ -1,0 +1,338 @@
+// MG-332: workspace command line (midigenesis_ws) driven in-process through mg::wscli::run on real workspace files.
+// Oracles: the legacy .mgproj loader + the content hash of the canonical score equals the version's score hash;
+// SHA-256 of workspace.sqlite and workspace.lock before/after read commands (also while another handle holds the
+// project lock); a damaged copy fails validation and is not modified; writes are refused while the lock is held; the
+// command entry point always records the person ("user") whatever the request claims.
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <sstream>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "ws_cli.h"
+
+using namespace mg::ws;
+
+namespace {
+std::string u8(const QString& s) { return s.toUtf8().toStdString(); }
+
+struct Out {
+    int code = -1;
+    std::string out, err;
+    mg::Json json() const {
+        auto j = mg::Json::parse(out);
+        return j.ok() ? j.value() : mg::Json();
+    }
+};
+
+Out runCli(std::vector<std::string> args, const std::string& stdinText = {}) {
+    std::ostringstream o, e;
+    std::istringstream in(stdinText);
+    Out r;
+    r.code = mg::wscli::run(args, o, e, in);
+    r.out = o.str();
+    r.err = e.str();
+    return r;
+}
+
+QByteArray fileHash(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
+}
+
+mg::Composition scoreWith(int pitch) {
+    mg::Composition c;
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    for (int i = 0; i < 4; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = pitch + i;
+        n.velocity = 90;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+// Workspace with versions 1 (initial), 2 and 3 on main and a draft branch "idea" at version 3.
+void buildFixture(const std::string& dir) {
+    auto opened = openWorkspaceDirectory(dir, "test-ws-cli");
+    QVERIFY2(opened.ok() && !opened->readOnly, "fixture open");
+    auto svc = WorkspaceService::create(*opened->store, "CLI song");
+    QVERIFY(svc.ok());
+    for (int pitch : {60, 62}) {
+        auto head = svc->snapshot("main");
+        QVERIFY(head.ok());
+        ChangeRequest r;
+        r.branch = "main";
+        r.baseToken = head->token.str();
+        r.proposed = envelopeFromScore(scoreWith(pitch)).value();
+        r.reason = "edit " + std::to_string(pitch);
+        QVERIFY(svc->commit(r, Actor::user()).ok());
+    }
+    QVERIFY(svc->createBranch("idea", BranchKind::Draft, "main", Actor::user()).ok());
+}
+}  // namespace
+
+class TestWsCli : public QObject {
+    Q_OBJECT
+    QTemporaryDir tmp_;
+    QString ws_;
+
+private slots:
+    void initTestCase() {
+        QVERIFY(tmp_.isValid());
+        ws_ = tmp_.filePath("song.mgworkspace");
+        QVERIFY(QDir().mkpath(ws_));
+        buildFixture(u8(ws_));
+    }
+
+    void infoReportsWorkspace() {
+        const Out r = runCli({"info", u8(ws_), "--json"});
+        QCOMPARE(r.code, 0);
+        const mg::Json j = r.json();
+        QVERIFY(j["ok"].asBool());
+        QCOMPARE(QString::fromStdString(j["workspace"]["title"].asString()), QStringLiteral("CLI song"));
+        QVERIFY(j["workspace"]["id"].asString().rfind("wsp_", 0) == 0 || !j["workspace"]["id"].asString().empty());
+        QCOMPARE(j["branches"].size(), std::size_t(2));
+        QCOMPARE(j["latest"]["sequence"].asInt(), std::int64_t(3));
+        QCOMPARE(QString::fromStdString(j["latest"]["author"].asString()), QStringLiteral("user"));
+        QVERIFY(!j["inUse"].asBool());
+        const Out text = runCli({"info", u8(ws_)});
+        QCOMPARE(text.code, 0);
+        QVERIFY(text.out.find("in use    no") != std::string::npos);
+    }
+
+    void historyAndLimits() {
+        const Out r = runCli({"history", u8(ws_), "--json"});
+        QCOMPARE(r.code, 0);
+        QCOMPARE(r.json()["revisions"].size(), std::size_t(3));
+        QCOMPARE(r.json()["revisions"].asArray()[0]["sequence"].asInt(), std::int64_t(3));
+        QCOMPARE(runCli({"history", u8(ws_), "--limit", "1", "--json"}).json()["revisions"].size(), std::size_t(1));
+        QCOMPARE(runCli({"history", u8(ws_), "--limit", "0"}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"history", u8(ws_), "--limit", "1001"}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"history", u8(ws_), "--branch", "nope"}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"history", u8(ws_), "--branch", "idea", "--json"}).json()["revisions"].size(), std::size_t(3));
+    }
+
+    void notAWorkspaceCreatesNothing() {
+        const QString empty = tmp_.filePath("empty");
+        QVERIFY(QDir().mkpath(empty));
+        const Out r = runCli({"info", u8(empty)});
+        QCOMPARE(r.code, mg::wscli::kExitIo);
+        QVERIFY(r.err.find("no song workspace") != std::string::npos);
+        QVERIFY(QDir(empty).entryList(QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden).isEmpty());
+        const QString missing = tmp_.filePath("missing");
+        QCOMPARE(runCli({"validate", u8(missing)}).code, mg::wscli::kExitIo);
+        QVERIFY(!QFileInfo::exists(missing));
+        const Out j = runCli({"info", u8(missing), "--json"});
+        QVERIFY(!j.json()["ok"].asBool());
+        QCOMPARE(QString::fromStdString(j.json()["error"]["code"].asString()), QStringLiteral("ws.cli.not_found"));
+    }
+
+    void readCommandsLeaveFilesUnchanged() {
+        const QString db = QDir(ws_).filePath("workspace.sqlite"), lock = QDir(ws_).filePath("workspace.lock");
+        const QByteArray dbBefore = fileHash(db), lockBefore = fileHash(lock);
+        QVERIFY(!dbBefore.isEmpty());
+        const QString out = tmp_.filePath("unchanged.mgproj");
+        QCOMPARE(runCli({"info", u8(ws_)}).code, 0);
+        QCOMPARE(runCli({"history", u8(ws_)}).code, 0);
+        QCOMPARE(runCli({"validate", u8(ws_)}).code, 0);
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(out)}).code, 0);
+        QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, makeCommand("branch.list").dump()).code, 0);
+        QCOMPARE(fileHash(db), dbBefore);
+        QCOMPARE(fileHash(lock), lockBefore);
+    }
+
+    void readsWorkWhileHeldAndLeaveFilesUnchanged() {
+        auto held = ProjectLock::tryAcquire(u8(ws_), "studio-under-test");
+        QVERIFY(held.ok() && held->lock);
+        const QString db = QDir(ws_).filePath("workspace.sqlite"), lock = QDir(ws_).filePath("workspace.lock");
+        const QByteArray dbBefore = fileHash(db), lockBefore = fileHash(lock);
+        const Out r = runCli({"info", u8(ws_), "--json"});
+        QCOMPARE(r.code, 0);
+        QVERIFY(r.json()["inUse"].asBool());
+        QCOMPARE(QString::fromStdString(r.json()["holder"]["app"].asString()), QStringLiteral("MidiGenesis"));
+        QVERIFY(r.out.find("pid") == std::string::npos);
+        QCOMPARE(runCli({"validate", u8(ws_)}).code, 0);
+        QCOMPARE(runCli({"history", u8(ws_)}).code, 0);
+        QCOMPARE(fileHash(db), dbBefore);
+        QCOMPARE(fileHash(lock), lockBefore);
+        QVERIFY(held->lock->held());
+    }
+
+    void writesRefusedWhileHeld() {
+        auto held = ProjectLock::tryAcquire(u8(ws_), "studio-under-test");
+        QVERIFY(held.ok() && held->lock);
+        mg::Json p = mg::Json::object();
+        p["name"] = "blocked";
+        p["kind"] = "draft";
+        p["from"] = "main";
+        const Out r = runCli({"command", u8(ws_), "--request", "-"}, makeCommand("branch.create", p).dump());
+        QCOMPARE(r.code, mg::wscli::kExitRefused);
+        QVERIFY(r.out.find("ws.cli.in_use") != std::string::npos);
+        QVERIFY(r.out.find("nothing was written") != std::string::npos);
+        held->lock->release();
+        QCOMPARE(runCli({"info", u8(ws_), "--json"}).json()["branches"].size(), std::size_t(2));
+    }
+
+    void validateCleanAndDamagedCopy() {
+        const Out ok = runCli({"validate", u8(ws_), "--json"});
+        QCOMPARE(ok.code, 0);
+        QCOMPARE(ok.json()["versionsChecked"].asInt(), std::int64_t(3));
+        // Damaged copy: everything after the first page overwritten.
+        const QString copyDir = tmp_.filePath("damaged.mgworkspace");
+        QVERIFY(QDir().mkpath(copyDir));
+        const QString copy = QDir(copyDir).filePath("workspace.sqlite");
+        QVERIFY(QFile::copy(QDir(ws_).filePath("workspace.sqlite"), copy));
+        {
+            QFile f(copy);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            const qint64 size = f.size();
+            QVERIFY(size > 8192);
+            QVERIFY(f.seek(4096));
+            QByteArray junk(static_cast<int>(size - 4096), static_cast<char>(0x5A));
+            QCOMPARE(f.write(junk), qint64(junk.size()));
+        }
+        const QByteArray before = fileHash(copy);
+        const Out bad = runCli({"validate", u8(copyDir)});
+        QCOMPARE(bad.code, mg::wscli::kExitValidation);
+        QVERIFY(bad.out.find("problem: ") != std::string::npos);
+        QCOMPARE(fileHash(copy), before);
+        // The original is still valid.
+        QCOMPARE(runCli({"validate", u8(ws_)}).code, 0);
+    }
+
+    void exportMgprojRoundtripsScoreHash() {
+        const QString out = tmp_.filePath("main.mgproj");
+        const Out r = runCli({"export", u8(ws_), "--out", u8(out), "--json"});
+        QCOMPARE(r.code, 0);
+        const std::string scoreHash = r.json()["scoreHash"].asString();
+        QVERIFY(isContentHash(scoreHash));
+        auto loaded = mg::loadProject(u8(out));
+        QVERIFY(loaded.ok());
+        QCOMPARE(contentHash(BlobKind::Score, mg::toJson(loaded.value()).dump()), scoreHash);
+        QVERIFY(!QFileInfo::exists(out + ".bak"));
+        QVERIFY(!QFileInfo::exists(out + ".tmp"));
+        // A named older version.
+        const mg::Json hist = runCli({"history", u8(ws_), "--json"}).json();
+        const std::string older = hist["revisions"].asArray()[1]["id"].asString();
+        const QString out2 = tmp_.filePath("older.json");
+        const Out r2 = runCli({"export", u8(ws_), "--revision", older, "--out", u8(out2), "--json"});
+        QCOMPARE(r2.code, 0);
+        QFile f(out2);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(contentHash(BlobKind::Score, f.readAll().toStdString()), r2.json()["scoreHash"].asString());
+        QVERIFY(r2.json()["scoreHash"].asString() != scoreHash);
+    }
+
+    void exportMidiParses() {
+        const QString out = tmp_.filePath("main.mid");
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(out)}).code, 0);
+        auto bytes = mg::midi::readFileBytes(u8(out));
+        QVERIFY(bytes.ok());
+        auto smf = mg::midi::readSmf(bytes.value());
+        QVERIFY(smf.ok());
+    }
+
+    void exportRefusals() {
+        const QString out = tmp_.filePath("twice.mgproj");
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(out)}).code, 0);
+        const QByteArray first = fileHash(out);
+        const Out again = runCli({"export", u8(ws_), "--branch", "idea", "--out", u8(out)});
+        QCOMPARE(again.code, mg::wscli::kExitRefused);
+        QVERIFY(again.err.find("--overwrite") != std::string::npos);
+        QCOMPARE(fileHash(out), first);
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(out), "--overwrite"}).code, 0);
+        const QString inside = QDir(ws_).filePath("inside.mid");
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(inside)}).code, mg::wscli::kExitRefused);
+        QVERIFY(!QFileInfo::exists(inside));
+        QCOMPARE(runCli({"export", u8(ws_), "--revision", "rev_00000000-0000-7000-8000-000000000000", "--out",
+                         u8(tmp_.filePath("x.mid"))}).code,
+                 mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(tmp_.filePath("x.wav"))}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"export", u8(ws_), "--out", u8(tmp_.filePath("no/such/dir/x.mid"))}).code, mg::wscli::kExitIo);
+    }
+
+    void createOnlyInNewOrEmptyDirectory() {
+        const QString fresh = tmp_.filePath("fresh.mgworkspace");
+        const Out c = runCli({"create", u8(fresh), "--title", "Fresh", "--json"});
+        QCOMPARE(c.code, 0);
+        QVERIFY(!c.json()["workspace"].asString().empty());
+        QCOMPARE(QString::fromStdString(runCli({"info", u8(fresh), "--json"}).json()["workspace"]["title"].asString()), QStringLiteral("Fresh"));
+        const QString busy = tmp_.filePath("busy");
+        QVERIFY(QDir().mkpath(busy));
+        QFile keep(QDir(busy).filePath("keep.txt"));
+        QVERIFY(keep.open(QIODevice::WriteOnly));
+        keep.write("mine");
+        keep.close();
+        QCOMPARE(runCli({"create", u8(busy), "--title", "X"}).code, mg::wscli::kExitRefused);
+        QCOMPARE(QDir(busy).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).size(), qsizetype(1));
+        QCOMPARE(runCli({"create", u8(ws_), "--title", "X"}).code, mg::wscli::kExitRefused);
+    }
+
+    void commandCommitsAsTheUser() {
+        const QString dir = tmp_.filePath("cmd.mgworkspace");
+        QCOMPARE(runCli({"create", u8(dir), "--title", "Cmd"}).code, 0);
+        const std::string token = runCli({"history", u8(dir), "--json"}).json()["revisions"].asArray()[0]["token"].asString();
+        mg::Json p = mg::Json::object();
+        p["branch"] = "main";
+        p["base"] = token;
+        p["kind"] = "manual_edit";
+        p["reason"] = "from a script";
+        p["score"] = mg::toJson(scoreWith(64));
+        p["actor"] = "agent:composer";
+        p["caller"] = "agent:composer";
+        mg::Json req = makeCommand("change.commit", p);
+        req["actor"] = "agent:composer";
+        const Out r = runCli({"command", u8(dir), "--request", "-"}, req.dump());
+        QCOMPARE(r.code, 0);
+        QVERIFY(r.json()["ok"].asBool());
+        const mg::Json hist = runCli({"history", u8(dir), "--json"}).json();
+        QCOMPARE(hist["revisions"].size(), std::size_t(2));
+        QCOMPARE(QString::fromStdString(hist["revisions"].asArray()[0]["author"].asString()), QStringLiteral("user"));
+        // The same (now stale) base token is refused and nothing is stored.
+        p["score"] = mg::toJson(scoreWith(65));
+        const Out stale = runCli({"command", u8(dir), "--request", "-"}, makeCommand("change.commit", p).dump());
+        QCOMPARE(stale.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(stale.json()["error"]["code"].asString()), QStringLiteral("ws.service.stale"));
+        QCOMPARE(runCli({"history", u8(dir), "--json"}).json()["revisions"].size(), std::size_t(2));
+        // The lock was released when the command ended.
+        auto again = ProjectLock::tryAcquire(u8(dir), "after");
+        QVERIFY(again.ok() && again->lock);
+    }
+
+    void commandRequestBounds() {
+        const std::string big(mg::wscli::kMaxRequestBytes + 10, ' ');
+        QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, big).code, mg::wscli::kExitParse);
+        QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, "{not json").code, mg::wscli::kExitParse);
+        QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, R"({"schema":"other","command":"branch.list"})").code, mg::wscli::kExitParse);
+        QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, makeCommand("no.such").dump()).code, mg::wscli::kExitParse);
+    }
+
+    void usageAndVersion() {
+        QCOMPARE(runCli({}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"frobnicate"}).code, mg::wscli::kExitUsage);
+        const Out v = runCli({"--version"});
+        QCOMPARE(v.code, 0);
+        QVERIFY(v.out.rfind("midigenesis_ws ", 0) == 0);
+        static_assert(mg::wscli::kExitRefused == 7, "contract exit code");
+    }
+};
+
+QTEST_GUILESS_MAIN(TestWsCli)
+#include "test_ws_cli.moc"

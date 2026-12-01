@@ -179,6 +179,46 @@ Result<LockAttempt> ProjectLock::tryAcquire(const std::string& workspaceDir, con
     return out;
 }
 
+Result<LockProbe> probeLock(const std::string& workspaceDir) {
+    using R = Result<LockProbe>;
+    if (!QFileInfo(QString::fromUtf8(workspaceDir.c_str())).isDir()) return R::fail("ws.lock.dir", "the workspace directory does not exist");
+    LockProbe out;
+    const std::wstring path = lockPathOf(workspaceDir);
+    // Read access only and OPEN_EXISTING: the probe never creates, truncates or writes the lock file.
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                           FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        if (GetLastError() == ERROR_FILE_NOT_FOUND) {
+            out.message = "No session holds the workspace.";
+            return out;
+        }
+        return R::fail("ws.lock.io", lastErrorText("cannot open the workspace lock file"));
+    }
+    out.lockFileExists = true;
+    OVERLAPPED ov{};
+    ov.OffsetHigh = kLockOffsetHigh;
+    // A shared lock fails immediately while a writer holds the exclusive lock; when it succeeds it is released at once.
+    const bool shared = LockFileEx(h, LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov) != 0;
+    const DWORD lockError = shared ? 0 : GetLastError();
+    if (shared) UnlockFileEx(h, 0, 1, 0, &ov);
+    auto text = readDescription(h);
+    CloseHandle(h);
+    if (!shared && lockError != ERROR_LOCK_VIOLATION && lockError != ERROR_IO_PENDING)
+        return R::fail("ws.lock.io", "cannot probe the workspace lock (Windows error " + std::to_string(lockError) + ")");
+    bool readable = true;
+    out.holder = text.ok() ? parseDescription(text.value(), readable) : std::nullopt;
+    out.descriptionReadable = text.ok() && readable;
+    out.held = !shared;
+    if (out.held)
+        out.message = out.holder ? "The workspace is open in another MidiGenesis session (" + describe(*out.holder) + ")."
+                                 : "The workspace is open in another session.";
+    else if (out.holder && !out.holder->released)
+        out.message = "No session holds the workspace; the previous session (" + describe(*out.holder) + ") ended without closing it.";
+    else
+        out.message = "No session holds the workspace.";
+    return out;
+}
+
 Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std::string& appVersion) {
     auto attempt = ProjectLock::tryAcquire(dir, appVersion);
     if (!attempt.ok()) return attempt.error();
