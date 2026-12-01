@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "text_scale.h"
+#include "motion_prefs.h"
 
 #include "midigenesis/export/production_midi.h"
 
@@ -98,6 +99,13 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
+    // after the shell and its views exist.
+    {
+        const MotionPreferences prefs(settingsPath());
+        applyReducedMotion(prefs.reduceMotion());
+        applyFollowPlayhead(prefs.followPlayhead());
+    }
 }
 
 MainWindow::~MainWindow() {
@@ -627,6 +635,10 @@ void MainWindow::buildMenus() {
     act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
     auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
+    // MG-536: playhead following is a separate, stored choice (paging is a jump, not an animation).
+    auto* fp = act(view, tr("&Follow playhead"), "actionFollowPlayhead", QKeySequence(), [this] { setFollowPlayhead(!followPlayhead_); });
+    fp->setCheckable(true);
+    fp->setChecked(true);
     // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.
     textScale_ = new TextScaleController(settingsPath(), this);
     textScale_->load();
@@ -748,7 +760,7 @@ bool MainWindow::restoreLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value("window/state").toByteArray());
     applyTheme(s->value("ui/theme", "light").toString());
-    setReducedMotion(s->value("ui/reducedMotion", false).toBool());
+    applyReducedMotion(s->value("ui/reducedMotion", MotionPreferences(settingsPath()).reduceMotion()).toBool());
     return ok;
 }
 
@@ -773,12 +785,25 @@ void MainWindow::applyTheme(const QString& name) {
 }
 
 void MainWindow::setReducedMotion(bool on) {
+    MotionPreferences(settingsPath()).setReduceMotion(on);  // MG-536: stored at once, not only by Save layout
+    applyReducedMotion(on);
+}
+
+void MainWindow::applyReducedMotion(bool on) {
     reducedMotion_ = on;
-    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !on);
-    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !on);
-    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !on);
-    setAnimated(!on);
+    applyMotion(this, on);  // MG-536: all 6 widget effects and dock animation
     if (auto* a = findChild<QAction*>("actionReducedMotion")) a->setChecked(on);
+}
+
+void MainWindow::setFollowPlayhead(bool on) {
+    MotionPreferences(settingsPath()).setFollowPlayhead(on);
+    applyFollowPlayhead(on);
+}
+
+void MainWindow::applyFollowPlayhead(bool on) {
+    followPlayhead_ = on;
+    applyFollow(this, shell_ ? &shell_->playhead() : nullptr, on);
+    if (auto* a = findChild<QAction*>("actionFollowPlayhead")) a->setChecked(on);
 }
 
 bool MainWindow::checkRecovery() {

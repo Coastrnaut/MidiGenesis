@@ -150,6 +150,9 @@ public:
     QString theme() const { return theme_; }
     void setReducedMotion(bool on);
     bool reducedMotion() const { return reducedMotion_; }
+    // MG-536: View > Follow playhead (shell shared playhead and layered rolls); stored at once.
+    void setFollowPlayhead(bool on);
+    bool followPlayhead() const { return followPlayhead_; }
 
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
@@ -251,6 +254,9 @@ private:
     friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
     bool reducedMotion_ = false;
+    bool followPlayhead_ = true;  // MG-536
+    void applyReducedMotion(bool on);
+    void applyFollowPlayhead(bool on);
     TextScaleController* textScale_ = nullptr;  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;

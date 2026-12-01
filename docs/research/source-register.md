@@ -4236,6 +4236,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-535: View > Text size with Follow Windows (default) and 100..225 %; the preference is stored at once per user; the prompt wraps with at least 3 lines; the status bar exposes the full notice as tooltip and accessible description.
 - Informs: MG-535
 
+**S713** Microsoft (living page). *SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIMATION*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-536 research); the Accessibility parameters table was read; the last 1.6 KB of the page were not read.).
+
+- Claim (Parameters, uiAction, Accessibility parameters table (SPI_GETCLIENTAREAANIMATION)): SPI_GETCLIENTAREAANIMATION (0x1042) determines whether animations are enabled; pvParam receives a BOOL that is TRUE when animations are enabled; the page notes that flashing, blinking, flickering and moving content can cause seizures in people with photosensitive epilepsy and that this flag tells whether such animations were disabled in the client area; not supported on Windows Server 2003 and XP/2000.
+- Method: API reference.
+- Limitations / opposing findings: The page does not say how often the value changes or how to be told of a change while running (only that setters can broadcast WM_SETTINGCHANGE); this feature reads it at window start only.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Starting with reduced motion when Windows animations are off, and storing the person's own choice at once, removes non-essential motion for people who already asked Windows for it, without an extra step.
+- Alternatives: Qt QAccessibilityHints motion preference (Qt 6.12+, not in the 6.11 kit); ignore the system setting (previous behaviour).
+- Test: tests/gui/test_reduced_motion.cpp
+- Decision: MG-536: without a stored choice the studio follows SPI_GETCLIENTAREAANIMATION; View > Reduce motion turns off the 6 widget effects and dock animation and is stored at once; View > Follow playhead is a separate stored choice.
+- Informs: MG-536
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4588,6 +4600,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-396 | S678, S679 |
 | MG-530 | S710, S711 |
 | MG-535 | S712 |
+| MG-536 | S713 |
 
 ## Excluded candidates (not counted)
 

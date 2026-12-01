@@ -47,6 +47,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |
 | `actionReducedMotion` | View > Reduce motion | window | none | Alt+V, M |
+| `actionFollowPlayhead` | View > Follow playhead | window | none | Alt+V, F |
 | `actionInstrumentPreview` | View > Instrument preview | window | none | Alt+V, I |
 | `actionInstrumentBrowser` | View > Instrument browser | window | none | Alt+V, B |
 | `actionTrackMixer` | View > Track mixer | window | none | Alt+V, K |
