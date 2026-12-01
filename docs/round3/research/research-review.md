@@ -168,6 +168,9 @@ them to be non-empty.
 | S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
+| S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
+| S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
+| S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |
 
 ## URL equivalences
 

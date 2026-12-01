@@ -25,6 +25,12 @@ struct SqliteWorkspaceStore::Impl {
     std::thread::id owner;
     bool readOnly = false;
     bool inTransaction = false;
+    DurabilityReport durability;  // MG-337: computed at open from the read-back settings
+    // MG-337/MG-338 test-only statement hook; active between a successful BEGIN IMMEDIATE and the end of that
+    // write transaction. Mutable: statement helpers take the Impl by const reference.
+    StatementHook hook;
+    mutable bool inWrite = false;
+    mutable int statementIndex = 0;
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -67,9 +73,16 @@ Status threadCheck(const Impl& impl) {
     return okStatus();
 }
 
+// Test-only fault point (StatementHook): every statement of a write transaction except ROLLBACK passes here first.
+std::optional<Error> hookFault(const Impl& impl, const std::string& sql) {
+    if (!impl.inWrite || !impl.hook || sql == "ROLLBACK") return std::nullopt;
+    return impl.hook(StatementInfo{++impl.statementIndex, sql});
+}
+
 // The only place SQL with values is executed: constant SQL text + bound parameters.
 Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_list<QVariant> binds = {}) {
     if (auto t = threadCheck(impl); !t.ok()) return t.error();
+    if (auto f = hookFault(impl, sql)) return *f;
     QSqlQuery q(impl.db());
     q.setForwardOnly(true);
     if (!q.prepare(QString::fromUtf8(sql))) return mapError(q.lastError(), "prepare failed");
@@ -81,6 +94,7 @@ Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_lis
 // Constant statements without values (transaction control, pragmas, embedded migration DDL).
 Status runPlain(const Impl& impl, const QString& sql) {
     if (auto t = threadCheck(impl); !t.ok()) return t.error();
+    if (auto f = hookFault(impl, sql.toStdString())) return *f;
     QSqlQuery q(impl.db());
     if (!q.exec(sql)) return mapError(q.lastError(), "statement failed");
     return okStatus();
@@ -357,6 +371,7 @@ public:
     ~SqlTransaction() override {
         if (!done_) (void)runPlain(impl_, QStringLiteral("ROLLBACK"));
         impl_.inTransaction = false;
+        impl_.inWrite = false;
     }
     MG_SQL_READ_METHODS
     const BlobStore& blobs() override { return blobs_; }
@@ -425,8 +440,10 @@ public:
         auto s = runPlain(impl_, QStringLiteral("COMMIT"));
         if (!s.ok()) {
             (void)runPlain(impl_, QStringLiteral("ROLLBACK"));
+            impl_.inWrite = false;
             return s;
         }
+        impl_.inWrite = false;
         return okStatus();
     }
 
@@ -494,6 +511,32 @@ Status migrate(Impl& impl, int userVersion) {
     return okStatus();
 }
 
+// MG-337: the latest durability.verified event must describe this connection's effective modes. Appended (own
+// transaction, before the store is returned) only when it differs or is absent, so identical reopens - e.g. reader
+// threads opening their own store - never queue behind the single writer for the write lock.
+Status recordDurability(Impl& impl) {
+    const std::string payload = durabilityEventPayload(impl.durability);
+    auto latest = runSql(impl, "SELECT payload FROM events WHERE kind = ? ORDER BY seq DESC LIMIT 1",
+                         {text(std::string(kDurabilityEventKind))});
+    if (!latest.ok()) return latest.error();
+    if (latest.value().next() && str(latest.value().value(0)) == payload) return okStatus();
+    latest.value().finish();
+    auto id = processIdGenerator().next<IdKind::Event>();
+    if (!id.ok()) return id.error();
+    if (auto s = runPlain(impl, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s;
+    auto ins = runSql(impl, "INSERT INTO events (id, kind, subject, payload, created_at) VALUES (?, ?, NULL, ?, ?)",
+                      {text(id.value().str()), text(std::string(kDurabilityEventKind)), text(payload), timeText(utcNow())});
+    if (!ins.ok()) {
+        (void)runPlain(impl, QStringLiteral("ROLLBACK"));
+        return ins.error();
+    }
+    if (auto s = runPlain(impl, QStringLiteral("COMMIT")); !s.ok()) {
+        (void)runPlain(impl, QStringLiteral("ROLLBACK"));
+        return s;
+    }
+    return okStatus();
+}
+
 }  // namespace
 
 SqliteWorkspaceStore::SqliteWorkspaceStore(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
@@ -551,10 +594,19 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (userVersion.value() > kSchemaVersion)
         return R::fail("ws.schema.newer", "workspace schema " + std::to_string(userVersion.value()) + " was written by a newer MidiGenesis");
 
-    // Connection settings, outside any transaction, then read back (effective values, not requests).
+    // Connection settings, outside any transaction, then read back (effective values, not requests). MG-337: the
+    // rollback journal is requested only when WAL did not take effect and the caller explicitly chose the fallback.
     if (!options.readOnly) {
-        auto jm = pragmaText(im, "PRAGMA journal_mode = WAL");
-        if (!jm.ok()) return jm.error();
+        if (!options.simulateWalUnavailableForTest) {
+            auto wal = pragmaText(im, "PRAGMA journal_mode = WAL");
+            if (!wal.ok()) return wal.error();
+        }
+        auto current = pragmaText(im, "PRAGMA journal_mode");
+        if (!current.ok()) return current.error();
+        if (current.value() != "wal" && options.allowRollbackFallback) {
+            auto del = pragmaText(im, "PRAGMA journal_mode = DELETE");
+            if (!del.ok()) return del.error();
+        }
     }
     if (auto s = runPlain(im, QStringLiteral("PRAGMA synchronous = FULL")); !s.ok()) return s.error();
     if (auto s = runPlain(im, QStringLiteral("PRAGMA foreign_keys = ON")); !s.ok()) return s.error();
@@ -564,11 +616,15 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (!jm.ok()) return jm.error();
     if (!sync.ok()) return sync.error();
     if (!fk.ok()) return fk.error();
-    if (jm.value() != "wal" || sync.value() != 2 || fk.value() != 1)
-        return R::fail("ws.store.pragma", "effective settings journal_mode=" + jm.value() + " synchronous=" + std::to_string(sync.value()) +
-                                              " foreign_keys=" + std::to_string(fk.value()) + " (required wal, 2, 1)");
+    EffectiveModes modes{version.value(), jm.value(), sync.value(), fk.value() == 1, options.readOnly};
+    DurabilityRequest request{options.readOnly, options.allowRollbackFallback, isNetworkPath(path)};
+    DurabilityReport report = assessDurability(modes, request);
+    if (report.refusal) return *report.refusal;
+    im.durability = report;
 
     if (auto s = migrate(im, userVersion.value()); !s.ok()) return s.error();
+    if (!options.readOnly)
+        if (auto s = recordDurability(im); !s.ok()) return s.error();
     return store;
 }
 
@@ -594,10 +650,15 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
     if (auto s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s.error();
     impl_->inTransaction = true;
+    impl_->inWrite = true;
+    impl_->statementIndex = 0;
     return std::unique_ptr<StoreTransaction>(std::make_unique<SqlTransaction>(*impl_));
 }
 
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
+
+const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
+void SqliteWorkspaceStore::setStatementHookForTest(StatementHook hook) { impl_->hook = std::move(hook); }
 
 Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     SqliteDiagnostics d;

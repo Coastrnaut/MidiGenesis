@@ -6,13 +6,15 @@ file read-only with Python's own sqlite3 module (a different SQLite build than Q
 code: WAL journal mode, application_id, user_version, integrity_check, foreign_key_check, the MG-319 table set, the
 recorded migration hash (SHA-256 of the LF-normalised DDL), every blob's content address
 (SHA-256 of b"mgblob1 <kind> <size>\\0" + data), strictly increasing revision sequences, every branch head chain
-reaching sequence 1 along first parents, and the counts the fixture reported.
+reaching sequence 1 along first parents, the counts the fixture reported, and (MG-337) the recorded durability.verified
+event against the journal mode this reader sees.
 
 Usage: python -I tests/scripts/test_workspace_sqlite_oracle.py <fixture-exe> <work-dir>
 Prints "workspace_sqlite_oracle: OK ..." and exits 0, or prints FAIL lines and exits 1. Offline; test-time only.
 """
 import hashlib
 import json
+import re
 import sqlite3
 import subprocess
 import sys
@@ -85,6 +87,19 @@ def main() -> int:
     check(one("SELECT count(*) FROM checkpoints") == expected["checkpoints"], "checkpoint count")
     draft = con.execute("SELECT b.kind FROM checkpoints c JOIN blobs b ON b.hash = c.draft_hash").fetchall()
     check(draft == [("draft",)], "checkpoint draft blob missing")
+    # MG-337: the writable open recorded its effective durability modes; the persistent journal mode must equal what
+    # this independent reader sees (synchronous and foreign_keys are per-connection settings, checked for value only).
+    dur = [row[0] for row in con.execute("SELECT payload FROM events WHERE kind = 'durability.verified' ORDER BY seq")]
+    check(len(dur) >= 1, "no durability.verified event recorded")
+    if dur:
+        rec = json.loads(dur[-1])
+        check(set(rec) == {"actor", "class", "engine", "foreign_keys", "journal_mode", "synchronous", "warnings"},
+              f"durability payload keys {sorted(rec)}")
+        check(rec.get("journal_mode") == one("PRAGMA journal_mode"), "recorded journal mode differs from the file's")
+        check(rec.get("class") == "durable" and rec.get("synchronous") in (2, 3) and rec.get("foreign_keys") is True,
+              f"durability record {rec}")
+        check(re.fullmatch(r"\d+\.\d+\.\d+", str(rec.get("engine"))) is not None, "engine version format")
+        check(all(str(work) not in p and "workspace.sqlite" not in p for p in dur), "durability record contains a path")
     con.close()
     for f in fails:
         print("FAIL", f)

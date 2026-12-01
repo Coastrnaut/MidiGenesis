@@ -2566,6 +2566,43 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-489
 
 
+### Round 3 durability and crash recovery sources (MG-337..MG-341) (3)
+
+Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S550** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Result and Error Codes*. sqlite.org. No DOI; <https://www.sqlite.org/rescode.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Section 2 Primary Result Codes versus Extended Result Codes; section 6 Result Code Meanings (SQLITE_BUSY, SQLITE_READONLY, SQLITE_IOERR, SQLITE_FULL, SQLITE_CANTOPEN)): Result codes are 32-bit integers whose least significant 8 bits are the primary code and whose higher bits refine it (extended codes); SQLITE_BUSY means a conflicting lock is held by another connection, SQLITE_IOERR an operating-system I/O error, SQLITE_FULL a write failed because the disk is full, SQLITE_CANTOPEN an unopenable file and SQLITE_READONLY a missing write permission.
+- Limitations / opposing findings: Living document; Qt Sql exposes the native code as text, so the adapter maps only primary codes; specific extended codes are not distinguished.
+- Provenance / licence: SQLite documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Typed, stable failure codes let the save status say what failed and what is safe without parsing engine messages.
+- Alternatives: Showing raw engine messages (rejected: unstable, may contain paths); a single generic error (rejected: not actionable).
+- Test: tests/workspace_qt/test_workspace_durability.cpp faultAtCommitIsSticky; tests/core_standalone/workspace_durability_check.cpp
+- Decision: MG-337: save failures are typed by the primary code (low 8 bits) as ws.store.busy, ws.store.io, ws.store.disk_full, ws.store.permission or ws.store.corrupt; any failed commit makes the save status failed and sticky.
+- Informs: MG-337
+
+**S551** Microsoft (living document (page dated 2018-12-05)). *FlushFileBuffers function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Remarks): WriteFile normally writes to an operating-system buffer that is written to the device later; FlushFileBuffers writes the buffered data of one file to the device, can be inefficient after every write because of disk caching interactions, and applications needing critical data on persistent media are pointed to unbuffered write-through I/O instead.
+- Limitations / opposing findings: Describes the Windows API contract, not what a particular drive's own cache does after acknowledging the flush; no statement about power loss.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Separating process-level evidence from hardware behaviour keeps the saved indicator truthful without overclaiming.
+- Alternatives: Claiming zero data loss (rejected: not provable by software tests); adding write-through file flags (rejected: the engine already syncs on commit in FULL mode, S361).
+- Test: docs/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions
+- Decision: MG-337: durability evidence is limited to process kill and simulated I/O faults; the save status says saved after a verified commit, and no power-cut or hardware guarantee is claimed (consistent with S368).
+- Informs: MG-337, MG-338
+
+**S552** Thanumalayan Sankaranarayana Pillai; Vijay Chidambaram; Ramnatthan Alagappan; Samer Al-Kiswany; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau (2014). *All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications*. 11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14), pp. 433-448. No DOI; <https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai>. Accessed 2026-11-30; verification: abstract (USENIX presentation page with abstract, read-only fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Abstract): Application update protocols depend on file-system persistence properties that differ widely between file systems; the authors' tools (BOB to probe file systems, ALICE to analyse application protocols) found 60 crash vulnerabilities across eleven widely used applications including databases.
+- Limitations / opposing findings: Abstract-level verification; Linux file systems, not NTFS; results date from 2014 and may not reflect current engine versions.
+- Provenance / licence: Copyrighted paper; citation and own-words paraphrase only; PDF not downloaded.
+- Design hypothesis: A single, well-tested transactional engine with verified settings is safer than hand-written multi-file update protocols (the old .mgproj + journal).
+- Alternatives: Own file-based journal (rejected: exactly the protocol class the paper found fragile).
+- Test: tests/workspace_qt/test_workspace_durability.cpp; MG-338 fault matrix
+- Decision: MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.
+- Informs: MG-337, MG-338
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2752,10 +2789,12 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
+| MG-337 | S550, S551, S552 |
+| MG-338 | S551, S552 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
-| MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

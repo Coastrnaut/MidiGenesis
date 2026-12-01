@@ -95,6 +95,16 @@ std::uint64_t WriterQueue::completed() const {
 }
 
 namespace {
+// MG-337: a mutation job is "saving" from the moment it runs on the writer thread; it is finished with the service's
+// result, which exists only after the store commit returned (or failed).
+template <class T, class F>
+Result<T> tracked(SaveTracker* tracker, F&& run) {
+    if (tracker) tracker->beginSave();
+    Result<T> r = run();
+    if (tracker) tracker->finish(r);
+    return r;
+}
+
 // MG-326: publish the branch's committed head (a verified snapshot taken on the writer thread, after the commit).
 // A snapshot failure leaves the commit result unchanged; the next successful publication supersedes.
 void publishBranch(ReadModelPublisher* publisher, WorkspaceService& s, const std::string& branch) {
@@ -105,10 +115,11 @@ void publishBranch(ReadModelPublisher* publisher, WorkspaceService& s, const std
 }  // namespace
 
 void WriterQueue::setPublisher(ReadModelPublisher* publisher) { publisher_ = publisher; }
+void WriterQueue::setSaveTracker(SaveTracker* tracker) { tracker_ = tracker; }
 
 std::future<Result<CommitResult>> WriterQueue::commit(ChangeRequest request, Actor caller) {
     return submit<CommitResult>([this, request = std::move(request), caller = std::move(caller)](WorkspaceService& s) {
-        auto r = s.commit(request, caller);
+        auto r = tracked<CommitResult>(tracker_.load(), [&] { return s.commit(request, caller); });
         if (r.ok()) publishBranch(publisher_.load(), s, request.branch);
         return r;
     });
@@ -117,7 +128,7 @@ std::future<Result<CommitResult>> WriterQueue::commit(ChangeRequest request, Act
 std::future<Result<CommitResult>> WriterQueue::restore(std::string branch, std::string baseToken, std::string target, ChangeKind kind,
                                                        std::string reason, Actor caller) {
     return submit<CommitResult>([=, this](WorkspaceService& s) {
-        auto r = s.restore(branch, baseToken, target, kind, reason, caller);
+        auto r = tracked<CommitResult>(tracker_.load(), [&] { return s.restore(branch, baseToken, target, kind, reason, caller); });
         if (r.ok()) publishBranch(publisher_.load(), s, branch);
         return r;
     });
@@ -125,7 +136,7 @@ std::future<Result<CommitResult>> WriterQueue::restore(std::string branch, std::
 
 std::future<Result<BranchRecord>> WriterQueue::createBranch(std::string name, BranchKind kind, std::string from, Actor caller) {
     return submit<BranchRecord>([=, this](WorkspaceService& s) {
-        auto r = s.createBranch(name, kind, from, caller);
+        auto r = tracked<BranchRecord>(tracker_.load(), [&] { return s.createBranch(name, kind, from, caller); });
         if (r.ok()) publishBranch(publisher_.load(), s, r->name);
         return r;
     });
@@ -133,7 +144,9 @@ std::future<Result<BranchRecord>> WriterQueue::createBranch(std::string name, Br
 
 std::future<Result<CheckpointRecord>> WriterQueue::checkpoint(std::string branch, CheckpointReason reason, std::optional<std::string> draft,
                                                               Actor caller) {
-    return submit<CheckpointRecord>([=](WorkspaceService& s) { return s.checkpoint(branch, reason, draft, caller); });
+    return submit<CheckpointRecord>([=, this](WorkspaceService& s) {
+        return tracked<CheckpointRecord>(tracker_.load(), [&] { return s.checkpoint(branch, reason, draft, caller); });
+    });
 }
 
 std::future<Result<Snapshot>> WriterQueue::snapshot(std::string branch) {
