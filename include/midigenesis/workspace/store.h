@@ -135,6 +135,9 @@ struct JournalEntry {
     std::optional<Resolution> resolution;
     std::optional<std::string> resolvedBy;  // Actor label, 1..32 bytes
     UtcTime createdAt, updatedAt;
+    // Migration 0006: the MG-485 provider ledger attempt that holds this request's money reservation (at most one
+    // journal entry per provider attempt). When set, the ledger row is the single accounting truth for the charge.
+    std::optional<ProviderAttemptId> providerAttempt;
 };
 
 // One row of `sessions` (schema 0001). The single session record type of the storage port: the MG-338..341 request
