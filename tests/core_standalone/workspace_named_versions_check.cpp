@@ -153,7 +153,7 @@ int checkRefusals() {
     CHECK(!s.nameVersion("rev_not-an-id", "Ghost", Actor::user()).ok());
     // Only the person names or removes.
     CHECK(CODE(s.nameVersion(v1.str(), "By agent", Actor::agent("arranger")), "ws.service.not_permitted"));
-    CHECK(CODE(s.nameVersion(v1.str(), "By system", Actor::system()), "ws.service.not_permitted"));
+    CHECK(CODE(s.nameVersion(v1.str(), "By system", Actor{ActorKind::System, {}}), "ws.service.not_permitted"));
     CHECK(s.nameVersion(v1.str(), "Keep", Actor::user()).ok());
     CHECK(CODE(s.removeVersionName("Keep", Actor::agent("arranger")), "ws.service.not_permitted"));
     // Read-only workspace.
