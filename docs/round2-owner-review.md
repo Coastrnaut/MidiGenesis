@@ -17,7 +17,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-092 | real rendered audio comparison | pending | Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed |
 | MG-099 | real audio device smoke | pending | Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending |
 | MG-104 | observed DAW imports | blocked | No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending |
-| MG-123 | clean Windows VM launch | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
+| MG-123 | clean Windows VM launch | pending | Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action). |
 | MG-127 | human listening review | pending | Human listening review not performed. |
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | not started |

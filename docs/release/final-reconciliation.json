@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "e248f8f4596a12e9c99b6fee21baaf967aaa47f6",
+  "revision": "109dd8bb2f24926c0a1abfbbaca3039aeecfbbf9",
   "result": "complete",
   "plan_count": 301,
   "ledger_count": 301,
@@ -30,8 +30,8 @@
   "evidence": {
     "passed": 299,
     "checks_verified": 2157,
-    "logs_verified": 241,
-    "real_passes": 8,
+    "logs_verified": 242,
+    "real_passes": 9,
     "round1_outside_history": 131,
     "round1_revisions_outside_history": 15
   },
@@ -182,11 +182,11 @@
     {
       "id": "MG-142",
       "scope": "real CI and MusicXML validation",
-      "state": "blocked",
+      "state": "pass",
       "kinds": [
-        "ci+xsd"
+        "real-integration"
       ],
-      "note": "Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made."
+      "note": "Owner approved the MusicXML 4.0 XSDs (2026-12-01); 10/10 exports valid under MSXML 6 and .NET System.Xml.Schema against the official W3C v4.0 schemas (hashes equal the vendored copy); negative control rejected; hosted CI pass on run 46370442125 kept"
     },
     {
       "id": "MG-181",
@@ -263,8 +263,10 @@
       "id": "MG-299",
       "scope": "clean Windows VM",
       "state": "pending",
-      "kinds": [],
-      "note": "Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step)."
+      "kinds": [
+        "owner-step"
+      ],
+      "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
     }
   ],
   "blocked": [
@@ -287,12 +289,13 @@
     "count": 280,
     "note": "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation",
     "states": {
-      "pending": 280
+      "pass": 206,
+      "pending": 74
     }
   },
   "history": {
-    "revision": "e248f8f4596a12e9c99b6fee21baaf967aaa47f6",
-    "commits": 204,
+    "revision": "109dd8bb2f24926c0a1abfbbaca3039aeecfbbf9",
+    "commits": 667,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -306,11 +309,10 @@
     "Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.",
     "Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.",
     "Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason",
-    "Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.",
     "Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.",
     "Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).",
     "Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).",
-    "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step).",
+    "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)",
     "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
     "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."

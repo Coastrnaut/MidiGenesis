@@ -12643,14 +12643,8 @@
       "real_validation": {
         "state": "pending",
         "scope": "clean Windows VM launch",
-        "evidence": [
-          {
-            "kind": "owner-step",
-            "path": "docs/guides/owner-validation.md",
-            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
-          }
-        ],
-        "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
+        "evidence": [],
+        "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action)."
       },
       "next_action": "run Spec Kit workflow and implement"
     },
@@ -15021,11 +15015,6 @@
         "state": "pass",
         "scope": "real CI and MusicXML validation",
         "evidence": [
-          {
-            "kind": "ci+xsd",
-            "path": ".autonomy/evidence/MG-142/ci-run-46370442125.json",
-            "sha256": "57d9b9415075839f1df5ad0b318323bc8857fccc45efca08f969bf44251a69a4"
-          },
           {
             "kind": "real-integration",
             "path": ".autonomy/evidence/MG-142/owner-xsd-20261201/xsd-validation-notes.md",
