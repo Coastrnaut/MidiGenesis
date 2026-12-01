@@ -1595,7 +1595,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).
 - Test: tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.
 - Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
-- Informs: MG-512, MG-513
+- Informs: MG-512, MG-513, MG-442
 
 **S482** FluidSynth project (living document). *FluidSynth API reference: MIDI Channel Messages*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__midi__messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)).
 
@@ -1764,7 +1764,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Named alternatives share the project's content store; bounded per-branch automatic backups are listed newest first; restore/revert asks for confirmation and creates a new revision; the main line can never be removed (MG-377..MG-391).
 - Alternatives: Unbounded backups (storage growth); destructive revert without confirmation; deletable main line.
 - Test: MG-380/MG-386/MG-389 tests: named versions share blobs; automatic backups are bounded and listed newest first; restore asks for confirmation and creates a new revision; deleting the main branch is refused.
-- Informs: MG-306
+- Informs: MG-306, MG-442
 
 **S323** Bitwig GmbH (2026 (latest guide; images tagged v2.4)). *Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode*. Bitwig Studio User Guide (online, latest). No DOI; <https://www.bitwig.com/userguide/latest/working_with_note_events/>. Accessed 2026-11-30; verification: official page (Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.).
 
@@ -3202,6 +3202,20 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
 - Informs: MG-420
 
+### Round 3 arrangement template sources (MG-442)
+
+**S620** Apple Inc. (2018 (Logic Pro X 10.4 guide, archived help page)). *Logic Pro X User Guide (10.4): Edit arrangement markers*. help.apple.com, Logic Pro X User Guide. No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpf7c0a3d7.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-442 research); the current support.apple.com version of the same article returned only the guide's table of contents and is not relied on.).
+
+- Claim (Edit arrangement markers: move, copy, replace and delete arrangement markers; note on locked tracks): Moving or copying an arrangement marker moves or copies everything in that section of the project - all regions, markers on every track and automation points; dropping a marker onto another swaps the two sections with their content; deleting or moving a marker closes the gap; locked tracks should be unlocked before editing arrangement markers.
+- Limitations / opposing findings: Describes an older Logic Pro version's product behaviour, not an evaluation of usability; MidiGenesis re-arranges into a new alternative instead of editing the project in place.
+- Provenance / licence: Apple documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: Musicians expect section-level rearrangement to carry every track's material, and a lock to stop it rather than be silently bypassed.
+- Alternatives: Notes-only rearrangement (rejected: harmony and controllers desynchronise); skipping locked tracks silently (rejected: hidden partial result).
+- Test: tests/core_standalone/arrangement_templates_check.cpp (placement oracle; lock refusals)
+- Decision: MG-442: a template section receives all material owned by its source section (notes, controller events, chords, key context on every track); adaptation fails closed and lists the locks it would break instead of skipping locked tracks.
+- Informs: MG-442
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3451,6 +3465,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-439 | S572 |
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
+| MG-442 | S620, S322, S481 |
 
 ## Excluded candidates (not counted)
 

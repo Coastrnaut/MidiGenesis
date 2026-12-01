@@ -47,7 +47,7 @@ them to be non-empty.
 | S317 | How to Conduct a Heuristic Evaluation | official page | 2026-11-30 | MG-305 |
 | S320 | Live 12 Reference Manual, chapter 10 Editing MIDI (10.8 Multi-Clip ... | official page | 2026-11-30 | MG-306 |
 | S321 | Cubase Pro 16 Operation Manual: Handling Several MIDI Parts (Multip... | official page | 2026-11-30 | MG-306 |
-| S322 | Logic Pro User Guide for Mac: Use project alternatives and backups | official page | 2026-11-30 | MG-306 |
+| S322 | Logic Pro User Guide for Mac: Use project alternatives and backups | official page | 2026-11-30 | MG-306, MG-442 |
 | S323 | Bitwig Studio User Guide, chapter 11 Working with Note Events: Laye... | official page | 2026-11-30 | MG-306 |
 | S324 | Bitwig Studio 6.0 Release Notes (Detail Editor layered editing and ... | official page | 2026-11-30 | MG-306 |
 | S325 | FL Studio Online Manual: Piano roll (ghost notes, ghost channels, e... | official page | 2026-11-30 | MG-306 |
@@ -169,7 +169,7 @@ them to be non-empty.
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
 | S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519 |
-| S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513 |
+| S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513, MG-442 |
 | S482 | FluidSynth API reference: MIDI Channel Messages | official page | 2026-11-30 | MG-514, MG-515 |
 | S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |
 | S484 | General MIDI Level 1 | official page | 2026-11-30 | MG-515 |
@@ -222,6 +222,7 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
+| S620 | Logic Pro X User Guide (10.4): Edit arrangement markers | official page | 2026-11-30 | MG-442 |
 
 ## URL equivalences
 

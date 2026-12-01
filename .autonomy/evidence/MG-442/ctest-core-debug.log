@@ -1,0 +1,35 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3139ac6dc0c37cfe/build/windows-msvc-core
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start  33: core.workspace_read_model_standalone
+      Start 304: core.workspace_document_bridge_standalone
+      Start 305: core.workspace_plan_bridge_standalone
+      Start 306: core.workspace_workbench_bridge_standalone
+      Start 307: core.workspace_session_record_standalone
+      Start 308: core.mcp_song_workspace_standalone
+      Start 309: core.section_edit
+      Start 313: core.energy_curve
+      Start 314: core.arrangement_templates
+ 1/15 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.52 sec
+ 2/15 Test  #27: core.workspace_service_standalone ............   Passed    0.44 sec
+ 3/15 Test  #26: core.workspace_blob_standalone ...............   Passed    0.48 sec
+ 4/15 Test  #24: core.workspace_schema_standalone .............   Passed    0.57 sec
+ 5/15 Test #307: core.workspace_session_record_standalone .....   Passed    0.23 sec
+ 6/15 Test #313: core.energy_curve ............................   Passed    0.09 sec
+ 7/15 Test #304: core.workspace_document_bridge_standalone ....   Passed    0.38 sec
+ 8/15 Test #305: core.workspace_plan_bridge_standalone ........   Passed    0.34 sec
+ 9/15 Test #308: core.mcp_song_workspace_standalone ...........   Passed    0.28 sec
+10/15 Test #309: core.section_edit ............................   Passed    0.41 sec
+11/15 Test  #23: core.workspace_identity_standalone ...........   Passed    1.30 sec
+12/15 Test  #33: core.workspace_read_model_standalone .........   Passed    1.54 sec
+13/15 Test #306: core.workspace_workbench_bridge_standalone ...   Passed    1.54 sec
+14/15 Test #314: core.arrangement_templates ...................   Passed    1.99 sec
+      Start  28: core.workspace_writer_standalone
+15/15 Test  #28: core.workspace_writer_standalone .............   Passed    4.29 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   6.93 sec
