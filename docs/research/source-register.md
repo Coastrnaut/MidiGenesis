@@ -2926,6 +2926,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: WheelNavigator accumulates angleDelta per action; zoom moves one ladder step per 120 units; scrolling moves 3 rows (vertical) or 48 logical pixels (horizontal) per 120 units with remainders kept.
 - Informs: MG-418
 
+**S566** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.2 Selecting Notes and Timespan*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-419); section 10.5.2 read.)
+
+- Claim (10.5.2 Selecting Notes and Timespan): Clicking a note selects it; dragging over notes or an empty area selects the notes inside the dragged area or timespan; Shift adds notes and Shift-click on a selected note removes it; Shift-clicking a key of the piano ruler selects all notes of that key; with the keyboard, Ctrl with Up/Down selects the nearest note and adding Shift extends the selection, Ctrl+A selects all and Escape deselects; Shift with Left/Right selects a timespan.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; it uses Shift for both adding and removing, unlike the Windows Ctrl toggle convention adopted here; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Rectangle (marquee) and timespan selection, key-row selection, keyboard note stepping with extend, select all and Escape to clear cover the common selection tasks with mouse and keyboard equivalents.
+- Alternatives: Click-only selection; free-form lasso polygon only.
+- Test: core.pianoroll_selection (rectangle/range/key-row selection, modifiers, keyboard stepping, clear; mouse-keyboard equivalence); test_layered_roll_selection.
+- Decision: Selection tools: rectangle drag on empty space, time range (Alt drag) and pitch-row selection, Shift extend / Ctrl toggle, Ctrl+Up/Down/Left/Right nearest-note stepping (Shift extends), Ctrl+A, Escape clears; all restricted to the edit scope.
+- Informs: MG-419
+
+**S567** Microsoft (2025 (page updated 2025-03-11; Windows 7 era guidance)). *Windows Desktop Design Guidelines: List Views (Usage patterns; Multiple-selection lists)*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-list-views>. Accessed 2026-11-30; verification: official page (Read-only fetch of the guideline page on 2026-11-30 (MG-419).)
+
+- Claim (Usage patterns (extended selection mode); Guidelines: Multiple-selection lists): Extended selection lets users extend a selection by dragging, with Shift+click for contiguous ranges and Ctrl+click for non-adjacent items; the guide recommends displaying the number of selected items (or a more meaningful selection metric), which both gives feedback and shows that multiple selection is supported; it also warns that a standard multiple selection is easy to clear by accident.
+- Method: Platform design guidelines (expert guidance).
+- Limitations / opposing findings: Written for Windows 7 list controls and not updated since; guidance for lists applied by analogy to a piano roll; not usability evidence for music editors.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Following the Windows modifier convention (Shift extends, Ctrl toggles) and always showing the selection count (notes and tracks) makes multi-note selection predictable and visible.
+- Alternatives: Shift toggles (some DAWs); selection count only in a status bar on demand.
+- Test: core.pianoroll_selection (Shift extends, Ctrl toggles, selection summary text); test_layered_roll_selection (visible count updates for mouse and keyboard paths).
+- Decision: Shift extends (adds the rectangle or range), Ctrl toggles; the roll always shows 'N notes selected in M tracks' (accessible description and status), and clearing requires an explicit Escape or click on empty space.
+- Informs: MG-419
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3115,6 +3139,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
+| MG-419 | S566, S567 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

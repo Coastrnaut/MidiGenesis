@@ -76,6 +76,17 @@ bool SharedSelection::clearRange() {
     return true;
 }
 
+bool SharedSelection::setNotes(std::vector<StableId> ids) {
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    if (ids == notes_) return false;
+    notes_ = std::move(ids);
+    changed();
+    return true;
+}
+
+bool SharedSelection::clearNotes() { return setNotes({}); }
+
 Status syncActiveLayer(const SharedSelection& sel, roll::TrackLayerModel& layers) {
     if (layers.active() == sel.activeTrack()) return okStatus();
     return layers.setActive(sel.activeTrack());
