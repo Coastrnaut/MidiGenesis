@@ -1,0 +1,23 @@
+# Round 3 storage fault injection (MG-563..MG-567). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# and run in every preset including core-only; real-file tests need the Qt SQLite adapter and run serially.
+
+# MG-563: disk full and access failure during autosave. Core: an uncertain commit (published, then reported failed) is
+# confirmed by the next retry without a second version; the stale rule is unchanged for different music.
+add_executable(fault_autosave_uncertain_core_check core_standalone/fault_autosave_uncertain_check.cpp)
+target_link_libraries(fault_autosave_uncertain_core_check PRIVATE mg_core)
+mg_apply_flags(fault_autosave_uncertain_core_check)
+add_test(NAME core.fault_autosave_uncertain_standalone COMMAND fault_autosave_uncertain_core_check)
+set_tests_properties(core.fault_autosave_uncertain_standalone PROPERTIES PASS_REGULAR_EXPRESSION "fault_autosave_uncertain_check: OK")
+# Real SQLite: injection matrix (4 codes x every statement x before/after) with an independent oracle, quota by the
+# engine page limit, a lock held by a real child process, real read-only attribute and deny ACEs, checkpoint faults,
+# recovery copy and archive export offered for every kind.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(fault_lock_holder tools/fault_lock_holder.cpp)
+    target_link_libraries(fault_lock_holder PRIVATE Qt6::Core Qt6::Sql)
+    mg_apply_flags(fault_lock_holder)
+    mg_add_qtest(test_fault_disk_access workspace_qt/test_fault_disk_access.cpp)
+    target_link_libraries(test_fault_disk_access PRIVATE mg_workspace_qt advapi32)
+    target_compile_definitions(test_fault_disk_access PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:fault_lock_holder>")
+    add_dependencies(test_fault_disk_access fault_lock_holder)
+    set_tests_properties(test_fault_disk_access PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+endif()
