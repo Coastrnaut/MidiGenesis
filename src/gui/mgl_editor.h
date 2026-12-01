@@ -72,6 +72,9 @@ public:
     bool saveDraft();
     QString planStateText() const;
     QPushButton* saveDraftButton() const { return saveDraftBtn_; }
+    // MG-464: true while a compile that would replace hand-edited music (or music without an accepted plan) waits for
+    // the second Apply; cleared by any source edit, and superseded when the source, song version or seed changes.
+    bool confirmationPending() const { return !armedKey_.empty(); }
 
     const std::vector<mgl::Diagnostic>& diagnostics() const { return diags_; }
     bool hasCurrentPreview() const;
@@ -101,6 +104,7 @@ private:
     QStringListModel* completionModel_;
     std::vector<mgl::Diagnostic> diags_;
     std::string previewRevision_;  // empty = no preview
+    std::string armedKey_;         // MG-464: confirmation key of the pending replace confirmation (transient)
     bool lastOk_ = false;
     std::size_t completionFrom_ = 0, completionTo_ = 0;  // UTF-16 positions of the word being completed
 

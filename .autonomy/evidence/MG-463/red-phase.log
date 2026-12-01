@@ -1,0 +1,19 @@
+MG-463 red phase: cost_token_view_check against the stub (no rows, '0' formatting)
+source revision: 93b8cb59d3c9b4a6b3c6721496014d79e43d9b6c (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T16:23:05Z
+$ ctest --preset windows-msvc-release -R core.cost_token_view --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+    Start 820: core.cost_token_view
+1/1 Test #820: core.cost_token_view .............***Failed  Required regular expression not found. Regex=[cost_token_view_check: OK
+]  0.06 sec
+cost_token_view_check: FAIL formatCostMicros(std::nullopt, "USD") == "unknown" (line 90)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.27 sec
+
+The following tests FAILED:
+	820 - core.cost_token_view (Failed)
+Errors while running CTest
+exit 8

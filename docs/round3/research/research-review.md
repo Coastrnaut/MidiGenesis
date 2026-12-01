@@ -414,6 +414,10 @@ them to be non-empty.
 | S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
 | S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
+| S830 | People + AI Guidebook: Errors + Graceful Failure | official page | 2026-12-01 | MG-462 |
+| S831 | Token counting (Claude Platform documentation) | official page | 2026-12-01 | MG-463 |
+| S832 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-464 |
+| S833 | Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2 | official page | 2026-12-01 | MG-465 |
 | S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
 | S851 | Visual Studio Code documentation: Code navigation and editing (Er... | official page | 2026-12-01 | MG-472 |
 | S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |

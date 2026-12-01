@@ -5807,6 +5807,54 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
 - Informs: MG-501
 
+**S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
+
+- Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
+- Method: Practitioner design guidance from an industry research group (no empirical study reported in the chapter).
+- Limitations / opposing findings: Guidance, not evidence; written for consumer AI products, not music software; no publication date on the page.
+- Provenance / licence: Paraphrased; nothing copied (page licensed CC BY-NC-SA 4.0).
+- Design hypothesis: After a provider failure the composer offers one explicit path forward (continue offline with native algorithms) naming what failed and what the choice does and does not do; control returns to the person instead of an automatic fallback.
+- Alternatives: Automatic offline fallback (rejected: silent, the person may not notice the model is gone); offering another remote provider here (rejected: needs fresh consent, MG-494/MG-461).
+- Test: tests/core_standalone/offline_fallback_check.cpp (labels, consequence text, person-only choice); tests/gui/test_offline_fallback_panel.cpp (details and status text).
+- Decision: MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.
+- Informs: MG-462
+
+**S831** Anthropic (2026 (living documentation)). *Token counting (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/token-counting>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-463 research))
+
+- Claim (How to count message tokens (note on estimates); Token counts on Claude Fable and Claude Mythos models (billing and migration note)): A pre-send token count is an estimate; the input tokens actually used when the message is created may differ by a small amount, and usage and billing reflect the model's own tokenizer counts, which differ between model generations.
+- Method: Vendor documentation.
+- Limitations / opposing findings: Describes one provider; local OpenAI-compatible servers report usage differently or not at all; says nothing about how failed or interrupted requests are billed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Token numbers are labelled reported only when the provider returned usage; otherwise the worst-case reservation is shown as an estimate. Locally computed costs are estimates, never the bill.
+- Alternatives: Show pre-send estimates as spent tokens (rejected: can differ from the reported usage); hide attempts without usage (rejected: they may have been charged).
+- Test: tests/core_standalone/cost_token_view_check.cpp (token and cost sources vs the oracle); tests/gui/test_cost_token_panel.cpp (labels).
+- Decision: MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.
+- Informs: MG-463
+
+**S832** Jakob Nielsen (Nielsen Norman Group) (2018 (reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-464 research))
+
+- Claim (Guidelines for Confirmation Dialog Design (guidelines 1-4 and 6-7); closing paragraph on undo): Confirm only actions with serious consequences, state the specific consequence instead of a generic question, avoid routine confirmations that train people to click through, and keep undo available because errors still happen.
+- Method: Practitioner guidance (usability heuristics), no new study reported.
+- Limitations / opposing findings: Written about dialogs in general; no music-software evidence; thresholds are left to task analysis.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A compile asks for an explicit, specific second Apply only when it would replace hand-edited music (or music without an accepted plan); compiling the plan's own output stays one step; undo keeps the previous version.
+- Alternatives: Modal Yes/No dialog on every compile (rejected: overuse and generic wording, and it blocks keyboard-only automation); refusing to compile over hand edits (rejected: removes control).
+- Test: tests/core_standalone/mgl_compile_guard_check.cpp (decision table); tests/gui/test_mgl_advanced_panel.cpp (second Apply, undo).
+- Decision: MG-464: compile guard with a second Apply bound to the dry run, song version and seed.
+- Informs: MG-464
+
+**S833** W3C Web Accessibility Initiative (2023 (Understanding WCAG 2.2, living document)). *Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-465 research))
+
+- Claim (Intent; Examples of status messages; Techniques (situations A-C); note on accessibility APIs): Status messages - results of an action, waiting state, progress, errors - that do not change context must be programmatically determinable so assistive technology can present them without moving focus; the note says this applies generally to accessibility APIs, not only markup.
+- Method: Normative standard and its informative Understanding document.
+- Limitations / opposing findings: Web-oriented; gives no desktop-specific technique; conformance of a desktop app is not claimed by passing automated checks.
+- Provenance / licence: Paraphrased; nothing copied (W3C document).
+- Design hypothesis: Composer outcomes (choice made, refused, approval waiting, errors) are posted to the studio's MG-537 alert center so they reach assistive technology without moving focus, and every composer status text says what happened and what to do next.
+- Alternatives: Move focus to a dialog on every result (rejected: context changes interrupt keyboard work); rely on visual status only (rejected: not exposed).
+- Test: tests/gui/test_composer_accessibility.cpp (alert history after composer actions; status texts).
+- Decision: MG-465: composer panels report outcomes as status text and through the alert center.
+- Informs: MG-465
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5854,6 +5902,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-373 | S743 |
 | MG-374 | S744 |
 | MG-375 | S745 |
+| MG-462 | S830 (reused: S310, S396) |
+| MG-463 | S831 (reused: S065, S074, S396) |
+| MG-464 | S832 (reused: S380) |
+| MG-465 | S833 (reused: S781, S310) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
