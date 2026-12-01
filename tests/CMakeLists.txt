@@ -19,6 +19,12 @@ target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
 add_test(NAME core.provider_routing COMMAND provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
+add_executable(orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
+target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
+mg_apply_flags(orchestration_tasks_check)
+add_test(NAME core.orchestration_tasks COMMAND orchestration_tasks_check)
+set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
