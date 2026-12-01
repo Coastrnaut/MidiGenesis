@@ -4807,7 +4807,31 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).
 - Test: tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp
 - Decision: MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.
-- Informs: MG-353
+- Informs: MG-353, MG-354
+
+### Round 3 archive import sources (MG-354)
+
+**S772** Microsoft (2024). *Naming Files, Paths, and Namespaces*. Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28). No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.).
+
+- Claim (File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths): Windows names must not contain the reserved characters < > : " / \ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.
+- Limitations / opposing findings: Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.
+- Alternatives: Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)
+- Decision: MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.
+- Informs: MG-354
+
+**S773** David Fifield (2019). *A better zip bomb*. 13th USENIX Workshop on Offensive Technologies (WOOT 19). No DOI; <https://www.usenix.org/conference/woot19/presentation/fifield>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.).
+
+- Claim (Abstract): Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.
+- Limitations / opposing findings: Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.
+- Alternatives: Streaming decompression with an output cap (not needed: compressed entries are refused).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)
+- Decision: MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.
+- Informs: MG-354
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5267,6 +5291,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-352 | S770, S700, S459 |
 | MG-353 | S771, S700 |
+| MG-354 | S772, S773, S771 |
 
 ## Excluded candidates (not counted)
 

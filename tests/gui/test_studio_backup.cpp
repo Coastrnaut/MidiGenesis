@@ -44,7 +44,31 @@ private slots:
     void failureStaysVisible();
     void restoreFromTheStudio();  // MG-349
     void exportArchiveFromTheStudio();  // MG-353
+    void importArchiveFromTheStudio();  // MG-354
 };
+
+// MG-354: File > Import Portable Archive as New Workspace... creates a new song folder from an exported archive; an
+// existing folder is refused with nothing changed; messages carry no paths; the open song is unchanged.
+void TestStudioBackup::importArchiveFromTheStudio() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString ws = d.filePath("song");
+    MainWindow w(opts(d, ws));
+    QVERIFY(w.document()->attached());
+    QVERIFY(w.findChild<QAction*>("actionImportArchive"));
+    const QString archive = d.filePath("song.mgarchive");
+    QVERIFY2(w.exportArchive(archive).startsWith("Exported"), "export failed");
+    const std::string before = w.document()->bridge()->head().revision.id.str();
+    const QString target = d.filePath("received");
+    const QString msg = w.importArchive(archive, target);
+    QVERIFY2(msg.startsWith("Imported"), qPrintable(msg));
+    QVERIFY(QFile::exists(target + "/" + ws::kDatabaseFileName));
+    QVERIFY(!msg.contains(QDir::toNativeSeparators(d.path())) && !msg.contains(d.path()));
+    const QString again = w.importArchive(archive, target);
+    QVERIFY2(again.contains("ws.import.exists"), qPrintable(again));
+    const std::string after = w.document()->bridge()->head().revision.id.str();
+    QVERIFY(after == before);
+}
 
 // MG-353: File > Export Portable Archive... writes one verified .mgarchive of the open song; an existing file is never
 // replaced; messages carry no paths; the open song is unchanged.

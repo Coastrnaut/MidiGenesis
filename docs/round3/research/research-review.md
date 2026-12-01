@@ -367,7 +367,9 @@ them to be non-empty.
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
 | S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
-| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353 |
+| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353, MG-354 |
+| S772 | Naming Files, Paths, and Namespaces | official page | 2026-12-01 | MG-354 |
+| S773 | A better zip bomb | abstract | 2026-12-01 | MG-354 |
 
 ## URL equivalences
 

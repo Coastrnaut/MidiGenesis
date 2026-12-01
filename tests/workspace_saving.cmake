@@ -165,3 +165,18 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-354: archive import - entry-name rules and at least 20 crafted hostile archives (traversal, absolute and drive paths,
+# device names, links and special files, folder entries, duplicates, encryption, compression, bombs, limits, manifest
+# and header problems) refused before anything is written (Qt-free); real SQLite: export then import into a new folder
+# equals the source, sources unchanged, existing target, tampered and newer-schema archives refused with nothing created.
+add_executable(workspace_archive_import_core_check core_standalone/workspace_archive_import_check.cpp)
+target_link_libraries(workspace_archive_import_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_archive_import_core_check)
+add_test(NAME core.workspace_archive_import_standalone COMMAND workspace_archive_import_core_check)
+set_tests_properties(core.workspace_archive_import_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_archive_import_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
+    target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
+endif()
