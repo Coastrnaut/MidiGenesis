@@ -16,8 +16,9 @@ Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt o
 
 ## Part 1: make a song
 
-> Screenshot pending: Compose page with a song description (the MG-302 native capture batch has not reached this
-> branch yet).
+![Studio 2.0 Compose page (Simple level, dark theme)](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-window-compose-simple-dark.png)
+
+*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
 The studio opens on the Compose workspace (**View > Workspaces > Compose**, <kbd>Ctrl+1</kbd>) with the page
 "Create a song".
@@ -43,7 +44,9 @@ Tested by `test_simple_mode`, `core.shell_simple`, `test_first_run_accessibility
 
 ## Part 2: edit a few notes
 
-> Screenshot pending: Edit workspace with the layered piano roll.
+![Studio 2.0 Edit page with the layered piano roll (Simple level, dark theme)](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
+
+*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
 1. Press **Open in Edit**, or switch with **View > Workspaces > Edit** (<kbd>Ctrl+2</kbd>). The piano roll shows the
    notes of every visible track; the active track is drawn in front and only its notes can be edited.
@@ -64,7 +67,9 @@ Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_layered_ro
 
 ## Part 3: review a proposal
 
-> Screenshot pending: AI composer panel, Workbench tab, with offline proposals.
+![AI composer panel, Workbench tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-workbench.png)
+
+*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
 The composer workbench suggests changes with the offline engine; nothing changes in your song until you approve.
 
@@ -79,7 +84,9 @@ Tested by `test_composer_workbench` and `test_workbench_workspace`.
 
 ## Part 4: export MIDI files
 
-> Screenshot pending: Guided export dialog.
+![Guided export dialog](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png)
+
+*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
 1. Choose **File > Guided export...**.
 2. Tick what you want: "Full song MIDI", "One MIDI file per track", "Stem metadata and DAW import checklist" and, if

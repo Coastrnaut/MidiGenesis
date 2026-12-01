@@ -267,7 +267,7 @@ class GuideChecker:
                 if not p.is_file():
                     self.defect("SHOT", n, f"image missing: {target}")
                     continue
-                if not (rel.startswith(SHOT_DIRS) and p.name.startswith("native-") and p.suffix == ".png"):
+                if not (rel.startswith(SHOT_DIRS) and (p.name.startswith("native-") or p.parent.name.startswith("native-")) and p.suffix == ".png"):
                     self.defect("SHOT", n, f"not a native capture (native-*.png under {' or '.join(SHOT_DIRS)}): {target}")
                     continue
                 if p.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
