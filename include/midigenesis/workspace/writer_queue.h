@@ -12,6 +12,7 @@
 // - Reader threads open their own store and service with openReader() on their own thread.
 // - stop() (also run by the destructor) refuses new jobs (ws.queue.stopped), drains queued jobs and joins.
 // Part of mg_core: no Qt, no network.
+#include <atomic>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -26,6 +27,7 @@
 #include <thread>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/read_model.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -76,6 +78,11 @@ public:
                                                      Actor caller);
     std::future<Result<Snapshot>> snapshot(std::string branch);
 
+    // MG-326: after a successful commit, restore or createBranch submitted through the methods above, the writer
+    // thread snapshots the affected branch and publishes it (strictly after the commit). nullptr disables. Set it
+    // before submitting work; the publisher must outlive the queue or be cleared first.
+    void setPublisher(ReadModelPublisher* publisher);
+
     // Refuses new jobs, runs the queued ones, joins the writer thread. Idempotent; must not be called from a job.
     void stop();
     std::thread::id writerThread() const { return writerId_; }
@@ -101,6 +108,7 @@ private:
     std::uint64_t completed_ = 0;
     std::thread thread_;
     std::thread::id writerId_;
+    std::atomic<ReadModelPublisher*> publisher_{nullptr};
 };
 
 // A reader's own store handle and service, opened on the calling thread (never the writer's handle).

@@ -109,6 +109,39 @@ private slots:
         }
     }
 
+    // MG-326: read models are published by the writer thread after the SQLite commit; a held model never changes.
+    void readModelsPublishedAfterCommitOnSqlite() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath(QStringLiteral("workspace.sqlite")).toUtf8().toStdString();
+        {
+            auto store = SqliteWorkspaceStore::open(path);
+            QVERIFY(WorkspaceService::create(*store.value(), "published").ok());
+        }
+        ReadModelPublisher pub;
+        auto queue = WriterQueue::start(sqliteFactory(path)).take();
+        queue->setPublisher(&pub);
+        auto head = queue->snapshot("main").get().value();
+        ChangeRequest r;
+        r.branch = "main";
+        r.baseToken = head.token.str();
+        r.proposed = envelopeFromScore(scoreWith(1, 1)).value();
+        r.reason = "first";
+        auto c1 = queue->commit(r, Actor::user()).get();
+        QVERIFY(c1.ok());
+        ReadModelPtr first = pub.current("main");
+        QVERIFY(first && first->token == c1->token);
+        const std::string firstScore = mg::toJson(first->envelope.score).dump();
+        const RenderTicket ticket = pub.beginRender(first);
+        r.baseToken = c1->token.str();
+        r.proposed = envelopeFromScore(scoreWith(2, 2)).value();
+        auto c2 = queue->commit(r, Actor::user()).get();
+        QVERIFY(c2.ok());
+        QCOMPARE(mg::toJson(first->envelope.score).dump(), firstScore);  // held model unchanged
+        QVERIFY(!pub.isCurrent(ticket));                                  // stale render discarded
+        QCOMPARE(pub.current("main")->token, c2->token);
+        queue->setPublisher(nullptr);
+    }
+
     void writerStoreIsThreadOwned() {
         QTemporaryDir dir;
         const std::string path = dir.filePath(QStringLiteral("workspace.sqlite")).toUtf8().toStdString();
