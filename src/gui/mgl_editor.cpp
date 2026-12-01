@@ -123,6 +123,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     previewBtn_ = button(tr("Preview"), "mglPreviewButton", tr("Preview plan"));
     applyBtn_ = button(tr("Apply"), "mglApply", tr("Apply plan"));
     completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
+    saveDraftBtn_ = button(tr("Save draft"), "mglSaveDraft", tr("Save plan draft"));  // MG-328: workspace draft, not the plan
     auto* seedLabel = new QLabel(tr("Seed"), this);
     bar->addWidget(seedLabel);
     seed_ = new QSpinBox(this);
@@ -160,6 +161,10 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     status_->setObjectName("mglStatus");
     status_->setAccessibleName(tr("MGL status"));
     lay->addWidget(status_);
+    planState_ = new QLabel(this);  // MG-328: accepted plan / detached / draft, as text (not colour)
+    planState_->setObjectName("mglPlanState");
+    planState_->setAccessibleName(tr("Plan state"));
+    lay->addWidget(planState_);
 
     highlighter_ = new MglHighlighter(text_->document());
     completionModel_ = new QStringListModel(this);
@@ -181,9 +186,40 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(previewBtn_, &QPushButton::clicked, this, [this] { previewPlan(); });
     connect(applyBtn_, &QPushButton::clicked, this, [this] { applyPlan(); });
     connect(completeBtn_, &QPushButton::clicked, this, [this] { completeAtCursor(); });
+    connect(saveDraftBtn_, &QPushButton::clicked, this, [this] { saveDraft(); });
+    connect(doc_, &StudioDocument::changed, this, &MglEditorPanel::refreshPlanState);
+    connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     applyBtn_->setEnabled(false);
+    refreshPlanState();
+}
+
+// ---------------- MG-328 plan state and drafts ----------------
+
+QString MglEditorPanel::planStateText() const { return planState_->text(); }
+
+void MglEditorPanel::refreshPlanState() {
+    const auto s = doc_->planStatus();
+    QString text;
+    if (s.state == "attached") text = tr("Accepted plan (compiled into this version).");
+    else if (s.state == "detached") text = tr("Detached: %1. The plan is kept for reference; compile to attach it again.").arg(s.detachReason);
+    else if (s.state == "legacy") text = tr("Plan stored with the piece (no song workspace).");
+    else text = tr("No accepted plan.");
+    const QString draft = planText().trimmed();
+    if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed())) text += tr(" Editor text: draft (not compiled).");
+    planState_->setText(text);
+    saveDraftBtn_->setEnabled(doc_->attached() && !doc_->workspaceReadOnly());
+}
+
+bool MglEditorPanel::saveDraft() {
+    auto st = doc_->saveDraft(QStringLiteral("mgl.source"), planText());
+    if (!st.ok()) {
+        refuse(st.error().code, "draft not saved: " + st.error().message);
+        return false;
+    }
+    setStatus(tr("Draft saved in the song workspace (not compiled; the accepted plan is unchanged)."));
+    return true;
 }
 
 void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
@@ -299,6 +335,7 @@ bool MglEditorPanel::previewPlan() {
     }
     preview_->setPlainText(describe(*c.preview));
     previewRevision_ = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
+    previewToken_ = doc_->revisionToken();  // MG-328: the compile is prepared against exactly this version
     setStatus(c.ok() ? tr("Preview ready; Apply replaces the composition (undoable).") : tr("Preview shows refusals; Apply is not possible."));
     return c.ok();
 }
@@ -321,6 +358,19 @@ bool MglEditorPanel::applyPlan() {
         refuse("mgl.editor.stale_preview", "apply refused: no current preview for this plan and composition; a fresh preview is shown",
                "review the preview, then apply again");
         return false;
+    }
+    if (doc_->attached()) {  // MG-328: one explicit mgl_compile version through the workspace (stale and lock checks)
+        QString why;
+        if (!doc_->commitPlan(planText(), seed(), previewToken_, tr("Apply MGL plan"), &why)) {
+            refuse(doc_->lastErrorCode().toStdString(), "apply refused: " + why.toStdString(), "preview again, then apply");
+            return false;
+        }
+        std::size_t notes = 0;
+        for (const auto& t : doc_->comp().tracks) notes += t.notes.size();
+        setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s); the plan is attached. Edit > Undo reverts.")
+                      .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes));
+        emit applied();
+        return true;
     }
     mgl::CompileOptions o;
     o.seed = seed();
