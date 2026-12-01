@@ -1,0 +1,29 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+      Start 539: docs.check
+      Start 540: docs.check_negative
+      Start 359: test_agent_overlay_panel
+      Start 437: test_role_catalog_panel
+      Start 424: test_progress_map_panel
+      Start 757: core.agentviz_progress_map
+      Start 755: core.agentviz_role_catalog
+      Start 811: docs.artwork
+      Start 438: test_role_task_cards_panel
+      Start 756: core.agentviz_task_cards
+      Start 464: test_timeline_view
+      Start 765: core.agent_overlay
+ 1/12 Test #359: test_agent_overlay_panel .........   Passed    0.53 sec
+ 2/12 Test #424: test_progress_map_panel ..........   Passed    0.37 sec
+ 3/12 Test #437: test_role_catalog_panel ..........   Passed    0.43 sec
+ 4/12 Test #438: test_role_task_cards_panel .......   Passed    0.30 sec
+ 5/12 Test #464: test_timeline_view ...............   Passed    0.13 sec
+ 6/12 Test #755: core.agentviz_role_catalog .......   Passed    0.36 sec
+ 7/12 Test #757: core.agentviz_progress_map .......   Passed    0.37 sec
+ 8/12 Test #811: docs.artwork .....................   Passed    0.36 sec
+ 9/12 Test #756: core.agentviz_task_cards .........   Passed    0.21 sec
+10/12 Test #765: core.agent_overlay ...............   Passed    0.06 sec
+11/12 Test #540: docs.check_negative ..............   Passed    4.29 sec
+12/12 Test #539: docs.check .......................   Passed   11.72 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  14.43 sec

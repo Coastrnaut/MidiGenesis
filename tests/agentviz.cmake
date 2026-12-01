@@ -14,3 +14,10 @@ target_link_libraries(agentviz_task_cards_check PRIVATE mg_core)
 mg_apply_flags(agentviz_task_cards_check)
 add_test(NAME core.agentviz_task_cards COMMAND agentviz_task_cards_check)
 set_tests_properties(core.agentviz_task_cards PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_task_cards_check: OK" TIMEOUT 300)
+
+# MG-469: progress map (statuses from stored tasks and approval moves, independent oracle, no percent, zero writes).
+add_executable(agentviz_progress_map_check core_standalone/agentviz_progress_map_check.cpp)
+target_link_libraries(agentviz_progress_map_check PRIVATE mg_core)
+mg_apply_flags(agentviz_progress_map_check)
+add_test(NAME core.agentviz_progress_map COMMAND agentviz_progress_map_check)
+set_tests_properties(core.agentviz_progress_map PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_progress_map_check: OK" TIMEOUT 300)

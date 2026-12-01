@@ -17,7 +17,7 @@ struct CueRow {
 };
 // UTF-8 symbols: each status word of one view has its own symbol; the word is always shown beside it.
 // No two words share a symbol, so a symbol alone never names two statuses.
-constexpr std::array<CueRow, 15> kCues = {{
+constexpr std::array<CueRow, 19> kCues = {{
     // MG-467 role catalog
     {"available", "\xE2\x97\x8B", "statusOffline", ""},           // U+25CB white circle
     {"assigned", "\xE2\x97\x86", "statusSaving", "task"},         // U+25C6 black diamond
@@ -34,6 +34,11 @@ constexpr std::array<CueRow, 15> kCues = {{
     {"cancelled", "\xE2\x88\x85", "statusLocked", ""},                 // U+2205 empty set
     {"interrupted", "\xE2\x80\x96", "statusNotSaved", ""},             // U+2016 double vertical line
     {"uncertain", "\xE2\x81\x87", "statusUncertain", "uncertain"},     // U+2047 double question mark
+    // MG-469 progress map (queued and running reuse the task-state cues)
+    {"not started", "\xE2\x97\xAF", "textDisabled", ""},     // U+25EF large circle
+    {"draft", "\xE2\x9C\x8E", "statusDraft", "draft"},       // U+270E pencil
+    {"approved", "\xE2\x98\x85", "statusAccepted", "accepted"},  // U+2605 black star
+    {"blocked", "\xE2\x8A\x97", "statusFailed", ""},          // U+2297 circled times
     {"unknown", "?", "statusUncertain", "uncertain"},
 }};
 }  // namespace
