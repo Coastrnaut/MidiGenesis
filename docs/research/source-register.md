@@ -4346,6 +4346,73 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)
 - Decision: MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).
 - Informs: MG-534
+### Round 3 Studio 2.0 shell header, inspector, docks, notifications and palette sources (MG-397..MG-401)
+
+**S720** Aurora Harley, Nielsen Norman Group (2018). *Visibility of System Status (Usability Heuristic #1)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/visibility-system-status/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Sections Knowledge Is Power; Appropriate Feedback; Communication Creates Trust): Keeping people informed of the system's current state lets them choose their next step and know whether an action took effect; feedback should be immediate; hiding or silently changing state erodes trust, and changes caused by external events or time should be explained.
+- Limitations / opposing findings: Heuristic guidance with consumer web examples; no measurement for desktop music software.
+- Provenance / licence: Paraphrased; nothing copied or committed.
+- Design hypothesis: An always-visible header naming the saved revision, the save state and the providers in use lets the musician know whether work is safe without opening a panel.
+- Alternatives: Status bar only; a dialog after each save; no indicator.
+- Test: core.shell_header; test_project_header
+- Decision: MG-397: the Studio 2.0 header shows song, branch (accepted or draft), revision, save state, draft checkpoints and provider status as text, refreshed on every change.
+- Informs: MG-397
+
+**S721** Microsoft (living document (page dated 2020-10-20; written for Windows 7)). *Status Bars (Design basics), Windows app design guidelines*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Design concepts; Guidelines: Presentation, Icons; Text): Status bars are easily overlooked and must not carry crucial information; critical status that needs action belongs in the primary window; status text should be concise sentence fragments, in-progress labels use a gerund with an ellipsis, colour or emphasis should not be the cue, and unlabeled icons need tooltips.
+- Limitations / opposing findings: Written for Windows 7; the page says presentation examples are dated; guidance, not evidence of usability.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: A save failure is crucial, so it appears in the window header with a retry action rather than only in the status bar; labels stay short text with tooltips.
+- Alternatives: Keep only the MG-342 status-bar badge; icon-only badges.
+- Test: core.shell_header (labels, Saving..., tooltips); test_project_header (retry action visible only on failure)
+- Decision: MG-397: short text labels with complete tooltips and spoken names, "Saving..." while writing, Retry save in the header when saving failed; the classic status-bar badge stays.
+- Informs: MG-397
+
+**S722** Apple Inc. (living document (Logic Pro 10.2.1 help)). *Logic Pro 10.2.1 Help: Inspector*. Apple Logic Pro Help (help.apple.com). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpe9cc3b1d.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-398 research); the current Logic Pro guide page was fetched too but its body was not in the returned text, so the archived 10.2.1 help page is cited.).
+
+- Claim (Inspector (overview page)): The inspector shows and edits parameters of the selected region, the selected track and other items; which inspectors and parameters appear depends on the selection and on the working area with key focus; region parameters change playback without altering the region's data.
+- Limitations / opposing findings: Older Logic version; describes Apple's product, not evidence of usability; MidiGenesis edits change the song (as committed versions) rather than playback-only parameters.
+- Provenance / licence: Paraphrased; nothing copied; no screenshots or artwork used.
+- Design hypothesis: One inspector whose content follows the shared selection (notes, range, active track) is a familiar DAW convention and avoids separate property panels per object.
+- Alternatives: Separate panels per object type; properties only in the track manager.
+- Test: core.shell_inspector; test_context_inspector
+- Decision: MG-398: the Studio 2.0 Inspector dock shows the selected notes, else the selected range, else the active track, with lock state as text; its edits are committed through the document/workspace path.
+- Informs: MG-398
+
+**S723** Rachel Krause, Nielsen Norman Group (2021). *Maintain Consistency and Adhere to Standards (Usability Heuristic #4)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/consistency-and-standards/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-399 research)).
+
+- Claim (A Continuum of Consistency (Internal Consistency); The Impact of Consistency): Internal consistency means using the same patterns everywhere inside a product so a task is done the same way throughout; consistency meets expectations and lowers the learning curve; a design system gives one source of truth for components.
+- Limitations / opposing findings: General guidance; no measurement of docked desktop panels; does not address removing duplicated controls specifically.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: One provider panel and one AI composer panel, each reusing the existing widgets, remove two ways of doing the same account and key-file tasks without removing any capability.
+- Alternatives: Keep four overlapping docks; rewrite a new provider panel.
+- Test: core.shell_consolidation; test_dock_consolidation (parity tests for hidden twins)
+- Decision: MG-399: studio2 merges Models + Provider studio into AI providers (Setup, Provider studio tabs) and Composer session + workbench into AI composer; only parity-proven duplicate controls are hidden.
+- Informs: MG-399
+
+**S724** W3C Web Accessibility Initiative (living document (WCAG 2.2 Understanding)). *Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-400 research)).
+
+- Claim (Definition; Intent; Examples; Status Messages Should Not Take Focus): A status message reports results of an action, waiting state, progress or errors without changing the user's context; it must be programmatically exposed so assistive technology can present it without moving focus; an error shown in a dialog is not a status message because the dialog takes focus.
+- Limitations / opposing findings: Written for web content (ARIA roles); applied here by analogy to Qt accessibility events on desktop; WCAG conformance is not claimed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Routine results as focus-free notices and errors as a banner with an accessible alert event inform people, including screen-reader users, without modal interruptions.
+- Alternatives: Message boxes for results; status bar only.
+- Test: core.shell_notifications; test_notifications (0 modal windows in the routine sequence; alert event; keyboard-reachable details)
+- Decision: MG-400: studio2 notification banner under the project header plus a Notifications dock with history, details and actual job counts; no dialog for routine work.
+- Informs: MG-400
+
+**S725** Microsoft (living document (page dated 2025-11-10)). *Windows Terminal Command Palette*. Microsoft Learn, Windows Terminal documentation. No DOI; <https://learn.microsoft.com/en-us/windows/terminal/command-palette>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-401 research)).
+
+- Claim (Invoking the command palette; Nested commands; Hiding a command): The command palette shows the actions that can be run in the application; it opens with a keyboard shortcut (Ctrl+Shift+P by default) that can be rebound; palette entries come from the application's action and key-binding definitions, can be grouped, and an action can stay bound to a key while hidden from the palette.
+- Limitations / opposing findings: Describes one product's palette; no usability measurement; it does not discuss showing unavailable commands.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A palette built from the same action objects as the menus and key bindings lists every runnable command and runs it exactly as its menu would, so there is no second command path.
+- Alternatives: A separate command list maintained by hand; menu-only discovery.
+- Test: core.shell_palette; test_command_palette
+- Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
+- Informs: MG-401
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4583,6 +4650,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-397 | S720, S721 |
+| MG-398 | S722 |
+| MG-399 | S723 |
+| MG-400 | S724 |
+| MG-401 | S725 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |

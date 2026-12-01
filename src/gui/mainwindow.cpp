@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "command_palette.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -592,6 +593,11 @@ void MainWindow::buildMenus() {
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
     });
+    // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
+        if (!palette_) palette_ = new CommandPalette(this);
+        palette_->open();
+    });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
         dlg.exec();
@@ -647,6 +653,7 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
@@ -697,6 +704,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
     d->show();
@@ -813,6 +821,27 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     return id;
 }
 
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+    const int id = startComposeJob(name, std::move(fn));
+    providerJobs_.insert(id);
+    connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
+        if (jid != id) return;
+        providerJobs_.erase(id);
+        emit providerJobsChanged();
+    });
+    emit providerJobsChanged();
+    return id;
+}
+
+int MainWindow::providerJobsActive() const {
+    int n = 0;
+    for (int id : providerJobs_) {
+        const QString s = jobs_->state(id);
+        if (s == QLatin1String("queued") || s == QLatin1String("running")) ++n;
+    }
+    return n;
+}
+
 int MainWindow::composeAsync(const gen::ComposeRequest& req) {
     return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req](JobContext) -> Result<Composition> {
         auto c = gen::composeSong(req);
@@ -868,7 +897,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -937,7 +966,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;

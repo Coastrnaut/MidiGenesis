@@ -4,6 +4,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <set>
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/consent.h"
@@ -134,6 +135,8 @@ public:
     StudioShell* studioShell() { return shell_; }
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
+    // MG-399: the Studio 2.0 shell redirects requests for consolidated docks to their merged dock and tab (classic: none).
+    void setPanelRedirect(std::function<bool(const QString&)> r) { panelRedirect_ = std::move(r); }
     void togglePlayback();
     void stopPlayback();
     // MG-525 keyboard transport. The song is loaded paused when it does not hold the transport, so nothing sounds;
@@ -190,6 +193,12 @@ public:
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
     // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
     void openTranscriptControls();
+
+    // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
+    int providerJobsActive() const;
+
+signals:
+    void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
 
 protected:
     void closeEvent(QCloseEvent* e) override;
@@ -261,6 +270,11 @@ private:
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     void indexInLibrary(const QString& path, const QString& status);
     int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
+    // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
+    int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
+    std::set<int> providerJobs_;
+    std::function<bool(const QString&)> panelRedirect_;  // MG-399
+    class CommandPalette* palette_ = nullptr;             // MG-401 (created on first use)
     QStringList enabledExtensionIds();
     void build();
     void buildMenus();

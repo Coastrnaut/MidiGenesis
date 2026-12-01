@@ -14,7 +14,9 @@
 #include "accessible_naming.h"
 #include "focus_traversal.h"
 #include "mainwindow.h"
+#include "document.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/durability.h"
 #include "midigenesis/theory/theory.h"
 #include "studio_shell.h"
 
@@ -127,6 +129,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     });
     connect(w_->jobs(), &JobManager::jobFinished, this, [this](int id, const QString& st) { jobFinished(id, st); });
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
+    connect(w_->document(), &StudioDocument::saveStateChanged, this, [this] { refresh(); });  // MG-397: committed state
     FocusNavigator::normalizeTabKeys(this);
     briefChanged();
     exposeLabelTextTree(this);
@@ -216,8 +219,20 @@ void SimpleComposePage::refresh() {
     else progress_->setText(tr("No song is being created."));
     StudioDocument* doc = w_->document();
     if (doc->attached())
-        save_->setText(doc->workspaceReadOnly() ? tr("This song is open read-only: another window is editing it; nothing here is saved.")
-                                                : tr("Every change is saved as a version in the song workspace (revision %1).").arg(doc->revisionToken()));
+    {
+        // MG-397: read the committed head without storing pending edits (revisionToken() would flush them) and never
+        // call unsaved work saved.
+        const ws::SaveState saveState = doc->saveView().state;
+        const QString head = doc->committedRevisionToken();
+        if (doc->workspaceReadOnly())
+            save_->setText(tr("This song is open read-only: another window is editing it; nothing here is saved."));
+        else if (saveState == ws::SaveState::Failed)
+            save_->setText(tr("Save failed; the last saved version is %1. Use Edit > Retry save.").arg(head));
+        else if (saveState == ws::SaveState::Pending || saveState == ws::SaveState::Saving)
+            save_->setText(tr("Not saved yet; the last saved version is %1.").arg(head));
+        else
+            save_->setText(tr("Every change is saved as a version in the song workspace (revision %1).").arg(head));
+    }
     else
         save_->setText(doc->dirty() ? tr("Not saved to a file yet: use File > Save.") : tr("No unsaved changes."));
 }

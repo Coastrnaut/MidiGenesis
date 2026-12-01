@@ -23,6 +23,7 @@ namespace mg::ws {
 class DocumentBridge;
 struct AutosaveOptions;
 struct SaveBadge;
+struct SaveView;
 struct CheckpointView;
 struct MaintenanceReport;
 struct RecoveryScan;
@@ -79,6 +80,9 @@ public:
     // "+pending-<n>" while autosave still holds unsaved edits. For display/presentation only; approvals and compiles
     // must use revisionToken(), which stores pending edits first.
     QString displayToken() const;
+    // MG-397: the committed head token observed now, WITHOUT storing pending edits first (a read for status displays;
+    // pending edits are not part of it). Legacy: the same as revisionToken().
+    QString committedRevisionToken() const;
     // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
     // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
     // token is malformed.
@@ -158,6 +162,8 @@ public:
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
+    // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
+    ws::SaveView saveView() const;
     bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
     // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
     void beginPreview(const Composition& preview);

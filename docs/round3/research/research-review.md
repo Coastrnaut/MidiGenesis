@@ -323,6 +323,12 @@ them to be non-empty.
 | S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
 | S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
 | S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
+| S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
+| S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
+| S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
+| S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
+| S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
+| S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
 
 ## URL equivalences
 

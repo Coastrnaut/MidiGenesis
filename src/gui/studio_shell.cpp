@@ -1,4 +1,7 @@
 #include "studio_shell.h"
+#include "project_header_bar.h"
+#include "context_inspector.h"
+#include "notification_area.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -19,6 +22,7 @@
 
 #include <QDockWidget>
 #include <QToolButton>
+#include "keymap.h"
 #include <algorithm>
 
 #include "accessible_naming.h"
@@ -29,6 +33,7 @@
 #include "expression_lane.h"
 #include "harmony_lane_panel.h"
 #include "midigenesis/shell/layout.h"
+#include "midigenesis/shell/consolidation.h"
 #include "motif_lane_panel.h"
 #include "section_edit_panel.h"
 #include "track_manager_panel.h"
@@ -101,6 +106,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     central_->setStretchFactor(1, 1);
     w_->setCentralWidget(central_);
     buildShellDocks();  // MG-395
+    consolidateDocks();  // MG-399
 
     // One view per workspace page on the shared model: every page reads every published revision (MG-392).
     auto& model = w_->presentation()->model();
@@ -121,6 +127,7 @@ StudioShell::~StudioShell() {
         tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (inspector_) inspector_->detachSelection();  // MG-398: the dock may outlive the shell's shared selection
     if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
     if (w_ && w_->presentation())
@@ -136,7 +143,19 @@ void StudioShell::buildHeader() {
     header_ = new QWidget(central_);
     header_->setObjectName(QStringLiteral("shellHeader"));
     header_->setAccessibleName(tr("Studio header"));
-    auto* row = new QHBoxLayout(header_);
+    auto* column = new QVBoxLayout(header_);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    // MG-397: song, branch, revision, save state, drafts and providers above the workspace tabs.
+    projectHeader_ = new ProjectHeaderBar(w_, header_);
+    column->addWidget(projectHeader_);
+    // MG-400: nonmodal notifications - the banner under the project header shows the most severe unresolved notice.
+    notifications_ = new NotificationHub(w_);
+    banner_ = new NotificationBanner(notifications_, header_);
+    column->addWidget(banner_);
+    auto* rowHost = new QWidget(header_);
+    column->addWidget(rowHost);
+    auto* row = new QHBoxLayout(rowHost);
     row->setContentsMargins(6, 4, 6, 0);
     tabs_ = new QTabBar(header_);
     tabs_->setObjectName(QStringLiteral("workspaceTabs"));
@@ -340,8 +359,75 @@ void StudioShell::buildShellDocks() {
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
-    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve"})
+    // MG-398: the context inspector over the window's single shared selection (edits through the document).
+    inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
+    d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
+    // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
+    d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
+    if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
+    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
+                             "dockNotifications"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
+}
+
+void StudioShell::consolidateDocks() {
+    // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
+    // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
+    auto* providers = new QTabWidget(w_);
+    providers->setObjectName(QStringLiteral("providersTabs"));
+    providers->setAccessibleName(tr("AI providers"));
+    auto* composer = new QTabWidget(w_);
+    composer->setObjectName(QStringLiteral("composerTabs"));
+    composer->setAccessibleName(tr("AI composer"));
+    for (const auto& panel : shell::mergedPanels()) {
+        QTabWidget* tabs = panel.dock == "dockProviders" ? providers : composer;
+        const QString panelLabel = QString::fromUtf8(panel.label.data(), int(panel.label.size()));
+        for (const auto& tab : panel.tabs) {
+            for (const auto& c : shell::consolidatedDocks()) {
+                if (c.mergedDock != panel.dock || c.tab != tab.id) continue;
+                auto* old = w_->findChild<QDockWidget*>(QString::fromUtf8(c.oldDock.data(), int(c.oldDock.size())));
+                if (!old || !old->widget()) continue;
+                QWidget* content = old->widget();
+                const QString tabLabel = QString::fromUtf8(tab.label.data(), int(tab.label.size()));
+                auto* placeholder = new QLabel(tr("Moved to %1 > %2").arg(panelLabel, tabLabel), old);
+                placeholder->setAccessibleDescription(placeholder->text());
+                old->setWidget(placeholder);
+                content->setProperty("mgTab", QString::fromUtf8(tab.id.data(), int(tab.id.size())));
+                tabs->addTab(content, tabLabel);
+                old->hide();
+            }
+        }
+    }
+    // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
+    // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.
+    for (const auto& pair : shell::duplicatePairs()) {
+        auto* x = w_->findChild<QWidget*>(QString::fromUtf8(pair.twin.data(), int(pair.twin.size())));
+        if (!x) continue;
+        if (pair.hidden) x->hide();
+        else x->setAccessibleDescription(tr("Setup tab (Models): %1").arg(QString::fromUtf8(pair.evidence.data(), int(pair.evidence.size()))));
+    }
+    QDockWidget* pd = shellDock(w_, providers, tr("AI providers"), "dockProviders", Qt::RightDockWidgetArea);
+    QDockWidget* cd = shellDock(w_, composer, tr("AI composer"), "dockComposer", Qt::RightDockWidgetArea);
+    w_->tabifyDockWidget(pd, cd);
+    pd->hide();
+    cd->hide();
+    w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
+}
+
+bool StudioShell::redirectPanel(const QString& oldDock) {
+    const auto r = shell::redirectFor(oldDock.toStdString());
+    if (!r) return false;
+    auto* merged = w_->findChild<QDockWidget*>(QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size())));
+    auto* tabs = merged ? qobject_cast<QTabWidget*>(merged->widget()) : nullptr;
+    if (!tabs) return false;
+    const QString tab = QString::fromUtf8(r->tab.data(), int(r->tab.size()));
+    for (int i = 0; i < tabs->count(); ++i)
+        if (tabs->widget(i)->property("mgTab").toString() == tab) tabs->setCurrentIndex(i);
+    merged->show();
+    merged->raise();
+    focusFirstIn(tabs->currentWidget());
+    return true;
 }
 
 shell::Level StudioShell::level() const { return w_->presentation()->model().level(); }
@@ -352,6 +438,7 @@ bool StudioShell::setLevel(shell::Level l, CommandSource source) {
 }
 
 ArrangementTimelineView* StudioShell::editTimeline() const { return editTimeline_.data(); }
+ContextInspectorPanel* StudioShell::inspector() const { return inspector_.data(); }
 
 void StudioShell::applyLayout(bool force) {
     const Workspace ws = workspace();
@@ -372,6 +459,9 @@ void StudioShell::applyLayout(bool force) {
     auto s = settings();
     const QByteArray saved = s->value(QString::fromStdString(shell::layoutSettingKey(ws, lv))).toByteArray();
     if (!saved.isEmpty()) (void)w_->restoreState(saved, shell::kLayoutVersion);
+    // MG-399: the consolidated docks are never shown in this shell (a saved arrangement cannot bring them back).
+    for (const auto& c : shell::consolidatedDocks())
+        if (auto* old = w_->findChild<QDockWidget*>(QString::fromUtf8(c.oldDock.data(), int(c.oldDock.size())))) old->hide();
     const bool pro = shell::showsProfessionalParts(lv);
     if (editTimeline_) editTimeline_->setVisible(pro);
     if (velocity_) velocity_->setVisible(pro);
@@ -495,6 +585,10 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockMotifLane")); });
         connect(shellAction(panels, "actionShowEnergyCurve", tr("Energ&y curve")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
+        connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
+        connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
     onViewState();
 }
