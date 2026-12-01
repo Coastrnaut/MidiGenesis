@@ -89,9 +89,10 @@ public:
     // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
     // token is malformed.
     // MG-382: `originBranch` (branch id the result was prepared for, "" = unknown) is refused with ws.bridge.branch
-    // when another branch is active, before anything is written.
+    // when another branch is active, before anything is written. MG-378: `providerProfile` and `providerModel` (the
+    // agent's provider labels, "" = none) are recorded with the approval.
     bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr,
-                 const QString& originBranch = {});
+                 const QString& originBranch = {}, const QString& providerProfile = {}, const QString& providerModel = {});
     // Code of the last refusal ("" after a success).
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.

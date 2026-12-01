@@ -249,7 +249,7 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
     }
     auto saved = orphan ? Result<ws::SavedCandidate>(*orphan)
                         : ws::saveCandidate(service, base, stem, env.value(), provenance.role, "candidate " + accepted.resultHash.substr(0, 12),
-                                            "task " + task.str());
+                                            "task " + task.str(), ws::makeProviderRef(provenance.providerProfile, provenance.model));
     if (!saved.ok()) return saved.error();
     CandidateRecord rec;
     rec.task = task;

@@ -20,6 +20,14 @@ namespace mg::ws {
 
 inline constexpr const char* kWorkbenchAgentRole = "workbench";
 inline constexpr const char* kWorkbenchBranchPrefix = "workbench/";
+// MG-378 provider labels of the offline workbench (native algorithms, no model).
+inline constexpr const char* kOfflineProviderProfile = "offline";
+inline constexpr const char* kWorkbenchModelLabel = "native-workbench";
+
+// A valid MG-378 ProviderRef from free-form labels: characters outside the allowed sets become '-', lengths are clipped
+// and an empty model becomes "unreported". Empty when the result still fails validateProviderRef (for example a
+// key-shaped label): such labels are never recorded.
+std::optional<ProviderRef> makeProviderRef(std::string_view profile, std::string_view model);
 
 struct WorkbenchPreview {
     std::string proposalId, txDigest;
@@ -46,11 +54,12 @@ struct SavedCandidate {
 // (suffix -2, -3, ... when taken) forked at `head`. Errors: ws.service.*, ws.store.*, ws.workbench.name.
 Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& head, const std::string& stem,
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
-                                     const std::string& scope = {});
+                                     const std::string& scope = {}, const std::optional<ProviderRef>& provider = std::nullopt);
 // The stored candidate, verified against `hash`. Errors: ws.workbench.hash, ws.service.*, ws.blob.*, ws.envelope.*.
 Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const RevisionId& revision, const std::string& hash);
 // Commits the stored candidate as the person's approval prepared against `baseToken`, then verifies the committed hash.
 // MG-382: with `origin`, refused (ws.bridge.branch, nothing written) unless the bridge's branch is that branch.
+// MG-378: the approval records the provider (profile, model) of the stored candidate version when it has one.
 Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const RevisionId& revision, const std::string& hash,
                                            std::string_view baseToken, std::string label,
                                            const std::optional<BranchId>& origin = std::nullopt);

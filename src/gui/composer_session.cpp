@@ -143,6 +143,8 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     gated_.reset();
     innerProvider_.reset();
     providerMode_ = "offline";
+    providerProfile_ = QStringLiteral("offline");
+    providerModel_ = QStringLiteral("native-coordinator");
     if (!params_.useProvider) return;
     if (!providerSupplier_) {
         setStatus(tr("Offline: no provider is configured."));
@@ -154,6 +156,8 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         return;
     }
     innerProvider_ = access.provider;
+    providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
+    providerModel_ = access.request.model.isEmpty() ? QStringLiteral("unreported") : access.request.model;
     if (innerProvider_->capabilities().requiresConsent) {
         if (!consentStore_) {
             setStatus(tr("Offline: provider use needs consent and no consent store is available."));
@@ -279,7 +283,7 @@ bool ComposerSessionService::approveRow(int row) {
     }
     const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
     QString why;
-    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_)) {  // one version / undo step, same checks as edits
+    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, providerProfile_, providerModel_)) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
@@ -407,6 +411,10 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
     return rows;
 }
 
+std::optional<ws::ProviderRef> ComposerSessionService::providerRef() const {
+    return ws::makeProviderRef(providerProfile_.toStdString(), providerModel_.toStdString());
+}
+
 ws::SessionRecord ComposerSessionService::buildRecord() const {
     ws::SessionRecord r;
     r.origin = origin_.isEmpty() ? std::string("plan") : origin_.toStdString();
@@ -470,7 +478,7 @@ Status ComposerSessionService::persist() {
             auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
-                                           "composer session proposal " + p.id);
+                                           "composer session proposal " + p.id, providerRef());
             if (!saved.ok()) {
                 setStatus(status_ + tr(" (candidate %1 not saved: %2)").arg(q(p.id), q(saved.error().code)));
                 continue;
