@@ -40,6 +40,7 @@ EXEC_RE = re.compile(r"\b(\w+)(?:\.|->)exec\(\)")
 FUNC_RE = re.compile(r"^(?:[\w:<>,\s\*&]*?[\s\*&])?(\w+)::(~?\w+)\s*\(")
 FREE_FUNC_RE = re.compile(r"^(?:[\w:<>,\s\*&]*?[\s\*&])?(\w+)\s*\(")
 ACTION_LIT_RE = re.compile(r"\"(action\w+)\"")
+ROLE_WORDS = ("button", "check box", "checkbox", "combo box", "edit", "list", "table", "slider", "spin box", "tab")
 SPECIAL_ENTRY = {"Unsaved changes": "close", "Recover": "startup"}
 
 
@@ -136,7 +137,8 @@ def build(live, src_root):
                      "actions": ["action:" + a for a in m["actions"]]} for m in live["menus"]]
     actions = []
     for a in live["actions"]:
-        shows = dock_title.get(a["text"], "") if a["menu"] == "View" else ""
+        # View and its submenus (View/Panels, MG-527) hold the commands that reopen docks.
+        shows = dock_title.get(a["text"], "") if a["menu"] == "View" or a["menu"].startswith("View/") else ""
         actions.append({"id": "action:" + a["objectName"], "menu": "menu:" + a["menu"], "text": a["text"],
                         "objectName": a["objectName"], "mnemonic": a.get("mnemonic", ""), "shortcut": a.get("shortcut", ""),
                         "shortcut_native": a.get("shortcut_native", ""), "checkable": a.get("checkable", False),
@@ -154,7 +156,7 @@ def build(live, src_root):
     controls = []
     for c in live["controls"]:
         controls.append({"id": f"control:{c['owner']}/{c['key']}", "owner": owner_id(c["owner"]), **{
-            k: c.get(k) for k in ("type", "kind", "text", "tool_tip", "accessible_name", "has_object_name",
+            k: c.get(k) for k in ("type", "kind", "text", "tool_tip", "accessible_name", "spoken_name", "has_object_name",
                                   "has_accessible_name", "enabled", "hidden", "focusable") if k in c}})
 
     docks = []
@@ -180,7 +182,7 @@ def build(live, src_root):
             if cid not in rec["controls"]:
                 rec["controls"].append(cid)
                 controls.append({"id": cid, "owner": did, **{
-                    k: c.get(k) for k in ("type", "kind", "text", "tool_tip", "accessible_name", "has_object_name",
+                    k: c.get(k) for k in ("type", "kind", "text", "tool_tip", "accessible_name", "spoken_name", "has_object_name",
                                           "has_accessible_name", "enabled", "hidden", "focusable") if k in c}})
     for s in source_dialogs(src_root, dock_by_class):
         rec = dialogs.get(s["id"])
@@ -217,21 +219,27 @@ def build(live, src_root):
             if mn:
                 by.setdefault(mn.upper(), []).append(i)
         return [{"scope": scope, "mnemonic": k, "ids": v} for k, v in sorted(by.items()) if len(v) > 1]
-    mnemonic_dups = dup_mnemonics("menubar", [(m["id"], m["mnemonic"]) for m in inv["menus"]])
+    mnemonic_dups = dup_mnemonics("menubar", [(m["id"], m["mnemonic"]) for m in inv["menus"] if "/" not in m["title"]])  # menu bar only; submenus below
     for m in inv["menus"]:
         mnemonic_dups += dup_mnemonics(m["id"], [(a["id"], a["mnemonic"]) for a in actions if a["menu"] == m["id"]])
 
+    def weak_spoken_name(c):  # MG-529: the name Qt exposes must be actionable (FR-001 subset: missing, weak, role)
+        n = (c.get("spoken_name") or "").strip()
+        low = n.lower()
+        return (not n or len(n) < 2 or not any(ch.isalpha() for ch in n)
+                or any(low == r or low.endswith(" " + r) for r in ROLE_WORDS))
     def needs_name(c):
         return not c.get("has_accessible_name") and not c.get("text")
     inv["gaps"] = {
         "docks_without_menu_action": [d["id"] for d in docks if not d["menu_action"]],
         "actions_without_shortcut": [a["id"] for a in actions if not a["shortcut"]],
         "controls_without_accessible_name": [c["id"] for c in controls if needs_name(c)],
+        "controls_without_actionable_name": [c["id"] for c in controls if "spoken_name" in c and weak_spoken_name(c)],
         "controls_without_object_name": [c["id"] for c in controls if not c.get("has_object_name")],
         "duplicate_shortcuts": [{"sequence": k, "ids": v} for k, v in sorted(seqs.items()) if len(v) > 1],
         "duplicate_mnemonics": mnemonic_dups,
         "local_shortcuts_shadowing_menu_mnemonics": [
-            {"sequence": s["sequence"], "id": s["id"], "menu": m["id"]} for s in local for m in inv["menus"]
+            {"sequence": s["sequence"], "id": s["id"], "menu": m["id"]} for s in local for m in inv["menus"] if "/" not in m["title"]
             if m["mnemonic"] and s["sequence"].upper() == "ALT+" + m["mnemonic"].upper()],
         "modal_dialog_sites": [d["id"] for d in inv["dialogs"] if d["kind"] == "source-scan"],
     }
@@ -342,6 +350,8 @@ def render_md(inv):
         "; ".join(f"`{d['id']}` vs `{d['menu']}`" for d in g["local_shortcuts_shadowing_menu_mnemonics"]) or "none"))
     o.append(f"- **controls without accessible name and without visible text**: {len(g['controls_without_accessible_name'])} "
              f"of {inv['counts']['controls']} (listed per owner below)")
+    o.append(f"- **controls without an actionable spoken name** (MG-529): {len(g.get('controls_without_actionable_name', []))} "
+             f"of {inv['counts']['controls']}" + "".join(f" `{x}`" for x in g.get("controls_without_actionable_name", [])))
     o.append(f"- **controls without internal object name**: {len(g['controls_without_object_name'])} of {inv['counts']['controls']}")
     o += ["", "## Controls by owner", ""]
     owners = []
@@ -409,7 +419,7 @@ def oracle(inv):
     errs = []
     live_actions = [a["objectName"] for a in inv["actions"]]
     live_docks = [d["objectName"] for d in inv["docks"]]
-    live_menus = [m["title"] for m in inv["menus"]]
+    live_menus = [m["title"] for m in inv["menus"] if "/" not in m["title"]]  # submenus are not menu-bar menus
     if sorted(src["actions"]) != sorted(live_actions):
         errs.append(f"ORACLE actions differ: source-only {sorted(set(src['actions']) - set(live_actions))}, "
                     f"live-only {sorted(set(live_actions) - set(src['actions']))}")

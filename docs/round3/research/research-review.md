@@ -174,6 +174,14 @@ them to be non-empty.
 | S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |
 | S484 | General MIDI Level 1 | official page | 2026-11-30 | MG-515 |
 | S485 | Live 12 Reference Manual, chapter 18 Mixing (18.1 The Live Mixer,... | official page | 2026-11-30 | MG-516 |
+| S490 | Access keys design guidelines (Windows apps) | official page | 2026-11-30 | MG-527 |
+| S491 | Keyboard accelerators (Windows apps) | official page | 2026-11-30 | MG-527, MG-528 |
+| S492 | QShortcut Class (Qt 6) | official page | 2026-11-30 | MG-527 |
+| S493 | QKeySequence Class (Qt 6) | official page | 2026-11-30 | MG-527 |
+| S494 | Keyboard Focus in Widgets (Qt 6) | official page | 2026-11-30 | MG-528 |
+| S495 | Keyboard accessibility (Windows apps) | official page | 2026-11-30 | MG-528 |
+| S496 | Expose basic accessibility information (Windows apps) | official page | 2026-11-30 | MG-529 |
+| S497 | QWidget Class: accessibleName and accessibleDescription (Qt 6) | official page | 2026-11-30 | MG-529 |
 
 ## URL equivalences
 
