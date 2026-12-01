@@ -286,7 +286,16 @@ void TrackPanel::refresh() {
         prog->setRange(0, 127);
         prog->setValue(t.program);
         prog->setAccessibleName(tr("Program") + " " + QString::fromStdString(t.name));
-        connect(prog, &QSpinBox::valueChanged, this, [this, id](int v) { doc_->apply(tr("Program"), [&](Composition& cc) { return edit::setTrackProgram(cc, id, v); }); });
+        // MG-520 (MG-515 follow-up): locked tracks keep their instrument; the box is disabled and edits are refused.
+        prog->setEnabled(!t.locked);
+        if (t.locked) prog->setToolTip(tr("The track is locked: unlock it to change its program."));
+        connect(prog, &QSpinBox::valueChanged, this, [this, id](int v) {
+            QString err;
+            if (!doc_->apply(tr("Program"), [&](Composition& cc) { return edit::setTrackProgram(cc, id, v); }, &err)) {
+                lastError_ = err;
+                QMetaObject::invokeMethod(this, [this] { refresh(); }, Qt::QueuedConnection);  // back to the document value
+            }
+        });
         setCellWidget(i, Program, prog);
         auto* ch = new QSpinBox(this);
         ch->setRange(1, 16);

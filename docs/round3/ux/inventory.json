@@ -8,7 +8,7 @@
     "accessibleName": "MidiGenesis Studio",
     "central": [
       "TimelineWidget",
-      "PianoRollWidget"
+      "QWidget"
     ],
     "objectName": "MidiGenesisMainWindow",
     "title": "MidiGenesis Studio"
@@ -1438,6 +1438,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:central/pianoKeyboard",
+      "owner": "central",
+      "type": "mg::gui::PianoKeyboardWidget",
+      "kind": "custom",
+      "text": "",
+      "tool_tip": "Press a key to hear it through the active track's instrument. Keyboard: Up/Down choose a key, Space or Enter plays it while held, Escape stops.",
+      "accessible_name": "Piano keyboard (audition)",
+      "spoken_name": "Piano keyboard (audition)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -4686,7 +4701,7 @@
     "menus": 8,
     "actions": 40,
     "docks": 16,
-    "controls": 200,
+    "controls": 201,
     "dialogs": 19
   }
 }

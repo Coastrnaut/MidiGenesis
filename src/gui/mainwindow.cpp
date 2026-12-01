@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QHBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -75,9 +76,16 @@ void MainWindow::build() {
     doc_->setJournalPath(opt_.journalPath);
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
+    // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
+    auto* rollArea = new QWidget(this);
+    rollArea->setObjectName("pianoRollArea");
+    auto* rollRow = new QHBoxLayout(rollArea);
+    rollRow->setContentsMargins(0, 0, 0, 0);
+    rollRow->setSpacing(0);
+    rollRow->addWidget(roll_, 1);
     auto* split = new QSplitter(Qt::Vertical, this);
     split->addWidget(timeline_);
-    split->addWidget(roll_);
+    split->addWidget(rollArea);
     split->setStretchFactor(1, 3);
     setCentralWidget(split);
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
@@ -191,6 +199,14 @@ void MainWindow::build() {
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    {
+        // MG-520: key audition through the active track's instrument and the selected instrument source.
+        keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
+                                         [this] { return roll_->track(); }, this);
+        keyboard_ = new PianoKeyboardWidget(keyAudition_, roll_->parentWidget());
+        keyboard_->setRowMapping(roll_->topPitch(), roll_->noteHeight());
+        qobject_cast<QHBoxLayout*>(roll_->parentWidget()->layout())->insertWidget(0, keyboard_);
+    }
     {
         // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
         const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;

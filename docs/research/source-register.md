@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515
+- Informs: MG-295, MG-515, MG-520
 
 
 ### Round 3 workspace storage (18)
@@ -1458,7 +1458,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.
 - Provenance / licence: Read only; no Qt documentation text copied beyond short identifiers.
 - Decision: Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.
-- Informs: MG-302
+- Informs: MG-302, MG-520
 
 **S301** The Qt Company (2026). *QGuiApplication Class (Qt 6 documentation): supported command line options and platformName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
 
@@ -3127,6 +3127,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-517 | S540, S480 |
 | MG-519 | S480, S543 |
 | MG-518 | S541, S542 |
+| MG-520 | S300, S151 |
 
 ## Excluded candidates (not counted)
 
