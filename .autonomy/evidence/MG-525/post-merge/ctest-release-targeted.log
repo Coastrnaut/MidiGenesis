@@ -1,0 +1,319 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/build/windows-msvc
+      Start 229: test_production_midi
+      Start  69: cli.midi_export
+      Start 569: governance.quality_gate_negative
+      Start 408: governance.final_reconcile_negative
+      Start 387: governance.round2_audit
+      Start 374: governance.baseline_negative
+      Start 568: governance.quality_gate
+      Start 415: research.round3_negative
+ 1/98 Test #229: test_production_midi .......................   Passed    0.66 sec
+      Start 373: governance.distribution
+ 2/98 Test  #69: cli.midi_export ............................   Passed    1.49 sec
+      Start 416: docs.check
+ 3/98 Test #416: docs.check .................................   Passed   29.12 sec
+      Start 425: ux.capability_map_negative
+ 4/98 Test #415: research.round3_negative ...................   Passed   60.84 sec
+      Start 372: governance.sbom
+ 5/98 Test #373: governance.distribution ....................   Passed   68.55 sec
+      Start 380: governance.architecture
+ 6/98 Test #425: ux.capability_map_negative .................   Passed   43.08 sec
+      Start 383: governance.threat_model_negative
+ 7/98 Test #380: governance.architecture ....................   Passed   28.98 sec
+      Start 385: governance.protocol_negative
+ 8/98 Test #372: governance.sbom ............................   Passed   37.87 sec
+      Start 390: governance.round3_migration
+ 9/98 Test #374: governance.baseline_negative ...............   Passed  102.84 sec
+      Start 391: governance.round3_migration_negative
+10/98 Test #383: governance.threat_model_negative ...........   Passed   33.37 sec
+      Start 429: ux.wireframes_negative
+11/98 Test #568: governance.quality_gate ....................   Passed  110.01 sec
+      Start 379: governance.architecture_negative
+12/98 Test #390: governance.round3_migration ................***Failed  Required regular expression not found. Regex=[round3 migration: OK
+] 20.19 sec
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 298 unchanged, 3 allowed, 0 not accepted
+round3: 8 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate FAILED
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, source_revision, updated_utc)
+allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
+allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+allowed: MG-361 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-362 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-373 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-374 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-375 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+FAIL: validator ledger validate: exit 1: 34 violation(s)
+round3 migration: FAILED (1 problem)
+
+      Start 392: governance.research_register
+13/98 Test #429: ux.wireframes_negative .....................   Passed   12.82 sec
+      Start 405: governance.evaluation_protocol_negative
+14/98 Test #391: governance.round3_migration_negative .......   Passed   22.55 sec
+      Start 571: governance.offline_probe_negative
+15/98 Test #385: governance.protocol_negative ...............   Passed   35.27 sec
+      Start 427: ux.glossary_negative
+16/98 Test #571: governance.offline_probe_negative ..........   Passed    8.75 sec
+      Start 433: ux.trust_language_negative
+17/98 Test #379: governance.architecture_negative ...........   Passed   25.91 sec
+      Start 407: governance.provider_privacy_negative
+18/98 Test #405: governance.evaluation_protocol_negative ....   Passed   16.89 sec
+      Start 417: docs.check_negative
+19/98 Test #392: governance.research_register ...............   Passed   18.76 sec
+      Start 396: governance.research_backlog_negative
+20/98 Test #433: ux.trust_language_negative .................   Passed    6.52 sec
+      Start 572: governance.evidence_map_negative
+21/98 Test #427: ux.glossary_negative .......................   Passed    9.24 sec
+      Start 384: governance.threat_model
+22/98 Test #572: governance.evidence_map_negative ...........   Passed    7.20 sec
+      Start 121: test_export
+23/98 Test #384: governance.threat_model ....................   Passed    6.16 sec
+      Start 394: ux.task_analysis_negative
+24/98 Test #396: governance.research_backlog_negative .......   Passed   11.81 sec
+      Start 409: governance.final_reconcile
+25/98 Test #121: test_export ................................   Passed    3.41 sec
+      Start 570: governance.offline_probe_selftest
+26/98 Test #417: docs.check_negative ........................   Passed   16.41 sec
+27/98 Test #407: governance.provider_privacy_negative .......   Passed   17.35 sec
+      Start 376: governance.active_scope_negative
+      Start 378: governance.ci_evidence
+28/98 Test #570: governance.offline_probe_selftest ..........   Passed    2.86 sec
+      Start 377: governance.active_scope
+29/98 Test #377: governance.active_scope ....................   Passed    1.48 sec
+      Start  88: core.export_assistant_standalone
+30/98 Test  #88: core.export_assistant_standalone ...........   Passed    0.75 sec
+      Start 313: governance.workspace_sqlite_oracle
+31/98 Test #394: ux.task_analysis_negative ..................   Passed    9.07 sec
+      Start  76: oracle.production_midi_negative
+32/98 Test #313: governance.workspace_sqlite_oracle .........   Passed    1.44 sec
+      Start 386: governance.protocol
+33/98 Test #409: governance.final_reconcile .................   Passed    8.77 sec
+      Start 434: ux.usability_baseline_negative
+34/98 Test #376: governance.active_scope_negative ...........   Passed    5.17 sec
+      Start 399: governance.workspace_schema_oracle
+35/98 Test #378: governance.ci_evidence .....................   Passed    5.34 sec
+      Start 375: governance.baseline_integrity
+36/98 Test #399: governance.workspace_schema_oracle .........   Passed    0.82 sec
+      Start 436: research.review_gate_negative
+37/98 Test #375: governance.baseline_integrity ..............   Passed    1.09 sec
+      Start 573: governance.evidence_map
+38/98 Test #386: governance.protocol ........................   Passed    1.74 sec
+      Start 428: ux.wireframes
+39/98 Test #436: research.review_gate_negative ..............   Passed    0.98 sec
+      Start 395: governance.research_backlog
+40/98 Test  #76: oracle.production_midi_negative ............   Passed    2.38 sec
+      Start 400: governance.workspace_envelope_oracle
+41/98 Test #573: governance.evidence_map ....................   Passed    0.76 sec
+      Start 424: ux.capability_map
+42/98 Test #428: ux.wireframes ..............................   Passed    0.67 sec
+      Start 364: ux.inventory_negative
+43/98 Test #434: ux.usability_baseline_negative .............   Passed    2.58 sec
+      Start 426: ux.glossary
+44/98 Test #395: governance.research_backlog ................   Passed    0.92 sec
+      Start 298: test_transport_service
+45/98 Test #424: ux.capability_map ..........................   Passed    0.85 sec
+      Start 119: test_edit
+46/98 Test #400: governance.workspace_envelope_oracle .......   Passed    1.34 sec
+47/98 Test #426: ux.glossary ................................   Passed    0.81 sec
+      Start 401: governance.workspace_access
+      Start 432: ux.trust_language
+48/98 Test #364: ux.inventory_negative ......................   Passed    1.14 sec
+      Start 411: research.round3_mg305
+49/98 Test #119: test_edit ..................................   Passed    0.30 sec
+      Start 297: test_transport_cache
+50/98 Test #298: test_transport_service .....................   Passed    0.83 sec
+      Start 388: governance.owner_review
+51/98 Test #411: research.round3_mg305 ......................   Passed    0.34 sec
+      Start 412: research.round3_mg306
+52/98 Test #432: ux.trust_language ..........................   Passed    0.47 sec
+      Start 389: governance.baseline_report
+53/98 Test #401: governance.workspace_access ................   Passed    0.49 sec
+      Start 413: research.round3_mg307
+54/98 Test #297: test_transport_cache .......................   Passed    0.43 sec
+      Start 410: research.round3_mg304
+55/98 Test #412: research.round3_mg306 ......................   Passed    0.36 sec
+      Start 414: research.round3_mg308
+56/98 Test #388: governance.owner_review ....................   Passed    0.48 sec
+      Start 435: research.review_gate
+57/98 Test #413: research.round3_mg307 ......................   Passed    0.43 sec
+      Start 404: governance.evaluation_protocol
+58/98 Test #389: governance.baseline_report .................   Passed    0.46 sec
+      Start 406: governance.provider_privacy
+59/98 Test #410: research.round3_mg304 ......................   Passed    0.38 sec
+      Start 198: test_midi
+60/98 Test #435: research.review_gate .......................   Passed    0.43 sec
+      Start 452: oracle.production_midi_fixture
+61/98 Test #406: governance.provider_privacy ................   Passed    0.50 sec
+      Start 398: governance.workspace_adr_negative
+62/98 Test #404: governance.evaluation_protocol .............   Passed    0.57 sec
+      Start 397: governance.workspace_adr
+63/98 Test #414: research.round3_mg308 ......................   Passed    0.73 sec
+      Start 393: ux.task_analysis
+64/98 Test #198: test_midi ..................................   Passed    0.37 sec
+      Start 402: governance.workspace_access_negative
+65/98 Test #452: oracle.production_midi_fixture .............   Passed    0.38 sec
+      Start 259: test_transport_state
+66/98 Test #402: governance.workspace_access_negative .......   Passed    0.29 sec
+      Start  87: core.midi_output_standalone
+67/98 Test #398: governance.workspace_adr_negative ..........   Passed    0.57 sec
+68/98 Test #259: test_transport_state .......................   Passed    0.45 sec
+      Start 403: governance.workspace_access_negative_sql
+      Start  85: core.midi_live_standalone
+69/98 Test #397: governance.workspace_adr ...................   Passed    0.72 sec
+70/98 Test #393: ux.task_analysis ...........................   Passed    0.76 sec
+      Start  74: cli.midi_export_bad_map
+      Start  86: core.midi_recording_standalone
+71/98 Test  #87: core.midi_output_standalone ................   Passed    0.63 sec
+      Start  73: cli.midi_export_bad_profile
+72/98 Test #403: governance.workspace_access_negative_sql ...   Passed    0.40 sec
+73/98 Test  #85: core.midi_live_standalone ..................   Passed    0.35 sec
+74/98 Test  #74: cli.midi_export_bad_map ....................   Passed    0.24 sec
+      Start  72: cli.midi_export_reserved_lane
+      Start  71: cli.midi_export_missing_input
+      Start  70: cli.midi_export_usage
+75/98 Test  #70: cli.midi_export_usage ......................   Passed    0.07 sec
+76/98 Test  #71: cli.midi_export_missing_input ..............   Passed    0.09 sec
+      Start 306: governance.workspace_fault_oracle
+      Start 381: governance.edit_paths_negative
+77/98 Test  #86: core.midi_recording_standalone .............   Passed    0.24 sec
+      Start 382: governance.edit_paths
+78/98 Test  #73: cli.midi_export_bad_profile ................   Passed    0.22 sec
+79/98 Test  #72: cli.midi_export_reserved_lane ..............   Passed    0.22 sec
+80/98 Test #382: governance.edit_paths ......................   Passed    0.22 sec
+81/98 Test #381: governance.edit_paths_negative .............   Passed    3.63 sec
+82/98 Test #306: governance.workspace_fault_oracle ..........   Passed    3.78 sec
+83/98 Test #408: governance.final_reconcile_negative ........   Passed  219.14 sec
+84/98 Test #387: governance.round2_audit ....................***Failed  246.88 sec
+..............F.F
+======================================================================
+FAIL: test_real_ledger_valid (__main__.Round2AuditTest.test_real_ledger_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\tests\scripts\test_round2_audit.py", line 71, in test_real_ledger_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-327: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-328: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-329: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-330: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-331: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-416: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-417: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-418: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-419: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-420: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-437: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-438: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-439: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-440: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-441: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-485: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-490: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-491: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-492: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-493: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-517: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-518: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-519: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-520: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-416: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/416-mg-416-piano-keyboard/plan.md, specs/416-mg-416-piano-keyboard/spec.md)
+ERROR MG-417: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/417-mg-417-grid-and-snap/plan.md, specs/417-mg-417-grid-and-snap/spec.md)
+ERROR MG-418: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/418-mg-418-zoom-and-pan/plan.md, specs/418-mg-418-zoom-and-pan/spec.md)
+ERROR MG-419: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/419-mg-419-selection-tools/plan.md, specs/419-mg-419-selection-tools/spec.md)
+ERROR MG-420: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/420-mg-420-note-creation/plan.md, specs/420-mg-420-note-creation/spec.md)
+ERROR MG-437: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/437-mg-437-section-editing/plan.md, specs/437-mg-437-section-editing/spec.md)
+ERROR MG-438: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/438-mg-438-track-management/plan.md, specs/438-mg-438-track-management/spec.md)
+ERROR MG-439: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/439-mg-439-harmony-lane/plan.md, specs/439-mg-439-harmony-lane/spec.md)
+ERROR MG-440: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/440-mg-440-motif-lane/plan.md, specs/440-mg-440-motif-lane/spec.md)
+ERROR MG-441: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/441-mg-441-energy-curve/plan.md, specs/441-mg-441-energy-curve/spec.md)
+34 violation(s)
+
+
+======================================================================
+FAIL: test_scratch_copy_valid (__main__.Round2AuditTest.test_scratch_copy_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\tests\scripts\test_round2_audit.py", line 75, in test_scratch_copy_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-327: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-328: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-329: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-330: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-331: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-416: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-417: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-418: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-419: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-420: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-437: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-438: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-439: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-440: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-441: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-485: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-490: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-491: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-492: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-493: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-517: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-518: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-519: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-520: source_revision 3b19bd22280dbbb60a992c64b74032f5be9c172a is not an ancestor of HEAD (stale source)
+ERROR MG-416: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/416-mg-416-piano-keyboard/plan.md, specs/416-mg-416-piano-keyboard/spec.md)
+ERROR MG-417: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/417-mg-417-grid-and-snap/plan.md, specs/417-mg-417-grid-and-snap/spec.md)
+ERROR MG-418: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/418-mg-418-zoom-and-pan/plan.md, specs/418-mg-418-zoom-and-pan/spec.md)
+ERROR MG-419: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/419-mg-419-selection-tools/plan.md, specs/419-mg-419-selection-tools/spec.md)
+ERROR MG-420: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/420-mg-420-note-creation/plan.md, specs/420-mg-420-note-creation/spec.md)
+ERROR MG-437: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/437-mg-437-section-editing/plan.md, specs/437-mg-437-section-editing/spec.md)
+ERROR MG-438: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/438-mg-438-track-management/plan.md, specs/438-mg-438-track-management/spec.md)
+ERROR MG-439: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/439-mg-439-harmony-lane/plan.md, specs/439-mg-439-harmony-lane/spec.md)
+ERROR MG-440: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/440-mg-440-motif-lane/plan.md, specs/440-mg-440-motif-lane/spec.md)
+ERROR MG-441: stale evidence: spec/plan changed after gated revision 3b19bd2228 (specs/441-mg-441-energy-curve/plan.md, specs/441-mg-441-energy-curve/spec.md)
+34 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 246.078s
+
+FAILED (failures=2)
+
+85/98 Test #569: governance.quality_gate_negative ...........   Passed  280.77 sec
+      Start 366: ux.usability_baseline
+86/98 Test #366: ux.usability_baseline ......................   Passed   46.46 sec
+      Start 371: governance.ledger_validator
+87/98 Test #371: governance.ledger_validator ................   Passed    3.07 sec
+      Start 353: test_studio
+88/98 Test #353: test_studio ................................   Passed    2.29 sec
+      Start 365: ux.inventory_drift
+89/98 Test #365: ux.inventory_drift .........................   Passed    2.99 sec
+      Start 322: test_focus_traversal
+90/98 Test #322: test_focus_traversal .......................   Passed    1.96 sec
+      Start 329: test_keyboard_action_map
+91/98 Test #329: test_keyboard_action_map ...................   Passed    1.75 sec
+      Start 327: test_key_audition
+92/98 Test #327: test_key_audition ..........................   Passed    1.93 sec
+      Start 343: test_midi_recording
+93/98 Test #343: test_midi_recording ........................   Passed    0.98 sec
+      Start 314: test_accessible_naming
+94/98 Test #314: test_accessible_naming .....................   Passed    0.58 sec
+      Start 321: test_export_assistant
+95/98 Test #321: test_export_assistant ......................   Passed    0.42 sec
+      Start 342: test_midi_output
+96/98 Test #342: test_midi_output ...........................   Passed    0.50 sec
+      Start 341: test_midi_input
+97/98 Test #341: test_midi_input ............................   Passed    1.55 sec
+      Start 346: test_playback_accessibility
+98/98 Test #346: test_playback_accessibility ................   Passed    0.56 sec
+
+98% tests passed, 2 tests failed out of 98
+
+Total Test time (real) = 346.12 sec
+
+The following tests FAILED:
+	387 - governance.round2_audit (Failed)
+	390 - governance.round3_migration (Failed)
+Errors while running CTest

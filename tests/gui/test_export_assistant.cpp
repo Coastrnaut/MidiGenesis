@@ -1,0 +1,165 @@
+// MG-524 export assistant in the studio. Checks the dialog's defaults and plan, the explicit overwrite confirmation
+// (a replaceable hook; the default is a QMessageBox with Cancel as the default button), that cancelling writes
+// nothing, byte identity with File > Export production MIDI, that the song is unchanged, and naming.
+// No listening is claimed.
+#include <QAction>
+#include <QCheckBox>
+#include <QDir>
+#include <QFile>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "accessible_naming.h"
+#include "export_assistant_dialog.h"
+#include "mainwindow.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.midiInputPortFactory = [] { return std::unique_ptr<qt::MidiInputPort>(new qt::MockMidiInputPort()); };
+    o.midiOutputPortFactory = [] { return std::unique_ptr<qt::MidiOutputPort>(new qt::MockMidiOutputPort()); };
+    return o;
+}
+Composition song() {
+    Composition c;
+    c.title = "Guided";
+    c.timeMap.setTempo(0, 120);
+    const char* names[] = {"Keys", "Bass", "Drums"};
+    for (int i = 0; i < 3; ++i) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = names[i];
+        t.channel = i == 2 ? kPercussionChannel : i;
+        t.role = i == 2 ? TrackRole::Drums : TrackRole::Piano;
+        for (int n = 0; n < 4; ++n) t.notes.push_back({c.allocateId(), Tick(n) * 480, 300, 40 + 10 * i + n, 90});
+        c.tracks.push_back(t);
+    }
+    return c;
+}
+QByteArray read(const QString& p) {
+    QFile f(p);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
+}
+}  // namespace
+
+class TestExportAssistant : public QObject {
+    Q_OBJECT
+private slots:
+    void dialogDefaultsAndPlan() {  // US1, FR-001, FR-002
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* a = w.findChild<QAction*>("actionExportAssistant");
+        QVERIFY(a);
+        QVERIFY(a->text().contains("&G"));  // "Guided export": the UX glossary reserves "assistant" for roles
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        for (const char* n : {"exportSongMidi", "exportTrackMidi", "exportStemMetadata"}) QVERIFY2(dlg->findChild<QCheckBox*>(n)->isChecked(), n);
+        QVERIFY(!dlg->findChild<QCheckBox*>("exportAudioPreviews")->isChecked());
+        QCOMPARE(dlg->findChild<QLineEdit*>("exportName")->text(), QString("Guided"));
+        auto* list = dlg->findChild<QListWidget*>("exportPlan");
+        QCOMPARE(list->count(), 1 + 3 + 2);
+        QVERIFY(dlg->planText().contains("stems/03-Drums.mid"));
+        QVERIFY(dlg->planText().contains(QDir::toNativeSeparators(out.filePath("Guided"))) || dlg->planText().contains(out.filePath("Guided")));
+        dlg->findChild<QCheckBox*>("exportAudioPreviews")->setChecked(true);
+        QCOMPARE(list->count(), 6 + 1 + 3);
+        QVERIFY(!QDir(out.filePath("Guided")).exists());  // planning writes nothing
+        for (const char* n : {"exportSongMidi", "exportTrackMidi", "exportStemMetadata", "exportAudioPreviews"})
+            dlg->findChild<QCheckBox*>(n)->setChecked(false);
+        QVERIFY(!dlg->findChild<QPushButton*>("exportRun")->isEnabled());
+        QVERIFY(dlg->findChild<QLabel*>("exportStatus")->text().contains("Nothing is selected"));
+    }
+
+    void exportMatchesProductionAndOverwriteIsExplicit() {  // US2, US3, FR-003..FR-005, FR-008, SC-001..SC-003
+        QTemporaryDir d, out, ref;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        const std::string before = toJson(w.document()->comp()).dump();
+        auto* dlg = w.exportAssistant();
+        int asked = 0;
+        QStringList shown;
+        bool answer = false;
+        dlg->setConfirmReplace([&](const std::vector<std::string>& existing) {
+            ++asked;
+            shown.clear();
+            for (const auto& e : existing) shown << QString::fromStdString(e);
+            return answer;
+        });
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto first = dlg->run();
+        QVERIFY(first.ok());
+        QCOMPARE(asked, 0);  // nothing existed: no confirmation
+        QCOMPARE(int(first.value().written.size()), 6);
+        // Byte-identical to File > Export production MIDI (MG-295) for the same song and name.
+        QVERIFY(w.exportProductionMidiTo(ref.path(), "Guided").ok());
+        for (const char* f : {"Guided.mid", "stems/01-Keys.mid", "stems/02-Bass.mid", "stems/03-Drums.mid", "stems.json", "daw_import_checklist.md"})
+            QCOMPARE(read(out.filePath(QString("Guided/") + f)), read(ref.filePath(QString("Guided/") + f)));
+        // An unrelated file in the destination is never touched.
+        { QFile f(out.filePath("Guided/readme.txt")); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("mine"); }
+        // Second export: every planned file exists -> explicit confirmation naming them; declining writes nothing.
+        QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].pitch = 70; return okStatus(); }));
+        const QByteArray songBefore = read(out.filePath("Guided/Guided.mid"));
+        dlg->prepare();
+        QVERIFY(dlg->planText().contains("will be replaced"));
+        answer = false;
+        auto declined = dlg->run();
+        QVERIFY(declined.ok() && declined.value().cancelled);
+        QCOMPARE(asked, 1);
+        QCOMPARE(shown.size(), 6);
+        QVERIFY(shown.contains("Guided.mid"));
+        QCOMPARE(read(out.filePath("Guided/Guided.mid")), songBefore);
+        QVERIFY(dlg->findChild<QLabel*>("exportStatus")->text().contains("nothing was written"));
+        // Confirming replaces exactly the planned files.
+        answer = true;
+        auto replaced = dlg->run();
+        QVERIFY(replaced.ok() && !replaced.value().cancelled);
+        QCOMPARE(int(replaced.value().replaced.size()), 6);
+        QVERIFY(read(out.filePath("Guided/Guided.mid")) != songBefore);
+        QCOMPARE(read(out.filePath("Guided/readme.txt")), QByteArray("mine"));
+        // Exporting never changes the song (beyond the explicit edit above).
+        w.document()->undo();
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        // No staging folder is left behind.
+        for (const auto& e : QDir(out.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) QVERIFY2(!e.contains(".assistant-"), qPrintable(e));
+    }
+
+    void audioPreviewsAndNaming() {  // FR-007, FR-009
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        dlg->findChild<QCheckBox*>("exportAudioPreviews")->setChecked(true);
+        auto r = dlg->run();
+        QVERIFY(r.ok());
+        QVERIFY(r.value().audioError.empty());
+        QVERIFY(QFile::exists(out.filePath("Guided/audio/Guided.wav")));
+        QVERIFY(QFile::exists(out.filePath("Guided/audio/02-Bass.wav")));
+        QVERIFY(read(out.filePath("Guided/audio/02-Bass.wav")).startsWith("RIFF"));
+        dlg->show();
+        const auto defects = namingDefects(dlg);
+        for (const auto& df : defects) qWarning("%s %s", qPrintable(df.rule), qPrintable(df.path));
+        QVERIFY(defects.isEmpty());
+        QCOMPARE(dlg->findChild<QPushButton*>("exportRun")->text().remove('&'), QString("Export"));
+        dlg->close();
+    }
+};
+
+QTEST_MAIN(TestExportAssistant)
+#include "test_export_assistant.moc"
