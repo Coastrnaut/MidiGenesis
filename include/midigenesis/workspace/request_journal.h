@@ -19,6 +19,7 @@
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -92,6 +93,32 @@ struct BudgetUsage {
 // Amount an attempt counts against its session's budget (rules in specs/340-.../data-model.md).
 std::int64_t countedMicros(const AttemptRecord& a, const std::optional<JournalEntry>& e);
 
+// MG-341: what is known about a request. Exactly one per attempt (specs/341-.../data-model.md).
+enum class Outcome { NeverSent, InFlight, Unknown, ResponseIncomplete, Committed, Failed, Cancelled };
+std::string_view outcomeName(Outcome o);  // never_sent | in_flight | unknown | response_incomplete | committed | failed | cancelled
+Outcome classifyOutcome(const AttemptRecord& a, const std::optional<JournalEntry>& e, bool hasCandidate);
+
+// An unresolved request the person must decide about; never decided automatically.
+struct PendingDecision {
+    AttemptRecord attempt;
+    Outcome outcome = Outcome::Unknown;
+    bool billable = true;
+    std::vector<Resolution> choices;  // never_sent: send, abandon; unknown / response_incomplete: retry, abandon
+    std::string explanation;          // plain sentence: what happened and whether a charge may already have occurred
+};
+struct ResolveOptions {
+    bool acknowledgePossibleDuplicateCharge = false;  // required to retry a billable unknown/incomplete request
+    std::optional<std::string> newRequestDigest;      // retry: rebuilt request; default the old digest
+    std::optional<std::int64_t> reserveMicros;        // retry: default the old reservation
+    std::optional<std::int64_t> budgetLimitMicros;    // retry: refused above the session limit
+};
+struct ResolveResult {
+    Resolution resolution = Resolution::Abandon;
+    AttemptId attempt;
+    std::optional<AttemptId> retryAttempt;  // the new intent (retry only); dispatch it through dispatch()
+    EventId event;
+};
+
 class RequestJournal {
 public:
     using Clock = std::function<UtcTime()>;
@@ -121,6 +148,18 @@ public:
     // attempt then stays dispatched (outcome unknown) until a receipt, failure or recovery records it.
     Status dispatch(const AttemptId& attempt, const std::function<Status(const DispatchPermit&)>& send);
     Result<BudgetUsage> budgetUsage(const SessionId& session);
+
+    // ---- MG-341 in-flight uncertainty ----
+    // A dispatched request whose response ended early (e.g. a stream without its completion marker): attempt failed,
+    // response_state incomplete, task failed, attempt.incomplete event. Errors: ws.journal.state|invalid|not_found.
+    Status recordIncomplete(const AttemptId& attempt, const std::string& code, const Usage& usage);
+    // Unresolved never_sent, unknown and response_incomplete attempts, oldest first. Read-only: never sends or writes.
+    Result<std::vector<PendingDecision>> pendingDecisions(std::size_t limit);
+    // The person's explicit choice, recorded with the actor label and an attempt.resolved event in one transaction.
+    // Errors: ws.journal.not_permitted (not a person), ws.journal.choice (not offered), ws.journal.state (already
+    // resolved or no longer pending), ws.journal.confirmation (billable retry without acknowledgement),
+    // ws.journal.budget, ws.journal.invalid, ws.journal.not_found, ws.service.read_only, ws.store.*.
+    Result<ResolveResult> resolve(const AttemptId& attempt, Resolution choice, const Actor& actor, const ResolveOptions& options = {});
 
     WorkspaceStore& store() { return *store_; }
 

@@ -207,6 +207,14 @@ mg_apply_flags(workspace_intent_core_check)
 add_test(NAME core.workspace_intent_standalone COMMAND workspace_intent_core_check)
 set_tests_properties(core.workspace_intent_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_intent_check: OK")
 
+# MG-341: Qt-free in-flight uncertainty check (outcome classification, pending decisions, explicit person-only
+# resolution with acknowledged retry), every preset.
+add_executable(workspace_inflight_core_check core_standalone/workspace_inflight_check.cpp)
+target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_inflight_core_check)
+add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
+set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
