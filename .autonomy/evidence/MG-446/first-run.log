@@ -1,0 +1,4 @@
+seed: 750.4 ms
+rearrange (section move, lock): 1953.4 ms
+template alternative (song_radio_single, 112 bars): 2609.7 ms
+reopen: 252.2 ms

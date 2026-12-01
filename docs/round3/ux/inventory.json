@@ -1352,6 +1352,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Save alternative as new song",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Save alternative as new song",
+      "modal": true,
+      "entries": [
+        "function:ArrangementTemplatePanel::createAlternative"
+      ],
+      "files": [
+        "src/gui/arrangement_template_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Save project",
       "kind": "live",
       "class": "QFileDialog",
@@ -4790,6 +4804,7 @@
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
+      "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QMessageBox",
@@ -4806,6 +4821,6 @@
     "actions": 42,
     "docks": 16,
     "controls": 202,
-    "dialogs": 23
+    "dialogs": 24
   }
 }

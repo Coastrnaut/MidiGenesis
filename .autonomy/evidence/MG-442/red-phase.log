@@ -1,0 +1,8 @@
+﻿arrangement_templates_check.exe : CHECK failed: all.size() == cat.size() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3
+139ac6dc0c37cfe\tests\core_standalone\arrangement_templates_check.cpp:122)
+At line:1 char:302
++ ... tch {} } }; & build/windows-msvc/Release/arrangement_templates_check. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: a..._check.cpp:122):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
