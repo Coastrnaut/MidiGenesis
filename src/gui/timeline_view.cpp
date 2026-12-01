@@ -2,11 +2,14 @@
 #include "timeline_view.h"
 
 #include <QAccessible>
+#include <climits>
 #include <QEvent>
 #include <QHelpEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QScrollBar>
+#include <QWheelEvent>
 #include <QToolTip>
 
 #include "document.h"
@@ -25,8 +28,18 @@ ArrangementTimelineView::ArrangementTimelineView(StudioDocument* doc, QWidget* p
     theme_ = mg::tl::timelineTheme(mg::roll::TrackPalette::builtin(), mg::roll::Theme::Light);
     vp_.zoom = {1, 32};
     vp_.scrollX = 0;
-    layout_.width = width();
-    layout_.height = height();
+    layout_.minimapHeight = 14;  // MG-436 overview strip
+    scrollBar_ = new QScrollBar(Qt::Horizontal, this);
+    scrollBar_->setObjectName("timelineScrollBar");
+    scrollBar_->setAccessibleName(tr("Timeline horizontal scroll"));
+    connect(scrollBar_, &QScrollBar::valueChanged, this, [this](int v) {
+        if (syncingBar_) return;
+        mg::roll::Viewport c = layout_.canvasViewport(vp_);
+        c.scrollX = v;
+        setView(c, true);
+    });
+    layout_.width = std::max(1, width());
+    layout_.height = std::max(1, height() - scrollBar_->sizeHint().height());
     if (doc_) connect(doc_, &StudioDocument::changed, this, &ArrangementTimelineView::rebuild);
     rebuild();
 }
@@ -81,6 +94,12 @@ void ArrangementTimelineView::rebuild() {
         const mg::tl::TrackLane* lane = (timeline_ && selection_) ? timeline_->lane(selection_->activeTrack()) : nullptr;
         laneStatus_ = lane ? QString::fromStdString(mg::tl::laneCues(*lane, mg::tl::anySolo(*timeline_)).description) : QString();
     }
+    if (timeline_ && autoFit_) {
+        vp_ = mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_).vp;  // overview first (S512)
+    } else if (timeline_) {
+        vp_ = mg::tl::clampToSong(layout_.canvasViewport(vp_), *timeline_);
+    }
+    syncScrollBar();
     updateAccessibility();
     update();
 }
@@ -100,6 +119,7 @@ mg::roll::DrawList ArrangementTimelineView::currentDrawList() const {
         f.selectedTracks = selection_->tracks();
         range = selection_->range();
     }
+    if (playhead_) f.playhead = playhead_->tick();
     if (range && timeline_) {
         f.range = &*range;
         f.rangeText = mg::tl::scopeText(*range, *timeline_);
@@ -127,8 +147,15 @@ void ArrangementTimelineView::paintEvent(QPaintEvent*) {
 }
 
 void ArrangementTimelineView::resizeEvent(QResizeEvent* e) {
+    const int bh = scrollBar_ ? scrollBar_->sizeHint().height() : 0;
     layout_.width = std::max(1, width());
-    layout_.height = std::max(1, height());
+    layout_.height = std::max(1, height() - bh);
+    if (scrollBar_) scrollBar_->setGeometry(layout_.headerWidth, layout_.height, std::max(1, width() - layout_.headerWidth), bh);
+    if (timeline_) {
+        vp_ = autoFit_ ? mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_).vp
+                       : mg::tl::clampToSong(layout_.canvasViewport(vp_), *timeline_);
+    }
+    syncScrollBar();
     QWidget::resizeEvent(e);
 }
 
@@ -147,6 +174,15 @@ void ArrangementTimelineView::focusMarker(std::optional<std::size_t> m, bool emi
 void ArrangementTimelineView::mousePressEvent(QMouseEvent* e) {
     const QPoint pt = e->position().toPoint();
     const int my = layout_.markerRowY();
+    if (e->button() == Qt::LeftButton && timeline_ && pt.y() < layout_.minimapHeight && pt.x() >= layout_.headerWidth) {
+        // MG-436 overview strip: centre the view on the clicked tick (a manual navigation: suspends follow)
+        const auto cv = layout_.canvasViewport(vp_);
+        const auto ov = mg::tl::overview(*timeline_, cv, layout_.canvasWidth(), layout_.minimapHeight);
+        setView(mg::tl::overviewJump(ov, cv, *timeline_, pt.x() - layout_.headerWidth), true);
+        setFocus(Qt::MouseFocusReason);
+        e->accept();
+        return;
+    }
     if (e->button() == Qt::LeftButton && pt.y() >= my && pt.y() < my + layout_.markerRowHeight && pt.x() >= layout_.headerWidth) {
         const auto cv = layout_.canvasViewport(vp_);
         if (auto hit = mg::tl::markerAt(markers_, cv, pt.x() - layout_.headerWidth)) {
@@ -191,6 +227,37 @@ void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
         setScope(mg::tl::selectBars(*timeline_, doc_->comp(), br.first, br.end, scopeTracks_));
         e->accept();
         return;
+    }
+    if (timeline_) {  // MG-436 navigation keys
+        const auto cv = layout_.canvasViewport(vp_);
+        const auto [lo, hi] = mg::tl::scrollExtent(cv, *timeline_);
+        std::int64_t anchor = cv.width / 2;
+        if (playhead_)
+            if (auto x = mg::tl::playheadX(cv, playhead_->tick())) anchor = *x;
+        switch (e->key()) {
+            case Qt::Key_Plus:
+            case Qt::Key_Equal: zoomBy(1, anchor); e->accept(); return;
+            case Qt::Key_Minus: zoomBy(-1, anchor); e->accept(); return;
+            case Qt::Key_F:
+                if (e->modifiers() & Qt::ShiftModifier) {
+                    mg::roll::Viewport v = cv;
+                    if (selection_ && selection_->range()) v = mg::tl::fitRange(cv, selection_->range()->begin, selection_->range()->end).vp;
+                    else if (focused_) v = mg::tl::fitSection(cv, *timeline_, markers_[*focused_].section).vp;
+                    else v = mg::tl::fitSong(cv, *timeline_).vp;
+                    autoFit_ = false;
+                    followSuspended_ = false;
+                    setView(v, false);
+                } else {
+                    fitSong();
+                }
+                e->accept();
+                return;
+            case Qt::Key_Home: { auto v = cv; v.scrollX = lo; setView(v, true); e->accept(); return; }
+            case Qt::Key_End: { auto v = cv; v.scrollX = hi; setView(v, true); e->accept(); return; }
+            case Qt::Key_PageDown: setView(mg::tl::scrollBy(cv, *timeline_, cv.width), true); e->accept(); return;
+            case Qt::Key_PageUp: setView(mg::tl::scrollBy(cv, *timeline_, -cv.width), true); e->accept(); return;
+            default: break;
+        }
     }
     if (e->key() == Qt::Key_Right || e->key() == Qt::Key_Left) {
         if (auto next = mg::tl::adjacentMarker(markers_, focused_, e->key() == Qt::Key_Right ? 1 : -1)) {
@@ -237,6 +304,7 @@ bool ArrangementTimelineView::event(QEvent* e) {
 
 ArrangementTimelineView::~ArrangementTimelineView() {
     if (selection_) selection_->unsubscribe(selectionToken_);
+    if (playhead_) playhead_->unsubscribe(playheadToken_);
 }
 
 void ArrangementTimelineView::setSelectionModel(mg::tl::SharedSelection* sel) {
@@ -289,6 +357,87 @@ void ArrangementTimelineView::setScope(mg::Result<mg::tl::RangeScope> r) {
     updateAccessibility();
     update();
     emit rangeSelected(qint64(begin), qint64(end));
+}
+
+void ArrangementTimelineView::setPlayhead(mg::tl::SharedPlayhead* ph) {
+    if (playhead_) playhead_->unsubscribe(playheadToken_);
+    playhead_ = ph;
+    playheadToken_ = 0;
+    if (playhead_) {
+        lastFollow_ = playhead_->follow();
+        playheadToken_ = playhead_->subscribe([this](const mg::tl::SharedPlayhead& p) {
+            if (p.follow() && !lastFollow_) followSuspended_ = false;  // re-enabling follow resumes it in every view
+            lastFollow_ = p.follow();
+            if (timeline_ && p.follow() && !followSuspended_) {
+                const auto cv = layout_.canvasViewport(vp_);
+                const auto v = mg::tl::followPlayhead(cv, *timeline_, p.tick());
+                if (v.scrollX != cv.scrollX) {
+                    autoFit_ = false;
+                    setView(v, false);  // paging by follow is not a manual scroll
+                }
+            }
+            update();
+        });
+    }
+    update();
+}
+
+void ArrangementTimelineView::fitSong() {
+    autoFit_ = true;
+    followSuspended_ = false;
+    if (!timeline_) return;
+    const auto f = mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_);
+    syncMessage_ = f.fits ? QString() : tr("The whole song does not fit at the smallest zoom; showing its start");
+    setView(f.vp, false);
+}
+
+void ArrangementTimelineView::wheelEvent(QWheelEvent* e) {
+    if (!timeline_) return QWidget::wheelEvent(e);
+    const int dy = e->angleDelta().y();
+    const auto cv = layout_.canvasViewport(vp_);
+    if (e->modifiers() & Qt::ControlModifier) {
+        const std::int64_t ax = std::clamp<std::int64_t>(std::int64_t(e->position().x()) - layout_.headerWidth, 0, cv.width - 1);
+        zoomBy(dy > 0 ? 1 : (dy < 0 ? -1 : 0), ax);
+    } else if (dy != 0) {
+        setView(mg::tl::scrollBy(cv, *timeline_, dy > 0 ? -cv.width / 8 : cv.width / 8), true);
+    }
+    e->accept();
+}
+
+void ArrangementTimelineView::zoomBy(int steps, std::int64_t anchorX) {
+    if (!timeline_ || steps == 0) return;
+    const auto z = mg::tl::zoomStep(layout_.canvasViewport(vp_), steps, anchorX);
+    autoFit_ = false;
+    syncMessage_ = z.atLimit ? tr("Zoom limit reached") : QString();
+    setView(z.vp, false);
+}
+
+void ArrangementTimelineView::setView(const mg::roll::Viewport& canvasVp, bool manualScroll) {
+    if (manualScroll) {
+        followSuspended_ = true;  // Follow yields to manual navigation until fit or re-enable (S510)
+        autoFit_ = false;
+    }
+    vp_ = timeline_ ? mg::tl::clampToSong(canvasVp, *timeline_) : canvasVp;
+    syncScrollBar();
+    updateAccessibility();
+    update();
+}
+
+void ArrangementTimelineView::syncScrollBar() {
+    if (!scrollBar_) return;
+    // The model owns the integer viewport; the scroll bar mirrors it (S514). Pixel extents stay far below INT_MAX.
+    syncingBar_ = true;
+    if (timeline_) {
+        const auto cv = layout_.canvasViewport(vp_);
+        const auto [lo, hi] = mg::tl::scrollExtent(cv, *timeline_);
+        scrollBar_->setRange(int(lo), int(std::min<std::int64_t>(hi, INT_MAX / 2)));
+        scrollBar_->setPageStep(std::max(1, cv.width));
+        scrollBar_->setSingleStep(std::max(1, cv.width / 8));
+        scrollBar_->setValue(int(std::clamp<std::int64_t>(vp_.scrollX, lo, std::min<std::int64_t>(hi, INT_MAX / 2))));
+    } else {
+        scrollBar_->setRange(0, 0);
+    }
+    syncingBar_ = false;
 }
 
 void ArrangementTimelineView::updateAccessibility() {

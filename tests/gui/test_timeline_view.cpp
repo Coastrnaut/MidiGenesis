@@ -3,12 +3,15 @@
 #include <QAccessible>
 #include <QImage>
 #include <QPainter>
+#include <QScrollBar>
+#include <QWheelEvent>
 #include <QSignalSpy>
 #include <QtTest>
 
 #include "document.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/timeline/lanes.h"
+#include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/render.h"
 #include "midigenesis/timeline/selection.h"
 #include "timeline_view.h"
@@ -237,6 +240,130 @@ private slots:
         QVERIFY(mg::tl::validateScope(*sel.range(), doc.comp()).ok());
         QCOMPARE(QString::fromStdString(toJson(doc.comp()).dump()).size() > 0, true);
         QVERIFY(toJson(doc.comp()).dump() != before);  // only the explicit document edit changed the song
+    }
+
+    void navigationKeysWheelScrollBar() {
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        const std::string before = toJson(doc.comp()).dump();
+        ArrangementTimelineView view(&doc);
+        view.resize(760, 220);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        const auto& tl = *view.timeline();
+        const auto cw = view.layout().canvasWidth();
+        // opens fitted to the song
+        QCOMPARE(view.viewport().xOfTick(0), std::int64_t(mg::tl::kNavMargin));
+        QVERIFY(view.viewport().xOfTick(tl.endTick()) <= cw - mg::tl::kNavMargin);
+        auto* bar = view.findChild<QScrollBar*>("timelineScrollBar");
+        QVERIFY(bar != nullptr);
+        QCOMPARE(qint64(bar->value()), qint64(view.viewport().scrollX));
+        // + zooms in (factor 2), - zooms out
+        const auto z0 = view.viewport().zoom;
+        QTest::keyClick(&view, Qt::Key_Plus);
+        QVERIFY(!(view.viewport().zoom == z0));
+        QTest::keyClick(&view, Qt::Key_Minus);
+        QCOMPARE(view.viewport().zoom, z0);
+        QTest::keyClick(&view, Qt::Key_Plus);
+        QTest::keyClick(&view, Qt::Key_Plus);
+        // End / Home / PageDown move within the clamped extent; the scroll bar follows
+        QTest::keyClick(&view, Qt::Key_End);
+        QCOMPARE(view.viewport().scrollX, mg::tl::scrollExtent(view.layout().canvasViewport(view.viewport()), tl).second);
+        QCOMPARE(qint64(bar->value()), qint64(view.viewport().scrollX));
+        QTest::keyClick(&view, Qt::Key_Home);
+        QCOMPARE(view.viewport().scrollX, std::int64_t(-mg::tl::kNavMargin));
+        QTest::keyClick(&view, Qt::Key_PageDown);
+        QCOMPARE(view.viewport().scrollX, std::int64_t(-mg::tl::kNavMargin + cw));
+        // the scroll bar drives the view
+        bar->setValue(bar->value() + 50);
+        QCOMPARE(view.viewport().scrollX, std::int64_t(-mg::tl::kNavMargin + cw + 50));
+        // wheel scrolls; Ctrl+wheel zooms
+        const auto zBefore = view.viewport().zoom;
+        const auto sBefore = view.viewport().scrollX;
+        QWheelEvent w1(QPointF(300, 100), QPointF(300, 100), QPoint(), QPoint(0, -120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(&view, &w1);
+        QVERIFY(view.viewport().scrollX != sBefore);
+        QWheelEvent w2(QPointF(300, 100), QPointF(300, 100), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(&view, &w2);
+        QVERIFY(!(view.viewport().zoom == zBefore));
+        // F fits the song again; Shift+F fits the focused section
+        QTest::keyClick(&view, Qt::Key_F);
+        QCOMPARE(view.viewport().xOfTick(0), std::int64_t(mg::tl::kNavMargin));
+        QTest::keyClick(&view, Qt::Key_Right);  // focus marker 0
+        QTest::keyClick(&view, Qt::Key_Right);  // focus marker 1
+        QTest::keyClick(&view, Qt::Key_F, Qt::ShiftModifier);
+        QCOMPARE(view.viewport().xOfTick(view.markers()[1].begin), std::int64_t(mg::tl::kNavMargin));
+        // overview strip click centres the view on that tick
+        const auto ov = mg::tl::overview(tl, view.layout().canvasViewport(view.viewport()), cw, view.layout().minimapHeight);
+        QVERIFY(view.layout().minimapHeight > 0);
+        const int sx = cw / 2;
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(view.layout().headerWidth + sx, view.layout().minimapHeight / 2));
+        const auto want = mg::tl::overviewJump(ov, view.layout().canvasViewport(view.viewport()), tl, sx);
+        QCOMPARE(view.viewport().scrollX, want.scrollX);
+        QCOMPARE(QString::fromStdString(toJson(doc.comp()).dump()), QString::fromStdString(before));
+    }
+
+    void sharedPlayheadAcrossViews() {
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        mg::tl::SharedPlayhead ph;
+        ArrangementTimelineView a(&doc), b(&doc);
+        a.resize(760, 220);
+        b.resize(400, 220);
+        a.setPlayhead(&ph);
+        b.setPlayhead(&ph);
+        auto lineX = [](const ArrangementTimelineView& v) -> std::optional<std::int64_t> {
+            const auto dl = v.currentDrawList();
+            for (const auto& bt : dl.batches)
+                if (bt.layer == roll::DrawLayer::Overlay)
+                    for (const auto& r : bt.rects)
+                        if (r.w == 1 && r.y == v.layout().markerRowY()) return std::int64_t(r.x);
+            return std::nullopt;
+        };
+        const Tick t = 1920 * 3 + 240;
+        ph.setTick(t);
+        for (const auto* v : {&a, &b}) {
+            const auto x = lineX(*v);
+            QVERIFY(x.has_value());
+            QCOMPARE(*x, v->layout().canvasViewport(v->viewport()).xOfTick(t) + v->layout().headerWidth);
+        }
+        // follow pages when the playhead leaves the view; a manual scroll suspends follow for that view only
+        QTest::keyClick(&a, Qt::Key_Plus);
+        QTest::keyClick(&a, Qt::Key_Plus);
+        QTest::keyClick(&a, Qt::Key_Plus);
+        const Tick far = doc.comp().timeMap.barToTick(11);
+        ph.setTick(far);
+        const auto ca = a.layout().canvasViewport(a.viewport());
+        QCOMPARE(ca.xOfTick(far), std::int64_t(ca.width / 10));
+        QVERIFY(!a.followSuspended());
+        QTest::keyClick(&a, Qt::Key_Home);  // manual scroll
+        QVERIFY(a.followSuspended());
+        const auto sx = a.viewport().scrollX;
+        ph.setTick(far + 10);
+        QCOMPARE(a.viewport().scrollX, sx);  // suspended: not paged
+        QTest::keyClick(&a, Qt::Key_F);      // fit resumes follow
+        QVERIFY(!a.followSuspended());
+        QTest::keyClick(&a, Qt::Key_End);    // suspend again, then re-enable the shared follow preference
+        QVERIFY(a.followSuspended());
+        ph.setFollow(false);
+        ph.setFollow(true);
+        QVERIFY(!a.followSuspended());
+    }
+
+    void songTooLongToFitIsReported() {
+        Composition c = fixture();
+        Note far;
+        far.id = c.allocateId();
+        far.start = 20'000'000'000;  // beyond what the smallest zoom can fit into a few hundred pixels
+        far.duration = 480;
+        c.tracks[0].notes.push_back(far);
+        StudioDocument doc;
+        doc.setComposition(c, "long");
+        ArrangementTimelineView view(&doc);
+        view.resize(500, 200);
+        QTest::keyClick(&view, Qt::Key_F);
+        QVERIFY2(view.statusText().contains("does not fit"), qPrintable(view.statusText()));
+        QVERIFY(view.viewport().zoom.validate().ok());
     }
 
     void laneColoursFollowRollTheme() {

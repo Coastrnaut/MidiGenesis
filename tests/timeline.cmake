@@ -39,3 +39,11 @@ target_link_libraries(timeline_range_check PRIVATE mg_core)
 mg_apply_flags(timeline_range_check)
 add_test(NAME core.timeline_range COMMAND timeline_range_check)
 set_tests_properties(core.timeline_range PROPERTIES PASS_REGULAR_EXPRESSION "timeline_range_check: OK" TIMEOUT 300)
+
+# MG-436: navigation - fit/zoom/scroll on a 160-bar song and a 100,000-note large fixture, overview strip, shared
+# playhead and follow; timings printed as measurements only.
+add_executable(timeline_navigation_check core_standalone/timeline_navigation_check.cpp)
+target_link_libraries(timeline_navigation_check PRIVATE mg_core)
+mg_apply_flags(timeline_navigation_check)
+add_test(NAME core.timeline_navigation COMMAND timeline_navigation_check)
+set_tests_properties(core.timeline_navigation PROPERTIES PASS_REGULAR_EXPRESSION "timeline_navigation_check: OK" TIMEOUT 300)
