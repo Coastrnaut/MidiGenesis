@@ -5045,6 +5045,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.
 - Informs: MG-477
 
+### Round 3 task queue controls sources (MG-478)
+
+**S862** The Apache Software Foundation (2026 (living documentation, stable)). *DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow documentation)*. airflow.apache.org. No DOI; <https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-478 research))
+
+- Claim (Control Flow: Trigger Rules; Branching): By default a task runs only when all its direct upstream tasks succeeded (all_success); skipped tasks propagate through this rule, so downstream tasks of a skipped task are skipped as well, which the documentation warns is rarely what is wanted after a branch.
+- Method: Vendor documentation of a workflow scheduler.
+- Limitations / opposing findings: Data pipeline scheduling, not music; Airflow offers other trigger rules that MidiGenesis does not have.
+- Provenance / licence: Apache documentation paraphrased; nothing copied.
+- Design hypothesis: Because every MidiGenesis prerequisite works like all_success, skipping a prerequisite silently strands every task that depends on it; refusing the skip and naming those tasks keeps the plan executable and the consequence visible.
+- Alternatives: Cascade the skip to every dependent automatically (rejected: cancels named work without the person choosing it); treat skipped prerequisites as satisfied (rejected: dependents would build on missing music).
+- Test: tests/core_standalone/queue_controls_check.cpp (skip preview equals the graph oracle for every task; skip refused while dependents are unfinished)
+- Decision: MG-478: a task can be skipped only when no unfinished task depends on it directly or indirectly; otherwise the skip is refused and every unfinished dependent is named.
+- Informs: MG-478
+
+**S863** GitHub, Inc. (2026 (living documentation)). *Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-478 research))
+
+- Claim (Defining prerequisite jobs): When a job that another job needs fails or is skipped, the dependent job is skipped too unless its condition says otherwise, and in a chain the effect reaches every job downstream; jobs without such links can run in any order.
+- Method: Vendor documentation of a CI workflow engine.
+- Limitations / opposing findings: Software automation, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: Only tasks with no dependency path between them may change order; a move that would put a task before one it needs is refused, so the queue always stays in dependency order.
+- Alternatives: Free drag-and-drop of any task (rejected: could put a task before its prerequisites); reorder by changing dependencies (rejected: plan editing is MG-452).
+- Test: tests/core_standalone/queue_controls_check.cpp (moves past dependent tasks refused; stored order reopened in dependency order)
+- Decision: MG-478: move earlier or later swaps a pending task with the nearest pending task in that direction only when no task passed over depends on it or is depended on by it.
+- Informs: MG-478
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5366,7 +5392,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).
 - Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.
 - Decision: MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.
-- Informs: MG-494
+- Informs: MG-494, MG-478
 
 **S792** Temporal Technologies (2026 (living documentation)). *Events and Event History (Temporal documentation)*. docs.temporal.io. No DOI; <https://docs.temporal.io/workflow-execution/event>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
 
@@ -5756,6 +5782,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-478 | S862, S863 (reused: S791) |
 | MG-477 | S860, S861 |
 | MG-447 | S800 (reused: S327, S641) |
 | MG-448 | S801 (reused: S607, S674, S368) |

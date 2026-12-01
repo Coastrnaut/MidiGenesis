@@ -8,3 +8,12 @@ target_link_libraries(agent_filters_check PRIVATE mg_core)
 mg_apply_flags(agent_filters_check)
 add_test(NAME core.agent_filters COMMAND agent_filters_check)
 set_tests_properties(core.agent_filters PROPERTIES PASS_REGULAR_EXPRESSION "agent_filters_check: OK" TIMEOUT 300)
+
+# MG-478: task queue controls - skip preview oracle for every task, move oracle sweep (nearest pending neighbour,
+# dependency order kept), durable moves (reload, readiness order, event), retry matrix (uncertain needs the charge
+# acknowledgement), person-only, stale, closed session, read-only store, no attempts or versions, 512-task view timing.
+add_executable(queue_controls_check core_standalone/queue_controls_check.cpp)
+target_link_libraries(queue_controls_check PRIVATE mg_core)
+mg_apply_flags(queue_controls_check)
+add_test(NAME core.queue_controls COMMAND queue_controls_check)
+set_tests_properties(core.queue_controls PROPERTIES PASS_REGULAR_EXPRESSION "queue_controls_check: OK" TIMEOUT 300)

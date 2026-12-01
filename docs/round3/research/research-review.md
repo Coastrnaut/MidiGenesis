@@ -407,6 +407,8 @@ them to be non-empty.
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
 | S860 | Search User Interfaces, Chapter 8: Integrating Navigation with Se... | full text | 2026-12-01 | MG-477 |
 | S861 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-477 |
+| S862 | DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow ... | official page | 2026-12-01 | MG-478 |
+| S863 | Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs... | official page | 2026-12-01 | MG-478 |
 
 ## URL equivalences
 
