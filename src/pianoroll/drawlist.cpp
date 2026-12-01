@@ -129,6 +129,8 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     std::sort(sel.begin(), sel.end());
     std::vector<std::pair<PixelRect, StableId>> selRects;
     struct Label { Rgba ink; TextCmd cmd; };
+    struct Edge { StableId track; DrawStyle style; PixelRect r; StableId noteId; };
+    std::vector<Edge> edges;
     std::vector<Label> labels;
     const TickRange ticks = vp.visibleTicks();
     std::vector<std::uint32_t> idx;
@@ -140,13 +142,22 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
         t->query(ticks, pitches, idx);
         const Rgba base = theme.trackColor ? theme.trackColor(lv.trackId) : theme.text;
         DrawStyle st{base, base, FillPattern::Solid, active ? Outline::None : Outline::Thin};
-        if (!active) st.fill.a = theme.ghostAlpha;
+        if (!active) st.fill.a = effectiveGhostAlpha(theme);
         const DrawLayer layer = active ? DrawLayer::Active : DrawLayer::Ghost;
         for (std::uint32_t i : idx) {
             const NoteItem& n = t->items[i];
             const PixelRect r = vp.noteRect(n);
-            const DrawStyle s = theme.noteStyle ? theme.noteStyle(n, active, st) : st;
-            if (!b.rect(layer, s, r, n.noteId)) continue;
+            DrawStyle s = theme.noteStyle ? theme.noteStyle(n, active, st) : st;
+            if (!active) {
+                // MG-412: ghost fill without outline now; its outline goes to the GhostEdge pass after all ghost fills.
+                DrawStyle edge{{0, 0, 0, 0}, s.stroke, FillPattern::Solid, s.outline};
+                edge.stroke.a = 255;
+                s.outline = Outline::None;
+                if (!b.rect(layer, s, r, n.noteId)) continue;
+                if (edge.outline != Outline::None) edges.push_back({lv.trackId, edge, r, n.noteId});
+            } else if (!b.rect(layer, s, r, n.noteId)) {
+                continue;
+            }
             if (std::binary_search(sel.begin(), sel.end(), n.noteId)) selRects.push_back({r, n.noteId});
             // MG-410: label (track number and state badges) when the visible part of the note is large enough.
             const std::int64_t vx0 = std::max<std::int64_t>(r.x, 0), vx1 = std::min<std::int64_t>(r.x + r.w, dl.width);
@@ -162,11 +173,21 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     };
     for (const auto& lv : order.layers)
         if (lv.trackId != order.active) drawLayer(lv, false);
+    StableId edgeTrack = 0;
+    for (const auto& e : edges) {
+        if (e.track != edgeTrack) b.barrier();
+        edgeTrack = e.track;
+        b.rect(DrawLayer::GhostEdge, e.style, e.r, e.noteId);
+    }
     if (const LayerView* a = order.active ? order.find(order.active) : nullptr) drawLayer(*a, true);
     const DrawStyle selStyle{{0, 0, 0, 0}, theme.selection, FillPattern::Solid, Outline::Thick};
     for (const auto& [r, id] : selRects) b.rect(DrawLayer::Selection, selStyle, r, id);
     for (auto& l : labels) b.text(DrawLayer::Label, {l.ink, l.ink, FillPattern::Solid, Outline::None}, std::move(l.cmd));
     return dl;
+}
+
+std::uint8_t effectiveGhostAlpha(const RenderTheme& theme) {
+    return theme.dimGhosts ? std::max(theme.ghostAlpha, kGhostAlphaFloor) : std::uint8_t(255);
 }
 
 std::vector<DrawnNote> drawnNotes(const DrawList& list, const Scene& scene) {

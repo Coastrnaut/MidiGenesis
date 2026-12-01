@@ -71,6 +71,7 @@ private slots:
     void tokenThemedRender();  // MG-410
     void multiTrackPixelFixture();  // MG-411
     void widgetUsesLayerModel();    // MG-411
+    void ghostOverlapOutlines();    // MG-412
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -305,6 +306,33 @@ void TestLayeredRollRaster::widgetUsesLayerModel() {
     QImage grabbed = w.grab().toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
     QCOMPARE(grabbed, render(dl));
     QCOMPARE(toJson(f.song).dump(), before);
+}
+
+// MG-412: overlapping ghosts stay distinguishable. A's ghost (x 0..59) is drawn before C's ghost (x 45..74) at pitch 60;
+// the outline pass paints A's right edge inside C's area and C's left edge inside A's area in full stroke colour, and the
+// dimmed overlap interior blends both fills. The active layer (B) is hidden here so nothing covers the ghosts.
+void TestLayeredRollRaster::ghostOverlapOutlines() {
+    const mtf::MultiTrack f = mtf::multiTrack();
+    auto s = Scene::build(f.song);
+    QVERIFY(s.ok());
+    LayerOrder o = mtf::multiTrackOrder(f);
+    o.layers[1].visible = false;  // B (active) hidden
+    const Viewport vp = mtf::multiTrackView();
+    const RenderTheme th = mtf::multiTrackTheme(f);
+    const QImage img = render(buildDrawList(s.value(), o, vp, th));
+    const int y = int(vp.yOfPitch(60)) + 3;
+    const Rgba a = th.trackColor(f.a), c = th.trackColor(f.c);
+    QCOMPARE(img.pixelColor(59, y), QColor(a.r, a.g, a.b));  // A's right outline over C's fill
+    QCOMPARE(img.pixelColor(45, y), QColor(c.r, c.g, c.b));  // C's left outline over A's fill
+    Rgba fa = a, fc = c;
+    fa.a = fc.a = effectiveGhostAlpha(th);
+    const Rgba both = blendOver(fc, blendOver(fa, th.background));
+    const QColor px = img.pixelColor(52, y);
+    QVERIFY(std::abs(px.red() - both.r) <= 2 && std::abs(px.green() - both.g) <= 2 && std::abs(px.blue() - both.b) <= 2);
+    const Rgba onlyA = blendOver(fa, th.background);
+    const QColor pa = img.pixelColor(20, y);
+    QVERIFY(std::abs(pa.red() - onlyA.r) <= 2 && std::abs(pa.green() - onlyA.g) <= 2 && std::abs(pa.blue() - onlyA.b) <= 2);
+    QVERIFY(px != pa);
 }
 
 QTEST_MAIN(TestLayeredRollRaster)
