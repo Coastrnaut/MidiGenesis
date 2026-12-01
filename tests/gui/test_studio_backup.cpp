@@ -2,11 +2,12 @@
 // and updates the status label (with an accessible name); a named backup keeps its label in the manifest; a file in
 // place of the backup folder makes the backup fail and the failure stays visible in the label and the status text
 // until a later backup succeeds; the commands are File menu actions found by object name; the first scheduled backup
-// is created when the song is opened. Real files, no network; the multi-day schedule itself is covered by the Qt-free
+// is created when the song is opened. MG-349 adds restore and MG-353 the portable archive export. Real files, no network; the multi-day schedule itself is covered by the Qt-free
 // core check with a simulated clock.
 #include <QAction>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLabel>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -42,7 +43,31 @@ private slots:
     void backupNowNamedAndStatus();
     void failureStaysVisible();
     void restoreFromTheStudio();  // MG-349
+    void exportArchiveFromTheStudio();  // MG-353
 };
+
+// MG-353: File > Export Portable Archive... writes one verified .mgarchive of the open song; an existing file is never
+// replaced; messages carry no paths; the open song is unchanged.
+void TestStudioBackup::exportArchiveFromTheStudio() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString ws = d.filePath("song");
+    MainWindow w(opts(d, ws));
+    QVERIFY(w.document()->attached());
+    QVERIFY(w.findChild<QAction*>("actionExportArchive"));
+    const std::string before = w.document()->bridge()->head().revision.id.str();
+    const QString target = d.filePath("song-copy.mgarchive");
+    const QString msg = w.exportArchive(target);
+    QVERIFY2(msg.startsWith("Exported"), qPrintable(msg));
+    QVERIFY(QFile::exists(target));
+    QVERIFY(!msg.contains(QDir::toNativeSeparators(d.path())) && !msg.contains(d.path()));
+    const qint64 size = QFileInfo(target).size();
+    const QString again = w.exportArchive(target);
+    QVERIFY2(again.contains("ws.archive.exists"), qPrintable(again));
+    QCOMPARE(QFileInfo(target).size(), size);
+    const std::string after = w.document()->bridge()->head().revision.id.str();
+    QVERIFY(after == before);
+}
 
 // MG-349: the studio's restore command creates a new workspace folder from a verified backup; a damaged backup is refused
 // with nothing created; the open song is unchanged.

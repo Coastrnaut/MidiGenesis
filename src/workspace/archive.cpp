@@ -1,0 +1,303 @@
+// Portable archive (MG-353). See include/midigenesis/workspace/archive.h and
+// specs/353-mg-353-portable-archive/contracts/archive.md.
+#include "midigenesis/workspace/archive.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <random>
+#include <set>
+#include <system_error>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive_container.h"
+#include "midigenesis/workspace/schema.h"
+
+namespace mg::ws {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+template <class T>
+Result<T> fail(const char* code, std::string message) {
+    return Result<T>::fail(code, std::move(message));
+}
+
+bool lowerHex64(const std::string& s) {
+    return s.size() == 64 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+}
+
+std::string asciiLower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+}  // namespace
+
+bool validArchiveAssetName(const std::string& name) {
+    if (name.empty() || name.size() > kMaxAssetNameBytes || name.front() == '.') return false;
+    return std::all_of(name.begin(), name.end(), [](char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '.' || c == '_' || c == '-';
+    });
+}
+
+bool validArchiveLicence(const std::string& text) {
+    if (text.empty() || text.size() > kMaxLicenceBytes) return false;
+    return std::none_of(text.begin(), text.end(), [](char c) {
+        const auto u = static_cast<unsigned char>(c);
+        return u < 0x20 || u == 0x7f;
+    });
+}
+
+std::string_view archiveTranscriptsName(ArchiveTranscripts t) {
+    return t == ArchiveTranscripts::Excluded ? "excluded" : "protected";
+}
+
+std::string archiveManifestToJson(const ArchiveManifest& m) {
+    Json j = Json::object();
+    j["schema"] = Json(kArchiveManifestSchema);
+    j["archiveId"] = Json(m.archiveId);
+    j["createdAt"] = Json(formatUtc(m.createdAt));
+    j["workspaceId"] = Json(m.workspaceId);
+    j["schemaVersion"] = Json(m.schemaVersion);
+    j["transcripts"] = Json(std::string(archiveTranscriptsName(m.transcripts)));
+    Json entries = Json::array();
+    for (const auto& e : m.entries) {
+        Json o = Json::object();
+        o["name"] = Json(e.name);
+        o["sha256"] = Json(e.sha256);
+        o["bytes"] = Json(e.bytes);
+        entries.push(o);
+    }
+    j["entries"] = entries;
+    Json assets = Json::array();
+    for (const auto& [name, licence] : m.assets) {
+        Json o = Json::object();
+        o["name"] = Json(name);
+        o["licence"] = Json(licence);
+        assets.push(o);
+    }
+    j["assets"] = assets;
+    return j.dump(2) + "\n";
+}
+
+Result<ArchiveManifest> archiveManifestFromJson(std::string_view text) {
+    using R = Result<ArchiveManifest>;
+    const auto bad = [](const std::string& why) { return R::fail("ws.archive.manifest", "the archive manifest " + why); };
+    if (text.size() > kMaxArchiveManifestBytes) return bad("is too large");
+    auto j = Json::parse(text);
+    if (!j.ok() || !j.value().isObject()) return bad("is not a JSON object");
+    const Json& o = j.value();
+    if (!o["schema"].isString() || o["schema"].asString() != kArchiveManifestSchema) return bad("has an unknown schema");
+    if (!o["archiveId"].isString() || !o["createdAt"].isString() || !o["workspaceId"].isString() || !o["schemaVersion"].isInt() ||
+        !o["transcripts"].isString() || !o["entries"].isArray() || !o["assets"].isArray())
+        return bad("is incomplete");
+    ArchiveManifest m;
+    m.archiveId = o["archiveId"].asString();
+    auto created = parseUtc(o["createdAt"].asString());
+    if (!created.ok()) return bad("has an invalid time");
+    m.createdAt = created.value();
+    m.workspaceId = o["workspaceId"].asString();
+    const auto sv = o["schemaVersion"].asInt();
+    if (sv < 1 || sv > 1000000) return bad("has an invalid schema version");
+    m.schemaVersion = static_cast<int>(sv);
+    const std::string tr = o["transcripts"].asString();
+    if (tr == "excluded") m.transcripts = ArchiveTranscripts::Excluded;
+    else if (tr == "protected") m.transcripts = ArchiveTranscripts::KeepProtected;
+    else return bad("has an unknown transcript policy");
+    std::set<std::string> names;
+    for (const auto& e : o["entries"].asArray()) {
+        if (!e.isObject() || !e["name"].isString() || !e["sha256"].isString() || !e["bytes"].isInt() || e["bytes"].asInt() < 0)
+            return bad("has a malformed entry");
+        ArchiveEntryRecord r{e["name"].asString(), e["sha256"].asString(), static_cast<std::uint64_t>(e["bytes"].asInt())};
+        if (r.name.empty() || r.name.size() > 240 || r.name == kArchiveManifestEntry || !lowerHex64(r.sha256)) return bad("has a malformed entry");
+        if (!names.insert(asciiLower(r.name)).second) return bad("lists an entry twice");
+        m.entries.push_back(std::move(r));
+    }
+    if (!std::is_sorted(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; }))
+        return bad("lists entries out of order");
+    for (const auto& a : o["assets"].asArray()) {
+        if (!a.isObject() || !a["name"].isString() || !a["licence"].isString()) return bad("has a malformed asset");
+        const std::string name = a["name"].asString(), licence = a["licence"].asString();
+        if (!validArchiveAssetName(name) || !validArchiveLicence(licence)) return bad("has an asset without a valid name or licence");
+        if (!names.count(asciiLower(std::string(kArchiveAssetPrefix) + name))) return bad("lists an asset that is not in the archive");
+        m.assets.emplace_back(name, licence);
+    }
+    if (m.assets.size() > kMaxArchiveAssets) return bad("lists too many assets");
+    // Every assets/ entry has a licence statement.
+    std::size_t assetEntries = 0;
+    for (const auto& e : m.entries)
+        if (e.name.rfind(kArchiveAssetPrefix, 0) == 0) ++assetEntries;
+    if (assetEntries != m.assets.size()) return bad("has asset files without licence statements");
+    return m;
+}
+
+Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open) {
+    using R = Result<ArchiveInspection>;
+    std::error_code ec;
+    const fs::path root = pathFromUtf8(scratch);
+    if (fs::exists(root, ec) || fs::is_symlink(root, ec)) return R::fail("ws.archive.scratch", "the inspection folder already exists");
+    auto dir = readContainerDirectory(archive);
+    if (!dir.ok()) return dir.error();
+    const auto& entries = dir.value();
+    if (entries.empty() || entries.front().name != kArchiveManifestEntry)
+        return R::fail("ws.archive.entries", "the archive does not start with its manifest");
+    for (const auto& e : entries)
+        if (!e.localMatchesCentral) return R::fail("ws.archive.format", "an entry's local header disagrees with the archive directory");
+    auto text = readContainerEntry(archive, entries.front(), kMaxArchiveManifestBytes);
+    if (!text.ok()) return text.error();
+    auto manifest = archiveManifestFromJson(text.value());
+    if (!manifest.ok()) return manifest.error();
+    // Exactly the listed entries (plus the manifest), each once.
+    std::map<std::string, const ArchiveEntryRecord*> listed;
+    for (const auto& r : manifest->entries) listed[r.name] = &r;
+    if (entries.size() != listed.size() + 1) return R::fail("ws.archive.entries", "the archive holds entries its manifest does not list");
+    if (!listed.count(kArchiveBackupManifestEntry) || !listed.count(kArchiveDatabaseEntry))
+        return R::fail("ws.archive.entries", "the archive has no snapshot");
+    for (std::size_t i = 1; i < entries.size(); ++i) {
+        const std::string& n = entries[i].name;
+        const bool known = n == kArchiveBackupManifestEntry || n == kArchiveDatabaseEntry ||
+                           (n.rfind(kArchiveAssetPrefix, 0) == 0 && validArchiveAssetName(n.substr(std::string(kArchiveAssetPrefix).size())));
+        if (!known || !listed.count(n)) return R::fail("ws.archive.entries", "the archive holds an unexpected entry");
+    }
+    std::set<std::string> seen;
+    for (const auto& e : entries)
+        if (!seen.insert(e.name).second) return R::fail("ws.archive.entries", "the archive holds an entry twice");
+    // Extract into the new scratch folder; check size and SHA-256 of every file.
+    const fs::path backupDir = root / "backup";
+    const fs::path assetDir = root / "assets";
+    fs::create_directories(backupDir, ec);
+    if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
+    bool anyAsset = false;
+    for (std::size_t i = 1; i < entries.size(); ++i) {
+        const auto& e = entries[i];
+        fs::path target;
+        if (e.name == kArchiveBackupManifestEntry) target = backupDir / kBackupManifestFile;
+        else if (e.name == kArchiveDatabaseEntry) target = backupDir / kBackupDatabaseFile;
+        else {
+            if (!anyAsset) {
+                fs::create_directories(assetDir, ec);
+                if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
+                anyAsset = true;
+            }
+            target = assetDir / pathFromUtf8(e.name.substr(std::string(kArchiveAssetPrefix).size()));
+        }
+        if (auto s = extractContainerEntry(archive, e, pathToUtf8(target)); !s.ok()) return s.error();
+        auto hashed = sha256File(pathToUtf8(target));
+        if (!hashed.ok()) return R::fail("ws.archive.io", "an extracted file cannot be read");
+        const auto* rec = listed[e.name];
+        if (hashed.value().first != rec->sha256 || hashed.value().second != rec->bytes)
+            return R::fail("ws.archive.hash", "an archive entry does not match the size or hash in its manifest");
+    }
+    auto snapshot = verifyBackupFolder(pathToUtf8(backupDir), open);
+    if (!snapshot.ok()) return snapshot.error();
+    if (snapshot->snapshot.workspaceId != manifest->workspaceId || snapshot->snapshot.schemaVersion != manifest->schemaVersion)
+        return R::fail("ws.archive.manifest", "the archive manifest does not describe its snapshot");
+    ArchiveInspection out;
+    out.manifest = std::move(manifest).take();
+    out.snapshot = std::move(snapshot).take();
+    out.backupDirectory = pathToUtf8(backupDir);
+    out.assetDirectory = anyAsset ? pathToUtf8(assetDir) : std::string();
+    return out;
+}
+
+Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open) {
+    using R = Result<ArchiveReport>;
+    std::error_code ec;
+    const fs::path target = pathFromUtf8(request.target);
+    const std::string ext = asciiLower(pathToUtf8(target.extension()));
+    if (request.target.empty() || ext != kArchiveExtension || target.stem().empty())
+        return R::fail("ws.archive.target", "the archive name must end with .mgarchive");
+    const fs::path folder = target.has_parent_path() ? target.parent_path() : fs::current_path(ec);
+    if (!fs::is_directory(folder, ec)) return R::fail("ws.archive.target", "the folder for the archive does not exist");
+    if (fs::exists(target, ec) || fs::is_symlink(target, ec)) return R::fail("ws.archive.exists", "a file with that name already exists; nothing is overwritten");
+    if (request.transcripts != ArchiveTranscripts::Excluded)
+        return R::fail("ws.archive.transcripts", "this version exports archives without transcripts only");
+    // Assets: validated before anything is written.
+    if (request.assets.size() > kMaxArchiveAssets) return R::fail("ws.archive.asset", "too many assets");
+    std::set<std::string> assetNames;
+    for (const auto& a : request.assets) {
+        if (!validArchiveAssetName(a.name)) return R::fail("ws.archive.asset", "an asset name must use letters, digits, '.', '_' or '-' (no leading dot, at most 100)");
+        if (!validArchiveLicence(a.licence)) return R::fail("ws.archive.asset", "every asset needs a licence statement (1..300 characters, one line)");
+        if (!assetNames.insert(asciiLower(a.name)).second) return R::fail("ws.archive.asset", "two assets have the same name");
+        const fs::path src = pathFromUtf8(a.sourcePath);
+        if (fs::is_symlink(src, ec) || !fs::is_regular_file(src, ec)) return R::fail("ws.archive.asset", "an asset is not a regular file");
+    }
+    std::random_device rd;
+    char hex[16];
+    std::snprintf(hex, sizeof(hex), "%08x", static_cast<unsigned>(rd()));
+    const fs::path staging = folder / (std::string(".mgarchive-staging-") + hex);
+    const fs::path partial = folder / ("." + pathToUtf8(target.filename()) + ".partial-" + hex);
+    struct Cleanup {
+        fs::path staging, partial;
+        ~Cleanup() {
+            std::error_code e;
+            fs::remove_all(staging, e);
+            fs::remove(partial, e);
+        }
+    } cleanup{staging, partial};
+    if (fs::exists(staging, ec) || !fs::create_directory(staging, ec) || ec)
+        return R::fail("ws.archive.io", "the temporary folder for the archive cannot be created");
+    const UtcTime now = request.now.value_or(utcNow());
+    BackupRequest br;
+    br.root = pathToUtf8(staging);
+    br.reason = BackupReason::Manual;
+    br.label = "portable archive";
+    br.includeTranscripts = false;
+    br.now = now;
+    auto backup = createBackup(live, br, open);
+    if (!backup.ok()) return backup.error();
+    const fs::path backupDir = pathFromUtf8(backup->directory);
+    ArchiveManifest m;
+    m.archiveId = backupFolderName(now, static_cast<std::uint32_t>(rd()));
+    m.createdAt = now;
+    m.workspaceId = backup->manifest.snapshot.workspaceId;
+    m.schemaVersion = backup->manifest.snapshot.schemaVersion;
+    m.transcripts = ArchiveTranscripts::Excluded;
+    std::vector<ContainerSource> sources;
+    const auto addFile = [&](const std::string& name, const fs::path& file) -> Status {
+        auto h = sha256File(pathToUtf8(file));
+        if (!h.ok()) return Status::fail("ws.archive.io", "a file for the archive cannot be read");
+        m.entries.push_back({name, h.value().first, h.value().second});
+        sources.push_back({name, pathToUtf8(file), {}});
+        return okStatus();
+    };
+    if (auto s = addFile(kArchiveBackupManifestEntry, backupDir / kBackupManifestFile); !s.ok()) return s.error();
+    if (auto s = addFile(kArchiveDatabaseEntry, backupDir / kBackupDatabaseFile); !s.ok()) return s.error();
+    std::vector<ArchiveAsset> assets = request.assets;
+    std::sort(assets.begin(), assets.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+    for (const auto& a : assets) {
+        if (auto s = addFile(std::string(kArchiveAssetPrefix) + a.name, pathFromUtf8(a.sourcePath)); !s.ok()) return s.error();
+        m.assets.emplace_back(a.name, a.licence);
+    }
+    std::sort(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+    sources.insert(sources.begin(), ContainerSource{kArchiveManifestEntry, {}, archiveManifestToJson(m)});
+    if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();
+    // Independent re-read of what was written before it gets its name.
+    auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
+    if (!check.ok()) return check.error();
+    if (!(check->manifest == m)) return R::fail("ws.archive.manifest", "the written archive does not read back as written");
+    // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
+    // fresh existence check.
+    fs::create_hard_link(partial, target, ec);
+    if (ec) {
+        if (fs::exists(target)) return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
+        ec.clear();
+        fs::rename(partial, target, ec);
+        if (ec) return R::fail("ws.archive.io", "the archive could not be given its name");
+    }
+    ArchiveReport report;
+    report.path = request.target;
+    report.manifest = std::move(m);
+    report.snapshot = backup->manifest;
+    report.bytes = fs::file_size(target, ec);
+    return report;
+}
+
+}  // namespace mg::ws

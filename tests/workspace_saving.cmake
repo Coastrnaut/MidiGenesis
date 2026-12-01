@@ -151,3 +151,17 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     add_dependencies(test_workspace_migration workspace_migration_child)
     set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-353: portable archive - container (CRC-32, round trip, format/overlap/limit refusals), mg.archive/1 manifest and
+# refusals before any file is written (Qt-free); real SQLite: one verified .mgarchive with the snapshot in the rollback
+# journal, every version, no transcripts, keys or paths; assets with licences; studio File > Export Portable Archive.
+add_executable(workspace_archive_core_check core_standalone/workspace_archive_check.cpp)
+target_link_libraries(workspace_archive_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_archive_core_check)
+add_test(NAME core.workspace_archive_standalone COMMAND workspace_archive_core_check)
+set_tests_properties(core.workspace_archive_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_archive_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_archive workspace_qt/test_workspace_archive.cpp)
+    target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive PROPERTIES RUN_SERIAL TRUE)
+endif()
