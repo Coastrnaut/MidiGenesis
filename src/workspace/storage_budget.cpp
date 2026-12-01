@@ -107,6 +107,10 @@ Result<Facts> facts(StoreReader& rd) {
         if (!rj.ok() || !rj->isObject()) continue;
         if (auto rev = RevisionId::parse(rj.value()["candidateRevision"].asString()); rev.ok()) f.modeRejected.insert(rev.value());
     }
+    // MG-509 reject-and-retain records: the newest record per candidate decides (marks only; eligibility unchanged).
+    auto kept = currentlyRejectedCandidates(rd);
+    if (!kept.ok()) return kept.error();
+    for (const auto& r : kept.value()) f.modeRejected.insert(r);
     for (const auto& br : f.branches) {
         auto c = rd.latestCheckpoint(br.id);
         if (!c.ok()) return c.error();
@@ -262,6 +266,21 @@ BudgetLevel budgetLevel(const StorageReport& report, const StorageBudget& budget
     if (report.totalBytes > budget.limitBytes) return BudgetLevel::Over;
     if (report.totalBytes * 100 >= budget.limitBytes * static_cast<std::uint64_t>(budget.warnPercent)) return BudgetLevel::Approaching;
     return BudgetLevel::Ok;
+}
+
+Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
+    auto all = rd.events(kAllEvents);  // newest first
+    if (!all.ok()) return all.error();
+    std::set<std::string> decided;
+    std::vector<RevisionId> out;
+    for (const auto& e : all.value()) {
+        const bool rejected = e.kind == kCandidateRejectedEvent;
+        if ((!rejected && e.kind != kCandidateReinstatedEvent) || !e.subject) continue;
+        if (!decided.insert(*e.subject).second) continue;  // an older record of a candidate already decided
+        if (!rejected) continue;
+        if (auto rev = RevisionId::parse(*e.subject); rev.ok()) out.push_back(rev.value());
+    }
+    return out;
 }
 
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& rd) {

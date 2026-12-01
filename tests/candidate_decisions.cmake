@@ -21,3 +21,13 @@ target_link_libraries(selective_acceptance_core_check PRIVATE mg_core)
 mg_apply_flags(selective_acceptance_core_check)
 add_test(NAME core.selective_acceptance_standalone COMMAND selective_acceptance_core_check)
 set_tests_properties(core.selective_acceptance_standalone PROPERTIES PASS_REGULAR_EXPRESSION "selective_acceptance_check: OK")
+
+# MG-509: reject and retain - one rejection record and nothing else changed (revisions, branches, blobs, other records),
+# ordered reject/restore history across reopening, refusals store nothing, a rejected candidate can still be kept,
+# explicit options (restore; exact MG-389 cleanup plan or the reasons it is not offered), MG-389 rejection marks with
+# eligibility unchanged, confirmed cleanup removes exactly the plan and keeps the records, restore after cleanup refused.
+add_executable(candidate_rejection_core_check core_standalone/candidate_rejection_check.cpp)
+target_link_libraries(candidate_rejection_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_rejection_core_check)
+add_test(NAME core.candidate_rejection_standalone COMMAND candidate_rejection_core_check)
+set_tests_properties(core.candidate_rejection_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_rejection_check: OK")

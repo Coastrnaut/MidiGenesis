@@ -112,6 +112,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `candidateDecisions.keep` | Candidate decisions: Keep as alternative | window:candidateDecisionsWindow | Alt+K | Alt+K |
 | `candidateDecisions.preview` | Candidate decisions: Preview part | window:candidateDecisionsWindow | Alt+P | Alt+P |
 | `candidateDecisions.accept` | Candidate decisions: Accept part | window:candidateDecisionsWindow | Alt+A | Alt+A |
+| `candidateDecisions.reject` | Candidate decisions: Reject | window:candidateDecisionsWindow | Alt+J | Alt+J |
+| `candidateDecisions.restore` | Candidate decisions: Restore | window:candidateDecisionsWindow | Alt+R | Alt+R |
 | `candidateDecisions.refresh` | Candidate decisions: Refresh | window:candidateDecisionsWindow | Alt+U | Alt+U |
 
 ## Focus regions

@@ -1,0 +1,1 @@
+MG-509 red phase 2026-12-01: header, MG-389 declarations and check written, implementation absent; the core check fails to link (5 unresolved: rejectCandidate, reinstateCandidate, candidateDisposition, rejectedCandidates, rejectionOptions). See red-phase-build.log.

@@ -10,6 +10,7 @@
 #include "accessible_naming.h"
 #include "candidate_decisions_panel.h"
 #include "midigenesis/orchestration/candidate_branch.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/document_bridge.h"
 
 using namespace mg;
@@ -119,6 +120,38 @@ private slots:
         QVERIFY2(panel.statusText().contains("Part accepted"), qPrintable(panel.statusText()));
         QVERIFY(s.snapshot("main")->token.str() != before);
         QCOMPARE(static_cast<int>(s.snapshot("main")->envelope.score.tracks.front().notes.size()), 9);
+    }
+
+    // MG-509: Alt+J rejects with the reason (music kept, row reads "rejected", options shown), Alt+R restores.
+    void rejectAndRestoreByKeyboard() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "reject").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        QVERIFY(person.edit(song(), "seed").ok());
+        const auto c = storeOne(s, 43);
+        CandidateDecisionsPanel panel(s);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QVERIFY(namingDefects(&panel).isEmpty());
+        auto* restore = panel.findChild<QPushButton*>("candidateDecisionsRestore");
+        QVERIFY(restore && !restore->isEnabled());
+        panel.setReason("too busy");
+        panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_J, Qt::AltModifier);
+        QVERIFY2(panel.statusText().contains("Rejected"), qPrintable(panel.statusText()));
+        QVERIFY(panel.rowTexts().front().contains("rejected"));
+        QVERIFY(panel.detailText().contains("Options"));
+        QVERIFY(s.snapshotAt(c.record.candidateRevision.str()).ok());  // the music is kept
+        auto d = orch::candidateDisposition(s, c.record.candidateRevision);
+        QVERIFY(d.ok() && d->rejected && d->history.front().rationale == "too busy");
+        QVERIFY(restore->isEnabled());
+        panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_R, Qt::AltModifier);
+        QVERIFY2(panel.statusText().contains("withdrawn"), qPrintable(panel.statusText()));
+        QVERIFY(panel.rowTexts().front().contains("open"));
+        QVERIFY(!orch::candidateDisposition(s, c.record.candidateRevision)->rejected);
     }
 };
 

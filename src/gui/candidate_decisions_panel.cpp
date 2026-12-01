@@ -20,6 +20,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/orchestration/candidate_branch.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 
 namespace mg::gui {
 
@@ -48,6 +49,10 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     name_->setObjectName("candidateDecisionsName");
     name_->setAccessibleName(tr("Name of the new alternative"));
     form->addRow(tr("Alternative &name"), name_);
+    reason_ = new QLineEdit(this);
+    reason_->setObjectName("candidateDecisionsReason");
+    reason_->setAccessibleName(tr("Reason for rejecting or restoring (optional)"));
+    form->addRow(tr("Rea&son"), reason_);
     root->addLayout(form);
     // MG-508: part of the candidate (tracks and bars).
     auto* part = new QGroupBox(tr("Accept part of the candidate"), this);
@@ -86,10 +91,16 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     accept_ = new QPushButton(tr("Accept part (Alt+A)"), this);
     accept_->setObjectName("candidateDecisionsAccept");
     accept_->setAccessibleName(tr("Accept exactly the previewed part into the active branch"));
+    reject_ = new QPushButton(tr("Reject (Alt+J)"), this);
+    reject_->setObjectName("candidateDecisionsReject");
+    reject_->setAccessibleName(tr("Reject the selected candidate; its music is kept and the rejection can be withdrawn"));
+    restore_ = new QPushButton(tr("Restore (Alt+R)"), this);
+    restore_->setObjectName("candidateDecisionsRestore");
+    restore_->setAccessibleName(tr("Withdraw the rejection of the selected candidate"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("candidateDecisionsRefresh");
     refresh_->setAccessibleName(tr("Read the saved candidates again"));
-    for (auto* b : {keep_, previewButton_, accept_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {keep_, previewButton_, accept_, reject_, restore_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     detail_ = new QPlainTextEdit(this);
@@ -108,6 +119,8 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     const std::pair<QPushButton*, QKeySequence> keys[] = {{keep_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {previewButton_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
+                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_J)},
+                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_R)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -118,6 +131,8 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     connect(keep_, &QPushButton::clicked, this, [this] { keepSelected(); });
     connect(previewButton_, &QPushButton::clicked, this, [this] { previewSelected(); });
     connect(accept_, &QPushButton::clicked, this, [this] { acceptPreviewed(); });
+    connect(reject_, &QPushButton::clicked, this, [this] { rejectSelected(); });
+    connect(restore_, &QPushButton::clicked, this, [this] { restoreSelected(); });
     connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
     // Any change of the selection invalidates the preview (accept only what was previewed).
     auto invalidate = [this] {
@@ -146,7 +161,8 @@ void CandidateDecisionsPanel::refresh() {
     candidates_ = std::move(listed).take();
     for (const auto& c : candidates_) {
         auto kept = orch::alternativesOfCandidate(*song_, c.revision);
-        const QString status = kept.ok() && !kept->empty() ? tr("kept as %1 alternative(s)").arg(kept->size()) : tr("open");
+        QString status = kept.ok() && !kept->empty() ? tr("kept as %1 alternative(s)").arg(kept->size()) : tr("open");
+        if (auto d = orch::candidateDisposition(*song_, c.revision); d.ok() && d->rejected) status = tr("rejected; music kept");  // MG-509
         auto* row = new QTreeWidgetItem(list_, {q(c.branch), q(c.role), providerText(c.provider), status, shortHash(c.hash)});
         const QString spoken = tr("Candidate %1 by %2, %3, %4, content %5").arg(q(c.branch), q(c.role), providerText(c.provider), status, shortHash(c.hash));
         for (int col = 0; col < 5; ++col) row->setData(col, Qt::AccessibleTextRole, spoken);
@@ -208,6 +224,74 @@ void CandidateDecisionsPanel::fillTracks() {
         it->setData(Qt::UserRole, QVariant::fromValue<qulonglong>(t.id));
         it->setData(Qt::AccessibleTextRole, tr("Track %1").arg(q(t.name)));
     }
+}
+
+bool CandidateDecisionsPanel::selectedRejected() const {
+    const auto* c = selected();
+    if (!c) return false;
+    auto d = orch::candidateDisposition(*song_, c->revision);
+    return d.ok() && d->rejected;
+}
+
+void CandidateDecisionsPanel::setReason(const QString& reason) { reason_->setText(reason); }
+
+void CandidateDecisionsPanel::showOptions(const ws::RevisionId& candidate) {
+    auto o = orch::rejectionOptions(*song_, candidate);
+    if (!o.ok()) return;
+    QString text = detail_->toPlainText();
+    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+R) withdraws the rejection") : tr("the candidate is open"));
+    text += o->materialRetained ? tr("; its music is kept") : tr("; its music is no longer stored");
+    if (o->cleanupEligible && o->cleanupPreview)
+        text += tr(".\nIt can be removed with History cleanup (explicit, confirmed): %1 version(s), %2 bytes, confirmation code %3.")
+                    .arg(o->cleanupPreview->revisions.size())
+                    .arg(static_cast<qulonglong>(o->cleanupPreview->freedBytes))
+                    .arg(q(o->cleanupPreview->code.substr(0, 12)));
+    else {
+        QStringList why;
+        for (const auto& r : o->cleanupReasons) why << q(r);
+        text += tr(".\nIt cannot be removed now (%1).").arg(why.join(", "));
+    }
+    detail_->setPlainText(text);
+}
+
+bool CandidateDecisionsPanel::rejectSelected() {
+    const auto* c = selected();
+    if (!c) return false;
+    const auto revision = c->revision;
+    auto r = orch::rejectCandidate(*song_, ws::processIdGenerator(), {c->revision.str(), c->hash}, reason_->text().toStdString(), ws::Actor::user(),
+                                   ws::utcNow());
+    if (!r.ok()) {
+        status_->setText(tr("Not rejected (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    detail_->setPlainText(tr("Rejected candidate %1; its music is kept.").arg(q(revision.str())));
+    showOptions(revision);
+    const QString detail = detail_->toPlainText();
+    const int row = list_->indexOfTopLevelItem(list_->currentItem());
+    refresh();
+    selectRow(row);
+    detail_->setPlainText(detail);
+    status_->setText(tr("Rejected; the music is kept and the rejection can be withdrawn."));
+    emit workspaceChanged();
+    return true;
+}
+
+bool CandidateDecisionsPanel::restoreSelected() {
+    const auto* c = selected();
+    if (!c) return false;
+    const auto revision = c->revision;
+    auto r = orch::reinstateCandidate(*song_, ws::processIdGenerator(), c->revision, reason_->text().toStdString(), ws::Actor::user(), ws::utcNow());
+    if (!r.ok()) {
+        status_->setText(tr("Not restored (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    const int row = list_->indexOfTopLevelItem(list_->currentItem());
+    refresh();
+    selectRow(row);
+    detail_->setPlainText(tr("Restored candidate %1; it is open again (the history keeps both decisions).").arg(q(revision.str())));
+    status_->setText(tr("Rejection withdrawn."));
+    emit workspaceChanged();
+    return true;
 }
 
 void CandidateDecisionsPanel::setPersonBridge(std::function<ws::DocumentBridge*()> bridge) {
@@ -314,6 +398,9 @@ void CandidateDecisionsPanel::updateButtons() {
     const bool any = selected() != nullptr;
     keep_->setEnabled(any && !song_->readOnly());
     previewButton_->setEnabled(any);
+    const bool rejected = any && selectedRejected();
+    reject_->setEnabled(any && !rejected && !song_->readOnly());
+    restore_->setEnabled(rejected && !song_->readOnly());
     accept_->setEnabled(any && !song_->readOnly() && bridge_ && preview_ && preview_->safe());
 }
 

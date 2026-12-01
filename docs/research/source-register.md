@@ -5692,6 +5692,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-508: a partial acceptance is computed as an exact staged version and refused (with reasons) when it would be unsafe - a note taken without its new track, a move across the selection boundary, notes taken without the changed chord they were written against, conflicts or locked material - instead of being applied with a warning.
 - Informs: MG-508
 
+**S903** Maria Rosala (Nielsen Norman Group) (2020). *User Control and Freedom (Usability Heuristic #3)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/user-control-and-freedom/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-509 research); all sections read.).
+
+- Claim (Support Undo; Ensure Undo Is Discoverable; Allow Users to Easily Cancel an Action): People should be able to back out of unwanted states and recover from mistakes quickly; undo should exist, be discoverable and cover rapid successive actions, and cancel should be available at any point.
+- Limitations / opposing findings: Practitioner guidance from web and app usability work, not a controlled study of music tools.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A reversible rejection encourages musicians to triage candidates quickly without fear of losing one they later want.
+- Alternatives: Delete on reject (rejected: irreversible); hide without a record (rejected: not durable or auditable).
+- Test: core.candidate_rejection_standalone
+- Decision: MG-509: rejecting a candidate only records a decision; the musical material stays, the rejection can be withdrawn (restore) at any time, and removal happens only through the explicit, previewed MG-389 cleanup.
+- Informs: MG-509
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5887,6 +5898,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-390 | S874 |
 | MG-507 | S900 |
 | MG-508 | S901, S902 |
+| MG-509 | S903 |
 
 ## Excluded candidates (not counted)
 
