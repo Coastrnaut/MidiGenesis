@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc-core
+    Start 380: core.approval_inbox
+    Start 381: core.proposal_detail
+    Start 379: core.region_instructions
+    Start 382: core.inline_correction
+    Start 378: core.plan_editing
+1/5 Test #379: core.region_instructions .........   Passed    0.09 sec
+2/5 Test #381: core.proposal_detail .............   Passed    0.10 sec
+3/5 Test #378: core.plan_editing ................   Passed    0.07 sec
+4/5 Test #382: core.inline_correction ...........   Passed    0.11 sec
+5/5 Test #380: core.approval_inbox ..............   Passed    0.19 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.25 sec

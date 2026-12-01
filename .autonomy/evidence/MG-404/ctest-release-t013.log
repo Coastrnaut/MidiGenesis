@@ -1,0 +1,31 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+      Start 407: test_responsive_layout
+ 1/13 Test #407: test_responsive_layout ...........   Passed    7.61 sec
+      Start 731: test_responsive_layout_200
+ 2/13 Test #731: test_responsive_layout_200 .......   Passed    4.05 sec
+      Start 414: test_studio
+ 3/13 Test #414: test_studio ......................   Passed    2.79 sec
+      Start 730: test_responsive_layout_150
+ 4/13 Test #730: test_responsive_layout_150 .......   Passed    4.38 sec
+      Start 409: test_session_view_restore
+ 5/13 Test #409: test_session_view_restore ........   Passed   12.45 sec
+      Start 401: test_professional_mode
+ 6/13 Test #401: test_professional_mode ...........   Passed    8.25 sec
+      Start 732: test_theme_tokens_200
+ 7/13 Test #732: test_theme_tokens_200 ............   Passed    1.65 sec
+      Start 419: test_theme_tokens
+ 8/13 Test #419: test_theme_tokens ................   Passed    1.54 sec
+      Start 402: test_project_header
+ 9/13 Test #402: test_project_header ..............   Passed    1.28 sec
+      Start 427: test_workspace_switcher
+10/13 Test #427: test_workspace_switcher ..........   Passed    0.91 sec
+      Start 357: test_document_workspace
+      Start 725: core.shell_responsive
+      Start 729: core.shell_view_session
+11/13 Test #357: test_document_workspace ..........   Passed    0.93 sec
+12/13 Test #725: core.shell_responsive ............   Passed    0.70 sec
+13/13 Test #729: core.shell_view_session ..........   Passed    0.27 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =  46.43 sec

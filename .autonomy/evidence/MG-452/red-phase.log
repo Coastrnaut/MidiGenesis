@@ -1,0 +1,19 @@
+41ee1a3ca3d4d1b7ae758178029e07532ea3561b
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 412: test_plan_editor_panel
+    Start 734: core.plan_editing
+1/2 Test #734: core.plan_editing ................***Failed  Required regular expression not found. Regex=[plan_editing_check: OK
+]  0.06 sec
+CHECK failed: d.sections.size() == 3 && d.songKinds.size() == 4 && d.sectionKinds.size() == 4 (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\tests\core_standalone\plan_editing_check.cpp:44)
+
+2/2 Test #412: test_plan_editor_panel ...........***Failed    0.22 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.44 sec
+
+The following tests FAILED:
+	412 - test_plan_editor_panel (Failed)
+	734 - core.plan_editing (Failed)
+Errors while running CTest

@@ -1,0 +1,19 @@
+1e0f65d7e0f09f8a9a54bc291b72c670ac918ec7
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 417: test_proposal_detail_panel
+    Start 740: core.proposal_detail
+1/2 Test #417: test_proposal_detail_panel .......***Failed    0.16 sec
+
+2/2 Test #740: core.proposal_detail .............***Failed  Required regular expression not found. Regex=[proposal_detail_check: OK
+]  0.12 sec
+CHECK failed: d.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\tests\core_standalone\proposal_detail_check.cpp:43)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.51 sec
+
+The following tests FAILED:
+	417 - test_proposal_detail_panel (Failed)
+	740 - core.proposal_detail (Failed)
+Errors while running CTest

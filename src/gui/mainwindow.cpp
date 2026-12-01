@@ -51,6 +51,21 @@
 #include "consentdialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
+#include "semantic_icons.h"
+#include "midigenesis/shell/integration.h"
+#include "midigenesis/shell/theme.h"
+#include <QActionGroup>
+#include <QGuiApplication>
+#include <QStyleHints>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 #include "transcript_controls.h"
 
 namespace mg::gui {
@@ -118,6 +133,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         applyReducedMotion(prefs.reduceMotion());
         applyFollowPlayhead(prefs.followPlayhead());
     }
+    if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
 }
 
 MainWindow::~MainWindow() {
@@ -539,6 +555,9 @@ void MainWindow::build() {
     else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     buildMenus();
+    // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
+    setThemeChoice(shell::parseThemeChoice(loadThemeSetting().toStdString()), false);
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { refreshSystemTheme(); });
 }
 
 void MainWindow::buildMenus() {
@@ -755,9 +774,18 @@ void MainWindow::buildMenus() {
     });
     auto* view = menuBar()->addMenu(tr("&View"));
     // MG-527: every View command has a distinct access key.
-    act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
-    act(view, tr("&Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
-    act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
+    // MG-403: Follow system theme (default) and the three token themes, exclusive and checked.
+    {
+        auto* themes = new QActionGroup(view);
+        themes->setExclusive(true);
+        for (QAction* a : {act(view, tr("Follow &system theme"), "actionThemeSystem", QKeySequence(), [this] { setThemeChoice(shell::ThemeChoice::System); }),
+                           act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); }),
+                           act(view, tr("&Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); }),
+                           act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); })}) {
+            a->setCheckable(true);
+            themes->addAction(a);
+        }
+    }
     auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
     // MG-536: playhead following is a separate, stored choice (paging is a jump, not an animation).
@@ -841,6 +869,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (shell_) shell_->unfoldForPanel(dockName);  // MG-402: a panel in a folded area brings its area back
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
@@ -888,28 +917,88 @@ void MainWindow::stopPlayback() {
 void MainWindow::saveLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     s->setValue("window/geometry", saveGeometry());
-    s->setValue("window/state", saveState());
+    s->setValue(QString::fromStdString(shell::dockStateKey(shellName().toStdString())), saveState());  // MG-406: per shell
     if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
-    s->setValue("ui/theme", theme_);
+    s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(themeChoice_).data()));  // MG-403: the choice, not the resolved theme
     s->setValue("ui/reducedMotion", reducedMotion_);
     s->sync();
 }
 
 bool MainWindow::restoreLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
-    bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value("window/state").toByteArray());
-    applyTheme(s->value("ui/theme", "light").toString());
+    bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value(QString::fromStdString(shell::dockStateKey(shellName().toStdString()))).toByteArray());
+    setThemeChoice(shell::parseThemeChoice(s->value("ui/theme").toString().toStdString()), false);
     applyReducedMotion(s->value("ui/reducedMotion", MotionPreferences(settingsPath()).reduceMotion()).toBool());
     return ok;
 }
 
 void MainWindow::applyTheme(const QString& name) {
-    // MG-533: every theme takes its colours from the MG-312 design tokens (audited by test_contrast_audit).
-    const QPalette p = tokenPalette(name);
+    // MG-533 entry point kept: an explicit token theme ("light", "dark", "high-contrast"); anything else is light.
+    setThemeChoice(name == QLatin1String("dark") ? shell::ThemeChoice::Dark
+                   : name == QLatin1String("high-contrast") ? shell::ThemeChoice::HighContrast
+                                                            : shell::ThemeChoice::Light);
+}
+
+namespace {
+std::function<std::pair<bool, bool>()>& systemThemeProbe() {
+    static std::function<std::pair<bool, bool>()> probe;
+    return probe;
+}
+// The system's (dark, high contrast) setting: the toolkit's colour-scheme hint and the Windows high-contrast flag.
+std::pair<bool, bool> readSystemTheme() {
+    if (systemThemeProbe()) return systemThemeProbe()();
+    const bool dark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+    bool highContrast = false;
+#ifdef _WIN32
+    HIGHCONTRASTW hc{};
+    hc.cbSize = sizeof(hc);
+    if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0)) highContrast = (hc.dwFlags & HCF_HIGHCONTRASTON) != 0;
+#endif
+    return {dark, highContrast};
+}
+}  // namespace
+
+void MainWindow::setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe) { systemThemeProbe() = std::move(probe); }
+
+QString MainWindow::loadThemeSetting() const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    return s->value("ui/theme").toString();
+}
+
+void MainWindow::setThemeChoice(shell::ThemeChoice choice, bool save) {
+    themeChoice_ = choice;
+    if (auto* a = findChild<QAction*>(QString::fromUtf8(shell::themeChoiceAction(choice).data()))) a->setChecked(true);
+    if (save) {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(choice).data()));
+        s->sync();
+    }
+    const auto [dark, highContrast] = readSystemTheme();
+    applyResolvedTheme(shell::resolveTheme(choice, dark, highContrast));
+}
+
+void MainWindow::changeEvent(QEvent* e) {
+    // The Windows high-contrast switch arrives as a theme change (it need not change the colour scheme hint).
+    if (e->type() == QEvent::ThemeChange) refreshSystemTheme();
+    QMainWindow::changeEvent(e);
+}
+
+void MainWindow::refreshSystemTheme() {
+    if (themeChoice_ == shell::ThemeChoice::System) setThemeChoice(themeChoice_, false);
+}
+
+void MainWindow::applyResolvedTheme(roll::Theme t) {
+    // MG-533: every theme takes its colours from the MG-312 design tokens (audited by test_contrast_audit). MG-403: the
+    // application palette too, so menus, popups and dialogs created later use the theme; and the Studio 2.0 canvases.
+    resolvedTheme_ = t;
+    theme_ = QString::fromUtf8(roll::themeName(t).data());
+    const QPalette p = tokenPalette(theme_);
+    QApplication::setPalette(p);
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
-    theme_ = name == "dark" || name == "high-contrast" ? name : "light";
-    tracks_->setColorTheme(theme_ == "dark" ? roll::Theme::Dark : theme_ == "high-contrast" ? roll::Theme::HighContrast : roll::Theme::Light);  // MG-529
+    tracks_->setColorTheme(t);  // MG-529
+    if (shell_) shell_->applyTheme(t);
+    recolourSemanticIcons(this);
 }
 
 void MainWindow::setReducedMotion(bool on) {
@@ -942,6 +1031,7 @@ bool MainWindow::checkRecovery() {
 }
 
 Status MainWindow::openProject(const QString& path) {
+    if (shell_) (void)shell_->saveViewSession();  // MG-404: the open song keeps its view before another one opens
     auto st = doc_->load(path);
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open project: %1").arg(QString::fromStdString(st.error().message)));
     return st;
@@ -1476,6 +1566,7 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();

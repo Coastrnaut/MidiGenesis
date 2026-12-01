@@ -938,6 +938,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-406: the default shell is Studio 2.0; the classic studio still starts behind --shell=classic.
+    add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic)
+    set_tests_properties(studio.startup_classic PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # An unknown shell name starts the default shell (with a status message) instead of failing.
+    add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
+    set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # Build-policy tests in CMake script mode (no Qt, no Python).
@@ -1522,6 +1530,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
+
+# Round 3 AI composer workspace review (MG-452..MG-456): plan editing, region instructions, approval inbox, proposal
+# detail and inline correction (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
 
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")

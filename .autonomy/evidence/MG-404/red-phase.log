@@ -1,0 +1,25 @@
+﻿MG-404 red phase 2026-12-01T08:24:35.5658458-05:00 source 80a8b1d6 + uncommitted MG-404 tests; src/shell/view_session.cpp is a stub (store/service view preferences implemented)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+    Start 409: test_session_view_restore
+1/2 Test #409: test_session_view_restore ........***Failed    1.10 sec
+
+    Start 729: core.shell_view_session
+2/2 Test #729: core.shell_view_session ..........***Failed  Required regular expression not found. Regex=[shell_view_session_check: OK
+]  0.03 sec
+CHECK failed: exText.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\core_standalone\shell_view_session_check.cpp:38)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.30 sec
+
+The following tests FAILED:
+	409 - test_session_view_restore (Failed)
+	729 - core.shell_view_session (Failed)
+ctest : Errors while running CTest
+At line:1 char:643
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.shell_view_s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

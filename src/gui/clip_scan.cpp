@@ -33,6 +33,9 @@ bool insideScrollContents(const QWidget* w, const QWidget* root) {
 bool judged(const QWidget* w) {
     if (qobject_cast<const QLabel*>(w)) {
         auto* l = static_cast<const QLabel*>(w);
+        // MG-402: an eliding label (FitLabel) is judged like an eliding tab bar: drawn with an ellipsis, whole text kept
+        // in its spoken name and tooltip.
+        if (l->property("mgElides").toBool()) return false;
         return !l->text().isEmpty() && !l->wordWrap() && l->pixmap().isNull() && !l->text().contains('<');
     }
     return qobject_cast<const QAbstractButton*>(w) || qobject_cast<const QComboBox*>(w) || qobject_cast<const QLineEdit*>(w) ||

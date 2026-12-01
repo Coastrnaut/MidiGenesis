@@ -345,6 +345,14 @@ them to be non-empty.
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S760 | QSplitter Class (Qt 6) | official page | 2026-12-01 | MG-402 |
+| S761 | Screen sizes and breakpoints for responsive design (Windows apps) | official page | 2026-12-01 | MG-402 |
+| S762 | Icons in Windows apps | official page | 2026-12-01 | MG-403 |
+| S763 | QIconEngine Class (Qt 6) | official page | 2026-12-01 | MG-403 |
+| S764 | UPSERT (SQLite SQL language) | official page | 2026-12-01 | MG-404 |
+| S765 | Store and retrieve settings and other app data (Windows apps) | official page | 2026-12-01 | MG-404 |
+| S766 | Positioning Objects on Multiple Display Monitors (Win32 apps) | official page | 2026-12-01 | MG-405 |
+| S767 | QScreen Class (Qt 6) | official page | 2026-12-01 | MG-405 |
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity index) | official page | 2026-12-01 | MG-383 |
 | S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
@@ -382,6 +390,13 @@ them to be non-empty.
 | S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
+| S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
+| S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
+| S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
+| S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
+| S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
 
 ## URL equivalences
 

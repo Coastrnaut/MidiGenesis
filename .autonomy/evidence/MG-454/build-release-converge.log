@@ -1,0 +1,8 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target approval_inbox_check
+  approval_inbox_check.cpp
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\build\windows-msvc\Release\approval_inbox_check.exe

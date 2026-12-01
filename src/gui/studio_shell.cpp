@@ -1,4 +1,5 @@
 #include "studio_shell.h"
+#include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
 #include "notification_area.h"
@@ -24,6 +25,9 @@
 #include <QVBoxLayout>
 
 #include <QDockWidget>
+#include <QEvent>
+#include <QScrollArea>
+#include <QTimer>
 #include <QToolButton>
 #include "keymap.h"
 #include <algorithm>
@@ -37,6 +41,10 @@
 #include "harmony_lane_panel.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/consolidation.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+#include <QCryptographicHash>
+#include <QFileInfo>
 #include "motif_lane_panel.h"
 #include "section_edit_panel.h"
 #include "track_manager_panel.h"
@@ -73,7 +81,14 @@ QAction* shellAction(QMenu* menu, const char* name, const QString& text) {
 QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, const char* name, Qt::DockWidgetArea area) {
     auto* d = new QDockWidget(title, w);
     d->setObjectName(QString::fromLatin1(name));
-    d->setWidget(content);
+    // MG-402 (as MG-534 for the classic docks): the panel sits in a frameless scroll area, so a wide or tall panel
+    // scrolls inside its dock instead of forcing the window past 1280x720; it never shrinks below its minimum size.
+    auto* scroll = new QScrollArea(d);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setFocusPolicy(Qt::NoFocus);
+    scroll->setWidget(content);
+    d->setWidget(scroll);
     d->setAccessibleName(title);
     w->addDockWidget(area, d);
     return d;
@@ -110,6 +125,24 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     w_->setCentralWidget(central_);
     buildShellDocks();  // MG-395
     consolidateDocks();  // MG-399
+    // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
+    fitTimer_ = new QTimer(this);
+    fitTimer_->setSingleShot(true);
+    fitTimer_->setInterval(60);
+    connect(fitTimer_, &QTimer::timeout, this, [this] { fitToWindow(); });
+    w_->installEventFilter(this);
+    // MG-404: the song's view is stored about a second after the last view change (never per mouse event).
+    viewSave_ = new QTimer(this);
+    viewSave_->setSingleShot(true);
+    viewSave_->setInterval(1000);
+    connect(viewSave_, &QTimer::timeout, this, [this] { (void)saveViewSession(); });
+    connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
+        viewReady_ = false;
+        if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
+    });
+    if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] { scheduleViewSave(); });
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
+        connect(insp, &QDockWidget::visibilityChanged, this, [this] { scheduleViewSave(); });
 
     // One view per workspace page on the shared model: every page reads every published revision (MG-392).
     auto& model = w_->presentation()->model();
@@ -122,6 +155,15 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 }
 
 StudioShell::~StudioShell() {
+    // MG-405: auxiliary windows are views of this song; they close with the main window (placement saved).
+    const auto wins = auxWins_;
+    auxWins_.clear();
+    for (const auto& a : wins)
+        if (a) {
+            disconnect(a.data(), nullptr, this, nullptr);
+            a->close();
+            delete a.data();
+        }
     // Detach the hosted views from the shared selection/playhead and the audition output before they go away.
     for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()}) {
         if (!tl) continue;
@@ -177,10 +219,16 @@ void StudioShell::buildHeader() {
     });
     row->addWidget(tabs_);
     row->addStretch(1);
-    // MG-396: the one transport bar of every workspace (outside the pages, so view changes never touch it).
+    // MG-396: the one transport bar of every workspace (outside the pages, so view changes never touch it). MG-402: on
+    // its own row under the tabs, so the header fits a 1280x720 window with panels open.
     transportBar_ = new GlobalTransportBar(w_, header_);
     connect(transportBar_, &GlobalTransportBar::playheadMoved, this, [this](qint64 tick) { (void)playhead_.setTick(static_cast<Tick>(tick)); });
-    row->addWidget(transportBar_);
+    auto* transportHost = new QWidget(header_);
+    transportHost->setObjectName(QStringLiteral("transportRow"));
+    auto* transportRow = new QHBoxLayout(transportHost);
+    transportRow->setContentsMargins(6, 2, 6, 2);
+    transportRow->addWidget(transportBar_, 1);
+    column->addWidget(transportHost);
     // MG-395: presentation level (Simple / Professional); changes panels only.
     levelToggle_ = new QToolButton(header_);
     levelToggle_->setObjectName(QStringLiteral("levelToggle"));
@@ -209,37 +257,53 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     auto* col = new QVBoxLayout(layered);
     col->setContentsMargins(0, 0, 0, 0);
     col->setSpacing(0);
+    // MG-402: strip, roll and lanes share one vertical splitter; the roll is never collapsible.
+    editSplitter_ = new QSplitter(Qt::Vertical, layered);
+    editSplitter_->setObjectName(QStringLiteral("editSplitter"));
+    editSplitter_->setAccessibleName(tr("Editor parts"));
+    editSplitter_->setChildrenCollapsible(true);
+    col->addWidget(editSplitter_, 1);
     // MG-395 (Professional level): the arrangement timeline above the roll, a second read-only view over the document
     // sharing the selection and playhead with the Arrange workspace.
-    editTimeline_ = new ArrangementTimelineView(w_->document(), layered);
+    editTimeline_ = new ArrangementTimelineView(w_->document(), editSplitter_);
     editTimeline_->setObjectName(QStringLiteral("editTimeline"));
     editTimeline_->setSelectionModel(&selection_);
     editTimeline_->setPlayhead(&playhead_);
-    editTimeline_->setMaximumHeight(180);
     editTimeline_->hide();
-    col->addWidget(editTimeline_);
-    auto* rollRow = new QHBoxLayout;
+    editSplitter_->addWidget(editTimeline_);
+    auto* rollHost = new QWidget(editSplitter_);
+    rollHost->setObjectName(QStringLiteral("rollRow"));
+    auto* rollRow = new QHBoxLayout(rollHost);
+    rollRow->setContentsMargins(0, 0, 0, 0);
     rollRow->setSpacing(0);
-    roll_ = new LayeredRollWidget(layered);
+    roll_ = new LayeredRollWidget(rollHost);
     roll_->setAccessibleName(tr("Layered piano roll"));
-    keys_ = new PianoKeyboardWidget(layered);
+    keys_ = new PianoKeyboardWidget(rollHost);
     keys_->attachRoll(roll_);
     audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner());
     keys_->setAuditionOutput(audition_.get());
     rollRow->addWidget(keys_);
     rollRow->addWidget(roll_, 1);
-    col->addLayout(rollRow, 1);
+    editSplitter_->addWidget(rollHost);
     // MG-395 (Professional level): velocity and controller/expression lanes under the roll (MG-423/MG-424); they edit
     // through the roll's edit path (one undo step per gesture).
-    velocity_ = new VelocityLaneWidget(layered);
+    velocity_ = new VelocityLaneWidget(editSplitter_);
     velocity_->attachRoll(roll_);
     velocity_->setAuditionOutput(audition_.get());
     velocity_->hide();
-    col->addWidget(velocity_);
-    expression_ = new ExpressionLaneWidget(layered);
+    editSplitter_->addWidget(velocity_);
+    expression_ = new ExpressionLaneWidget(editSplitter_);
     expression_->attachRoll(roll_);
     expression_->hide();
-    col->addWidget(expression_);
+    editSplitter_->addWidget(expression_);
+    editSplitter_->setCollapsible(editSplitterRollIndex(), false);
+    editSplitter_->setStretchFactor(editSplitterRollIndex(), 1);
+    defaultEditSplitter();
+    splitterSave_ = new QTimer(this);
+    splitterSave_->setSingleShot(true);
+    splitterSave_->setInterval(400);  // one settings write after a drag, never one per mouse move
+    connect(splitterSave_, &QTimer::timeout, this, [this] { saveEditSplitter(); });
+    connect(editSplitter_, &QSplitter::splitterMoved, this, [this] { splitterSave_->start(); });
     rollEditor_ = std::make_unique<LayeredRollEditor>(w_->document(), roll_);
     rollEditor_->setSharedSelection(&selection_);
     auto ensureActive = [this] {
@@ -344,8 +408,11 @@ void StudioShell::buildShellDocks() {
     // shows them. Views over the document; every change is one document step (one undo step).
     layers_.reconcile(w_->document()->comp());
     auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
+    trackManager_ = manager;
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
         if (rollEditor_) rollEditor_->setLayers(layers_);
+        applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
+        scheduleViewSave();  // MG-404: track visibility is part of the song's view
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
             if (tl) tl->update();
     });
@@ -433,7 +500,9 @@ bool StudioShell::redirectPanel(const QString& oldDock) {
     const auto r = shell::redirectFor(oldDock.toStdString());
     if (!r) return false;
     auto* merged = w_->findChild<QDockWidget*>(QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size())));
-    auto* tabs = merged ? qobject_cast<QTabWidget*>(merged->widget()) : nullptr;
+    QWidget* content = merged ? merged->widget() : nullptr;
+    if (auto* sa = qobject_cast<QScrollArea*>(content)) content = sa->widget();  // MG-402: docks sit in scroll areas
+    auto* tabs = qobject_cast<QTabWidget*>(content);
     if (!tabs) return false;
     const QString tab = QString::fromUtf8(r->tab.data(), int(r->tab.size()));
     for (int i = 0; i < tabs->count(); ++i)
@@ -477,9 +546,12 @@ void StudioShell::applyLayout(bool force) {
     for (const auto& c : shell::consolidatedDocks())
         if (auto* old = w_->findChild<QDockWidget*>(QString::fromUtf8(c.oldDock.data(), int(c.oldDock.size())))) old->hide();
     const bool pro = shell::showsProfessionalParts(lv);
+    applyEditSplitter();  // MG-402: sizes of this level (before the parts are shown or hidden)
     if (editTimeline_) editTimeline_->setVisible(pro);
     if (velocity_) velocity_->setVisible(pro);
     if (expression_) expression_->setVisible(pro);
+    loadFoldState();  // MG-402: folds of this workspace and level
+    if (fitTimer_) fitTimer_->start();
 }
 
 void StudioShell::saveCurrentLayout() {
@@ -492,6 +564,8 @@ void StudioShell::saveCurrentLayout() {
 void StudioShell::resetLayout() {
     auto s = settings();
     s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
+    s->remove(QString::fromStdString(shell::foldSettingKey(workspace(), level())));      // MG-402
+    s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));          // MG-402
     s->sync();
     applyLayout(true);
     w_->statusBar()->showMessage(tr("Default layout restored for the %1 workspace.").arg(wsLabel(workspace())));
@@ -524,6 +598,23 @@ void StudioShell::registerCommands() {
         if (transportBar_) transportBar_->refresh();
         return okStatus();
     });
+    // MG-405: auxiliary windows (views only).
+    for (shell::AuxKind k : shell::kAuxKinds) {
+        (void)disp.add({std::string(shell::auxActionId(k)), "Open " + std::string(shell::auxKindLabel(k)) + " window", false, false},
+                       [this, k](const shell::CommandContext&) -> Status {
+                           if (!openAuxWindow(k)) return Status::fail("shell.aux.limit", "window limit reached");
+                           return okStatus();
+                       });
+    }
+    // MG-402: panel area folds (view state only).
+    for (const auto& c : shell::foldCommands()) {
+        const auto area = c.area;
+        (void)disp.add({std::string(c.id), std::string(c.label), false, false}, [this, area](const shell::CommandContext&) {
+            if (area) toggleFold(*area);
+            else toggleFocusEditor();
+            return okStatus();
+        });
+    }
     // MG-395: presentation level (view state only).
     (void)disp.add({"actionToggleLevel", "Professional level", false, false}, [this](const shell::CommandContext&) {
         auto& m = w_->presentation()->model();
@@ -585,6 +676,39 @@ void StudioShell::installMenus() {
     auto* reset = shellAction(view, "actionResetLayout", tr("R&eset layout"));
     reset->setStatusTip(tr("Forget the saved layout of this workspace and level and show the default panels"));
     connect(reset, &QAction::triggered, this, [this] { resetLayout(); });
+    // MG-405: detached editor and analysis windows (View > Undocked views).
+    auto* undocked = new QMenu(tr("&Undocked views"), view);
+    undocked->setObjectName(QStringLiteral("menuUndockedViews"));
+    view->addMenu(undocked);
+    QAction* auxActions[] = {shellAction(undocked, "actionOpenEditorWindow", tr("&Editor window")),
+                             shellAction(undocked, "actionOpenAnalysisWindow", tr("&Analysis window"))};
+    for (QAction* a : auxActions) {
+        a->setStatusTip(tr("Open another view of this song in its own window (for a second monitor); closing it stops nothing"));
+        const QString id = a->objectName();
+        connect(a, &QAction::triggered, this, [this, id] { (void)w_->presentation()->dispatch(id, triggerSource()); });
+    }
+    // MG-402: fold and unfold panel areas (keys from the core table; checked while folded).
+    auto* areas = new QMenu(tr("Pa&nel areas"), view);
+    areas->setObjectName(QStringLiteral("menuPanelAreas"));
+    view->addMenu(areas);
+    QAction* foldActions[] = {shellAction(areas, "actionFoldLeft", tr("Fold &left panels")),
+                              shellAction(areas, "actionFoldRight", tr("Fold &right panels")),
+                              shellAction(areas, "actionFoldBottom", tr("Fold &bottom panels")),
+                              shellAction(areas, "actionFocusEditor", tr("&Focus on editor"))};
+    for (QAction* a : foldActions) {
+        const auto& cmds = shell::foldCommands();
+        const auto it = std::find_if(cmds.begin(), cmds.end(), [a](const shell::FoldCommand& c) { return a->objectName() == QLatin1String(c.id.data(), qsizetype(c.id.size())); });
+        if (it == cmds.end()) continue;
+        a->setCheckable(true);
+        a->setShortcut(QKeySequence(QString::fromLatin1(it->keys.data(), qsizetype(it->keys.size()))));
+        a->setStatusTip(it->area ? tr("Fold this panel area away, or bring back the same panels; the song stays as it is")
+                                 : tr("Fold every panel area to give the editor the window, or bring the panels back"));
+        const QString id = a->objectName();
+        connect(a, &QAction::triggered, this, [this, id] {
+            (void)w_->presentation()->dispatch(id, triggerSource());
+            refreshFoldActions();
+        });
+    }
     QMenu* panels = nullptr;
     for (QAction* a : view->actions())
         if (a->menu() && a->menu()->title().remove(QLatin1Char('&')) == QStringLiteral("Panels")) panels = a->menu();
@@ -665,6 +789,7 @@ void StudioShell::onViewState() {
     }
     applyLayout();
     if (w_->statusBar()) w_->statusBar()->showMessage(workspaceStatus());
+    scheduleViewSave();  // MG-404
     emit workspaceChanged(i);
 }
 
@@ -711,6 +836,383 @@ void StudioShell::refreshHistory() {
     }
     if (historyUndo_) historyUndo_->setEnabled(doc->canUndo());
     if (historyRedo_) historyRedo_->setEnabled(doc->canRedo());
+}
+
+// ---- MG-405 auxiliary windows ----
+
+AuxWindow* StudioShell::openAuxWindow(shell::AuxKind kind) {
+    const auto slot = aux_.open(kind);
+    if (!slot.ok()) {
+        w_->statusBar()->showMessage(tr("At most %1 %2 windows can be open at once.").arg(shell::kMaxAuxPerKind)
+                                         .arg(QString::fromUtf8(shell::auxKindId(kind).data(), int(shell::auxKindId(kind).size()))));
+        return nullptr;
+    }
+    auto* win = new AuxWindow(w_, this, kind, slot.value(), w_->opt_.settingsFile);
+    auxWins_.push_back(win);
+    connect(win, &AuxWindow::closed, this, [this](int k, int s) {
+        (void)aux_.close(static_cast<shell::AuxKind>(k), s);
+        auxWins_.erase(std::remove_if(auxWins_.begin(), auxWins_.end(),
+                                      [k, s](const QPointer<AuxWindow>& a) { return !a || (int(a->kind()) == k && a->slot() == s); }),
+                       auxWins_.end());
+    });
+    win->show();
+    return win;
+}
+
+std::vector<AuxWindow*> StudioShell::auxWindows(shell::AuxKind kind) const {
+    std::vector<AuxWindow*> out;
+    for (const auto& a : auxWins_)
+        if (a && a->kind() == kind) out.push_back(a.data());
+    return out;
+}
+
+// ---- MG-404 session view restore ----
+
+void StudioShell::scheduleViewSave() {
+    if (viewReady_ && !viewRestoring_ && viewSave_) viewSave_->start();
+}
+
+QString StudioShell::legacyViewKey() const {
+    const QString path = w_->document()->path();
+    if (path.isEmpty()) return {};
+    // A hash of the absolute path: the settings never hold the path itself.
+    const QByteArray digest = QCryptographicHash::hash(QFileInfo(path).absoluteFilePath().toUtf8(), QCryptographicHash::Sha256).toHex();
+    return QStringLiteral("viewSession/") + QString::fromLatin1(digest.left(16));
+}
+
+shell::ViewSession StudioShell::captureViewSession() const {
+    shell::ViewSession v;
+    v.workspace = workspace();
+    v.level = level();
+    if (roll_) {
+        const roll::Viewport& vp = roll_->viewport();
+        v.zoomNum = vp.zoom.num;
+        v.zoomDen = vp.zoom.den;
+        v.rowHeight = vp.rowHeight;
+        v.scrollX = vp.scrollX;
+        v.scrollY = vp.scrollY;
+    }
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) v.inspectorVisible = !insp->isHidden();
+    if (rollEditor_) {
+        for (const auto& l : rollEditor_->layers().layers())
+            if (!l.visible) v.hiddenTracks.push_back(l.trackId);
+        v.activeTrack = rollEditor_->layers().active();
+    }
+    return v;
+}
+
+void StudioShell::applyViewSession(shell::ViewSession v) {
+    viewRestoring_ = true;
+    std::vector<StableId> ids;
+    for (const auto& t : w_->document()->comp().tracks) ids.push_back(t.id);
+    (void)shell::reconcileViewSession(v, ids);  // never invents tracks, never hides them all
+    (void)setLevel(v.level);
+    (void)switchTo(v.workspace);
+    if (rollEditor_) {
+        roll::TrackLayerModel layers = rollEditor_->layers();
+        for (StableId id : ids) {
+            const bool hide = std::find(v.hiddenTracks.begin(), v.hiddenTracks.end(), id) != v.hiddenTracks.end();
+            (void)layers.setVisible(id, !hide);
+            (void)layers_.setVisible(id, !hide);
+        }
+        if (v.activeTrack != 0) (void)layers.setActive(v.activeTrack);
+        rollEditor_->setLayers(layers);
+    }
+    if (roll_) {
+        roll::Viewport vp = roll_->viewport();
+        vp.zoom = roll::Zoom{v.zoomNum, v.zoomDen};
+        vp.rowHeight = v.rowHeight;
+        vp.scrollX = v.scrollX;
+        vp.scrollY = v.scrollY;
+        vp.clampScroll();
+        if (vp.validate().ok()) roll_->setViewport(vp);
+    }
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) {
+        if (v.inspectorVisible) {
+            unfoldForPanel(insp->objectName());
+            insp->show();
+            insp->raise();
+        } else {
+            insp->hide();
+        }
+    }
+    viewRestoring_ = false;
+}
+
+bool StudioShell::restoreViewSession() {
+    viewReady_ = false;
+    viewMessage_.clear();
+    StudioDocument* doc = w_->document();
+    std::optional<std::string> text;
+    if (doc->attached()) {
+        ws::WorkspaceService* svc = doc->workspaceService();
+        ws::DocumentBridge* bridge = doc->bridge();
+        if (svc && bridge) {
+            auto stored = svc->viewPreference(shell::viewScopeForBranch(bridge->head().branch.id.str()), std::string(shell::kViewSessionKey));
+            if (stored.ok()) text = stored.value();
+        }
+    } else if (const QString key = legacyViewKey(); !key.isEmpty()) {
+        auto s = settings();
+        if (s->contains(key)) text = s->value(key).toString().toStdString();
+    }
+    bool applied = false;
+    if (text) {
+        auto view = shell::decodeViewSession(*text);
+        if (view.ok()) {
+            applyViewSession(view.value());
+            applied = true;
+            viewMessage_ = tr("The view of this song was restored.");
+        } else {
+            viewMessage_ = tr("The saved view of this song could not be read (%1); the current view is kept.").arg(QString::fromStdString(view.error().code));
+            w_->statusBar()->showMessage(viewMessage_);
+        }
+    }
+    viewReady_ = true;
+    return applied;
+}
+
+bool StudioShell::saveViewSession() {
+    if (!viewReady_) return false;
+    StudioDocument* doc = w_->document();
+    const auto text = shell::encodeViewSession(captureViewSession());
+    if (!text.ok()) return false;
+    if (doc->attached()) {
+        if (doc->workspaceReadOnly()) return false;  // another window owns the song: never written
+        ws::WorkspaceService* svc = doc->workspaceService();
+        ws::DocumentBridge* bridge = doc->bridge();
+        if (!svc || !bridge) return false;
+        const Status st = svc->setViewPreference(shell::viewScopeForBranch(bridge->head().branch.id.str()), std::string(shell::kViewSessionKey), text.value());
+        if (!st.ok()) {
+            viewMessage_ = tr("The view of this song was not saved (%1); the song itself is not affected.").arg(QString::fromStdString(st.error().code));
+            w_->statusBar()->showMessage(viewMessage_);
+            return false;
+        }
+        return true;
+    }
+    const QString key = legacyViewKey();
+    if (key.isEmpty()) return false;  // untitled: nothing to remember the view by
+    auto s = settings();
+    s->setValue(key, QString::fromStdString(text.value()));
+    s->sync();
+    return true;
+}
+
+// ---- MG-403 theme ----
+
+void StudioShell::applyTheme(roll::Theme t) {
+    theme_ = t;
+    if (trackManager_) trackManager_->setTheme(t);
+    if (roll_ && rollEditor_) roll_->setTrackPalette(roll::TrackPalette::builtin(), t, &rollEditor_->layers());
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+        if (tl) tl->setTheme(t);
+}
+
+// ---- MG-402 responsive layout ----
+
+namespace {
+Qt::DockWidgetArea qtArea(shell::PanelArea a) {
+    switch (a) {
+        case shell::PanelArea::Left: return Qt::LeftDockWidgetArea;
+        case shell::PanelArea::Right: return Qt::RightDockWidgetArea;
+        case shell::PanelArea::Bottom: return Qt::BottomDockWidgetArea;
+    }
+    return Qt::LeftDockWidgetArea;
+}
+QString areaWord(shell::PanelArea a) {
+    switch (a) {
+        case shell::PanelArea::Left: return QObject::tr("left");
+        case shell::PanelArea::Right: return QObject::tr("right");
+        case shell::PanelArea::Bottom: return QObject::tr("bottom");
+    }
+    return {};
+}
+QString joinAreas(const std::vector<shell::PanelArea>& as) {
+    QStringList words;
+    for (auto a : as) words << areaWord(a);
+    return words.join(QStringLiteral(", "));
+}
+}  // namespace
+
+std::vector<QDockWidget*> StudioShell::openDocksIn(shell::PanelArea a) const {
+    // Catalog docks only (the MG-399 consolidated docks are never shown in this shell); floating docks are not in an area.
+    std::vector<QDockWidget*> out;
+    for (const auto& p : shell::panelCatalog()) {
+        auto* d = w_->findChild<QDockWidget*>(QString::fromUtf8(p.dock.data(), int(p.dock.size())));
+        if (d && !d->isHidden() && !d->isFloating() && w_->dockWidgetArea(d) == qtArea(a)) out.push_back(d);
+    }
+    return out;
+}
+
+int StudioShell::areaExtent(shell::PanelArea a) const {
+    QRect r;
+    // Only docks actually laid out in the window (tabbed-behind and not yet shown docks keep stale geometry).
+    for (QDockWidget* d : openDocksIn(a))
+        if (d->isVisible() && !d->visibleRegion().isEmpty()) r = r.united(d->geometry().intersected(w_->rect()));
+    if (r.isNull()) return foldExtent_[static_cast<std::size_t>(a)];
+    return a == shell::PanelArea::Bottom ? r.height() : r.width();
+}
+
+void StudioShell::foldArea(shell::PanelArea a, shell::FoldMode mode) {
+    const auto docks = openDocksIn(a);
+    shell::AreaFold f;
+    f.mode = mode;
+    if (!docks.empty()) foldExtent_[static_cast<std::size_t>(a)] = areaExtent(a);
+    for (QDockWidget* d : docks) {
+        f.panels.push_back(d->objectName().toStdString());
+        if (d->isVisible() && !d->visibleRegion().isEmpty()) f.front.push_back(d->objectName().toStdString());
+    }
+    for (QDockWidget* d : docks) d->hide();
+    fold_.at(a) = std::move(f);
+    saveFoldState();
+    refreshFoldActions();
+}
+
+void StudioShell::unfoldArea(shell::PanelArea a) {
+    const shell::AreaFold f = fold_.at(a);
+    fold_.at(a) = {};
+    std::vector<QDockWidget*> shown;
+    for (const auto& name : f.panels)
+        if (auto* d = w_->findChild<QDockWidget*>(QString::fromStdString(name))) {
+            d->show();
+            shown.push_back(d);
+        }
+    for (const auto& name : f.front)
+        if (auto* d = w_->findChild<QDockWidget*>(QString::fromStdString(name))) d->raise();
+    saveFoldState();
+    refreshFoldActions();
+}
+
+void StudioShell::toggleFold(shell::PanelArea a) {
+    if (fold_.folded(a)) {
+        // The musician brings back an automatically folded area: it stays until the window has room for every area.
+        if (fold_.at(a).mode == shell::FoldMode::Automatic) pinned_[static_cast<std::size_t>(a)] = true;
+        unfoldArea(a);
+    } else {
+        foldArea(a, shell::FoldMode::User);
+    }
+}
+
+void StudioShell::toggleFocusEditor() {
+    bool anyOpen = false;
+    for (auto a : shell::kPanelAreas) anyOpen = anyOpen || (!fold_.folded(a) && !openDocksIn(a).empty());
+    if (anyOpen) {
+        for (auto a : shell::kPanelAreas)
+            if (!fold_.folded(a) && !openDocksIn(a).empty()) foldArea(a, shell::FoldMode::User);
+    } else {
+        for (auto a : shell::kPanelAreas)
+            if (fold_.at(a).mode == shell::FoldMode::User) unfoldArea(a);  // automatic folds follow the window size
+    }
+}
+
+void StudioShell::unfoldForPanel(const QString& dockName) {
+    QString name = dockName;
+    if (const auto r = shell::redirectFor(dockName.toStdString())) name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
+    for (auto a : shell::kPanelAreas) {
+        const auto& f = fold_.at(a);
+        auto* d = w_->findChild<QDockWidget*>(name);
+        if (f.mode == shell::FoldMode::None) {
+            // MG-406: an open area holding a panel the person asked for is never folded away by a pending automatic fit.
+            if (d && !d->isFloating() && w_->dockWidgetArea(d) == qtArea(a)) pinned_[static_cast<std::size_t>(a)] = true;
+            continue;
+        }
+        const bool listed = std::find(f.panels.begin(), f.panels.end(), name.toStdString()) != f.panels.end();
+        if (listed || (d && !d->isFloating() && w_->dockWidgetArea(d) == qtArea(a))) {
+            if (f.mode == shell::FoldMode::Automatic) pinned_[static_cast<std::size_t>(a)] = true;
+            unfoldArea(a);
+        }
+    }
+}
+
+void StudioShell::saveFoldState() {
+    auto s = settings();
+    const QString key = QString::fromStdString(shell::foldSettingKey(workspace(), level()));
+    if (fold_.anyFolded()) s->setValue(key, QString::fromStdString(shell::encodeFoldState(fold_)));
+    else s->remove(key);
+    s->sync();
+}
+
+void StudioShell::loadFoldState() {
+    auto s = settings();
+    const QString text = s->value(QString::fromStdString(shell::foldSettingKey(workspace(), level()))).toString();
+    const auto saved = text.isEmpty() ? std::optional<shell::FoldState>{} : shell::decodeFoldState(text.toStdString());
+    fold_ = {};
+    if (saved) {
+        for (auto a : shell::kPanelAreas) {
+            const shell::AreaFold f = saved->at(a);
+            if (f.mode == shell::FoldMode::None) continue;
+            const auto docks = openDocksIn(a);
+            for (QDockWidget* d : docks) d->hide();
+            fold_.at(a) = f;
+            if (fold_.at(a).panels.empty())  // nothing remembered: bring back what the layout showed
+                for (QDockWidget* d : docks) fold_.at(a).panels.push_back(d->objectName().toStdString());
+        }
+    }
+    refreshFoldActions();
+}
+
+void StudioShell::refreshFoldActions() {
+    for (const auto& c : shell::foldCommands()) {
+        auto* a = w_->findChild<QAction*>(QString::fromLatin1(c.id.data(), qsizetype(c.id.size())));
+        if (!a) continue;
+        bool on = false;
+        if (c.area) {
+            on = fold_.folded(*c.area);
+        } else {
+            on = fold_.anyFolded();
+            for (auto area : shell::kPanelAreas) on = on && (fold_.folded(area) || openDocksIn(area).empty());
+        }
+        a->setChecked(on);
+    }
+}
+
+void StudioShell::defaultEditSplitter() {
+    if (editSplitter_) editSplitter_->setSizes({140, 10000, 90, 90});
+}
+
+void StudioShell::applyEditSplitter() {
+    if (!editSplitter_) return;
+    auto s = settings();
+    const QByteArray saved = s->value(QString::fromStdString(shell::editSplitterSettingKey(level()))).toByteArray();
+    if (saved.isEmpty() || !editSplitter_->restoreState(saved)) defaultEditSplitter();
+    editSplitter_->setCollapsible(editSplitterRollIndex(), false);  // a restored state never makes the roll collapsible
+}
+
+void StudioShell::saveEditSplitter() {
+    if (!editSplitter_) return;
+    auto s = settings();
+    s->setValue(QString::fromStdString(shell::editSplitterSettingKey(level())), editSplitter_->saveState());
+    s->sync();
+}
+
+bool StudioShell::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == w_ && (event->type() == QEvent::Resize || event->type() == QEvent::Show) && fitTimer_) fitTimer_->start();
+    return QObject::eventFilter(watched, event);
+}
+
+void StudioShell::fitToWindow() {
+    if (!w_->isVisible()) return;
+    shell::FitInput in;
+    in.windowWidth = w_->width();
+    in.windowHeight = w_->height();
+    in.chromeHeight = (w_->menuBar() ? w_->menuBar()->height() : 0) + (header_ ? header_->height() : 0) +
+                      (w_->statusBar() && w_->statusBar()->isVisible() ? w_->statusBar()->height() : 0);
+    for (auto a : shell::kPanelAreas) {
+        const std::size_t i = static_cast<std::size_t>(a);
+        const bool open = fold_.folded(a) || !openDocksIn(a).empty();
+        in.areas[i] = shell::AreaExtent{open, areaExtent(a), pinned_[i]};
+    }
+    // Room for every area again: automatic folding may act on all areas from now on.
+    if (shell::centreFits(in, {in.areas[0].visible, in.areas[1].visible, in.areas[2].visible})) pinned_ = {};
+    const auto toFold = shell::autoFoldPlan(in, fold_);
+    for (auto a : toFold) foldArea(a, shell::FoldMode::Automatic);
+    if (!toFold.empty()) {
+        w_->statusBar()->showMessage(tr("Panels folded to keep the editor usable in this window size: %1. View > Panel areas brings them back.")
+                                         .arg(joinAreas(toFold)));
+        return;
+    }
+    const auto toUnfold = shell::autoUnfoldPlan(in, fold_);
+    for (auto a : toUnfold) unfoldArea(a);
+    if (!toUnfold.empty()) w_->statusBar()->showMessage(tr("Panels unfolded now that the window has room: %1.").arg(joinAreas(toUnfold)));
 }
 
 }  // namespace mg::gui

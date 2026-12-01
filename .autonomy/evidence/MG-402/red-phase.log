@@ -1,0 +1,25 @@
+﻿MG-402 red phase 2026-12-01T04:04:52.6851266-05:00 source 4ad4b279 + uncommitted MG-402 tests; src/shell/responsive.cpp is a stub (empty results)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+    Start 407: test_responsive_layout
+1/2 Test #407: test_responsive_layout ...........***Failed    6.43 sec
+
+    Start 723: core.shell_responsive
+2/2 Test #723: core.shell_responsive ............***Failed  Required regular expression not found. Regex=[shell_responsive_check: OK
+]  0.13 sec
+CHECK failed: exText == "v1;left=u:dockTracks/dockTracks;right=;bottom=a:dockQuality/dockQuality" (C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\core_standalone\shell_responsive_check.cpp:82)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   7.04 sec
+
+The following tests FAILED:
+	407 - test_responsive_layout (Failed)
+	723 - core.shell_responsive (Failed)
+ctest : Errors while running CTest
+At line:1 char:612
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.shell_respon ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

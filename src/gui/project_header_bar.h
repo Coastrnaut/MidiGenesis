@@ -27,6 +27,7 @@ public:
     QLabel* branchLabel() const { return branch_; }
     QLabel* revisionLabel() const { return revision_; }
     QLabel* saveLabel() const { return save_; }
+    QLabel* saveIconLabel() const { return saveIcon_; }
     QLabel* draftsLabel() const { return drafts_; }
     QLabel* providersLabel() const { return providers_; }
     QToolButton* retryButton() const { return retry_; }
@@ -37,6 +38,7 @@ private:
     QLabel* branch_ = nullptr;
     QLabel* revision_ = nullptr;
     QLabel* save_ = nullptr;
+    QLabel* saveIcon_ = nullptr;  // MG-403
     QLabel* drafts_ = nullptr;
     QLabel* providers_ = nullptr;
     QToolButton* retry_ = nullptr;
