@@ -402,9 +402,121 @@ int checkFlushBeforeUndo() {
     return 0;
 }
 
+// MG-547 (fix of the MG-545 drag-release measurement): the asynchronous store. The writer thread is simulated by calling
+// storeEdit on the same service between takeDue and finishAsync (the threading itself is covered by the GUI test).
+int checkAsyncStore() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    a->setAsyncStore(true);
+    const std::size_t before = f.versions();
+    const mg::Composition first = moved(a->working(), 2);
+    CHECK(a->completed(first, "drag 1", 1000).outcome == FlushOutcome::Nothing);
+    CHECK(!a->takeDue(1499) && f.versions() == before);  // not yet due
+    const mg::Composition* shownObject = &a->shown();
+    auto job = a->takeDue(1500);
+    CHECK(job && job->ticket == 1 && job->steps.size() == 1 && job->steps[0].label == "drag 1" && job->baseToken == f.bridge->token());
+    CHECK(a->storing() && a->hasPending() && &a->shown() == shownObject);  // same object shown while in flight
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Saving && saveBadge(f.tracker.view()).text == "Saving...");
+    CHECK(!a->takeDue(99999, true));  // one store in flight at a time
+    // A second gesture while the first is stored.
+    const mg::Composition second = moved(first, 3, 1);
+    a->completed(second, "drag 2", 1600);
+    const mg::Composition* secondObject = &a->shown();
+    auto busy = a->flush();
+    CHECK(busy.outcome == FlushOutcome::Failed && busy.error && busy.error->code == "ws.autosave.busy" && f.versions() == before);
+    auto stored = storeEdit(*f.svc, *job);  // writer thread
+    CHECK(stored.ok() && stored->sameAsEdited);
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Saving);  // not saved before the answer is applied
+    CHECK(a->finishAsync(job->ticket + 7, stored).outcome == FlushOutcome::Nothing);  // unknown ticket: ignored
+    auto fin = a->finishAsync(job->ticket, std::move(stored));
+    CHECK(fin.outcome == FlushOutcome::Committed && !fin.shownReplaced);
+    CHECK(f.versions() == before + 1 && f.headScore() == canonical(first));      // one version for the first gesture
+    CHECK(f.bridge->token() == f.svc->snapshot("main")->token.str());           // head adopted, not re-read
+    CHECK(a->hasPending() && &a->shown() == secondObject);                        // the second gesture is still pending
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Pending);             // never "saved" while it waits
+    if (badgeTruthful(f, a.value())) return 1;
+    auto job2 = a->takeDue(1600 + 500);
+    CHECK(job2 && job2->steps.size() == 1 && job2->steps[0].label == "drag 2");
+    auto fin2 = a->finishAsync(job2->ticket, storeEdit(*f.svc, *job2));
+    CHECK(fin2.outcome == FlushOutcome::Committed && f.versions() == before + 2 && f.headScore() == canonical(second));
+    CHECK(!a->hasPending() && &a->shown() == secondObject);  // the stored copy stays the shown object
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Saved);
+    if (badgeTruthful(f, a.value())) return 1;
+    CHECK(a->writesAttempted() == 2);
+
+    // Stale: another writer committed while the copy was in flight -> refused, the copy and edits on it are dropped.
+    a->completed(moved(a->working(), 1), "drag 3", 3000);
+    auto job3 = a->takeDue(0, true);
+    CHECK(job3);
+    a->completed(moved(a->working(), 1, 2), "drag 4", 3100);
+    auto other = DocumentBridge::attach(*f.svc);
+    CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+    const std::size_t afterOther = f.versions();
+    auto st = storeEdit(*f.svc, *job3);
+    CHECK(!st.ok() && st.error().code == "ws.service.stale");
+    auto fin3 = a->finishAsync(job3->ticket, std::move(st));
+    CHECK(fin3.outcome == FlushOutcome::Refused && fin3.shownReplaced && !a->hasPending());
+    CHECK(f.versions() == afterOther && canonical(a->shown()) == f.headScore());  // the other writer's head is shown
+
+    // Storage failure: sticky, the newest copy stays pending (not re-armed); an explicit forced store succeeds.
+    const mg::Composition fifth = moved(a->working(), 2, 0);
+    a->completed(fifth, "drag 5", 4000);
+    auto job5 = a->takeDue(0, true);
+    CHECK(job5);
+    f.store.failNextCommitForTest();
+    auto fin5 = a->finishAsync(job5->ticket, storeEdit(*f.svc, *job5));
+    CHECK(fin5.outcome == FlushOutcome::Failed && fin5.error && !isRefusal(*fin5.error));
+    CHECK(a->hasPending() && !a->storing() && canonical(a->shown()) == canonical(fifth) && !a->deadline());
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && f.versions() == afterOther);
+    auto job6 = a->takeDue(0, true);
+    CHECK(job6 && job6->steps.size() == 1 && job6->steps[0].label == "drag 5");
+    CHECK(a->finishAsync(job6->ticket, storeEdit(*f.svc, *job6)).outcome == FlushOutcome::Committed);
+    CHECK(f.versions() == afterOther + 1 && saveBadge(f.tracker.view()).state == BadgeState::Saved);
+
+    // A copy equal to the head: no change, no version.
+    a->completed(a->working(), "same", 5000);
+    auto job7 = a->takeDue(0, true);
+    CHECK(job7);
+    CHECK(a->finishAsync(job7->ticket, storeEdit(*f.svc, *job7)).outcome == FlushOutcome::NoChange && !a->hasPending());
+    CHECK(f.versions() == afterOther + 1);
+
+    // Owner decision 2026-12-01 ("Separate undo steps") on the writer path: a compose and an edit 100 ms later are one
+    // job with two steps, stored by storeEdit as two versions in one write transaction; one undo reverts exactly the edit.
+    mg::Composition composed = a->working();
+    for (auto& n : composed.tracks.front().notes) n.pitch += 12;
+    a->completed(composed, "compose", 6000);
+    const mg::Composition edit = moved(composed, 1, 2);
+    a->completed(edit, "move note", 6100);
+    CHECK(a->pendingSteps() == 2 && !a->takeDue(6599));
+    auto job8 = a->takeDue(6600);
+    CHECK(job8 && job8->steps.size() == 2 && job8->steps[0].label == "compose" && job8->steps[1].label == "move note");
+    const std::size_t pre8 = f.versions();
+    const std::size_t writes8 = f.counted.writes;
+    auto st8 = storeEdit(*f.svc, *job8);
+    CHECK(st8.ok() && st8->commits.size() == 2 && st8->sameAsEdited && f.counted.writes == writes8 + 1);
+    auto fin8 = a->finishAsync(job8->ticket, std::move(st8));
+    CHECK(fin8.outcome == FlushOutcome::Committed && fin8.commits.size() == 2 && f.versions() == pre8 + 2);
+    CHECK(f.bridge->undoState().canUndo() && f.bridge->undo().ok() && f.headScore() == canonical(composed));
+
+    // A storage failure on the writer keeps both steps pending, in order; the retry stores them separately.
+    a->completed(moved(a->working(), 1, 0), "s1", 7000);
+    auto job9 = a->takeDue(0, true);
+    a->completed(moved(a->working(), 1, 3), "s2", 7050);  // made while s1 is in flight
+    f.store.failNextCommitForTest();
+    const std::size_t pre9 = f.versions();
+    CHECK(job9 && a->finishAsync(job9->ticket, storeEdit(*f.svc, *job9)).outcome == FlushOutcome::Failed);
+    CHECK(a->pendingSteps() == 2 && f.versions() == pre9);
+    auto job10 = a->takeDue(0, true);
+    CHECK(job10 && job10->steps.size() == 2 && job10->steps[0].label == "s1" && job10->steps[1].label == "s2");
+    CHECK(a->finishAsync(job10->ticket, storeEdit(*f.svc, *job10)).outcome == FlushOutcome::Committed && f.versions() == pre9 + 2);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
+    if (checkAsyncStore()) return 1;
     if (checkOptions()) return 1;
     if (checkSingleEditDebounce()) return 1;
     if (checkBurstAndMaxDelay()) return 1;

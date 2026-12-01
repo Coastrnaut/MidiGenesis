@@ -2406,7 +2406,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.
-- Informs: MG-407
+- Informs: MG-407, MG-549
 
 **S422** The Qt Company (2026 (Qt 6 documentation, current)). *2D Painting Example (Qt OpenGL)*. Qt documentation, examples. No DOI; <https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the example page).
 
@@ -4760,7 +4760,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
 - Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
 - Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
-- Informs: MG-542
+- Informs: MG-542, MG-548
 
 **S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
 
@@ -4772,7 +4772,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
 - Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
 - Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
-- Informs: MG-542
+- Informs: MG-542, MG-550, MG-551
 
 **S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
 
@@ -4820,7 +4820,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).
 - Test: perf.frame_budget_smoke; recorded report
 - Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
-- Informs: MG-544, MG-545
+- Informs: MG-544, MG-545, MG-551
 
 **S756** Jakob Nielsen (Nielsen Norman Group) (1993 (excerpt from Usability Engineering; page updated 2014)). *Response Times: The 3 Important Limits*. Nielsen Norman Group articles. DOI none; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.)
 
@@ -4832,7 +4832,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
 - Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
 - Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
-- Informs: MG-545
+- Informs: MG-545, MG-550, MG-551
 
 **S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
 
@@ -5656,6 +5656,204 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: core.workspace_history_manifest_standalone; test_history_portability
 - Decision: MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.
 - Informs: MG-390
+### Round 3 agent findings view sources (MG-472)
+
+**S850** Google PAIR (People + AI Research) (n.d.). *People + AI Guidebook: Explainability + Trust*. Google PAIR, People + AI Guidebook (pair.withgoogle.com). No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Manage influence on user decisions (confidence display formats); Help users calibrate their trust): Explanations should help people calibrate trust; confidence should be shown only when it informs decisions, and a categorical display (for example high, medium, low) needs defined cut-offs; systems should admit gaps in their data rather than overstate certainty.
+- Method: Practitioner design guidance from Google's PAIR team.
+- Limitations / opposing findings: Guidance, not a controlled study; no publication date shown on the page; general AI products, not music tools.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing severity only as recorded, as words with fixed cut-offs, and saying 'severity not recorded' otherwise, avoids implying certainty the records do not hold.
+- Alternatives: Numeric severity only (rejected: needs context to read); derive a severity for records without one (rejected: invents a judgement).
+- Test: tests/core_standalone/agent_findings_check.cpp (levels and 'not recorded'); tests/gui/test_agent_findings_panel.cpp (severity words)
+- Decision: MG-472: severity levels high >= 0.67, medium >= 0.34, low otherwise, only from a recorded severity; other findings say 'severity not recorded'.
+- Informs: MG-472
+
+**S851** Microsoft (2026). *Visual Studio Code documentation: Code navigation and editing (Errors & warnings)*. code.visualstudio.com documentation. No DOI; <https://code.visualstudio.com/docs/editing/editingevolved>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Errors & warnings): Errors and warnings from tasks, language services or linters are rendered inline at their location and in the overview ruler, summarized in the status bar, listed in a Problems panel opened by keyboard shortcut, and stepped through with keyboard commands that show the problem in place.
+- Method: Official product documentation.
+- Limitations / opposing findings: Describes a code editor, not a music editor; the page does not state that clicking a Problems entry jumps to it.
+- Provenance / licence: Paraphrased; nothing copied; no UI code or artwork reused.
+- Design hypothesis: A single findings list where every entry carries its exact location and can be activated by keyboard to jump there lets a musician move from a finding to the bars and notes it names without searching.
+- Alternatives: Locations as text only (rejected: no direct navigation); overlays only in the roll (deferred: MG-470 timeline and the shell).
+- Test: tests/core_standalone/agent_findings_check.cpp (navigation target oracle); tests/gui/test_agent_findings_panel.cpp (Enter and double-click emit the target)
+- Decision: MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.
+- Informs: MG-472
+
+### Round 3 agent handoff view source (MG-473)
+
+**S852** Timothy Lebo, Satya Sahoo, Deborah McGuinness (eds.), W3C (2013). *PROV-O: The PROV Ontology*. W3C Recommendation, 30 April 2013. No DOI; <https://www.w3.org/TR/prov-o/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-473 research))
+
+- Claim (Section 3.1 Starting Point Terms; Section 4.1): PROV-O's starting-point terms describe provenance with three classes - Entity, Activity and Agent - and properties such as used, wasGeneratedBy, wasDerivedFrom, wasAssociatedWith and wasInformedBy, so that what an activity consumed, what it produced, who was responsible and which earlier activity informed it can be traced.
+- Method: W3C Recommendation (standard specification).
+- Limitations / opposing findings: An ontology for provenance interchange, not a user interface guideline; MidiGenesis uses its concepts, not its RDF serialization.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing each task as an activity that used a base version, generated candidates, was associated with a role and provider profile and was informed by its prerequisite tasks lets the person trace the actual hand-offs without any conversation text.
+- Alternatives: Show prior conversations as the hand-off (rejected: section 6 requires structured state; transcripts are optional and off by default); a re-planned graph (rejected: must trace the stored graph).
+- Test: tests/core_standalone/agent_handoff_check.cpp (inputs, outputs, stored edges and traces oracle); tests/gui/test_agent_handoff_panel.cpp
+- Decision: MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.
+- Informs: MG-473
+
+### Round 3 task conflict view source (MG-474)
+
+**S853** GitHub (2026). *About merge conflicts (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-474 research))
+
+- Claim (Merge conflicts; Resolving merge conflicts): Merges usually happen automatically, but when competing changes touch the same lines (or one side deletes what the other edits) the tool cannot safely decide which version to keep; the merge stays blocked until a person resolves every conflict by choosing the content that remains.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files and version control, not music; describes one product's workflow.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Listing each collision of specialist proposals with its exact overlap and offering only compare, rebase (replay when nothing overlaps) and reject keeps the person in charge of conflicting music and never combines it silently.
+- Alternatives: Automatic merge of both proposals (rejected: AutoCreator section 5 forbids automatic merging of conflicting notes); last-writer-wins (rejected: silently drops work).
+- Test: tests/core_standalone/task_conflicts_check.cpp (exactly compare/rebase/reject, conflict recorded instead of merged); tests/gui/test_task_conflict_panel.cpp (no merge button)
+- Decision: MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.
+- Informs: MG-474
+
+### Round 3 agent result summaries source (MG-475)
+
+**S854** GitHub (2026). *About pull request reviews (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-475 research))
+
+- Claim (Review decision types; review conversations in the timeline): A review ends in one of three decisions - comment, approve or request changes - and review conversations appear in the pull request timeline so the team can track feedback and decisions.
+- Method: Official product documentation.
+- Limitations / opposing findings: Code review, not music; the page does not describe dismissed reviews or retention details.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Summarizing every specialist output as a small set of outcomes (accepted, rejected, revision requested, withdrawn, waiting) with the recorded reason, while the full artifact stays on record, lets the person review a session at a glance without losing the details.
+- Alternatives: A free-text narrative written by a model (rejected: could invent reasons); listing only accepted outputs (rejected: hides rejected and withdrawn work).
+- Test: tests/core_standalone/result_summaries_check.cpp (outcome and reason oracle, artifacts verified); tests/gui/test_result_summary_panel.cpp
+- Decision: MG-475: every output with its outcome and recorded reason (or 'no reason recorded'), referencing the stored artifact; result summaries quoted only under their heading.
+- Informs: MG-475
+
+### Round 3 stage history source (MG-476)
+
+**S855** Microsoft (2026). *Event Sourcing pattern (Azure Architecture Center)*. Microsoft Learn, Azure Architecture Center (page dated 2026-03-27). No DOI; <https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-476 research))
+
+- Claim (Solution; Pattern advantages; Problems and considerations (Versioning events, Event ordering)): An append-only event store is the system of record; materialized views are read-only projections that can be regenerated by replaying events; events are immutable and never updated (only compensated by new events); adding timestamps and incremental identifiers keeps the order of events for an entity.
+- Method: Vendor architecture guidance.
+- Limitations / opposing findings: Architecture guidance for distributed systems, not user interface research; MidiGenesis applies the projection idea to one session's records.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A stage history built only as a projection of the stored session events and checkpoints is identical after reopening and cannot show completions or times that were never recorded.
+- Alternatives: Infer stage completion from task states (rejected: recomputed history); estimate times (rejected: imaginary history).
+- Test: tests/core_standalone/stage_history_check.cpp (entries equal stored events, reopen byte-identical, no completion from tasks); tests/gui/test_stage_history_panel.cpp
+- Decision: MG-476: stage rows only from recorded stage changes, timeline of session events and branch checkpoints in stored order with recorded UTC times.
+- Informs: MG-476
+### Round 3 candidate browser source (MG-497)
+
+**S880** Kathryn Whitenton, Nielsen Norman Group (2014). *Filters vs. Facets: Definitions*. Nielsen Norman Group article. No DOI; <https://www.nngroup.com/articles/filters-vs-facets/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-497 research))
+
+- Claim (Filters vs. Facets (main section)): A filter removes items that do not meet a criterion; faceted navigation is a set of filters, one for each aspect of the content, which also shows people what they can narrow by; facets need metadata on every item and add interaction cost.
+- Method: Practitioner usability article (expert analysis with examples).
+- Limitations / opposing findings: Web content sites; no study data; does not address zero results or combined-filter semantics.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Five independent facets (task, branch, section, provider, status) drawn from the stored candidate records let the musician narrow many candidates by the aspect they care about, and showing only values that exist avoids dead-end choices.
+- Alternatives: Free-text search (rejected: not exact, accuracy unprovable); a single status tab strip (rejected: one aspect only).
+- Test: tests/core_standalone/candidate_browser_check.cpp (independent filter oracle for every facet value and combinations); tests/gui/test_candidate_browser_panel.cpp
+- Decision: MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.
+- Informs: MG-497
+
+### Round 3 before/after note diff source (MG-498)
+
+**S881** Git project (2025). *git-diff Documentation (--color-moved)*. Git reference manual. No DOI; <https://git-scm.com/docs/git-diff>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-498 research))
+
+- Claim (OPTIONS: --color-moved[=<mode>], --color-moved-ws): With --color-moved, lines that were moved are shown differently from ordinary added and removed lines so a reviewer can see that content was relocated rather than rewritten; several modes trade completeness against block-level readability.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Text lines of source code, colour-based presentation; no music semantics and no accessibility guidance.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reporting a note that keeps its identity but changes start or track as one labelled change (with the changed fields) instead of a removal plus an addition makes relocations readable, and words plus symbols carry the distinction without colour.
+- Alternatives: Positional comparison (rejected: every timing change reads as delete + insert); colour-only move marking (rejected: not accessible).
+- Test: tests/core_standalone/note_diff_check.cpp (track move and start move are single 'Changed' entries with exact fields); tests/gui/test_candidate_diff_panel.cpp
+- Decision: MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.
+- Informs: MG-498
+
+### Round 3 side-by-side roll source (MG-499)
+
+**S882** Microsoft, Visual Studio Code documentation (2025). *Staging and committing changes (Review changes with the diff editor)*. Visual Studio Code documentation. No DOI; <https://code.visualstudio.com/docs/sourcecontrol/staging-commits>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-499 research))
+
+- Claim (Review changes with the diff editor: Choose a diff layout; Accessible diff viewer): The diff editor compares two versions side by side when there is room and inline when narrow, offers next/previous change navigation and collapsing of unchanged regions, and provides an accessible diff viewer for screen readers that presents changes as a unified list navigated by keyboard.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files in a code editor; synchronized scrolling and music semantics are not covered; describes one product, not evidence of usability.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Two complete versions shown together, moving as one, with a keyboard-navigable textual equivalent (the MG-498 change list and the roll's accessible note list), let the musician compare without editing either version.
+- Alternatives: Overlay only (kept separately as MG-498); two independent unsynchronized rolls (rejected: positions drift apart).
+- Test: tests/core_standalone/compare_sync_check.cpp; tests/gui/test_side_by_side_panel.cpp (synchronized navigation by pointer API and keyboard)
+- Decision: MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.
+- Informs: MG-499
+
+### Round 3 A/B playback source (MG-500)
+
+**S883** International Telecommunication Union, Radiocommunication Sector (ITU-R) (2023). *Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level*. ITU-R Recommendation BS.1770-5 (11/2023). No DOI; <https://www.itu.int/rec/R-REC-BS.1770>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-500 research); recommendation record page only, the PDF was not read)
+
+- Claim (Recommendation record page: title, in-force version and approval date): The recommendation, in force as version BS.1770-5 (approved November 2023), specifies algorithms to measure audio programme loudness and true-peak audio level.
+- Method: International standard (measurement algorithms); only the record page was read.
+- Limitations / opposing findings: The record page gives title and version only; the algorithms themselves were not read or implemented; it addresses broadcast programme measurement, not comparison design.
+- Provenance / licence: Record page paraphrased; nothing copied; no PDF downloaded.
+- Design hypothesis: Because loudness measurement exists to equalize perceived level, normalizing each A/B side would erase level differences caused by a candidate's notes; giving both sides identical gains (same volume, pan and trims) keeps the comparison fair without hiding real differences.
+- Alternatives: Per-side loudness normalization (rejected for now: hides note-driven level changes; could be added later with explicit labelling).
+- Test: tests/core_standalone/ab_audition_check.cpp (identical gains and mix on both sides); tests/gui/test_ab_audition.cpp
+- Decision: MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.
+- Informs: MG-500
+
+### Round 3 loop region audition source (MG-501)
+
+**S884** Steinberg Media Technologies (2023). *Pre-Roll and Post-Roll (WaveLab Cast 2 help)*. Steinberg WaveLab Cast 2 operation manual (online help). No DOI; <https://download.steinberg.net/downloads_software/WaveLab_Cast_2/help/en/wavelab/topics/playback/transport_bar_pre_roll_and_post_roll_c.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-501 research))
+
+- Claim (Pre-Roll and Post-Roll (transport bar)): Pre-roll starts playback a short time before a chosen point or range start and post-roll keeps playing a short time after an end point; the reference can be an anchor or a range boundary; the times are shown on the ruler and set from the transport bar.
+- Method: Official product documentation.
+- Limitations / opposing findings: An audio editor's time-based pre/post roll; no looping semantics or bar grid; describes one product; year of the help page is approximate (WaveLab Cast 2 release era).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Hearing selected bars with a bar of context before and after (and looping that window) lets the musician judge a passage where it joins its neighbours; counting context in bars keeps the musical grid across tempo changes.
+- Alternatives: Seconds-based pre/post roll (rejected: cuts bars at tempo changes); loop only the selected bars (rejected: no context).
+- Test: tests/core_standalone/loop_region_check.cpp (hand-written window ticks and seconds across tempo and meter changes); tests/gui/test_loop_region_audition.cpp
+- Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
+- Informs: MG-501
+
+**S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
+
+- Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
+- Method: Practitioner design guidance from an industry research group (no empirical study reported in the chapter).
+- Limitations / opposing findings: Guidance, not evidence; written for consumer AI products, not music software; no publication date on the page.
+- Provenance / licence: Paraphrased; nothing copied (page licensed CC BY-NC-SA 4.0).
+- Design hypothesis: After a provider failure the composer offers one explicit path forward (continue offline with native algorithms) naming what failed and what the choice does and does not do; control returns to the person instead of an automatic fallback.
+- Alternatives: Automatic offline fallback (rejected: silent, the person may not notice the model is gone); offering another remote provider here (rejected: needs fresh consent, MG-494/MG-461).
+- Test: tests/core_standalone/offline_fallback_check.cpp (labels, consequence text, person-only choice); tests/gui/test_offline_fallback_panel.cpp (details and status text).
+- Decision: MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.
+- Informs: MG-462
+
+**S831** Anthropic (2026 (living documentation)). *Token counting (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/token-counting>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-463 research))
+
+- Claim (How to count message tokens (note on estimates); Token counts on Claude Fable and Claude Mythos models (billing and migration note)): A pre-send token count is an estimate; the input tokens actually used when the message is created may differ by a small amount, and usage and billing reflect the model's own tokenizer counts, which differ between model generations.
+- Method: Vendor documentation.
+- Limitations / opposing findings: Describes one provider; local OpenAI-compatible servers report usage differently or not at all; says nothing about how failed or interrupted requests are billed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Token numbers are labelled reported only when the provider returned usage; otherwise the worst-case reservation is shown as an estimate. Locally computed costs are estimates, never the bill.
+- Alternatives: Show pre-send estimates as spent tokens (rejected: can differ from the reported usage); hide attempts without usage (rejected: they may have been charged).
+- Test: tests/core_standalone/cost_token_view_check.cpp (token and cost sources vs the oracle); tests/gui/test_cost_token_panel.cpp (labels).
+- Decision: MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.
+- Informs: MG-463
+
+**S832** Jakob Nielsen (Nielsen Norman Group) (2018 (reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-464 research))
+
+- Claim (Guidelines for Confirmation Dialog Design (guidelines 1-4 and 6-7); closing paragraph on undo): Confirm only actions with serious consequences, state the specific consequence instead of a generic question, avoid routine confirmations that train people to click through, and keep undo available because errors still happen.
+- Method: Practitioner guidance (usability heuristics), no new study reported.
+- Limitations / opposing findings: Written about dialogs in general; no music-software evidence; thresholds are left to task analysis.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A compile asks for an explicit, specific second Apply only when it would replace hand-edited music (or music without an accepted plan); compiling the plan's own output stays one step; undo keeps the previous version.
+- Alternatives: Modal Yes/No dialog on every compile (rejected: overuse and generic wording, and it blocks keyboard-only automation); refusing to compile over hand edits (rejected: removes control).
+- Test: tests/core_standalone/mgl_compile_guard_check.cpp (decision table); tests/gui/test_mgl_advanced_panel.cpp (second Apply, undo).
+- Decision: MG-464: compile guard with a second Apply bound to the dry run, song version and seed.
+- Informs: MG-464
+
+**S833** W3C Web Accessibility Initiative (2023 (Understanding WCAG 2.2, living document)). *Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-465 research))
+
+- Claim (Intent; Examples of status messages; Techniques (situations A-C); note on accessibility APIs): Status messages - results of an action, waiting state, progress, errors - that do not change context must be programmatically determinable so assistive technology can present them without moving focus; the note says this applies generally to accessibility APIs, not only markup.
+- Method: Normative standard and its informative Understanding document.
+- Limitations / opposing findings: Web-oriented; gives no desktop-specific technique; conformance of a desktop app is not claimed by passing automated checks.
+- Provenance / licence: Paraphrased; nothing copied (W3C document).
+- Design hypothesis: Composer outcomes (choice made, refused, approval waiting, errors) are posted to the studio's MG-537 alert center so they reach assistive technology without moving focus, and every composer status text says what happened and what to do next.
+- Alternatives: Move focus to a dialog on every result (rejected: context changes interrupt keyboard work); rely on visual status only (rejected: not exposed).
+- Test: tests/gui/test_composer_accessibility.cpp (alert history after composer actions; status texts).
+- Decision: MG-465: composer panels report outcomes as status text and through the alert center.
+- Informs: MG-465
 
 ### Round 3 features (sources added so far)
 
@@ -5704,6 +5902,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-373 | S743 |
 | MG-374 | S744 |
 | MG-375 | S745 |
+| MG-462 | S830 (reused: S310, S396) |
+| MG-463 | S831 (reused: S065, S074, S396) |
+| MG-464 | S832 (reused: S380) |
+| MG-465 | S833 (reused: S781, S310) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
@@ -5850,6 +6052,16 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-388 | S871 |
 | MG-389 | S872, S873 |
 | MG-390 | S874 |
+| MG-472 | S850, S851 (reused: S310, S744) |
+| MG-473 | S852 (reused: S813, S814) |
+| MG-474 | S853 (reused: S812) |
+| MG-475 | S854 (reused: S744, S813) |
+| MG-476 | S855 (reused: S744) |
+| MG-497 | S880 (reused: S812) |
+| MG-498 | S881 (reused: S427) |
+| MG-499 | S882 (reused: S427) |
+| MG-500 | S883 (reused: S038, S151, S480, S604) |
+| MG-501 | S884 |
 
 ## Excluded candidates (not counted)
 
@@ -5874,3 +6086,63 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
 | Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
 | Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
+
+**S815** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
+
+- Claim (QThreadPool::start, tryStart, maxThreadCount, tryTake): start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.
+- Alternatives: QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).
+- Test: core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs
+- Decision: MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.
+- Informs: MG-547
+
+**S816** The Qt Company (living document (Qt 6)). *Threads and QObjects (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/threads-qobject.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.)
+
+- Claim (QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads): Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.
+- Method: Framework API documentation.
+- Limitations / opposing findings: States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).
+- Alternatives: Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).
+- Test: test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest
+- Decision: MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).
+- Informs: MG-547
+
+**S817** Microsoft (living document (page updated 2025)). *TerminateThread function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.)
+
+- Claim (TerminateThread, Remarks): Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.
+- Method: Platform API documentation.
+- Limitations / opposing findings: Windows-specific; argues against forced termination but gives no guidance on cooperative designs.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.
+- Alternatives: Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).
+- Test: core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains
+- Decision: MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.
+- Informs: MG-547
+
+**S818** Microsoft (living document (page updated 2025)). *Memory Limits for Windows and Windows Server Releases*. Microsoft Learn, Win32 memory management. DOI none; <https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.)
+
+- Claim (Memory and Address Space Limits table; Physical Memory Limits: Windows 11): A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).
+- Method: Platform documentation.
+- Limitations / opposing findings: Gives ceilings, not the RAM of a given machine; the practical bound is installed RAM plus paging file (commit limit), which varies per host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Address space is never the constraint for the studio; installed memory is, so caps are byte budgets the owner can set (16 MB to 64 GB) rather than fixed step counts.
+- Alternatives: Caps as a fraction of installed RAM (changes behaviour between machines without the owner choosing); no caps (200 copies of a 1M-note song can exceed typical RAM).
+- Test: core.memory_budget_standalone (validation range); test_memory_budget
+- Decision: MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.
+- Informs: MG-548
+
+**S819** Microsoft (living document (page updated 2025)). *Detecting the Remote Desktop Services environment*. Microsoft Learn, Win32 Remote Desktop Services. DOI none; <https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.)
+
+- Claim (IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example): Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\System\CurrentControlSet\Control\Terminal Server\GlassSessionId.
+- Method: Platform documentation with sample code.
+- Limitations / opposing findings: Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.
+- Alternatives: WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).
+- Test: test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending
+- Decision: MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.
+- Informs: MG-549

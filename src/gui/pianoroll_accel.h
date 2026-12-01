@@ -23,6 +23,9 @@ class LayeredRollWidget;
 bool isRemoteSession();
 // Real probe of this process's platform (cached after the first call; `refresh` forces a new probe).
 mg::roll::RenderProbe probeRendering(bool refresh = false);
+// MG-549: true in a Remote Desktop session, including RemoteFX vGPU sessions (SM_REMOTESESSION or a session id other
+// than Terminal Server\GlassSessionId). Cheap: one metrics call and at most one registry read.
+bool isRemoteSessionNow();
 // One line for logs: "OpenGL 4.6 NVIDIA ...; vendor ...; remote session no".
 QString describeProbe(const mg::roll::RenderProbe& p);
 

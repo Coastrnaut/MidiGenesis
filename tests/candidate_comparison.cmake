@@ -1,0 +1,50 @@
+# Round 3 candidate comparison and audition (MG-497..MG-511). Included from tests/CMakeLists.txt. Qt-free checks link
+# only mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui (glob).
+
+# MG-497: candidate browser - every stored candidate once with record fields, status from durable decisions, independent
+# filter oracle for every facet value and combinations, reopen identical, zero writes, damaged event error, 500 timing.
+add_executable(candidate_browser_check core_standalone/candidate_browser_check.cpp)
+target_link_libraries(candidate_browser_check PRIVATE mg_core)
+mg_apply_flags(candidate_browser_check)
+add_test(NAME core.candidate_browser COMMAND candidate_browser_check)
+set_tests_properties(core.candidate_browser PROPERTIES PASS_REGULAR_EXPRESSION "candidate_browser_check: OK" TIMEOUT 300)
+
+# MG-498: before/after note diff - independent exact-note fixture with literal expectations (kinds, IDs, changed fields,
+# bar and beat across a meter change, cues, labels), identity and swap, out-of-range refusal; stored candidates (counts
+# equal the record, candidate pair vs an independent ID-keyed oracle, different-base refusal, no writes).
+add_executable(note_diff_check core_standalone/note_diff_check.cpp)
+target_link_libraries(note_diff_check PRIVATE mg_core)
+mg_apply_flags(note_diff_check)
+add_test(NAME core.note_diff COMMAND note_diff_check)
+set_tests_properties(core.note_diff PROPERTIES PASS_REGULAR_EXPRESSION "note_diff_check: OK" TIMEOUT 300)
+
+# MG-499: side-by-side roll - viewport synchronization (scroll, zoom, row height; size kept), selection mapping by
+# stable ID with the IDs that have no counterpart, read-only sink refusing every note and controller edit.
+add_executable(compare_sync_check core_standalone/compare_sync_check.cpp)
+target_link_libraries(compare_sync_check PRIVATE mg_core)
+mg_apply_flags(compare_sync_check)
+add_test(NAME core.compare_sync COMMAND compare_sync_check)
+set_tests_properties(core.compare_sync PROPERTIES PASS_REGULAR_EXPRESSION "compare_sync_check: OK" TIMEOUT 300)
+
+# MG-500: A/B playback plan - candidate settings aligned to the original per shared track (each replacement reported),
+# the same preview mix on both, content keys, same-tick switch mapping across tempo maps with clamping.
+add_executable(ab_audition_check core_standalone/ab_audition_check.cpp)
+target_link_libraries(ab_audition_check PRIVATE mg_core)
+mg_apply_flags(ab_audition_check)
+add_test(NAME core.ab_audition COMMAND ab_audition_check)
+set_tests_properties(core.ab_audition PROPERTIES PASS_REGULAR_EXPRESSION "ab_audition_check: OK" TIMEOUT 300)
+# The A/B Qt test drives a transport (tests/gui glob adds the target): serial like the other transport suites.
+if(TEST test_ab_audition)
+  set_tests_properties(test_ab_audition PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-501: loop region audition - hand-written tick and second boundaries across a tempo change (bar 9) and a meter
+# change (bar 11) for every bar and context windows, clamping at both ends, refusals, song unchanged.
+add_executable(loop_region_check core_standalone/loop_region_check.cpp)
+target_link_libraries(loop_region_check PRIVATE mg_core)
+mg_apply_flags(loop_region_check)
+add_test(NAME core.loop_region COMMAND loop_region_check)
+set_tests_properties(core.loop_region PROPERTIES PASS_REGULAR_EXPRESSION "loop_region_check: OK" TIMEOUT 300)
+if(TEST test_loop_region_audition)
+  set_tests_properties(test_loop_region_audition PROPERTIES RUN_SERIAL TRUE)
+endif()
