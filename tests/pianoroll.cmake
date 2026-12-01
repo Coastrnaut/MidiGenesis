@@ -107,3 +107,11 @@ target_link_libraries(pianoroll_navigation_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_navigation_check)
 add_test(NAME core.pianoroll_navigation COMMAND pianoroll_navigation_check)
 set_tests_properties(core.pianoroll_navigation PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_navigation_check: OK" TIMEOUT 300)
+
+# MG-419: selection tools - lasso/range against a brute-force oracle with Replace/Add/Toggle modes, Shift/Ctrl clicks,
+# keyboard cursor order, keyboard<->mouse equivalence over random targets, selection by IDs, summaries, shared notes.
+add_executable(pianoroll_selection_check core_standalone/pianoroll_selection_check.cpp)
+target_link_libraries(pianoroll_selection_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_selection_check)
+add_test(NAME core.pianoroll_selection COMMAND pianoroll_selection_check)
+set_tests_properties(core.pianoroll_selection PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_selection_check: OK" TIMEOUT 300)

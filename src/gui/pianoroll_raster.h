@@ -94,6 +94,12 @@ public:
     void zoomRows(int steps, std::int64_t anchorY);
     void panView(std::int64_t dx, std::int64_t dy);
     QString zoomText() const;
+    // MG-419 selection tools: lasso (drag on empty space; Shift adds, Ctrl toggles), Alt-drag time range, Shift-click
+    // adds; keys Ctrl+arrows (note cursor, Shift extends), Ctrl+Space (toggle), Ctrl+Shift+Home/End (extend to first/
+    // last), Escape (clear when no gesture is active). The selection count is always drawn (bottom-left) and is in the
+    // accessible description and the status text.
+    QString selectionText() const;
+    void adoptSelection(const std::vector<StableId>& ids);  // replace by IDs (other views); emits selectionChanged
 
 public slots:
     void fitSelection();  // MG-418: Z

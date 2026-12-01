@@ -10,6 +10,7 @@
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/hittest.h"
 #include "midigenesis/pianoroll/scene.h"
+#include "midigenesis/pianoroll/select.h"
 #include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/pianoroll/viewport.h"
 
@@ -80,6 +81,22 @@ public:
     // change nothing. Without an active snap the step is one beat (as nudge()).
     GestureResult nudgeGrid(const Scene& scene, int steps);
 
+    // MG-419 selection tools. Modifiers for the next press: Shift adds (a note click adds without dragging; a lasso adds),
+    // Alt on empty space selects a time range; `additive` (Ctrl) toggles. A press on empty space starts a lasso (a
+    // plain press clears the selection first, as before); release applies it (no change for a drag under the threshold).
+    void setSelectModifiers(bool shift, bool alt) { shift_ = shift; alt_ = alt; }
+    bool marqueeActive() const { return state_ == State::Marquee; }
+    bool marqueeIsRange() const { return marqueeRange_; }
+    PixelRect marqueeRect() const;  // normalised, inclusive of both corner pixels
+    // Keyboard paths (each returns SelectionChanged or None; never an edit).
+    GestureResult stepCursor(const Scene& scene, CursorStep step, bool extend);  // Ctrl(+Shift)+arrows
+    GestureResult toggleCursor(const Scene& scene);                              // Ctrl+Space
+    GestureResult extendCursorTo(const Scene& scene, bool first);                // Ctrl+Shift+Home/End
+    GestureResult clearSelection();                                              // Escape
+    GestureResult selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode,
+                            IdSelection* report = nullptr);
+    StableId cursor() const { return cursor_; }
+
     // MG-415 overlap pick list. setScope/syncSelection/cancelPick close it; nothing here edits the song.
     bool picking() const { return !picks_.empty(); }
     const std::vector<PickEntry>& pickList() const { return picks_; }
@@ -96,7 +113,7 @@ public:
     const DragPreview& preview() const { return preview_; }
 
 private:
-    enum class State : std::uint8_t { Idle, Pressed, Dragging };
+    enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee };
     State state_ = State::Idle;
     EditScope scope_;
     std::vector<NoteTarget> selection_;
@@ -109,6 +126,12 @@ private:
     std::size_t pickIndex_ = 0;
     bool pickAdditive_ = false;
     std::int64_t pickX_ = 0, pickY_ = 0;
+    bool shift_ = false, alt_ = false;
+    bool marqueeRange_ = false;
+    SelectMode marqueeMode_ = SelectMode::Replace;
+    std::vector<NoteTarget> marqueeBase_;
+    std::int64_t curX_ = 0, curY_ = 0;
+    StableId cursor_ = 0;
     SnapSettings snap_{};
     const TimeMap* snapMap_ = nullptr;
     bool snapOverride_ = false;

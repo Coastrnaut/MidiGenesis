@@ -241,6 +241,42 @@ DrawList LayeredRollWidget::currentDrawList() const {
             dl.batches.insert(it, std::move(q));
         }
     }
+    // MG-419: lasso rectangle (dashed; a time range spans the full height) and the always-visible selection count.
+    if (gesture_.marqueeActive()) {
+        PixelRect rc = gesture_.marqueeRect();
+        if (gesture_.marqueeIsRange()) rc = {rc.x, 0, rc.w, dl.height};
+        DrawBatch m;
+        m.layer = DrawLayer::Overlay;
+        m.kind = CmdKind::Rects;
+        dl.styles.push_back({{0, 0, 0, 0}, theme_.selection, FillPattern::Solid, Outline::Dashed});
+        m.style = std::uint32_t(dl.styles.size() - 1);
+        const std::int64_t x0 = std::max<std::int64_t>(rc.x, -kClipGuardPx), y0 = std::max<std::int64_t>(rc.y, -kClipGuardPx);
+        const std::int64_t x1 = std::min<std::int64_t>(rc.x + rc.w, dl.width + kClipGuardPx);
+        const std::int64_t y1 = std::min<std::int64_t>(rc.y + rc.h, dl.height + kClipGuardPx);
+        if (x1 > x0 && y1 > y0) {
+            m.rects.push_back({std::int32_t(x0), std::int32_t(y0), std::int32_t(x1 - x0), std::int32_t(y1 - y0), 0});
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+            dl.batches.insert(it, std::move(m));
+        }
+    }
+    {
+        const std::string text = selectionSummary(gesture_.selection()).text;
+        const std::int32_t y = std::max(0, dl.height - 16);
+        DrawBatch bg;
+        bg.layer = DrawLayer::Label;
+        bg.kind = CmdKind::Rects;
+        dl.styles.push_back({theme_.background, theme_.text, FillPattern::Solid, Outline::None});
+        bg.style = std::uint32_t(dl.styles.size() - 1);
+        bg.rects.push_back({0, y, std::int32_t(std::min<std::size_t>(std::size_t(dl.width), 8 + 7 * text.size())), 16, 0});
+        dl.batches.push_back(std::move(bg));
+        DrawBatch tx;
+        tx.layer = DrawLayer::Label;
+        tx.kind = CmdKind::Texts;
+        dl.styles.push_back({theme_.text, theme_.text, FillPattern::Solid, Outline::None});
+        tx.style = std::uint32_t(dl.styles.size() - 1);
+        tx.texts.push_back({4, y + 2, text});
+        dl.batches.push_back(std::move(tx));
+    }
     // MG-414: in multi-track mode the scope is always visible as a banner (text, not colour only).
     if (gesture_.scope().mode == EditMode::MultiTrack && !scopeText_.isEmpty()) {
         DrawBatch t;
@@ -280,6 +316,7 @@ void LayeredRollWidget::updateAccessibleText() {
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
+    d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     setAccessibleDescription(d);
     update();
@@ -347,7 +384,10 @@ void LayeredRollWidget::handle(const GestureResult& r) {
         case GestureResult::Kind::Ambiguous:
             statusText_ = QString::fromStdString(r.message.empty() ? std::string("Several notes overlap here; choose one.") : r.message);
             break;
-        case GestureResult::Kind::SelectionChanged: emit selectionChanged(); break;
+        case GestureResult::Kind::SelectionChanged:
+            statusText_ = selectionText();  // MG-419: the count is always visible
+            emit selectionChanged();
+            break;
         case GestureResult::Kind::Refused:
             statusText_ = QString::fromStdString(r.message);
             emit editRefused(QString::fromStdString(r.code), statusText_);
@@ -373,7 +413,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
         }
     }
     syncPickList();
-    update();
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
@@ -382,6 +422,7 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
     const QPoint p = floorPoint(e->position());
     pickAt_ = p;
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
+    gesture_.setSelectModifiers(e->modifiers().testFlag(Qt::ShiftModifier), e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.press(*scene_, order_, vp_, p.x(), p.y(), e->modifiers().testFlag(Qt::ControlModifier)));
 }
 
@@ -399,6 +440,15 @@ void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
     gesture_.setSnapOverride(false);
+}
+
+QString LayeredRollWidget::selectionText() const {
+    return QString::fromStdString(selectionSummary(gesture_.selection()).text);
+}
+
+void LayeredRollWidget::adoptSelection(const std::vector<StableId>& ids) {
+    if (!scene_) return;
+    handle(gesture_.selectIds(*scene_, ids, SelectMode::Replace));
 }
 
 QString LayeredRollWidget::zoomText() const { return QString::fromStdString(zoomDescription(vp_)); }
@@ -473,12 +523,35 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         return;
     }
     if (e->key() == Qt::Key_Escape) {
-        gesture_.cancel();
-        update();
+        // MG-419: Escape first cancels a gesture in progress; otherwise it clears the selection.
+        if (gesture_.pressed()) {
+            gesture_.cancel();
+            update();
+        } else {
+            handle(gesture_.clearSelection());
+        }
         return;
     }
     // MG-414 keyboard paths: each press is at most one edit through the same sink checks.
     if (!scene_) return QWidget::keyPressEvent(e);
+    // MG-419 keyboard selection (checked before the nudge keys so Ctrl+arrows never move notes).
+    if (e->modifiers().testFlag(Qt::ControlModifier)) {
+        const bool ext = e->modifiers().testFlag(Qt::ShiftModifier);
+        switch (e->key()) {
+            case Qt::Key_Right: handle(gesture_.stepCursor(*scene_, CursorStep::Next, ext)); return;
+            case Qt::Key_Left: handle(gesture_.stepCursor(*scene_, CursorStep::Prev, ext)); return;
+            case Qt::Key_Up: handle(gesture_.stepCursor(*scene_, CursorStep::Up, ext)); return;
+            case Qt::Key_Down: handle(gesture_.stepCursor(*scene_, CursorStep::Down, ext)); return;
+            case Qt::Key_Space: handle(gesture_.toggleCursor(*scene_)); return;
+            case Qt::Key_Home:
+                if (ext) { handle(gesture_.extendCursorTo(*scene_, true)); return; }
+                break;
+            case Qt::Key_End:
+                if (ext) { handle(gesture_.extendCursorTo(*scene_, false)); return; }
+                break;
+            default: break;
+        }
+    }
     const bool shift = e->modifiers().testFlag(Qt::ShiftModifier);
     const Tick beat = timeMap_ ? timeMap_->ppq() : 480;
     switch (e->key()) {

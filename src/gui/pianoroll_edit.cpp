@@ -20,7 +20,42 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
 }
 
 LayeredRollEditor::~LayeredRollEditor() {
+    if (shared_) shared_->unsubscribe(sharedToken_);
     if (view_) view_->setEditSink(nullptr);
+}
+
+void LayeredRollEditor::setSharedSelection(mg::tl::SharedSelection* sel) {
+    if (shared_) shared_->unsubscribe(sharedToken_);
+    shared_ = sel;
+    sharedToken_ = 0;
+    lastRange_.clear();
+    if (!shared_) return;
+    sharedToken_ = shared_->subscribe([this](const mg::tl::SharedSelection& s) { adoptShared(s); });
+    connect(view_, &LayeredRollWidget::selectionChanged, this, &LayeredRollEditor::publishSelection, Qt::UniqueConnection);
+    if (shared_->range()) lastRange_ = shared_->range()->fingerprint;
+    publishSelection();
+}
+
+void LayeredRollEditor::publishSelection() {
+    if (!shared_ || adopting_) return;
+    publishing_ = true;
+    shared_->setNotes(view_->gesture().selectedIds());
+    publishing_ = false;
+}
+
+void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
+    if (publishing_) return;
+    std::vector<StableId> want = s.notes();
+    // A newly set timeline range selects its notes (MG-435 range scope).
+    const std::string fp = s.range() ? s.range()->fingerprint : std::string();
+    if (fp != lastRange_) {
+        lastRange_ = fp;
+        if (s.range()) want = s.range()->notes;
+    }
+    if (want == view_->gesture().selectedIds()) return;
+    adopting_ = true;
+    view_->adoptSelection(want);
+    adopting_ = false;
 }
 
 void LayeredRollEditor::setLayers(const TrackLayerModel& layers) {

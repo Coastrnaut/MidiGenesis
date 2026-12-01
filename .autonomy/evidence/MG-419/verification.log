@@ -1,0 +1,127 @@
+﻿# MG-419 verification 2026-11-30T21:27:25 at 31d7cd9 plus uncommitted MG-419 changes; host DESKTOP; Release + Qt-free core, -j 16 (no Debug build per owner speed rules)
+## cmake --build --preset windows-msvc-release -j 16
+release build exit: 0
+## ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll|timeline" -j 16
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac7c9ba5d07f9f204/build/windows-msvc
+      Start 516: core.pianoroll_scene
+      Start 517: core.pianoroll_viewport
+      Start 518: core.pianoroll_layers
+      Start 519: core.pianoroll_palette
+      Start 520: core.pianoroll_palette_oracle
+      Start 521: core.pianoroll_multitrack
+      Start 523: core.pianoroll_focus
+      Start 522: core.pianoroll_ghosts
+      Start 524: core.pianoroll_multiedit
+      Start 298: test_timeline_view
+      Start 526: core.pianoroll_keyboard
+      Start 531: core.timeline_hierarchy
+      Start 532: core.timeline_readonly
+      Start 533: core.timeline_markers
+      Start 527: core.pianoroll_keyboard_oracle
+      Start 525: core.pianoroll_overlap
+ 1/33 Test #298: test_timeline_view ......................   Passed    1.49 sec
+      Start 534: core.timeline_lanes
+ 2/33 Test #516: core.pianoroll_scene ....................   Passed    4.46 sec
+ 3/33 Test #517: core.pianoroll_viewport .................   Passed    4.03 sec
+ 4/33 Test #518: core.pianoroll_layers ...................   Passed    3.67 sec
+ 5/33 Test #519: core.pianoroll_palette ..................   Passed    3.39 sec
+ 6/33 Test #521: core.pianoroll_multitrack ...............   Passed    3.32 sec
+ 7/33 Test #520: core.pianoroll_palette_oracle ...........   Passed    3.36 sec
+ 8/33 Test #523: core.pianoroll_focus ....................   Passed    3.04 sec
+ 9/33 Test #522: core.pianoroll_ghosts ...................   Passed    2.56 sec
+10/33 Test #524: core.pianoroll_multiedit ................   Passed    2.04 sec
+11/33 Test #526: core.pianoroll_keyboard .................   Passed    1.59 sec
+12/33 Test #533: core.timeline_markers ...................   Passed    1.30 sec
+13/33 Test #532: core.timeline_readonly ..................   Passed    1.33 sec
+14/33 Test #527: core.pianoroll_keyboard_oracle ..........   Passed    1.27 sec
+15/33 Test #531: core.timeline_hierarchy .................   Passed    1.39 sec
+      Start 288: test_layered_roll_raster
+      Start 535: core.timeline_range
+      Start 285: test_layered_roll_multiedit
+      Start 283: test_layered_roll_focus
+      Start 284: test_layered_roll_keyboard
+      Start 287: test_layered_roll_overlap
+      Start 536: core.timeline_navigation
+      Start 528: core.pianoroll_snap
+      Start 286: test_layered_roll_navigation
+      Start 290: test_layered_roll_snap
+      Start 302: test_layered_roll_navigation_scale200
+      Start 529: core.pianoroll_navigation
+      Start 300: test_layered_roll_navigation_scale125
+      Start 301: test_layered_roll_navigation_scale150
+16/33 Test #525: core.pianoroll_overlap ..................   Passed    2.08 sec
+17/33 Test #288: test_layered_roll_raster ................   Passed    1.08 sec
+18/33 Test #283: test_layered_roll_focus .................   Passed    0.89 sec
+19/33 Test #285: test_layered_roll_multiedit .............   Passed    0.90 sec
+20/33 Test #284: test_layered_roll_keyboard ..............   Passed    0.89 sec
+21/33 Test #287: test_layered_roll_overlap ...............   Passed    0.88 sec
+22/33 Test #290: test_layered_roll_snap ..................   Passed    0.08 sec
+      Start 289: test_layered_roll_selection
+      Start 530: core.pianoroll_selection
+23/33 Test #534: core.timeline_lanes .....................   Passed    1.28 sec
+24/33 Test #535: core.timeline_range .....................   Passed    1.01 sec
+25/33 Test #536: core.timeline_navigation ................   Passed    0.68 sec
+26/33 Test #302: test_layered_roll_navigation_scale200 ...   Passed    0.09 sec
+27/33 Test #529: core.pianoroll_navigation ...............   Passed    0.07 sec
+28/33 Test #286: test_layered_roll_navigation ............   Passed    0.12 sec
+29/33 Test #301: test_layered_roll_navigation_scale150 ...   Passed    0.05 sec
+30/33 Test #300: test_layered_roll_navigation_scale125 ...   Passed    0.06 sec
+31/33 Test #528: core.pianoroll_snap .....................   Passed    0.33 sec
+32/33 Test #289: test_layered_roll_selection .............   Passed    0.07 sec
+33/33 Test #530: core.pianoroll_selection ................   Passed    0.19 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =   6.34 sec
+## cmake --build --preset windows-msvc-core-debug -j 16
+core build exit: 0
+## ctest --preset windows-msvc-core-debug -R "core\.pianoroll_|timeline" -j 16
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac7c9ba5d07f9f204/build/windows-msvc-core
+      Start 295: core.timeline_navigation
+      Start 290: core.timeline_hierarchy
+      Start 283: core.pianoroll_multiedit
+      Start 280: core.pianoroll_multitrack
+      Start 275: core.pianoroll_scene
+      Start 281: core.pianoroll_ghosts
+      Start 294: core.timeline_range
+      Start 276: core.pianoroll_viewport
+      Start 287: core.pianoroll_snap
+      Start 277: core.pianoroll_layers
+      Start 282: core.pianoroll_focus
+      Start 279: core.pianoroll_palette_oracle
+      Start 292: core.timeline_markers
+      Start 278: core.pianoroll_palette
+      Start 285: core.pianoroll_keyboard
+      Start 284: core.pianoroll_overlap
+ 1/21 Test #278: core.pianoroll_palette ...........   Passed    0.19 sec
+      Start 286: core.pianoroll_keyboard_oracle
+ 2/21 Test #279: core.pianoroll_palette_oracle ....   Passed    0.38 sec
+      Start 293: core.timeline_lanes
+ 3/21 Test #286: core.pianoroll_keyboard_oracle ...   Passed    0.17 sec
+ 4/21 Test #277: core.pianoroll_layers ............   Passed    0.55 sec
+      Start 288: core.pianoroll_navigation
+      Start 291: core.timeline_readonly
+ 5/21 Test #284: core.pianoroll_overlap ...........   Passed    0.30 sec
+      Start 289: core.pianoroll_selection
+ 6/21 Test #285: core.pianoroll_keyboard ..........   Passed    0.43 sec
+ 7/21 Test #282: core.pianoroll_focus .............   Passed    0.61 sec
+ 8/21 Test #292: core.timeline_markers ............   Passed    0.55 sec
+ 9/21 Test #288: core.pianoroll_navigation ........   Passed    0.10 sec
+10/21 Test #287: core.pianoroll_snap ..............   Passed    0.72 sec
+11/21 Test #291: core.timeline_readonly ...........   Passed    0.11 sec
+12/21 Test #293: core.timeline_lanes ..............   Passed    0.24 sec
+13/21 Test #276: core.pianoroll_viewport ..........   Passed    1.08 sec
+14/21 Test #294: core.timeline_range ..............   Passed    1.40 sec
+15/21 Test #275: core.pianoroll_scene .............   Passed    1.89 sec
+16/21 Test #281: core.pianoroll_ghosts ............   Passed    1.93 sec
+17/21 Test #280: core.pianoroll_multitrack ........   Passed    3.03 sec
+18/21 Test #289: core.pianoroll_selection .........   Passed    2.30 sec
+19/21 Test #283: core.pianoroll_multiedit .........   Passed    4.30 sec
+20/21 Test #295: core.timeline_navigation .........   Passed    4.82 sec
+21/21 Test #290: core.timeline_hierarchy ..........   Passed    5.07 sec
+
+100% tests passed out of 21
+
+Total Test time (real) =   5.23 sec
+VERIFY DONE
+## convergence rerun (T013, T014): pianoroll_selection_check (3,202 lasso/range gestures incl. 782 ranges; 1,100 mouse->keyboard and 1,100 keyboard->mouse equivalences) and test_layered_roll_selection rebuilt Release and passed 2/2; core-only core.pianoroll_selection passed 1/1
