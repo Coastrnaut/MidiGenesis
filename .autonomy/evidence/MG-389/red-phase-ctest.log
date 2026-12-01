@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+    Start 723: core.workspace_storage_budget_standalone
+1/1 Test #723: core.workspace_storage_budget_standalone ...***Failed  Required regular expression not found. Regex=[workspace_storage_budget_check: OK
+]  0.03 sec
+CHECK failed: report->versions == graph.value().size() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\core_standalone\workspace_storage_budget_check.cpp:140)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.16 sec
+
+The following tests FAILED:
+	723 - core.workspace_storage_budget_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:744
++ ... Length)) }; ctest --preset windows-msvc-release -R workspace_storage_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

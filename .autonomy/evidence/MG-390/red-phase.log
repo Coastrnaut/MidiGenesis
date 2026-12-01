@@ -1,0 +1,1 @@
+MG-390 red phase: core.workspace_history_manifest_standalone built against the stub (empty manifest) and failed at the first check; test_history_portability did not compile in this first build (deprecated std::filesystem::u8path under /WX), fixed by using QFile before the green build. See red-phase-build.log and red-phase-ctest.log.

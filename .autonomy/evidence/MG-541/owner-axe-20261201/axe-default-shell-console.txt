@@ -1,0 +1,206 @@
+﻿Axe.Windows Accessibility Scanner CLI (version 2.4.2)
+Scan Target: Process Name = midigenesis_studio, Process ID = 46040
+Scan Id = mg-default
+5 errors were found
+Error 1: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,B780442,4,8000004E]
+    BoundingRectangle = [l=170,t=125,r=245,b=149]
+    ProcessId = 46040
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Compose workspace
+    HasKeyboardFocus = True
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.studioShell.shellHeader.QWidget.workspaceTabs
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:46040,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Compose workspace (Ctrl+1)
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = True
+    SelectionItemPattern.SelectionContainer = tab "Compose workspace"
+    LogicalSize = [w=75,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 2: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,B780442,4,8000004F]
+    BoundingRectangle = [l=245,t=125,r=289,b=149]
+    ProcessId = 46040
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Edit workspace
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.studioShell.shellHeader.QWidget.workspaceTabs
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:46040,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Edit workspace (Ctrl+2)
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Compose workspace"
+    LogicalSize = [w=44,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 3: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,B780442,4,80000050]
+    BoundingRectangle = [l=289,t=125,r=355,b=149]
+    ProcessId = 46040
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Arrange workspace
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.studioShell.shellHeader.QWidget.workspaceTabs
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:46040,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Arrange workspace (Ctrl+3)
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Compose workspace"
+    LogicalSize = [w=66,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 4: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,B780442,4,80000051]
+    BoundingRectangle = [l=355,t=125,r=420,b=149]
+    ProcessId = 46040
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Analyze workspace
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.studioShell.shellHeader.QWidget.workspaceTabs
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:46040,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Analyze workspace (Ctrl+4)
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Compose workspace"
+    LogicalSize = [w=65,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 5: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,B780442,4,80000052]
+    BoundingRectangle = [l=420,t=125,r=482,b=149]
+    ProcessId = 46040
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = History workspace
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.studioShell.shellHeader.QWidget.workspaceTabs
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:46040,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = History workspace (Ctrl+5)
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Compose workspace"
+    LogicalSize = [w=62,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Results were written to "%USERPROFILE%\AppData\Local\Temp\mg-axe-run\default\mg-default.a11ytest"
+

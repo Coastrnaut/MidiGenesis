@@ -56,6 +56,10 @@ public:
     // staged for (MG-382 guard). Errors: ws.bridge.branch, ws.bridge.token, ws.bridge.noop, ws.service.*.
     Result<CommitResult> merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents, std::string label,
                                const std::optional<BranchId>& origin = std::nullopt);
+    // MG-388: the person's acceptance of a staged candidate promotion: like merge (kind merge, the candidate version as
+    // the additional parent) but recorded with a `promote` decision whose rationale names the candidate's content hash.
+    Result<CommitResult> promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
+                                 const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin = std::nullopt);
 
     // MG-386: appends a version equal to `target` (a verified snapshot of any retained version) as the person, kind
     // restore with the target recorded and a restore decision, prepared against this bridge's observed head.

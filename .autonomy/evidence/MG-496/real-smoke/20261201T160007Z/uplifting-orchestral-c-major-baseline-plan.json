@@ -1,0 +1,60 @@
+{
+  "genre": "classical",
+  "key": {
+    "scale": "major",
+    "tonic": 0
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "uplifting",
+  "provenance": "algorithmic",
+  "sections": [
+    {
+      "bars": 12,
+      "energy": 0.5,
+      "label": "a1",
+      "type": "a"
+    },
+    {
+      "bars": 12,
+      "energy": 0.65,
+      "label": "b",
+      "type": "b"
+    },
+    {
+      "bars": 12,
+      "energy": 0.5,
+      "label": "a2",
+      "type": "a"
+    }
+  ],
+  "tempo": 96.0,
+  "themes": [
+    "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 181001)"
+  ],
+  "title": "Untitled",
+  "tracks": [
+    {
+      "engine": "comp_alberti",
+      "instrument": "acoustic_piano",
+      "role": "piano"
+    },
+    {
+      "engine": "motif_sequence_up",
+      "instrument": "violin",
+      "role": "lead"
+    },
+    {
+      "engine": "pad_voice_led",
+      "instrument": "strings",
+      "role": "strings"
+    },
+    {
+      "engine": "bass_root_fifth",
+      "instrument": "cello",
+      "role": "bass"
+    }
+  ]
+}

@@ -6,7 +6,10 @@
 // song. Expected names are written out literally (independent of the wording code). No screen reader is involved.
 #include <QAccessible>
 #include <QSignalSpy>
+#include <QtGui/private/qguiapplication_p.h>
 #include <QtTest>
+#include <qpa/qplatformaccessibility.h>
+#include <qpa/qplatformintegration.h>
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
@@ -30,6 +33,28 @@ void recordEvent(QAccessibleEvent* e) {
     Recorded r{e->type(), e->child(), {}};
     if (QAccessibleInterface* iface = e->accessibleInterface()) r.childName = iface->text(QAccessible::Name);
     g_events->push_back(r);
+}
+
+// Records events into `v` while alive. Declared after the vector, it stops recording before the vector is destroyed,
+// also when a failed check returns early (the roll destroyed afterwards still raises events through the handler).
+class Recording {
+public:
+    explicit Recording(std::vector<Recorded>& v) { g_events = &v; }
+    ~Recording() { stop(); }
+    void stop() { g_events = nullptr; }
+    Recording(const Recording&) = delete;
+    Recording& operator=(const Recording&) = delete;
+};
+
+// Turns accessibility on the way an assistive client does: through the platform accessibility object, as Qt's own
+// tst_qaccessibility does. QAccessible::setActive is internal; in Qt 6.8 it only notifies activation observers and
+// leaves QAccessible::isActive() false on a platform without a client, so the roll would raise no events.
+bool activateAccessibility() {
+    QPlatformIntegration* integration = QGuiApplicationPrivate::platformIntegration();
+    QPlatformAccessibility* platform = integration ? integration->accessibility() : nullptr;
+    if (!platform) return false;
+    platform->setActive(true);
+    return QAccessible::isActive();
 }
 
 class PointerCounter : public QObject {
@@ -93,10 +118,18 @@ struct Rig {
         delete view;
     }
     QAccessibleInterface* iface() const { return QAccessible::queryAccessibleInterface(view); }
-    int base() const { return iface()->childCount() - int(view->accessibleNoteList().notes.size()); }
+    int base() const {
+        QAccessibleInterface* roll = iface();
+        return roll ? roll->childCount() - int(view->accessibleNoteList().notes.size()) : -1;
+    }
     QAccessibleInterface* item(StableId note) const {
         const int i = view->accessState().indexOf(note);
-        return i < 0 ? nullptr : iface()->child(base() + i);
+        QAccessibleInterface* roll = iface();
+        return i < 0 || !roll ? nullptr : roll->child(base() + i);
+    }
+    QString value() const {
+        QAccessibleInterface* roll = iface();
+        return roll ? roll->text(QAccessible::Value) : QString();
     }
     QString name(StableId note) const {
         QAccessibleInterface* it = item(note);
@@ -117,6 +150,7 @@ class TestLayeredRollAccessibility : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void init();
     void cleanupTestCase();
     void notesInViewAreItems();
     void itemsFollowTheView();
@@ -125,8 +159,12 @@ private slots:
 };
 
 void TestLayeredRollAccessibility::initTestCase() {
-    QAccessible::setActive(true);
+    QVERIFY2(activateAccessibility(), "the platform accessibility could not be activated");
     QAccessible::installUpdateHandler(recordEvent);
+}
+
+void TestLayeredRollAccessibility::init() {
+    QVERIFY(QAccessible::isActive());
 }
 
 void TestLayeredRollAccessibility::cleanupTestCase() {
@@ -197,7 +235,7 @@ void TestLayeredRollAccessibility::itemsFollowTheView() {
 void TestLayeredRollAccessibility::cursorAndSelectionEvents() {
     Rig r;
     std::vector<Recorded> events;
-    g_events = &events;
+    Recording rec(events);
     int focusChanges = 0;
     QObject guard;  // disconnects the counter when this test ends
     QObject::connect(qApp, &QApplication::focusChanged, &guard, [&](QWidget*, QWidget*) { ++focusChanges; });
@@ -212,9 +250,10 @@ void TestLayeredRollAccessibility::cursorAndSelectionEvents() {
         }
     QCOMPARE(focusEvents, 1);
     QVERIFY(std::any_of(events.begin(), events.end(), [](const Recorded& e) { return e.type == QAccessible::SelectionWithin; }));
+    QVERIFY(r.item(r.c4));
     QVERIFY(r.item(r.c4)->state().focused && r.item(r.c4)->state().selected);
     QCOMPARE(r.name(r.c4), QStringLiteral("C4 (60), bar 1 beat 1, length 1 beat (480 ticks), velocity 96, track 1 Piano, note cursor, selected"));
-    QVERIFY(r.iface()->text(QAccessible::Value).startsWith(QStringLiteral("Note cursor: C4 (60), bar 1 beat 1")));
+    QVERIFY(r.value().startsWith(QStringLiteral("Note cursor: C4 (60), bar 1 beat 1")));
     events.clear();
     r.key(Qt::Key_Right, Qt::ControlModifier);  // next editable note (E4)
     QCOMPARE(r.view->gesture().cursor(), r.e4);
@@ -231,7 +270,7 @@ void TestLayeredRollAccessibility::cursorAndSelectionEvents() {
     QVERIFY(r.item(r.e4)->state().offscreen);
     QVERIFY(r.name(r.e4).endsWith(QStringLiteral("note cursor, outside the view")));
     QCOMPARE(focusChanges, 0);  // keyboard focus never moved
-    g_events = nullptr;
+    rec.stop();
 }
 
 void TestLayeredRollAccessibility::keyboardOnlyEditing() {
@@ -242,9 +281,10 @@ void TestLayeredRollAccessibility::keyboardOnlyEditing() {
     r.key(Qt::Key_Right, Qt::ControlModifier);  // select: cursor on C4
     QCOMPARE(r.view->gesture().cursor(), r.c4);
     std::vector<Recorded> events;
-    g_events = &events;
+    Recording rec(events);
     r.key(Qt::Key_Up);  // move pitch
-    g_events = nullptr;
+    rec.stop();
+    QVERIFY(r.songNote(r.c4));
     QCOMPARE(r.songNote(r.c4)->pitch, 61);
     QVERIFY(r.name(r.c4).startsWith(QStringLiteral("C#4 (61), bar 1 beat 1,")));
     // FR-005: the edited item reports its new name, and the roll its new value.
@@ -254,7 +294,7 @@ void TestLayeredRollAccessibility::keyboardOnlyEditing() {
     QVERIFY(std::any_of(events.begin(), events.end(), [](const Recorded& e) {
         return e.type == QAccessible::ValueChanged && e.child == -1;
     }));
-    QVERIFY(r.iface()->text(QAccessible::Value).startsWith(QStringLiteral("Note cursor: C#4 (61)")));
+    QVERIFY(r.value().startsWith(QStringLiteral("Note cursor: C#4 (61)")));
     r.key(Qt::Key_Right);  // move one beat later
     QCOMPARE(r.songNote(r.c4)->start, Tick(480));
     QVERIFY(r.name(r.c4).startsWith(QStringLiteral("C#4 (61), bar 1 beat 2, length 1 beat (480 ticks)")));
@@ -282,8 +322,9 @@ void TestLayeredRollAccessibility::keyboardOnlyEditing() {
     r.key(Qt::Key_Down, Qt::AltModifier);
     QCOMPARE(r.view->layerOrder().active, r.bass);
     QVERIFY(r.view->gesture().scope().contains(r.bass));
-    QVERIFY(r.iface()->text(QAccessible::Value).contains(QStringLiteral("Active track: track 2 Bass.")));
+    QVERIFY(r.value().contains(QStringLiteral("Active track: track 2 Bass.")));
     QCOMPARE(r.name(r.c3), QStringLiteral("C3 (48), bar 1 beat 2, length 1 beat (480 ticks), velocity 80, track 2 Bass"));
+    QVERIFY(r.songNote(r.c3));
     QCOMPARE(r.songNote(r.c3)->pitch, 48);  // Alt+Down never nudged the pitch
     // Alt+Down -> Strings (locked track): editing is refused with a text reason.
     r.key(Qt::Key_Down, Qt::AltModifier);

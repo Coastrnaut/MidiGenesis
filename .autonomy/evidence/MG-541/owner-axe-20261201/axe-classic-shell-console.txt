@@ -1,0 +1,1349 @@
+﻿Axe.Windows Accessibility Scanner CLI (version 2.4.2)
+Scan Target: Process Name = midigenesis_studio, Process ID = 16676
+Scan Id = mg-classic
+35 errors were found
+Error 1: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000006]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockTracks.QScrollArea.qt_scrollarea_viewport.trackPanel
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Track controls"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 2: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000014]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockChords.QScrollArea.qt_scrollarea_viewport.chordEditor
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Chord editor"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 3: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000001F]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockQuality.QScrollArea.qt_scrollarea_viewport.qualityDashboard.QTableWidget
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Metrics"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 4: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800000F1]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockVariations.QScrollArea.qt_scrollarea_viewport.variationBrowser.QTableWidget
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Candidates"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 5: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000103]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockModels.QScrollArea.qt_scrollarea_viewport.modelManager.QTableWidget
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Model manifest entries"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 6: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014A]
+    BoundingRectangle = [l=164,t=923,r=226,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Quality
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Quality
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=62,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 7: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014B]
+    BoundingRectangle = [l=226,t=923,r=301,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Variations
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Variations
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=75,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 8: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014C]
+    BoundingRectangle = [l=301,t=923,r=348,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Jobs
+    HasKeyboardFocus = True
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Jobs
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = True
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=47,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 9: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014D]
+    BoundingRectangle = [l=348,t=923,r=427,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Evaluation
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Evaluation
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=79,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 10: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014E]
+    BoundingRectangle = [l=427,t=923,r=553,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Instrument preview
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Instrument preview
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=126,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 11: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000014F]
+    BoundingRectangle = [l=553,t=923,r=680,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Instrument browser
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Instrument browser
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=127,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 12: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000150]
+    BoundingRectangle = [l=680,t=923,r=764,b=947]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Track mixer
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Track mixer
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Jobs"
+    LogicalSize = [w=84,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 13: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,8000015F]
+    BoundingRectangle = [l=-407,t=-423,r=-362,b=-399]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Plot
+    HasKeyboardFocus = True
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockEvaluation.QScrollArea.qt_scrollarea_viewport.evaluationPanel.QTabWidget.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = True
+    SelectionItemPattern.SelectionContainer = tab "Plot"
+    LogicalSize = [w=45,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 14: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000160]
+    BoundingRectangle = [l=-362,t=-423,r=-266,b=-399]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Self-similarity
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockEvaluation.QScrollArea.qt_scrollarea_viewport.evaluationPanel.QTabWidget.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plot"
+    LogicalSize = [w=96,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 15: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000161]
+    BoundingRectangle = [l=-266,t=-423,r=-206,b=-399]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Curves
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockEvaluation.QScrollArea.qt_scrollarea_viewport.evaluationPanel.QTabWidget.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plot"
+    LogicalSize = [w=60,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 16: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000162]
+    BoundingRectangle = [l=-206,t=-423,r=-149,b=-399]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Tracks
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockEvaluation.QScrollArea.qt_scrollarea_viewport.evaluationPanel.QTabWidget.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plot"
+    LogicalSize = [w=57,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 17: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000163]
+    BoundingRectangle = [l=-149,t=-423,r=-66,b=-399]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Differences
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockEvaluation.QScrollArea.qt_scrollarea_viewport.evaluationPanel.QTabWidget.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plot"
+    LogicalSize = [w=83,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 18: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000171]
+    BoundingRectangle = [l=920,t=487,r=983,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Models
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Models
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=63,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 19: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000172]
+    BoundingRectangle = [l=983,t=487,r=1043,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Library
+    HasKeyboardFocus = True
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Library
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = True
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=60,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 20: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000173]
+    BoundingRectangle = [l=1043,t=487,r=1118,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = MGL plan
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = MGL plan
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=75,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 21: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000174]
+    BoundingRectangle = [l=1118,t=487,r=1199,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Generators
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Generators
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=81,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 22: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000175]
+    BoundingRectangle = [l=1199,t=487,r=1319,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Composer session
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Composer session
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=120,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 23: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000176]
+    BoundingRectangle = [l=1319,t=487,r=1423,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Provider studio
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Provider studio
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=104,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 24: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000177]
+    BoundingRectangle = [l=1423,t=487,r=1564,b=511]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Composer workbench
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.QMainWindowTabBar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FullDescription = Composer workbench
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Library"
+    LogicalSize = [w=141,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 25: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800001C5]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockGenerators.QScrollArea.qt_scrollarea_viewport.generatorBrowser.QSplitter.QWidget.generatorCompare
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Candidate A/B metric comparison"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 26: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800001CB]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockGenerators.QScrollArea.qt_scrollarea_viewport.generatorBrowser.QSplitter.generatorTable
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Strategies"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 27: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800008CA]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerSession.QScrollArea.qt_scrollarea_viewport.composerSessionPanel.sessionProposals
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Proposed changes"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 28: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800008D4]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerSession.QScrollArea.qt_scrollarea_viewport.composerSessionPanel.sessionFindings
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Role findings"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 29: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,800009EC]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.trackMixerDock.QScrollArea.qt_scrollarea_viewport.trackMixer.mixerTable
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Track mixer strips"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 30: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A04]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockJobs.QScrollArea.qt_scrollarea_viewport.jobManager.QTableWidget
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Jobs"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 31: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A29]
+    BoundingRectangle = [l=-779,t=-622,r=-732,b=-598]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Plan
+    HasKeyboardFocus = True
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerWorkbench.QScrollArea.qt_scrollarea_viewport.composerWorkbench.wbTabs.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = True
+    SelectionItemPattern.SelectionContainer = tab "Plan"
+    LogicalSize = [w=47,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 32: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A2A]
+    BoundingRectangle = [l=-732,t=-622,r=-657,b=-598]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Proposals
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerWorkbench.QScrollArea.qt_scrollarea_viewport.composerWorkbench.wbTabs.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plan"
+    LogicalSize = [w=75,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 33: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A2B]
+    BoundingRectangle = [l=-657,t=-622,r=-605,b=-598]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Tools
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerWorkbench.QScrollArea.qt_scrollarea_viewport.composerWorkbench.wbTabs.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plan"
+    LogicalSize = [w=52,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 34: An element of the given ControlType must not support the Invoke pattern.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A2C]
+    BoundingRectangle = [l=-605,t=-622,r=-553,b=-598]
+    ProcessId = 16676
+    ControlType = TabItem(50019)
+    LocalizedControlType = tab item
+    Name = Roles
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = True
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockComposerWorkbench.QScrollArea.qt_scrollarea_viewport.composerWorkbench.wbTabs.qt_tabwidget_tabbar
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = tab "Plan"
+    LogicalSize = [w=52,h=24]
+  Element Patterns:
+    InvokePattern
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Error 35: An on-screen element must not have a null BoundingRectangle property.
+  Element Properties:
+    RuntimeId = [2A,CE009BE,4,80000A3C]
+    ProcessId = 16676
+    ControlType = Pane(50033)
+    LocalizedControlType = pane
+    HasKeyboardFocus = False
+    IsKeyboardFocusable = False
+    IsEnabled = True
+    AutomationId = QApplication.MidiGenesisMainWindow.dockLibrary.QScrollArea.qt_scrollarea_viewport.libraryPanel.QTableWidget
+    Culture = 1033
+    IsControlElement = True
+    IsContentElement = True
+    IsPassword = False
+    NativeWindowHandle = 0
+    IsOffscreen = False
+    Orientation = None(0)
+    FrameworkId = Qt
+    IsRequiredForForm = False
+    IsDataValidForForm = False
+    ProviderDescription = [pid:16676,providerId:0x0 Main(parent link):Unidentified Provider (unmanaged:qwindows.dll)]
+    OptimizeForVisualContent = False
+    LiveSetting = 0
+    IsPeripheral = False
+    FillType = 0
+    VisualEffects = 0
+    HeadingLevel = HeadingLevel_None (80050)
+    IsDialog = False
+    ValuePattern.IsReadOnly = False
+    SelectionItemPattern.IsSelected = False
+    SelectionItemPattern.SelectionContainer = table "Library results"
+    LogicalSize = [w=0,h=0]
+  Element Patterns:
+    ValuePattern
+    SelectionItemPattern
+----------------------------------------------------------------------
+Results were written to "%USERPROFILE%\AppData\Local\Temp\mg-axe-run\classic\mg-classic.a11ytest"
+

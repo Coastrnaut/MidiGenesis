@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+    Start 720: core.workspace_history_search_standalone
+1/1 Test #720: core.workspace_history_search_standalone ...***Failed  Required regular expression not found. Regex=[workspace_history_search_check: OK
+]  0.14 sec
+CHECK failed: index.size() == 9 (C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\core_standalone\workspace_history_search_check.cpp:200)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.27 sec
+
+The following tests FAILED:
+	720 - core.workspace_history_search_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R workspace_history_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,26 @@
+﻿UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 720
+    Start 720: core.workspace_history_search_standalone
+
+720: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\Release\workspace_history_search_core_check.exe
+720: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/tests
+720: Test timeout computed to be: 600
+720: planted: 9 versions, every filter category positive and negative; read-only search equal
+720: seeded: 200 histories, 4000 queries equal to the reference scan, paging and examined bound hold
+720: timing (this host, informational): index of 501 versions 962.9 ms, query 0.054 ms (84 results, 167 examined)
+720: workspace_history_search_check: OK
+1/1 Test #720: core.workspace_history_search_standalone ...   Passed    4.16 sec
+
+The following tests passed:
+	core.workspace_history_search_standalone
+
+100% tests passed out of 1
+
+Total Test time (real) =   4.55 sec

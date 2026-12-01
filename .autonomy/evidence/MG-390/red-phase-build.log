@@ -1,0 +1,62 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  toolloop.cpp
+  durable_critique.cpp
+  full_song_workflow.cpp
+  resume_routing.cpp
+  archive.cpp
+  archive_container.cpp
+  archive_import.cpp
+  backup.cpp
+  backup_schedule.cpp
+  durable_tool_loop.cpp
+  history_manifest.cpp
+  migration_safety.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  request_journal.cpp
+  restore.cpp
+  retry_policy.cpp
+  service.cpp
+  store.cpp
+  stress.cpp
+  Generating Code...
+  Compiling...
+  simple.cpp
+  workspace_schema_data.cpp
+  Generating Code...
+  schema.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_history_manifest_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  workspace_history_manifest_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\Release\workspace_history_manifest_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target mg_workspace_qt
+  project_lock.cpp
+  sql_split.cpp
+  sqlite_store.cpp
+  Generating Code...
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_history_portability
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/tests/CMakeLists.txt
+  test_history_portability.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\workspace_qt\test_history_portability.cpp(212,43): error C2220: the following warning is treated as an error [C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\tests\test_history_portability.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\workspace_qt\test_history_portability.cpp(212,43): warning C4996: 'std::filesystem::u8path': warning STL4021: The std::filesystem::u8path() overloads are deprecated in C++20. The constructors of std::filesystem::path provide equivalent functionality via construction from u8string, u8string_view, or iterators with value_type char8_t. You can define _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING or _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS to suppress this warning. [C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\tests\test_history_portability.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\workspace_qt\test_history_portability.cpp(224,40): warning C4996: 'std::filesystem::u8path': warning STL4021: The std::filesystem::u8path() overloads are deprecated in C++20. The constructors of std::filesystem::path provide equivalent functionality via construction from u8string, u8string_view, or iterators with value_type char8_t. You can define _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING or _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS to suppress this warning. [C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\tests\test_history_portability.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\workspace_qt\test_history_portability.cpp(244,40): warning C4996: 'std::filesystem::u8path': warning STL4021: The std::filesystem::u8path() overloads are deprecated in C++20. The constructors of std::filesystem::path provide equivalent functionality via construction from u8string, u8string_view, or iterators with value_type char8_t. You can define _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING or _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS to suppress this warning. [C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\tests\test_history_portability.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...
