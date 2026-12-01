@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc-core
+      Start 367: core.workspace_history_search_standalone
+      Start 362: core.workspace_version_diff_standalone
+      Start 365: core.workspace_merge_conflicts_standalone
+      Start 361: core.workspace_branch_switch_standalone
+      Start 364: core.workspace_selective_merge_standalone
+      Start 356: core.workspace_revision_graph_standalone
+      Start 358: core.workspace_persistent_undo_standalone
+      Start 359: core.workspace_named_versions_standalone
+      Start 360: core.workspace_branch_creation_standalone
+      Start 366: core.workspace_revision_restore_standalone
+ 1/10 Test #359: core.workspace_named_versions_standalone .....   Passed    0.13 sec
+ 2/10 Test #360: core.workspace_branch_creation_standalone ....   Passed    0.17 sec
+ 3/10 Test #366: core.workspace_revision_restore_standalone ...   Passed    0.19 sec
+ 4/10 Test #356: core.workspace_revision_graph_standalone .....   Passed    0.34 sec
+ 5/10 Test #358: core.workspace_persistent_undo_standalone ....   Passed    0.67 sec
+ 6/10 Test #364: core.workspace_selective_merge_standalone ....   Passed    2.23 sec
+ 7/10 Test #361: core.workspace_branch_switch_standalone ......   Passed    2.24 sec
+ 8/10 Test #365: core.workspace_merge_conflicts_standalone ....   Passed    2.82 sec
+ 9/10 Test #362: core.workspace_version_diff_standalone .......   Passed   15.32 sec
+10/10 Test #367: core.workspace_history_search_standalone .....   Passed   84.56 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  84.61 sec

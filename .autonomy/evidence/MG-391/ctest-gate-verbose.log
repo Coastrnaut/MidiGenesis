@@ -1,0 +1,83 @@
+﻿UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 737
+    Start 737: core.workspace_history_integration_standalone
+
+737: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\Release\workspace_history_integration_core_check.exe
+737: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/tests
+737: Environment variables: 
+737:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+737: Test timeout computed to be: 900
+test 738
+    Start 738: core.workspace_history_integration_planted_loss
+
+738: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\Release\workspace_history_integration_core_check.exe "--planted-loss"
+738: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/tests
+738: Environment variables: 
+738:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+738: Test timeout computed to be: 600
+738: planted: version rev_01a23272-a1f5-7c73-8711-f4be9efe0cd3 deleted outside the service
+738: CHECK failed (seed 1 step 9 op 6): snap.ok() && snap->token.contentHash == hash (C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\core_standalone\workspace_history_integration_check.cpp:438)
+738: planted loss detected
+1/3 Test #738: core.workspace_history_integration_planted_loss ...   Passed    0.02 sec
+737: history gate: 200 seeds x 30 steps, 6000 invariant checks, 380 restarts, 22 candidates removed by cleanup
+737: stale attempts 726 refused 726; lock-bypass attempts 336 refused 336
+737: operations: accept=152 branch=379 candidate=384 cleanup=20 diff=388 edit_alternative=215 edit_main=365 lock_bypass=260 merge=223 name=374 promote=115 redo=184 restart=380 restore=350 stage_promotion=127 stale=367 undo=187
+737: workspace_history_integration_check: OK
+2/3 Test #737: core.workspace_history_integration_standalone .....   Passed    6.78 sec
+test 772
+    Start 772: test_history_integration
+
+772: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\build\windows-msvc\Release\test_history_integration.exe
+772: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/tests
+772: Environment variables: 
+772:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+772:  C:\WINDOWS\system32
+772:  C:\WINDOWS
+772:  C:\WINDOWS\System32\Wbem
+772:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+772:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+772:  C:\Program Files\Git\cmd
+772:  C:\Program Files\CMake\bin
+772:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+772:  C:\Development\craft-anything
+772:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+772:  C:\Users\rpanc\.local\bin
+772:  C:\Users\rpanc\AppData\Local\hermes\bin
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+772:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+772:  C:\Users\rpanc\.lmstudio\bin
+772:  C:\Users\rpanc\AppData\Local\hermes\node
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+772:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+772:  C:\AMDDesignTools\2026.1\Vivado\bin
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+772:  C:\Users\rpanc\.dotnet\tools
+772:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+772:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+772:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+772:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+772:  C:\Program Files\Git\mingw64\bin
+772:  C:\Program Files\GitHub CLI
+772:  QT_QPA_PLATFORM=offscreen
+772:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+772:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+772: Test timeout computed to be: 300
+3/3 Test #772: test_history_integration ..........................   Passed    0.74 sec
+
+The following tests passed:
+	core.workspace_history_integration_planted_loss
+	core.workspace_history_integration_standalone
+	test_history_integration
+
+100% tests passed out of 3
+
+Total Test time (real) =   7.59 sec

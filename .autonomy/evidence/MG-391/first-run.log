@@ -1,0 +1,4 @@
+﻿history gate: 200 seeds x 30 steps, 6000 invariant checks, 380 restarts, 22 candidates removed by cleanup
+stale attempts 726 refused 726; lock-bypass attempts 336 refused 336
+operations: accept=152 branch=379 candidate=384 cleanup=20 diff=388 edit_alternative=215 edit_main=365 lock_bypass=260 merge=223 name=374 promote=115 redo=184 restart=380 restore=350 stage_promotion=127 stale=367 undo=187
+workspace_history_integration_check: OK

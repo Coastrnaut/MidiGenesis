@@ -96,6 +96,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionSwitchBranch` | action | Edit > Switch branch... (Ctrl+Alt+B) | History | Both | Edit menu or Ctrl+Alt+B; a list of the song's branches | 2 | MG-382: pending work stays with its branch; the switch itself writes nothing |
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
 | `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
+| `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
+| `actionStorageCleanup` | action | Tools > Storage and cleanup... | History | Both | Tools menu > Storage and cleanup; budget warning in the status bar after opening | 1 | MG-389: report, budget (warning only) and explicit, previewed removal of unwanted assistant candidates |
+| `actionSearchHistory` | action | Edit > Search history... (Ctrl+Alt+H) | History | Both | Edit menu or Ctrl+Alt+H; opens the history search dialog | 1 | MG-387: filters every retained version; reads only |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
@@ -174,6 +177,21 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `instrumentBrowserStatus` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 status |
 | `saveBadge` | control | Status bar (permanent save status) | Global | Both | Always visible in the status bar; Tab focus reads "Save status: ..." | 0 | MG-342: no changes / unsaved changes / saving / saved (version N) / save failed |
 | `branchBadge` | control | Status bar (permanent active branch) | Global | Both | Always visible for song workspaces; Tab focus reads "Active branch: ..." | 0 | MG-382: text, not colour |
+| `historyAuthor` | control | History search dialog: Author (anyone, you, any agent, system) | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historyBranch` | control | History search dialog: Branch (all or one branch) | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historyDecision` | control | History search dialog: Decision kind | History | Both | Edit menu > Search history | 1 | MG-387: reject lists versions on which a proposal was rejected |
+| `historyFrom` | control | History search dialog: From time (UTC, inclusive) | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historyInstrument` | control | History search dialog: Instrument (track name, program:<n> or trk:<id>) | History | Both | Edit menu > Search history | 1 | MG-387: versions whose change touched that track |
+| `historyModel` | control | History search dialog: Model label | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historyProvider` | control | History search dialog: Provider profile | History | Both | Edit menu > Search history | 1 | MG-387: versions without a recorded provider never match |
+| `historyResults` | control | History search dialog: Results list (newest first: time, author, provider, operation, change summary) | History | Both | Edit menu > Search history | 1 | MG-387: plain text rows |
+| `historyRole` | control | History search dialog: Agent role | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historySearch` | control | History search dialog: Search button (default) | History | Both | Edit menu > Search history | 1 | MG-387: reads only |
+| `historySearchDialog` | control | History search dialog: History search dialog root | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historySection` | control | History search dialog: Section (label or bar:<start bar>) | History | Both | Edit menu > Search history | 1 | MG-387: changed notes, chords or section settings in that section |
+| `historyStatus` | control | History search dialog: Status text (matches, versions searched, refusals) | History | Both | Edit menu > Search history | 0 | MG-387 |
+| `historyTo` | control | History search dialog: To time (UTC, inclusive) | History | Both | Edit menu > Search history | 1 | MG-387 |
+| `historyUseWindow` | control | History search dialog: Limit to a time window | History | Both | Edit menu > Search history | 1 | MG-387 |
 | `mergeCommit` | control | Merge dialog: Merge button | History | Both | Edit menu > Merge from branch | 2 | MG-385: the person's merge commit (refused while conflicts are unresolved) |
 | `mergeConflicts` | control | Merge dialog: Conflict table (item, why, base, current, incoming, choice) | History | Both | Edit menu > Merge from branch | 1 | MG-385: text rows, keep current by default |
 | `mergeDialog` | control | Merge dialog: Merge dialog root | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
@@ -181,6 +199,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mergeScope` | control | Merge dialog: Scope (whole song, active track, bar range) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeSource` | control | Merge dialog: Merge from (branch or named version) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeStatus` | control | Merge dialog: Status text (changes taken, conflicts left) | History | Both | Edit menu > Merge from branch | 0 | MG-385 |
+| `storageApplyBudget` | control | Storage dialog: Apply budget button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: person only |
+| `storageBudget` | control | Storage dialog: Storage budget in MiB | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 2048 MiB |
+| `storageCandidates` | control | Storage dialog: Assistant candidates with eligibility and reasons (checkable when removable) | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: rejected candidates marked; kept until removed here |
+| `storageDialog` | control | Storage dialog: Storage and cleanup dialog root | History | Both | Tools menu > Storage and cleanup | 1 | MG-389 |
+| `storageLevel` | control | Storage dialog: Budget level text (within budget, approaching, over) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389: warning only |
+| `storagePreview` | control | Storage dialog: Preview removal button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: reads only |
+| `storageRemove` | control | Storage dialog: Remove previewed button (confirmation) | History | Both | Tools menu > Storage and cleanup | 2 | MG-389: exactly the previewed plan; cannot be undone |
+| `storageReport` | control | Storage dialog: What the history stores (kinds, versions, candidates, shared content, growth) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageStatus` | control | Storage dialog: Status text | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageWarnPercent` | control | Storage dialog: Warn from this percentage of the budget | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 80 |
 | `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
 | `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
 | `instrumentPreviewDock` | dock | Bottom dock 'Instrument preview' | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
@@ -822,6 +850,57 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `dialog:unsaved-changes` | dialog | Message box on close | Global | Both | Shown when the window closes with unsaved work | 0 | Copy replaced by MG-313 recovery language |
 | `dialog:recovery` | dialog | Message box on start when a journal exists | History | Both | Shown on start; later the recovery browser in History | 0 | MG-311 recovery wireframe |
 | `dialog:about` | dialog | Help > About message box | Global | Both | Help menu > About | 2 |  |
+| `variantAcknowledge` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 | MG-457: N variants of one task with seed and limits; job saved before work; candidates stay proposals |
+| `variantCancel` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantContinue` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantCount` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantEngine` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantGenerate` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantGenerationPanel` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantJobs` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantLimits` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxRequests` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxSeconds` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxTokens` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantResults` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantSeed` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantStatus` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantTask` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantTracks` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `policyAcceptance` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 | MG-458: guided/collaborative/autonomous policy and milestones with explicit permission statements; applies to future tasks only |
+| `policyApply` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyAutonomous` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyBoundaries` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCollaborative` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCurrent` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyGuided` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxCost` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxMinutes` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxRequests` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyStatus` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policySuggestMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `runPolicyPanel` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `sessionControlsBar` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 | MG-459: start, pause, resume, cancel, save and close with actual task counts; nothing runs after reopening until Resume |
+| `sessionCounts` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionPause` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionResume` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionSaveClose` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionStart` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `nextActionBlocked` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 | MG-460: next step and waiting reasons derived from the task graph; actual counts, no estimate |
+| `nextActionCard` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionCounts` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionHeadline` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `handoffApply` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 | MG-461: move unfinished tasks to another provider or offline with the structured context preview; consent and budget rechecked on Hand off; done tasks never resent |
+| `handoffBudget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffClose` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffConsent` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffContext` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffRole` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffStatus` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTarget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTasks` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `providerHandoffDialog` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

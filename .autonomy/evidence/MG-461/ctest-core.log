@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc-core
+    Start 404: core.run_policy
+    Start 403: core.variant_jobs
+    Start 406: core.next_action
+    Start 405: core.session_controls
+    Start 407: core.provider_handoff
+1/5 Test #404: core.run_policy ..................   Passed    0.65 sec
+2/5 Test #403: core.variant_jobs ................   Passed    0.65 sec
+3/5 Test #406: core.next_action .................   Passed    0.57 sec
+4/5 Test #405: core.session_controls ............   Passed    0.37 sec
+5/5 Test #407: core.provider_handoff ............   Passed    0.17 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.98 sec

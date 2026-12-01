@@ -1,0 +1,25 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\Release\variant_jobs_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target mg_gui
+  variant_generation_panel.cpp
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_variant_generation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\Release\test_variant_generation_panel.exe

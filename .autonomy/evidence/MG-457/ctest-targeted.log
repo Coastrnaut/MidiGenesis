@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc
+    Start 446: test_variant_generation_panel
+    Start 768: core.variant_jobs
+1/2 Test #768: core.variant_jobs ................   Passed    0.09 sec
+2/2 Test #446: test_variant_generation_panel ....   Passed    0.45 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.51 sec

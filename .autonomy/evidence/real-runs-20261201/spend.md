@@ -1,0 +1,57 @@
+# Real-provider runs 2026-12-01: Claude spend ledger
+
+Owner approval (chat, 2026-12-01): "Qwen + capped Claude" - hard total Claude spend cap 10 USD across MG-496, MG-494, MG-375 and MG-286.
+
+Price source: official Anthropic pricing, https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01). Claude Opus 5.5: input 4, 5-minute cache write 5, cache read 0.20, output 20 USD per million tokens (Sonnet 5.5: 2 / 2.50 / 0.10 / 10; Haiku 5.5 up to 100k-token prompts: 0.10 / 0.125 / 0.01 / 0.50).
+
+Rules: before each send the worst case = (pessimistic input estimate + 400 tokens) at the higher of the input and cache-write rates + max_tokens at the output rate (provider_smoke: 8000 input tokens reserved by hand); a send is refused when the durable total plus in-flight worst cases plus its worst case would exceed 10 USD. Charged = the reported usage at the official prices; a send without reported usage (killed in flight) is charged at its worst case. Source data: `spend.jsonl` (dispatch and result lines, written before and after every send).
+
+| Target | Model | Request id | Status | Usage in / out / cache write / cache read | Worst case USD | Charged USD | Running total USD |
+|---|---|---|---|---|---|---|---|
+| MG-496/smoke | claude-opus-5-5 | req_011ChbHX8fm59whX5jmudNH1 | ok | 2729 / 458 / 0 / 0 | 0.080960 | 0.020076 | 0.020076 |
+| MG-496/smoke | claude-opus-5-5 | req_011ChbHXZ7RnYktCTreyUCW1 | ok | 3258 / 394 / 0 / 0 | 0.080960 | 0.020912 | 0.040988 |
+| MG-494/claude/phase1 | claude-opus-5-5 | req_011ChbHxcjB3gDw6yeFRLLDQ | ok | 2106 / 49 / 0 / 0 | 0.034075 | 0.009404 | 0.050392 |
+| MG-494/claude/phase2 | claude-opus-5-5 | - | outcome unknown (process killed in flight) | - | 0.034265 | 0.034265 | 0.084657 |
+| MG-494/claude/phase5 | claude-opus-5-5 | req_011ChbJ14xo22hzvvoej6rTh | ok | 3271 / 594 / 0 / 0 | 0.034265 | 0.024964 | 0.109621 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKnfM8bHEBti2Sg5jfK | ok | 904 / 886 / 0 / 0 | 0.089475 | 0.021336 | 0.130957 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKoBsAtVYsoh4JiL97R | ok | 922 / 1309 / 0 / 0 | 0.089565 | 0.029868 | 0.160825 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKosTBNQiSCPaSgEfeM | ok | 923 / 1159 / 0 / 0 | 0.089570 | 0.026872 | 0.187697 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKpTiwKFLouJuavFSCX | ok | 902 / 681 / 0 / 0 | 0.089460 | 0.017228 | 0.204925 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKptKHvYoLHTogNgzWw | ok | 926 / 1829 / 0 / 0 | 0.089620 | 0.040284 | 0.245209 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKqoKCQwoEf6A5mVuJn | ok | 902 / 788 / 0 / 0 | 0.089450 | 0.019368 | 0.264577 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKrFoeSgX56aJu5Nhtm | ok | 900 / 678 / 0 / 0 | 0.089465 | 0.017160 | 0.281737 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKrdX6mFjjH7wD1NDzk | ok | 900 / 921 / 0 / 0 | 0.089425 | 0.022020 | 0.303757 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKsAkpUwxDrEFMZPZ8U | ok | 918 / 705 / 0 / 0 | 0.089515 | 0.017772 | 0.321529 |
+| MG-375/claude/plan_only | claude-opus-5-5 | req_011ChbKsb7X9A6XVgQMZ7vLG | ok | 912 / 3174 / 0 / 0 | 0.089475 | 0.067128 | 0.388657 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbKvnPGrCb2pXRPTG3hW | ok | 1539 / 1338 / 0 / 0 | 0.091395 | 0.032916 | 0.421573 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbKwhoiKR9XJ9wHL6qoR | ok | 1537 / 878 / 0 / 0 | 0.091380 | 0.023708 | 0.445281 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbKxLEi5gMvuwcBG6EeB | ok | 1561 / 3058 / 0 / 0 | 0.091540 | 0.067404 | 0.512685 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbKyu7uucRRE2ZFkAru8 | ok | 1537 / 1304 / 0 / 0 | 0.091370 | 0.032228 | 0.544913 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbKziELny91s8JRmdg8S | ok | 1535 / 743 / 0 / 0 | 0.091385 | 0.021000 | 0.565913 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbL1Ck6Au4eFys66kzfk | ok | 1553 / 656 / 0 / 0 | 0.091475 | 0.019332 | 0.585245 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbL1gJ3J164ipFjgUj7r | ok | 1553 / 743 / 0 / 0 | 0.091475 | 0.021072 | 0.606317 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbL2DpckmmWhJvyX4rWx | ok | 1535 / 736 / 0 / 0 | 0.091345 | 0.020860 | 0.627177 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbL2iifcLwoTKDCXDzvS | ok | 1547 / 2464 / 0 / 0 | 0.091395 | 0.055468 | 0.682645 |
+| MG-375/claude/tool_use | claude-opus-5-5 | req_011ChbL42iga2dgUnsNDmoqe | ok | 1566 / 4096 / 0 / 0 | 0.091490 | 0.088184 | 0.770829 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbL7haMa86cjV2Khz8zA | ok | 904 / 1324 / 0 / 0 | 0.089475 | 0.030096 | 0.800925 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbL8PMGkLfjvMHyDnh8g | ok | 902 / 806 / 0 / 0 | 0.089460 | 0.019728 | 0.820653 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbL8ryvXbe4gwevn8Kup | ok | 926 / 1835 / 0 / 0 | 0.089620 | 0.040404 | 0.861057 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbL9nekQKabhAzbucEiK | ok | 902 / 1248 / 0 / 0 | 0.089450 | 0.028568 | 0.889625 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbLAVRBy7CwRzT4ThtFa | ok | 900 / 640 / 0 / 0 | 0.089465 | 0.016400 | 0.906025 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbLAsM4SWF8XohWib3ZR | ok | 919 / 656 / 0 / 0 | 0.089560 | 0.016796 | 0.922821 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbLBHC1cGj95c9TNqdt2 | ok | 900 / 999 / 0 / 0 | 0.089425 | 0.023580 | 0.946401 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbLBtDvAGzezrAmWU5GR | ok | 918 / 716 / 0 / 0 | 0.089515 | 0.017992 | 0.964393 |
+| MG-375/claude/plan_only/rep2 | claude-opus-5-5 | req_011ChbLCJf6zQBYqPPyYcHA1 | ok | 912 / 3225 / 0 / 0 | 0.089475 | 0.068148 | 1.032541 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLEK5TeLsJhoPSWpE3T | ok | 1539 / 1287 / 0 / 0 | 0.091395 | 0.031896 | 1.064437 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLF5Lz4GFbc9G7HPgdJ | ok | 1537 / 747 / 0 / 0 | 0.091380 | 0.021088 | 1.085525 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLFbjbhGtG55o4wauuW | ok | 1561 / 1574 / 0 / 0 | 0.091540 | 0.037724 | 1.123249 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLGSrL3UvoM7vaWdePf | ok | 1580 / 1919 / 0 / 0 | 0.091635 | 0.044700 | 1.167949 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLHWJDfacsVURcQBzn9 | ok | 1580 / 2423 / 0 / 0 | 0.091635 | 0.054780 | 1.222729 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLJo2ppYJ2KL7ayng4D | ok | 1537 / 1464 / 0 / 0 | 0.091370 | 0.035428 | 1.258157 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLKkPcCkzsVeK3aqrbi | ok | 1535 / 687 / 0 / 0 | 0.091385 | 0.019880 | 1.278037 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLLCF7mKfvPqYVA8H1c | ok | 1535 / 708 / 0 / 0 | 0.091345 | 0.020300 | 1.298337 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLLfxjR8kUVVnSdg9nJ | ok | 1554 / 743 / 0 / 0 | 0.091440 | 0.021076 | 1.319413 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLMB9uHKP6XrJuMtFrc | ok | 1547 / 1652 / 0 / 0 | 0.091395 | 0.039228 | 1.358641 |
+| MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLN6mWAB5UMdrUnGKuv | ok | 1566 / 4096 / 0 / 0 | 0.091490 | 0.088184 | 1.446825 |
+
+Totals: 45 Claude requests dispatched (44 with reported usage, 1 without); tokens with reported usage: input 61190, output 58390, cache write 0, cache read 0; charged 1.446825 USD (worst cases reserved 3.885250 USD); remaining under the cap 8.553175 USD.
