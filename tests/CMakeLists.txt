@@ -302,6 +302,13 @@ target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_budget_link_core_check)
 add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
 set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
+# MG-494: Qt-free resume/retry routing check (durable tool-loop crash matrix, one charge across journal and ledger with
+# an adopted reservation, budget renewal, resume overview and provider switch). Every preset.
+add_executable(resume_routing_core_check core_standalone/resume_routing_check.cpp)
+target_link_libraries(resume_routing_core_check PRIVATE mg_core)
+mg_apply_flags(resume_routing_core_check)
+add_test(NAME core.resume_routing_standalone COMMAND resume_routing_core_check)
+set_tests_properties(core.resume_routing_standalone PROPERTIES PASS_REGULAR_EXPRESSION "resume_routing_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
@@ -706,6 +713,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
     mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
     target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-494: interrupted durable tool loops and linked reservations on real files (close/reopen at every point).
+    mg_add_qtest(test_resume_routing_sqlite workspace_qt/test_resume_routing_sqlite.cpp)
+    target_link_libraries(test_resume_routing_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
     mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
     target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
@@ -733,6 +743,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
+    # MG-496: provider integration gate over a real project file with the curated MCP role tools (tests/qt glob adds it).
+    target_link_libraries(test_provider_integration_gate PRIVATE mg_workspace_qt mg_mcp)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).

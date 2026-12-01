@@ -19,6 +19,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/request_journal.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -91,6 +93,11 @@ public:
     Result<ProviderAttemptRecord> settle(const ProviderAttemptId& id, const Settlement& settlement);
     // Every reserved/dispatched attempt -> uncertain (charged at its reservation). Returns the count. Sends nothing.
     Result<int> recoverInterrupted();
+    // MG-494 budget renewal: a person opens a new budget period `to` with explicit limits; the role budgets of `from` are
+    // copied with their limits; `from` and its spending stay unchanged. One transaction with a `budget.renewed` event
+    // (subject = the new session budget). Never automatic. Errors: ws.budget.not_permitted (not a user),
+    // ws.budget.no_session, ws.budget.exists (`to` already exists), ws.budget.label, ws.budget.limits, ws.store.*.
+    Result<ProviderBudgetRecord> renewSession(std::string_view from, std::string to, BudgetLimitValues limits, const Actor& actor);
 
     // Totals from stored rows; an empty role means the whole session. Errors: ws.budget.no_session.
     Result<BudgetUsage> usage(std::string_view label, std::string_view role = {});
@@ -161,14 +168,34 @@ public:
     void cancel() override { inner_.cancel(); }
     const std::optional<ProviderAttemptId>& lastAttempt() const { return last_; }
     const BudgetBinding& binding() const { return binding_; }
+    // MG-494: the worst-case reservation this layer would make for `req` (same binding, prices and estimate).
+    ReservationRequest reservationFor(const mg::ai::StructuredRequest& req) const;
+    // MG-494: the next send uses this attempt, reserved beforehand (and linked by the request journal), instead of
+    // reserving again; single use, cleared by that send. The send refuses before anything is sent when the attempt is
+    // not reserved (budget.adopt_state) or belongs to another role or provider profile (budget.adopt_binding; the
+    // attempt is then released). Arming performs no I/O.
+    Status adoptReservation(const ProviderAttemptId& id);
 
 private:
+    mg::ai::StructuredResponse forward(const mg::ai::StructuredRequest& req, const ProviderAttemptId& attempt, const std::string& model);
     mg::ai::ModelProvider& inner_;
     ProviderBudgetPort& port_;
     BudgetBinding binding_;
     mg::ai::PriceTable prices_;
     std::optional<ProviderAttemptId> last_;
+    std::optional<ProviderAttemptId> adopted_;
 };
+
+// MG-494: a request journal intent whose money is held by a ledger attempt reserved just before (migration 0006 link):
+// reserve through `port`, then record `intent` with providerAttempt = that reservation and no reservation of its own.
+// When the journal refuses the intent the reservation is released (failed_unsent, no charge) and the journal error is
+// returned. A crash between the two leaves an open reservation that ledger recovery charges conservatively.
+struct LinkedIntent {
+    ProviderAttemptRecord reservation;
+    Intent intent;
+};
+Result<LinkedIntent> recordLinkedIntent(RequestJournal& journal, ProviderBudgetPort& port, const ReservationRequest& reservation,
+                                        IntentInput intent);
 
 // Micro-units for a cost estimate: ceil for reservations (worst case), nearest for reported usage. nullopt = unknown.
 std::optional<std::int64_t> costToMicros(const mg::ai::CostEstimate& c, bool roundUp);

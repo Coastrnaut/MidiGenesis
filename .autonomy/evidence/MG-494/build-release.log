@@ -1,0 +1,41 @@
+# Release build log (tail; full build exit code 0, no errors or C-warnings: 0 matches)
+  1>Automatic MOC and UIC for target test_reduced_motion
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_studio_shutdown.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_studio_shutdown.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  test_layered_roll_overlap.cpp
+  test_layered_roll_move.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_layered_roll_move.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  test_simple_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_simple_mode.exe
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_generator_browser.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_playback_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_playback_accessibility.exe
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_evaluation.exe
+  test_mgl_workspace.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_streaming_studio.exe
+  test_document_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_document_workspace.exe
+  test_layered_roll_overlap.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_layered_roll_overlap.exe
+  test_export_assistant.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_export_assistant.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  test_reduced_motion.cpp
+  test_mgl_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_mgl_workspace.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_reduced_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc\Release\test_reduced_motion.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/CMakeLists.txt

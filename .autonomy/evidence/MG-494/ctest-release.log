@@ -1,0 +1,49 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/build/windows-msvc
+      Start   5: core.role_tools
+      Start  32: core.provider_budget_standalone
+      Start  35: core.failover_policy_standalone
+      Start  42: core.retry_policy_standalone
+      Start  43: core.parallel_roles_standalone
+      Start  44: core.durable_critique_standalone
+      Start  45: core.full_song_standalone
+      Start  46: core.session_gate_standalone
+      Start  47: core.workspace_budget_link_standalone
+      Start  48: core.resume_routing_standalone
+      Start 107: core.pause_resume
+      Start 184: test_mcp_role_tools
+      Start 252: test_pause_resume
+      Start 285: test_tool_loop
+      Start 296: test_consent_gate
+      Start 312: test_provider_factory
+ 1/22 Test #184: test_mcp_role_tools .....................   Passed    0.21 sec
+ 2/22 Test #252: test_pause_resume .......................   Passed    0.16 sec
+ 3/22 Test #285: test_tool_loop ..........................   Passed    0.11 sec
+      Start 337: test_provider_budget_sqlite
+      Start 338: test_budget_link_sqlite
+      Start 339: test_resume_routing_sqlite
+ 4/22 Test   #5: core.role_tools .........................   Passed    1.30 sec
+ 5/22 Test  #32: core.provider_budget_standalone .........   Passed    1.23 sec
+ 6/22 Test  #35: core.failover_policy_standalone .........   Passed    1.18 sec
+ 7/22 Test  #42: core.retry_policy_standalone ............   Passed    1.15 sec
+ 8/22 Test  #46: core.session_gate_standalone ............   Passed    0.56 sec
+ 9/22 Test  #47: core.workspace_budget_link_standalone ...   Passed    0.49 sec
+10/22 Test  #48: core.resume_routing_standalone ..........   Passed    0.43 sec
+11/22 Test #107: core.pause_resume .......................   Passed    0.39 sec
+12/22 Test #296: test_consent_gate .......................   Passed    0.19 sec
+      Start 340: test_retry_policy_sqlite
+      Start 341: test_session_gate_sqlite
+      Start 346: test_pause_resume_sqlite
+13/22 Test #338: test_budget_link_sqlite .................   Passed    0.21 sec
+14/22 Test #312: test_provider_factory ...................   Passed    0.30 sec
+15/22 Test #337: test_provider_budget_sqlite .............   Passed    0.38 sec
+16/22 Test #346: test_pause_resume_sqlite ................   Passed    0.15 sec
+17/22 Test #340: test_retry_policy_sqlite ................   Passed    0.31 sec
+18/22 Test  #43: core.parallel_roles_standalone ..........   Passed    1.49 sec
+19/22 Test #341: test_session_gate_sqlite ................   Passed    0.54 sec
+20/22 Test #339: test_resume_routing_sqlite ..............   Passed    0.73 sec
+21/22 Test  #44: core.durable_critique_standalone ........   Passed    2.68 sec
+22/22 Test  #45: core.full_song_standalone ...............   Passed    4.71 sec
+
+100% tests passed out of 22
+
+Total Test time (real) =   5.51 sec
