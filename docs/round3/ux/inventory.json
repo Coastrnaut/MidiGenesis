@@ -1807,6 +1807,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for the new song",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Folder for the new song",
+      "modal": true,
+      "entries": [
+        "function:QuickStartWizard::QuickStartWizard"
+      ],
+      "files": [
+        "src/gui/quick_start_wizard.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Folder for the recovery copy",
       "kind": "live",
       "class": "QFileDialog",
@@ -5730,6 +5744,7 @@
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
+      "dialog:QFileDialog:Folder for the new song",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Save alternative as new song",
@@ -5753,6 +5768,6 @@
     "actions": 70,
     "docks": 16,
     "controls": 219,
-    "dialogs": 39
+    "dialogs": 40
   }
 }

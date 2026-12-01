@@ -5157,6 +5157,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).
 - Decision: MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.
 - Informs: MG-447
+### Round 3 quick-start flow sources (MG-448)
+
+**S801** Microsoft (2024 (page dated 2024-08-28)). *Naming Files, Paths, and Namespaces (Win32 apps)*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-448 research))
+
+- Claim (File and Directory Names: Naming Conventions; Paths: Fully Qualified vs. Relative Paths; Maximum Path Length Limitation): File and folder names must not contain the reserved characters < > : " / \ | ? * or characters 1-31, must not use the device names CON, PRN, AUX, NUL, COM1-COM9 and LPT1-LPT9 (also with an extension), should not end with a space or period; a path is relative unless it starts with a UNC prefix, a drive letter with a backslash or a single backslash (C:tmp.txt is relative); the classic MAX_PATH limit is 260 characters unless long paths are enabled.
+- Method: Official platform documentation (file-system naming rules).
+- Limitations / opposing findings: Describes Windows naming rules, not user expectations; long-path support depends on system configuration.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Proposing a valid folder name from the song title and refusing relative, reserved or over-long targets before anything is created avoids file-system failures after the musician pressed Create song.
+- Alternatives: Let folder creation fail and show the system error (rejected: late, unclear, may leave partial folders); allow long paths only (rejected: depends on machine policy).
+- Test: tests/core_standalone/composer_quickstart_check.cpp (folder-name and location tables).
+- Decision: MG-448: proposeFolderName replaces reserved characters, trims trailing spaces and periods, suffixes device names; checkLocation refuses relative paths (including C:x and dot components), reserved components and paths over 240 bytes.
+- Informs: MG-448
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5319,6 +5332,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-447 | S800 (reused: S327, S641) |
+| MG-448 | S801 (reused: S607, S674, S368) |
 
 ## Excluded candidates (not counted)
 

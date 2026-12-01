@@ -9,9 +9,17 @@ mg_apply_flags(composer_brief_check)
 add_test(NAME core.composer_brief COMMAND composer_brief_check)
 set_tests_properties(core.composer_brief PROPERTIES PASS_REGULAR_EXPRESSION "composer_brief_check: OK" TIMEOUT 300)
 
+# MG-448: quick-start flow (draft round trip, folder-name and location tables, provider options with offline first,
+# missing profile reported, step machine, brief and provider choice stored in one checkpoint before generation).
+add_executable(composer_quickstart_check core_standalone/composer_quickstart_check.cpp)
+target_link_libraries(composer_quickstart_check PRIVATE mg_core)
+mg_apply_flags(composer_quickstart_check)
+add_test(NAME core.composer_quickstart COMMAND composer_quickstart_check)
+set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
-    foreach(_mg_composer_test IN ITEMS test_brief_panel)
+    foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard)
         if(TEST ${_mg_composer_test})
             set_tests_properties(${_mg_composer_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()
