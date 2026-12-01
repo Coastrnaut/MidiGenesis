@@ -1,0 +1,79 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+      Start 342: cli.generate
+      Start  51: cli.av_package
+      Start  54: cli.midi_export
+      Start  93: test_export
+      Start 196: test_production_midi
+      Start 219: test_visual
+      Start  27: core.transport_standalone
+      Start  83: test_composer_workbench_core
+      Start 235: test_playback_library
+      Start 249: test_transport_service
+      Start 218: test_transport_state
+      Start  62: oracle.smf_reader_selftest
+      Start  63: oracle.tempo_map
+      Start  64: core.tempo_position_standalone
+      Start  73: test_audio_listening
+      Start  84: test_core_model
+ 1/37 Test #196: test_production_midi ..............   Passed    0.71 sec
+ 2/37 Test  #83: test_composer_workbench_core ......   Passed    0.53 sec
+ 3/37 Test #218: test_transport_state ..............   Passed    0.40 sec
+ 4/37 Test #249: test_transport_service ............   Passed    0.44 sec
+      Start 166: test_midi
+      Start 213: test_tempo_position
+      Start 310: oracle.rng_reference
+      Start 311: oracle.metric_families
+ 5/37 Test #342: cli.generate ......................   Passed    0.92 sec
+ 6/37 Test  #54: cli.midi_export ...................   Passed    0.89 sec
+ 7/37 Test  #27: core.transport_standalone .........   Passed    0.73 sec
+ 8/37 Test  #51: cli.av_package ....................   Passed    0.89 sec
+ 9/37 Test  #63: oracle.tempo_map ..................   Passed    0.47 sec
+10/37 Test  #62: oracle.smf_reader_selftest ........   Passed    0.48 sec
+11/37 Test  #64: core.tempo_position_standalone ....   Passed    0.26 sec
+12/37 Test  #84: test_core_model ...................   Passed    0.13 sec
+13/37 Test #166: test_midi .........................   Passed    0.08 sec
+      Start 353: cli.export
+      Start  52: oracle.visual_feed_alignment
+      Start  60: oracle.production_midi
+      Start  61: oracle.production_midi_negative
+      Start 312: oracle.metric_calibration
+      Start 313: oracle.multiobjective_ranking
+      Start 314: oracle.study_statistics
+      Start 315: oracle.validity_statistics
+      Start 341: oracle.production_midi_fixture
+14/37 Test #213: test_tempo_position ...............   Passed    0.10 sec
+15/37 Test  #73: test_audio_listening ..............   Passed    0.24 sec
+      Start 437: oracle.visual_fixture
+16/37 Test #310: oracle.rng_reference ..............   Passed    0.10 sec
+17/37 Test  #60: oracle.production_midi ............   Passed    0.11 sec
+18/37 Test  #52: oracle.visual_feed_alignment ......   Passed    0.13 sec
+19/37 Test #341: oracle.production_midi_fixture ....   Passed    0.09 sec
+20/37 Test #437: oracle.visual_fixture .............   Passed    0.10 sec
+21/37 Test #313: oracle.multiobjective_ranking .....   Passed    0.16 sec
+22/37 Test #312: oracle.metric_calibration .........   Passed    0.20 sec
+23/37 Test #219: test_visual .......................   Passed    1.29 sec
+      Start 438: oracle.visual_av
+      Start 439: oracle.visual_av_delayed
+24/37 Test #438: oracle.visual_av ..................   Passed    0.08 sec
+25/37 Test #439: oracle.visual_av_delayed ..........   Passed    0.09 sec
+26/37 Test  #93: test_export .......................   Passed    1.52 sec
+      Start 340: oracle.export_bundle
+27/37 Test #340: oracle.export_bundle ..............   Passed    0.11 sec
+28/37 Test  #61: oracle.production_midi_negative ...   Passed    0.82 sec
+29/37 Test #315: oracle.validity_statistics ........   Passed    0.90 sec
+30/37 Test #314: oracle.study_statistics ...........   Passed    1.01 sec
+31/37 Test #353: cli.export ........................   Passed    2.48 sec
+      Start 435: oracle.cli_bundle
+32/37 Test #435: oracle.cli_bundle .................   Passed    0.11 sec
+33/37 Test #235: test_playback_library .............   Passed    3.77 sec
+34/37 Test #311: oracle.metric_families ............   Passed   16.55 sec
+      Start 263: test_studio
+35/37 Test #263: test_studio .......................   Passed    2.18 sec
+      Start 252: test_composer_workbench
+36/37 Test #252: test_composer_workbench ...........   Passed    0.46 sec
+      Start 256: test_instrument_preview
+37/37 Test #256: test_instrument_preview ...........   Passed    0.36 sec
+
+100% tests passed out of 37
+
+Total Test time (real) =  20.62 sec

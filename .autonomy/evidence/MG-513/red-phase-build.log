@@ -1,0 +1,131 @@
+﻿# MG-513 red phase: e0cfe0e + uncommitted tests/fixture/oracle; 2026-11-30T18:56:19.2781947-05:00
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (1.5s)
+-- Generating done (38.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_tempo_position
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  test_tempo_position.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(47,39): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(50,17): error C2039: 'positionAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(50,17): error C3861: 'formatPosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(51,31): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(51,38): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(52,17): error C3536: 'back': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(54,17): error C2039: 'microsToTickExact': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(59,17): error C2039: 'microsToTick': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(72,39): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(73,17): error C2039: 'microsToTickExact': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(74,34): error C2039: 'microsToTick': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(75,17): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(75,39): error C2146: syntax error: missing ';' before identifier 'p' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(75,39): error C2065: 'p': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(75,45): error C2039: 'positionAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(76,17): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(76,17): error C2065: 'p': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(84,60): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(92,9): error C2039: 'positionAtSeconds': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(92,9): error C3861: 'formatPosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(93,9): error C2039: 'positionAtSeconds': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(93,9): error C3861: 'formatPosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(94,9): error C2039: 'positionAtSeconds': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(94,9): error C3861: 'formatPosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(100,9): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(101,9): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(102,9): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(103,9): error C2039: 'tickAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(104,9): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(105,9): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(106,9): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(107,9): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(108,9): error C3861: 'parsePosition': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(108,9): error C2065: 'MusicalPosition': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(109,9): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(110,9): error C2039: 'positionAt': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(111,9): error C2039: 'microsToTick': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(117,9): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(118,9): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_tempo_position.cpp(132,39): error C2039: 'tickToMicros': is not a member of 'mg::TimeMap' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_tempo_position.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\include\midigenesis\core\time.h(46,7):
+      see declaration of 'mg::TimeMap'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...
+exit 1

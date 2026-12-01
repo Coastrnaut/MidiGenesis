@@ -1,0 +1,11 @@
+# MG-515 Instrument browser: research notes
+
+This is a Round 3 research note. Its sources are registered in docs/research/sources.json and source-register.md: S484 is new, and S151 and S482 now also inform MG-515. Each source was read live on 2026-11-30 as a read-only page fetch, and the claims below are paraphrased.
+
+| ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
+|---|---|---|---|---|---|---|
+| S484 | MIDI Association, General MIDI Level 1 | "General MIDI", "Level 1" | GM1 gives every program number a specific instrument name but does not define how each sound should sound. | The browser can promise names and numbers, not timbre. An audition uses the current instrument source (MG-514). | Describing expected timbre (rejected: undefined, and depends on the backend). | `test_instrument_browser` (unit) programListAndFamilies, search |
+| S151 | MIDI Association, Summary of MIDI 1.0 Messages | Channel Voice / Channel Mode Messages | Program change carries the program number. All Sound Off and All Notes Off exist to silence voices. | A live audition would need explicit all-notes-off handling on interruption. An offline one-note render carries its own note-off and release, so nothing can hang, and the shared transport silences the output on stop or preemption. | Live note-on with a timer note-off (rejected: stuck-note risk). | `test_instrument_browser` (unit) pitchPreviewEndsInSilence; (GUI) pitchAuditionNeverSticks |
+| S482 | FluidSynth API, MIDI Channel Messages | all_notes_off / all_sounds_off / program_change | Per-channel program selection. All-notes-off releases voices and all-sounds-off cuts them. | The program is a per-channel property of the track, so changing it is a single score edit (one undo step). GM channel 10 is percussion and is refused for melodic programs. | Allowing programs on channel 10 (rejected: meaningless in GM1). | `test_instrument_browser` (unit) setTrackInstrumentRules; (GUI) setTrackInstrumentIsOneUndoStep |
+
+Limitations: the GM1 sound-set table is in the member-only specification and was not fetched. Program names come from the existing project table (MG-295). No listening or speaker evidence is claimed, and auditions in tests are logical playback.

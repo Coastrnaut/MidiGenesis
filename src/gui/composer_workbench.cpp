@@ -21,7 +21,7 @@
 #include "editors.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
-#include "midigenesis/qt/playback.h"
+#include "midigenesis/qt/transport.h"
 
 namespace mg::gui {
 
@@ -73,8 +73,8 @@ QString criticText(const wb::CriticSummary& c) {
 }
 }  // namespace
 
-ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* player, QWidget* parent)
-    : QWidget(parent), doc_(doc), player_(player ? player : new qt::PreviewPlayer(this)) {
+ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* transport, QWidget* parent)
+    : QWidget(parent), doc_(doc), transport_(transport ? transport : new qt::TransportService(false, this)) {
     setObjectName("composerWorkbench");
     setAccessibleName(tr("Composer workbench"));
     auto* root = new QVBoxLayout(this);
@@ -212,6 +212,11 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* pla
     connect(doc_, &StudioDocument::changed, this, [this] {
         refreshPlan();
         refreshButtons();
+    });
+    // MG-512: tell the musician when another source (song, instrument preview) took over the shared transport.
+    connect(transport_, &qt::TransportService::preempted, this, [this](int previous) {
+        if (previous == int(transport::TransportOwner::CandidateAudition))
+            setStatus(tr("Candidate audition stopped: another source took over the transport."));
     });
     refreshPlan();
     refreshButtons();
@@ -494,25 +499,33 @@ bool ComposerWorkbench::auditionCandidate() {
         refuse("workbench.no_preview", tr("Compare a proposal before auditioning its candidate."));
         return false;
     }
-    auto st = player_->load(*preview_->candidate);
+    // MG-512: the candidate becomes the transport owner (the song or an instrument preview is preempted).
+    const QString label = qs(preview_->proposalId);
+    auto st = transport_->claimAndLoad(transport::TransportOwner::CandidateAudition, label,
+                                       QString("candidate:%1:%2").arg(label, qs(preview_->afterRevision)), *preview_->candidate);
     if (!st.ok()) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
+    auto play = transport_->play();
     lastError_.clear();
-    setStatus(tr("Candidate loaded in the preview player (%1 s); the piece is unchanged.").arg(player_->duration(), 0, 'f', 1));
+    setStatus((play.ok() ? tr("Auditioning candidate %1 (%2 s); the piece is unchanged.") : tr("Candidate %1 loaded (%2 s); playback unavailable; the piece is unchanged."))
+                  .arg(label).arg(transport_->player()->duration(), 0, 'f', 1));
     emit auditionLoaded();
     return true;
 }
 
 bool ComposerWorkbench::auditionCurrent() {
-    auto st = player_->load(doc_->comp());
+    // MG-512: the current piece is song material, shared with the main transport (invalidated by document edits).
+    auto st = transport_->claimAndLoad(transport::TransportOwner::Song, "song", "song", doc_->comp());
     if (!st.ok()) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
+    auto play = transport_->play();
     lastError_.clear();
-    setStatus(tr("Current piece loaded in the preview player (%1 s).").arg(player_->duration(), 0, 'f', 1));
+    setStatus((play.ok() ? tr("Auditioning the current piece (%1 s).") : tr("Current piece loaded (%1 s); playback unavailable."))
+                  .arg(transport_->player()->duration(), 0, 'f', 1));
     emit auditionLoaded();
     return true;
 }
