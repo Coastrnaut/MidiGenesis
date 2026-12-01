@@ -5601,6 +5601,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.
 - Informs: MG-461
 
+### Round 3 compare metrics source (MG-502)
+
+**S890** Joint Committee for Guides in Metrology (JCGM), BIPM (2008). *Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008, GUM)*. JCGM guide (GUM 1995 with minor corrections). DOI 10.59161/JCGM100-2008E; <https://www.bipm.org/doi/10.59161/JCGM100-2008E>. Accessed 2026-12-01; verification: full text (Read-only fetch of the BIPM publication page and the official PDF on 2026-12-01 (MG-502 research); PDF not stored in the repository)
+
+- Claim (Clause 7.1.4 (basic principle of reporting, items a-d) and clause 7.2.1 (what to give with a combined standard uncertainty)): When a measurement result is reported, the measurand should be described, the estimate given with its uncertainty and units, and the methods, inputs and corrections documented clearly enough that the calculation can be followed and repeated independently; erring towards too much information is preferable.
+- Method: International metrology guide (consensus standard).
+- Limitations / opposing findings: Written for physical measurement with probabilistic uncertainty; symbolic music metrics have registry confidences, not standard uncertainties, so only the reporting principle is borrowed.
+- Provenance / licence: Guide paraphrased; nothing copied.
+- Design hypothesis: A candidate comparison is trustworthy when every number comes with its units, its confidence and unknown reason, and the comparison names its exact inputs and method so it can be repeated (fingerprint).
+- Alternatives: A single composite score per candidate (rejected: hides units, unknowns and method, and would claim quality); normalized values without units (rejected: loses the measured quantity).
+- Test: tests/core_standalone/compare_metrics_check.cpp (values equal an independent computation, unknown never a number, provenance and reproducible fingerprint); tests/gui/test_compare_metrics_panel.cpp
+- Decision: MG-502: each cell shows raw value and units, normalized value, confidence and the registry explanation; unknown stays unknown; provenance names inputs, verified hashes, metric registry and style with a SHA-256 fingerprint; no aggregate score.
+- Informs: MG-502
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5790,6 +5804,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-459 | S821 (reused: S310, S398, S622) |
 | MG-460 | S822 (reused: S398, S622) |
 | MG-461 | S823 (reused: S310, S790, S821) |
+| MG-502 | S890 (reused: S310) |
 
 ## Excluded candidates (not counted)
 

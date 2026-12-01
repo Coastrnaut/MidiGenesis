@@ -12270,6 +12270,31 @@
       "informs": [
         "MG-461"
       ]
+    },
+    {
+      "id": "S890",
+      "category": "evaluation",
+      "title": "Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008, GUM)",
+      "authors": "Joint Committee for Guides in Metrology (JCGM), BIPM",
+      "year": "2008",
+      "venue": "JCGM guide (GUM 1995 with minor corrections)",
+      "doi": "10.59161/JCGM100-2008E",
+      "url": "https://www.bipm.org/doi/10.59161/JCGM100-2008E",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the BIPM publication page and the official PDF on 2026-12-01 (MG-502 research); PDF not stored in the repository",
+      "claim": "When a measurement result is reported, the measurand should be described, the estimate given with its uncertainty and units, and the methods, inputs and corrections documented clearly enough that the calculation can be followed and repeated independently; erring towards too much information is preferable.",
+      "locator": "Clause 7.1.4 (basic principle of reporting, items a-d) and clause 7.2.1 (what to give with a combined standard uncertainty)",
+      "method": "International metrology guide (consensus standard).",
+      "limitations": "Written for physical measurement with probabilistic uncertainty; symbolic music metrics have registry confidences, not standard uncertainties, so only the reporting principle is borrowed.",
+      "provenance_license": "Guide paraphrased; nothing copied.",
+      "design_hypothesis": "A candidate comparison is trustworthy when every number comes with its units, its confidence and unknown reason, and the comparison names its exact inputs and method so it can be repeated (fingerprint).",
+      "alternatives": "A single composite score per candidate (rejected: hides units, unknowns and method, and would claim quality); normalized values without units (rejected: loses the measured quantity).",
+      "test": "tests/core_standalone/compare_metrics_check.cpp (values equal an independent computation, unknown never a number, provenance and reproducible fingerprint); tests/gui/test_compare_metrics_panel.cpp",
+      "decision": "MG-502: each cell shows raw value and units, normalized value, confidence and the registry explanation; unknown stays unknown; provenance names inputs, verified hashes, metric registry and style with a SHA-256 fingerprint; no aggregate score.",
+      "informs": [
+        "MG-502"
+      ]
     }
   ],
   "feature_map": {
@@ -14680,6 +14705,11 @@
     "MG-461": {
       "sources": [
         "S823"
+      ]
+    },
+    "MG-502": {
+      "sources": [
+        "S890"
       ]
     }
   },
