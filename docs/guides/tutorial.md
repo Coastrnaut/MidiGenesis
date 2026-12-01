@@ -114,44 +114,8 @@ The catalog is described in [the strategy catalog](../catalog/README.md); plans 
 
 ## Part 2: the studio
 
-Start `midigenesis_studio.exe`, either the installed copy or the build-tree copy with Qt on `PATH` (see the
-[build guide](build.md#3-build-and-test)). The behaviour below is covered by `test_studio`
-([tests/gui/test_studio.cpp](../../tests/gui/test_studio.cpp)), which runs offscreen. A manual walkthrough
-with a screen reader and keyboard only is still pending (MG-119).
-
-Layout: the arrangement **timeline** is on top, the **piano roll** is below it, **Tracks** is docked left,
-**Chords** and **Models**/**Library** are docked right, and **Quality**, **Variations** and **Jobs** are
-tabbed at the bottom.
-
-1. **Compose.** Choose *Generate > Compose...* (`Ctrl+G`). In the wizard, either type a prompt and click
-   *Apply prompt* to fill the fields, or set Genre, Key, Scale, Tempo (40-200 BPM), Duration (60-1200 s),
-   Seed, Complexity, Creativity and Instruments yourself. The wizard shows an approximate bar count. The
-   job runs in the background (see the *Jobs* tab). The document changes only when the job completes.
-2. **Navigate the timeline.** Drag to select a bar range. Left and Right move the selection by one bar.
-   `+` and `-` zoom.
-3. **Edit in the piano roll.** Click a track in *Tracks* to show it. Double-click to add a note. Drag a note
-   to move it, or drag its right edge to resize it. Delete removes a note. Left and Right move it by the
-   snap step, Up and Down transpose it, and `+` and `-` change velocity. Undo and Redo are `Ctrl+Z` and
-   `Ctrl+Y`.
-4. **Mute, solo, lock.** Use the check boxes in *Tracks*. Preview playback respects mute and solo. Locked
-   tracks and notes are never changed by edits or regeneration. In *Chords*, locked chords cannot be edited.
-5. **Regenerate a selection.** Select bars in the timeline and a track in the piano roll, then choose
-   *Generate > Regenerate selection* (`Ctrl+R`). Only unlocked notes that start inside the range are
-   replaced. Everything else stays byte-identical.
-6. **Preview.** *Transport > Play/Pause* (`Space`) and *Stop* (`.`) render the song offline and play it on
-   the default audio device. The preview stops when the document changes. A smoke test started playback on a
-   real output device (a remote-session audio redirect), but no person has yet confirmed hearing it on
-   local speakers.
-7. **Quality dashboard.** The *Quality* tab lists each metric with its value, weight and explanation, and
-   updates after every change. `unknown` means there is not enough data. Unknown metrics are left out of
-   the composite score, not counted as zero.
-8. **Variations.** The *Variations* tab ranks candidate versions and *Use selected* applies one, which you
-   can undo. In this version no menu command fills it with candidates yet. The tests fill it
-   programmatically. The exported bundle's `variations\` folder holds alternative MIDI versions.
-9. **Save and export.** *File > Save* (`Ctrl+S`) writes a `.mgproj`. *File > Export bundle...* writes the
-   same bundle layout as the CLI. To get a bundle that `reproduce` can check, use the CLI `export` on a
-   project made with `generate --project`. The studio export does not record the compose request.
-10. **View.** Choose Light, Dark or High contrast theme, *Reduce motion*, or *Save layout*.
-
-While there are unsaved changes, the studio autosaves to a recovery journal every 60 s. See
-[troubleshooting](troubleshooting.md#recovery-journal).
+The studio walkthrough moved to the [quickstart](quickstart.md) (MG-573): it follows the Studio 2.0 layout that the
+studio opens with since MG-406 (Compose, Edit, Arrange, Analyze and History workspaces) and checks every menu name and
+key against the current command map. The classic layout described here before is still available with
+`--shell=classic`; its commands are listed in the [keyboard map](../round3/ux/keyboard.md). How a song is stored,
+saved and restored is in the [workspace format guide](workspace-format.md).

@@ -1144,7 +1144,7 @@ if(Python3_FOUND)
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
     # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
-    foreach(_guide_feature 572)
+    foreach(_guide_feature 572 573)
         add_test(NAME docs.round3_guide_mg${_guide_feature} COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
             --feature MG-${_guide_feature} --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
         set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
