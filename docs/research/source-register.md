@@ -4425,6 +4425,42 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.
 - Informs: MG-365, MG-366
 
+**S740** Anthropic (2026 (living documentation)). *Claude API errors (HTTP errors; Retries)*. Claude Platform documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-372 research))
+
+- Claim (HTTP errors; Retries): The API lists 400 (also used when a self-set spend limit is reached), 401, 402 billing, 403, 404, 413, 429 rate limit (a tier spend-cap 429 has no retry-after and keeps failing until access resumes), 500 api_error (retry only when x-should-retry is not false), 504 timeout_error and 529 overloaded; the official SDK retries connection errors, timeouts, 408, 409, 429 and >= 500 up to two times by default, following retry-after or 0.5-8 s exponential backoff, and does not retry an error inside a stream.
+- Method: Official API reference (behaviour description).
+- Limitations / opposing findings: Describes Anthropic's service and SDK defaults at the access date; billing of failed or timed-out requests is not stated, so MidiGenesis treats anything possibly sent as possibly billed. Local OpenAI-compatible servers may differ.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the SDK's bound of three attempts for clearly transient server errors while pausing 429/spend/529 and asking the person about timeouts avoids hidden duplicate charges and limit evasion without losing resilience to brief server faults.
+- Alternatives: Adopt the SDK default retry set including 429 and timeouts (rejected: repeats possibly billed or limit-bound requests without consent); never retry anything (rejected: brief 5xx faults would need manual work every time).
+- Test: tests/core_standalone/retry_policy_check.cpp classification matrix; tests/core_standalone/retry_policy_scenario.h (503/500/429/529/spend/timeout runs).
+- Decision: MG-372: 500/502/503 (unless x-should-retry false) and 408 are transient with at most three attempts per chain; 429, spend limits and 529 pause (MG-493); client timeouts, 504 and cut streams are ambiguous and need the person's explicit retry.
+- Informs: MG-372
+
+**S741** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods*. IETF RFC 9110 (Internet Standard; DOI 10.17487/RFC9110 is registered under S084). No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods>. Accessed 2026-12-01; verification: official page (Read-only page fetch of the RFC text on 2026-12-01 (MG-372 research))
+
+- Claim (Section 9.2.2 Idempotent Methods): A client should not automatically retry a request with a non-idempotent method unless it knows the request semantics are actually idempotent or can detect that the original request was never applied; proxies must not automatically retry non-idempotent requests, and a client should not automatically retry a failed automatic retry.
+- Method: Standards-track specification.
+- Limitations / opposing findings: Protocol-level guidance; a provider's billing and processing of a POST after a timeout is not defined by HTTP.
+- Provenance / licence: IETF Trust text paraphrased; nothing copied.
+- Design hypothesis: A model request is a non-idempotent POST that may have been processed; treating every outcome that is not provably unsent or explicitly refused by the server as ambiguous prevents duplicate charges.
+- Alternatives: Treat timeouts as safe to retry (rejected: the original may have been applied and billed).
+- Test: tests/core_standalone/retry_policy_scenario.h: a timeout after the dispatch mark sends once and creates a pending decision; a billable retry needs an acknowledgement.
+- Decision: MG-372: only failures proven unsent (host name lookup failed) or explicitly unprocessed by the server (408, 5xx answers) are retried automatically; everything else after dispatch goes to the person.
+- Informs: MG-372
+
+**S742** Marc Brooker (Amazon Web Services) (2019). *Timeouts, retries, and backoff with jitter (Amazon Builders' Library)*. Amazon Builders' Library (builder.aws.com). No DOI; <https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-372 research); the old aws.amazon.com URL redirects here)
+
+- Claim (Retries and backoff; Jitter (sections on retry amplification and idempotency)): Retries are selfish: under overload they add load and delay recovery; when every layer of a stack retries, attempts multiply (five layers with three tries each can multiply load 243 times), so retrying at a single point and capping attempts is recommended; APIs with side effects are only safe to retry when idempotent.
+- Method: Practitioner engineering article from a large-scale service operator.
+- Limitations / opposing findings: Server-side distributed-systems context; the 243x figure is an illustration, not a measurement of MidiGenesis.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Retrying only at the durable policy layer, with a per-chain cap and the shared budget, keeps the number of requests visible and bounded.
+- Alternatives: Token bucket or circuit breaker per provider (deferred: the per-chain cap plus budget already bound spend).
+- Test: tests/core_standalone/retry_policy_scenario.h: persistent 500 makes exactly three sends; explicit retries stop at the hard maximum of six.
+- Decision: MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.
+- Informs: MG-372
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -4455,6 +4491,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-372 | S740, S741, S742 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

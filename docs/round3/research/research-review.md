@@ -311,6 +311,9 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S740 | Claude API errors (HTTP errors; Retries) | official page | 2026-12-01 | MG-372 |
+| S741 | RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods | official page | 2026-12-01 | MG-372 |
+| S742 | Timeouts, retries, and backoff with jitter (Amazon Builders' Library) | official page | 2026-12-01 | MG-372 |
 
 ## URL equivalences
 

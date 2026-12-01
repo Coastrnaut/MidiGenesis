@@ -1,0 +1,55 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target retry_policy_core_check
+  retry_policy_check.cpp
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\retry_policy_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_retry_policy_sqlite
+  test_retry_policy_sqlite.cpp
+  test_retry_policy_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\test_retry_policy_sqlite.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target workspace_inflight_core_check
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\workspace_inflight_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target workspace_intent_core_check
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\workspace_intent_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target workspace_budget_link_core_check
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\workspace_budget_link_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target failover_policy_core_check
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\failover_policy_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_budget_link_sqlite
+  test_budget_link_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\test_budget_link_sqlite.exe
