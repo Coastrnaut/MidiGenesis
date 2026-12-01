@@ -2442,6 +2442,42 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Provenance / licence: Read only; paraphrased, no text copied.
 - Decision: Hypothesis: labelling the replay 'automated measurement - not user research' and listing what it cannot show prevents it being read as a usability study, while still giving a benchmark for later versions. Alternative: none (participant study out of scope). Test: the checker fails when the label is missing from the JSON or the Markdown.
 - Informs: MG-314
+
+### Round 3 workspace bridge sources (MG-327..MG-331)
+
+**S520** Martin Fowler (with David Rice) (2002 (catalog page, living)). *Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)*. martinfowler.com, P of EAA catalog. No DOI; <https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.).
+
+- Claim (Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)): Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.
+- Limitations / opposing findings: Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.
+- Provenance / licence: Paraphrased from the public catalog page; nothing copied or committed.
+- Design hypothesis: Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.
+- Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
+- Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
+- Informs: MG-327
+
+**S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
+
+- Claim (Detailed Description; 'Clean State'; push(); cleanIndex()): An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.
+- Limitations / opposing findings: Describes Qt's in-memory command stack; it does not address persistent or append-only history.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.
+- Alternatives: Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo
+- Decision: MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.
+- Informs: MG-327
+
+**S523** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 13.1.1 If-Match*. IETF RFC 9110. No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.).
+
+- Claim (Section 13.1.1 If-Match; Section 13.2.2 precedence): If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.
+- Limitations / opposing findings: HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.
+- Alternatives: Weak comparison by score similarity (rejected: a changed version must block the request).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp
+- Decision: MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.
+- Informs: MG-327, MG-329
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2644,6 +2680,8 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-324 | S470, S473 |
 | MG-325 | S471, S474, S475, S476 |
 | MG-326 | S473, S477 |
+| MG-327 | S520, S521, S523 |
+| MG-329 | S523 |
 
 ## Excluded candidates (not counted)
 

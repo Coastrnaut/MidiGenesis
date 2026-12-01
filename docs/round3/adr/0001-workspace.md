@@ -92,7 +92,7 @@ snapshots or a requester that submits changes through the single compare-and-com
 
 | Component (today) | Holds today | After migration |
 |---|---|---|
-| StudioDocument (src/gui/document.*) | mutable `Composition`, `UndoHistory`, 60 s recovery journal | reader of the published head snapshot; each edit gesture is one commit request; undo/redo become revision moves in the service; the journal is replaced by workspace checkpoints |
+| StudioDocument (src/gui/document.*) | mutable `Composition`, `UndoHistory`, 60 s recovery journal | reader of the published head snapshot; each edit gesture is one commit request; undo/redo become revision moves in the service; the journal is replaced by workspace checkpoints. MG-327: implemented as `ws::DocumentBridge` (attached mode behind the `--workspace` migration flag; legacy mode unchanged) |
 | Composer session panel (src/gui/composer_session.*) | own `CompositionState` + coordinator copy; approval copies the score into the document | coordinator reads snapshots; candidates and decisions are persisted by the service; approval is a commit request validated against the current revision |
 | Coordinator state (orch::CompositionState, src/orchestration/state.cpp) | in-memory snapshots, pending changes, history | kept as the Qt-free staging/validation engine (stage, preview, lock invariant); its approved result is committed by the service, not published by itself |
 | Composer workbench (src/gui/composer_workbench.*, orch::wb) | plan stored in `metadata["mgl.plan"]`, applies proposals to the document | proposals become persisted candidates; approve = commit request; the plan moves into the revision envelope (attached or detached) |

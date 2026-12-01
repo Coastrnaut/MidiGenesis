@@ -285,6 +285,7 @@ bool ComposerSessionPanel::start(mgl::Project project, std::optional<orch::Compo
     }
     coordinator_.reset();
     state_ = std::move(created.state);
+    docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
     runAsync();
     return true;
@@ -320,6 +321,13 @@ bool ComposerSessionPanel::approveRow(int row) {
         setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
         return false;
     }
+    // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
+    // session records an approval, so the panel and the document never disagree; nothing is overwritten.
+    if (doc_->revisionToken() != docBase_) {
+        note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.");
+        afterDecision();
+        return false;
+    }
     std::string base;
     for (const auto& info : state_->pending())
         if (info.id == p.pendingId) base = info.baseRevision;
@@ -330,7 +338,13 @@ bool ComposerSessionPanel::approveRow(int row) {
         return false;
     }
     const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
-    doc_->setComposition(res.snapshot->project.score, label);  // one undo step
+    QString why;
+    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why)) {  // one version / undo step, same checks as edits
+        note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
+        afterDecision();
+        return false;
+    }
+    docBase_ = doc_->revisionToken();
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
     afterDecision();
     return true;

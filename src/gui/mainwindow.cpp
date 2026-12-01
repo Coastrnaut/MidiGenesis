@@ -49,6 +49,15 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
+    // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    if (!opt_.workspaceDir.isEmpty()) {
+        auto st = doc_->attachWorkspace(opt_.workspaceDir);
+        statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
+                                                                  : tr("Song workspace opened; every edit is saved as a version."))
+                                    : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
+                                                                                    QString::fromStdString(st.error().message)));
+    }
+    // ---- end MG-327 ----
 }
 
 MainWindow::~MainWindow() {

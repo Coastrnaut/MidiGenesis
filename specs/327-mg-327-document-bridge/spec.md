@@ -183,6 +183,10 @@ document exports a .mgproj whose score equals the head.
   tests.
 - **FR-012**: Exporting .mgproj, MIDI or bundles from an attached document MUST read the head version; the export is a
   derivative, never a second authority.
+- **FR-013**: Refusal reasons MUST be exposed as plain text through the existing document/panel status paths (readable
+  by assistive technology); existing keyboard shortcuts (undo, redo, save) MUST keep working in both modes.
+- **FR-014**: The bridge MUST make no network access and store no paths, credentials or account data; version reasons
+  are the gesture labels only.
 
 ### Key Entities
 
