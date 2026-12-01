@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::tl {
 class SharedSelection;
@@ -119,6 +120,17 @@ public:
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
+
+    // ---- MG-384/MG-385 merge into the active branch ----
+    // Stages a merge from `source` (branch name or id, revision id or named version) into the active branch; reads only.
+    // Refusals: ws.merge.*, ws.blob.*, doc.ws.no_workspace.
+    std::optional<ws::StagedMerge> stageMerge(const QString& source, const ws::MergeScope& scope, QString* error = nullptr);
+    // Applies one resolution per conflict (MG-385; none needed when clean) and commits the merge as the person: the
+    // pending edit is stored first; the staged target must be the active branch (ws.bridge.branch). Refusals:
+    // ws.merge.*, ws.bridge.*, ws.service.{stale,locked,read_only}.
+    bool commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
+                     QString* error = nullptr);
+    QStringList versionNames() const;  // MG-380 named versions in naming order
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {

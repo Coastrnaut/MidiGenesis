@@ -36,3 +36,12 @@ target_link_libraries(workspace_selective_merge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_selective_merge_core_check)
 add_test(NAME core.workspace_selective_merge_standalone COMMAND workspace_selective_merge_core_check)
 set_tests_properties(core.workspace_selective_merge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_selective_merge_check: OK")
+
+# MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
+# repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
+# no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.
+add_executable(workspace_merge_conflicts_core_check core_standalone/workspace_merge_conflicts_check.cpp)
+target_link_libraries(workspace_merge_conflicts_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_merge_conflicts_core_check)
+add_test(NAME core.workspace_merge_conflicts_standalone COMMAND workspace_merge_conflicts_core_check)
+set_tests_properties(core.workspace_merge_conflicts_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_merge_conflicts_check: OK")

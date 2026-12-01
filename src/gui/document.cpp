@@ -553,6 +553,51 @@ void StudioDocument::onCheckpointTimer() {
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) { return attachImpl(dir, title, false); }
 
+std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
+    if (!ws_) {
+        fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
+        return std::nullopt;
+    }
+    auto s = ws::stageMerge(*ws_->service, ws_->bridge->head().branch.id.str(), source.toStdString(), scope);
+    if (!s.ok()) {
+        fail(qs(s.error().code), qs(s.error().message), error);
+        return std::nullopt;
+    }
+    ok();
+    return std::move(s).take();
+}
+
+bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
+                                 QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
+    if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.target.id, staged.target.name); !g.ok())
+        return fail(qs(g.error().code), qs(g.error().message), error);
+    if (!flushPending(error)) return false;
+    ws::StagedMerge ready = staged;
+    if (!staged.clean()) {
+        auto r = ws::resolveConflicts(staged, resolutions);
+        if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+        ready = std::move(r).take();
+    }
+    auto c = ws::commitMerge(*ws_->bridge, ready, label.toStdString());
+    if (!c.ok()) {
+        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(c.error().code), qs(c.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
+QStringList StudioDocument::versionNames() const {
+    QStringList out;
+    if (!ws_) return out;
+    auto names = ws_->service->namedVersions();
+    if (!names.ok()) return out;
+    for (const auto& n : names.value()) out << qs(n.name);
+    return out;
+}
+
 QString StudioDocument::activeBranch() const { return ws_ ? qs(ws_->bridge->head().branch.name) : QString(); }
 QString StudioDocument::activeBranchId() const { return ws_ ? qs(ws_->bridge->head().branch.id.str()) : QString(); }
 

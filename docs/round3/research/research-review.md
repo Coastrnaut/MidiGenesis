@@ -314,6 +314,7 @@ them to be non-empty.
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity inde... | official page | 2026-12-01 | MG-383 |
 | S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
+| S733 | Visual Studio Code documentation: Merge conflicts (3-way merge ed... | official page | 2026-12-01 | MG-385 |
 
 ## URL equivalences
 

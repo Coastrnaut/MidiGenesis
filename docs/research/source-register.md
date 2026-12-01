@@ -4239,6 +4239,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_selective_merge_check.cpp
 - Decision: MG-384: per item, incoming-only changes are taken, current-only changes kept, differing changes on both sides are conflicts with base/current/incoming values; the commit is refused while conflicts remain.
 - Informs: MG-384
+### Round 3 three-way conflict contract source (MG-385)
+
+**S733** Microsoft (living document (current at access)). *Visual Studio Code documentation: Merge conflicts (3-way merge editor)*. code.visualstudio.com documentation. No DOI; <https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-385 research)).
+
+- Claim (Use the 3-way merge editor; Accept changes in the merge editor; Manual edits in the merge editor; Alternative layouts): The 3-way merge editor shows the incoming and current versions side by side with the result below; the common ancestor (base) can be shown through an alternative layout; per conflict the user accepts one side or combines both, may edit the result by hand, and an unresolved-conflict count guides the user to what remains.
+- Method: Product documentation of a widely used editor (describes features, not measured usability).
+- Limitations / opposing findings: Text files and a pointer-driven editor; no evidence that the layout suits musical material; no user study.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed; no UI code or artwork reused.
+- Design hypothesis: Showing base, current and incoming for every conflict, with explicit per-conflict choices (keep current, take incoming, take base, manual) and a remaining-conflict count, lets the person decide without automatic overwrites.
+- Alternatives: Two-way view without the base (rejected: the reason for a conflict is invisible); automatic resolution (rejected by the plan).
+- Test: tests/core_standalone/workspace_merge_conflicts_check.cpp; tests/gui/test_studio_merge.cpp
+- Decision: MG-385: every conflict row carries base/current/incoming text and allowed choices; keep current is the default; rows are deterministic; no rows without a common ancestor.
+- Informs: MG-385
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4592,6 +4605,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-382 | S730 |
 | MG-383 | S731 |
 | MG-384 | S732 |
+| MG-385 | S733 |
 
 ## Excluded candidates (not counted)
 
