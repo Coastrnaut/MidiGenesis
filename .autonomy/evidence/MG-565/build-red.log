@@ -1,0 +1,215 @@
+CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/fault_storage.cmake'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (7.6s)
+-- Generating done (238.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  test_fault_edit_race.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(97,19): error C2872: 'Snapshot': ambiguous symbol [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      could be 'mg::orch::Snapshot'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\workspace\service.h(99,8):
+      or       'mg::ws::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16): error C2679: binary '=': no operator found which takes a right-hand operand of type 'const mg::ws::Snapshot' (or there is no acceptable conversion) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(676,1):
+      could be 'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<mg::orch::Snapshot> &&)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<mg::orch::Snapshot> &&)': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'std::optional<mg::orch::Snapshot> &&'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,40):
+              Reason: cannot convert from 'const mg::ws::Snapshot' to 'std::optional<mg::orch::Snapshot>'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,40):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(676,1):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<mg::orch::Snapshot> &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<mg::orch::Snapshot> &)': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'const std::optional<mg::orch::Snapshot> &'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,40):
+              Reason: cannot convert from 'const mg::ws::Snapshot' to 'const std::optional<mg::orch::Snapshot>'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,40):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(335,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::nullopt_t) noexcept'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::nullopt_t) noexcept': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'std::nullopt_t'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,40):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(374,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<_Ty2> &&) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<_Ty2> &&) noexcept(<expr>)': could not deduce template argument for 'std::optional<_Ty2> &&' from 'const mg::ws::Snapshot'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(360,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<_Ty2> &) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<_Ty2> &) noexcept(<expr>)': could not deduce template argument for 'const std::optional<_Ty2> &' from 'const mg::ws::Snapshot'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(345,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(_Ty2 &&) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(_Ty2 &&) noexcept(<expr>)': could not deduce template argument for '__formal'
+              C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(341,9):
+              'std::enable_if_t<false,int>' : Failed to specialize alias template
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(115,16):
+      while trying to match the argument list '(std::optional<mg::orch::Snapshot>, const mg::ws::Snapshot)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35): error C2679: binary '=': no operator found which takes a right-hand operand of type 'const mg::ws::Snapshot' (or there is no acceptable conversion) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(676,1):
+      could be 'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<mg::orch::Snapshot> &&)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<mg::orch::Snapshot> &&)': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'std::optional<mg::orch::Snapshot> &&'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,59):
+              Reason: cannot convert from 'const mg::ws::Snapshot' to 'std::optional<mg::orch::Snapshot>'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,59):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(676,1):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<mg::orch::Snapshot> &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<mg::orch::Snapshot> &)': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'const std::optional<mg::orch::Snapshot> &'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,59):
+              Reason: cannot convert from 'const mg::ws::Snapshot' to 'const std::optional<mg::orch::Snapshot>'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,59):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(335,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::nullopt_t) noexcept'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::nullopt_t) noexcept': cannot convert argument 2 from 'const mg::ws::Snapshot' to 'std::nullopt_t'
+              C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,59):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(374,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<_Ty2> &&) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(std::optional<_Ty2> &&) noexcept(<expr>)': could not deduce template argument for 'std::optional<_Ty2> &&' from 'const mg::ws::Snapshot'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(360,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<_Ty2> &) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(const std::optional<_Ty2> &) noexcept(<expr>)': could not deduce template argument for 'const std::optional<_Ty2> &' from 'const mg::ws::Snapshot'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(345,28):
+      or       'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(_Ty2 &&) noexcept(<expr>)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+          'std::optional<mg::orch::Snapshot> &std::optional<mg::orch::Snapshot>::operator =(_Ty2 &&) noexcept(<expr>)': could not deduce template argument for '__formal'
+              C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(341,9):
+              'std::enable_if_t<false,int>' : Failed to specialize alias template
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(121,35):
+      while trying to match the argument list '(std::optional<mg::orch::Snapshot>, const mg::ws::Snapshot)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(122,48): error C2039: 'envelope': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(125,56): error C2039: 'envelope': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(126,18): error C3536: 'env': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(126,41): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(126,41):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(126,41):
+          while trying to match the argument list '()'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(127,58): error C2872: 'ChangeKind': ambiguous symbol [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(103,12):
+      could be 'mg::orch::ChangeKind'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\workspace\service.h(44,12):
+      or       'mg::ws::ChangeKind'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(127,70): error C2838: 'ManualEdit': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(127,70): error C2065: 'ManualEdit': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(127,96): error C2039: 'token': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(135,30): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(135,30):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(135,30):
+          while trying to match the argument list '()'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(153,19): error C2872: 'Snapshot': ambiguous symbol [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      could be 'mg::orch::Snapshot'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\workspace\service.h(99,8):
+      or       'mg::ws::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(153,33): error C2440: 'initializing': cannot convert from 'const mg::ws::Snapshot' to 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(153,33):
+      No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(153,47): error C2440: 'initializing': cannot convert from 'const mg::ws::Snapshot' to 'uint64_t' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(153,47):
+      No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(155,41): error C2039: 'envelope': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(157,70): error C2039: 'envelope': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(156,27): error C2660: 'mg::orch::storeIngestedCandidate': function does not take 6 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\candidate_store.h(95,25):
+      see declaration of 'mg::orch::storeIngestedCandidate'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(156,27):
+      while trying to match the argument list '(mg::ws::WorkspaceService, mg::ws::IdGenerator, mg::ws::TaskId, mg::orch::CandidateProvenance, const mg::orch::Snapshot, const mg::ws::UtcTime)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(160,62): error C2039: 'revision': is not a member of 'mg::orch::Snapshot' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\orchestration\state.h(86,8):
+      see declaration of 'mg::orch::Snapshot'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(168,39): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(169,17): error C3536: 'r': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68):
+          while trying to match the argument list '()'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(188,43): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,18): error C3536: 'again': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43):
+          while trying to match the argument list '()'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  test_fault_edit_race.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(168,45): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(169,17): error C3536: 'r': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(175,68):
+          while trying to match the argument list '()'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(188,49): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,18): error C3536: 'again': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43): error C2512: 'mg::Result<mg::Unit>': no appropriate default constructor available [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43):
+      'mg::Result<mg::Unit>::Result': no appropriate default constructor available
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(189,43):
+          while trying to match the argument list '()'
+  

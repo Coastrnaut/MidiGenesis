@@ -6247,6 +6247,90 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: test_crash_during_approval
 - Decision: MG-561: after a kill at any statement of the approval transaction the reopened song shows either the old head with the candidate still waiting or the new head with the decision recorded, never a mixture; an acknowledged approval is never lost.
 - Informs: MG-561
+### Round 3 disk full and access failure source (MG-563)
+
+**S920** Microsoft (2025). *How AccessCheck Works*. Microsoft Learn, Win32 security and identity documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-563 research))
+
+- Claim (DACLs (sequence of ACE evaluation and the Thread A / Thread B example)): The system examines the ACEs of an object's DACL in order and stops at the first access-denied ACE that denies any requested right to a trustee in the thread's token, or when allowed ACEs grant all requested rights; otherwise access is implicitly denied, so ACE order matters.
+- Method: Official platform documentation.
+- Limitations / opposing findings: Describes the access check generally; does not cover the SQLite engine's behaviour when a write is denied (read-only fallback) or privileges such as backup that bypass checks.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An explicit deny ACE for the current user placed first in a temporary file's DACL produces a real 'permission denied' for writes (and, on a folder, for creating the journal file) without other accounts or administrator rights, and the owner can always restore the original DACL.
+- Alternatives: Running the test as another user (rejected: credentials); only the read-only attribute (kept, but it is not an access-control check).
+- Test: tests/workspace_qt/test_fault_disk_access.cpp (permissionFaults)
+- Decision: MG-563: permission faults are produced for real with the read-only attribute and explicit deny ACEs on the song file and its folder inside a test temporary folder, always undone; each must give a typed refusal with nothing written and never a 'saved' indicator.
+- Informs: MG-563
+
+### Round 3 corruption recovery source (MG-564)
+
+**S921** SQLite project (2025). *Database File Format (section 4, The Write-Ahead Log)*. SQLite documentation. No DOI; <https://www.sqlite.org/fileformat2.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-564 research))
+
+- Claim (4.1 WAL File Format; 4.2 Checksum Algorithm; 4.5 Reader Algorithm): A write-ahead log frame is valid only if its two salt values match the log header and its cumulative checksum, computed over the header and every frame up to it, matches; a frame whose page-count field is non-zero is a commit frame, and readers use a page only from the last valid frame that is or is followed by a commit frame.
+- Method: Official file format specification.
+- Limitations / opposing findings: The page does not spell out the exact scan-stop logic of recovery (left to the WAL-index document); the cumulative checksum implies that frames after the first invalid one cannot validate. Says nothing about application-level records.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reopening a song whose journal was cut short or partly damaged lands exactly on the last fully written commit, which is an acknowledged version, with exactly the history before it.
+- Alternatives: Killing a writer process mid-commit (covered by MG-351 and MG-558..562); trusting recovery without checking the landing version (rejected).
+- Test: tests/workspace_qt/test_fault_corruption.cpp (incompleteJournal: every frame boundary, every mid-frame cut, three damaged frames)
+- Decision: MG-564: interrupted journals are reproduced by copying the song file and its journal while open, then cutting or damaging the journal copy; every case must recover to an acknowledged version with its exact history and a clean integrity check.
+- Informs: MG-564
+
+### Round 3 concurrent edit race sources (MG-565)
+
+**S922** Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gerard Basler, Piramanayagam Arumuga Nainar, Iulian Neamtiu (2008). *Finding and Reproducing Heisenbugs in Concurrent Programs*. 8th USENIX Symposium on Operating Systems Design and Implementation (OSDI '08), pp. 267-280. No DOI; <https://www.usenix.org/conference/osdi-08/finding-and-reproducing-heisenbugs-concurrent-programs>. Accessed 2026-12-01; verification: full text (Read-only fetch of the USENIX page and the paper's first page (abstract and introduction) on 2026-12-01 (MG-565 research))
+
+- Claim (Abstract; section 1 Introduction): Taking control of thread scheduling and systematically enumerating interleavings finds concurrency errors that stress testing misses and reproduces each erroneous interleaving exactly, without raising thread counts to provoke races.
+- Method: Tool paper with evaluation on large code bases.
+- Limitations / opposing findings: Only the abstract and introduction were read; the tool controls Win32 scheduling directly, which this project does not; preemption bounding is not used here.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Enumerating every interleaving of the person's and the assistant's steps on the single writer queue, each on a fresh copy of the song, checks the stale-approval rule deterministically and reproducibly.
+- Alternatives: Random stress only (kept as a complement, rejected as the sole method).
+- Test: tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)
+- Decision: MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.
+- Informs: MG-565
+
+### Round 3 concurrent edit race sources (MG-565)
+
+**S923** Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte (2010). *A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs*. Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010). No DOI; <https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/>. Accessed 2026-12-01; verification: abstract (Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research))
+
+- Claim (Abstract): With a bug's depth defined as the number of ordering constraints needed to trigger it, a randomized priority scheduler finds a depth-d bug in one run with n threads and k steps with probability at least 1/(n k^(d-1)); many common bugs have small depth.
+- Method: Algorithm with a probabilistic guarantee and an empirical evaluation.
+- Limitations / opposing findings: Abstract only; this project uses seeded random delays with real threads rather than the priority scheduler, so the bound does not transfer exactly.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Seeded randomized runs with real threads complement the exhaustive two-actor enumeration; recorded seeds make every failing run reproducible.
+- Alternatives: Unseeded stress (rejected: not reproducible).
+- Test: tests/workspace_qt/test_fault_edit_race.cpp (randomizedThreads, seeds printed)
+- Decision: MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.
+- Informs: MG-565
+
+### Round 3 provider consent and privacy race source (MG-566)
+
+**S924** European Parliament and Council of the European Union (2016). *Regulation (EU) 2016/679 (General Data Protection Regulation), Article 7(3) and Article 5(1)(c)*. Official Journal of the European Union, L 119. No DOI; <https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng>. Accessed 2026-12-01; verification: full text (Read-only fetches on 2026-12-01 (MG-566 research): the EUR-Lex page returned no text to the fetcher, so Article 7 was read from the gdpr-info.eu reproduction)
+
+- Claim (Article 7(3); Article 5(1)(c)): Consent may be withdrawn at any time; withdrawal does not affect the lawfulness of processing based on consent before it, and withdrawing must be as easy as giving consent. Article 5(1)(c) requires data to be adequate, relevant and limited to what is necessary.
+- Method: Primary legal text.
+- Limitations / opposing findings: Read through an unofficial reproduction; no legal compliance claim is made; musical prompts are usually not personal data. Used as a design principle only.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: After the person revokes consent nothing new is sent (queued requests refused before the transport, the running one cancelled), results completed before the revocation stay stored, and requests carry only the minimized, redacted payload.
+- Alternatives: Discarding completed results on revocation (rejected: destroys the person's work); keeping queued requests alive until restart (rejected).
+- Test: tests/qt/test_fault_consent_race.cpp
+- Decision: MG-566: revocation stops every new transmission at once, keeps completed results, survives restart (the persistent grant is gone), and the transmitted body equals the minimized preview.
+- Informs: MG-566
+
+### Round 3 archive portability source (MG-567)
+
+**S925** SQLite project (2025). *Single File Database*. SQLite documentation. No DOI; <https://www.sqlite.org/onefile.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-567 research))
+
+- Claim (Single File Database (whole page)): An SQLite database is a single ordinary disk file whose format is cross-platform: it can be copied between 32-bit and 64-bit machines and between big-endian and little-endian architectures; journal files exist only during transactions.
+- Method: Official documentation.
+- Limitations / opposing findings: Does not cover application-level dependencies (paths, keys, encrypted columns) inside the file; no second Windows machine or account was used.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A song archive whose snapshot carries no absolute paths, keys or DPAPI-protected content opens unchanged in another folder, process and user profile, so it is portable to another machine.
+- Alternatives: Copying the live workspace folder (rejected: journal side files, paths).
+- Test: tests/qt/test_fault_archive_portability.cpp
+- Decision: MG-567: the archive is imported by a separate process with another user profile into a path with spaces and non-ASCII characters; the canonical state must be byte-identical; no transcript, key text or source path may travel.
+- Informs: MG-567
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6482,6 +6566,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-560 | S910, S911 |
 | MG-561 | S910, S912, S913 |
 | MG-562 | S910, S912 |
+| MG-563 | S920 (reused: S550) |
+| MG-564 | S921 (reused: S360, S368) |
+| MG-565 | S922, S923 |
+| MG-566 | S924 (reused: S435, S438) |
+| MG-567 | S925 (reused: S081) |
 
 ## Excluded candidates (not counted)
 

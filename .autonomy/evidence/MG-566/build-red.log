@@ -1,0 +1,44 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>Automatic MOC and UIC for target mock_worker
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\sample_extension.exe
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_fault_consent_race
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/tests/CMakeLists.txt
+  test_fault_consent_race.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\qt\test_fault_consent_race.cpp(167,51): error C2039: 'content': is not a member of 'mg::ai::ChatTurn' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_consent_race.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\include\midigenesis\ai\provider.h(52,8):
+      see declaration of 'mg::ai::ChatTurn'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_fault_consent_race
+  test_fault_consent_race.cpp
+  test_fault_consent_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\test_fault_consent_race.exe

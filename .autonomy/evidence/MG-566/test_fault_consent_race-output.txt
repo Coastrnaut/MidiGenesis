@@ -1,0 +1,11 @@
+********* Start testing of TestFaultConsentRace *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultConsentRace::initTestCase()
+QINFO  : TestFaultConsentRace::completedRunningQueuedThenSwitchAndRestart() MG-566 consent race (scripted loopback server, real adapter and guarded transport): 1 completed and stored, 1 ended while running by the revocation (provider.cancelled), 2 queued refused before the transport, branch switch and restart sent nothing, the persistent grant was gone after restart, the stored result was retained; server requests 3 (the last after a new explicit grant), transport attempts after revocation 0 until the new grant
+PASS   : TestFaultConsentRace::completedRunningQueuedThenSwitchAndRestart()
+QINFO  : TestFaultConsentRace::payloadMinimizedAndRedacted() MG-566 privacy: transmitted body equals the payload preview; key, path and e-mail redacted (1 secrets, 1 paths, 1 e-mails); 2 messages only; nothing sent after revocation
+PASS   : TestFaultConsentRace::payloadMinimizedAndRedacted()
+PASS   : TestFaultConsentRace::sessionGrantEndsAtRestart()
+PASS   : TestFaultConsentRace::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 464ms
+********* Finished testing of TestFaultConsentRace *********
