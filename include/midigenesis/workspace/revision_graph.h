@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,8 @@ public:
 
     std::size_t size() const { return nodes_.size(); }
     std::uint64_t maxSequence() const { return maxSequence_; }
+    // MG-389: sequences of versions removed by a recorded explicit cleanup (history.cleanup); never reported missing.
+    const std::set<std::uint64_t>& removedSequences() const { return removedSequences_; }
     const RevisionRecord* node(const RevisionId& id) const;  // nullptr when absent
     const std::vector<BranchRecord>& branches() const { return branches_; }
     std::vector<RevisionRecord> records() const;              // ascending sequence
@@ -58,6 +61,7 @@ private:
     std::map<RevisionId, RevisionRecord> nodes_;
     std::vector<BranchRecord> branches_;
     std::uint64_t maxSequence_ = 0;
+    std::set<std::uint64_t> removedSequences_;  // MG-389: removed by an explicit, recorded cleanup
 };
 
 // load + check on one snapshot; with `content`, every version is re-decoded through the verified blob store and the

@@ -639,6 +639,59 @@ QList<StudioDocument::HistoryEntry> StudioDocument::historyEntries(int limit) co
     return out;
 }
 
+QList<StudioDocument::CandidateEntry> StudioDocument::candidateEntries() const {
+    QList<CandidateEntry> out;
+    if (!ws_) return out;
+    auto list = ws::listCandidateVersions(*ws_->service);
+    if (!list.ok()) return out;
+    for (const auto& c : list.value()) {
+        QString via = c.provider ? tr(" via %1 (%2)").arg(qs(c.provider->profile), qs(c.provider->model)) : QString();
+        out.push_back(CandidateEntry{qs(c.revision.str()), qs(c.hash),
+                                     tr("Version %1 by %2%3 on %4: %5").arg(c.sequence).arg(qs(c.role), via, qs(c.branch), qs(c.reason.substr(0, 80)))});
+    }
+    return out;
+}
+
+bool StudioDocument::promoteToAlternative(const QString& revision, const QString& hash, const QString& alternative, const QString& versionName,
+                                          QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Promoting needs a song workspace."), error);
+    ws::PromotionRequest req{revision.toStdString(), hash.toStdString(), alternative.toStdString(), versionName.toStdString(),
+                             "promoted from the studio", std::nullopt};
+    auto r = ws_->service->promoteCandidate(req, ws::Actor::user());
+    if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+    ok();
+    return true;
+}
+
+std::optional<ws::StagedPromotion> StudioDocument::stagePromotion(const QString& revision, const QString& hash, QString* error) {
+    if (!ws_) {
+        fail(QStringLiteral("doc.ws.no_workspace"), tr("Promoting needs a song workspace."), error);
+        return std::nullopt;
+    }
+    auto s = ws::stagePromotion(*ws_->service, ws_->bridge->head().branch.id.str(), revision.toStdString(), hash.toStdString());
+    if (!s.ok()) {
+        fail(qs(s.error().code), qs(s.error().message), error);
+        return std::nullopt;
+    }
+    ok();
+    return std::move(s).take();
+}
+
+bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Promoting needs a song workspace."), error);
+    if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.merge.target.id, staged.merge.target.name); !g.ok())
+        return fail(qs(g.error().code), qs(g.error().message), error);
+    if (!flushPending(error)) return false;
+    auto c = ws::commitPromotion(*ws_->bridge, staged, label.toStdString());
+    if (!c.ok()) {
+        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(c.error().code), qs(c.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
 QStringList StudioDocument::versionNames() const {
     QStringList out;
     if (!ws_) return out;

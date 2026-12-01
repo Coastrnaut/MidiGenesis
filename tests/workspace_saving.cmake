@@ -179,6 +179,16 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
+    # MG-390: portable history - export/import keeps every revision, alternative, name and removed sequence; an altered
+    # manifest history is refused; older manifests verify; no transcript or key text travels.
+    mg_add_qtest(test_history_portability workspace_qt/test_history_portability.cpp)
+    target_link_libraries(test_history_portability PRIVATE mg_workspace_qt)
+    set_tests_properties(test_history_portability PROPERTIES RUN_SERIAL TRUE)
+    # MG-391: history integration gate on real files - every versions-phase operation with a reopen after each step, a
+    # stale approval across a restart, a lock bypass after a restart and an archive roundtrip.
+    mg_add_qtest(test_history_integration workspace_qt/test_history_integration.cpp)
+    target_link_libraries(test_history_integration PRIVATE mg_workspace_qt)
+    set_tests_properties(test_history_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
 
 # MG-355: portable transcript option - default archives carry no transcript bytes; "keep protected" keeps ciphertext only;

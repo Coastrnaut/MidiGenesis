@@ -77,7 +77,12 @@ std::string formatCost(const CostEstimate& c) {
 
 std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req) {
     std::size_t chars = req.system.size();
-    for (const auto& t : req.turns) chars += t.text.size() + t.role.size();
+    for (const auto& t : req.turns) {
+        chars += t.text.size() + t.role.size();
+        // Tool-loop turns: the assistant's tool calls and the tool results are sent as input too.
+        for (const auto& c : t.toolCalls) chars += c.id.size() + c.name.size() + c.input.dump().size();
+        for (const auto& r : t.toolResults) chars += r.toolUseId.size() + r.content.size();
+    }
     for (const auto& t : req.tools) chars += t.name.size() + t.description.size() + t.inputSchema.dump().size();
     if (req.outputSchema) chars += req.outputSchema->dump().size();
     const auto turns = static_cast<std::int64_t>(req.turns.size()) + 1;  // +1 for the system/tool preamble
