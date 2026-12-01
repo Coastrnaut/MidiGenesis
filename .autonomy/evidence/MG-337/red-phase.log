@@ -1,0 +1,26 @@
+﻿MG-337 red phase (stub implementation), source base 413dbf8fef9de6eab78ebd588b1ee51b5397c5b1, 2026-11-30T20:22:00.6735341-05:00
+build: test_workspace_durability and workspace_durability_core_check compiled against stubs (src/workspace/durability.cpp, setSaveTracker, durability(), setStatementHookForTest)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start  30: core.workspace_durability_standalone
+1/2 Test  #30: core.workspace_durability_standalone ...***Failed  Required regular expression not found. Regex=[workspace_durability_check: OK
+]  0.03 sec
+CHECK failed: normal.cls == DurabilityClass::Refused && normal.refusal && normal.refusal->code == "ws.store.pragma" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_durability_check.cpp:38)
+
+    Start 258: test_workspace_durability
+2/2 Test #258: test_workspace_durability ..............***Failed    0.17 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.31 sec
+
+The following tests FAILED:
+	 30 - core.workspace_durability_standalone (Failed)
+	258 - test_workspace_durability (Failed)
+ctest : Errors while running CTest
+At line:1 char:798
++ ... -phase.log; ctest --test-dir build\windows-msvc -C Release -R "worksp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

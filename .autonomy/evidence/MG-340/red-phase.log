@@ -1,0 +1,52 @@
+﻿MG-340 red phase (migration 0005 not wired; journal/store stubs), base 87e645189b9b91eb3f1fdbd845bc52b9dcf2565e, 2026-11-30T21:32:51.2412028-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start  24: core.workspace_schema_standalone
+1/6 Test  #24: core.workspace_schema_standalone .....***Failed  Required regular expression not found. Regex=[workspace_schema_check: OK
+]  0.04 sec
+CHECK failed: ms.size() >= 2 && ms.front().version == 1 && ms.front().name == "initial" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_schema_check.cpp:31)
+
+    Start  33: core.workspace_intent_standalone
+2/6 Test  #33: core.workspace_intent_standalone .....***Failed  Required regular expression not found. Regex=[workspace_intent_check: OK
+]  0.03 sec
+CHECK failed: in.ok() && in->sessionCountedMicros == 1000 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_intent_check.cpp:68)
+
+    Start 259: test_workspace_sqlite
+3/6 Test #259: test_workspace_sqlite ................***Failed    0.53 sec
+
+    Start 263: test_workspace_crash
+4/6 Test #263: test_workspace_crash .................***Failed    0.34 sec
+
+    Start 266: governance.workspace_sqlite_oracle
+5/6 Test #266: governance.workspace_sqlite_oracle ...***Failed  Required regular expression not found. Regex=[workspace_sqlite_oracle: OK
+]  0.14 sec
+FAIL user_version is not the highest migration
+FAIL missing tables ['request_journal']
+FAIL schema_migrations [(1, '6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89')] != [(1, '6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89'), (5, '8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19')]
+
+    Start 317: governance.workspace_schema_oracle
+6/6 Test #317: governance.workspace_schema_oracle ...***Failed  Required regular expression not found. Regex=[workspace_schema_oracle: OK
+]  0.02 sec
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\scripts\test_workspace_schema.py", line 120
+    ddl5 = DDL5.read_bytes().decode("utf-8").replace("
+                                                     ^
+SyntaxError: unterminated string literal (detected at line 120)
+
+
+0% tests passed, 6 tests failed out of 6
+
+Total Test time (real) =   1.26 sec
+
+The following tests FAILED:
+	 24 - core.workspace_schema_standalone (Failed)
+	 33 - core.workspace_intent_standalone (Failed)
+	259 - test_workspace_sqlite (Failed)
+	263 - test_workspace_crash (Failed)
+	266 - governance.workspace_sqlite_oracle (Failed)
+	317 - governance.workspace_schema_oracle (Failed)
+ctest : Errors while running CTest
+At line:1 char:561
++ ... ng utf8 $f; ctest --test-dir build\windows-msvc -C Release -R "worksp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
