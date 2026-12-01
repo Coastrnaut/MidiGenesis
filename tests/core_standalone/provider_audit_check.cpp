@@ -180,8 +180,40 @@ int checkDecorator() {
 
 }  // namespace
 
+// The real adapters are named "<kind>@<host:port>"; their exchanges must be audited (real Claude and LM Studio runs of
+// 2026-12-01 lost every row to ws.audit.text before the separator was mapped).
+class RealNamedProvider : public CountingProvider {
+public:
+    explicit RealNamedProvider(std::string n) : n_(std::move(n)) {}
+    std::string name() const override { return n_; }
+    bool isMock() const override { return false; }
+
+private:
+    std::string n_;
+};
+
+int checkRealAdapterNames() {
+    MemoryWorkspaceStore store;
+    CHECK(WorkspaceService::create(store, "audit").ok());
+    ProviderAuditLog log(store);
+    for (const char* n : {"claude@api.anthropic.com", "openai-compatible@127.0.0.1:1234"}) {
+        RealNamedProvider p(n);
+        auto resp = p.send(request());
+        resp.providerName.clear();  // the adapter's own name is used
+        resp.isMock = false;
+        auto e = auditEntryFromExchange(AuditBinding{"song", "melody", "prof_test"}, p, request(), resp, std::nullopt, utcNow());
+        CHECK(e.providerName.find('@') == std::string::npos && !e.mock);
+        CHECK(log.append(e).ok());
+    }
+    auto all = log.entries(10);
+    CHECK(all.ok() && all->size() == 2 && all->front().providerName == "claude/api.anthropic.com" &&
+          all->back().providerName == "openai-compatible/127.0.0.1:1234");
+    return 0;
+}
+
 int main() {
     try {
+        if (checkRealAdapterNames()) return 1;
         if (checkAppendAndValidation()) return 1;
         if (checkLinks()) return 1;
         if (checkDecorator()) return 1;
