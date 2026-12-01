@@ -41,3 +41,11 @@ target_link_libraries(energy_curve_check PRIVATE mg_core)
 mg_apply_flags(energy_curve_check)
 add_test(NAME core.energy_curve COMMAND energy_curve_check)
 set_tests_properties(core.energy_curve PROPERTIES PASS_REGULAR_EXPRESSION "energy_curve_check: OK" TIMEOUT 300)
+
+# MG-442: arrangement templates - catalog browse/filter, adaptation per-bar oracle, every catalog template validates,
+# refusals store nothing, workspace alternative branch with main unchanged, legacy file never overwrites, 100k timing.
+add_executable(arrangement_templates_check core_standalone/arrangement_templates_check.cpp)
+target_link_libraries(arrangement_templates_check PRIVATE mg_core)
+mg_apply_flags(arrangement_templates_check)
+add_test(NAME core.arrangement_templates COMMAND arrangement_templates_check)
+set_tests_properties(core.arrangement_templates PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_templates_check: OK" TIMEOUT 300)
