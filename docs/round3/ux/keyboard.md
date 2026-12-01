@@ -9,7 +9,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. The one exception is F6 or Shift+F6, which can be given back to the pane command that owns it by default. Alt plus any menu-bar access key is refused as well.
 - Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
 - Fixed baseline conflicts: Transport moved from Alt+T, which it shared with Tools, to Alt+N. The Generators export shortcut moved from Alt+E, which hid the Edit menu, to Alt+X. Twelve panels gained View > Panels commands. Quit gained Ctrl+Q, because Windows defines no standard Quit key.
-- Not covered here: piano-roll note creation and selection without a pointer (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter.
+- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
 
 ## Bindings
 
@@ -91,5 +91,32 @@ The window is divided into regions (MG-528). Tab and Shift+Tab move through the 
 ## Spoken names (MG-529)
 
 Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).
+
+## Layered piano roll (MG-530)
+
+These keys work while the layered piano roll has focus (they are scoped to it, so they never fire elsewhere). Every
+note operation has a key; each press is at most one edit through the same lock and scope checks as the mouse.
+
+| Operation | Keys | Feature |
+|---|---|---|
+| Move the note cursor (selects it) | Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord | MG-419 |
+| Extend or toggle the selection | Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all | MG-419, MG-414 |
+| Clear the selection, cancel a gesture | Esc | MG-419, MG-421 |
+| Create a note after the cursor | Ctrl+Enter (B toggles the draw tool for the pointer) | MG-420 |
+| Move pitch | Up, Down (Shift: one octave) | MG-413 |
+| Move in time | Right, Left (one grid step with snap, else one beat) | MG-413, MG-417 |
+| Resize the end edge, the start edge | Alt+Shift+Right or Left; Alt+Ctrl+Right or Left | MG-421 |
+| Velocity | + or =, - (8 steps) | MG-413 |
+| Delete | Delete, Backspace | MG-413 |
+| Copy, paste, duplicate | Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D | MG-422 |
+| Switch the active track | Alt+Down next, Alt+Up previous visible, editable track (wraps) | MG-530 |
+| Zoom, scroll, fit | Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X | MG-418 |
+
+Screen readers: the roll is a list. Each note in view is a list item named with its pitch name and number, bar and
+beat, length in beats and ticks, velocity, track number and name, and its states (note cursor, selected, locked,
+context and not editable, outside the view). Drum tracks add the General MIDI drum name. The roll's value states the
+note cursor, the selection count, the active track and how many notes are in view (at most 512 items; the cursor note
+is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
+CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
 
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.

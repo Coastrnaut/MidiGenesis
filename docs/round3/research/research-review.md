@@ -293,6 +293,8 @@ them to be non-empty.
 | S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
 | S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
+| S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
+| S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
 
 ## URL equivalences
 
