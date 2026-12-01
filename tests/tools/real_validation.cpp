@@ -196,6 +196,7 @@ public:
             d["input_upper_estimate"] = ai::estimateInputTokensUpperBound(req);
             d["tools_offered"] = static_cast<std::int64_t>(req.tools.size());
             d["turns"] = static_cast<std::int64_t>(req.turns.size());
+            d["system_chars"] = static_cast<std::int64_t>(req.system.size());
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
             appendLine(s_->wireLog, d);
@@ -244,13 +245,18 @@ public:
         if (!r.ok) {
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
+            o["failure_message"] = ai::redactText(r.failure.message, ai::PrivacyPolicy{}).substr(0, 400);
+            o["http_status"] = r.failure.httpStatus;
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
         o["utc"] = nowUtc();
         appendLine(s_->wireLog, o);
         if (s_->provider == "claude") appendLine(s_->spendFile, o);
         s_->results.push_back(o);
-        if (!r.ok || r.stopReason == ai::StopReason::Refusal || r.stopReason == ai::StopReason::Unknown) {
+        // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
+        // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
+        const bool truncated = !r.ok && r.failure.code == "response.truncated";
+        if ((!r.ok && !truncated) || r.stopReason == ai::StopReason::Refusal || r.stopReason == ai::StopReason::Unknown) {
             s_->halted = true;
             s_->haltReason = r.ok ? "stop_reason " + r.stopReasonRaw : r.failure.code;
         }
@@ -707,9 +713,10 @@ public:
         auto j = Json::parse(req.turns.front().text);
         const std::string key = j.ok() ? j.value()["task"].asString() : std::string();
         for (const auto& w : windows_)
-            if (w.key == key) req.system = systemFor(w);
+            if (w.key == key) req.system = systemFor(w) + systemSuffix_;
         return p_->send(req);
     }
+    std::string systemSuffix_;  // e.g. " /no_think" (Qwen3 soft switch), identical for every window and variant
 
 private:
     std::string systemFor(const orch::StudyWindow& w) const {
@@ -799,7 +806,8 @@ int cmdFullSong(const Args& a) {
     orch::FullSongOptions o;
     o.variant = variant;
     o.providersAreMocks = false;
-    o.workers = a.num("workers", provider == "local" ? 2 : 1);
+    o.workers = a.num("workers", 1);  // LM Studio failed parallel requests (speculative batch error), so one at a time
+    const std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
     o.maxRepairs = a.num("repairs", 2);
     o.critiqueRounds = a.num("critique", 1);
     o.maxOutputTokens = cb.maxTokens;
@@ -815,7 +823,9 @@ int cmdFullSong(const Args& a) {
             sharedChain = std::move(c).take();
             o.workers = 1;  // one pre-built chain (consent store is main-thread only), used by one worker at a time
             o.providers = [&]() -> std::unique_ptr<ai::ModelProvider> {
-                return std::make_unique<WindowContextProvider>(nullptr, sharedChain.get(), reference, windows, model);
+                auto w = std::make_unique<WindowContextProvider>(nullptr, sharedChain.get(), reference, windows, model);
+                w->systemSuffix_ = systemSuffix;
+                return w;
             };
         } else {
             o.providers = [&]() -> std::unique_ptr<ai::ModelProvider> {
@@ -825,7 +835,9 @@ int cmdFullSong(const Args& a) {
                     ++buildFailures;
                     return nullptr;
                 }
-                return std::make_unique<WindowContextProvider>(std::move(c).take(), nullptr, reference, windows, model);
+                auto w = std::make_unique<WindowContextProvider>(std::move(c).take(), nullptr, reference, windows, model);
+                w->systemSuffix_ = systemSuffix;
+                return w;
             };
         }
     }
@@ -844,6 +856,7 @@ int cmdFullSong(const Args& a) {
     out["max_tokens"] = cb.maxTokens;
     out["effort"] = cb.effort.toStdString();
     out["workers"] = o.workers;
+    out["system_suffix"] = systemSuffix;
     out["repairs"] = o.maxRepairs;
     out["critique_rounds"] = o.critiqueRounds;
     out["wall_ms"] = static_cast<std::int64_t>(wall);
