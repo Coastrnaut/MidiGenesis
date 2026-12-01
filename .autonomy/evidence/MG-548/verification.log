@@ -1,0 +1,14 @@
+# MG-548 verification (2026-12-01, worktree branch on top of cdaf4a60)
+Red phase: red-phase.log (memory_budget.h missing; tests written first)
+Release build (cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16): exit 0, /W4 /WX clean
+Full Release suite (ctest --preset windows-msvc-release -j 16): 776/777 passed; 1 failed: test_keyboard_action_map
+  (host reduced-motion default, unrelated, same as before MG-547; documented in .autonomy/evidence/MG-545/fix-verification.log)
+  New tests passed: core.memory_budget_standalone, test_memory_budget, perf.memory_budget_checker (selftest cases=8),
+  perf.memory_budget_record (rows=16), perf.memory_budget_smoke
+Qt-free core: cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16: exit 0;
+  ctest -R "memory_budget|core.jobs|workspace_autosave": 3/3 passed
+python -I scripts/research_check.py: OK (471 sources)
+Native runs: memory-first-run.log/json and memory-second-run.log/json (earlier slope criteria; kept), memory.log/json
+  (recorded; retained-growth criterion)
+Converge: converged (FR-001..FR-006, SC-001..SC-004); tasks.md unchanged by converge
+Checklists left unchecked for the lead: requirements.md 16 items, memory.md 16 items

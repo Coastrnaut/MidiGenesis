@@ -9,6 +9,7 @@
 // The legacy single-track PianoRollWidget (editors.cpp) is unchanged; the scene can represent its view.
 #include <QWidget>
 #include <QStringList>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -192,6 +193,14 @@ public:
     QWidget* renderSurface() const { return glSurface_; }
     const mg::roll::GridCache& gridCache() const { return gridCache_; }  // MG-430 (hits/misses for diagnostics)
     void simulateContextLossForTest();
+    // MG-549 render fallback. While the decision is accelerated, a 2 s timer calls recheckRenderEnvironment(): when the
+    // session has become remote (SM_REMOTESESSION or a RemoteFX session, gui::isRemoteSessionNow()) the decision is
+    // recomputed and the roll draws in software. Every accelerated -> software transition emits renderFallback(text)
+    // once; the roll never switches back by itself. Test hooks: an injected remote-session reader, and no GL surface
+    // (decision logic without a real context - simulated).
+    void recheckRenderEnvironment();
+    void setRemoteSessionReaderForTest(std::function<bool()> reader);
+    void setGlSurfaceEnabledForTest(bool enabled) { glSurfaceEnabled_ = enabled; }
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
 
@@ -216,6 +225,7 @@ signals:
     void seekRequested(mg::Tick tick);             // MG-428
     void loopRequested(mg::roll::TickRange range); // MG-428
     void loopClearRequested();                     // MG-428
+    void renderFallback(const QString& text);      // MG-549: accelerated -> software, once per transition
     void renderPathChanged();                      // MG-429  // MG-426: active track, its channel or the pitch-view choice changed
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
@@ -280,6 +290,10 @@ private:
     bool contextLostBefore_ = false;
     bool probeInjected_ = false;
     mg::roll::RenderProbe injectedProbe_;
+    bool glSurfaceEnabled_ = true;              // MG-549 test hook
+    bool remoteNow_ = false;                    // MG-549: the watch saw a remote session
+    std::function<bool()> remoteReader_;        // MG-549: empty = gui::isRemoteSessionNow
+    class QTimer* remoteTimer_ = nullptr;       // MG-549: kRemoteRecheckMs while accelerated
     void applyRenderDecision();
     void onContextLost();
     mg::roll::PlayheadView playhead_;       // MG-428

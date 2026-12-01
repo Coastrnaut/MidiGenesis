@@ -405,6 +405,11 @@ them to be non-empty.
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S815 | QThreadPool Class (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S816 | Threads and QObjects (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S817 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
+| S818 | Memory Limits for Windows and Windows Server Releases | official page | 2026-12-01 | MG-548 |
+| S819 | Detecting the Remote Desktop Services environment | official page | 2026-12-01 | MG-549 |
 | S820 | QSpinBox Class (Qt Widgets, Qt 6 documentation) | official page | 2026-12-01 | MG-457 |
 | S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |

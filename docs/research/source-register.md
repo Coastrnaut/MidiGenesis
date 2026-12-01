@@ -2406,7 +2406,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.
-- Informs: MG-407
+- Informs: MG-407, MG-549
 
 **S422** The Qt Company (2026 (Qt 6 documentation, current)). *2D Painting Example (Qt OpenGL)*. Qt documentation, examples. No DOI; <https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the example page).
 
@@ -4760,7 +4760,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
 - Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
 - Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
-- Informs: MG-542
+- Informs: MG-542, MG-548
 
 **S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
 
@@ -4772,7 +4772,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
 - Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
 - Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
-- Informs: MG-542
+- Informs: MG-542, MG-550, MG-551
 
 **S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
 
@@ -4820,7 +4820,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).
 - Test: perf.frame_budget_smoke; recorded report
 - Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
-- Informs: MG-544, MG-545
+- Informs: MG-544, MG-545, MG-551
 
 **S756** Jakob Nielsen (Nielsen Norman Group) (1993 (excerpt from Usability Engineering; page updated 2014)). *Response Times: The 3 Important Limits*. Nielsen Norman Group articles. DOI none; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.)
 
@@ -4832,7 +4832,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
 - Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
 - Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
-- Informs: MG-545
+- Informs: MG-545, MG-550, MG-551
 
 **S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
 
@@ -6034,3 +6034,63 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
 | Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
 | Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
+
+**S815** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
+
+- Claim (QThreadPool::start, tryStart, maxThreadCount, tryTake): start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.
+- Alternatives: QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).
+- Test: core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs
+- Decision: MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.
+- Informs: MG-547
+
+**S816** The Qt Company (living document (Qt 6)). *Threads and QObjects (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/threads-qobject.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.)
+
+- Claim (QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads): Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.
+- Method: Framework API documentation.
+- Limitations / opposing findings: States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).
+- Alternatives: Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).
+- Test: test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest
+- Decision: MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).
+- Informs: MG-547
+
+**S817** Microsoft (living document (page updated 2025)). *TerminateThread function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.)
+
+- Claim (TerminateThread, Remarks): Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.
+- Method: Platform API documentation.
+- Limitations / opposing findings: Windows-specific; argues against forced termination but gives no guidance on cooperative designs.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.
+- Alternatives: Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).
+- Test: core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains
+- Decision: MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.
+- Informs: MG-547
+
+**S818** Microsoft (living document (page updated 2025)). *Memory Limits for Windows and Windows Server Releases*. Microsoft Learn, Win32 memory management. DOI none; <https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.)
+
+- Claim (Memory and Address Space Limits table; Physical Memory Limits: Windows 11): A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).
+- Method: Platform documentation.
+- Limitations / opposing findings: Gives ceilings, not the RAM of a given machine; the practical bound is installed RAM plus paging file (commit limit), which varies per host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Address space is never the constraint for the studio; installed memory is, so caps are byte budgets the owner can set (16 MB to 64 GB) rather than fixed step counts.
+- Alternatives: Caps as a fraction of installed RAM (changes behaviour between machines without the owner choosing); no caps (200 copies of a 1M-note song can exceed typical RAM).
+- Test: core.memory_budget_standalone (validation range); test_memory_budget
+- Decision: MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.
+- Informs: MG-548
+
+**S819** Microsoft (living document (page updated 2025)). *Detecting the Remote Desktop Services environment*. Microsoft Learn, Win32 Remote Desktop Services. DOI none; <https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.)
+
+- Claim (IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example): Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\System\CurrentControlSet\Control\Terminal Server\GlassSessionId.
+- Method: Platform documentation with sample code.
+- Limitations / opposing findings: Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.
+- Alternatives: WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).
+- Test: test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending
+- Decision: MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.
+- Informs: MG-549
