@@ -50,6 +50,7 @@
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "semantic_icons.h"
+#include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
 #include <QActionGroup>
 #include <QGuiApplication>
@@ -895,7 +896,7 @@ void MainWindow::stopPlayback() {
 void MainWindow::saveLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     s->setValue("window/geometry", saveGeometry());
-    s->setValue("window/state", saveState());
+    s->setValue(QString::fromStdString(shell::dockStateKey(shellName().toStdString())), saveState());  // MG-406: per shell
     if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
     s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(themeChoice_).data()));  // MG-403: the choice, not the resolved theme
     s->setValue("ui/reducedMotion", reducedMotion_);
@@ -904,7 +905,7 @@ void MainWindow::saveLayout() {
 
 bool MainWindow::restoreLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
-    bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value("window/state").toByteArray());
+    bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value(QString::fromStdString(shell::dockStateKey(shellName().toStdString()))).toByteArray());
     setThemeChoice(shell::parseThemeChoice(s->value("ui/theme").toString().toStdString()), false);
     applyReducedMotion(s->value("ui/reducedMotion", MotionPreferences(settingsPath()).reduceMotion()).toBool());
     return ok;

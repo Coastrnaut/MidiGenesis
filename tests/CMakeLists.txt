@@ -929,6 +929,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-406: the default shell is Studio 2.0; the classic studio still starts behind --shell=classic.
+    add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic)
+    set_tests_properties(studio.startup_classic PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # An unknown shell name starts the default shell (with a status message) instead of failing.
+    add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
+    set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # Build-policy tests in CMake script mode (no Qt, no Python).

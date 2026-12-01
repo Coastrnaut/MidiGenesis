@@ -97,9 +97,8 @@ QString StudioDocument::revisionToken() const {
 }
 
 QString StudioDocument::displayToken() const {
-    if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
-    const QString committed = qs(ws_->bridge->token());
-    return ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
+    const QString committed = committedRevisionToken();  // MG-406: one source for both non-flushing reads
+    return ws_ && ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
 }
 
 QString StudioDocument::committedRevisionToken() const {
