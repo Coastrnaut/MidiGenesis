@@ -35,7 +35,8 @@
       "actions": [
         "action:actionUndo",
         "action:actionRedo",
-        "action:actionRetrySave"
+        "action:actionRetrySave",
+        "action:actionSwitchBranch"
       ]
     },
     {
@@ -240,6 +241,18 @@
       "mnemonic": "V",
       "shortcut": "",
       "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSwitchBranch",
+      "menu": "menu:Edit",
+      "text": "Switch branch...",
+      "objectName": "actionSwitchBranch",
+      "mnemonic": "B",
+      "shortcut": "Ctrl+Alt+B",
+      "shortcut_native": "Ctrl+Alt+B",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1600,6 +1613,20 @@
       "modal": true,
       "entries": [
         "action:actionGenerateExtension"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QInputDialog:Switch branch",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Switch branch",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::switchBranchInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5067,6 +5094,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+B",
+      "ids": [
+        "action:actionSwitchBranch"
+      ]
+    },
+    {
       "sequence": "Ctrl+F",
       "ids": [
         "shortcut:dock:dockGenerators/Ctrl+F"
@@ -5258,6 +5291,7 @@
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
@@ -5269,9 +5303,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 52,
+    "actions": 53,
     "docks": 16,
     "controls": 216,
-    "dialogs": 28
+    "dialogs": 29
   }
 }

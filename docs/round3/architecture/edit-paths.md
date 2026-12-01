@@ -19,8 +19,8 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | agent_patch | Workbench preview saved as a candidate on a draft branch | src/workspace/workbench_bridge.cpp | saveCandidate | commit | agent:workbench |
 | agent_patch | Composer session proposal saved as a candidate | src/gui/composer_session.cpp | ws::saveCandidate | commit | agent:composer |
 | agent_patch | Assistant proposal over local MCP (song.propose) | src/mcp/song_workspace_tools.cpp | ws::saveCandidate | commit | agent:assistant |
-| approval | Studio approval of a session proposal | src/workspace/document_bridge.cpp | DocumentBridge::approve | commit | user |
-| approval | Studio acceptance of a stored candidate | src/workspace/workbench_bridge.cpp | acceptStoredCandidate | commit | user |
+| approval | Studio approval of a session proposal (origin branch checked, MG-382) | src/workspace/document_bridge.cpp | DocumentBridge::approve | commit | user |
+| approval | Studio acceptance of a stored candidate (origin branch checked, MG-382) | src/workspace/workbench_bridge.cpp | acceptStoredCandidate | commit | user |
 | merge | Merge (shared command change.commit with merge parents) | src/workspace/commands.cpp | mergeParents | commit | bound by host |
 | constraints | Constraint edit (shared command change.commit) | src/workspace/commands.cpp | withConstraints | commit | bound by host |
 | manual_edit | Command-line request (midigenesis_ws command) | src/cli_ws/ws_cli.cpp | executeCommand | commit | user |
@@ -33,5 +33,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | workspace | New workspace (midigenesis_ws create and import) | src/cli_ws/ws_cli.cpp | WorkspaceService::create | create | user |
 | any | Serialized execution of the above on the writer thread | src/workspace/writer_queue.cpp | WriterQueue::enqueue | commit | as submitted |
 
-Not edit paths (readers of published snapshots): the piano roll and timeline read models, the library index
+Not edit paths: the MG-382 branch switch (StudioDocument::switchBranch, resolveSwitchTarget) writes nothing itself; it
+stores the pending edit through the autosave commit above and dirty drafts through the checkpoint path before it follows
+the target branch. Readers of published snapshots: the piano roll and timeline read models, the library index
 (MG-334), health (MG-335), exports and the MG-105 file library.

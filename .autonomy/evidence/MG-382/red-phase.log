@@ -1,0 +1,2 @@
+Red phase (MG-382): workspace_branch_switch_core_check built before the origin guard (DocumentBridge) and selection carry were implemented. Result: build failed (exit 1).
+src\workspace\workbench_bridge.cpp(82,21): error C2660: 'mg::ws::DocumentBridge::commitEnvelope': function does not take 5 arguments [build\windows-msvc\src\mg_core.vcxproj]

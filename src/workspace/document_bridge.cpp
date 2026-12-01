@@ -2,6 +2,8 @@
 // specs/327-mg-327-document-bridge/contracts/document-bridge.md.
 #include "midigenesis/workspace/document_bridge.h"
 
+#include "midigenesis/workspace/branch_switch.h"
+
 #include <set>
 
 #include "midigenesis/orchestration/workbench.h"
@@ -113,7 +115,9 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     return submit(std::move(env).take(), kind, token(), std::move(label));
 }
 
-Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label) {
+Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
+                                             const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
@@ -121,7 +125,9 @@ Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_v
     return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label));
 }
 
-Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label) {
+Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
+                                                    const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
     return submit(std::move(proposed), kind, std::string(baseToken), std::move(label));

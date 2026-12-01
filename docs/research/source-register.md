@@ -4200,6 +4200,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
 - Informs: MG-381
 
+### Round 3 persistent versions and alternatives sources (MG-382..MG-386)
+
+**S730** Git project (living document (current at access)). *git-switch documentation (DESCRIPTION, OPTIONS --merge and --discard-changes)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-switch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-382 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--merge, --conflict, --discard-changes)): Switching updates the working tree and index to the target branch so that new commits go to that branch's tip; the switch is aborted when it would lose local changes; explicit options either carry local changes over with a merge (conflicts kept for resolution) or discard them.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Describes file-based source control, not musical versions; the carry-over option is a merge, which this feature deliberately does not offer.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Saving the person's pending edit to its own branch before switching (or refusing the switch when that fails) prevents work from silently landing on the target branch.
+- Alternatives: Carrying unsaved edits to the target (a merge, MG-384 territory); discarding them (rejected: data loss).
+- Test: tests/core_standalone/workspace_branch_switch_check.cpp; tests/gui/test_studio_branch_switch.cpp
+- Decision: MG-382: a switch writes no history record; the pending edit is stored on the leaving branch first and a failed save refuses the switch; pending work of another branch is refused by one origin guard.
+- Informs: MG-382
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4550,6 +4563,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-394 | S674, S675 |
 | MG-395 | S676, S677 |
 | MG-396 | S678, S679 |
+| MG-382 | S730 |
 
 ## Excluded candidates (not counted)
 

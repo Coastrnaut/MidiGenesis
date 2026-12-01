@@ -28,6 +28,7 @@ public:
     const Composition& score() const { return head_.envelope.score; }
     std::string token() const { return head_.token.str(); }
     const std::string& branch() const { return branch_; }
+    const BranchId& branchId() const { return head_.branch.id; }  // MG-382
     bool readOnly() const { return service_->readOnly(); }
     WorkspaceService& service() { return *service_; }  // MG-329..MG-331 bridges reuse the same service
 
@@ -39,9 +40,13 @@ public:
     // The person approves a result (assistant proposal, workbench candidate) that was prepared against `baseToken`.
     // The token is passed to the service unchanged - never replaced by the current head token - so a moved head is
     // refused as stale. Errors: ws.bridge.token (empty or malformed), ws.bridge.noop, ws.service.*, ws.envelope.*.
-    Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label);
+    // MG-382: `origin` names the branch the result was prepared for; another branch is refused (ws.bridge.branch) before
+    // anything is written, even when both heads are the same version. Empty = branch unknown (stale rule only).
+    Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label,
+                                 const std::optional<BranchId>& origin = std::nullopt);
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
-    Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label);
+    Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
+                                        const std::optional<BranchId>& origin = std::nullopt);
 
     // MG-379: the undo/redo state is the branch's durable state (WorkspaceService::undoState), read on attach, after
     // every commit of this bridge and on refresh, so it is identical after a restart and shared by every front end.
