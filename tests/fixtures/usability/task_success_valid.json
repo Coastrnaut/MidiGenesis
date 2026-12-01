@@ -88,7 +88,19 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
     },
     {
      "index": 1,
@@ -156,7 +168,19 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
     },
     {
      "index": 2,
@@ -224,7 +248,19 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
     }
    ],
    "gaps": [
@@ -316,7 +352,14 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
     },
     {
      "index": 1,
@@ -368,7 +411,14 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
     },
     {
      "index": 2,
@@ -420,7 +470,14 @@
        "detail": "fixture"
       }
      ],
-     "errors": []
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
     }
    ],
    "gaps": [],

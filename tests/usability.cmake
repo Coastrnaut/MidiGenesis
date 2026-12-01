@@ -10,17 +10,25 @@ if(Python3_EXECUTABLE)
     add_test(NAME usability.task_success_checker
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                      --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/usability")
-    set_tests_properties(usability.task_success_checker PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: selftest OK cases=12" TIMEOUT 120)
+    set_tests_properties(usability.task_success_checker PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: selftest OK cases=14" TIMEOUT 120)
     add_test(NAME usability.task_success_record
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-552/task-success.json" --record
                      --require first_song,edit,arrangement,compare,restore,resume)
     set_tests_properties(usability.task_success_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=6 runs=3" TIMEOUT 120)
+    # MG-553: new-user record (no credentials met on both paths; workspace before composing met on the workspace launch,
+    # a gap owned by MG-448 on the default first launch).
+    add_test(NAME usability.new_user_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-553/new-user.json" --record --require new_user,new_user_workspace
+                     --require-acceptance "new_user:no_credentials=met;new_user:workspace_before_compose=gap;new_user_workspace:no_credentials=met;new_user_workspace:workspace_before_compose=met")
+    set_tests_properties(usability.new_user_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=2 runs=3" TIMEOUT 120)
 endif()
 
 # MG-552: the harness itself (links the studio GUI library) and a counts-only smoke of every journey (one run).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
-    add_executable(task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp)
+    add_executable(task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp
+                                        tools/task_harness/journeys_new_user.cpp)
     target_link_libraries(task_success_harness PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(task_success_harness)
@@ -30,7 +38,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                  COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:task_success_harness>"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/task_success_smoke_$<CONFIG>.json"
                          "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
-                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume"
+                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
         set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900

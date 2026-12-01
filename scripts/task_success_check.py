@@ -2,7 +2,7 @@
 """MG-552 task success report checker (contract: specs/552-mg-552-task-success-harness/contracts/task-success-report.md).
 
 Usage:
-  task_success_check.py REPORT [--require id,id] [--record]
+  task_success_check.py REPORT [--require id,id] [--record] [--require-acceptance journey:condition=status;...]
   task_success_check.py --selftest DIR
 
 The report comes from tests/tools/task_harness (scripted automation of the real studio). The checker recomputes every
@@ -19,6 +19,7 @@ SCHEMA = "mg.task.success.v1"
 COUNT_KEYS = ("clicks", "key_chords", "keystrokes", "typed_chars", "dialogs")
 OUTCOMES = ("ok", "refused_expected", "error", "gap")
 RUN_OUTCOMES = ("completed", "completed_with_gaps", "failed")
+ACCEPT = ("met", "not_met", "gap")
 CLAIMS = ("usability score", "users found", "participants", "sus score", "satisfaction score", "learnability")
 PROFILE = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]", re.IGNORECASE)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -62,7 +63,7 @@ def totals_of(steps):
     return t
 
 
-def check_report(rep, require=(), record=False):
+def check_report(rep, require=(), record=False, require_acceptance=()):
     need(rep.get("schema") == SCHEMA, "schema")
     need(rep.get("scripted") is True, "scripted flag")
     label = rep.get("label", "")
@@ -91,6 +92,8 @@ def check_report(rep, require=(), record=False):
     need(len(ids) == len(set(ids)), "duplicate journey")
     for r in require:
         need(r in ids, f"missing journey {r}")
+    for (rj, _rc, _rs) in require_acceptance:
+        need(rj in ids, f"missing journey {rj}")
     for j in journeys:
         jid = j.get("id")
         need(OWNER.match(str(j.get("feature", ""))), f"{jid}: feature")
@@ -100,6 +103,8 @@ def check_report(rep, require=(), record=False):
         first_totals = None
         stable = True
         times = []
+        acc_conds = None
+        acceptance_seen = {}
         for r in jr:
             steps = r.get("steps", [])
             need(steps, f"{jid}: run without steps")
@@ -126,6 +131,23 @@ def check_report(rep, require=(), record=False):
             oracle_fail = any(not o.get("ok") for o in oracles)
             expect = "failed" if (run_err or oracle_fail) else ("completed_with_gaps" if run_gap else "completed")
             need(r.get("outcome") == expect, f"{jid}: run outcome {r.get('outcome')} != {expect}")
+            # MG-553 acceptance records (optional per run)
+            acc = r.get("acceptance", [])
+            conds = []
+            for a in acc:
+                st, cond = a.get("status"), str(a.get("condition", "")).strip()
+                need(st in ACCEPT and cond and str(a.get("evidence", "")).strip(), f"{jid}: acceptance record")
+                need(cond not in conds, f"{jid}: acceptance condition {cond} repeated")
+                conds.append(cond)
+                if st == "not_met":
+                    need(expect == "failed", f"{jid}: acceptance {cond} not met in a run that did not fail")
+                if st == "gap":
+                    need(run_gap, f"{jid}: acceptance {cond} is a gap but the run has no gap step")
+                acceptance_seen.setdefault(cond, set()).add(st)
+            if acc_conds is None:
+                acc_conds = sorted(conds)
+            else:
+                need(sorted(conds) == acc_conds, f"{jid}: runs list different acceptance conditions")
             if expect != "failed":
                 completed += 1
             t = totals_of(steps)
@@ -159,6 +181,9 @@ def check_report(rep, require=(), record=False):
              f"{jid}: gap list")
         if record:
             need(completed == runs, f"{jid}: not completed in every run")
+        for (rj, rc, rs) in require_acceptance:
+            if rj == jid:
+                need(acceptance_seen.get(rc) == {rs}, f"{jid}: acceptance {rc} is {sorted(acceptance_seen.get(rc, set()))}, required {rs}")
     if record:
         need(not counts_only and rep.get("build_config") == "Release" and runs >= 3, "record needs a timed Release report with >= 3 runs")
     return len(journeys), runs
@@ -195,11 +220,18 @@ def main(argv):
         return 2
     path = argv[0]
     require = ()
+    require_acceptance = []
     record = False
     i = 1
     while i < len(argv):
         if argv[i] == "--require" and i + 1 < len(argv):
             require = tuple(x for x in argv[i + 1].split(",") if x)
+            i += 2
+        elif argv[i] == "--require-acceptance" and i + 1 < len(argv):
+            for item in argv[i + 1].split(";"):
+                j, rest = item.split(":", 1)
+                c, s = rest.split("=", 1)
+                require_acceptance.append((j, c, s))
             i += 2
         elif argv[i] == "--record":
             record = True
@@ -209,7 +241,7 @@ def main(argv):
             return 2
     try:
         rep = json.loads(Path(path).read_text(encoding="utf-8"))
-        n, r = check_report(rep, require, record)
+        n, r = check_report(rep, require, record, tuple(require_acceptance))
     except (Fail, OSError, ValueError, KeyError, TypeError) as e:
         print(f"task_success_check: FAIL {e}")
         return 1

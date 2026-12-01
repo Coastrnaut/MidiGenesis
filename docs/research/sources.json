@@ -13223,6 +13223,31 @@
       "informs": [
         "MG-552"
       ]
+    },
+    {
+      "id": "S932",
+      "category": "hci",
+      "title": "Local-first software: you own your data, in spite of the cloud",
+      "authors": "Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch)",
+      "year": "2019",
+      "venue": "Onward! 2019 (ACM SIGPLAN), pp. 154-178",
+      "doi": "10.1145/3359591.3359737",
+      "url": "https://www.inkandswitch.com/essay/local-first/",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of the authors' web version on 2026-12-01 (MG-553 research); citation, the seven ideals and the note on optional servers were read.",
+      "claim": "Local-first software keeps the primary copy of the data on the person's device: work responds without waiting for a server, can be read and written offline, stays accessible if the vendor disappears, is private by default and remains under the person's control; servers may hold secondary copies but are not the source of truth or required for work.",
+      "locator": "Seven ideals for local-first software; note on the role of servers",
+      "method": "Design essay with case studies and prototypes by an industrial research lab.",
+      "limitations": "Argues for an architecture; it does not measure first-run behaviour of a desktop music application and much of it concerns sync and collaboration, which MidiGenesis does not offer.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A first launch that works without any account, key or provider, and that stores the first song in a durable workspace on the person's computer before composing, keeps the song the person's from the first minute.",
+      "alternatives": "Treat an unsaved in-memory song as acceptable at first launch (rejected: work is not durable until a manual save); require a provider sign-in at first launch (rejected: offline default).",
+      "test": "task_success_harness journeys new_user and new_user_workspace; usability.new_user_record (acceptance no_credentials and workspace_before_compose)",
+      "decision": "MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.",
+      "informs": [
+        "MG-553"
+      ]
     }
   ],
   "feature_map": {
@@ -15819,6 +15844,11 @@
       "sources": [
         "S930",
         "S931"
+      ]
+    },
+    "MG-553": {
+      "sources": [
+        "S932"
       ]
     }
   },

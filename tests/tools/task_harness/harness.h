@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "mainwindow.h"
+#include "midigenesis/qt/credentials.h"
 
 class QAction;
 class QComboBox;
@@ -49,8 +50,13 @@ struct OracleRecord {
     QString detail;
 };
 
+struct AcceptanceRecord {  // MG-553: one acceptance condition of a journey run
+    QString condition, status, evidence;  // status: met | not_met | gap
+};
+
 struct RunRecord {
     int index = 0;
+    std::vector<AcceptanceRecord> acceptance;
     QString outcome;
     std::optional<double> elapsedMs;
     std::vector<StepRecord> steps;
@@ -60,10 +66,16 @@ struct RunRecord {
 
 class Harness;
 
+// MG-553: how the studio is opened before a journey. Workspace: on the run's new song workspace folder (untimed).
+// Legacy: without a workspace folder, the default first launch (untimed). Timed: not opened; the journey opens it as a
+// counted launch step.
+enum class Launch { Workspace, Legacy, Timed };
+
 struct Journey {
     QString id, title, goal, feature;
     std::function<void(Harness&)> setup;  // untimed preconditions (direct calls allowed); the studio is already open
     std::function<void(Harness&)> run;    // timed: input to the real controls, then oracles
+    Launch launch = Launch::Workspace;
 };
 
 class Harness : public QObject {
@@ -72,8 +84,12 @@ public:
     ~Harness() override;
 
     // ---- lifecycle (used by the runner and by journeys that close and reopen the studio)
-    gui::MainWindow::Options options() const;
-    gui::MainWindow& openStudio();  // on the run's song workspace folder
+    gui::MainWindow::Options options(bool withWorkspace = true) const;
+    gui::MainWindow& openStudio(bool withWorkspace = true);  // on the run's song workspace folder, or legacy (first launch)
+    // MG-553: the run's credential store counts reads and writes (it stays empty: nothing can be read back).
+    int credentialReads() const;
+    int credentialWrites() const;
+    void acceptance(const QString& condition, const QString& status, const QString& evidence);
     void closeStudio();             // normal close path (File > Quit semantics without input)
     gui::MainWindow* studio() const { return mw_.get(); }
     gui::StudioDocument* doc() const;
@@ -117,6 +133,7 @@ private:
     QString planText_;
     QTimer poll_;
     std::unique_ptr<QTemporaryDir> tmp_;
+    std::shared_ptr<qt::CredentialStore> credentials_;  // per run (survives a reopen within the run)
     std::unique_ptr<gui::MainWindow> mw_;
     RunRecord* run_ = nullptr;
     StepRecord* cur_ = nullptr;
@@ -134,6 +151,7 @@ private:
 
 // Journey registration (one function per feature).
 void registerBaseJourneys(std::vector<Journey>& out);  // MG-552: first_song, edit, arrangement, compare, restore, resume
+void registerNewUserJourneys(std::vector<Journey>& out);  // MG-553: new_user, new_user_workspace
 
 // Shared helpers for journeys.
 int noteCount(const Composition& c);

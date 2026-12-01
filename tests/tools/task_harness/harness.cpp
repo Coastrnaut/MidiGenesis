@@ -22,12 +22,20 @@ namespace mg::harness {
 
 namespace {
 
-class EmptyCredentialStore : public qt::CredentialStore {
+class CountingCredentialStore : public qt::CredentialStore {
 public:
-    std::optional<QString> read(const QString&) const override { return std::nullopt; }
-    Result<bool> write(const QString&, const QString&) override { return false; }
+    std::optional<QString> read(const QString&) const override {
+        ++reads;
+        return std::nullopt;
+    }
+    Result<bool> write(const QString&, const QString&) override {
+        ++writes;
+        return false;
+    }
     Result<bool> remove(const QString&) override { return false; }
-    QString backendName() const override { return QStringLiteral("task harness memory store (empty)"); }
+    QString backendName() const override { return QStringLiteral("task harness memory store (empty, counting)"); }
+    mutable int reads = 0;
+    int writes = 0;
 };
 
 QString clean(QString s) {
@@ -101,7 +109,10 @@ QJsonObject toJson(const RunRecord& r) {
         primary += s.primary ? 1 : 0;
     }
     for (const auto& o : r.oracles) oracles.append(QJsonObject{{"name", o.name}, {"ok", o.ok}, {"detail", o.detail}});
+    QJsonArray acceptance;
+    for (const auto& a : r.acceptance) acceptance.append(QJsonObject{{"condition", a.condition}, {"status", a.status}, {"evidence", a.evidence}});
     return {{"index", r.index},
+            {"acceptance", acceptance},
             {"outcome", r.outcome},
             {"elapsed_ms", r.elapsedMs ? QJsonValue(*r.elapsedMs) : QJsonValue()},
             {"totals", countsJson(t, primary, static_cast<int>(r.steps.size()))},
@@ -122,7 +133,7 @@ Harness::~Harness() {
     mw_.reset();
 }
 
-gui::MainWindow::Options Harness::options() const {
+gui::MainWindow::Options Harness::options(bool withWorkspace) const {
     gui::MainWindow::Options o;
     o.settingsFile = tmp_->filePath(QStringLiteral("settings.ini"));
     o.journalPath = tmp_->filePath(QStringLiteral("recovery.mgj"));
@@ -131,10 +142,10 @@ gui::MainWindow::Options Harness::options() const {
     o.manifestDir = tmp_->filePath(QStringLiteral("manifests"));  // empty: no approved endpoint, no SoundFont
     o.autosaveMs = 0;
     o.audioDevice = false;
-    o.credentialStore = std::make_shared<EmptyCredentialStore>();
+    o.credentialStore = credentials_ ? credentials_ : std::make_shared<CountingCredentialStore>();
     o.credentialTarget = QStringLiteral("MidiGenesis/task-harness");
     o.shell = QStringLiteral("studio2");
-    o.workspaceDir = songFolder();
+    o.workspaceDir = withWorkspace ? songFolder() : QString();  // empty: the default first launch (legacy song)
     return o;
 }
 
@@ -142,8 +153,24 @@ QString Harness::runFolder() const { return tmp_ ? tmp_->path() : QString(); }
 QString Harness::songFolder() const { return tmp_ ? tmp_->filePath(QStringLiteral("song")) : QString(); }
 gui::StudioDocument* Harness::doc() const { return mw_ ? mw_->document() : nullptr; }
 
-gui::MainWindow& Harness::openStudio() {
-    mw_ = std::make_unique<gui::MainWindow>(options());
+int Harness::credentialReads() const {
+    auto* c = dynamic_cast<CountingCredentialStore*>(credentials_.get());
+    return c ? c->reads : -1;
+}
+
+int Harness::credentialWrites() const {
+    auto* c = dynamic_cast<CountingCredentialStore*>(credentials_.get());
+    return c ? c->writes : -1;
+}
+
+void Harness::acceptance(const QString& condition, const QString& status, const QString& evidence) {
+    if (!run_) return;
+    run_->acceptance.push_back({condition, status, evidence});
+    if (status == QLatin1String("not_met")) oracle(QStringLiteral("acceptance %1").arg(condition), false, evidence);  // fails the run
+}
+
+gui::MainWindow& Harness::openStudio(bool withWorkspace) {
+    mw_ = std::make_unique<gui::MainWindow>(options(withWorkspace));
     mw_->setRecoveryDecider([] { return false; });
     mw_->setCloseDecider([] { return 2; });  // a refused close is visible as an oracle failure, never silent
     mw_->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::None; });
@@ -406,9 +433,14 @@ RunRecord Harness::runJourney(const Journey& j, int index, bool timed) {
     lastModal_.clear();
     tmp_ = std::make_unique<QTemporaryDir>();
     QDir().mkpath(tmp_->filePath(QStringLiteral("manifests")));
+    QDir().mkpath(tmp_->filePath(QStringLiteral("out")));
+    credentials_ = std::make_shared<CountingCredentialStore>();
     inSetup_ = true;
-    openStudio();
-    if (!doc() || !doc()->attached()) rec.errors << QStringLiteral("the studio did not attach the song workspace");
+    if (j.launch != Launch::Timed) {
+        openStudio(j.launch == Launch::Workspace);
+        if (j.launch == Launch::Workspace && (!doc() || !doc()->attached()))
+            rec.errors << QStringLiteral("the studio did not attach the song workspace");
+    }
     if (j.setup) j.setup(*this);
     inSetup_ = false;
     if (rec.errors.isEmpty()) j.run(*this);
