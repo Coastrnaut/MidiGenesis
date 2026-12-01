@@ -1,0 +1,247 @@
+// In-app role tools (MG-361). See include/midigenesis/mcp/role_tools.h and
+// specs/361-mg-361-role-context/contracts/role-context.md.
+#include "midigenesis/mcp/role_tools.h"
+
+#include <algorithm>
+#include <set>
+
+#include "midigenesis/ai/structured.h"
+#include "midigenesis/mcp/song_workspace.h"
+
+namespace mg::mcp {
+
+namespace {
+// Candidate-write tools whose result is a candidate on a new draft branch of the bound song workspace (MG-331).
+const std::set<std::string, std::less<>>& proposeAllowList() {
+    static const std::set<std::string, std::less<>> s = {"song.propose"};
+    return s;
+}
+// Fields a model must never choose: the bridge binds identity, workspace and target.
+const std::vector<std::string>& identityFields() {
+    static const std::vector<std::string> f = {"session_id", "project_id", "path", "file", "actor", "author", "user"};
+    return f;
+}
+// Keywords outside the strict subset that only bound values; the registry still enforces them in the handler.
+const std::vector<std::string>& droppedKeywords() {
+    static const std::vector<std::string> k = {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+                                               "minLength", "maxLength", "maxItems", "default"};
+    return k;
+}
+
+bool requiresField(const Json& schema, std::string_view field) {
+    for (const auto& r : schema["required"].asArray())
+        if (r.asString() == field) return true;
+    return false;
+}
+
+Json projectNode(const Json& node) {
+    if (node.isArray()) {
+        Json out = Json::array();
+        for (const auto& x : node.asArray()) out.push(projectNode(x));
+        return out;
+    }
+    if (!node.isObject()) return node;
+    Json out = Json::object();
+    const bool objectLike = node["type"].isString() ? node["type"].asString() == "object" : node.contains("properties");
+    for (const auto& [k, v] : node.asObject()) {
+        if (std::find(droppedKeywords().begin(), droppedKeywords().end(), k) != droppedKeywords().end()) continue;
+        if (k == "minItems" && v.asInt() > 1) continue;
+        if (objectLike && (k == "properties" || k == "additionalProperties" || k == "required")) continue;
+        if (k == "items" || k == "anyOf" || k == "allOf" || k == "$defs" || k == "definitions") {
+            if (k == "$defs" || k == "definitions") {
+                Json defs = Json::object();
+                for (const auto& [dk, dv] : v.asObject()) defs[dk] = projectNode(dv);
+                out[k] = defs;
+            } else {
+                out[k] = projectNode(v);
+            }
+            continue;
+        }
+        out[k] = v;
+    }
+    if (objectLike) {
+        // Nested objects keep only their required properties (nested optional ones take the tool's defaults).
+        Json props = Json::object();
+        Json req = Json::array();
+        for (const auto& r : node["required"].asArray()) {
+            const std::string name = r.asString();
+            if (node["properties"].contains(name)) {
+                props[name] = projectNode(node["properties"][name]);
+                req.push(Json(name));
+            }
+        }
+        out["properties"] = props;
+        out["required"] = req;
+        out["additionalProperties"] = Json(false);
+    }
+    return out;
+}
+
+bool validProviderName(std::string_view n) {
+    if (n.empty() || n.size() > 64) return false;
+    return std::all_of(n.begin(), n.end(), [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    });
+}
+
+orch::ToolClass classOf(ToolAdmission a) {
+    switch (a) {
+        case ToolAdmission::Read: return orch::ToolClass::Read;
+        case ToolAdmission::Analyze: return orch::ToolClass::Analyze;
+        default: return orch::ToolClass::Propose;
+    }
+}
+
+void validateOne(const ToolRegistry& registry, const orch::RoleToolSet& set, std::vector<RoleToolIssue>& issues) {
+    auto add = [&](const std::string& tool, const char* code, std::string message) {
+        issues.push_back({set.role, tool, code, std::move(message)});
+    };
+    int strict = 0, optional = 0, unions = 0;
+    std::set<std::string> names;
+    for (const auto& e : set.tools) {
+        const ToolSpec* spec = registry.find(e.tool);
+        if (!spec) {
+            add(e.tool, "unknown", "no tool '" + e.tool + "' in the in-app registry");
+            continue;
+        }
+        const ToolAdmission a = classifyTool(*spec);
+        if (a == ToolAdmission::Inadmissible) {
+            add(e.tool, "inadmissible", "'" + e.tool + "' is not a read, analyze or propose tool for in-app roles");
+            continue;
+        }
+        if (classOf(a) != e.cls)
+            add(e.tool, "class", "'" + e.tool + "' is " + std::string(toolAdmissionName(a)) + ", the table says " +
+                                     std::string(orch::toolClassName(e.cls)));
+        const std::string pname = providerToolName(e.tool);
+        if (!validProviderName(pname)) add(e.tool, "name", "provider name '" + pname + "' is invalid");
+        if (!names.insert(pname).second) add(e.tool, "name", "provider name '" + pname + "' is used twice");
+        auto projected = strictProjection(spec->inputSchema, e.optional);
+        if (!projected.ok()) {
+            add(e.tool, "optional", projected.error().message);
+            continue;
+        }
+        const auto rep = ai::checkProviderSchema(projected.value());
+        if (!rep.ok) add(e.tool, "schema", rep.problems.empty() ? std::string("unsupported schema") : rep.problems.front());
+        for (const auto& f : identityFields())
+            if (projected.value()["properties"].contains(f)) add(e.tool, "identity", "'" + e.tool + "' would let the model choose '" + f + "'");
+        ++strict;
+        optional += rep.optionalParameters;
+        unions += rep.unionParameters;
+    }
+    if (strict > ai::kMaxStrictTools) add("", "limits", "more than 20 strict tools");
+    if (optional > ai::kMaxOptionalParameters) add("", "limits", std::to_string(optional) + " optional parameters exceed 24");
+    if (unions > ai::kMaxUnionParameters) add("", "limits", std::to_string(unions) + " union-typed parameters exceed 16");
+}
+}  // namespace
+
+ToolRegistry inAppRegistry() {
+    ToolRegistry r = builtinRegistry();
+    registerSongWorkspaceTools(r);
+    return r;
+}
+
+std::string_view toolAdmissionName(ToolAdmission a) {
+    switch (a) {
+        case ToolAdmission::Read: return "read";
+        case ToolAdmission::Analyze: return "analyze";
+        case ToolAdmission::Propose: return "propose";
+        case ToolAdmission::Inadmissible: return "inadmissible";
+    }
+    return "inadmissible";
+}
+
+ToolAdmission classifyTool(const ToolSpec& spec) {
+    if (containsForbiddenToken(spec.name)) return ToolAdmission::Inadmissible;
+    // Tools of the stdio file workspace (projects opened from disk roots) are not for in-app tasks.
+    for (const char* f : {"session_id", "project_id"})
+        if (requiresField(spec.inputSchema, f) || spec.inputSchema["properties"].contains(f)) return ToolAdmission::Inadmissible;
+    std::set<std::string> caps(spec.capabilities.begin(), spec.capabilities.end());
+    switch (spec.sideEffect) {
+        case SideEffect::ReadOnly: {
+            if (caps.empty()) return ToolAdmission::Inadmissible;
+            for (const auto& c : caps)
+                if (c != "score.read" && c != "catalog.read" && c != "mgl.read") return ToolAdmission::Inadmissible;
+            return caps.count("score.read") ? ToolAdmission::Read : ToolAdmission::Analyze;
+        }
+        case SideEffect::CandidateWrite:
+            if (caps == std::set<std::string>{"candidate.write"} && proposeAllowList().count(spec.name)) return ToolAdmission::Propose;
+            return ToolAdmission::Inadmissible;
+        case SideEffect::ProjectMutation:
+        case SideEffect::Export:
+            return ToolAdmission::Inadmissible;
+    }
+    return ToolAdmission::Inadmissible;
+}
+
+std::string providerToolName(std::string_view mcpName) {
+    std::string out(mcpName);
+    std::replace(out.begin(), out.end(), '.', '_');
+    return out;
+}
+
+Result<Json> strictProjection(const Json& inputSchema, const std::vector<std::string>& optional) {
+    // Project like a nested object (required properties only), then add the listed optional parameters.
+    std::set<std::string> required;
+    for (const auto& r : inputSchema["required"].asArray()) required.insert(r.asString());
+    for (const auto& o : optional) {
+        if (!inputSchema["properties"].contains(o) || required.count(o))
+            return Result<Json>::fail("mcp.roletools.optional", "'" + o + "' is not an optional parameter of this tool");
+    }
+    Json top = projectNode(inputSchema);
+    for (const auto& o : optional) top["properties"][o] = projectNode(inputSchema["properties"][o]);
+    return top;
+}
+
+std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, const std::vector<orch::RoleToolSet>& sets) {
+    std::vector<RoleToolIssue> issues;
+    for (const auto& p : orch::roleToolSetProblems(sets)) issues.push_back({"", "", "core", p});
+    for (const auto& s : sets) validateOne(registry, s, issues);
+    return issues;
+}
+
+Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
+                                                         RoleToolRun& run) {
+    const orch::RoleToolSet* set = orch::roleToolSet(role);
+    if (!set) return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.role", "unknown role '" + std::string(role) + "'");
+    std::vector<RoleToolIssue> issues;
+    validateOne(registry, *set, issues);
+    if (!issues.empty())
+        return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.invalid", issues.front().tool + ": " + issues.front().message);
+    auto head = song.snapshot("main");
+    if (!head.ok()) return head.error();
+    run.mainToken = head.value().token.str();
+    std::vector<ai::ClientTool> tools;
+    for (const auto& e : set->tools) {
+        const ToolSpec* spec = registry.find(e.tool);
+        ai::ClientTool t;
+        t.definition.name = providerToolName(e.tool);
+        t.definition.description = spec->description;
+        t.definition.inputSchema = strictProjection(spec->inputSchema, e.optional).value();
+        t.definition.strict = true;
+        const std::string name = e.tool;
+        const bool propose = e.cls == orch::ToolClass::Propose;
+        t.handler = [&registry, &song, &run, name, propose](const Json& input) -> ai::ToolOutcome {
+            if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
+            ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
+            ctx.songWorkspace = &song;
+            auto out = registry.call(name, input, ctx);  // validates the full registry schema
+            if (!out) return {false, "unknown tool"};
+            run.calls.push_back(name);
+            auto after = song.snapshot("main");
+            if (!after.ok() || after.value().token.str() != run.mainToken) {
+                run.mainChanged = true;
+                return {false, "mcp.roletools.main_changed: the main branch changed during this run"};
+            }
+            if (propose && !out->isError) {
+                const Json& s = out->structured;
+                run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
+                                         s["base_revision"].asString()});
+            }
+            return {!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+        };
+        tools.push_back(std::move(t));
+    }
+    return tools;
+}
+
+}  // namespace mg::mcp
