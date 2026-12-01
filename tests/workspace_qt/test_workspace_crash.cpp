@@ -3,7 +3,11 @@
 // QProcess::kill (TerminateProcess on Windows), then reopens the file in this process and checks what survived:
 //   receipt-after-commit   the proposal is available with exactly the candidate and envelope hashes the child reported
 //   receipt-before-commit  no candidate exists; recovery marks the attempt uncertain (idempotently) and sends nothing
+//   intent-committed       (MG-340) the attempt is still "intent"; reopening sends nothing; it can be sent exactly once
+//   dispatch-marked        (MG-340) recovery marks it uncertain; it can never be dispatched again; nothing was sent
+//   after-send             (MG-340) one request in the log; reopening adds none; it can never be dispatched again
 // Process-kill evidence only: no power cut or drive-cache behaviour is simulated or claimed.
+#include <QFile>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -49,7 +53,55 @@ class TestWorkspaceCrash : public QObject {
 
     std::string path(const QTemporaryDir& d) const { return d.filePath(QStringLiteral("workspace.sqlite")).toUtf8().toStdString(); }
 
+    static int requestCount(const std::string& db) {
+        QFile f(QString::fromStdString(db + ".requests.log"));
+        if (!f.open(QIODevice::ReadOnly)) return 0;
+        return static_cast<int>(f.readAll().count('\n'));
+    }
+    static mg::Status appendRequest(const std::string& db, const DispatchPermit& p) {
+        QFile f(QString::fromStdString(db + ".requests.log"));
+        if (!f.open(QIODevice::Append)) return mg::Status::fail("test.log", "cannot open request log");
+        f.write(QByteArray::fromStdString(p.attempt().str() + "\n"));
+        return mg::okStatus();
+    }
+
+    // Reopen after the kill, recover, and check the restart rules common to the MG-340 kill points.
+    void checkRestart(const QString& scenario, int sentBefore, DispatchState afterRecover) {
+        QTemporaryDir dir;
+        const std::string db = path(dir);
+        const mg::Json reported = runAndKill(QString::fromStdString(db), scenario);
+        QVERIFY(reported.isObject());
+        QCOMPARE(requestCount(db), sentBefore);
+        auto store = SqliteWorkspaceStore::open(db);
+        QVERIFY(store.ok());
+        QVERIFY(store.value()->integrityProblems().value().empty());
+        RequestJournal journal(*store.value());
+        const auto session = SessionId::parse(reported["session"].asString()).value();
+        QCOMPARE(journal.budgetUsage(session).value().countedMicros, reported["counted"].asInt());  // durable budget
+        auto rec = journal.recover();
+        QVERIFY(rec.ok());
+        QCOMPARE(requestCount(db), sentBefore);  // reopening and recovery send nothing
+        const auto att = AttemptId::parse(reported["attempt"].asString()).value();
+        QCOMPARE(store.value()->read().value()->attempt(att).value()->state, afterRecover);
+        QCOMPARE(journal.budgetUsage(session).value().countedMicros, reported["counted"].asInt());
+        auto send = [&](const DispatchPermit& p) { return appendRequest(db, p); };
+        if (afterRecover == DispatchState::Intent) {
+            QVERIFY(journal.dispatch(att, send).ok());  // the never-sent request is sent exactly once, on request
+            QCOMPARE(requestCount(db), sentBefore + 1);
+            QCOMPARE(journal.dispatch(att, send).error().code, std::string("ws.journal.state"));
+            QCOMPARE(requestCount(db), sentBefore + 1);
+        } else {
+            QCOMPARE(journal.dispatch(att, send).error().code, std::string("ws.journal.state"));  // never twice
+            QCOMPARE(journal.beginDispatch(att).error().code, std::string("ws.journal.state"));
+            QCOMPARE(requestCount(db), sentBefore);
+        }
+    }
+
 private slots:
+    void killAfterIntentNeverSendsOnRestart() { checkRestart(QStringLiteral("intent-committed"), 0, DispatchState::Intent); }
+    void killAfterDispatchMarkNeverRedispatches() { checkRestart(QStringLiteral("dispatch-marked"), 0, DispatchState::Uncertain); }
+    void killAfterSendNeverRedispatches() { checkRestart(QStringLiteral("after-send"), 1, DispatchState::Uncertain); }
+
     void killAfterReceiptCommitRestoresExactCandidate() {
         QTemporaryDir dir;
         const mg::Json reported = runAndKill(QString::fromStdString(path(dir)), QStringLiteral("receipt-after-commit"));

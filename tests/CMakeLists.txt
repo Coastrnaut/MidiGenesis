@@ -200,6 +200,13 @@ mg_apply_flags(workspace_receipt_core_check)
 add_test(NAME core.workspace_receipt_standalone COMMAND workspace_receipt_core_check)
 set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
 
+# MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
+add_executable(workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
+target_link_libraries(workspace_intent_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_intent_core_check)
+add_test(NAME core.workspace_intent_standalone COMMAND workspace_intent_core_check)
+set_tests_properties(core.workspace_intent_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_intent_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)

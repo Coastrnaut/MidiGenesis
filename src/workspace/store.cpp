@@ -88,6 +88,32 @@ std::optional<DispatchState> dispatchStateFromName(std::string_view n) {
         if (dispatchStateName(v) == n) return v;
     return std::nullopt;
 }
+std::string_view responseStateName(ResponseState v) {
+    switch (v) {
+        case ResponseState::None: return "none";
+        case ResponseState::Incomplete: return "incomplete";
+        case ResponseState::Complete: return "complete";
+    }
+    return "none";
+}
+std::string_view resolutionName(Resolution v) {
+    switch (v) {
+        case Resolution::Send: return "send";
+        case Resolution::Retry: return "retry";
+        case Resolution::Abandon: return "abandon";
+    }
+    return "send";
+}
+std::optional<ResponseState> responseStateFromName(std::string_view n) {
+    for (ResponseState v : {ResponseState::None, ResponseState::Incomplete, ResponseState::Complete})
+        if (responseStateName(v) == n) return v;
+    return std::nullopt;
+}
+std::optional<Resolution> resolutionFromName(std::string_view n) {
+    for (Resolution v : {Resolution::Send, Resolution::Retry, Resolution::Abandon})
+        if (resolutionName(v) == n) return v;
+    return std::nullopt;
+}
 std::string_view sessionModeName(SessionMode v) { return toTable(kSessionModes, v); }
 std::string_view sessionStatusName(SessionStatus v) { return toTable(kSessionStatuses, v); }
 std::string_view taskStatusName(TaskStatus v) { return toTable(kTaskStatuses, v); }
@@ -127,6 +153,7 @@ struct MemoryWorkspaceStore::State {
     std::map<AttemptId, AttemptRecord> attempts;
     std::vector<AttemptId> attemptOrder;
     std::vector<ProposalId> proposalOrder;
+    std::map<AttemptId, JournalEntry> journal;  // MG-340
 };
 
 namespace {
@@ -244,6 +271,17 @@ public:
         }
         return out;
     }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            const auto& a = st().attempts.at(id);
+            auto t = st().tasks.find(a.task);
+            if (t != st().tasks.end() && t->second.session == session) out.push_back(a);
+        }
+        return out;
+    }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
         for (const auto& [cid, c] : st().candidates)
             if (c.attempt && *c.attempt == id) return std::optional<CandidateRecord>(c);
@@ -292,6 +330,32 @@ public:
             if (!state || a.state == *state) out.push_back(a);
         }
         return out;
+    }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            const auto& a = st().attempts.at(id);
+            auto t = st().tasks.find(a.task);
+            if (t != st().tasks.end() && t->second.session == session) out.push_back(a);
+        }
+        return out;
+    }
+    Status insertJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        if (auto s = checkJournal(e); !s.ok()) return s;
+        if (s_.journal.count(e.attempt)) return fail("ws.store.constraint", "journal entry exists");
+        s_.journal.emplace(e.attempt, e);
+        return okStatus();
+    }
+    Status updateJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        if (auto s = checkJournal(e); !s.ok()) return s;
+        auto it = s_.journal.find(e.attempt);
+        if (it == s_.journal.end()) return fail("ws.store.constraint", "no journal entry");
+        it->second = e;
+        return okStatus();
     }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
         for (const auto& [cid, c] : st().candidates)
@@ -474,6 +538,16 @@ private:
         return false;
     }
     bool attemptExists(const AttemptId& id) const { return s_.attempts.count(id) != 0; }
+    Status checkJournal(const JournalEntry& e) const {
+        if (!s_.attempts.count(e.attempt)) return fail("ws.store.constraint", "journal attempt does not exist");
+        if (e.retryOf && (!s_.attempts.count(*e.retryOf) || *e.retryOf == e.attempt))
+            return fail("ws.store.constraint", "journal retry_of must name another existing attempt");
+        if (e.requestDigest.size() != 64 ||
+            !std::all_of(e.requestDigest.begin(), e.requestDigest.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }))
+            return fail("ws.store.constraint", "request digest must be 64 lowercase hex characters");
+        if (e.resolvedBy && (e.resolvedBy->empty() || e.resolvedBy->size() > 32)) return fail("ws.store.constraint", "resolved_by out of bounds");
+        return okStatus();
+    }
     Status checkAttemptFields(std::int64_t reserved, const Usage& u, const std::optional<std::string>& responseHash) const {
         if (reserved < 0) return fail("ws.store.constraint", "reserved budget must be >= 0");
         const bool anyUsage = u.inputTokens || u.outputTokens || u.costMicros;

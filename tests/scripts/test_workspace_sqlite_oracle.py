@@ -21,10 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DDL = ROOT / "src" / "workspace" / "schema" / "0001_initial.sql"
+SCHEMA_DIR = ROOT / "src" / "workspace" / "schema"
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-          "view_preferences"}
+          "view_preferences", "request_journal"}
 
 
 def main() -> int:
@@ -45,14 +45,16 @@ def main() -> int:
     one = lambda sql: con.execute(sql).fetchone()[0]
     check(one("PRAGMA journal_mode") == "wal", "journal_mode is not wal")
     check(one("PRAGMA application_id") == 1296520011, "application_id mismatch")
-    check(one("PRAGMA user_version") == 1, "user_version is not 1")
+    # Every migration file NNNN_*.sql is recorded with the SHA-256 of its LF-normalised text; user_version = highest.
+    files = sorted(SCHEMA_DIR.glob("[0-9][0-9][0-9][0-9]_*.sql"))
+    expected_migrations = [(int(f.name[:4]), hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()) for f in files]
+    check(one("PRAGMA user_version") == expected_migrations[-1][0], "user_version is not the highest migration")
     check(one("PRAGMA integrity_check") == "ok", "integrity_check failed")
     check(con.execute("PRAGMA foreign_key_check").fetchall() == [], "foreign_key_check reported violations")
     tables = {r[0] for r in con.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
     check(TABLES <= tables, f"missing tables {sorted(TABLES - tables)}")
-    ddl = DDL.read_bytes().decode("utf-8").replace("\r\n", "\n")
-    rec = con.execute("SELECT version, sha256 FROM schema_migrations").fetchall()
-    check(rec == [(1, hashlib.sha256(ddl.encode("utf-8")).hexdigest())], f"schema_migrations {rec}")
+    rec = con.execute("SELECT version, sha256 FROM schema_migrations ORDER BY version").fetchall()
+    check(rec == expected_migrations, f"schema_migrations {rec} != {expected_migrations}")
 
     blobs = con.execute("SELECT hash, kind, size, data FROM blobs").fetchall()
     for h, kind, size, data in blobs:

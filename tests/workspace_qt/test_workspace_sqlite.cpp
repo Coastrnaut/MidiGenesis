@@ -383,6 +383,49 @@ private slots:
         QVERIFY(!p.ok());
         QCOMPARE(p.error().code, std::string("ws.schema.pin"));
     }
+
+    // MG-340: a workspace written before migration 0005 (schema v1) is upgraded in place on open; its versions survive.
+    void upgradesVersionOneWorkspaceInPlace() {
+        QTemporaryDir dir;
+        std::string head;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "old song");
+            QVERIFY(svc.ok());
+            QVERIFY(svc->commit(change(svc->snapshot("main").value(), scoreWith(2)), Actor::user()).ok());
+            head = svc->snapshot("main").value().token.str();
+        }
+        {  // Turn the file back into a schema-1 workspace (test-only tampering through a separate connection).
+            Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 1")));
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 1")));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+        auto diag = store.value()->diagnostics();
+        QVERIFY(diag.ok());
+        QCOMPARE(diag->userVersion, kSchemaVersion);
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QCOMPARE(svc->snapshot("main").value().token.str(), head);
+        QVERIFY(store.value()->integrityProblems().value().empty());
+        // A read-only open of a schema-1 file refuses (it would need the upgrade).
+        QTemporaryDir dir2;
+        { QVERIFY(SqliteWorkspaceStore::open(utf8(dbPath(dir2))).ok()); }
+        {
+            Raw raw(dbPath(dir2));
+            QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 1")));
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 1")));
+        }
+        SqliteOptions ro;
+        ro.readOnly = true;
+        auto r = SqliteWorkspaceStore::open(utf8(dbPath(dir2)), ro);
+        QVERIFY(!r.ok());
+        QCOMPARE(r.error().code, std::string("ws.store.read_only"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestWorkspaceSqlite)

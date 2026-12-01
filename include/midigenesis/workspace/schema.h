@@ -15,7 +15,8 @@
 
 namespace mg::ws {
 
-inline constexpr int kSchemaVersion = 1;
+// MG-340: migrations 1 and 5 on this branch; 2..4 (provider budget/audit/transcripts) merge in from another branch.
+inline constexpr int kSchemaVersion = 5;
 inline constexpr std::int32_t kApplicationId = 1296520011;  // 0x4D47574B "MGWK"
 inline constexpr const char* kMinSqliteVersion = "3.37.0";
 
@@ -25,7 +26,7 @@ struct Migration {
     std::string_view sql;
     std::string_view sha256;  // pinned hash of `sql`
 };
-// Ordered list of migrations (version 1..kSchemaVersion).
+// Migrations ordered by strictly increasing version; the last one is kSchemaVersion (versions may have gaps).
 const std::vector<Migration>& migrations();
 
 // Migrations to run on a database at `currentVersion` (0 = empty). Errors: ws.schema.newer (database written by a

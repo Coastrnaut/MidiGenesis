@@ -182,6 +182,10 @@ public:
     mg::Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return in_->candidateForAttempt(id); }
     mg::Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> s, std::size_t l) override { return in_->proposals(s, l); }
     mg::Status insertAttempt(const AttemptRecord& a) override { return in_->insertAttempt(a); }
+    mg::Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return in_->journalEntry(id); }
+    mg::Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& s) override { return in_->attemptsForSession(s); }
+    mg::Status insertJournalEntry(const JournalEntry& e) override { return in_->insertJournalEntry(e); }
+    mg::Status updateJournalEntry(const JournalEntry& e) override { return in_->updateJournalEntry(e); }
     mg::Status transitionAttempt(const AttemptId& id, DispatchState e, DispatchState n, const Usage& u, const std::optional<std::string>& h,
                                  UtcTime at) override {
         return in_->transitionAttempt(id, e, n, u, h, at);

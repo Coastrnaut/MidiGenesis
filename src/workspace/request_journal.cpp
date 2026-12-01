@@ -235,4 +235,130 @@ Result<AvailableProposal> RequestJournal::proposal(const ProposalId& id) {
     return AvailableProposal{*p.value(), *c.value(), std::move(env).take(), envHash};
 }
 
+// ---------------- MG-340 request intent ----------------
+
+namespace {
+bool isDigest(const std::string& d) {
+    return d.size() == 64 && std::all_of(d.begin(), d.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+}
+
+Result<BudgetUsage> usageOf(StoreReader& rd, const SessionId& session) {
+    auto attempts = rd.attemptsForSession(session);
+    if (!attempts.ok()) return attempts.error();
+    BudgetUsage u;
+    for (const auto& a : attempts.value()) {
+        auto e = rd.journalEntry(a.id);
+        if (!e.ok()) return e.error();
+        u.countedMicros += countedMicros(a, e.value());
+        if (a.state == DispatchState::Intent || a.state == DispatchState::Dispatched || a.state == DispatchState::Uncertain)
+            u.reservedOpenMicros += a.reservedBudgetMicros;
+        if (a.usage.known && a.usage.costMicros) u.knownSpentMicros += *a.usage.costMicros;
+        ++u.attempts;
+    }
+    return u;
+}
+}  // namespace
+
+std::int64_t countedMicros(const AttemptRecord& a, const std::optional<JournalEntry>& e) {
+    switch (a.state) {
+        case DispatchState::Intent:
+        case DispatchState::Dispatched:
+        case DispatchState::Uncertain: return a.reservedBudgetMicros;
+        case DispatchState::Completed:
+        case DispatchState::Failed:
+            return a.usage.known && a.usage.costMicros ? *a.usage.costMicros : a.reservedBudgetMicros;
+        case DispatchState::Cancelled:
+            // A request that was ever dispatched may have been billed: it keeps counting its reservation.
+            return e && e->dispatchedAt ? (a.usage.known && a.usage.costMicros ? *a.usage.costMicros : a.reservedBudgetMicros) : 0;
+    }
+    return a.reservedBudgetMicros;
+}
+
+Result<Intent> RequestJournal::recordIntent(const IntentInput& in) {
+    using R = Result<Intent>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (tracker_ && !tracker_->criticalPersistenceAvailable())
+        return R::fail("ws.journal.persistence", "saving is failing; no paid request is started until a save succeeds");
+    if (!isDigest(in.requestDigest)) return R::fail("ws.journal.invalid", "request digest must be 64 lowercase hex characters");
+    if (in.reserveMicros < 0) return R::fail("ws.journal.invalid", "a reservation cannot be negative");
+    if (in.budgetLimitMicros && *in.budgetLimitMicros < 0) return R::fail("ws.journal.invalid", "a budget limit cannot be negative");
+    auto attemptId = ids_->next<IdKind::Attempt>();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!attemptId.ok()) return attemptId.error();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto task = w.task(in.task);
+    if (!task.ok()) return task.error();
+    if (!task.value()) return R::fail("ws.journal.not_found", "no task " + in.task.str());
+    if (in.retryOf) {
+        auto prev = w.attempt(*in.retryOf);
+        if (!prev.ok()) return prev.error();
+        if (!prev.value()) return R::fail("ws.journal.not_found", "no attempt " + in.retryOf->str() + " to retry");
+    }
+    auto usage = usageOf(w, task.value()->session);
+    if (!usage.ok()) return usage.error();
+    const std::int64_t counted = usage->countedMicros + in.reserveMicros;
+    if (in.budgetLimitMicros && counted > *in.budgetLimitMicros)
+        return R::fail("ws.journal.budget", "the reservation of " + std::to_string(in.reserveMicros) + " would raise the session's usage to " +
+                                                std::to_string(counted) + " above its limit of " + std::to_string(*in.budgetLimitMicros));
+    const UtcTime t = now();
+    AttemptRecord a{attemptId.value(), in.task, DispatchState::Intent, in.reserveMicros, {}, std::nullopt, t, t};
+    JournalEntry e{a.id, in.billable, in.requestDigest, in.retryOf, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
+    if (auto s = w.insertAttempt(a); !s.ok()) return s.error();
+    if (auto s = w.insertJournalEntry(e); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "attempt.intent", a.id.str(),
+                   payload({{"billable", Json(in.billable)}, {"reserved_micros", Json(in.reserveMicros)},
+                            {"retry_of", in.retryOf ? Json(in.retryOf->str()) : Json()}, {"task", Json(in.task.str())}}),
+                   t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return Intent{a.id, ev.id, counted};
+}
+
+Result<DispatchPermit> RequestJournal::beginDispatch(const AttemptId& attempt) {
+    using R = Result<DispatchPermit>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto a = w.attempt(attempt);
+    if (!a.ok()) return a.error();
+    if (!a.value()) return R::fail("ws.journal.not_found", "no attempt " + attempt.str());
+    if (a.value()->state != DispatchState::Intent)
+        return R::fail("ws.journal.state", "attempt " + attempt.str() + " is " + std::string(dispatchStateName(a.value()->state)) +
+                                               "; only a recorded, never-sent intent can be dispatched (once)");
+    auto e = w.journalEntry(attempt);
+    if (!e.ok()) return e.error();
+    if (!e.value()) return R::fail("ws.journal.not_found", "attempt " + attempt.str() + " has no recorded intent");
+    const UtcTime t = now();
+    JournalEntry entry = *e.value();
+    entry.dispatchedAt = t;
+    entry.updatedAt = t;
+    if (auto s = w.transitionAttempt(attempt, DispatchState::Intent, DispatchState::Dispatched, a.value()->usage, std::nullopt, t); !s.ok())
+        return s.error();
+    if (auto s = w.updateJournalEntry(entry); !s.ok()) return s.error();
+    if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Running, "", t); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "attempt.dispatched", attempt.str(), payload({{"attempt", Json(attempt.str())}}), t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return DispatchPermit(attempt, entry.requestDigest);
+}
+
+Status RequestJournal::dispatch(const AttemptId& attempt, const std::function<Status(const DispatchPermit&)>& send) {
+    auto permit = beginDispatch(attempt);
+    if (!permit.ok()) return permit.error();  // nothing was sent
+    if (!send) return Status::fail("ws.journal.invalid", "no sender");
+    return send(permit.value());
+}
+
+Result<BudgetUsage> RequestJournal::budgetUsage(const SessionId& session) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return usageOf(*rd.value(), session);
+}
+
 }  // namespace mg::ws

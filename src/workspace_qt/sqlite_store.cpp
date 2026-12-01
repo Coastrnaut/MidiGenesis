@@ -10,6 +10,7 @@
 #include <QString>
 #include <QVariant>
 
+#include <algorithm>
 #include <atomic>
 #include <initializer_list>
 #include <sstream>
@@ -85,7 +86,8 @@ std::optional<Error> hookAfter(const Impl& impl, const std::string& sql) {
 }
 
 // The only place SQL with values is executed: constant SQL text + bound parameters.
-Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_list<QVariant> binds = {}) {
+template <class Binds>
+Result<QSqlQuery> runSqlWith(const Impl& impl, const char* sql, const Binds& binds) {
     if (auto t = threadCheck(impl); !t.ok()) return t.error();
     if (auto f = hookFault(impl, sql)) return *f;
     QSqlQuery q(impl.db());
@@ -96,6 +98,9 @@ Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_lis
     if (auto f = hookAfter(impl, sql)) return *f;
     return q;
 }
+Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_list<QVariant> binds = {}) { return runSqlWith(impl, sql, binds); }
+// MG-340: same, with bind values assembled by a helper (still constant SQL text).
+Result<QSqlQuery> runSql(const Impl& impl, const char* sql, const std::vector<QVariant>& binds) { return runSqlWith(impl, sql, binds); }
 
 // Constant statements without values (transaction control, pragmas, embedded migration DDL).
 Status runPlain(const Impl& impl, const QString& sql) {
@@ -538,6 +543,69 @@ Result<std::vector<ProposalRecord>> readProposals(const Impl& impl, std::optiona
     return out;
 }
 
+// ---------------- MG-340 request journal ----------------
+
+QVariant optTime(const std::optional<UtcTime>& t) { return t ? timeText(*t) : QVariant(QMetaType::fromType<QString>()); }
+
+// Bind values in column order; `idLast` puts attempt_id last (UPDATE ... WHERE attempt_id = ?).
+std::vector<QVariant> journalValues(const JournalEntry& e, bool idLast) {
+    std::vector<QVariant> v{integer(e.billable ? 1 : 0), text(e.requestDigest),
+                            optText(e.retryOf ? std::optional<std::string>(e.retryOf->str()) : std::nullopt), optTime(e.dispatchedAt),
+                            text(std::string(responseStateName(e.responseState))),
+                            optText(e.resolution ? std::optional<std::string>(std::string(resolutionName(*e.resolution))) : std::nullopt),
+                            optText(e.resolvedBy), timeText(e.createdAt), timeText(e.updatedAt)};
+    if (idLast) v.push_back(text(e.attempt.str()));
+    else v.insert(v.begin(), text(e.attempt.str()));
+    return v;
+}
+
+Result<std::optional<JournalEntry>> readJournalEntry(const Impl& impl, const AttemptId& id) {
+    auto q = runSql(impl,
+                    "SELECT billable, request_digest, retry_of, dispatched_at, response_state, resolution, resolved_by, created_at, "
+                    "updated_at FROM request_journal WHERE attempt_id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<JournalEntry>{};
+    const QSqlQuery& r = q.value();
+    auto retry = optIdOf<IdKind::Attempt>(r.value(2));
+    auto state = enumOf(responseStateFromName(str(r.value(4))), "response state");
+    auto c = timeOf(r.value(7));
+    auto u = timeOf(r.value(8));
+    for (const Error* e : {retry.ok() ? nullptr : &retry.error(), state.ok() ? nullptr : &state.error(), c.ok() ? nullptr : &c.error(),
+                           u.ok() ? nullptr : &u.error()})
+        if (e) return *e;
+    JournalEntry e{id, r.value(0).toLongLong() == 1, str(r.value(1)), retry.value(), std::nullopt, state.value(), std::nullopt, std::nullopt,
+                   c.value(), u.value()};
+    if (!r.value(3).isNull()) {
+        auto d = timeOf(r.value(3));
+        if (!d.ok()) return d.error();
+        e.dispatchedAt = d.value();
+    }
+    if (!r.value(5).isNull()) {
+        auto res = enumOf(resolutionFromName(str(r.value(5))), "resolution");
+        if (!res.ok()) return res.error();
+        e.resolution = res.value();
+    }
+    if (!r.value(6).isNull()) e.resolvedBy = str(r.value(6));
+    return std::optional<JournalEntry>(std::move(e));
+}
+
+Result<std::vector<AttemptRecord>> readAttemptsForSession(const Impl& impl, const SessionId& session) {
+    auto q = runSql(impl,
+                    "SELECT a.id, a.task_id, a.dispatch_state, a.reserved_budget_micros, a.usage_known, a.input_tokens, a.output_tokens, "
+                    "a.cost_micros, a.response_hash, a.created_at, a.updated_at FROM attempts a JOIN tasks t ON t.id = a.task_id "
+                    "WHERE t.session_id = ? ORDER BY a.rowid",
+                    {text(session.str())});
+    if (!q.ok()) return q.error();
+    std::vector<AttemptRecord> out;
+    while (q.value().next()) {
+        auto a = attemptRow(q.value());
+        if (!a.ok()) return a.error();
+        out.push_back(std::move(a).take());
+    }
+    return out;
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -562,6 +630,9 @@ public:
     Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
         return readAttempts(impl_, state, limit);
     }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
     Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
         return readProposals(impl_, status, limit);
@@ -602,6 +673,26 @@ public:
     Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return readAttempt(impl_, id); }
     Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
         return readAttempts(impl_, state, limit);
+    }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
+    Status insertJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO request_journal (attempt_id, billable, request_digest, retry_of, dispatched_at, response_state, "
+                               "resolution, resolved_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               journalValues(e, false)));
+    }
+    Status updateJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        auto q = runSql(impl_,
+                        "UPDATE request_journal SET billable = ?, request_digest = ?, retry_of = ?, dispatched_at = ?, response_state = ?, "
+                        "resolution = ?, resolved_by = ?, created_at = ?, updated_at = ? WHERE attempt_id = ?",
+                        journalValues(e, true));
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "no journal entry for " + e.attempt.str());
+        return okStatus();
     }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
     Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
@@ -816,15 +907,17 @@ Status migrate(Impl& impl, int userVersion) {
     }
     auto q = runSql(impl, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
     if (!q.ok()) return q.error();
+    // MG-340: recorded migrations are matched by version (versions may have gaps) and must be exactly the embedded set.
     const auto& all = migrations();
-    int count = 0;
+    std::size_t count = 0;
     while (q.value().next()) {
         const int v = q.value().value(0).toInt();
         ++count;
-        if (v < 1 || v > static_cast<int>(all.size()) || str(q.value().value(1)) != all[static_cast<std::size_t>(v - 1)].sha256)
+        const auto it = std::find_if(all.begin(), all.end(), [v](const Migration& m) { return m.version == v; });
+        if (it == all.end() || str(q.value().value(1)) != it->sha256)
             return Status::fail("ws.schema.pin", "recorded migration " + std::to_string(v) + " does not match the pinned migration");
     }
-    if (count != kSchemaVersion) return Status::fail("ws.schema.pin", "recorded migrations do not match the schema version");
+    if (count != all.size()) return Status::fail("ws.schema.pin", "recorded migrations do not match the schema version");
     return okStatus();
 }
 
