@@ -392,6 +392,7 @@ them to be non-empty.
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
 | S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
 
 ## URL equivalences
 
