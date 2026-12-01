@@ -7589,6 +7589,204 @@
       "informs": [
         "MG-440"
       ]
+    },
+    {
+      "id": "S550",
+      "category": "api-spec",
+      "title": "Result and Error Codes",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/rescode.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-337 research)",
+      "claim": "Result codes are 32-bit integers whose least significant 8 bits are the primary code and whose higher bits refine it (extended codes); SQLITE_BUSY means a conflicting lock is held by another connection, SQLITE_IOERR an operating-system I/O error, SQLITE_FULL a write failed because the disk is full, SQLITE_CANTOPEN an unopenable file and SQLITE_READONLY a missing write permission.",
+      "locator": "Section 2 Primary Result Codes versus Extended Result Codes; section 6 Result Code Meanings (SQLITE_BUSY, SQLITE_READONLY, SQLITE_IOERR, SQLITE_FULL, SQLITE_CANTOPEN)",
+      "limitations": "Living document; Qt Sql exposes the native code as text, so the adapter maps only primary codes; specific extended codes are not distinguished.",
+      "provenance_license": "SQLite documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-337: save failures are typed by the primary code (low 8 bits) as ws.store.busy, ws.store.io, ws.store.disk_full, ws.store.permission or ws.store.corrupt; any failed commit makes the save status failed and sticky.",
+      "design_hypothesis": "Typed, stable failure codes let the save status say what failed and what is safe without parsing engine messages.",
+      "alternatives": "Showing raw engine messages (rejected: unstable, may contain paths); a single generic error (rejected: not actionable).",
+      "test": "tests/workspace_qt/test_workspace_durability.cpp faultAtCommitIsSticky; tests/core_standalone/workspace_durability_check.cpp",
+      "informs": [
+        "MG-337"
+      ]
+    },
+    {
+      "id": "S551",
+      "category": "api-spec",
+      "title": "FlushFileBuffers function (fileapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-12-05)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-337 research)",
+      "claim": "WriteFile normally writes to an operating-system buffer that is written to the device later; FlushFileBuffers writes the buffered data of one file to the device, can be inefficient after every write because of disk caching interactions, and applications needing critical data on persistent media are pointed to unbuffered write-through I/O instead.",
+      "locator": "Remarks",
+      "limitations": "Describes the Windows API contract, not what a particular drive's own cache does after acknowledging the flush; no statement about power loss.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-337: durability evidence is limited to process kill and simulated I/O faults; the save status says saved after a verified commit, and no power-cut or hardware guarantee is claimed (consistent with S368).",
+      "design_hypothesis": "Separating process-level evidence from hardware behaviour keeps the saved indicator truthful without overclaiming.",
+      "alternatives": "Claiming zero data loss (rejected: not provable by software tests); adding write-through file flags (rejected: the engine already syncs on commit in FULL mode, S361).",
+      "test": "docs/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions",
+      "informs": [
+        "MG-337",
+        "MG-338"
+      ]
+    },
+    {
+      "id": "S552",
+      "category": "evaluation",
+      "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+      "authors": "Thanumalayan Sankaranarayana Pillai; Vijay Chidambaram; Ramnatthan Alagappan; Samer Al-Kiswany; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+      "year": "2014",
+      "venue": "11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14), pp. 433-448",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "USENIX presentation page with abstract, read-only fetch on 2026-11-30 (MG-337 research)",
+      "claim": "Application update protocols depend on file-system persistence properties that differ widely between file systems; the authors' tools (BOB to probe file systems, ALICE to analyse application protocols) found 60 crash vulnerabilities across eleven widely used applications including databases.",
+      "locator": "Abstract",
+      "limitations": "Abstract-level verification; Linux file systems, not NTFS; results date from 2014 and may not reflect current engine versions.",
+      "provenance_license": "Copyrighted paper; citation and own-words paraphrase only; PDF not downloaded.",
+      "decision": "MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.",
+      "design_hypothesis": "A single, well-tested transactional engine with verified settings is safer than hand-written multi-file update protocols (the old .mgproj + journal).",
+      "alternatives": "Own file-based journal (rejected: exactly the protocol class the paper found fragile).",
+      "test": "tests/workspace_qt/test_workspace_durability.cpp; MG-338 fault matrix",
+      "informs": [
+        "MG-337",
+        "MG-338"
+      ]
+    },
+    {
+      "id": "S553",
+      "category": "evaluation",
+      "title": "How SQLite Is Tested",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/testing.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-338 research)",
+      "claim": "SQLite's anomaly tests simulate I/O errors with a custom VFS that fails after a set number of operations, moving the failure point later on each iteration until the operation completes (once with a single failure, once with persistent failure), then run integrity_check; crash tests simulate power loss in a child process or with a snapshotting VFS and verify that the database is well-formed and that the transaction either completed or was fully rolled back.",
+      "locator": "Section 3 Anomaly Testing: 3.2 I/O Error Testing; 3.3 Crash Testing",
+      "limitations": "Describes the SQLite project's own harness (custom VFS), which Qt's bundled SQLite does not expose to the application; MidiGenesis applies the sweep at statement level in its adapter and does not simulate unsynced-write reordering.",
+      "provenance_license": "SQLite documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.",
+      "design_hypothesis": "An exhaustive statement-level sweep with an independent oracle detects any multi-table write that escaped the transaction.",
+      "alternatives": "Random fault injection (rejected: not exhaustive); a custom VFS (rejected: not reachable through Qt Sql; would need the vendored SQLite of ADR alternative A).",
+      "test": "tests/scripts/test_workspace_fault_oracle.py (governance.workspace_fault_oracle); tests/workspace_qt/test_workspace_atomic.cpp",
+      "informs": [
+        "MG-338",
+        "MG-339"
+      ]
+    },
+    {
+      "id": "S554",
+      "category": "api-spec",
+      "title": "TerminateProcess function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-12-30)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-339 research)",
+      "claim": "TerminateProcess unconditionally makes a process exit: it stops all its threads and requests cancellation of pending I/O, the process cannot prevent it, DLL global state may be left inconsistent (unlike ExitProcess), and when called on another process it is asynchronous, so the caller waits on the process handle to be sure it ended.",
+      "locator": "Remarks",
+      "limitations": "Describes process termination only; says nothing about what the file system or drive has persisted, so it models an application crash, not a power cut.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-339/MG-340: crash tests kill a child process with TerminateProcess (via QProcess::kill) at a printed marker and wait for it to finish before reopening the workspace; results are reported as process-kill evidence only.",
+      "design_hypothesis": "An external, unconditional kill at an exact point reproduces the worst-case application crash without any cleanup code running in the victim.",
+      "alternatives": "abort() or an exception inside the process (rejected: CRT handlers and destructors may run); killing at random times (rejected: not exact).",
+      "test": "tests/workspace_qt/test_workspace_crash.cpp; tests/tools/workspace_crash_child.cpp",
+      "informs": [
+        "MG-339",
+        "MG-340"
+      ]
+    },
+    {
+      "id": "S555",
+      "category": "api-spec",
+      "title": "QProcess Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qprocess.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-339 research)",
+      "claim": "QProcess::kill() makes the process exit immediately and uses TerminateProcess on Windows (SIGKILL on Unix), whereas terminate() only posts WM_CLOSE (or SIGTERM) and may not end a console process; waitForReadyRead blocks until output is available.",
+      "locator": "Public Slots: kill(), terminate(); waitForReadyRead(); readyReadStandardOutput()",
+      "limitations": "Living document; describes the wrapper, the termination semantics are those of S554.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().",
+      "design_hypothesis": "Using kill() guarantees the child runs no shutdown code after the marker.",
+      "alternatives": "terminate() (rejected: a console child without an event loop may ignore it; it is also a graceful path).",
+      "test": "tests/workspace_qt/test_workspace_crash.cpp",
+      "informs": [
+        "MG-339",
+        "MG-340"
+      ]
+    },
+    {
+      "id": "S556",
+      "category": "protocol",
+      "title": "The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-09)",
+      "authors": "Jayadeba Jena; Sanjay Dalal; Dmitrii Tishkin (IETF HTTPAPI Working Group)",
+      "year": "2026 (Internet-Draft dated 2026-11-21)",
+      "venue": "IETF Datatracker, Internet-Draft (work in progress)",
+      "doi": "none",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only fetch of the Datatracker page on 2026-11-30 (MG-340 research)",
+      "claim": "POST and PATCH are not idempotent, so a client whose request timed out cannot tell whether it took effect or whether a retry is safe; the draft lets a client send a unique key so the server can recognise retries, answering a completed retry consistently, a concurrent retry with 409 and a key reused for a different payload (when fingerprinted) with 422.",
+      "locator": "Section 1 (Introduction); sections 2.1-2.2 (syntax, uniqueness); 2.4 (fingerprint); 2.6-2.7 (behaviour, error scenarios)",
+      "limitations": "Work in progress, not an RFC; servers must implement it - MidiGenesis does not assume Claude's API or local OpenAI-compatible servers honour it.",
+      "provenance_license": "IETF Trust document paraphrased; nothing copied or committed.",
+      "decision": "MG-340/MG-341: because the providers cannot be assumed to deduplicate, the client side records intent and a dispatch mark durably, never re-dispatches a dispatched attempt, and treats a crash after the mark as an uncertain (possibly billed) outcome that only an explicit user choice may retry as a new attempt.",
+      "design_hypothesis": "Separating 'never sent' from 'possibly sent' in durable state is the client-side complement to idempotency keys and avoids silent duplicate charges.",
+      "alternatives": "Rely on provider-side idempotency keys (rejected: not assumed available); automatic retry with backoff after restart (rejected: possible duplicate charges).",
+      "test": "tests/core_standalone/workspace_intent_check.cpp; tests/workspace_qt/test_workspace_crash.cpp",
+      "informs": [
+        "MG-340",
+        "MG-341"
+      ]
+    },
+    {
+      "id": "S557",
+      "category": "api-spec",
+      "title": "Streaming messages (Claude API documentation)",
+      "authors": "Anthropic",
+      "year": "living document",
+      "venue": "platform.claude.com documentation",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-341 research)",
+      "claim": "A streamed Messages response is a sequence of server-sent events that ends with a message_stop event; the API may send error events such as overloaded_error in the middle of a stream, in which case the SDKs end the stream and raise an error to the reading code; tool-use inputs arrive as partial JSON deltas that are only complete at content_block_stop.",
+      "locator": "Event types (flow ending in message_stop); Error events; Content block delta types (Input JSON delta)",
+      "limitations": "Living document; describes Claude's API only - local OpenAI-compatible servers (LM Studio) have their own streaming behaviour; does not say whether an interrupted request was billed.",
+      "provenance_license": "Anthropic documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.",
+      "design_hypothesis": "Distinguishing an incomplete response from 'no response known' and 'never sent' gives the musician an honest picture of possible charges.",
+      "alternatives": "Treat partial responses as failures without charge (rejected: may hide a billed request); keep partial content as a candidate (rejected: unvalidated musical output is never saved as a result).",
+      "test": "tests/core_standalone/workspace_inflight_check.cpp",
+      "informs": [
+        "MG-341"
+      ]
     }
   ],
   "feature_map": {
@@ -9280,6 +9478,40 @@
       "sources": [
         "S062",
         "S310"
+      ]
+    },
+    "MG-337": {
+      "sources": [
+        "S550",
+        "S551",
+        "S552"
+      ]
+    },
+    "MG-338": {
+      "sources": [
+        "S551",
+        "S552",
+        "S553"
+      ]
+    },
+    "MG-339": {
+      "sources": [
+        "S553",
+        "S554",
+        "S555"
+      ]
+    },
+    "MG-340": {
+      "sources": [
+        "S554",
+        "S555",
+        "S556"
+      ]
+    },
+    "MG-341": {
+      "sources": [
+        "S556",
+        "S557"
       ]
     }
   },

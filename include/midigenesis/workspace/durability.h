@@ -1,0 +1,94 @@
+#pragma once
+// Durability policy and save status (MG-337). Contract: specs/337-mg-337-durability-policy/contracts/durability.md;
+// decision: docs/round3/adr/0001-workspace.md ("Durability and backup").
+// - assessDurability classifies the effective (read-back) engine settings of a workspace connection: durable = WAL
+//   journal + synchronous FULL or EXTRA + foreign keys on; fallback = rollback journal (DELETE) + synchronous FULL or
+//   EXTRA + foreign keys on, only when the caller explicitly chose the fallback; read_only = any mode on a read-only
+//   open (it never writes); refused = anything else (ws.store.durability for the journal mode, ws.store.pragma for
+//   synchronous or foreign keys). There is no silent fallback.
+// - Each writable open ensures the latest "durability.verified" event records its report (appending one when the
+//   modes differ or none exists; payload without the database path).
+// - SaveTracker is the save-status model: "saved" is reachable only from a successful commit result; a failure is
+//   sticky until a later commit succeeds, and while failed critical persistence is unavailable (billable provider
+//   work must pause). Thread-safe.
+// No hardware or power-cut durability is claimed: a verified mode is a process-level guarantee only.
+// Part of mg_core: no Qt, no network, no filesystem.
+#include <cstdint>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/envelope.h"
+
+namespace mg::ws {
+
+inline constexpr std::string_view kDurabilityEventKind = "durability.verified";
+inline constexpr std::string_view kNetworkLocationWarning = "network_location";
+
+enum class DurabilityClass { Durable, Fallback, ReadOnly, Refused };
+std::string_view durabilityClassName(DurabilityClass c);  // durable | fallback | read_only | refused
+
+struct EffectiveModes {
+    std::string sqliteVersion;
+    std::string journalMode;  // lowercase, as reported by the engine
+    int synchronous = 0;      // 0 OFF, 1 NORMAL, 2 FULL, 3 EXTRA
+    bool foreignKeys = false;
+    bool readOnly = false;
+};
+
+struct DurabilityRequest {
+    bool readOnly = false;
+    bool allowRollbackFallback = false;  // explicit opt-in; default off
+    bool networkPath = false;
+};
+
+struct DurabilityReport {
+    EffectiveModes modes;
+    DurabilityClass cls = DurabilityClass::Refused;
+    std::vector<std::string> warnings;  // e.g. network_location
+    std::optional<Error> refusal;       // set iff cls == Refused
+};
+
+DurabilityReport assessDurability(const EffectiveModes& modes, const DurabilityRequest& request);
+// True for UNC paths: "\\server\share", "//server/share", "\\?\UNC\server\share". Pure text check; never probes a host.
+bool isNetworkPath(std::string_view utf8Path);
+// Canonical JSON (sorted keys): actor, class, engine, foreign_keys, journal_mode, synchronous, warnings. No path.
+std::string durabilityEventPayload(const DurabilityReport& report);
+
+enum class SaveState { Clean, Pending, Saving, Saved, Failed };
+std::string_view saveStateName(SaveState s);  // clean | pending | saving | saved | failed
+
+struct SaveView {
+    SaveState state = SaveState::Clean;
+    bool saving = false;                 // a save is in progress (also while a sticky failure is shown)
+    std::optional<RevisionToken> token;  // last committed version
+    std::optional<Error> error;          // sticky failure
+    std::uint64_t failures = 0;
+    std::uint64_t commits = 0;
+};
+
+class SaveTracker {
+public:
+    void markPending();
+    void beginSave();
+    // The only transition to Saved. `token` is the new head when the mutation created a revision.
+    void committed(std::optional<RevisionToken> token = std::nullopt);
+    void failed(const Error& error);  // sticky until the next committed()
+    template <class T>
+    void finish(const Result<T>& result) {
+        if (!result.ok()) return failed(result.error());
+        if constexpr (requires { result.value().token; }) committed(result.value().token);
+        else committed();
+    }
+    SaveView view() const;
+    bool criticalPersistenceAvailable() const;
+
+private:
+    mutable std::mutex mutex_;
+    SaveView view_;
+};
+
+}  // namespace mg::ws

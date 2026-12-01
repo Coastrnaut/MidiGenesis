@@ -222,6 +222,14 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
+| S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
+| S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
+| S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |
+| S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
+| S554 | TerminateProcess function (processthreadsapi.h) | official page | 2026-11-30 | MG-339, MG-340 |
+| S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
+| S556 | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempo... | official page | 2026-11-30 | MG-340, MG-341 |
+| S557 | Streaming messages (Claude API documentation) | official page | 2026-11-30 | MG-341 |
 
 ## URL equivalences
 

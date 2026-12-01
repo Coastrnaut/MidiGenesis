@@ -9,11 +9,14 @@
 // thread fail with ws.store.thread. Open one store per thread (MG-324 owns the writer thread). At most one transaction
 // per store at a time. Library mg_workspace_qt (Qt Core + Qt Sql only); this header includes no Qt headers.
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -21,7 +24,25 @@ namespace mg::ws {
 struct SqliteOptions {
     bool readOnly = false;     // QSQLITE_OPEN_READONLY: never modifies the file, refuses every write
     int busyTimeoutMs = 5000;  // 0..600000
+    // MG-337: explicit opt-in to the rollback-journal fallback (journal_mode DELETE + synchronous FULL, verified) when
+    // write-ahead logging cannot be enabled. Default off: such a target is refused (ws.store.durability).
+    bool allowRollbackFallback = false;
+    // Test only: behave as if the target refused write-ahead logging (the WAL request is skipped).
+    bool simulateWalUnavailableForTest = false;
 };
+
+// MG-337/MG-338 test-only statement hook: called for each statement executed inside a write transaction (BEGIN
+// IMMEDIATE excluded; the final COMMIT included; ROLLBACK never), once before it runs (phase Before: a returned error
+// is reported instead of executing it) and once after it ran successfully (phase After: a returned error is reported
+// although the statement's effect is already in the transaction). `index` counts from 1 per write transaction and is
+// the same for both calls of one statement. nullopt lets the statement proceed.
+enum class StatementPhase { Before, After };  // MG-338: After = the statement ran; an error is still reported
+struct StatementInfo {
+    int index = 0;
+    std::string sql;
+    StatementPhase phase = StatementPhase::Before;
+};
+using StatementHook = std::function<std::optional<Error>(const StatementInfo&)>;
 
 struct SqliteDiagnostics {
     std::string sqliteVersion;  // effective engine version, e.g. "3.53.0"
@@ -47,6 +68,12 @@ public:
     bool readOnly() const override;
 
     Result<SqliteDiagnostics> diagnostics();
+    // MG-337: the durability report computed at open from the read-back settings (class durable, fallback or
+    // read_only; refused opens never return a store). A writable open also ensured the latest durability.verified event
+    // records it (appended when the modes changed or none existed).
+    const DurabilityReport& durability() const;
+    // Test only (see StatementHook). Pass an empty function to remove.
+    void setStatementHookForTest(StatementHook hook);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
     Result<std::vector<std::string>> integrityProblems();
 
