@@ -2300,6 +2300,46 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
 - Informs: MG-410
 
+
+**S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
+
+- Claim (Abstract and Section 1 'Introduction' (p. 396)): The keystroke-level model predicts the time an expert needs to perform a task with a given method by counting keystrokes and other low-level operations, adding mental preparation and system response, and summing operator times; heuristic rules place the mental operators; tested on 10 systems it had about 21 percent prediction error for individual tasks.
+- Limitations / opposing findings: Predicts error-free expert execution only; says nothing about learning, errors, recall or satisfaction; operator values come from 1970s systems and the placement of mental operators is judgement.
+- Provenance / licence: Read only; paraphrased, no text copied; no PDF stored in the repository.
+- Decision: Hypothesis: a model prediction next to the measured software time makes interaction cost comparable across Round 3 redesigns without claiming human data. Alternative: report raw counts only. Test: scripts/ux_baseline.py recomputes the prediction from recorded gestures and fails when it is stale.
+- Informs: MG-314
+
+**S431** David Kieras (University of Michigan) (1993). *Using the Keystroke-Level Model to Estimate Execution Times*. University of Michigan tutorial notes (course mirror). No DOI; <https://www.cs.umd.edu/~golbeck/INST631/KSM.pdf>. Accessed 2026-11-30; verification: full text (Read pages 1-3 of the tutorial hosted on a University of Maryland course page (the author's own link timed out)).
+
+- Claim (Section 'Operators and Times' (pp. 2-3)): Lists standard operators and times: K keystroke 0.12-1.2 s with 0.28 s recommended for most users and Shift or Control counted as a separate keystroke; P point with mouse 1.1 s; B press or release a mouse button 0.1 s, a click 0.2 s; H home hands between keyboard and mouse 0.4 s; M routine mental act about 1.2 s; W waiting for the system; choosing where M operators go is the hardest part.
+- Limitations / opposing findings: Tutorial notes, not a peer-reviewed study; values are averages; the M placement rule used here (one per primary step) simplifies its heuristics.
+- Provenance / licence: Read only; paraphrased, no text copied; no PDF stored in the repository.
+- Decision: Hypothesis: K 0.28, P 1.1, B 0.1, H 0.4 and M 1.2 s with one M per primary step give a stable, explained prediction. Alternative: the Card et al. M value of 1.35 s (noted in the report). Test: the constants and their sources are printed in usability-baseline.md and recomputed by the checker.
+- Informs: MG-314
+
+**S432** The Qt Company (2026 (Qt 6.12 documentation)). *QTest Namespace (Qt Test)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qtest.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the reference page).
+
+- Claim (Functions mouseClick, mouseDClick, keyClick, keyClicks, keySequence): mouseClick, mouseDClick, keyClick, keyClicks and keySequence simulate mouse clicks, double-clicks, single keys with modifiers, typed strings and key sequences on a widget or window; the click position defaults to the widget centre; individual press and release events need short delays to form a double-click, so mouseDClick is recommended.
+- Limitations / opposing findings: Synthetic events skip pointer travel, OS input handling and human timing; the page is for Qt 6.12 while the build uses Qt 6.11 (same functions).
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Hypothesis: driving the real menus, shortcuts and dialogs with QTest input counts clicks and keystrokes for the actual UI paths. Alternative: calling actions directly (rejected: bypasses menus and dialogs). Test: ux.usability_baseline reruns the replay and compares every count.
+- Informs: MG-314
+
+**S433** The Qt Company (2026 (Qt 6.12 documentation)). *QElapsedTimer Class*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qelapsedtimer.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the reference page).
+
+- Claim (Sections 'Reference Clocks', clockType() and isMonotonic()): QElapsedTimer measures elapsed time with the platform's monotonic reference clock where available, so it is not affected by changes of the wall clock, time zone or daylight saving; on Windows the listed clock is the performance counter, and since Qt 6.6 it is based on std::chrono::steady_clock; values are comparable only on the same machine and clock.
+- Limitations / opposing findings: The page does not state a resolution for Windows and is inconsistent about the clock type it reports; timings still depend on host load.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Hypothesis: a monotonic per-run timer with min, median, max and standard deviation over 10 runs gives an honest software-time baseline. Alternative: a single run (rejected: no variance). Test: the checker recomputes the statistics from the samples and enforces only a 30 s ceiling per run.
+- Informs: MG-314
+
+**S434** Raluca Budiu (Nielsen Norman Group) (2017). *Quantitative vs. Qualitative Usability Testing*. Nielsen Norman Group articles (published 2017-10-01). No DOI; <https://www.nngroup.com/articles/quant-vs-qual/>. Accessed 2026-11-30; verification: official page (Live retrieval of the published article).
+
+- Claim (Sections on definitions, goals, study conditions and metrics): Quantitative usability studies with participants measure how many and how much (task success, time on task, errors, satisfaction) under tightly controlled conditions with larger samples, mainly to benchmark against a previous version or a competitor; qualitative studies with few participants explain why problems occur; quantitative numbers need a reference point and do not explain causes.
+- Limitations / opposing findings: Practitioner article about studies with people, which this project does not run (owner decision); it only defines what the scripted baseline is not.
+- Provenance / licence: Read only; paraphrased, no text copied.
+- Decision: Hypothesis: labelling the replay 'automated measurement - not user research' and listing what it cannot show prevents it being read as a usability study, while still giving a benchmark for later versions. Alternative: none (participant study out of scope). Test: the checker fails when the label is missing from the JSON or the Markdown.
+- Informs: MG-314
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2495,6 +2535,8 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-408 | S420, S424, S425, S428 |
 | MG-409 | S426 |
 | MG-410 | S427, S388, S390, S391 |
+
+| MG-314 | S430, S431, S432, S433, S434 |
 
 ## Excluded candidates (not counted)
 

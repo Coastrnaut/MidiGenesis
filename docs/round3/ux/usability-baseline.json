@@ -1,0 +1,2762 @@
+{
+ "feature": "MG-314",
+ "label": "automated measurement - not user research",
+ "schema": 1,
+ "method": "Scripted replay of the MG-303 journeys on the real studio window (offscreen) with synthetic QTest input; counts are the input events the script delivered and the dialogs that opened; times are software wall-clock times without human think time.",
+ "runs": 10,
+ "environment": {
+  "build_type": "Release",
+  "compiler": "MSVC 195136260",
+  "cpu": "Intel(R) Core(TM) i9-14900K",
+  "logical_cores": 32,
+  "os": "Windows 11 Version 26H2 (kernel 10.0.26300)",
+  "platform": "offscreen",
+  "qt_version": "6.11.1",
+  "source_revision": "bedceb0",
+  "date": "2026-11-30"
+ },
+ "ceilings": {
+  "plan_run_ms": 30000,
+  "check_total_s": 120
+ },
+ "klm_constants": {
+  "K": {
+   "seconds": 0.28,
+   "source": "S431 (average non-secretarial typist, 40 wpm; modifier keys count as keystrokes)"
+  },
+  "P": {
+   "seconds": 1.1,
+   "source": "S431 (average pointing with a mouse)"
+  },
+  "B": {
+   "seconds": 0.1,
+   "source": "S431 (press or release; a click is BB = 0.20 s)"
+  },
+  "H": {
+   "seconds": 0.4,
+   "source": "S430, S431 (home hands between mouse and keyboard)"
+  },
+  "M": {
+   "seconds": 1.2,
+   "source": "S431 (routine mental preparation; S430 used 1.35 s), placed before each primary step"
+  }
+ },
+ "plans": [
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    1137.8,
+    901.3,
+    977.3,
+    963,
+    983.5,
+    1069,
+    1076.3,
+    1039.5,
+    955.5,
+    938.5
+   ],
+   "errors": [],
+   "evidence": "2905 notes composed; transport started without an audio device; project 'song' saved and reloaded",
+   "journey": "J1",
+   "level": "novice",
+   "outcome": "completed",
+   "setup_ms": [
+    94.2,
+    89.5,
+    69,
+    75,
+    73.8,
+    80.1,
+    80.5,
+    92.3,
+    89.3,
+    67.5
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N1",
+     "method": "menu",
+     "primary": false,
+     "refs": [
+      "menu:Generate"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N2",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "action:actionCompose"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 15,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 15
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKKKKKKKKKKKK",
+     "id": "N3",
+     "method": "typing",
+     "primary": false,
+     "refs": [
+      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N4",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:CompositionWizard/QPushButton:Apply prompt"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N5",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "control:CompositionWizard/QComboBox:Genre",
+      "control:CompositionWizard/QSpinBox:Tempo (BPM)",
+      "control:CompositionWizard/QSpinBox:Duration (seconds)"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N6",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:CompositionWizard/QPushButton:OK"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N7",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "dock:dockJobs",
+      "control:dockJobs/QTableWidget:Jobs"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N8",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "control:central/timeline",
+      "control:central/pianoRoll"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N9",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:Transport",
+      "action:actionPlay"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N10",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:File",
+      "action:actionSave"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 5,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 4
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKK",
+     "id": "N11",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Save project"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 20,
+    "clicks": 10,
+    "command_keys": 1,
+    "dialogs": 2,
+    "klm_keys": 20,
+    "points": 10,
+    "primary": 6,
+    "steps": 11,
+    "text_keys": 19
+   },
+   "timing": {
+    "samples": 10,
+    "min": 901.3,
+    "median": 980.4,
+    "max": 1137.8,
+    "stdev": 69.7
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 67.5,
+    "median": 80.3,
+    "max": 94.2,
+    "stdev": 9.3
+   },
+   "klm": {
+    "seconds": 27.0,
+    "operators": {
+     "K": 20,
+     "P": 10,
+     "B": 20,
+     "H": 3,
+     "M": 6
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    3270.1,
+    4625,
+    3246.2,
+    3140.9,
+    3452.9,
+    3453,
+    6279.1,
+    5711.1,
+    6213.5,
+    4537.8
+   ],
+   "errors": [],
+   "evidence": "4093 notes composed; transport started without an audio device; project 'song' saved and reloaded",
+   "journey": "J1",
+   "level": "experienced",
+   "outcome": "completed",
+   "setup_ms": [
+    71.3,
+    80.3,
+    99.1,
+    116.9,
+    107.9,
+    107.1,
+    61.3,
+    62.6,
+    59.1,
+    65.1
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 1,
+      "klm_keys": 2,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "KK",
+     "id": "E1",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionCompose"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 15,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 15
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKKKKKKKKKKKK",
+     "id": "E2",
+     "method": "typing",
+     "primary": false,
+     "refs": [
+      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E3",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:CompositionWizard/QPushButton:OK"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 1,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "K",
+     "id": "E4",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionPlay"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 1,
+      "klm_keys": 2,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "KK",
+     "id": "E5",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionSave"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 5,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 4
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKK",
+     "id": "E6",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Save project"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 6,
+    "clicks": 3,
+    "command_keys": 4,
+    "dialogs": 2,
+    "klm_keys": 25,
+    "points": 3,
+    "primary": 5,
+    "steps": 6,
+    "text_keys": 19
+   },
+   "timing": {
+    "samples": 10,
+    "min": 3140.9,
+    "median": 3995.4,
+    "max": 6279.1,
+    "stdev": 1208.1
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 59.1,
+    "median": 75.8,
+    "max": 116.9,
+    "stdev": 21.3
+   },
+   "klm": {
+    "seconds": 19.7,
+    "operators": {
+     "K": 25,
+     "P": 3,
+     "B": 6,
+     "H": 7,
+     "M": 5
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    527.7,
+    555.2,
+    720.6,
+    614.1,
+    829.5,
+    758.6,
+    663.1,
+    787.9,
+    558.1,
+    702.8
+   ],
+   "errors": [],
+   "evidence": "second track active in the roll; note added; chord B -> Dm; playback started; undo restored B",
+   "journey": "J2",
+   "level": "novice",
+   "outcome": "completed",
+   "setup_ms": [
+    154.2,
+    157,
+    185.8,
+    238.2,
+    227.2,
+    232.3,
+    169.7,
+    213.7,
+    216,
+    199.6
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N1",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "dock:dockTracks"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N2",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockTracks/trackPanel"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBBB",
+     "id": "N3",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:central/pianoRoll"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 4,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 2
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKK",
+     "id": "N4",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockChords/chordEditor"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N5",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:Transport",
+      "action:actionPlay"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N6",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:Edit",
+      "action:actionUndo"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 16,
+    "clicks": 8,
+    "command_keys": 1,
+    "dialogs": 0,
+    "klm_keys": 4,
+    "points": 7,
+    "primary": 5,
+    "steps": 6,
+    "text_keys": 2
+   },
+   "timing": {
+    "samples": 10,
+    "min": 527.7,
+    "median": 683.0,
+    "max": 829.5,
+    "stdev": 100.0
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 154.2,
+    "median": 206.6,
+    "max": 238.2,
+    "stdev": 29.6
+   },
+   "klm": {
+    "seconds": 17.22,
+    "operators": {
+     "K": 4,
+     "P": 7,
+     "B": 16,
+     "H": 2,
+     "M": 5
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    653.5,
+    621.3,
+    628.1,
+    608.6,
+    545.6,
+    735.2,
+    540.1,
+    605.2,
+    564.7,
+    494.3
+   ],
+   "errors": [],
+   "evidence": "second track active in the roll; note added; playback started; undo removed the note",
+   "journey": "J2",
+   "level": "experienced",
+   "outcome": "completed",
+   "setup_ms": [
+    200.8,
+    170.5,
+    184.4,
+    176.1,
+    188.8,
+    219.8,
+    196.2,
+    194.6,
+    364.3,
+    430.4
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E1",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockTracks/trackPanel"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBBB",
+     "id": "E2",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:central/pianoRoll"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 1,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "K",
+     "id": "E3",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionPlay"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 2,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "KK",
+     "id": "E4",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionUndo"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 6,
+    "clicks": 3,
+    "command_keys": 2,
+    "dialogs": 0,
+    "klm_keys": 3,
+    "points": 2,
+    "primary": 4,
+    "steps": 4,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 494.3,
+    "median": 606.9,
+    "max": 735.2,
+    "stdev": 64.4
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 170.5,
+    "median": 195.4,
+    "max": 430.4,
+    "stdev": 84.7
+   },
+   "klm": {
+    "seconds": 8.84,
+    "operators": {
+     "K": 3,
+     "P": 2,
+     "B": 6,
+     "H": 1,
+     "M": 4
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    194.4,
+    168.3,
+    196.1,
+    189.8,
+    194.7,
+    177.4,
+    181.6,
+    177.7,
+    186.5,
+    184.8
+   ],
+   "errors": [],
+   "evidence": "4 proposals; the compared revised proposal was approved as one undo step (undo available: yes)",
+   "journey": "J3",
+   "level": "novice",
+   "outcome": "completed",
+   "setup_ms": [
+    152.1,
+    130,
+    140.8,
+    228.8,
+    150.6,
+    135.7,
+    146.8,
+    137.1,
+    148.3,
+    144
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N1",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:View",
+      "action:actionComposerWorkbench"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 2,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBKK",
+     "id": "N2",
+     "method": "typing",
+     "primary": false,
+     "refs": [
+      "control:dockComposerWorkbench/wbPlanInput"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N3",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbLoadPlan"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N4",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbTabs"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N5",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbGenerate"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N6",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbProposals"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N7",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbCompare"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N8",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbAuditionCandidate"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 3,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 2
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBKKK",
+     "id": "N9",
+     "method": "typing",
+     "primary": false,
+     "refs": [
+      "control:dockComposerWorkbench/wbReviseOp",
+      "control:dockComposerWorkbench/wbReviseChords"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N10",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbRevise"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N11",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbCompare"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N12",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbApprove"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 26,
+    "clicks": 13,
+    "command_keys": 1,
+    "dialogs": 0,
+    "klm_keys": 5,
+    "points": 13,
+    "primary": 10,
+    "steps": 12,
+    "text_keys": 2
+   },
+   "timing": {
+    "samples": 10,
+    "min": 168.3,
+    "median": 185.7,
+    "max": 196.1,
+    "stdev": 8.6
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 130,
+    "median": 145.4,
+    "max": 228.8,
+    "stdev": 26.6
+   },
+   "klm": {
+    "seconds": 31.9,
+    "operators": {
+     "K": 5,
+     "P": 13,
+     "B": 26,
+     "H": 4,
+     "M": 10
+    }
+   }
+  },
+  {
+   "assists": 1,
+   "elapsed_ms": [
+    141.9,
+    117.2,
+    133.3,
+    128.7,
+    130.3,
+    133,
+    121.9,
+    130,
+    130.3,
+    129.2
+   ],
+   "errors": [],
+   "evidence": "4 proposals; the compared selected proposal was approved as one undo step (undo available: yes)",
+   "journey": "J3",
+   "level": "experienced",
+   "outcome": "completed",
+   "setup_ms": [
+    140.9,
+    125.3,
+    130.3,
+    126.5,
+    131.9,
+    133.8,
+    216.3,
+    132.9,
+    129.9,
+    137.2
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": false
+     },
+     "gestures": "PBB",
+     "id": "E1",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "dock:dockComposerWorkbench"
+     ]
+    },
+    {
+     "assist": "switched wbTabs to tab 'Proposals'",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": true,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": false
+     },
+     "gestures": "PBB",
+     "id": "E2",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbGenerate"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E3",
+     "method": "selection",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbProposals"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E4",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbCompare"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E5",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbAuditionCandidate"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E6",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerWorkbench/wbApprove"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 12,
+    "clicks": 6,
+    "command_keys": 0,
+    "dialogs": 0,
+    "klm_keys": 0,
+    "points": 6,
+    "primary": 6,
+    "steps": 6,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 117.2,
+    "median": 130.2,
+    "max": 141.9,
+    "stdev": 6.3
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 125.3,
+    "median": 132.4,
+    "max": 216.3,
+    "stdev": 25.6
+   },
+   "klm": {
+    "seconds": 15.0,
+    "operators": {
+     "K": 0,
+     "P": 6,
+     "B": 12,
+     "H": 0,
+     "M": 6
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    185.8,
+    175.8,
+    189.4,
+    372.5,
+    170.6,
+    299.8,
+    329.1,
+    191.5,
+    396.4,
+    161
+   ],
+   "errors": [],
+   "evidence": "Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`The lead composer's plan is staged: approve or reject it to continue.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed",
+   "journey": "J4",
+   "level": "novice",
+   "outcome": "not_possible",
+   "setup_ms": [
+    138.6,
+    132,
+    122,
+    133.5,
+    124.8,
+    123.6,
+    123.1,
+    120.4,
+    128,
+    122.6
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N1",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionStartBrief"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N2",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionCancel"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N3",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "control:dockComposerSession/sessionProposals"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N4",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionApprove",
+      "control:dockComposerSession/sessionReject"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N5",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionStartBrief"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 10,
+    "clicks": 5,
+    "command_keys": 0,
+    "dialogs": 0,
+    "klm_keys": 0,
+    "points": 5,
+    "primary": 4,
+    "steps": 5,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 161,
+    "median": 190.4,
+    "max": 396.4,
+    "stdev": 87.2
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 120.4,
+    "median": 124.2,
+    "max": 138.6,
+    "stdev": 5.7
+   },
+   "klm": {
+    "seconds": 11.3,
+    "operators": {
+     "K": 0,
+     "P": 5,
+     "B": 10,
+     "H": 0,
+     "M": 4
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    170,
+    167,
+    157.9,
+    254.4,
+    172.2,
+    391.3,
+    424.3,
+    319.7,
+    161.5,
+    158.4
+   ],
+   "errors": [],
+   "evidence": "Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`Session completed (offline): 0 change(s) await your approval.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed",
+   "journey": "J4",
+   "level": "experienced",
+   "outcome": "not_possible",
+   "setup_ms": [
+    155.6,
+    540.2,
+    147,
+    166,
+    158.1,
+    172.5,
+    160.5,
+    140.2,
+    138.3,
+    138.2
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E1",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionCancel"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E2",
+     "method": "button",
+     "primary": true,
+     "refs": [
+      "control:dockComposerSession/sessionStartPlan"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 4,
+    "clicks": 2,
+    "command_keys": 0,
+    "dialogs": 0,
+    "klm_keys": 0,
+    "points": 2,
+    "primary": 2,
+    "steps": 2,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 157.9,
+    "median": 171.1,
+    "max": 424.3,
+    "stdev": 98.9
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 138.2,
+    "median": 156.8,
+    "max": 540.2,
+    "stdev": 116.7
+   },
+   "klm": {
+    "seconds": 5.0,
+    "operators": {
+     "K": 0,
+     "P": 2,
+     "B": 4,
+     "H": 0,
+     "M": 2
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    584.9,
+    127,
+    633.2,
+    124.3,
+    401.9,
+    103.5,
+    123.3,
+    123,
+    124.4,
+    107
+   ],
+   "errors": [],
+   "evidence": "recovered score equals the journaled score (1035 notes); saved as 'song'",
+   "journey": "J5",
+   "level": "novice",
+   "outcome": "completed",
+   "setup_ms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N1",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QMessageBox:Recover"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 0,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "",
+     "id": "N2",
+     "method": "view",
+     "primary": false,
+     "refs": [
+      "control:central/timeline",
+      "control:central/pianoRoll"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 4,
+      "clicks": 2,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 2,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBBPBB",
+     "id": "N3",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "menu:File",
+      "action:actionSave"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 5,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 4
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKK",
+     "id": "N4",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Save project"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 8,
+    "clicks": 4,
+    "command_keys": 1,
+    "dialogs": 2,
+    "klm_keys": 5,
+    "points": 4,
+    "primary": 3,
+    "steps": 4,
+    "text_keys": 4
+   },
+   "timing": {
+    "samples": 10,
+    "min": 103.5,
+    "median": 124.3,
+    "max": 633.2,
+    "stdev": 200.7
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "stdev": 0.0
+   },
+   "klm": {
+    "seconds": 10.6,
+    "operators": {
+     "K": 5,
+     "P": 4,
+     "B": 8,
+     "H": 1,
+     "M": 3
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    187.1,
+    124.9,
+    122.9,
+    121.1,
+    126.5,
+    122.9,
+    123,
+    207.6,
+    109.4,
+    105.3
+   ],
+   "errors": [],
+   "evidence": "recovered score equals the journaled score (1035 notes); saved as 'song'",
+   "journey": "J5",
+   "level": "experienced",
+   "outcome": "completed",
+   "setup_ms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E1",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QMessageBox:Recover"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 1,
+      "dialogs": 1,
+      "klm_keys": 2,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "KK",
+     "id": "E2",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "action:actionSave"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 1,
+      "dialogs": 0,
+      "klm_keys": 5,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 4
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBBKKKKK",
+     "id": "E3",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Save project"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 4,
+    "clicks": 2,
+    "command_keys": 2,
+    "dialogs": 2,
+    "klm_keys": 7,
+    "points": 2,
+    "primary": 3,
+    "steps": 3,
+    "text_keys": 4
+   },
+   "timing": {
+    "samples": 10,
+    "min": 105.3,
+    "median": 123.0,
+    "max": 207.6,
+    "stdev": 32.1
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "stdev": 0.0
+   },
+   "klm": {
+    "seconds": 9.36,
+    "operators": {
+     "K": 7,
+     "P": 2,
+     "B": 4,
+     "H": 3,
+     "M": 3
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    68.6,
+    62.9,
+    56.1,
+    57.5,
+    61.9,
+    97.2,
+    65.4,
+    69.4,
+    68.9,
+    60.1
+   ],
+   "errors": [],
+   "evidence": "folder 'Untitled' (from the song title) holds 7 MIDI files",
+   "journey": "J6",
+   "level": "novice",
+   "outcome": "completed",
+   "setup_ms": [
+    123,
+    123.2,
+    126,
+    126.3,
+    123.4,
+    123.5,
+    174.3,
+    124.7,
+    131.2,
+    122.1
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 0,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N1",
+     "method": "menu",
+     "primary": false,
+     "refs": [
+      "menu:File"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 1,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N2",
+     "method": "menu",
+     "primary": true,
+     "refs": [
+      "action:actionExportProductionMidi"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "N3",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Export production MIDI into"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 6,
+    "clicks": 3,
+    "command_keys": 0,
+    "dialogs": 1,
+    "klm_keys": 0,
+    "points": 3,
+    "primary": 2,
+    "steps": 3,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 56.1,
+    "median": 64.2,
+    "max": 97.2,
+    "stdev": 11.1
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 122.1,
+    "median": 124.1,
+    "max": 174.3,
+    "stdev": 15.0
+   },
+   "klm": {
+    "seconds": 6.3,
+    "operators": {
+     "K": 0,
+     "P": 3,
+     "B": 6,
+     "H": 0,
+     "M": 2
+    }
+   }
+  },
+  {
+   "assists": 0,
+   "elapsed_ms": [
+    63.1,
+    70.8,
+    70.9,
+    129.9,
+    74.7,
+    59.3,
+    71.3,
+    72,
+    67.8,
+    70.8
+   ],
+   "errors": [],
+   "evidence": "folder 'Untitled' (from the song title) holds 7 MIDI files",
+   "journey": "J6",
+   "level": "experienced",
+   "outcome": "completed",
+   "setup_ms": [
+    123.2,
+    130.6,
+    128.9,
+    130.6,
+    125.6,
+    125.4,
+    128.2,
+    128.4,
+    132.6,
+    129.1
+   ],
+   "steps": [
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 0,
+      "clicks": 0,
+      "command_keys": 2,
+      "dialogs": 1,
+      "klm_keys": 3,
+      "points": 0,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": true,
+      "hidden": false,
+      "shortcut": false,
+      "via_menu": true,
+      "visible": true
+     },
+     "gestures": "KKK",
+     "id": "E1",
+     "method": "shortcut",
+     "primary": true,
+     "refs": [
+      "menu:File",
+      "action:actionExportProductionMidi"
+     ]
+    },
+    {
+     "assist": "",
+     "counts": {
+      "button_presses": 2,
+      "clicks": 1,
+      "command_keys": 0,
+      "dialogs": 0,
+      "klm_keys": 0,
+      "points": 1,
+      "primary": 1,
+      "steps": 1,
+      "text_keys": 0
+     },
+     "discoverability": {
+      "accessible_name": false,
+      "hidden": false,
+      "shortcut": true,
+      "via_menu": false,
+      "visible": true
+     },
+     "gestures": "PBB",
+     "id": "E2",
+     "method": "dialog",
+     "primary": true,
+     "refs": [
+      "dialog:QFileDialog:Export production MIDI into"
+     ]
+    }
+   ],
+   "totals": {
+    "button_presses": 2,
+    "clicks": 1,
+    "command_keys": 2,
+    "dialogs": 1,
+    "klm_keys": 3,
+    "points": 1,
+    "primary": 2,
+    "steps": 2,
+    "text_keys": 0
+   },
+   "timing": {
+    "samples": 10,
+    "min": 59.3,
+    "median": 70.8,
+    "max": 129.9,
+    "stdev": 18.8
+   },
+   "setup_timing": {
+    "samples": 10,
+    "min": 123.2,
+    "median": 128.7,
+    "max": 132.6,
+    "stdev": 2.7
+   },
+   "klm": {
+    "seconds": 5.34,
+    "operators": {
+     "K": 3,
+     "P": 1,
+     "B": 2,
+     "H": 2,
+     "M": 2
+    }
+   }
+  }
+ ],
+ "probes": [
+  {
+   "action": "Ctrl+S on an unsaved song, then Cancel in the save dialog",
+   "id": "J1-F5",
+   "observed": "song still unsaved: yes; no project file: yes; only sign is the title asterisk: yes; no message in the status bar: yes",
+   "reproduced": true
+  },
+  {
+   "action": "Generate proposals in the workbench on a song made by composing (no MGL plan)",
+   "id": "J3-F1",
+   "observed": "0 proposals: yes; workbench status: `No plan is stored with this piece; load a plan to get proposals.`",
+   "reproduced": true
+  },
+  {
+   "action": "Run an offline session from the brief, close and reopen the studio",
+   "id": "J4-F2",
+   "observed": "1 staged change(s) before closing, 0 after reopening; the score alone is saved",
+   "reproduced": true
+  },
+  {
+   "action": "Answer No at the startup recovery prompt",
+   "id": "J5-F1",
+   "observed": "journal present before: yes; journal present after: no; no confirmation dialog: yes",
+   "reproduced": true
+  },
+  {
+   "action": "Export production MIDI and inspect the folder dialog and the output",
+   "id": "J6-F3",
+   "observed": "dialog mode: folder only; separate output-name field: no; output folder 'Untitled' for song title 'Untitled'",
+   "reproduced": true
+  }
+ ],
+ "targets": [
+  {
+   "target": "First song in at most 3 primary actions after setup (compose only)",
+   "plan": "J1/experienced",
+   "steps": [
+    "E1",
+    "E2",
+    "E3"
+   ],
+   "limit": 3,
+   "measured_primary": 2,
+   "verdict": "met"
+  },
+  {
+   "target": "Active track switch in at most 1 action",
+   "plan": "J2/experienced",
+   "steps": [
+    "E1"
+   ],
+   "limit": 1,
+   "measured_primary": 1,
+   "verdict": "met"
+  },
+  {
+   "target": "Audition in at most 1 action",
+   "plan": "J2/experienced",
+   "steps": [
+    "E3"
+   ],
+   "limit": 1,
+   "measured_primary": 1,
+   "verdict": "met"
+  },
+  {
+   "target": "Resume in at most 2 actions",
+   "plan": "J4/experienced",
+   "steps": "all",
+   "limit": 2,
+   "measured_primary": 2,
+   "verdict": "not possible today"
+  },
+  {
+   "target": "Restore in at most 3 actions",
+   "plan": "J5/experienced",
+   "steps": "all",
+   "limit": 3,
+   "measured_primary": 3,
+   "verdict": "met"
+  }
+ ]
+}
