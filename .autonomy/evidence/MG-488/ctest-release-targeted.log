@@ -1,0 +1,133 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+      Start  82: test_context_minimization
+      Start 179: test_orch_iteration
+      Start 232: test_local_compatible
+      Start 261: test_provider_studio
+      Start 242: test_provider_smoke
+      Start 231: test_llm_client
+      Start 184: test_orch_revision
+      Start   3: core.provider_routing
+      Start 176: test_orch_form
+      Start 259: test_provider_entrypoints
+      Start 182: test_orch_orchestrator
+      Start 220: test_claude_messages
+      Start 250: test_composer_session
+      Start 229: test_hybrid_run
+      Start 173: test_orch_counterpoint
+      Start 188: test_orch_transition
+ 1/64 Test  #82: test_context_minimization ........   Passed    1.63 sec
+      Start 114: test_mcp_fuzz
+ 2/64 Test #220: test_claude_messages .............   Passed    0.96 sec
+ 3/64 Test   #3: core.provider_routing ............   Passed    1.29 sec
+      Start 171: test_orch_context
+      Start 262: test_streaming_studio
+ 4/64 Test #229: test_hybrid_run ..................   Passed    1.04 sec
+ 5/64 Test #259: test_provider_entrypoints ........   Passed    1.34 sec
+      Start 172: test_orch_coordination
+      Start 177: test_orch_genre
+ 6/64 Test #250: test_composer_session ............   Passed    1.41 sec
+      Start 203: test_role_routing
+ 7/64 Test #203: test_role_routing ................   Passed    0.16 sec
+      Start 245: test_streaming_claude
+ 8/64 Test #262: test_streaming_studio ............   Passed    1.75 sec
+      Start 236: test_privacy_payload
+ 9/64 Test #182: test_orch_orchestrator ...........   Passed    3.12 sec
+      Start 223: test_consent_gate
+10/64 Test #245: test_streaming_claude ............   Passed    1.56 sec
+      Start 238: test_provider_factory
+11/64 Test #176: test_orch_form ...................   Passed    3.60 sec
+      Start 258: test_payload_inspector_dialog
+12/64 Test #231: test_llm_client ..................   Passed    3.90 sec
+      Start 178: test_orch_harmony
+13/64 Test #238: test_provider_factory ............   Passed    0.23 sec
+      Start 112: test_mcp_evolution
+14/64 Test #172: test_orch_coordination ...........   Passed    2.47 sec
+      Start 118: test_mcp_inspection
+15/64 Test #177: test_orch_genre ..................   Passed    2.46 sec
+      Start 125: test_mcp_rhythm
+16/64 Test #173: test_orch_counterpoint ...........   Passed    3.09 sec
+      Start 174: test_orch_critic
+17/64 Test #236: test_privacy_payload .............   Passed    1.09 sec
+      Start 113: test_mcp_export
+18/64 Test #223: test_consent_gate ................   Passed    0.95 sec
+19/64 Test #242: test_provider_smoke ..............   Passed    4.70 sec
+20/64 Test #178: test_orch_harmony ................   Passed    0.71 sec
+21/64 Test #184: test_orch_revision ...............   Passed    4.58 sec
+22/64 Test #125: test_mcp_rhythm ..................   Passed    0.37 sec
+      Start 119: test_mcp_melody
+      Start 126: test_mcp_server
+      Start 175: test_orch_expression
+      Start 120: test_mcp_permissions
+      Start 127: test_mcp_workspace
+23/64 Test #174: test_orch_critic .................   Passed    1.01 sec
+24/64 Test #171: test_orch_context ................   Passed    3.90 sec
+25/64 Test #258: test_payload_inspector_dialog ....   Passed    1.49 sec
+26/64 Test #188: test_orch_transition .............   Passed    4.07 sec
+27/64 Test #118: test_mcp_inspection ..............   Passed    1.17 sec
+28/64 Test #112: test_mcp_evolution ...............   Passed    1.34 sec
+29/64 Test #126: test_mcp_server ..................   Passed    0.54 sec
+30/64 Test #119: test_mcp_melody ..................   Passed    0.68 sec
+31/64 Test #175: test_orch_expression .............   Passed    0.42 sec
+32/64 Test #113: test_mcp_export ..................   Passed    0.83 sec
+      Start 115: test_mcp_generators
+      Start 110: test_mcp_edit
+      Start 121: test_mcp_protocol
+      Start 170: test_orch_bass
+      Start 108: test_mcp_arrangement
+      Start 186: test_orch_state
+      Start 183: test_orch_percussion
+      Start 111: test_mcp_evaluation
+      Start 116: test_mcp_harmony
+      Start 122: test_mcp_quotas
+33/64 Test #114: test_mcp_fuzz ....................   Passed    5.23 sec
+34/64 Test #127: test_mcp_workspace ...............   Passed    1.33 sec
+35/64 Test #120: test_mcp_permissions .............   Passed    1.58 sec
+36/64 Test #121: test_mcp_protocol ................   Passed    0.96 sec
+37/64 Test #110: test_mcp_edit ....................   Passed    1.05 sec
+38/64 Test #115: test_mcp_generators ..............   Passed    1.21 sec
+39/64 Test #108: test_mcp_arrangement .............   Passed    0.70 sec
+40/64 Test #170: test_orch_bass ...................   Passed    0.83 sec
+41/64 Test #186: test_orch_state ..................   Passed    0.53 sec
+      Start 180: test_orch_lead_composer
+      Start 109: test_mcp_catalog
+      Start 117: test_mcp_host_config
+      Start 185: test_orch_rhythm
+      Start 189: test_orchestration_textures
+      Start 123: test_mcp_registry
+      Start 234: test_payload_inspector
+      Start 248: test_tool_use_claude
+      Start 181: test_orch_melody
+42/64 Test #183: test_orch_percussion .............   Passed    1.24 sec
+43/64 Test #109: test_mcp_catalog .................   Passed    0.70 sec
+44/64 Test #111: test_mcp_evaluation ..............   Passed    1.15 sec
+45/64 Test #117: test_mcp_host_config .............   Passed    0.62 sec
+46/64 Test #116: test_mcp_harmony .................   Passed    0.99 sec
+47/64 Test #180: test_orch_lead_composer ..........   Passed    0.78 sec
+48/64 Test #122: test_mcp_quotas ..................   Passed    0.89 sec
+49/64 Test #185: test_orch_rhythm .................   Passed    0.53 sec
+50/64 Test #189: test_orchestration_textures ......   Passed    0.41 sec
+51/64 Test #123: test_mcp_registry ................   Passed    0.31 sec
+      Start 246: test_structured_claude
+      Start 211: test_structured
+      Start 124: test_mcp_resources
+      Start 218: test_audit_replay
+      Start 187: test_orch_theorist
+      Start 194: test_privacy
+      Start 224: test_context_chain
+52/64 Test #234: test_payload_inspector ...........   Passed    1.02 sec
+53/64 Test #261: test_provider_studio .............   Passed    8.34 sec
+54/64 Test #248: test_tool_use_claude .............   Passed    0.93 sec
+55/64 Test #181: test_orch_melody .................   Passed    0.83 sec
+56/64 Test #246: test_structured_claude ...........   Passed    0.77 sec
+57/64 Test #211: test_structured ..................   Passed    0.68 sec
+58/64 Test #218: test_audit_replay ................   Passed    0.42 sec
+59/64 Test #124: test_mcp_resources ...............   Passed    0.56 sec
+60/64 Test #194: test_privacy .....................   Passed    0.18 sec
+61/64 Test #187: test_orch_theorist ...............   Passed    0.30 sec
+62/64 Test #224: test_context_chain ...............   Passed    0.16 sec
+63/64 Test #232: test_local_compatible ............   Passed    8.61 sec
+64/64 Test #179: test_orch_iteration ..............   Passed   18.10 sec
+
+100% tests passed out of 64
+
+Total Test time (real) =  18.46 sec

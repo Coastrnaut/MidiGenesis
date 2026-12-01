@@ -1961,7 +1961,19 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Alternatives: Rely on redaction alone without preview (rejected: users cannot see what leaves); send the whole project for better answers (rejected: not minimal).
 - Test: tests/qt/test_payload_inspector.cpp noSecretsVisible; tests/unit/test_context_minimization.cpp.
 - Decision: MG-487: show the musician the redacted wire payload, destination, retention disclosure and sharing toggles before sending; MG-488: share only the selected music, constraints and summaries, with wider context opt-in.
-- Informs: MG-487
+- Informs: MG-487, MG-488
+
+
+**S438** Information Commissioner's Office (UK) (living document). *Principle (c): Data minimisation*. ico.org.uk UK GDPR guidance and resources (A guide to the data protection principles). No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-488 research)).
+
+- Claim (Key points; 'How do we decide what is adequate, relevant and limited?'): Data processed should be adequate, relevant and limited to what is necessary for the purpose; identify the minimum needed for the purpose, hold that and no more, decide necessity from a clear purpose, and review periodically.
+- Limitations / opposing findings: Regulator guidance about personal data; unreleased music is not necessarily personal data, so it is used only as a design reference for sharing the minimum. No compliance claim is made.
+- Provenance / licence: Official guidance paraphrased; nothing copied.
+- Design hypothesis: Deciding what a task needs from its scope (selected tracks and bars) gives a minimal, explainable context that still lets a role do its job.
+- Alternatives: Send the whole song summary every time (rejected: more than necessary for a scoped task); send nothing but the prompt (rejected: not adequate for musical work).
+- Test: tests/unit/test_context_minimization.cpp onlySelectionShared, privateRegionsNeverShared, metadataNeverShared.
+- Decision: MG-488: a provider request carries only the selected tracks and bars, their locks as constraints, a short summary of the rest only when the musician opts into wider context, never metadata, private tracks or regions, raw audio, files or paths.
+- Informs: MG-488
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -2155,6 +2167,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-484 | S406, S400 |
 | MG-486 | S435 |
 | MG-487 | S436, S437 |
+| MG-488 | S438, S437 |
 
 ## Excluded candidates (not counted)
 

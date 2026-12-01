@@ -330,6 +330,22 @@ show the destination ("this computer" for a local server), provider, model, whet
 policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
 even read) and the exact request body, byte-identical to what is then sent.
 
+**Context minimization (MG-488).** A scoped request (`buildScopedContext`, `midigenesis/ai/context_scope.h`)
+carries only:
+
+- tempo, meter and key;
+- the notes of the selected tracks that start in the selected bars;
+- the chords and sections in those bars;
+- the locks there, as constraints (locked tracks elsewhere appear only by reference);
+- your constraints, redacted.
+
+**Wider context** is off by default. When you turn it on, it adds a summary of the rest of the song: every section,
+and each other track's role, note count and pitch range, never its notes. Tracks and regions you mark private are
+never shared, whatever the option and even when locked. Only the number of withheld items is sent. Song metadata is
+never read. The title and track names follow the sharing toggles above. Every provider request also passes a
+raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
+signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
+
 **Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
 request the inspector shows the payload exactly as it will be sent:
 
