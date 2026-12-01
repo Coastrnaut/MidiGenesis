@@ -3047,6 +3047,17 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-335: writing commands run the full check (integrity_check, foreign_key_check and blob re-hash) when they open a workspace and refuse to write when it reports problems or cannot run; health reports the problems; nothing is repaired.
 - Informs: MG-335
 
+**S596** Thoughtworks Technology Advisory Board (2017 (Nov 2017 and May 2018 editions)). *Technology Radar: Architectural fitness function*. Thoughtworks Technology Radar (web). No DOI; <https://www.thoughtworks.com/radar/techniques/architectural-fitness-function>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-336 research); the radar entry only, not the cited book.).
+
+- Claim (Technique entry (ring Trial; Nov 2017 and May 2018 editions)): An architectural fitness function, borrowed from evolutionary computing, measures how close a design is to its goals and gives an objective check of architectural characteristics; it can include unit tests, metrics and monitors, and lets architects communicate, verify and maintain those characteristics automatically and continuously.
+- Limitations / opposing findings: A short radar blip that points to the book Building Evolutionary Architectures (not read); the entry is no longer on the current edition, so its assessment may be dated.
+- Provenance / licence: Thoughtworks web page paraphrased; nothing copied.
+- Design hypothesis: Checks that run in every gate keep the one-authority property from eroding as features add front ends.
+- Alternatives: Code review only (rejected: not repeatable); runtime tracing of edits (rejected: requires exercising every path).
+- Test: tests/scripts/test_arch_check.py (MG-336 cases); tests/scripts/test_edit_paths_check.py; governance.architecture; governance.edit_paths
+- Decision: MG-336: the single-authority and boundary properties of the workspace are enforced by automated checks in every gate (architecture rules with ADR 0008 and the edit-path inventory check) instead of review-only conventions.
+- Informs: MG-336
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3286,6 +3297,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-333 | S592 |
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
+| MG-336 | S596 |
 
 ## Excluded candidates (not counted)
 

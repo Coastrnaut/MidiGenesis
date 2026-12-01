@@ -170,6 +170,65 @@ class ArchCheckTest(unittest.TestCase):
         p.write_text(p.read_text(encoding="utf-8").replace("0005-mcp-tool-service-process", "9999-missing"), encoding="utf-8")
         self.assertViolation("9999-missing")
 
+    # MG-336: Round 3 workspace boundaries (ADR 0008).
+    def test_workspace_core_includes_qt(self):
+        self.write("src/workspace/w.cpp", "#include <QString>\n")
+        self.assertViolation("core-no-qt", "src/workspace/w.cpp")
+
+    def test_pianoroll_and_timeline_are_core(self):
+        self.write("src/pianoroll/p.cpp", "#include <QPainter>\n")
+        self.write("src/timeline/t.cpp", '#include "midigenesis/gui/panels.h"\n')
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("src/pianoroll/p.cpp", r.stdout)
+        self.assertIn("src/timeline/t.cpp", r.stdout)
+
+    def test_storage_includes_widgets(self):
+        self.write("src/workspace_qt/s.cpp", "#include <QWidget>\n")
+        self.assertViolation("storage-no-gui-network", "src/workspace_qt/s.cpp")
+
+    def test_storage_includes_network(self):
+        self.write("src/workspace_qt/n.cpp", "#include <QNetworkAccessManager>\n")
+        self.assertViolation("storage-no-gui-network", "QNetworkAccessManager")
+
+    def test_storage_links_network(self):
+        self.write("src/workspace_qt/CMakeLists.txt", "target_link_libraries(mg_workspace_qt PUBLIC mg_core Qt6::Core Qt6::Sql Qt6::Network)\n")
+        self.assertViolation("storage-links-core-sql-only", "Qt6::Network")
+
+    def test_wscli_includes_provider_header(self):
+        self.write("src/cli_ws/c.cpp", '#include "midigenesis/qt/llm.h"\n')
+        self.assertViolation("wscli-no-gui-network", "src/cli_ws/c.cpp")
+
+    def test_wscli_links_gui_transitively(self):
+        self.write("src/cli_ws/CMakeLists.txt", "target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt)\n"
+                   "target_link_libraries(midigenesis_ws PRIVATE mg_ws_cli mg_qtsupport)\n")
+        self.assertViolation("wscli-links-no-gui-network", "midigenesis_ws")
+
+    def test_store_write_outside_service(self):
+        self.write("src/gui/edit.cpp", "void f(StoreTransaction& tx){ tx.insertRevision(r); tx->setBranchHead(b, h); }\n")
+        self.assertViolation("workspace-writes-service-only", "src/gui/edit.cpp:1")
+
+    def test_store_write_allowed_in_service(self):
+        self.write("src/workspace/service.cpp", "void f(StoreTransaction& tx){ tx.insertRevision(r); }\n")
+        self.write("src/workspace_qt/sqlite_store.cpp", "Status T::insertRevision(const RevisionRecord& r) { return x; }\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_workspace_open_outside_hosts(self):
+        self.write("src/gui/mainwindow.cpp", "auto s = ws::SqliteWorkspaceStore::open(path);\n")
+        self.write("src/qt/lib.cpp", "auto o = mg::ws::openWorkspaceDirectory(dir, v);\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("workspace-open-hosts-only", r.stdout)
+        self.assertIn("src/gui/mainwindow.cpp:1", r.stdout)
+        self.assertIn("src/qt/lib.cpp:1", r.stdout)
+
+    def test_workspace_open_allowed_hosts(self):
+        self.write("src/gui/document.cpp", "auto o = ws::openWorkspaceDirectory(dir, v);\n")
+        self.write("src/cli_ws/ws_cli.cpp", "auto s = SqliteWorkspaceStore::open(db, o);\nauto l = ProjectLock::tryAcquire(d, v);\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
