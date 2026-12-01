@@ -12,3 +12,11 @@ FR-006 T002/T005; FR-007 T002/T006/T007; FR-008 T002/T005/T007; FR-009 T002/T005
 NFR-003 T008/T009. SC-001..SC-005 T002/T009.
 Constitution: no conflicts (Qt-free core, test-first, read-only preview, measured performance).
 Metrics: 12 requirements, 10 tasks, 100% coverage, 0 critical, 0 high, 1 ambiguity, 0 duplications.
+
+# MG-427 speckit-converge (2026-12-01)
+
+Checked FR-001..FR-009, NFR-001..NFR-003, SC-001..SC-005, US1-US4 and edge cases against src/pianoroll/proposal.cpp
+and src/gui/pianoroll_raster.* (preview API, stale rule, accessible text). U1 from analyze is resolved (proposalLines
+takes an optional LayerOrder). Outcome: converged; tasks.md unchanged. Test-side defects found and fixed during
+implement (fixture index after an erase; a fingerprint mutation invisible under a track lock; a widget loop that
+drifted the view); production code was not changed by them.

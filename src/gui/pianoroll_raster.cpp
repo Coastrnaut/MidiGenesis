@@ -125,6 +125,13 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     quantizeText_.clear();
     syncPickList();
+    // MG-427: a proposal preview never outlives the content it was computed from.
+    sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
+    if (proposal_ && proposal_->baseFingerprint != sceneFingerprint_) {
+        proposal_.reset();
+        proposalLines_.clear();
+        proposalNotice_ = tr("Proposal preview removed: the song changed after it was made. Request a new comparison.");
+    }
     refreshLanes();  // MG-426: the active track's channel may have changed
     updateAccessibleText();
     emit sceneChanged();
@@ -180,6 +187,31 @@ void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
     refreshLanes();
     update();
+}
+
+// MG-427 proposal preview --------------------------------------------------------------------------------------------
+
+bool LayeredRollWidget::setProposalPreview(const ProposalDiff& diff, const QStringList& lines) {
+    if (!scene_ || diff.baseFingerprint != sceneFingerprint_) {
+        proposal_.reset();
+        proposalLines_.clear();
+        proposalNotice_ = tr("Proposal preview not shown: it was made for a different version of the song.");
+        updateAccessibleText();
+        return false;
+    }
+    proposal_ = diff;
+    proposalLines_ = lines;
+    proposalNotice_.clear();
+    statusText_ = QString::fromStdString(proposalSummary(diff));
+    updateAccessibleText();
+    return true;
+}
+
+void LayeredRollWidget::clearProposalPreview() {
+    proposal_.reset();
+    proposalLines_.clear();
+    proposalNotice_.clear();
+    updateAccessibleText();
 }
 
 // MG-426 drum lanes ------------------------------------------------------------------------------------------------
@@ -388,6 +420,8 @@ DrawList LayeredRollWidget::currentDrawList() const {
     }
     // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
     if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
+    // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
+    if (proposal_) appendProposalOverlay(dl, *proposal_, order_, vp_, theme_);
     return dl;
 }
 
@@ -437,6 +471,13 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     d += QLatin1Char(' ') + guideText();  // MG-425
+    // MG-427: proposal preview summary and change lines (or the stale notice).
+    if (proposal_) {
+        d += QLatin1Char(' ') + QString::fromStdString(proposalSummary(*proposal_)) + QStringLiteral(" (preview only). ");
+        d += proposalLines_.join(QStringLiteral("; "));
+    } else if (!proposalNotice_.isEmpty()) {
+        d += QLatin1Char(' ') + proposalNotice_;
+    }
     // MG-422: clipboard contents and paste mapping.
     if (!clipboard_.empty())
         d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),

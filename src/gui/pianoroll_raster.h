@@ -8,7 +8,9 @@
 // needs no scene rebuild; the raster widget remains the always-available fallback (remote desktop, no driver).
 // The legacy single-track PianoRollWidget (editors.cpp) is unchanged; the scene can represent its view.
 #include <QWidget>
+#include <QStringList>
 #include <memory>
+#include <optional>
 
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/clipboard.h"
@@ -20,6 +22,7 @@
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/proposal.h"
 #include "midigenesis/pianoroll/snap.h"
 
 class QPainter;
@@ -145,6 +148,18 @@ public:
     // drum lanes (GM percussion names) in an attached keyboard strip and drum names in percussion note labels; other
     // channels keep piano keys (a drums-role track off channel 10 gets a notice). Ctrl+Shift+D toggles pitch view.
     mg::roll::LanePresentation lanePresentation() const;
+    // MG-427 read-only proposal preview: added/removed/changed notes drawn over the roll (track colours with pattern,
+    // outline and badge cues; never hit targets), the summary and change lines in the accessible description. The
+    // preview is bound to the content fingerprint of the scene it was computed from: setProposalPreview refuses a diff
+    // whose base differs from the shown scene, and setScene drops a preview whose base no longer matches (notice
+    // "Proposal preview removed: ..."). Nothing here edits the song; accepting is the host's approval path.
+    bool setProposalPreview(const mg::roll::ProposalDiff& diff, const QStringList& lines);
+    void clearProposalPreview();
+    bool hasProposalPreview() const { return proposal_.has_value(); }
+    const mg::roll::ProposalDiff* proposalPreview() const { return proposal_ ? &*proposal_ : nullptr; }
+    QStringList proposalLines() const { return proposalLines_; }
+    QString proposalNotice() const { return proposalNotice_; }
+    std::uint64_t sceneFingerprint() const { return sceneFingerprint_; }
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
 
@@ -207,6 +222,10 @@ private:
     bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
     bool pitchView_ = false;                // MG-426
+    std::optional<mg::roll::ProposalDiff> proposal_;  // MG-427
+    QStringList proposalLines_;
+    QString proposalNotice_;
+    std::uint64_t sceneFingerprint_ = 0;
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
     void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
 };

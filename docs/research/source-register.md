@@ -3601,6 +3601,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-426: lane labels use these exact 47 names; other notes read 'Note N'.
 - Informs: MG-426
 
+**S662** The Qt Company (living document (Qt 6 documentation, current)). *Qt Namespace (Qt 6): Qt::BrushStyle enum*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qt.html#BrushStyle-enum>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-427 research); the BrushStyle enum section was read.)
+
+- Claim (Qt namespace, enum Qt::BrushStyle): QPainter fills shapes with brush patterns beyond solid colour: dense dot patterns of decreasing density, horizontal, vertical and crossing lines, backward and forward diagonal lines and crossing diagonals, gradients and textures.
+- Method: Toolkit API reference.
+- Limitations / opposing findings: Describes the available patterns, not their legibility at small sizes or for users with low vision; legibility is not evaluated here.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Distinct fill patterns (diagonal, cross-hatch, dots) plus outline styles let the overlay distinguish added, removed and changed notes without relying on colour.
+- Alternatives: Colour-only overlay (fails the non-colour rule); text-only badges (lost when notes are small).
+- Test: core.pianoroll_proposal (pattern and outline per change kind); test_layered_roll_proposal (real raster paint)
+- Decision: MG-427: added = diagonal hatch + thick outline + '+', removed = cross-hatch + dashed outline + 'x', changed = dashed outline at the old place and dots + thick outline at the new place + '~', all in the track colour.
+- Informs: MG-427
+
+**S663** Microsoft (living document (no update date shown)). *Track changes in Word*. Microsoft Support (Office). No DOI; <https://support.microsoft.com/en-us/office/track-changes-in-word-197ba630-0f5f-4a8e-9a77-3712475e806a>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-427 research).)
+
+- Claim (Page 'Track changes in Word' (markup views; accept or reject changes)): Tracked changes mark insertions with underlining and deletions with strikethrough (colour distinguishes authors), offer views with full markup, simple markup, no markup and the original, and let the reviewer step through and accept or reject each change or all of them.
+- Method: Vendor product documentation (behaviour description) from a text domain, used as an analogy.
+- Limitations / opposing findings: Word processing, not music editing; no usability evidence; the analogy covers marking and review, not musical semantics.
+- Provenance / licence: Cited and paraphrased only; no text or UI assets copied.
+- Design hypothesis: Marking additions and removals with distinct non-colour decorations over the unchanged original, plus a step-through list of changes, lets musicians review a proposal before accepting it.
+- Alternatives: Side-by-side before/after only (comparison phase MG-497..); showing only the candidate (hides what is removed).
+- Test: core.pianoroll_proposal (textual diff fixture, order); test_layered_roll_proposal (accessible summary and lines, stale removal)
+- Decision: MG-427: the overlay shows changes over the current song read-only with a textual change list; accept/reject stays with the approval path.
+- Informs: MG-427
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3867,6 +3891,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
 | MG-426 | S660, S661 |
+| MG-427 | S662, S663 |
 
 ## Excluded candidates (not counted)
 
