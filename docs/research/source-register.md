@@ -5186,6 +5186,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
 - Informs: MG-454
 
+### Round 3 proposal detail source (MG-455)
+
+**S813** Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman (2023). *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS 2023 (arXiv:2305.04388). No DOI; <https://arxiv.org/abs/2305.04388>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research))
+
+- Claim (Abstract): Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.
+- Method: Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).
+- Limitations / opposing findings: Older models and specific biasing setups; read at abstract level only; says nothing about music.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.
+- Alternatives: Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).
+- Test: tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp
+- Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
+- Informs: MG-455
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5350,6 +5364,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-452 | S810 (reused: S310, S680) |
 | MG-453 | S811 (reused: S560) |
 | MG-454 | S812 (reused: S310) |
+| MG-455 | S813 (reused: S310) |
 
 ## Excluded candidates (not counted)
 

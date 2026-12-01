@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc-core
+    Start 101: core.candidate_store
+    Start 382: core.proposal_detail
+1/2 Test #101: core.candidate_store .............   Passed    0.19 sec
+2/2 Test #382: core.proposal_detail .............   Passed    0.40 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.69 sec

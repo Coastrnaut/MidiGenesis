@@ -27,3 +27,11 @@ target_link_libraries(approval_inbox_check PRIVATE mg_core)
 mg_apply_flags(approval_inbox_check)
 add_test(NAME core.approval_inbox COMMAND approval_inbox_check)
 set_tests_properties(core.approval_inbox PROPERTIES PASS_REGULAR_EXPRESSION "approval_inbox_check: OK" TIMEOUT 300)
+
+# MG-455: proposal detail - provenance, per-note changes with bar and beat, exact changed region, measures (unknown kept
+# unknown), linked audit rows, stale base; rationale records validated, idempotent, honestly labelled (never reasoning).
+add_executable(proposal_detail_check core_standalone/proposal_detail_check.cpp)
+target_link_libraries(proposal_detail_check PRIVATE mg_core)
+mg_apply_flags(proposal_detail_check)
+add_test(NAME core.proposal_detail COMMAND proposal_detail_check)
+set_tests_properties(core.proposal_detail PROPERTIES PASS_REGULAR_EXPRESSION "proposal_detail_check: OK" TIMEOUT 300)
