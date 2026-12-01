@@ -30,3 +30,12 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_fault_corruption PRIVATE mg_workspace_qt Qt6::Sql)
     set_tests_properties(test_fault_corruption PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
 endif()
+
+# MG-565: concurrent edit race on a real song file through the single writer queue: every interleaving of the person's
+# edits/undo and the assistant's stage/approve (disjoint and colliding), then seeded randomized real-thread runs; an
+# independent history oracle (committed on parent, approval = parent + suggestion, no overwrite of later manual changes).
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_fault_edit_race workspace_qt/test_fault_edit_race.cpp)
+    target_link_libraries(test_fault_edit_race PRIVATE mg_workspace_qt)
+    set_tests_properties(test_fault_edit_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+endif()

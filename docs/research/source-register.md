@@ -5835,6 +5835,34 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-564: interrupted journals are reproduced by copying the song file and its journal while open, then cutting or damaging the journal copy; every case must recover to an acknowledged version with its exact history and a clean integrity check.
 - Informs: MG-564
 
+### Round 3 concurrent edit race sources (MG-565)
+
+**S922** Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gerard Basler, Piramanayagam Arumuga Nainar, Iulian Neamtiu (2008). *Finding and Reproducing Heisenbugs in Concurrent Programs*. 8th USENIX Symposium on Operating Systems Design and Implementation (OSDI '08), pp. 267-280. No DOI; <https://www.usenix.org/conference/osdi-08/finding-and-reproducing-heisenbugs-concurrent-programs>. Accessed 2026-12-01; verification: full text (Read-only fetch of the USENIX page and the paper's first page (abstract and introduction) on 2026-12-01 (MG-565 research))
+
+- Claim (Abstract; section 1 Introduction): Taking control of thread scheduling and systematically enumerating interleavings finds concurrency errors that stress testing misses and reproduces each erroneous interleaving exactly, without raising thread counts to provoke races.
+- Method: Tool paper with evaluation on large code bases.
+- Limitations / opposing findings: Only the abstract and introduction were read; the tool controls Win32 scheduling directly, which this project does not; preemption bounding is not used here.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Enumerating every interleaving of the person's and the assistant's steps on the single writer queue, each on a fresh copy of the song, checks the stale-approval rule deterministically and reproducibly.
+- Alternatives: Random stress only (kept as a complement, rejected as the sole method).
+- Test: tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)
+- Decision: MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.
+- Informs: MG-565
+
+### Round 3 concurrent edit race sources (MG-565)
+
+**S923** Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte (2010). *A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs*. Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010). No DOI; <https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/>. Accessed 2026-12-01; verification: abstract (Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research))
+
+- Claim (Abstract): With a bug's depth defined as the number of ordering constraints needed to trigger it, a randomized priority scheduler finds a depth-d bug in one run with n threads and k steps with probability at least 1/(n k^(d-1)); many common bugs have small depth.
+- Method: Algorithm with a probabilistic guarantee and an empirical evaluation.
+- Limitations / opposing findings: Abstract only; this project uses seeded random delays with real threads rather than the priority scheduler, so the bound does not transfer exactly.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Seeded randomized runs with real threads complement the exhaustive two-actor enumeration; recorded seeds make every failing run reproducible.
+- Alternatives: Unseeded stress (rejected: not reproducible).
+- Test: tests/workspace_qt/test_fault_edit_race.cpp (randomizedThreads, seeds printed)
+- Decision: MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.
+- Informs: MG-565
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6040,6 +6068,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-501 | S884 |
 | MG-563 | S920 (reused: S550) |
 | MG-564 | S921 (reused: S360, S368) |
+| MG-565 | S922, S923 |
 
 ## Excluded candidates (not counted)
 
