@@ -9,3 +9,12 @@ target_link_libraries(workspace_branch_switch_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_branch_switch_core_check)
 add_test(NAME core.workspace_branch_switch_standalone COMMAND workspace_branch_switch_core_check)
 set_tests_properties(core.workspace_branch_switch_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_branch_switch_check: OK")
+
+# MG-383: version diff - planted additions, removals, moves (start and track), field changes and every lock kind
+# reported exactly by identity; chords, sections, constraints, plan and song settings; 500 seeded edit sequences against
+# an independent oracle; resolution by revision id, branch and named version; nothing written; 100k-note timing.
+add_executable(workspace_version_diff_core_check core_standalone/workspace_version_diff_check.cpp)
+target_link_libraries(workspace_version_diff_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_version_diff_core_check)
+add_test(NAME core.workspace_version_diff_standalone COMMAND workspace_version_diff_core_check)
+set_tests_properties(core.workspace_version_diff_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_version_diff_check: OK")
