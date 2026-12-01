@@ -634,6 +634,10 @@ int cmdResume(const Args& a) {
     }
     out["transport_attempts_delta"] = static_cast<std::int64_t>(after.attempts - before.attempts);
     out["host_lookups_delta"] = static_cast<std::int64_t>(after.hostLookups - before.hostLookups);
+    if (const auto* pa = chain.value()->persistentAudit()) {
+        out["persistent_audit_failures"] = pa->auditFailures();
+        if (auto e = pa->lastAuditError()) out["persistent_audit_error"] = e->code + ": " + e->message;
+    }
     out["wire"] = wireSummary(*cb.wire);
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
