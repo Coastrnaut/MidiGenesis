@@ -3575,6 +3575,32 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label ("Key: C major", chord symbol); the accessible description states the key and chord at the reference position.
 - Informs: MG-425
 
+### Round 3 studio shell sources (MG-392..MG-396)
+
+**S670** Martin Fowler (2004). *Presentation Model*. martinfowler.com, Development of Further Patterns of Enterprise Application Architecture (author's site). No DOI; <https://martinfowler.com/eaaDev/PresentationModel.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-392).)
+
+- Claim (Whole article: How it Works; When to Use It): A presentation model pulls the state and behaviour of a view (control contents, enablement, selection) into a model class so the view becomes a simple projection; views synchronise with it in coarse-grained updates while the domain model keeps the underlying data; drawbacks are repetitive synchronisation code and coupling.
+- Method: Practitioner design-pattern description (architecture essay).
+- Limitations / opposing findings: Pattern description, not an empirical study; written for form-based enterprise UIs; does not address multiple workspaces or revision tokens.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A Qt-free presentation model that holds view state and a reference to the one song owner lets every workspace show the same revision and makes that property testable without widgets.
+- Alternatives: Each workspace observing the document directly; a full immutable copy of the song per publish.
+- Test: core.shell_presentation (five-view revision oracle); test_shell_presentation.
+- Decision: mg::shell::PresentationModel keeps the revision token, a non-owning song reference, the read state of each workspace view and the workspace/level view state; it never copies music.
+- Informs: MG-392
+
+**S671** The Qt Company (2026 (Qt 6 documentation, current)). *QAction Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qaction.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-392).)
+
+- Claim (Detailed Description): One QAction represents a command that can be inserted in menus, toolbars and keyboard shortcuts so it behaves the same whichever interface triggers it; the action keeps its text, shortcut and checked state in sync wherever it appears.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes widget-level actions only; says nothing about revision checks, read-only songs or command logs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Routing every entry point of a command through one dispatcher keyed by the action's object name keeps behaviour and refusals identical from menu, shortcut, button and command search.
+- Alternatives: Separate slots per widget (current state for most actions).
+- Test: core.shell_presentation (refusal table x five sources); test_shell_presentation (undo via menu and button identical).
+- Decision: mg::shell::CommandDispatcher registers commands by the existing action object names; Undo and Redo dispatch through it from the menu actions.
+- Informs: MG-392
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3840,6 +3866,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-392 | S670, S671 |
 
 ## Excluded candidates (not counted)
 

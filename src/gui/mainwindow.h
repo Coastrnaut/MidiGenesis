@@ -32,6 +32,7 @@
 #include "key_audition.h"
 
 #include "midigenesis/workspace/transcripts.h"
+#include "shell_presentation.h"
 
 class QTimer;
 
@@ -98,6 +99,9 @@ public:
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
     FocusNavigator* focusNavigator() { return nav_; }  // MG-528 focus regions, Tab order and F6
+    // MG-392: the shared presentation model (revision-tagged song view, workspace/level view state) and the command
+    // dispatcher every entry point uses. Undo and Redo run through it.
+    ShellPresentation* presentation() { return presentation_; }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
@@ -189,6 +193,7 @@ private:
     ComposerWorkbench* workbench_ = nullptr;
     KeyActionMap* keymap_ = nullptr;  // MG-527
     FocusNavigator* nav_ = nullptr;   // MG-528
+    ShellPresentation* presentation_ = nullptr;  // MG-392
     QString theme_ = "light";
     bool reducedMotion_ = false;
     std::function<bool()> recoveryDecider_;

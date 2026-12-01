@@ -13,6 +13,7 @@
 #include <QPointer>
 #include <QInputDialog>
 #include <QLabel>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
@@ -89,6 +90,14 @@ QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
+    // MG-392: one shared presentation model and command dispatcher per window; it publishes the document's revision.
+    presentation_ = new ShellPresentation(doc_, this);
+    (void)presentation_->dispatcher().add({"actionUndo", tr("Undo").toStdString(), true, true},
+                                          [this](const shell::CommandContext&) { doc_->undo(); return okStatus(); },
+                                          [this] { return doc_->canUndo(); });
+    (void)presentation_->dispatcher().add({"actionRedo", tr("Redo").toStdString(), true, true},
+                                          [this](const shell::CommandContext&) { doc_->redo(); return okStatus(); },
+                                          [this] { return doc_->canRedo(); });
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
     // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
@@ -313,8 +322,12 @@ void MainWindow::buildMenus() {
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
-    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
-    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
+    // MG-392: Undo and Redo go through the shared command dispatcher (same checks from every entry point).
+    auto triggerSource = [] {
+        return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? shell::CommandSource::Menu : shell::CommandSource::Shortcut;
+    };
+    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); });
+    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
