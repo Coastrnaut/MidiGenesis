@@ -29,6 +29,7 @@ HELPERS = [
     ("provider_studio.cpp", "named", 1, "control"),
     ("mgl_editor.cpp", "button", 1, "control"),
     ("panels.cpp", "spin", 0, "control"),
+    ("export_assistant_dialog.cpp", "box", 1, "control"),  # MG-524 check boxes
 ]
 # Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
 KNOWN_DYNAMIC = {
@@ -43,6 +44,7 @@ KNOWN_DYNAMIC = {
     ("mainwindow.cpp", "d->setObjectName(name);"),
     ("mainwindow.cpp", "a->setObjectName(name);"),
     ("mgl_editor.cpp", "b->setObjectName(name);"),
+    ("export_assistant_dialog.cpp", "b->setObjectName(name);"),  # MG-524 box() helper body
     ("panels.cpp", "sb->setObjectName(name);"),
     ("provider_studio.cpp", "w->setObjectName(objectName);"),
 }

@@ -30,6 +30,11 @@
 #include "provider_studio.h"
 #include "track_mixer.h"
 #include "key_audition.h"
+#include "midi_devices_dialog.h"
+#include "midi_recorder.h"
+#include "take_review_dialog.h"
+#include "export_assistant_dialog.h"
+#include "transport_status.h"
 
 #include "midigenesis/workspace/transcripts.h"
 
@@ -51,6 +56,10 @@ public:
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
+        // MG-521: MIDI input interface; empty = native WinMM. Tests inject qt::MockMidiInputPort (MOCK evidence).
+        std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
+        // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
+        std::function<std::unique_ptr<qt::MidiOutputPort>()> midiOutputPortFactory;
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -84,6 +93,14 @@ public:
     qt::MeterService* meters() { return meters_; }      // MG-517
     KeyAuditioner* keyAuditioner() { return keyAudition_; }       // MG-520
     KeyAuditionStrip* pianoKeyboard() { return keyboard_; }  // MG-520
+    qt::MidiInputService* midiInput() { return midiInput_; }     // MG-521 (opens nothing until a device is chosen)
+    MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
+    MidiRecorder* midiRecorder() { return recorder_; }            // MG-522
+    qt::MidiOutputService* midiOutput() { return midiOutput_; }   // MG-523 (opens nothing until a device is chosen)
+    ExportAssistantDialog* exportAssistant();                     // MG-524 File > Export assistant... (created on demand)
+    // MG-523: sends the current song to the external MIDI output (stops the in-app transport first).
+    Status playExternal();
+    TakeReviewDialog* takeReviewDialog() { return takeReview_; }  // MG-522 (created when a take is first stopped)
     // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
     Status measureMeters();
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
@@ -101,6 +118,12 @@ public:
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
+    // MG-525 keyboard transport. The song is loaded paused when it does not hold the transport, so nothing sounds;
+    // a bar step keeps playing when the song was playing. Errors: transport.empty (nothing to play).
+    void returnToStart();
+    Status stepBar(int delta);
+    void announcePosition();
+    TransportStatusLabel* transportStatus() { return transportStatus_; }
 
     void saveLayout();
     bool restoreLayout();
@@ -184,6 +207,15 @@ private:
     qt::MeterService* meters_ = nullptr;  // MG-517
     KeyAuditioner* keyAudition_ = nullptr;     // MG-520
     KeyAuditionStrip* keyboard_ = nullptr;  // MG-520
+    qt::MidiInputService* midiInput_ = nullptr;      // MG-521
+    MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521
+    MidiRecorder* recorder_ = nullptr;                 // MG-522
+    qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
+    ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
+    TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
+    Status loadSongPaused();                            // MG-525
+    TakeReviewDialog* takeReview_ = nullptr;           // MG-522
+    void toggleRecording();                            // MG-522
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;

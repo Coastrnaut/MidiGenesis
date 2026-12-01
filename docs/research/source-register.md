@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515, MG-520
+- Informs: MG-295, MG-515, MG-520, MG-521, MG-523
 
 
 ### Round 3 workspace storage (18)
@@ -3644,6 +3644,118 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+### Round 3 MIDI device, recording, export and playback accessibility sources (MG-521..MG-525)
+
+**S600** Microsoft (2024). *midiInOpen function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Parameters (fdwOpen: CALLBACK_FUNCTION); Return value; Remarks): midiInOpen opens one input device by an index from 0 to midiInGetNumDevs minus one. With CALLBACK_FUNCTION the driver calls a procedure with MIM_OPEN, MIM_CLOSE, MIM_DATA, MIM_ERROR and related messages. Opening a device that is already in use fails with MMSYSERR_ALLOCATED, and an index out of range fails with MMSYSERR_BADDEVICEID.
+- Limitations / opposing findings: Device indices are not stable identities: they can change when devices are added or removed, so the adapter matches by name. The page does not say which thread the callback runs on or what it may call.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Re-resolving by name before every open avoids opening the wrong device after hot-plug.
+- Alternatives: Remembering the index only (rejected: indices shift).
+- Test: tests/gui/test_midi_input.cpp deviceSelectionAndErrors
+- Decision: MG-521: the WinMM adapter opens by index after re-resolving the remembered device name. Busy and out-of-range errors become user-facing reasons (midi.device_busy, midi.device_missing). The callback only copies the message and posts it to the service thread.
+- Informs: MG-521
+
+**S601** Microsoft (2021). *MIM_DATA message (Mmsystem.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/multimedia/mim-data>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Parameters (dwMidiMessage, dwTimestamp); Remarks): dwParam1 packs the status byte in the lowest byte and the two data bytes above it. dwParam2 is the time the driver received the message, in milliseconds from zero at midiInStart. Input from a port has running status expanded, so every message carries its status byte. System-exclusive data does not arrive as MIM_DATA.
+- Limitations / opposing findings: Millisecond resolution only. The page says nothing about clock drift relative to other clocks.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Driver timestamps keep the timing of a take independent of event-loop delays.
+- Alternatives: Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).
+- Test: tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp
+- Decision: MG-521/522: the decoder reads status and data bytes from the packed value. Recording uses the driver timestamp (ms since start) as the take clock, so capture timing does not depend on the UI thread. System-exclusive data is ignored.
+- Informs: MG-521, MG-522
+
+**S602** Microsoft (living page). *Windows MIDI Services overview*. microsoft.github.io/MIDI. No DOI; <https://microsoft.github.io/MIDI/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Changes from the past; Backwards compatibility; SDK Reference for Software Developers): Windows MIDI Services reroutes the existing WinMM and WinRT MIDI 1.0 APIs through the new MIDI service instead of straight to device drivers. As a result, WinMM applications no longer lock ports, can share them with other clients, and can reach ports created from MIDI 2.0 endpoints at the MIDI 1.0 level. New capabilities such as scheduled messages and virtual devices need the new SDK.
+- Limitations / opposing findings: The SDK is not part of the installed Windows 10.0.26100 SDK; only the older WinRT Windows.Devices.Midi headers are present. Port-sharing behaviour depends on the service being installed on the machine.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.
+- Alternatives: Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).
+- Test: docs/round3/research/mg-521-midi-input.md (API decision)
+- Decision: MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.
+- Informs: MG-521, MG-523
+
+**S605** Ableton (2024). *Live 12 Reference Manual, 10.5.11 Quantizing Notes*. ableton.com. No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-522 research)).
+
+- Claim (10 Editing MIDI; 10.5.11 Quantizing Notes): Notes can be quantized while recording, by snapping to the grid, or with a quantize tool. The tool sets the grid value and whether note starts and ends move, and an Amount control moves notes only a percentage of the way toward the grid, so the result does not have to sound strictly quantized.
+- Limitations / opposing findings: Product manual; describes one DAW's behaviour, not a standard.
+- Provenance / licence: Ableton documentation paraphrased; nothing copied.
+- Design hypothesis: Quantizing as a preview with a strength control keeps the timing of the performance under the musician's control.
+- Alternatives: Always quantizing on input (rejected: destroys the performance and cannot be undone before committing).
+- Test: tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate
+- Decision: MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.
+- Informs: MG-522
+
+**S603** Microsoft (2024). *midiOutShortMsg function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Parameters (dwMsg packing); Return value; Remarks): A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.
+- Limitations / opposing findings: Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.
+- Alternatives: midiStream* buffered output (deferred: harder to stop instantly and to test).
+- Test: tests/gui/test_midi_output.cpp
+- Decision: MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.
+- Informs: MG-523
+
+**S604** Microsoft (2024). *midiOutReset function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutreset>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Remarks): midiOutReset turns off every note on every channel. It does this by sending a note-off for each note on each channel and switching the sustain controller off on each channel. Pending system-exclusive buffers are returned without an EOX byte.
+- Limitations / opposing findings: It does not reset other controllers or programs.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Explicit messages make the reset observable on the mock port; midiOutReset is a backstop on real hardware.
+- Alternatives: midiOutReset alone (rejected: not observable in mock tests and leaves controllers set).
+- Test: tests/gui/test_midi_output.cpp safeResetSilencesEveryChannel
+- Decision: MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.
+- Informs: MG-523
+
+**S606** Microsoft (2020). *Confirmations (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Design concepts (Provide all the information); Guidelines: Commit buttons, Default values): Confirm only actions with significant or unintended consequences that cannot easily be undone, and give enough information to decide, such as which files are affected. Use Yes/No or specific commit buttons rather than OK/Cancel. For risky actions, make the safe choice (do not proceed) the default.
+- Limitations / opposing findings: Written for Windows 7; Microsoft notes that the presentation is dated, although the principles still apply.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Naming the affected files and defaulting to the safe choice prevents accidental overwrites without adding needless dialogs.
+- Alternatives: Always confirming (rejected: routine confirmations train people to click through them).
+- Test: tests/gui/test_export_assistant.cpp overwriteNeedsExplicitConfirmation
+- Decision: MG-524: overwriting existing files requires a confirmation that names the files to be replaced, with buttons labelled 'Replace files' and 'Cancel' and Cancel as the default. An empty or new target folder needs no confirmation.
+- Informs: MG-524
+
+**S607** Microsoft (2020). *Wizards (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Is this the right user interface?; Guidelines: Commit buttons, Wizard pages (Commit pages, Summary pages)): Use a wizard only for a multi-step task, and prefer a single dialog when the choices need not be made in order. The commit button should name the action (for example, Print) rather than Next or Finish. A summary before committing is justified when the action is not obvious from the input or carries risk.
+- Limitations / opposing findings: Written for Windows 7 (dated presentation).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A single dialog showing the file plan fits a task whose choices are independent of each other.
+- Alternatives: Multi-page QWizard (rejected: the choices are independent and not sequential).
+- Test: tests/gui/test_export_assistant.cpp planListsEveryFile
+- Decision: MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.
+- Informs: MG-524
+
+**S608** W3C WAI (2023). *Understanding SC 4.1.3: Status Messages (WCAG 2.2)*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (Intent; Examples (status message examples)): A status message reports the result of an action, a waiting state, progress or errors without changing the context. It must be programmatically identifiable so that assistive technology can present it without the message taking focus. Progress updates and result counts are typical examples.
+- Limitations / opposing findings: Web guidance; desktop applications apply it by analogy through the platform accessibility API.
+- Provenance / licence: W3C WAI documentation paraphrased; nothing copied.
+- Design hypothesis: Announcing transport changes without moving focus keeps keyboard users in place while still informing them.
+- Alternatives: Moving focus to the transport on play (rejected: changes context); announcing every tick (rejected: too verbose).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the transport status is a named, focus-less status label (role StatusBar). It reports state, position, track and loop to assistive technology through name and description change events, sent on state changes and at most once per second while playing. Updates never move the focus.
+- Informs: MG-525
+
+**S609** The Qt Company (living page). *QAccessible Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessible.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (updateAccessibility(); enum Event (NameChanged, DescriptionChanged, Alert); enum Role (StatusBar)): Servers call updateAccessibility to tell clients about changes, and should check isActive first to skip costly notifications. NameChanged and DescriptionChanged events report property changes. StatusBar is a role for status bars.
+- Limitations / opposing findings: The class page does not say how each screen reader announces these events.
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Change events tied to real changes let a screen reader report status without chatter.
+- Alternatives: Custom live-region emulation (not available in Qt Widgets).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.
+- Informs: MG-525
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3969,6 +4081,11 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-521 | S600, S601, S602, S151 |
+| MG-522 | S605, S601 |
+| MG-523 | S603, S604, S602, S151 |
+| MG-524 | S606, S607 |
+| MG-525 | S608, S609 |
 
 ## Excluded candidates (not counted)
 

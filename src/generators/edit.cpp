@@ -114,6 +114,8 @@ Status setTrackProgram(Composition& c, StableId tid, int program) {
 Status setTrackChannel(Composition& c, StableId tid, int ch) {
     Track* t = track(c, tid);
     if (!t) return Status::fail("edit.no_track", "unknown track");
+    // MG-520 follow-up: the channel routes the track's instrument; a locked track keeps it (as setTrackProgram does).
+    if (t->locked) return Status::fail("edit.locked", "the track is locked: unlock it to change its channel");
     if (ch < 0 || ch > 15) return Status::fail("edit.range", "channel must be 0..15");
     bool drums = t->role == TrackRole::Drums || t->role == TrackRole::Percussion;
     if (drums && ch != kPercussionChannel) return Status::fail("edit.drum_channel", "drum tracks must stay on channel 10 (index 9)");

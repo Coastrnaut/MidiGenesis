@@ -2983,7 +2983,9 @@
       "informs": [
         "MG-295",
         "MG-515",
-        "MG-520"
+        "MG-520",
+        "MG-521",
+        "MG-523"
       ]
     },
     {
@@ -8132,6 +8134,248 @@
       ]
     },
     {
+      "id": "S600",
+      "category": "api-spec",
+      "title": "midiInOpen function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "midiInOpen opens one input device by an index from 0 to midiInGetNumDevs minus one. With CALLBACK_FUNCTION the driver calls a procedure with MIM_OPEN, MIM_CLOSE, MIM_DATA, MIM_ERROR and related messages. Opening a device that is already in use fails with MMSYSERR_ALLOCATED, and an index out of range fails with MMSYSERR_BADDEVICEID.",
+      "locator": "Parameters (fdwOpen: CALLBACK_FUNCTION); Return value; Remarks",
+      "limitations": "Device indices are not stable identities: they can change when devices are added or removed, so the adapter matches by name. The page does not say which thread the callback runs on or what it may call.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521: the WinMM adapter opens by index after re-resolving the remembered device name. Busy and out-of-range errors become user-facing reasons (midi.device_busy, midi.device_missing). The callback only copies the message and posts it to the service thread.",
+      "design_hypothesis": "Re-resolving by name before every open avoids opening the wrong device after hot-plug.",
+      "alternatives": "Remembering the index only (rejected: indices shift).",
+      "test": "tests/gui/test_midi_input.cpp deviceSelectionAndErrors",
+      "informs": [
+        "MG-521"
+      ]
+    },
+    {
+      "id": "S601",
+      "category": "api-spec",
+      "title": "MIM_DATA message (Mmsystem.h)",
+      "authors": "Microsoft",
+      "year": "2021",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/multimedia/mim-data",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "dwParam1 packs the status byte in the lowest byte and the two data bytes above it. dwParam2 is the time the driver received the message, in milliseconds from zero at midiInStart. Input from a port has running status expanded, so every message carries its status byte. System-exclusive data does not arrive as MIM_DATA.",
+      "locator": "Parameters (dwMidiMessage, dwTimestamp); Remarks",
+      "limitations": "Millisecond resolution only. The page says nothing about clock drift relative to other clocks.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521/522: the decoder reads status and data bytes from the packed value. Recording uses the driver timestamp (ms since start) as the take clock, so capture timing does not depend on the UI thread. System-exclusive data is ignored.",
+      "design_hypothesis": "Driver timestamps keep the timing of a take independent of event-loop delays.",
+      "alternatives": "Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).",
+      "test": "tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp",
+      "informs": [
+        "MG-521",
+        "MG-522"
+      ]
+    },
+    {
+      "id": "S602",
+      "category": "api-spec",
+      "title": "Windows MIDI Services overview",
+      "authors": "Microsoft",
+      "year": "living page",
+      "venue": "microsoft.github.io/MIDI",
+      "doi": "none",
+      "url": "https://microsoft.github.io/MIDI/overview",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "Windows MIDI Services reroutes the existing WinMM and WinRT MIDI 1.0 APIs through the new MIDI service instead of straight to device drivers. As a result, WinMM applications no longer lock ports, can share them with other clients, and can reach ports created from MIDI 2.0 endpoints at the MIDI 1.0 level. New capabilities such as scheduled messages and virtual devices need the new SDK.",
+      "locator": "Changes from the past; Backwards compatibility; SDK Reference for Software Developers",
+      "limitations": "The SDK is not part of the installed Windows 10.0.26100 SDK; only the older WinRT Windows.Devices.Midi headers are present. Port-sharing behaviour depends on the service being installed on the machine.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.",
+      "design_hypothesis": "WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.",
+      "alternatives": "Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).",
+      "test": "docs/round3/research/mg-521-midi-input.md (API decision)",
+      "informs": [
+        "MG-521",
+        "MG-523"
+      ]
+    },
+    {
+      "id": "S603",
+      "category": "api-spec",
+      "title": "midiOutShortMsg function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-523 research)",
+      "claim": "A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.",
+      "locator": "Parameters (dwMsg packing); Return value; Remarks",
+      "limitations": "Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.",
+      "design_hypothesis": "Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.",
+      "alternatives": "midiStream* buffered output (deferred: harder to stop instantly and to test).",
+      "test": "tests/gui/test_midi_output.cpp",
+      "informs": [
+        "MG-523"
+      ]
+    },
+    {
+      "id": "S604",
+      "category": "api-spec",
+      "title": "midiOutReset function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutreset",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-523 research)",
+      "claim": "midiOutReset turns off every note on every channel. It does this by sending a note-off for each note on each channel and switching the sustain controller off on each channel. Pending system-exclusive buffers are returned without an EOX byte.",
+      "locator": "Remarks",
+      "limitations": "It does not reset other controllers or programs.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.",
+      "design_hypothesis": "Explicit messages make the reset observable on the mock port; midiOutReset is a backstop on real hardware.",
+      "alternatives": "midiOutReset alone (rejected: not observable in mock tests and leaves controllers set).",
+      "test": "tests/gui/test_midi_output.cpp safeResetSilencesEveryChannel",
+      "informs": [
+        "MG-523"
+      ]
+    },
+    {
+      "id": "S605",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual, 10.5.11 Quantizing Notes",
+      "authors": "Ableton",
+      "year": "2024",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/editing-midi/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-522 research)",
+      "claim": "Notes can be quantized while recording, by snapping to the grid, or with a quantize tool. The tool sets the grid value and whether note starts and ends move, and an Amount control moves notes only a percentage of the way toward the grid, so the result does not have to sound strictly quantized.",
+      "locator": "10 Editing MIDI; 10.5.11 Quantizing Notes",
+      "limitations": "Product manual; describes one DAW's behaviour, not a standard.",
+      "provenance_license": "Ableton documentation paraphrased; nothing copied.",
+      "decision": "MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.",
+      "design_hypothesis": "Quantizing as a preview with a strength control keeps the timing of the performance under the musician's control.",
+      "alternatives": "Always quantizing on input (rejected: destroys the performance and cannot be undone before committing).",
+      "test": "tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate",
+      "informs": [
+        "MG-522"
+      ]
+    },
+    {
+      "id": "S606",
+      "category": "hci",
+      "title": "Confirmations (Windows desktop design guidelines)",
+      "authors": "Microsoft",
+      "year": "2020",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-524 research)",
+      "claim": "Confirm only actions with significant or unintended consequences that cannot easily be undone, and give enough information to decide, such as which files are affected. Use Yes/No or specific commit buttons rather than OK/Cancel. For risky actions, make the safe choice (do not proceed) the default.",
+      "locator": "Design concepts (Provide all the information); Guidelines: Commit buttons, Default values",
+      "limitations": "Written for Windows 7; Microsoft notes that the presentation is dated, although the principles still apply.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-524: overwriting existing files requires a confirmation that names the files to be replaced, with buttons labelled 'Replace files' and 'Cancel' and Cancel as the default. An empty or new target folder needs no confirmation.",
+      "design_hypothesis": "Naming the affected files and defaulting to the safe choice prevents accidental overwrites without adding needless dialogs.",
+      "alternatives": "Always confirming (rejected: routine confirmations train people to click through them).",
+      "test": "tests/gui/test_export_assistant.cpp overwriteNeedsExplicitConfirmation",
+      "informs": [
+        "MG-524"
+      ]
+    },
+    {
+      "id": "S607",
+      "category": "hci",
+      "title": "Wizards (Windows desktop design guidelines)",
+      "authors": "Microsoft",
+      "year": "2020",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-524 research)",
+      "claim": "Use a wizard only for a multi-step task, and prefer a single dialog when the choices need not be made in order. The commit button should name the action (for example, Print) rather than Next or Finish. A summary before committing is justified when the action is not obvious from the input or carries risk.",
+      "locator": "Is this the right user interface?; Guidelines: Commit buttons, Wizard pages (Commit pages, Summary pages)",
+      "limitations": "Written for Windows 7 (dated presentation).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.",
+      "design_hypothesis": "A single dialog showing the file plan fits a task whose choices are independent of each other.",
+      "alternatives": "Multi-page QWizard (rejected: the choices are independent and not sequential).",
+      "test": "tests/gui/test_export_assistant.cpp planListsEveryFile",
+      "informs": [
+        "MG-524"
+      ]
+    },
+    {
+      "id": "S608",
+      "category": "accessibility",
+      "title": "Understanding SC 4.1.3: Status Messages (WCAG 2.2)",
+      "authors": "W3C WAI",
+      "year": "2023",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-525 research)",
+      "claim": "A status message reports the result of an action, a waiting state, progress or errors without changing the context. It must be programmatically identifiable so that assistive technology can present it without the message taking focus. Progress updates and result counts are typical examples.",
+      "locator": "Intent; Examples (status message examples)",
+      "limitations": "Web guidance; desktop applications apply it by analogy through the platform accessibility API.",
+      "provenance_license": "W3C WAI documentation paraphrased; nothing copied.",
+      "decision": "MG-525: the transport status is a named, focus-less status label (role StatusBar). It reports state, position, track and loop to assistive technology through name and description change events, sent on state changes and at most once per second while playing. Updates never move the focus.",
+      "design_hypothesis": "Announcing transport changes without moving focus keeps keyboard users in place while still informing them.",
+      "alternatives": "Moving focus to the transport on play (rejected: changes context); announcing every tick (rejected: too verbose).",
+      "test": "tests/gui/test_playback_accessibility.cpp",
+      "informs": [
+        "MG-525"
+      ]
+    },
+    {
+      "id": "S609",
+      "category": "api-spec",
+      "title": "QAccessible Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessible.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-525 research)",
+      "claim": "Servers call updateAccessibility to tell clients about changes, and should check isActive first to skip costly notifications. NameChanged and DescriptionChanged events report property changes. StatusBar is a role for status bars.",
+      "locator": "updateAccessibility(); enum Event (NameChanged, DescriptionChanged, Alert); enum Role (StatusBar)",
+      "limitations": "The class page does not say how each screen reader announces these events.",
+      "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+      "decision": "MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.",
+      "design_hypothesis": "Change events tied to real changes let a screen reader report status without chatter.",
+      "alternatives": "Custom live-region emulation (not available in Qt Widgets).",
+      "test": "tests/gui/test_playback_accessibility.cpp",
+      "informs": [
+        "MG-525"
+      ]
+    },
+    {
       "id": "S610",
       "category": "daw-practice",
       "title": "Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 10.5.5 Changing Note Length",
@@ -10458,6 +10702,40 @@
       "sources": [
         "S520",
         "S634"
+      ]
+    },
+    "MG-521": {
+      "sources": [
+        "S151",
+        "S600",
+        "S601",
+        "S602"
+      ]
+    },
+    "MG-522": {
+      "sources": [
+        "S601",
+        "S605"
+      ]
+    },
+    "MG-523": {
+      "sources": [
+        "S151",
+        "S602",
+        "S603",
+        "S604"
+      ]
+    },
+    "MG-524": {
+      "sources": [
+        "S606",
+        "S607"
+      ]
+    },
+    "MG-525": {
+      "sources": [
+        "S608",
+        "S609"
       ]
     }
   },

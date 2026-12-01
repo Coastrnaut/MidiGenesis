@@ -44,6 +44,18 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
+| `actionExportAssistant` | action | File > Guided export... | Global | Both | File menu > Guided export; AI-first Export step | 1 | MG-524: guided export reusing the production export; every file listed first; replace only after confirmation |
+| `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |
+| `exportSongMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > Full song MIDI | 1 | MG-524 |
+| `exportTrackMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > One MIDI file per track | 1 | MG-524 |
+| `exportStemMetadata` | control | Guided export dialog | Global | Both | File menu > Guided export > Stem metadata | 1 | MG-524 stems.json and DAW import checklist |
+| `exportAudioPreviews` | control | Guided export dialog | Global | Both | File menu > Guided export > Audio previews | 1 | MG-524 song and per-track WAV |
+| `exportFolder` | control | Guided export dialog | Global | Both | File menu > Guided export > Folder | 1 | MG-524 destination parent folder |
+| `exportBrowse` | control | Guided export dialog | Global | Both | File menu > Guided export > Browse | 2 | MG-524 folder picker |
+| `exportName` | control | Guided export dialog | Global | Both | File menu > Guided export > Name | 1 | MG-524 file-safe export name (song title by default) |
+| `exportPlan` | control | Guided export dialog | Global | Both | File menu > Guided export (file list) | 0 | MG-524 every file to be written; existing ones marked |
+| `exportStatus` | control | Guided export dialog | Global | Both | File menu > Guided export (status line) | 0 | MG-524 destination, counts, result |
+| `exportRun` | control | Guided export dialog | Global | Both | File menu > Guided export > Export | 1 | MG-524 commit; asks before replacing named files |
 | `actionExtensions` | action | Tools > Extensions | Global | Professional | Tools menu > Extensions; command search | 2 | Opens the extensions dialog |
 | `actionGenerateExtension` | action | Tools > Generate into selected track (extension) | Compose | Professional | Tools menu > Generate with extension; command search | 2 |  |
 | `actionInstrumentBrowser` | action | View > Instrument browser | Arrange | Both | View menu > Instrument browser; Arrange workspace > Sound panel | 2 | MG-515 |
@@ -74,6 +86,31 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
 | `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
+| `actionReturnToStart` | action | Transport > Return to start (Ctrl+Home) | Global | Both | Transport menu or Ctrl+Home | 0 | MG-525 keyboard transport |
+| `actionPreviousBar` | action | Transport > Previous bar ([) | Global | Both | Transport menu or [ | 0 | MG-525: one bar back; keeps playing |
+| `actionNextBar` | action | Transport > Next bar (]) | Global | Both | Transport menu or ] | 0 | MG-525: one bar forward; keeps playing |
+| `actionAnnouncePosition` | action | Transport > Announce position (Ctrl+Shift+Space) | Global | Both | Transport menu or Ctrl+Shift+Space | 0 | MG-525: announces the status once without moving focus |
+| `transportStatus` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-525: state, bar and beat of total, track; never focusable; throttled announcements |
+| `actionRecordArm` | action | Transport > Record arm active track | Edit | Both | Transport menu > Record arm active track; command search | 2 | MG-522: explicit arm of the piano roll's active track; locked tracks refused |
+| `actionRecord` | action | Transport > Record (Ctrl+Shift+R) | Edit | Both | Transport menu > Record or Ctrl+Shift+R | 1 | MG-522: start/stop recording into the armed track; stop opens the recording review |
+| `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
+| `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
+| `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |
+| `takeQuantizeStrength` | control | Review recording dialog | Edit | Both | Review recording > Strength | 1 | MG-522: 0..100 %, default 100; preview only |
+| `takePreview` | control | Review recording dialog | Edit | Both | Review recording (preview list) | 0 | MG-522 raw and quantized starts per note |
+| `takeKeep` | control | Review recording dialog | Edit | Both | Review recording > Keep recording | 1 | MG-522: one undo step or one workspace version |
+| `takeKeepQuantized` | control | Review recording dialog | Edit | Both | Review recording > Keep quantized | 1 | MG-522: keeps the quantized preview as one step |
+| `takeDiscard` | control | Review recording dialog | Edit | Both | Review recording > Discard recording | 1 | MG-522: drops the recording; song unchanged |
+| `actionPlayExternal` | action | Transport > Play on external MIDI device | Global | Both | Transport menu > Play on external MIDI device; command search | 2 | MG-523: sends the song to the chosen MIDI output; stops the in-app preview first |
+| `actionMidiPanic` | action | Transport > MIDI panic (all notes off) | Global | Both | Transport menu > MIDI panic | 2 | MG-523: safe reset on every channel of the MIDI output |
+| `midiOutputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI output | 2 | MG-523: None or a device; choosing opens it |
+| `midiOutputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (output status line) | 1 | MG-523: off, connected, playing, disconnected or failed |
+| `actionMidiDevices` | action | Transport > MIDI devices... | Global | Both | Transport menu > MIDI devices; command search | 2 | MG-521: choose the MIDI input device; nothing opens until chosen |
+| `midiDevicesDialog` | control | MIDI devices dialog (non-modal) | Global | Both | Transport menu > MIDI devices | 1 | MG-521 device choice, status and activity |
+| `midiInputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI input | 2 | MG-521: None or a device; choosing opens it |
+| `midiRefresh` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Refresh list | 2 | MG-521 re-lists devices |
+| `midiInputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (status line) | 1 | MG-521: off, connected, disconnected or failed with the reason |
+| `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
