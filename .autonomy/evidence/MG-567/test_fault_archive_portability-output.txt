@@ -1,0 +1,8 @@
+********* Start testing of TestFaultArchivePortability *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultArchivePortability::initTestCase()
+QINFO  : TestFaultArchivePortability::moveToCleanPathAndProfile() MG-567 portability: archive 495478 bytes moved to another folder (spaces, non-ASCII), working directory and user profile; imported by a separate process with no cipher or credential code; canonical state byte-identical (19984 bytes); 0 transcripts travelled; no key text, transcript plaintext or ciphertext, or source path in the archive
+PASS   : TestFaultArchivePortability::moveToCleanPathAndProfile()
+PASS   : TestFaultArchivePortability::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 313ms
+********* Finished testing of TestFaultArchivePortability *********

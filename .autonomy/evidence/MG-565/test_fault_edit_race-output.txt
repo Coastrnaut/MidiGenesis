@@ -1,0 +1,11 @@
+********* Start testing of TestFaultEditRace *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultEditRace::initTestCase()
+QINFO  : TestFaultEditRace::everyInterleaving() MG-565 deterministic: 42 schedules (21 interleavings x disjoint/colliding bass edit): 34 stale refusals, 4 disjoint rebases re-validated and approved, 22 conflicts staged (never applied), 20 approvals; every history rule held
+PASS   : TestFaultEditRace::everyInterleaving()
+QINFO  : TestFaultEditRace::randomizedThreads() MG-565 randomized: 40 runs with real threads, seeds 565000..565039: 39 stale refusals, 0 rebases approved, 24 conflicts staged, 16 approvals; every history rule held
+PASS   : TestFaultEditRace::randomizedThreads()
+PASS   : TestFaultEditRace::approveWithoutCandidate()
+PASS   : TestFaultEditRace::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 14291ms
+********* Finished testing of TestFaultEditRace *********

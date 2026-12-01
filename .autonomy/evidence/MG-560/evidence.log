@@ -1,0 +1,15 @@
+MG-560 Crash after candidate commit - evidence log
+Process-kill simulation only (TerminateProcess on real helper processes). No hardware power cut performed or claimed (MG-351 owner step).
+Providers and results: scripted, labelled mocks and fixtures; nothing sent to any real endpoint.
+red.txt: red phase (dispatch helper without receipt points; candidate helper stub): 5 of 5 crash slots failed.
+test_crash_after_candidate.txt: 7/7 pass
+  receipt-committed (after the COMMIT statement ran, inside recordReceipt): reopen shows 1 proposal with the received envelope hash; studio summary "1 proposal(s) wait for your review"; 0 pending decisions; transport attempts 1 -> 1; 1 charged request
+  receipt-returned: same
+  role candidate (MG-363 store, 3 write transactions, kill before/after each COMMIT = 6 kills): 5 without candidate, 1 with exactly one (after the last COMMIT); 0 duplicates; storing the same result again after the restart linked to exactly one candidate with no extra draft branch in 6/6
+  role candidate returned: reopened candidate has the reported record hash; after the person's Resume and the role's submit the MG-454 inbox shows it; no request exists
+  sensitivity: missing candidate (receipt killed before COMMIT), resend, duplicated role candidate -> all reported
+Findings fixed with red-first regressions:
+  F2 red-startup-recovery.log: plain request sessions were reported by the startup scan as "could not be read (orch.session.corrupt)"; now skipped, damaged orchestration policies still reported (core.workspace_recovery_standalone)
+  F3 red-candidate-branch.log: an empty candidate draft branch left by a crash between the store's transactions was not reused, so storing again left an extra draft branch; saveCandidate now reuses it (core.workspace_workbench_bridge_standalone)
+ctest-release.log: 149/149 pass (workspace, recovery, crash, journal, resume, shutdown, provider gate, approval/inbox, in-flight, retry, candidate, workbench, composer, session modes, conflicts, corrections, promotion, critique, history).
+core-ctest.log: Qt-free core Release preset 400/400. research_check OK.

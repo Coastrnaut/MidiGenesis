@@ -1,0 +1,13 @@
+MG-559 Crash after dispatch - evidence log
+Process-kill simulation only (TerminateProcess on a real helper process). No hardware power cut performed or claimed (MG-351 owner step).
+Providers: scripted, labelled mocks behind the MG-482 factory adapter seam; nothing sent to any real endpoint. Test prices only.
+red.txt: red phase (helper without the three points): 5 of 5 crash slots failed.
+test_crash_after_dispatch.txt: 7/7 pass
+  in-call: transport 1 at kill and after reopen; journal dispatched -> uncertain (retry/abandon, "may already have been charged", overview unknown+billable); ledger stays dispatched (charged at reservation); accounted 13130 micros unchanged; no candidate/proposal
+  response-before-receipt: transport 1 -> 1; ledger completed (reported cost) unchanged; accounted 1600 micros unchanged; uncertain; no candidate/proposal
+  receipt-in-transaction (blocked before COMMIT of recordReceipt): receipt rolled back; transport 1 -> 1; uncertain; no candidate/proposal; accounted unchanged
+  explicit: retry without acknowledgement refused (0 sends); acknowledged retry -> exactly 1 new attempt, charged on top; abandon keeps the charge (no refund)
+  sensitivity: refund (open ledger attempt settled failed-unsent) reported; automatic resend reported; lost record reported
+ctest-release.log: MG-558 + MG-559 suites, startup recovery, crash tests: 4/4 pass.
+Core: no mg_core change in MG-559 (test code only); the core-only Release build and its 400 tests passed at MG-558 (.autonomy/evidence/MG-558/core-ctest.log).
+research_check OK (523 sources).

@@ -17,6 +17,3 @@ This covers only the DAW-import item from MG-526's owner-pending list.
   These stay owner-pending.
 - The ReaSynth render in the run (SHA-256 recorded) shows that REAPER plays the file offline. It is not listening
   evidence.
-
-Update (2026-12-01): REAPER re-import of SMF export version 2: `.autonomy/evidence/MG-104/reaper-20261201T2140Z/`.
-All 41 files agree, including the tempo/meter song.

@@ -1,0 +1,16 @@
+RED PHASE (MG-558 finding): an in-flight request in a workspace without studio checkpoints is not reported. Source revision:
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1f399a845d2cfd9a/build/windows-msvc
+    Start 799: core.workspace_recovery_standalone
+1/1 Test #799: core.workspace_recovery_standalone ...***Failed  Required regular expression not found. Regex=[workspace_recovery_check: OK
+]  0.05 sec
+CHECK failed: scan->condition == SessionCondition::Dirty && scan->needsAttention() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\core_standalone\workspace_recovery_check.cpp:274)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.17 sec
+
+The following tests FAILED:
+	799 - core.workspace_recovery_standalone (Failed)
+Errors while running CTest
+CHECK failed: scan->condition == SessionCondition::Dirty && scan->needsAttention() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\core_standalone\workspace_recovery_check.cpp:274)

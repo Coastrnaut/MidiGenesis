@@ -1,0 +1,566 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1f399a845d2cfd9a/build/windows-msvc
+        Start 623: cli.campaign_clean
+        Start 641: cli.mgl_compile_a
+        Start 642: cli.mgl_compile_b
+        Start 639: cli.mgl_format_out
+        Start 660: cli.mgl_schema_out
+        Start 661: cli.mgl_examples_out
+  1/280 Test #623: cli.campaign_clean ................................   Passed    0.02 sec
+        Start 624: cli.campaign_interrupted
+  2/280 Test #660: cli.mgl_schema_out ................................   Passed    0.04 sec
+        Start 668: cli.mgl_coverage_out
+  3/280 Test #642: cli.mgl_compile_b .................................   Passed    0.05 sec
+  4/280 Test #641: cli.mgl_compile_a .................................   Passed    0.06 sec
+        Start 646: cli.mgl_decompile_midi
+        Start 672: cli.mgl_corpus_song_a
+  5/280 Test #624: cli.campaign_interrupted ..........................   Passed    0.03 sec
+        Start 673: cli.mgl_corpus_song_b
+  6/280 Test #661: cli.mgl_examples_out ..............................   Passed    0.06 sec
+        Start 770: core.workspace_history_integration_standalone
+  7/280 Test #668: cli.mgl_coverage_out ..............................   Passed    0.07 sec
+  8/280 Test #646: cli.mgl_decompile_midi ............................   Passed    0.07 sec
+  9/280 Test #639: cli.mgl_format_out ................................   Passed    0.12 sec
+ 10/280 Test #673: cli.mgl_corpus_song_b .............................   Passed    0.06 sec
+        Start 337: governance.workspace_fault_oracle
+        Start  44: core.durable_critique_standalone
+        Start 766: core.workspace_history_search_standalone
+        Start 523: ux.task_analysis_negative
+ 11/280 Test #672: cli.mgl_corpus_song_a .............................   Passed    0.52 sec
+        Start 336: test_workspace_crash
+ 12/280 Test #336: test_workspace_crash ..............................   Passed    0.66 sec
+        Start 330: test_workspace_sqlite
+ 13/280 Test #337: governance.workspace_fault_oracle .................   Passed    1.65 sec
+        Start 369: test_composer_session
+ 14/280 Test #523: ux.task_analysis_negative .........................   Passed    1.26 sec
+        Start 530: governance.workspace_access
+ 15/280 Test #330: test_workspace_sqlite .............................   Passed    0.68 sec
+        Start 313: test_provider_integration_gate
+ 16/280 Test #530: governance.workspace_access .......................   Passed    0.18 sec
+        Start 340: test_resume_routing_sqlite
+ 17/280 Test #313: test_provider_integration_gate ....................   Passed    0.52 sec
+        Start 761: core.workspace_version_diff_standalone
+ 18/280 Test #340: test_resume_routing_sqlite ........................   Passed    0.69 sec
+        Start 443: test_session_workspace
+ 19/280 Test #369: test_composer_session .............................   Passed    1.14 sec
+        Start 375: test_document_workspace
+ 20/280 Test #766: core.workspace_history_search_standalone ..........   Passed    2.63 sec
+        Start 413: test_mgl_workspace
+ 21/280 Test  #44: core.durable_critique_standalone ..................   Passed    2.89 sec
+ 22/280 Test #761: core.workspace_version_diff_standalone ............   Passed    0.67 sec
+        Start 386: test_inline_correction_panel
+        Start 805: core.workspace_backup_schedule_standalone
+ 23/280 Test #375: test_document_workspace ...........................   Passed    0.40 sec
+        Start 441: test_session_controls_bar
+ 24/280 Test #443: test_session_workspace ............................   Passed    0.69 sec
+        Start 331: test_session_sqlite
+ 25/280 Test #386: test_inline_correction_panel ......................   Passed    0.23 sec
+ 26/280 Test #413: test_mgl_workspace ................................   Passed    0.29 sec
+        Start 334: test_workspace_durability
+        Start 353: governance.workspace_sqlite_oracle
+ 27/280 Test #331: test_session_sqlite ...............................   Passed    0.15 sec
+        Start 756: core.workspace_revision_metadata_standalone
+ 28/280 Test #756: core.workspace_revision_metadata_standalone .......   Passed    0.04 sec
+        Start 332: test_workspace_writer
+ 29/280 Test #441: test_session_controls_bar .........................   Passed    0.31 sec
+        Start 448: test_stage_history_panel
+ 30/280 Test #353: governance.workspace_sqlite_oracle ................   Passed    0.25 sec
+ 31/280 Test #334: test_workspace_durability .........................   Passed    0.28 sec
+        Start 109: core.guided_mode
+        Start 341: test_retry_policy_sqlite
+ 32/280 Test #805: core.workspace_backup_schedule_standalone .........   Passed    0.54 sec
+ 33/280 Test #448: test_stage_history_panel ..........................   Passed    0.13 sec
+        Start 464: test_task_conflict_panel
+        Start 333: test_workspace_versions
+ 34/280 Test #109: core.guided_mode ..................................   Passed    0.18 sec
+ 35/280 Test #332: test_workspace_writer .............................   Passed    0.29 sec
+ 36/280 Test #464: test_task_conflict_panel ..........................   Passed    0.09 sec
+        Start 838: core.shell_view_session
+        Start 790: core.task_conflicts
+        Start 762: core.workspace_agent_provider_standalone
+ 37/280 Test #341: test_retry_policy_sqlite ..........................   Passed    0.78 sec
+ 38/280 Test #333: test_workspace_versions ...........................   Passed    0.68 sec
+        Start 342: test_session_gate_sqlite
+        Start 186: test_mcp_workspace
+ 39/280 Test #838: core.shell_view_session ...........................   Passed    0.52 sec
+        Start 759: core.workspace_branch_creation_standalone
+ 40/280 Test #762: core.workspace_agent_provider_standalone ..........   Passed    0.20 sec
+        Start 764: core.workspace_merge_conflicts_standalone
+ 41/280 Test #790: core.task_conflicts ...............................   Passed    0.43 sec
+ 42/280 Test #186: test_mcp_workspace ................................   Passed    0.25 sec
+        Start 241: test_orch_lead_composer
+        Start 779: core.agent_overlay
+ 43/280 Test #759: core.workspace_branch_creation_standalone .........   Passed    0.30 sec
+        Start  26: core.workspace_identity_standalone
+ 44/280 Test #779: core.agent_overlay ................................   Passed    0.10 sec
+        Start 810: core.workspace_archive_standalone
+ 45/280 Test #764: core.workspace_merge_conflicts_standalone .........   Passed    0.31 sec
+ 46/280 Test #241: test_orch_lead_composer ...........................   Passed    0.20 sec
+        Start 758: core.workspace_named_versions_standalone
+        Start  46: core.session_gate_standalone
+ 47/280 Test #758: core.workspace_named_versions_standalone ..........   Passed    0.07 sec
+        Start 153: test_guided_mode
+ 48/280 Test  #26: core.workspace_identity_standalone ................   Passed    0.23 sec
+        Start 787: core.inline_correction
+ 49/280 Test  #46: core.session_gate_standalone ......................   Passed    0.13 sec
+ 50/280 Test #770: core.workspace_history_integration_standalone .....   Passed    5.31 sec
+        Start 757: core.workspace_persistent_undo_standalone
+        Start 794: core.workspace_checkpoint_standalone
+ 51/280 Test #153: test_guided_mode ..................................   Passed    0.18 sec
+        Start 760: core.workspace_branch_switch_standalone
+ 52/280 Test #787: core.inline_correction ............................   Passed    0.23 sec
+ 53/280 Test #810: core.workspace_archive_standalone .................   Passed    0.43 sec
+ 54/280 Test #757: core.workspace_persistent_undo_standalone .........   Passed    0.18 sec
+        Start 812: core.workspace_archive_import_standalone
+        Start 103: core.conflict_resolution
+        Start 792: core.stage_history
+ 55/280 Test #794: core.workspace_checkpoint_standalone ..............   Passed    0.36 sec
+        Start 271: test_session_service
+ 56/280 Test #760: core.workspace_branch_switch_standalone ...........   Passed    0.31 sec
+ 57/280 Test #103: core.conflict_resolution ..........................   Passed    0.17 sec
+ 58/280 Test #342: test_session_gate_sqlite ..........................   Passed    1.20 sec
+        Start  30: core.workspace_service_standalone
+        Start 107: core.pause_resume
+        Start 754: core.workspace_health_standalone
+ 59/280 Test #812: core.workspace_archive_import_standalone ..........   Passed    0.38 sec
+ 60/280 Test #792: core.stage_history ................................   Passed    0.21 sec
+ 61/280 Test #271: test_session_service ..............................   Passed    0.16 sec
+        Start  27: core.workspace_schema_standalone
+        Start  36: core.workspace_read_model_standalone
+        Start 528: governance.workspace_schema_oracle
+ 62/280 Test  #30: core.workspace_service_standalone .................   Passed    0.20 sec
+ 63/280 Test #107: core.pause_resume .................................   Passed    0.16 sec
+        Start  29: core.workspace_blob_standalone
+        Start 751: core.mcp_song_workspace_standalone
+ 64/280 Test #754: core.workspace_health_standalone ..................   Passed    0.22 sec
+ 65/280 Test  #27: core.workspace_schema_standalone ..................   Passed    0.17 sec
+        Start 765: core.workspace_revision_restore_standalone
+        Start 763: core.workspace_selective_merge_standalone
+ 66/280 Test  #36: core.workspace_read_model_standalone ..............   Passed    0.30 sec
+ 67/280 Test  #29: core.workspace_blob_standalone ....................   Passed    0.26 sec
+        Start 101: core.candidate_store
+        Start 755: core.workspace_revision_graph_standalone
+ 68/280 Test #528: governance.workspace_schema_oracle ................   Passed    0.39 sec
+ 69/280 Test #751: core.mcp_song_workspace_standalone ................   Passed    0.31 sec
+ 70/280 Test #765: core.workspace_revision_restore_standalone ........   Passed    0.26 sec
+        Start 105: core.collaborative_mode
+        Start 808: core.workspace_migration_safety_standalone
+        Start 767: core.workspace_candidate_promotion_standalone
+ 71/280 Test #101: core.candidate_store ..............................   Passed    0.23 sec
+ 72/280 Test #763: core.workspace_selective_merge_standalone .........   Passed    0.32 sec
+        Start 106: core.autonomous_mode
+        Start 252: test_pause_resume
+ 73/280 Test #755: core.workspace_revision_graph_standalone ..........   Passed    0.28 sec
+ 74/280 Test #105: core.collaborative_mode ...........................   Passed    0.23 sec
+ 75/280 Test #808: core.workspace_migration_safety_standalone ........   Passed    0.18 sec
+        Start 846: core.session_controls
+        Start 747: core.workspace_document_bridge_standalone
+        Start 795: core.workspace_journal_maintenance_standalone
+ 76/280 Test #767: core.workspace_candidate_promotion_standalone .....   Passed    0.33 sec
+ 77/280 Test #106: core.autonomous_mode ..............................   Passed    0.28 sec
+ 78/280 Test #252: test_pause_resume .................................   Passed    0.22 sec
+        Start  42: core.retry_policy_standalone
+        Start  41: core.workspace_inflight_standalone
+        Start 335: test_workspace_atomic
+ 79/280 Test #846: core.session_controls .............................   Passed    0.32 sec
+ 80/280 Test #747: core.workspace_document_bridge_standalone .........   Passed    0.27 sec
+        Start 362: test_approval_inbox_panel
+        Start 806: core.workspace_backup_standalone
+ 81/280 Test #795: core.workspace_journal_maintenance_standalone .....   Passed    0.34 sec
+ 82/280 Test  #42: core.retry_policy_standalone ......................   Passed    0.28 sec
+ 83/280 Test  #41: core.workspace_inflight_standalone ................   Passed    0.21 sec
+ 84/280 Test #335: test_workspace_atomic .............................   Passed    0.16 sec
+ 85/280 Test #362: test_approval_inbox_panel .........................   Passed    0.10 sec
+        Start 529: governance.workspace_envelope_oracle
+        Start 793: core.workspace_autosave_standalone
+        Start 798: core.workspace_journal_lifecycle_standalone
+        Start 768: core.workspace_storage_budget_standalone
+        Start 752: core.workspace_legacy_import_standalone
+ 86/280 Test #806: core.workspace_backup_standalone ..................   Passed    0.26 sec
+ 87/280 Test #529: governance.workspace_envelope_oracle ..............   Passed    0.23 sec
+ 88/280 Test #798: core.workspace_journal_lifecycle_standalone .......   Passed    0.15 sec
+ 89/280 Test #793: core.workspace_autosave_standalone ................   Passed    0.20 sec
+        Start  37: core.workspace_durability_standalone
+        Start 349: test_guided_sqlite
+        Start 785: core.approval_inbox
+        Start 625: cli.campaign_resume
+ 90/280 Test #768: core.workspace_storage_budget_standalone ..........   Passed    0.28 sec
+        Start 771: core.workspace_history_integration_planted_loss
+ 91/280 Test  #37: core.workspace_durability_standalone ..............   Passed    0.15 sec
+ 92/280 Test #752: core.workspace_legacy_import_standalone ...........   Passed    0.23 sec
+        Start 801: core.workspace_disk_fault_standalone
+        Start 345: test_collaborative_sqlite
+ 93/280 Test #625: cli.campaign_resume ...............................   Passed    0.12 sec
+ 94/280 Test #771: core.workspace_history_integration_planted_loss ...   Passed    0.12 sec
+ 95/280 Test #785: core.approval_inbox ...............................   Passed    0.15 sec
+        Start 344: test_candidate_store_sqlite
+        Start  28: core.workspace_envelope_standalone
+        Start 108: core.cancellation
+ 96/280 Test #801: core.workspace_disk_fault_standalone ..............   Passed    0.19 sec
+ 97/280 Test #349: test_guided_sqlite ................................   Passed    0.31 sec
+        Start 531: governance.workspace_access_negative
+        Start 118: test_autonomous_mode
+ 98/280 Test  #28: core.workspace_envelope_standalone ................   Passed    0.11 sec
+ 99/280 Test #344: test_candidate_store_sqlite .......................   Passed    0.13 sec
+100/280 Test #345: test_collaborative_sqlite .........................   Passed    0.18 sec
+        Start  38: core.workspace_atomic_standalone
+        Start 797: core.workspace_shutdown_standalone
+        Start 750: core.workspace_session_record_standalone
+101/280 Test #108: core.cancellation .................................   Passed    0.24 sec
+102/280 Test #531: governance.workspace_access_negative ..............   Passed    0.21 sec
+103/280 Test #118: test_autonomous_mode ..............................   Passed    0.18 sec
+        Start 803: core.workspace_restore_standalone
+        Start 866: core.composer_templates
+        Start 626: cli.campaign_resume_missing
+104/280 Test  #38: core.workspace_atomic_standalone ..................   Passed    0.28 sec
+105/280 Test #797: core.workspace_shutdown_standalone ................   Passed    0.23 sec
+        Start 129: test_collaborative_mode
+        Start  39: core.workspace_receipt_standalone
+106/280 Test #750: core.workspace_session_record_standalone ..........   Passed    0.32 sec
+107/280 Test #803: core.workspace_restore_standalone .................   Passed    0.27 sec
+        Start  40: core.workspace_intent_standalone
+        Start 799: core.workspace_recovery_standalone
+108/280 Test #866: core.composer_templates ...........................   Passed    0.29 sec
+109/280 Test #626: cli.campaign_resume_missing .......................   Passed    0.25 sec
+110/280 Test #129: test_collaborative_mode ...........................   Passed    0.19 sec
+        Start 347: test_pause_resume_sqlite
+        Start  48: core.resume_routing_standalone
+        Start 132: test_conflict_resolution
+111/280 Test  #39: core.workspace_receipt_standalone .................   Passed    0.30 sec
+112/280 Test  #40: core.workspace_intent_standalone ..................   Passed    0.25 sec
+        Start 532: governance.workspace_access_negative_sql
+        Start  47: core.workspace_budget_link_standalone
+113/280 Test #799: core.workspace_recovery_standalone ................   Passed    0.26 sec
+114/280 Test  #48: core.resume_routing_standalone ....................   Passed    0.15 sec
+115/280 Test #347: test_pause_resume_sqlite ..........................   Passed    0.21 sec
+        Start 527: governance.workspace_adr_negative
+        Start 125: test_candidate_store
+        Start 753: core.workspace_library_standalone
+116/280 Test #132: test_conflict_resolution ..........................   Passed    0.22 sec
+117/280 Test #125: test_candidate_store ..............................   Passed    0.10 sec
+        Start 769: core.workspace_history_manifest_standalone
+        Start 361: test_agent_overlay_panel
+118/280 Test  #47: core.workspace_budget_link_standalone .............   Passed    0.27 sec
+119/280 Test #532: governance.workspace_access_negative_sql ..........   Passed    0.30 sec
+120/280 Test #527: governance.workspace_adr_negative .................   Passed    0.24 sec
+        Start 864: core.composer_brief
+        Start 865: core.composer_quickstart
+        Start 526: governance.workspace_adr
+121/280 Test #753: core.workspace_library_standalone .................   Passed    0.30 sec
+122/280 Test #769: core.workspace_history_manifest_standalone ........   Passed    0.25 sec
+123/280 Test #361: test_agent_overlay_panel ..........................   Passed    0.19 sec
+        Start 348: test_cancellation_sqlite
+        Start 346: test_autonomous_sqlite
+        Start 748: core.workspace_plan_bridge_standalone
+124/280 Test #864: core.composer_brief ...............................   Passed    0.31 sec
+125/280 Test #865: core.composer_quickstart ..........................   Passed    0.23 sec
+126/280 Test #348: test_cancellation_sqlite ..........................   Passed    0.17 sec
+127/280 Test #346: test_autonomous_sqlite ............................   Passed    0.08 sec
+        Start 124: test_cancellation
+        Start 867: core.composer_history
+        Start 137: test_critic_guided
+        Start 279: test_task_assignment
+128/280 Test #526: governance.workspace_adr ..........................   Passed    0.42 sec
+129/280 Test #124: test_cancellation .................................   Passed    0.21 sec
+        Start 359: test_agent_findings_panel
+        Start 869: test_prompt_history_sqlite
+130/280 Test #748: core.workspace_plan_bridge_standalone .............   Passed    0.37 sec
+131/280 Test #867: core.composer_history .............................   Passed    0.26 sec
+132/280 Test #137: test_critic_guided ................................   Passed    0.21 sec
+133/280 Test #279: test_task_assignment ..............................   Passed    0.15 sec
+134/280 Test #359: test_agent_findings_panel .........................   Passed    0.09 sec
+        Start 868: core.composer_plan_card
+        Start 522: ux.task_analysis
+        Start 280: test_task_dag
+        Start 360: test_agent_handoff_panel
+        Start 788: core.agent_findings
+135/280 Test #280: test_task_dag .....................................   Passed    0.19 sec
+136/280 Test #869: test_prompt_history_sqlite ........................   Passed    0.33 sec
+137/280 Test #360: test_agent_handoff_panel ..........................   Passed    0.13 sec
+        Start 789: core.agent_handoff
+        Start 281: test_task_lifecycle
+        Start   2: core.mgl_standalone
+138/280 Test #868: core.composer_plan_card ...........................   Passed    0.41 sec
+139/280 Test #522: ux.task_analysis ..................................   Passed    0.37 sec
+140/280 Test #281: test_task_lifecycle ...............................   Passed    0.07 sec
+        Start   7: core.mcp_standalone
+        Start   8: mcp.export_musicxml_xsd
+        Start   9: mcp.stdio_bad_grant
+141/280 Test #788: core.agent_findings ...............................   Passed    0.25 sec
+142/280 Test #789: core.agent_handoff ................................   Passed    0.19 sec
+        Start  10: mcp.stdio_resources
+        Start  11: mcp.stdio_grant_project_mutate
+143/280 Test   #9: mcp.stdio_bad_grant ...............................   Passed    0.05 sec
+144/280 Test  #11: mcp.stdio_grant_project_mutate ....................   Passed    0.04 sec
+        Start  12: mcp.stdio_legacy
+        Start  13: mcp.stdio_modern
+145/280 Test  #10: mcp.stdio_resources ...............................   Passed    0.05 sec
+        Start  14: mcp.stdio_noise
+146/280 Test  #12: mcp.stdio_legacy ..................................   Passed    0.06 sec
+        Start  15: mcp.stdio_interactive
+147/280 Test  #13: mcp.stdio_modern ..................................   Passed    0.06 sec
+        Start  16: mcp.end_to_end
+148/280 Test  #14: mcp.stdio_noise ...................................   Passed    0.11 sec
+        Start  17: mcp.stdio_purity_negative
+149/280 Test  #17: mcp.stdio_purity_negative .........................   Passed    0.03 sec
+        Start  18: mcp.stdio_bad_root
+150/280 Test  #18: mcp.stdio_bad_root ................................   Passed    0.03 sec
+        Start  19: mcp.stdio_usage
+151/280 Test  #19: mcp.stdio_usage ...................................   Passed    0.02 sec
+        Start  20: mcp.print_config
+152/280 Test  #15: mcp.stdio_interactive .............................   Passed    0.17 sec
+        Start  21: mcp.print_config_refused
+153/280 Test  #20: mcp.print_config ..................................   Passed    0.03 sec
+        Start  22: mcp.print_config_bad_host
+154/280 Test  #22: mcp.print_config_bad_host .........................   Passed    0.02 sec
+        Start  23: mcp.tool_catalog_current
+155/280 Test  #21: mcp.print_config_refused ..........................   Passed    0.03 sec
+        Start  98: cli.version
+156/280 Test  #98: cli.version .......................................   Passed    0.01 sec
+        Start 165: test_mcp_arrangement
+157/280 Test  #23: mcp.tool_catalog_current ..........................   Passed    0.07 sec
+        Start 166: test_mcp_catalog
+158/280 Test   #2: core.mgl_standalone ...............................   Passed    0.52 sec
+        Start 167: test_mcp_edit
+159/280 Test #165: test_mcp_arrangement ..............................   Passed    0.14 sec
+        Start 168: test_mcp_evaluation
+160/280 Test #166: test_mcp_catalog ..................................   Passed    0.14 sec
+        Start 169: test_mcp_evolution
+161/280 Test #167: test_mcp_edit .....................................   Passed    0.14 sec
+        Start 170: test_mcp_export
+162/280 Test  #16: mcp.end_to_end ....................................   Passed    0.55 sec
+        Start 171: test_mcp_fuzz
+163/280 Test #168: test_mcp_evaluation ...............................   Passed    0.22 sec
+        Start 172: test_mcp_generators
+164/280 Test #170: test_mcp_export ...................................   Passed    0.22 sec
+        Start 173: test_mcp_harmony
+165/280 Test #169: test_mcp_evolution ................................   Passed    0.42 sec
+        Start 174: test_mcp_host_config
+166/280 Test #172: test_mcp_generators ...............................   Passed    0.29 sec
+        Start 175: test_mcp_inspection
+167/280 Test   #8: mcp.export_musicxml_xsd ...........................   Passed    1.10 sec
+168/280 Test #173: test_mcp_harmony ..................................   Passed    0.25 sec
+169/280 Test #174: test_mcp_host_config ..............................   Passed    0.09 sec
+        Start 176: test_mcp_melody
+        Start 177: test_mcp_permissions
+        Start 178: test_mcp_protocol
+170/280 Test #176: test_mcp_melody ...................................   Passed    0.15 sec
+        Start 179: test_mcp_quotas
+171/280 Test   #7: core.mcp_standalone ...............................   Passed    1.37 sec
+172/280 Test #178: test_mcp_protocol .................................   Passed    0.09 sec
+        Start 180: test_mcp_registry
+        Start 181: test_mcp_resources
+173/280 Test #175: test_mcp_inspection ...............................   Passed    0.39 sec
+174/280 Test #177: test_mcp_permissions ..............................   Passed    0.27 sec
+175/280 Test #180: test_mcp_registry .................................   Passed    0.09 sec
+        Start 182: test_mcp_rhythm
+        Start 183: test_mcp_role_ingestion
+        Start 184: test_mcp_role_tools
+176/280 Test #179: test_mcp_quotas ...................................   Passed    0.45 sec
+177/280 Test #181: test_mcp_resources ................................   Passed    0.34 sec
+178/280 Test #182: test_mcp_rhythm ...................................   Passed    0.28 sec
+179/280 Test #183: test_mcp_role_ingestion ...........................   Passed    0.10 sec
+        Start 185: test_mcp_server
+        Start 205: test_mgl_arrangement
+        Start 206: test_mgl_ast
+        Start 207: test_mgl_cli
+180/280 Test #184: test_mcp_role_tools ...............................   Passed    0.26 sec
+181/280 Test #185: test_mcp_server ...................................   Passed    0.20 sec
+182/280 Test #206: test_mgl_ast ......................................   Passed    0.09 sec
+        Start 208: test_mgl_compiler
+        Start 209: test_mgl_corpus
+        Start 210: test_mgl_coverage
+183/280 Test #207: test_mgl_cli ......................................   Passed    0.20 sec
+184/280 Test #205: test_mgl_arrangement ..............................   Passed    0.30 sec
+        Start 211: test_mgl_decompiler
+        Start 212: test_mgl_editor_support
+185/280 Test #171: test_mcp_fuzz .....................................   Passed    1.57 sec
+186/280 Test #210: test_mgl_coverage .................................   Passed    0.13 sec
+        Start 213: test_mgl_format
+        Start 214: test_mgl_harmony
+187/280 Test #212: test_mgl_editor_support ...........................   Passed    0.15 sec
+        Start 215: test_mgl_lexer
+188/280 Test #208: test_mgl_compiler .................................   Passed    0.41 sec
+189/280 Test #209: test_mgl_corpus ...................................   Passed    0.36 sec
+        Start 216: test_mgl_motif
+        Start 217: test_mgl_parser
+190/280 Test #214: test_mgl_harmony ..................................   Passed    0.19 sec
+191/280 Test #215: test_mgl_lexer ....................................   Passed    0.14 sec
+        Start 218: test_mgl_patch
+        Start 219: test_mgl_preview
+192/280 Test #213: test_mgl_format ...................................   Passed    0.35 sec
+193/280 Test #211: test_mgl_decompiler ...............................   Passed    0.46 sec
+        Start 220: test_mgl_robustness
+        Start 221: test_mgl_schema
+194/280 Test #217: test_mgl_parser ...................................   Passed    0.26 sec
+195/280 Test #216: test_mgl_motif ....................................   Passed    0.32 sec
+        Start 222: test_mgl_semantic
+        Start 223: test_mgl_time
+196/280 Test #219: test_mgl_preview ..................................   Passed    0.27 sec
+197/280 Test #221: test_mgl_schema ...................................   Passed    0.16 sec
+198/280 Test #222: test_mgl_semantic .................................   Passed    0.09 sec
+        Start 224: test_mgl_transaction
+        Start 338: test_provider_budget_sqlite
+        Start 339: test_budget_link_sqlite
+199/280 Test #223: test_mgl_time .....................................   Passed    0.20 sec
+200/280 Test #218: test_mgl_patch ....................................   Passed    0.49 sec
+        Start 343: test_provider_audit_sqlite
+        Start 412: test_mgl_editor
+201/280 Test #224: test_mgl_transaction ..............................   Passed    0.27 sec
+202/280 Test #339: test_budget_link_sqlite ...........................   Passed    0.16 sec
+        Start 453: test_studio_branch_switch
+        Start 457: test_studio_merge
+203/280 Test #343: test_provider_audit_sqlite ........................   Passed    0.25 sec
+        Start 460: test_studio_restore
+204/280 Test #338: test_provider_budget_sqlite .......................   Passed    0.44 sec
+        Start 627: cli.mgl_validate_ok
+205/280 Test #627: cli.mgl_validate_ok ...............................   Passed    0.03 sec
+        Start 628: cli.mgl_validate_json_ok
+206/280 Test #628: cli.mgl_validate_json_ok ..........................   Passed    0.03 sec
+        Start 629: cli.mgl_validate_parse_error
+207/280 Test #457: test_studio_merge .................................   Passed    0.19 sec
+        Start 630: cli.mgl_validate_semantic_error
+208/280 Test #629: cli.mgl_validate_parse_error ......................   Passed    0.03 sec
+        Start 631: cli.mgl_validate_missing_file
+209/280 Test #630: cli.mgl_validate_semantic_error ...................   Passed    0.03 sec
+        Start 632: cli.mgl_usage_no_subcommand
+210/280 Test #631: cli.mgl_validate_missing_file .....................   Passed    0.03 sec
+        Start 633: cli.mgl_usage_unknown_subcommand
+211/280 Test #632: cli.mgl_usage_no_subcommand .......................   Passed    0.03 sec
+        Start 634: cli.mgl_usage_unknown_option
+212/280 Test #220: test_mgl_robustness ...............................   Passed    0.92 sec
+        Start 635: cli.mgl_format_check_canonical
+213/280 Test #633: cli.mgl_usage_unknown_subcommand ..................   Passed    0.06 sec
+        Start 636: cli.mgl_format_check_loose
+214/280 Test #634: cli.mgl_usage_unknown_option ......................   Passed    0.07 sec
+        Start 637: cli.mgl_format_json
+215/280 Test #635: cli.mgl_format_check_canonical ....................   Passed    0.03 sec
+        Start 638: cli.mgl_format_parse_error
+216/280 Test #636: cli.mgl_format_check_loose ........................   Passed    0.03 sec
+        Start 640: cli.mgl_format_check_written
+217/280 Test #637: cli.mgl_format_json ...............................   Passed    0.03 sec
+        Start 643: cli.mgl_compile_deterministic_midi
+218/280 Test #638: cli.mgl_format_parse_error ........................   Passed    0.03 sec
+        Start 644: cli.mgl_compile_deterministic_project
+219/280 Test #640: cli.mgl_format_check_written ......................   Passed    0.03 sec
+        Start 645: cli.mgl_compile_validates_midi
+220/280 Test #643: cli.mgl_compile_deterministic_midi ................   Passed    0.02 sec
+        Start 647: cli.mgl_decompile_project
+221/280 Test #644: cli.mgl_compile_deterministic_project .............   Passed    0.02 sec
+        Start 648: cli.mgl_validate_decompiled
+222/280 Test #645: cli.mgl_compile_validates_midi ....................   Passed    0.03 sec
+        Start 649: cli.mgl_decompile_bad_midi
+223/280 Test #647: cli.mgl_decompile_project .........................   Passed    0.03 sec
+        Start 650: cli.mgl_compile_bad_seed
+224/280 Test #648: cli.mgl_validate_decompiled .......................   Passed    0.03 sec
+        Start 651: cli.mgl_compile_missing_out
+225/280 Test #649: cli.mgl_decompile_bad_midi ........................   Passed    0.03 sec
+        Start 652: cli.mgl_compile_semantic_error
+226/280 Test #650: cli.mgl_compile_bad_seed ..........................   Passed    0.03 sec
+        Start 653: cli.mgl_compile_refused_score
+227/280 Test #651: cli.mgl_compile_missing_out .......................   Passed    0.03 sec
+        Start 654: cli.mgl_compile_unwritable
+228/280 Test #652: cli.mgl_compile_semantic_error ....................   Passed    0.03 sec
+        Start 655: cli.mgl_inspect
+229/280 Test #653: cli.mgl_compile_refused_score .....................   Passed    0.03 sec
+        Start 656: cli.mgl_inspect_semantic_error
+230/280 Test #460: test_studio_restore ...............................   Passed    0.39 sec
+        Start 657: cli.mgl_compile_with_base
+231/280 Test #654: cli.mgl_compile_unwritable ........................   Passed    0.03 sec
+        Start 658: cli.mgl_inspect_with_base
+232/280 Test #655: cli.mgl_inspect ...................................   Passed    0.03 sec
+        Start 659: cli.mgl_revision_missing_project
+233/280 Test #656: cli.mgl_inspect_semantic_error ....................   Passed    0.03 sec
+        Start 662: cli.mgl_schema_drift
+234/280 Test #453: test_studio_branch_switch .........................   Passed    0.62 sec
+        Start 663: cli.mgl_examples_drift
+235/280 Test #657: cli.mgl_compile_with_base .........................   Passed    0.08 sec
+        Start 664: cli.mgl_schema_stdout
+236/280 Test #659: cli.mgl_revision_missing_project ..................   Passed    0.07 sec
+        Start 665: cli.mgl_schema_usage
+237/280 Test #658: cli.mgl_inspect_with_base .........................   Passed    0.08 sec
+238/280 Test #662: cli.mgl_schema_drift ..............................   Passed    0.07 sec
+        Start 666: cli.mgl_examples_flag_usage
+        Start 667: cli.mgl_examples_unwritable
+239/280 Test #663: cli.mgl_examples_drift ............................   Passed    0.03 sec
+        Start 669: cli.mgl_coverage_drift
+240/280 Test #664: cli.mgl_schema_stdout .............................   Passed    0.03 sec
+        Start 670: cli.mgl_coverage_usage
+241/280 Test #665: cli.mgl_schema_usage ..............................   Passed    0.03 sec
+        Start 671: cli.mgl_corpus_validate_song
+242/280 Test #669: cli.mgl_coverage_drift ............................   Passed    0.02 sec
+        Start 674: cli.mgl_corpus_reproduce
+243/280 Test #666: cli.mgl_examples_flag_usage .......................   Passed    0.04 sec
+244/280 Test #667: cli.mgl_examples_unwritable .......................   Passed    0.03 sec
+        Start 675: cli.mgl_fuzz_corpus
+        Start 676: cli.mgl_fuzz_usage
+245/280 Test #670: cli.mgl_coverage_usage ............................   Passed    0.03 sec
+        Start 677: cli.mgl_fuzz_bad_iterations
+246/280 Test #674: cli.mgl_corpus_reproduce ..........................   Passed    0.02 sec
+        Start 678: cli.mgl_fuzz_missing_input
+247/280 Test #671: cli.mgl_corpus_validate_song ......................   Passed    0.04 sec
+        Start 679: cli.mgl_patch_flow
+248/280 Test #676: cli.mgl_fuzz_usage ................................   Passed    0.03 sec
+249/280 Test #677: cli.mgl_fuzz_bad_iterations .......................   Passed    0.03 sec
+250/280 Test #675: cli.mgl_fuzz_corpus ...............................   Passed    0.04 sec
+251/280 Test #678: cli.mgl_fuzz_missing_input ........................   Passed    0.03 sec
+252/280 Test #679: cli.mgl_patch_flow ................................   Passed    0.13 sec
+253/280 Test #412: test_mgl_editor ...................................   Passed    1.07 sec
+        Start 821: test_crash_during_approval
+254/280 Test #821: test_crash_during_approval ........................   Passed   32.88 sec
+        Start 800: test_workspace_powerloss
+255/280 Test #800: test_workspace_powerloss ..........................   Passed    7.25 sec
+        Start 822: test_crash_during_manual_edit
+256/280 Test #822: test_crash_during_manual_edit .....................   Passed   16.01 sec
+        Start 442: test_session_view_restore
+257/280 Test #442: test_session_view_restore .........................   Passed    8.70 sec
+        Start 817: test_workspace_persistence_e2e
+258/280 Test #817: test_workspace_persistence_e2e ....................   Passed    5.35 sec
+        Start 818: test_crash_before_dispatch
+259/280 Test #818: test_crash_before_dispatch ........................   Passed    1.93 sec
+        Start 820: test_crash_after_candidate
+260/280 Test #820: test_crash_after_candidate ........................   Passed    3.95 sec
+        Start 809: test_workspace_migration
+261/280 Test #809: test_workspace_migration ..........................   Passed    2.87 sec
+        Start 796: test_workspace_journal
+262/280 Test #796: test_workspace_journal ............................   Passed    2.33 sec
+        Start 352: workspace.ws_cli_process
+263/280 Test #352: workspace.ws_cli_process ..........................   Passed    1.34 sec
+        Start 819: test_crash_after_dispatch
+264/280 Test #819: test_crash_after_dispatch .........................   Passed    1.12 sec
+        Start 476: test_workspace_switcher
+265/280 Test #476: test_workspace_switcher ...........................   Passed    1.32 sec
+        Start  31: core.workspace_writer_standalone
+266/280 Test  #31: core.workspace_writer_standalone ..................   Passed    1.45 sec
+        Start 458: test_studio_promotion
+267/280 Test #458: test_studio_promotion .............................   Passed    1.02 sec
+        Start 461: test_studio_shutdown
+268/280 Test #461: test_studio_shutdown ..............................   Passed    0.96 sec
+        Start 804: test_workspace_restore
+269/280 Test #804: test_workspace_restore ............................   Passed    0.86 sec
+        Start 350: test_workspace_lock
+270/280 Test #350: test_workspace_lock ...............................   Passed    0.41 sec
+        Start 459: test_studio_recovery
+271/280 Test #459: test_studio_recovery ..............................   Passed    0.49 sec
+        Start 802: test_workspace_disk_faults
+272/280 Test #802: test_workspace_disk_faults ........................   Passed    0.65 sec
+        Start 807: test_workspace_backup
+273/280 Test #807: test_workspace_backup .............................   Passed    0.94 sec
+        Start 811: test_workspace_archive
+274/280 Test #811: test_workspace_archive ............................   Passed    0.92 sec
+        Start 814: test_history_portability
+275/280 Test #814: test_history_portability ..........................   Passed    0.42 sec
+        Start 813: test_workspace_archive_import
+276/280 Test #813: test_workspace_archive_import .....................   Passed    0.39 sec
+        Start 456: test_studio_history_search
+277/280 Test #456: test_studio_history_search ........................   Passed    0.43 sec
+        Start 815: test_history_integration
+278/280 Test #815: test_history_integration ..........................   Passed    0.49 sec
+        Start 816: test_workspace_portable_transcripts
+279/280 Test #816: test_workspace_portable_transcripts ...............   Passed    0.42 sec
+        Start 427: test_prompt_history_panel
+280/280 Test #427: test_prompt_history_panel .........................   Passed    0.14 sec
+
+100% tests passed out of 280
+
+Total Test time (real) = 110.56 sec
+exit 0

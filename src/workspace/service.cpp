@@ -713,6 +713,10 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    // MG-561: writes that belong to the same change (e.g. the approval's task move and decision record), inside the
+    // caller's write transaction; the caller (commit / commitSequence) commits it.
+    if (request.alsoInTransaction)
+        if (auto s = request.alsoInTransaction(w, r.id); !s.ok()) return s.error();
     return CommitResult{r.id, r.sequence, tokenOf(r), ev.id, decId};
 }
 

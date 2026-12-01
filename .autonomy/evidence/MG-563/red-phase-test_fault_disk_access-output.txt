@@ -1,0 +1,20 @@
+********* Start testing of TestFaultDiskAccess *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultDiskAccess::initTestCase()
+FAIL!  : TestFaultDiskAccess::injectionMatrix() 'retry.outcome == FlushOutcome::Committed' returned FALSE. (m48.sqlite retry refused)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_disk_access.cpp(338) : failure location
+QINFO  : TestFaultDiskAccess::quotaPartWay() MG-563 quota (REAL engine page limit, +4 pages): 2 edits saved before the limit, refusal ws.store.disk_full, 4 checks, 0 false saved
+PASS   : TestFaultDiskAccess::quotaPartWay()
+QINFO  : TestFaultDiskAccess::recoverAndExportOffered() MG-563 recover/export: 5 kinds (4 SIMULATED codes, 1 REAL disk full): retry offered, recovery copy equal, archive of the last saved version verified
+PASS   : TestFaultDiskAccess::recoverAndExportOffered()
+QINFO  : TestFaultDiskAccess::lockHeldByAnotherProcess() MG-563 lock (REAL second process, BEGIN IMMEDIATE): ws.store.busy, archive exported while locked, retry stored once
+PASS   : TestFaultDiskAccess::lockHeldByAnotherProcess()
+QINFO  : TestFaultDiskAccess::permissionFaults() MG-563 permission (REAL, read-only attribute): save refused (ws.store.permission); nothing written; access restored, save stored
+QINFO  : TestFaultDiskAccess::permissionFaults() MG-563 permission (REAL, deny write ACE on the file): save refused (ws.store.permission); nothing written; access restored, save stored
+FAIL!  : TestFaultDiskAccess::permissionFaults() 'r.outcome == FlushOutcome::Failed' returned FALSE. (deny create-file ACE on the folder)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_disk_access.cpp(540) : failure location
+QINFO  : TestFaultDiskAccess::checkpointFaults() MG-563 checkpoints (SIMULATED hook, 4 codes): draft kept, failure sticky, paid work paused, never saved
+PASS   : TestFaultDiskAccess::checkpointFaults()
+PASS   : TestFaultDiskAccess::cleanupTestCase()
+Totals: 6 passed, 2 failed, 0 skipped, 0 blacklisted, 4006ms
+********* Finished testing of TestFaultDiskAccess *********

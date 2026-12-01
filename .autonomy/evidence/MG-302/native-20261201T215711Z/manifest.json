@@ -38,9 +38,9 @@
     "shots": 139,
     "blank": 6,
     "committed": 133,
-    "inventory_items": 70,
+    "inventory_items": 71,
     "inventory_captured": 45,
-    "inventory_missing_with_reason": 25
+    "inventory_missing_with_reason": 26
   },
   "shots": [
     {
@@ -3663,6 +3663,13 @@
       "captured": false,
       "files": [],
       "reason": "Tools > Transcripts was triggered in both shells; the transcript store was not connected in this run (status message: no workspace project is open), so the dialog did not open"
+    },
+    {
+      "id": "dialog:QMessageBox:Consent needed",
+      "kind": "dialog",
+      "captured": false,
+      "files": [],
+      "reason": "added to the inventory after the 2026-12-01 capture batch (MG-562..566 merges); appears only when a provider request needs consent, which the isolated batch never makes; capture in the next native batch"
     }
   ],
   "captured_outside_inventory": [

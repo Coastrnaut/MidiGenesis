@@ -1,0 +1,3 @@
+RED PHASE MG-560 finding F2 at c3a2eaac: plain request sessions reported as unreadable by the startup scan
+CHECK failed: r.find("could not be read") == std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\core_standalone\workspace_recovery_check.cpp:287)
+exit 1

@@ -1,0 +1,65 @@
+********* Start testing of TestCrashDuringManualEdit *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashDuringManualEdit::initTestCase()
+QINFO  : TestCrashDuringManualEdit::duringDrag() MG-562 point=drag head=A versions=3 badge_at_kill=saved
+PASS   : TestCrashDuringManualEdit::duringDrag()
+QINFO  : TestCrashDuringManualEdit::duringDebounce() MG-562 point=debounce head=A versions=3 badge_at_kill=pending
+PASS   : TestCrashDuringManualEdit::duringDebounce()
+QINFO  : TestCrashDuringManualEdit::afterMaximumDelay() MG-562 point=debounce-elapsed head=C versions=4 badge_at_kill=saved
+PASS   : TestCrashDuringManualEdit::afterMaximumDelay()
+QINFO  : TestCrashDuringManualEdit::acknowledgedEdit() MG-562 point=acked head=C versions=4 badge_at_kill=saved
+PASS   : TestCrashDuringManualEdit::acknowledgedEdit()
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 1 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 1 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 2 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 2 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 3 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 3 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 4 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 4 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 5 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 5 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 6 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 6 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 7 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 7 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 8 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 8 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 9 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 9 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 10 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 10 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 11 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 11 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 12 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 12 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 13 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 13 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 14 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 14 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 15 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 15 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 16 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 16 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 17 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 17 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 18 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 18 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 19 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 19 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 20 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 20 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 21 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 21 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 22 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 22 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 23 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 23 after head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 24 before head=A versions=3 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 point=commit 24 after head=C versions=4 badge_at_kill=saving
+QINFO  : TestCrashDuringManualEdit::everyCommitStatement() MG-562 commit sweep: 24 statements x 2 phases = 48 kills: 47 showed A (not committed), 1 showed C (committed)
+PASS   : TestCrashDuringManualEdit::everyCommitStatement()
+PASS   : TestCrashDuringManualEdit::sensitivity()
+PASS   : TestCrashDuringManualEdit::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 18119ms
+********* Finished testing of TestCrashDuringManualEdit *********

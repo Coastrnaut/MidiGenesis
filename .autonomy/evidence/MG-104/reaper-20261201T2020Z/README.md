@@ -101,8 +101,3 @@ The WAV is not committed. Nobody listened to it, and this says nothing about sou
   changes from finding 2 are inferred from the moved last note-off together with the overlap pairs in the file.
 - During the earlier probe launches and the one import run, REAPER showed its main window and evaluation window
   briefly, even though it was started minimized.
-
-## Follow-up (2026-12-01)
-The owner decided both findings: "Fix both, versioned". SMF export version 2 fixes them (commit 884a10d5; see
-`docs/round3/migration.md`). The re-import of the version 2 exports, `../reaper-20261201T2140Z/`, shows no findings.
-This run stays as the version 1 record; its `comparison.json` now names `smf_export_version` 1.

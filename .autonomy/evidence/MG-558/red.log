@@ -1,0 +1,15 @@
+6e9bb7b64f58cab0d49c56f26659b26e04a56703
+RED PHASE: helper stub without kill points (tests written first)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1f399a845d2cfd9a/build/windows-msvc
+    Start 818: test_crash_before_dispatch
+1/1 Test #818: test_crash_before_dispatch .......***Failed    1.14 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.39 sec
+
+The following tests FAILED:
+	818 - test_crash_before_dispatch (Failed)
+Errors while running CTest
+exit 8

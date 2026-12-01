@@ -1,0 +1,22 @@
+RED PHASE MG-560 at c3a2eaac: dispatch helper without receipt points; candidate helper stub
+********* Start testing of TestCrashAfterCandidate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashAfterCandidate::initTestCase()
+FAIL!  : TestCrashAfterCandidate::receiptCommitted() 'r.ok' returned FALSE. (no READY line; stderr: fault_dispatch_child: unknown point receipt-committed?
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_candidate.cpp(91) : failure location
+FAIL!  : TestCrashAfterCandidate::receiptReturned() 'r.ok' returned FALSE. (no READY line; stderr: fault_dispatch_child: unknown point receipt-returned?
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_candidate.cpp(91) : failure location
+FAIL!  : TestCrashAfterCandidate::roleCandidateEveryCommit() 'counted.ok' returned FALSE. (exit code 3; stderr: fault_candidate_child: kill points not implemented?
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_candidate.cpp(129) : failure location
+FAIL!  : TestCrashAfterCandidate::roleCandidateReturned() 'r.ok' returned FALSE. (no READY line; stderr: fault_candidate_child: kill points not implemented?
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_candidate.cpp(163) : failure location
+FAIL!  : TestCrashAfterCandidate::sensitivity() 'r2.ok' returned FALSE. (no READY line; stderr: fault_candidate_child: kill points not implemented?
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_candidate.cpp(217) : failure location
+PASS   : TestCrashAfterCandidate::cleanupTestCase()
+Totals: 2 passed, 5 failed, 0 skipped, 0 blacklisted, 1385ms
+********* Finished testing of TestCrashAfterCandidate *********

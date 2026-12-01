@@ -1,0 +1,142 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc
+      Start 709: governance.quality_gate_negative
+      Start 520: governance.round2_audit
+      Start 547: governance.final_reconcile_negative
+      Start 708: governance.quality_gate
+      Start 507: governance.baseline_negative
+      Start 506: governance.distribution
+ 1/61 Test #708: governance.quality_gate ....................   Passed   12.57 sec
+      Start 505: governance.sbom
+ 2/61 Test #506: governance.distribution ....................   Passed   19.52 sec
+      Start 525: governance.round3_migration
+ 3/61 Test #525: governance.round3_migration ................   Passed   11.06 sec
+      Start 513: governance.architecture
+ 4/61 Test #505: governance.sbom ............................   Passed   20.65 sec
+      Start 510: governance.active_scope
+ 5/61 Test #510: governance.active_scope ....................   Passed    1.06 sec
+      Start 516: governance.threat_model_negative
+ 6/61 Test #516: governance.threat_model_negative ...........   Passed   11.28 sec
+      Start 518: governance.protocol_negative
+ 7/61 Test #518: governance.protocol_negative ...............   Passed    8.21 sec
+      Start 555: docs.check
+ 8/61 Test #513: governance.architecture ....................   Passed   23.91 sec
+      Start 517: governance.threat_model
+ 9/61 Test #517: governance.threat_model ....................   Passed    7.94 sec
+      Start 512: governance.architecture_negative
+10/61 Test #555: docs.check .................................   Passed   16.14 sec
+      Start 522: governance.owner_scripts
+11/61 Test #512: governance.architecture_negative ...........   Passed    8.48 sec
+      Start 526: governance.round3_migration_negative
+12/61 Test #507: governance.baseline_negative ...............   Passed   74.95 sec
+      Start 527: governance.research_register
+13/61 Test #522: governance.owner_scripts ...................   Passed    5.27 sec
+      Start 540: governance.evaluation_protocol_negative
+14/61 Test #540: governance.evaluation_protocol_negative ....   Passed    4.34 sec
+      Start 546: governance.provider_privacy_negative
+15/61 Test #526: governance.round3_migration_negative .......   Passed    8.85 sec
+      Start 556: docs.check_negative
+16/61 Test #527: governance.research_register ...............   Passed    4.96 sec
+      Start 543: governance.accessibility_claims
+17/61 Test #543: governance.accessibility_claims ............   Passed    1.02 sec
+      Start 531: governance.research_backlog_negative
+18/61 Test #556: docs.check_negative ........................   Passed    3.08 sec
+      Start 712: governance.evidence_map_negative
+19/61 Test #546: governance.provider_privacy_negative .......   Passed    3.92 sec
+      Start 711: governance.offline_probe_negative
+20/61 Test #531: governance.research_backlog_negative .......   Passed    3.15 sec
+      Start 338: governance.workspace_fault_oracle
+21/61 Test #712: governance.evidence_map_negative ...........   Passed    2.06 sec
+      Start 548: governance.final_reconcile
+22/61 Test #548: governance.final_reconcile .................   Passed    1.39 sec
+      Start 511: governance.ci_evidence
+23/61 Test #511: governance.ci_evidence .....................   Passed    0.87 sec
+      Start 509: governance.active_scope_negative
+24/61 Test #711: governance.offline_probe_negative ..........   Passed    4.29 sec
+      Start 544: governance.accessibility_claims_negative
+25/61 Test #544: governance.accessibility_claims_negative ...   Passed    0.25 sec
+      Start 532: governance.workspace_adr
+26/61 Test #338: governance.workspace_fault_oracle ..........   Passed    3.94 sec
+      Start 535: governance.workspace_envelope_oracle
+27/61 Test #532: governance.workspace_adr ...................   Passed    0.14 sec
+      Start 523: governance.owner_scripts_selftest
+28/61 Test #535: governance.workspace_envelope_oracle .......   Passed    0.26 sec
+      Start 533: governance.workspace_adr_negative
+29/61 Test #523: governance.owner_scripts_selftest ..........   Passed    0.13 sec
+      Start 514: governance.edit_paths_negative
+30/61 Test #533: governance.workspace_adr_negative ..........   Passed    0.12 sec
+      Start 710: governance.offline_probe_selftest
+31/61 Test #509: governance.active_scope_negative ...........   Passed    1.33 sec
+      Start 519: governance.protocol
+32/61 Test #514: governance.edit_paths_negative .............   Passed    0.84 sec
+      Start 536: governance.workspace_access
+33/61 Test #519: governance.protocol ........................   Passed    0.71 sec
+      Start 508: governance.baseline_integrity
+34/61 Test #536: governance.workspace_access ................   Passed    0.34 sec
+      Start 354: governance.workspace_sqlite_oracle
+35/61 Test #508: governance.baseline_integrity ..............   Passed    0.42 sec
+      Start 534: governance.workspace_schema_oracle
+36/61 Test #710: governance.offline_probe_selftest ..........   Passed    1.49 sec
+      Start 542: governance.accessibility_review_negative
+37/61 Test #534: governance.workspace_schema_oracle .........   Passed    0.49 sec
+      Start 530: governance.research_backlog
+38/61 Test #530: governance.research_backlog ................   Passed    0.24 sec
+      Start 545: governance.provider_privacy
+39/61 Test #545: governance.provider_privacy ................   Passed    0.11 sec
+      Start 521: governance.owner_review
+40/61 Test #354: governance.workspace_sqlite_oracle .........   Passed    1.69 sec
+      Start 847: docs.artwork
+41/61 Test #521: governance.owner_review ....................   Passed    0.16 sec
+      Start 524: governance.baseline_report
+42/61 Test #542: governance.accessibility_review_negative ...   Passed    1.42 sec
+      Start 713: governance.evidence_map
+43/61 Test #847: docs.artwork ...............................   Passed    0.16 sec
+      Start 539: governance.evaluation_protocol
+44/61 Test #524: governance.baseline_report .................   Passed    0.15 sec
+      Start 541: governance.accessibility_review
+45/61 Test #539: governance.evaluation_protocol .............   Passed    0.15 sec
+      Start 537: governance.workspace_access_negative
+46/61 Test #541: governance.accessibility_review ............   Passed    0.14 sec
+      Start 515: governance.edit_paths
+47/61 Test #713: governance.evidence_map ....................   Passed    0.29 sec
+      Start 538: governance.workspace_access_negative_sql
+48/61 Test #537: governance.workspace_access_negative .......   Passed    0.12 sec
+      Start 133: test_consent_policy
+49/61 Test #515: governance.edit_paths ......................   Passed    0.12 sec
+      Start 295: test_consent
+50/61 Test #133: test_consent_policy ........................   Passed    0.08 sec
+      Start 296: test_consent_gate
+51/61 Test #538: governance.workspace_access_negative_sql ...   Passed    0.13 sec
+      Start 313: test_provider_factory
+52/61 Test #313: test_provider_factory ......................   Passed    0.13 sec
+      Start 314: test_provider_integration_gate
+53/61 Test #296: test_consent_gate ..........................   Passed    0.20 sec
+      Start 375: test_consent_dialog
+54/61 Test #375: test_consent_dialog ........................   Passed    0.11 sec
+55/61 Test #295: test_consent ...............................   Passed    1.84 sec
+56/61 Test #314: test_provider_integration_gate .............   Passed    5.19 sec
+57/61 Test #547: governance.final_reconcile_negative ........   Passed  117.64 sec
+58/61 Test #520: governance.round2_audit ....................   Passed  140.93 sec
+59/61 Test #709: governance.quality_gate_negative ...........   Passed  159.52 sec
+      Start 504: governance.ledger_validator
+60/61 Test #504: governance.ledger_validator ................   Passed    5.53 sec
+      Start 301: test_fault_consent_race
+61/61 Test #301: test_fault_consent_race ....................   Passed    0.23 sec
+
+100% tests passed out of 61
+
+Total Test time (real) = 165.46 sec
+exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc
+    Start 301: test_fault_consent_race
+1/1 Test #301: test_fault_consent_race ..........   Passed    0.87 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.95 sec
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc
+    Start 301: test_fault_consent_race
+1/1 Test #301: test_fault_consent_race ..........   Passed    0.17 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.24 sec

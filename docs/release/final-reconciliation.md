@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `82906c99b4`.
+**Result: complete** at revision `2f5ddd5b11`.
 
 ## Release hold
 
@@ -80,7 +80,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `82906c99b4`; commits: 717; attribution findings: 0; forbidden-wording findings: 0.
+Revision `2f5ddd5b11`; commits: 774; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

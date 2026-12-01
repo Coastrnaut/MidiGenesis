@@ -1,0 +1,24 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc-core
+    Start  31: core.workspace_writer_standalone
+1/9 Test  #31: core.workspace_writer_standalone ............   Passed    1.59 sec
+    Start 368: core.workspace_branch_switch_standalone
+    Start 372: core.workspace_merge_conflicts_standalone
+    Start 412: core.workspace_disk_fault_standalone
+    Start 419: core.fault_autosave_uncertain_standalone
+    Start 101: core.candidate_store
+    Start 103: core.conflict_resolution
+2/9 Test #368: core.workspace_branch_switch_standalone .....   Passed    0.62 sec
+3/9 Test #412: core.workspace_disk_fault_standalone ........   Passed    0.43 sec
+4/9 Test #419: core.fault_autosave_uncertain_standalone ....   Passed    0.37 sec
+5/9 Test #101: core.candidate_store ........................   Passed    0.27 sec
+6/9 Test #372: core.workspace_merge_conflicts_standalone ...   Passed    0.58 sec
+    Start 104: core.edit_sync
+    Start 398: core.task_conflicts
+7/9 Test #103: core.conflict_resolution ....................   Passed    0.44 sec
+8/9 Test #104: core.edit_sync ..............................   Passed    0.28 sec
+9/9 Test #398: core.task_conflicts .........................   Passed    1.05 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   3.50 sec
+exit 0
