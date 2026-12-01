@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 354: test_ab_audition
+1/2 Test #354: test_ab_audition .................   Passed    0.17 sec
+    Start 770: core.ab_audition
+2/2 Test #770: core.ab_audition .................   Passed    0.01 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.30 sec

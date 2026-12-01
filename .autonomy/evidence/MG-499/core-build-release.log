@@ -1,0 +1,8 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  compare_sync.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/tests/CMakeLists.txt
+  compare_sync_check.cpp
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\compare_sync_check.exe

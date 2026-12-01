@@ -5737,6 +5737,75 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/stage_history_check.cpp (entries equal stored events, reopen byte-identical, no completion from tasks); tests/gui/test_stage_history_panel.cpp
 - Decision: MG-476: stage rows only from recorded stage changes, timeline of session events and branch checkpoints in stored order with recorded UTC times.
 - Informs: MG-476
+### Round 3 candidate browser source (MG-497)
+
+**S880** Kathryn Whitenton, Nielsen Norman Group (2014). *Filters vs. Facets: Definitions*. Nielsen Norman Group article. No DOI; <https://www.nngroup.com/articles/filters-vs-facets/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-497 research))
+
+- Claim (Filters vs. Facets (main section)): A filter removes items that do not meet a criterion; faceted navigation is a set of filters, one for each aspect of the content, which also shows people what they can narrow by; facets need metadata on every item and add interaction cost.
+- Method: Practitioner usability article (expert analysis with examples).
+- Limitations / opposing findings: Web content sites; no study data; does not address zero results or combined-filter semantics.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Five independent facets (task, branch, section, provider, status) drawn from the stored candidate records let the musician narrow many candidates by the aspect they care about, and showing only values that exist avoids dead-end choices.
+- Alternatives: Free-text search (rejected: not exact, accuracy unprovable); a single status tab strip (rejected: one aspect only).
+- Test: tests/core_standalone/candidate_browser_check.cpp (independent filter oracle for every facet value and combinations); tests/gui/test_candidate_browser_panel.cpp
+- Decision: MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.
+- Informs: MG-497
+
+### Round 3 before/after note diff source (MG-498)
+
+**S881** Git project (2025). *git-diff Documentation (--color-moved)*. Git reference manual. No DOI; <https://git-scm.com/docs/git-diff>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-498 research))
+
+- Claim (OPTIONS: --color-moved[=<mode>], --color-moved-ws): With --color-moved, lines that were moved are shown differently from ordinary added and removed lines so a reviewer can see that content was relocated rather than rewritten; several modes trade completeness against block-level readability.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Text lines of source code, colour-based presentation; no music semantics and no accessibility guidance.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reporting a note that keeps its identity but changes start or track as one labelled change (with the changed fields) instead of a removal plus an addition makes relocations readable, and words plus symbols carry the distinction without colour.
+- Alternatives: Positional comparison (rejected: every timing change reads as delete + insert); colour-only move marking (rejected: not accessible).
+- Test: tests/core_standalone/note_diff_check.cpp (track move and start move are single 'Changed' entries with exact fields); tests/gui/test_candidate_diff_panel.cpp
+- Decision: MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.
+- Informs: MG-498
+
+### Round 3 side-by-side roll source (MG-499)
+
+**S882** Microsoft, Visual Studio Code documentation (2025). *Staging and committing changes (Review changes with the diff editor)*. Visual Studio Code documentation. No DOI; <https://code.visualstudio.com/docs/sourcecontrol/staging-commits>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-499 research))
+
+- Claim (Review changes with the diff editor: Choose a diff layout; Accessible diff viewer): The diff editor compares two versions side by side when there is room and inline when narrow, offers next/previous change navigation and collapsing of unchanged regions, and provides an accessible diff viewer for screen readers that presents changes as a unified list navigated by keyboard.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files in a code editor; synchronized scrolling and music semantics are not covered; describes one product, not evidence of usability.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Two complete versions shown together, moving as one, with a keyboard-navigable textual equivalent (the MG-498 change list and the roll's accessible note list), let the musician compare without editing either version.
+- Alternatives: Overlay only (kept separately as MG-498); two independent unsynchronized rolls (rejected: positions drift apart).
+- Test: tests/core_standalone/compare_sync_check.cpp; tests/gui/test_side_by_side_panel.cpp (synchronized navigation by pointer API and keyboard)
+- Decision: MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.
+- Informs: MG-499
+
+### Round 3 A/B playback source (MG-500)
+
+**S883** International Telecommunication Union, Radiocommunication Sector (ITU-R) (2023). *Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level*. ITU-R Recommendation BS.1770-5 (11/2023). No DOI; <https://www.itu.int/rec/R-REC-BS.1770>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-500 research); recommendation record page only, the PDF was not read)
+
+- Claim (Recommendation record page: title, in-force version and approval date): The recommendation, in force as version BS.1770-5 (approved November 2023), specifies algorithms to measure audio programme loudness and true-peak audio level.
+- Method: International standard (measurement algorithms); only the record page was read.
+- Limitations / opposing findings: The record page gives title and version only; the algorithms themselves were not read or implemented; it addresses broadcast programme measurement, not comparison design.
+- Provenance / licence: Record page paraphrased; nothing copied; no PDF downloaded.
+- Design hypothesis: Because loudness measurement exists to equalize perceived level, normalizing each A/B side would erase level differences caused by a candidate's notes; giving both sides identical gains (same volume, pan and trims) keeps the comparison fair without hiding real differences.
+- Alternatives: Per-side loudness normalization (rejected for now: hides note-driven level changes; could be added later with explicit labelling).
+- Test: tests/core_standalone/ab_audition_check.cpp (identical gains and mix on both sides); tests/gui/test_ab_audition.cpp
+- Decision: MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.
+- Informs: MG-500
+
+### Round 3 loop region audition source (MG-501)
+
+**S884** Steinberg Media Technologies (2023). *Pre-Roll and Post-Roll (WaveLab Cast 2 help)*. Steinberg WaveLab Cast 2 operation manual (online help). No DOI; <https://download.steinberg.net/downloads_software/WaveLab_Cast_2/help/en/wavelab/topics/playback/transport_bar_pre_roll_and_post_roll_c.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-501 research))
+
+- Claim (Pre-Roll and Post-Roll (transport bar)): Pre-roll starts playback a short time before a chosen point or range start and post-roll keeps playing a short time after an end point; the reference can be an anchor or a range boundary; the times are shown on the ruler and set from the transport bar.
+- Method: Official product documentation.
+- Limitations / opposing findings: An audio editor's time-based pre/post roll; no looping semantics or bar grid; describes one product; year of the help page is approximate (WaveLab Cast 2 release era).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Hearing selected bars with a bar of context before and after (and looping that window) lets the musician judge a passage where it joins its neighbours; counting context in bars keeps the musical grid across tempo changes.
+- Alternatives: Seconds-based pre/post roll (rejected: cuts bars at tempo changes); loop only the selected bars (rejected: no context).
+- Test: tests/core_standalone/loop_region_check.cpp (hand-written window ticks and seconds across tempo and meter changes); tests/gui/test_loop_region_audition.cpp
+- Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
+- Informs: MG-501
 
 ### Round 3 features (sources added so far)
 
@@ -5936,6 +6005,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-474 | S853 (reused: S812) |
 | MG-475 | S854 (reused: S744, S813) |
 | MG-476 | S855 (reused: S744) |
+| MG-497 | S880 (reused: S812) |
+| MG-498 | S881 (reused: S427) |
+| MG-499 | S882 (reused: S427) |
+| MG-500 | S883 (reused: S038, S151, S480, S604) |
+| MG-501 | S884 |
 
 ## Excluded candidates (not counted)
 

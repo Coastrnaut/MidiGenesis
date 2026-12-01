@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 772: core.loop_region
+    Start 328: test_transport_service
+    Start 288: test_transport_state
+    Start 771: core.ab_audition
+1/7 Test #772: core.loop_region ....................   Passed    0.13 sec
+2/7 Test #771: core.ab_audition ....................   Passed    0.03 sec
+3/7 Test #288: test_transport_state ................   Passed    0.07 sec
+4/7 Test #328: test_transport_service ..............   Passed    0.20 sec
+    Start 413: test_loop_region_audition
+5/7 Test #413: test_loop_region_audition ...........   Passed    0.36 sec
+    Start 354: test_ab_audition
+6/7 Test #354: test_ab_audition ....................   Passed    0.43 sec
+    Start 395: test_layered_roll_audition_bridge
+7/7 Test #395: test_layered_roll_audition_bridge ...   Passed    0.40 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.60 sec
