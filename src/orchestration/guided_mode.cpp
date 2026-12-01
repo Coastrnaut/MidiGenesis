@@ -274,6 +274,7 @@ Result<GuidedStatus> GuidedMode::status(const ws::SessionId& session) {
     st.decisions = std::move(ds).take();
     st.planChoice = planChoiceFor(st.decisions, st.planDigest);
     st.planApproved = st.planChoice == DecisionChoice::Approve;
+    reader.value().reset();  // one open read at a time: release it before listing candidates
     for (const auto& t : v.tasks) {
         if (t.state != TaskState::WaitingApproval) continue;
         auto cs = listCandidates(*song_, t.record.id);

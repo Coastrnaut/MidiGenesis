@@ -63,6 +63,15 @@ private slots:
             QVERIFY(move("bass@s01", TaskState::Running).ok());
             auto c = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "draft-1").take();
             QVERIFY(collab.stage(sid, c.recordHash).take().outcome == StagingOutcome::Staged);
+            // A second result is held: the person edited the draft after it was made.
+            QVERIFY(move("bass@s02", TaskState::Ready).ok());
+            QVERIFY(move("bass@s02", TaskState::Running).ok());
+            auto c2 = mgtest::produceCandidate(song, sessions, sid, "bass@s02", "draft-1", 45).take();
+            auto draftPerson = ws::DocumentBridge::attach(song, "draft-1").take();
+            auto edited = draftPerson.score();
+            edited.tracks[0].notes[19].velocity = 44;
+            QVERIFY(draftPerson.edit(edited, "my edit").ok());
+            QVERIFY(collab.stage(sid, c2.recordHash).take().outcome == StagingOutcome::Held);
             before = describe(collab.status(sid).take());
         }
         {
@@ -74,6 +83,8 @@ private slots:
             auto st = collab.status(sid);
             QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
             QCOMPARE(describe(st.value()), before);
+            QCOMPARE(st.value().held.size(), std::size_t{1});  // listed after the decisions read is released
+            QCOMPARE(st.value().held.front().candidates.size(), std::size_t{1});
             QCOMPARE(song.snapshot("main").take().token.str(), mainToken);
             // "Rest" is open, nothing locked; a later milestone would still be gated.
             QCOMPARE(st.value().milestones[1].state, MilestoneState::Open);

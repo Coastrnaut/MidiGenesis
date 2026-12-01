@@ -3666,7 +3666,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Alternatives: One global automation switch (rejected: it cannot express collaborative staging on a protected draft).
 - Test: tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests
 - Decision: MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.
-- Informs: MG-367, MG-368
+- Informs: MG-367, MG-368, MG-369
 
 ### Round 3 session mode sources (MG-368)
 
@@ -3680,6 +3680,19 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Test: tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp
 - Decision: MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.
 - Informs: MG-368
+
+### Round 3 session mode sources (MG-369)
+
+**S683** Erik Schluntz, Barry Zhang (Anthropic) (2024). *Building effective agents*. Anthropic Engineering, 19 December 2024. No DOI; <https://www.anthropic.com/engineering/building-effective-agents>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-369 research); section 'Agents' read.).
+
+- Claim (Section 'Agents' (under 'Building blocks, workflows, and agents')): Agents commonly include stopping conditions such as a maximum number of iterations to keep control, may pause at checkpoints for human feedback, cost more and can compound errors when autonomous, and should be tested in sandboxed environments with guardrails.
+- Limitations / opposing findings: General guidance for LLM agents, not music software; no numeric limits are recommended.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Explicit stopping conditions plus a sandboxed draft keep an autonomous run bounded and reviewable.
+- Alternatives: Unbounded runs with after-the-fact review (rejected: no unauthorized spending).
+- Test: tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp
+- Decision: MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.
+- Informs: MG-369
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4008,6 +4021,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-366 | S634, S520 |
 | MG-367 | S680, S681 |
 | MG-368 | S682, S681 |
+| MG-369 | S683, S681 |
 
 ## Excluded candidates (not counted)
 

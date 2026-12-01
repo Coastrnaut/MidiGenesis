@@ -264,8 +264,9 @@ them to be non-empty.
 | S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |
 | S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 | S680 | Principles of Mixed-Initiative User Interfaces | full text | 2026-12-01 | MG-367 |
-| S681 | A model for types and levels of human interaction with automatio... | bibliographic record | 2026-12-01 | MG-367, MG-368 |
+| S681 | A model for types and levels of human interaction with automatio... | bibliographic record | 2026-12-01 | MG-367, MG-368, MG-369 |
 | S682 | About protected branches | official page | 2026-12-01 | MG-368 |
+| S683 | Building effective agents | official page | 2026-12-01 | MG-369 |
 
 ## URL equivalences
 
