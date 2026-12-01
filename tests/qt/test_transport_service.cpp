@@ -133,6 +133,23 @@ private slots:
         QCOMPARE(QString::fromStdString(s.play().error().code), QString("transport.stale"));
     }
 
+    void musicalPositionFollowsMap() {  // MG-513: bar.beat.tick of the loaded material under variable tempo and meter
+        Composition c = phrase(16);
+        c.timeMap.setTempoMicros(960, 1000000);  // 120 -> 60 BPM inside bar 1
+        c.timeMap.setMeter(1, 7, 8);
+        TransportService s;
+        QVERIFY(s.claimAndLoad(TransportOwner::Song, "song", "song", c).ok());
+        QCOMPARE(QString::fromStdString(formatPosition(s.musicalPosition())), QString("1.1.0"));
+        const Tick bar3 = c.timeMap.barToTick(2);
+        s.seek(c.timeMap.tickToMicros(bar3).toDouble() / 1e6 + 1e-9);
+        QCOMPARE(QString::fromStdString(formatPosition(s.musicalPosition())), QString("3.1.0"));
+        QVERIFY(s.describe().contains("3.1.0"));
+        Composition other = phrase(4);  // a different owner brings its own tempo map
+        QVERIFY(s.claimAndLoad(TransportOwner::InstrumentPreview, "p", "p", other).ok());
+        s.seek(1.0);  // 120 BPM, 4/4: two beats
+        QCOMPARE(QString::fromStdString(formatPosition(s.musicalPosition())), QString("1.3.0"));
+    }
+
     void stoppedAtEndIsDetected() {
         TransportService s;
         QVERIFY(s.claimAndLoad(TransportOwner::InstrumentPreview, "p", "p", phrase(1)).ok());

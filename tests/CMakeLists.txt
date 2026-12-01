@@ -323,6 +323,20 @@ if(Python3_EXECUTABLE)
     set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
 endif()
 
+if(Python3_EXECUTABLE)
+    # MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test).
+    add_test(NAME oracle.tempo_map COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/tempo_map_oracle.py"
+             "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
+    set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
+endif()
+
+# MG-513: Qt-free exact time and musical position check, every preset.
+add_executable(tempo_position_core_check core_standalone/tempo_position_check.cpp)
+target_link_libraries(tempo_position_core_check PRIVATE mg_core)
+mg_apply_flags(tempo_position_core_check)
+add_test(NAME core.tempo_position_standalone COMMAND tempo_position_core_check)
+set_tests_properties(core.tempo_position_standalone PROPERTIES PASS_REGULAR_EXPRESSION "tempo_position_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)

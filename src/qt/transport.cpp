@@ -41,6 +41,7 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
         emit stateChanged();
         return claimed;
     }
+    map_ = c.timeMap;
     changeOwner(previous);
     emit stateChanged();
     return okStatus();
@@ -109,6 +110,12 @@ transport::TransportSnapshot TransportService::snapshot() {
     return state_.snapshot();
 }
 
+MusicalPosition TransportService::musicalPosition() {
+    const auto s = snapshot();
+    if (s.owner == TransportOwner::None) return {};
+    return map_.positionAtSeconds(s.position);
+}
+
 bool TransportService::isPlaying() { return snapshot().state == PlayState::Playing; }
 
 QString TransportService::describe() {
@@ -117,7 +124,7 @@ QString TransportService::describe() {
     QString who = QString::fromLatin1(transport::ownerName(s.owner)).replace('_', ' ');
     if (!s.label.empty() && s.owner == TransportOwner::CandidateAudition) who += QString(" (%1)").arg(QString::fromStdString(s.label));
     const QString st = s.stale ? tr("Out of date") : s.state == PlayState::Playing ? tr("Playing") : s.state == PlayState::Paused ? tr("Paused") : tr("Stopped");
-    return tr("%1: %2").arg(st, who);
+    return tr("%1: %2 at %3").arg(st, who, QString::fromStdString(formatPosition(musicalPosition())));
 }
 
 }  // namespace mg::qt
