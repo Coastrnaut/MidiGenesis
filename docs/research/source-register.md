@@ -2430,7 +2430,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Does not cover high-DPI device pixel ratios (see the High DPI page).
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.
-- Informs: MG-407, MG-408
+- Informs: MG-407, MG-408, MG-534
 
 **S429** The Qt Company (2024 (Qt 6.8 documentation)). *QRhiWidget Class (Qt 6.8)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qrhiwidget.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
 
@@ -2454,7 +2454,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: No dedicated guidance on artifacts at fractional scales beyond the rounding policy.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
-- Informs: MG-408
+- Informs: MG-408, MG-534
 
 **S426** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
 
@@ -3793,6 +3793,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.
 - Informs: MG-533
 
+### Round 3 DPI scaling sources (MG-534)
+
+**S693** Microsoft (2026). *High DPI Desktop Application Development on Windows*. Microsoft Learn, Win32 apps documentation (updated 2026-09-10). No DOI; <https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.).
+
+- Claim (Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes): Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.
+- Limitations / opposing findings: Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.
+- Alternatives: Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).
+- Test: tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)
+- Decision: MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.
+- Informs: MG-534
+
+**S694** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.).
+
+- Claim (Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)): Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.
+- Limitations / opposing findings: Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A larger application font exposes the same fixed-size controls the Windows text-scale setting would.
+- Alternatives: Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).
+- Test: tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)
+- Decision: MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).
+- Informs: MG-534
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4127,6 +4151,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-526 | S480 |
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
+| MG-534 | S693, S694, S428, S424 |
 
 ## Excluded candidates (not counted)
 

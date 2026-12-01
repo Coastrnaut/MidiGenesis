@@ -22,6 +22,7 @@
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QScrollArea>
 #include <QStyleFactory>
 #include <QTimer>
 
@@ -191,7 +192,14 @@ void MainWindow::build() {
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
         auto* d = new QDockWidget(title, this);
         d->setObjectName(name);
-        d->setWidget(w);
+        // MG-534: each panel sits in a frameless scroll area, so a tall panel (large font or display scale) scrolls
+        // inside its dock instead of forcing the window taller than the screen; it never shrinks below its minimum size.
+        auto* scroll = new QScrollArea(d);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->setWidget(w);
+        d->setWidget(scroll);
         d->setAccessibleName(title);
         addDockWidget(area, d);
         return d;

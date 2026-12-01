@@ -124,11 +124,11 @@ them to be non-empty.
 | S421 | QOpenGLWidget Class (Qt 6) | official page | 2026-11-30 | MG-407 |
 | S422 | 2D Painting Example (Qt OpenGL) | official page | 2026-11-30 | MG-407 |
 | S423 | Graphics View Framework (Qt 6) | official page | 2026-11-30 | MG-407 |
-| S424 | Coordinate System (Qt 6) | official page | 2026-11-30 | MG-407, MG-408 |
+| S424 | Coordinate System (Qt 6) | official page | 2026-11-30 | MG-407, MG-408, MG-534 |
 | S425 | What Every Computer Scientist Should Know About Floating-Point Ar... | full text | 2026-11-30 | MG-408 |
 | S426 | Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip E... | official page | 2026-11-30 | MG-409 |
 | S427 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-410, MG-434, MG-532 |
-| S428 | High DPI (Qt 6) | official page | 2026-11-30 | MG-408 |
+| S428 | High DPI (Qt 6) | official page | 2026-11-30 | MG-408, MG-534 |
 | S429 | QRhiWidget Class (Qt 6.8) | official page | 2026-11-30 | MG-407 |
 | S430 | The Keystroke-Level Model for User Performance Time with Interact... | abstract | 2026-11-30 | MG-314 |
 | S431 | Using the Keystroke-Level Model to Estimate Execution Times | full text | 2026-11-30 | MG-314 |
@@ -276,6 +276,8 @@ them to be non-empty.
 | S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
 | S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard inter... | official page | 2026-12-01 | MG-531 |
 | S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG ... | official page | 2026-12-01 | MG-533 |
+| S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
+| S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
 
 ## URL equivalences
 

@@ -5226,7 +5226,8 @@
       "decision": "Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.",
       "informs": [
         "MG-407",
-        "MG-408"
+        "MG-408",
+        "MG-534"
       ]
     },
     {
@@ -5316,7 +5317,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.",
       "informs": [
-        "MG-408"
+        "MG-408",
+        "MG-534"
       ]
     },
     {
@@ -8932,6 +8934,56 @@
       "informs": [
         "MG-533"
       ]
+    },
+    {
+      "id": "S693",
+      "category": "api-spec",
+      "title": "High DPI Desktop Application Development on Windows",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Win32 apps documentation (updated 2026-09-10)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.",
+      "method": "Official platform guidance read; applied to a Qt Widgets application through the toolkit's own DPI handling.",
+      "locator": "Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes",
+      "claim": "Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.",
+      "limitations": "Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.",
+      "design_hypothesis": "If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.",
+      "alternatives": "Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).",
+      "test": "tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)",
+      "informs": [
+        "MG-534"
+      ]
+    },
+    {
+      "id": "S694",
+      "category": "accessibility",
+      "title": "Text scaling (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2022",
+      "venue": "Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.",
+      "method": "Platform design guidance read; reproduced as a larger application font in automated runs.",
+      "locator": "Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)",
+      "claim": "Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.",
+      "limitations": "Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).",
+      "design_hypothesis": "A larger application font exposes the same fixed-size controls the Windows text-scale setting would.",
+      "alternatives": "Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).",
+      "test": "tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)",
+      "informs": [
+        "MG-534"
+      ]
     }
   ],
   "feature_map": {
@@ -10842,6 +10894,14 @@
         "S692",
         "S389",
         "S395"
+      ]
+    },
+    "MG-534": {
+      "sources": [
+        "S693",
+        "S694",
+        "S428",
+        "S424"
       ]
     }
   },
