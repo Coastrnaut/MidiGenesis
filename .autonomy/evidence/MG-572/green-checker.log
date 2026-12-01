@@ -1,0 +1,37 @@
+# MG-572 green run, source revision 2e3b6dd1 + this feature's uncommitted changes
+$ python -I scripts/round3_guides_check.py --feature MG-572 --ctest ctest --build-dir build/windows-msvc --config Release
+round3 guide MG-572: OK (8 migrations, 11 menu paths, 0 keys, 26 cited tests (ctest), 0 workflows, 0 screenshots, 0 pending, 5 links)
+exit 0
+$ python -I tests/scripts/test_round3_guides_check.py
+detected MG-572 MENU: unknown menu path
+detected MG-572 MENU: menu path not in bold
+detected MG-572 SHORTCUT: wrong key after a command
+detected MG-572 SHORTCUT: undocumented key
+detected MG-572 TEST: unregistered test
+detected MG-572 LINK: missing link target
+detected MG-572 LINK: missing anchor
+detected MG-572 SCHEMA: migration row removed
+detected MG-572 SCHEMA: wrong table name
+detected MG-572 SCHEMA: wrong file name
+detected MG-572 SCHEMA: wrong current version
+detected MG-572 SCHEMA: new migration not documented
+detected MG-573 OBSOLETE: unknown menu path
+detected MG-573 MENU: menu path not in bold
+detected MG-573 SHORTCUT: wrong key after a command
+detected MG-573 SHORTCUT: undocumented key
+detected MG-573 TEST: unregistered test
+detected MG-573 LINK: missing link target
+detected MG-573 LINK: missing anchor
+detected MG-573 OBSOLETE: obsolete menu name
+detected MG-573 SHOT: missing screenshot
+detected MG-573 SHOT: drawn (non-native) image
+detected MG-574 MENU: unknown menu path
+detected MG-574 MENU: menu path not in bold
+detected MG-574 SHORTCUT: wrong key after a command
+detected MG-574 SHORTCUT: undocumented key
+detected MG-574 TEST: unregistered test
+detected MG-574 LINK: missing link target
+detected MG-574 LINK: missing anchor
+detected MG-574 TRACE: workflow without a test
+round3 guides selftest: all 30 defects detected
+exit 0
