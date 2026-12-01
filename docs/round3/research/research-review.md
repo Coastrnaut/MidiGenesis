@@ -400,6 +400,7 @@ them to be non-empty.
 | S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
 | S851 | Visual Studio Code documentation: Code navigation and editing (... | official page | 2026-12-01 | MG-472 |
 | S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |
+| S853 | About merge conflicts (GitHub Docs) | official page | 2026-12-01 | MG-474 |
 
 ## URL equivalences
 
