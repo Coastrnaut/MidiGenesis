@@ -23,6 +23,7 @@ namespace mg::ws {
 class DocumentBridge;
 struct AutosaveOptions;
 struct SaveBadge;
+struct CheckpointView;
 class WorkspaceService;
 struct WorkbenchPreview;
 }
@@ -97,8 +98,16 @@ public:
     // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
     bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
     // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
-    Status saveDraft(const QString& key, const QString& text);
-    std::optional<QString> draft(const QString& key) const;
+    // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
+    // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).
+    Status saveDraft(const QString& key, const QString& text, bool stage = false);
+    std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
+    // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
+    Status setDraftDirty(const QString& key, const QString& text);
+    Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)
+    Status checkpointStage();                         // writes a stage checkpoint now
+    Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
+    const ws::CheckpointView* checkpointView() const;  // attached only, else null
 
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
@@ -130,6 +139,7 @@ private:
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
     void onSaveTimer();
+    void onCheckpointTimer();  // MG-343
 
     Composition comp_;
     UndoHistory history_{200};
@@ -140,6 +150,7 @@ private:
     std::unique_ptr<WorkspaceLink> ws_;
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
     class QTimer* saveTimer_ = nullptr;
+    class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
 };
 
 }  // namespace mg::gui

@@ -3307,7 +3307,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: A dedicated sleeping thread (rejected: the attached store is owned by the GUI thread); trusting the timer wake-up as the deadline (rejected: coarse timers may fire early).
 - Test: tests/core_standalone/workspace_autosave_check.cpp checkSingleEditDebounce; tests/gui/test_studio_autosave.cpp debouncedStoreAndBadge
 - Decision: MG-342: EditAutosave takes caller-supplied milliseconds and stores only when its deadline passed; the studio re-arms a single-shot QTimer at the deadline and re-checks on every wake-up.
-- Informs: MG-342
+- Informs: MG-342, MG-343
 
 **S641** Microsoft (living document). *What is AutoSave? (Microsoft 365 support)*. Microsoft Support (support.microsoft.com). No DOI; <https://support.microsoft.com/en-us/office/what-is-autosave-6d6bd723-ebfd-4e40-b5f6-ae6e8088f7a5>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-342 research)).
 
@@ -3319,6 +3319,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_autosave_check.cpp checkBurstAndMaxDelay and badge oracle
 - Decision: MG-342: completed edits are stored after a 500 ms pause (2 s cap), bursts coalesce into one version, and the badge always states clean / unsaved / saving / saved (version N) / failed.
 - Informs: MG-342
+
+**S642** Microsoft (living document). *Help protect your files in case of a crash (Microsoft 365 support)*. Microsoft Support (support.microsoft.com). No DOI; <https://support.microsoft.com/en-us/office/collab-files/help-protect-your-files-in-case-of-a-crash>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-343 research)).
+
+- Claim (Set AutoRecover interval; Tip (choosing an interval); Important (not a substitute for saving); Learn more (Document Recovery)): Office apps can save AutoRecover information every x minutes (File > Options > Save); a shorter interval limits how much work can be lost (the page suggests 5 or 10 minutes) while a longer one may make the app slightly faster; AutoRecover does not replace saving; after a crash a Document Recovery pane offers the recovered files.
+- Limitations / opposing findings: Product help for document editors with minute-scale intervals; no measured loss or performance data; recovery copies are separate files, not checkpoints inside one database.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Periodic recovery copies bound the loss of unfinished work to one interval while real saves stay event-driven; small text drafts make a seconds-scale interval affordable.
+- Alternatives: Minute-scale intervals as in Office (rejected: section 5 sets 10 s); writing on every keystroke (rejected: write storms, no benefit).
+- Test: tests/core_standalone/workspace_checkpoint_check.cpp checkTimer; tests/gui/test_studio_checkpoint.cpp
+- Decision: MG-343: drafts and session data are checkpointed every 10 s while dirty (2..60 s configurable), at stage changes and at close; versions and AI results never wait for this timer.
+- Informs: MG-343
+
+**S643** The Qt Company (living document (Qt 6)). *QElapsedTimer Class (Qt 6)*. Qt 6 documentation (doc.qt.io). No DOI; <https://doc.qt.io/qt-6/qelapsedtimer.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-343 research)).
+
+- Claim (Detailed Description; Reference Clocks; ClockType; isMonotonic()): QElapsedTimer uses the platform's monotonic reference clock (steady_clock since Qt 6.6; QueryPerformanceCounter on Windows), so elapsed times are unaffected by system time changes; values are comparable only within the same clock and must not be stored or sent elsewhere.
+- Limitations / opposing findings: On Windows the reference may exclude sleep time; values are process-local and meaningless after a restart.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Scheduling checkpoints and autosave deadlines on a monotonic clock avoids missed or doubled writes when the wall clock changes; durable timestamps stay UTC (MG-318).
+- Alternatives: Wall-clock time for deadlines (rejected: jumps with time changes); storing elapsed values (rejected: not comparable across runs).
+- Test: tests/gui/test_studio_checkpoint.cpp (real elapsed time); core checks use simulated milliseconds
+- Decision: MG-343: the studio passes QElapsedTimer milliseconds to the Qt-free schedulers; only UTC times are stored in checkpoints.
+- Informs: MG-343
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3518,6 +3540,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-340 | S554, S555, S556 |
 | MG-341 | S556, S557 |
 | MG-342 | S640, S641, S463 |
+| MG-343 | S642, S643, S640 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
