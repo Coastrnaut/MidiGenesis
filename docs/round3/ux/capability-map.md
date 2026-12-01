@@ -663,6 +663,20 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `variantStatus` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantTask` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantTracks` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `policyAcceptance` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 | MG-458: guided/collaborative/autonomous policy and milestones with explicit permission statements; applies to future tasks only |
+| `policyApply` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyAutonomous` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyBoundaries` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCollaborative` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCurrent` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyGuided` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxCost` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxMinutes` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxRequests` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyStatus` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policySuggestMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `runPolicyPanel` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

@@ -7,3 +7,10 @@ target_link_libraries(variant_jobs_check PRIVATE mg_core)
 mg_apply_flags(variant_jobs_check)
 add_test(NAME core.variant_jobs COMMAND variant_jobs_check)
 set_tests_properties(core.variant_jobs PROPERTIES PASS_REGULAR_EXPRESSION "variant_jobs_check: OK" TIMEOUT 300)
+
+# MG-458: run policy (permission statements, main refusal, milestones before the run, future-only changes, staging).
+add_executable(run_policy_check core_standalone/run_policy_check.cpp)
+target_link_libraries(run_policy_check PRIVATE mg_core)
+mg_apply_flags(run_policy_check)
+add_test(NAME core.run_policy COMMAND run_policy_check)
+set_tests_properties(core.run_policy PROPERTIES PASS_REGULAR_EXPRESSION "run_policy_check: OK" TIMEOUT 300)

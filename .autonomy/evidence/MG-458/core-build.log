@@ -1,0 +1,6 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc-core\src\Debug\mg_core.lib
+  run_policy_check.cpp
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc-core\tests\Debug\run_policy_check.exe
