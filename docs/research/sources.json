@@ -12245,6 +12245,31 @@
       "informs": [
         "MG-499"
       ]
+    },
+    {
+      "id": "S883",
+      "category": "evaluation",
+      "title": "Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level",
+      "authors": "International Telecommunication Union, Radiocommunication Sector (ITU-R)",
+      "year": "2023",
+      "venue": "ITU-R Recommendation BS.1770-5 (11/2023)",
+      "doi": "none",
+      "url": "https://www.itu.int/rec/R-REC-BS.1770",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-500 research); recommendation record page only, the PDF was not read",
+      "claim": "The recommendation, in force as version BS.1770-5 (approved November 2023), specifies algorithms to measure audio programme loudness and true-peak audio level.",
+      "locator": "Recommendation record page: title, in-force version and approval date",
+      "method": "International standard (measurement algorithms); only the record page was read.",
+      "limitations": "The record page gives title and version only; the algorithms themselves were not read or implemented; it addresses broadcast programme measurement, not comparison design.",
+      "provenance_license": "Record page paraphrased; nothing copied; no PDF downloaded.",
+      "design_hypothesis": "Because loudness measurement exists to equalize perceived level, normalizing each A/B side would erase level differences caused by a candidate's notes; giving both sides identical gains (same volume, pan and trims) keeps the comparison fair without hiding real differences.",
+      "alternatives": "Per-side loudness normalization (rejected for now: hides note-driven level changes; could be added later with explicit labelling).",
+      "test": "tests/core_standalone/ab_audition_check.cpp (identical gains and mix on both sides); tests/gui/test_ab_audition.cpp",
+      "decision": "MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.",
+      "informs": [
+        "MG-500"
+      ]
     }
   ],
   "feature_map": {
@@ -14650,6 +14675,11 @@
     "MG-499": {
       "sources": [
         "S882"
+      ]
+    },
+    "MG-500": {
+      "sources": [
+        "S883"
       ]
     }
   },
