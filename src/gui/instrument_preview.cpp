@@ -4,11 +4,13 @@
 #include <QComboBox>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QSettings>
 #include <QVBoxLayout>
@@ -62,6 +64,21 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
     buttons->addWidget(apply_);
     root->addLayout(buttons);
 
+    // MG-514: explicit instrument source with a visible fallback and SoundFont rights.
+    auto* sourceForm = new QFormLayout();
+    source_ = named(new QComboBox(this), "instrumentSource", tr("Instrument source for previews and playback"));
+    source_->addItem(tr("Automatic (FluidSynth when usable, else oscillator)"), QStringLiteral("automatic"));
+    source_->addItem(tr("Original oscillator (built in, no SoundFont)"), QStringLiteral("oscillator"));
+    source_->addItem(tr("FluidSynth with an approved SoundFont"), QStringLiteral("fluidsynth"));
+    sourceForm->addRow(tr("Instrument source"), source_);
+    root->addLayout(sourceForm);
+    fallback_ = named(new QLabel(this), "instrumentFallback", tr("Instrument fallback notice"));
+    fallback_->setWordWrap(true);
+    fallback_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    fallback_->setFrameShape(QFrame::StyledPanel);
+    fallback_->hide();
+    root->addWidget(fallback_);
+
     auto* box = new QGroupBox(tr("Audio backend (optional FluidSynth, user-installed)"), this);
     box->setAccessibleName(tr("Audio backend settings"));
     auto* bf = new QFormLayout(box);
@@ -94,6 +111,13 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
     actions->addWidget(backendApply_);
     bf->addRow(actions);
     bf->addRow(status_);
+    rights_ = named(new QLabel(box), "soundFontRights", tr("SoundFont rights"));
+    rights_->setWordWrap(true);
+    rights_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    bf->addRow(tr("Rights"), rights_);
+    approvedList_ = named(new QListWidget(box), "approvedSoundFonts", tr("Approved SoundFonts with license and approver"));
+    approvedList_->setMaximumHeight(90);
+    bf->addRow(tr("Approved SoundFonts"), approvedList_);
     root->addWidget(box);
     root->addStretch(1);
 
@@ -102,6 +126,8 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
         auto a = qt::AudioBackendSettings::load(*s);
         lib_->setText(a.library);
         sf_->setText(a.soundFont);
+        QSignalBlocker block(source_);
+        source_->setCurrentIndex(std::max(0, source_->findData(QString::fromLatin1(exporter::instrumentSourceName(a.source)))));
     }
     resolve();
 
@@ -132,6 +158,7 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
         else applyBackendSettings();
     });
     connect(backendApply_, &QPushButton::clicked, this, [this] { applyBackendSettings(); });
+    connect(source_, &QComboBox::currentIndexChanged, this, [this] { applyBackendSettings(); });  // saved, resolved, transport invalidated
     refreshTracks();
 }
 
@@ -141,9 +168,29 @@ void InstrumentPreviewPanel::resolve() {
     qt::AudioBackendSettings a;
     a.library = lib_->text().trimmed();
     a.soundFont = sf_->text().trimmed();
+    a.source = exporter::instrumentSourceFromName(source_->currentData().toString().toStdString()).value();
     res_ = qt::resolveBackend(a, manifests_);
     status_->setText(tr("Audio backend: %1").arg(res_.reason));
+    refreshRights();
     emit backendChanged();
+}
+
+void InstrumentPreviewPanel::refreshRights() {
+    // Visible fallback: text with a warning sign, never colour alone (MG-514 FR-003).
+    fallback_->setText(QString(QChar(0x26A0)) + " " + res_.banner);
+    fallback_->setVisible(res_.fellBack);
+    source_->setToolTip(res_.banner);
+    if (res_.usingFluidSynth)
+        rights_->setText(tr("%1 - license %2, approved by %3 (SHA-256 %4...)")
+                             .arg(QFileInfo(sf_->text().trimmed()).fileName(), res_.soundFontLicense, res_.soundFontApprover, res_.soundFontSha256.left(12)));
+    else if (sf_->text().trimmed().isEmpty())
+        rights_->setText(tr("No SoundFont configured. MidiGenesis never downloads or bundles SoundFonts."));
+    else if (res_.code == "soundfont.unapproved")
+        rights_->setText(tr("This SoundFont is not approved: review its license, then record the license and approver."));
+    else
+        rights_->setText(tr("SoundFont rights are shown once FluidSynth can use an approved SoundFont (%1).").arg(res_.code));
+    approvedList_->clear();
+    for (const auto& r : qt::approvedSoundFonts(manifests_)) approvedList_->addItem(QString::fromStdString(exporter::describeRights(r)));
 }
 
 bool InstrumentPreviewPanel::applyBackendSettings() {
@@ -152,6 +199,7 @@ bool InstrumentPreviewPanel::applyBackendSettings() {
         auto a = qt::AudioBackendSettings::load(*s);
         a.library = lib_->text().trimmed();
         a.soundFont = sf_->text().trimmed();
+        a.source = exporter::instrumentSourceFromName(source_->currentData().toString().toStdString()).value();
         a.save(*s);
     }
     resolve();

@@ -1597,6 +1597,28 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
 - Informs: MG-512, MG-513
 
+**S482** FluidSynth project (living document). *FluidSynth API reference: MIDI Channel Messages*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__midi__messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)).
+
+- Claim (Group 'MIDI Channel Messages': fluid_synth_all_notes_off, fluid_synth_all_sounds_off, fluid_synth_program_change, fluid_synth_cc): fluid_synth_all_notes_off moves every voice on a channel (or all channels with -1) into its release phase; fluid_synth_all_sounds_off stops them immediately without release; fluid_synth_program_change selects program 0..127 on a channel; fluid_synth_cc sends a controller 0..127 with value 0..127.
+- Limitations / opposing findings: API reference of the current FluidSynth 2.x; MidiGenesis renders offline through a run-time loaded library and tests use an original substitute library, never FluidSynth itself.
+- Provenance / licence: FluidSynth documentation paraphrased; nothing copied or bundled.
+- Design hypothesis: Instrument choice is a per-channel program selected before rendering; previews that render complete note-on/note-off pairs offline end in silence by construction.
+- Alternatives: Live synthesis with streamed note-ons (rejected for now: stuck notes on interruption need all-notes-off handling and a real-time thread).
+- Test: tests/gui/test_instrument_preview.cpp sourceSelectorRightsAndVisibleFallback; tests/unit/test_instrument_browser.cpp pitchPreviewEndsInSilence.
+- Decision: MG-514: FluidSynth remains an optional, explicitly selected source with oscillator fallback; MG-515: pitch auditions are offline one-note renders that always end in silence, and any new claim or stop silences the shared transport.
+- Informs: MG-514
+
+**S483** FluidSynth project (living document). *FluidSynth API reference: SoundFont Management*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__soundfont__management.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514 research)).
+
+- Claim (Group 'SoundFont Management', Detailed Description; fluid_synth_sfload and fluid_synth_sfunload): A SoundFont must be loaded into the synth before any sound is produced; fluid_synth_sfload stacks the loaded font on top, rejects structurally defective files and returns an ID or FLUID_FAILED; unloading is deferred while voices still use the samples.
+- Limitations / opposing findings: Describes loading mechanics only; says nothing about SoundFont licensing, which remains the musician's recorded decision (MG-294 approval manifest).
+- Provenance / licence: FluidSynth documentation paraphrased; nothing copied or bundled.
+- Design hypothesis: Without a loaded, approved SoundFont FluidSynth cannot sound, so an explicit FluidSynth choice must fall back visibly to the built-in oscillator rather than fail playback.
+- Alternatives: Fail playback when FluidSynth is selected but unusable (rejected: hides the music behind configuration); silent automatic fallback (rejected: the musician would not know why it sounds different).
+- Test: tests/qt/test_fluidsynth_loader.cpp explicitFluidSynthFallsBackVisibly, oscillatorChoiceLoadsNoLibrary; tests/unit/test_instrument_source.cpp decisionTable.
+- Decision: MG-514: three explicit instrument sources (automatic, oscillator, FluidSynth); an unusable FluidSynth choice plays with the oscillator under a visible banner naming the cause; the oscillator choice never loads the external library; rights shown only from recorded approvals.
+- Informs: MG-514
+
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
@@ -2141,6 +2163,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-484 | S406, S400 |
 | MG-512 | S480, S481 |
 | MG-513 | S481, S085 |
+| MG-514 | S482, S483 |
 
 ## Excluded candidates (not counted)
 

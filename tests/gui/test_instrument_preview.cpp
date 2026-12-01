@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -165,6 +166,62 @@ private slots:
         MainWindow again(opts(d));  // persisted across sessions
         QVERIFY(again.instrumentPreview()->resolution().usingFluidSynth);
         QCOMPARE(again.instrumentPreview()->findChild<QLineEdit*>("soundFontPath")->text(), sf);
+    }
+
+    void sourceSelectorRightsAndVisibleFallback() {  // MG-514
+        QTemporaryDir d;
+        QString sf = writeSf(d);
+        {
+            MainWindow w(opts(d));
+            auto* p = w.instrumentPreview();
+            auto* source = p->findChild<QComboBox*>("instrumentSource");
+            auto* banner = p->findChild<QLabel*>("instrumentFallback");
+            auto* rights = p->findChild<QLabel*>("soundFontRights");
+            auto* list = p->findChild<QListWidget*>("approvedSoundFonts");
+            QVERIFY(source && banner && rights && list);
+            for (QWidget* wdg : std::initializer_list<QWidget*>{source, banner, rights, list}) QVERIFY(!wdg->accessibleName().isEmpty());
+            QCOMPARE(source->count(), 3);
+            QCOMPARE(source->currentData().toString(), QString("automatic"));
+            QVERIFY(banner->isHidden());  // nothing configured: neutral, no fallback warning
+            QVERIFY(rights->text().contains("No SoundFont", Qt::CaseInsensitive));
+            // Explicit FluidSynth with an unapproved SoundFont: visible fallback, preview still plays (oscillator).
+            p->findChild<QLineEdit*>("fluidLibraryPath")->setText(MG_FAKE_FLUIDSYNTH);
+            p->findChild<QLineEdit*>("soundFontPath")->setText(sf);
+            QVERIFY(!p->applyBackendSettings());
+            source->setCurrentIndex(source->findData("fluidsynth"));
+            QVERIFY(!banner->isHidden());
+            QVERIFY(banner->text().contains("cannot be used"));
+            QVERIFY(banner->text().contains("not approved"));
+            QVERIFY(rights->text().contains("not approved", Qt::CaseInsensitive));
+            QCOMPARE(list->count(), 0);
+            w.document()->setComposition(piece(), "test");
+            p->findChild<QComboBox*>("previewTrack")->setCurrentIndex(0);
+            QVERIFY(p->preview());
+            QCOMPARE(QString::fromStdString(p->lastPreviewIdentity().instrumentSet), QString(audio::kInstrumentSetId));
+            // Approve: FluidSynth is used, rights shown, list filled, banner hidden.
+            p->findChild<QLineEdit*>("soundFontLicense")->setText("MIT");
+            p->findChild<QLineEdit*>("soundFontApprover")->setText("owner");
+            QVERIFY(p->recordApproval());
+            QVERIFY(p->applyBackendSettings());
+            QVERIFY(banner->isHidden());
+            QVERIFY(rights->text().contains("license MIT"));
+            QVERIFY(rights->text().contains("approved by owner"));
+            QCOMPARE(list->count(), 1);
+            // Choosing the oscillator: the next preview uses it and the shared transport was invalidated.
+            QVERIFY(p->preview());
+            QVERIFY(w.transport()->isPlaying());
+            source->setCurrentIndex(source->findData("oscillator"));
+            QVERIFY(!w.transport()->isPlaying());
+            QVERIFY(w.transport()->snapshot().stale);
+            QVERIFY(banner->isHidden());
+            QVERIFY(!p->resolution().usingFluidSynth);
+            QCOMPARE(p->resolution().code, QString("instrument.oscillator_selected"));
+            QVERIFY(p->preview());
+            QCOMPARE(QString::fromStdString(p->lastPreviewIdentity().instrumentSet), QString(audio::kInstrumentSetId));
+        }
+        MainWindow again(opts(d));  // the choice persists
+        QCOMPARE(again.instrumentPreview()->findChild<QComboBox*>("instrumentSource")->currentData().toString(), QString("oscillator"));
+        QVERIFY(!again.instrumentPreview()->resolution().usingFluidSynth);
     }
 };
 
