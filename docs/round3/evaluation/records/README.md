@@ -2,6 +2,9 @@
 
 One Markdown file per performed (or deliberately skipped) walkthrough, named `W<n>-<YYYY-MM-DD>.md`, filled from the
 record form in [protocol.md](../protocol.md#record-form). No records exist yet: every walkthrough is pending.
+MG-540 Narrator and high-contrast runs use `NR<n>-<YYYY-MM-DD>.md` and `HC<n>-<YYYY-MM-DD>.md` with the record form in
+[accessibility-review.md](../accessibility-review.md#record-form) and are also checked by
+`python -I scripts/accessibility_review_check.py`.
 
 Rules enforced by `python -I scripts/evaluation_protocol_check.py`:
 

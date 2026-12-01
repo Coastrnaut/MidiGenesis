@@ -4697,6 +4697,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.
 - Informs: MG-539
 
+**S783** Microsoft (living document (page dated 2026-08-29)). *Contrast themes - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Introduction; Contrast colors; Best practices; Hard-coded colors): Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.
+- Limitations / opposing findings: Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.
+- Alternatives: Checking only the studio's own High contrast theme; automated palette checks only.
+- Test: governance.accessibility_review (HC1..HC3 present, pending, limitations listed)
+- Decision: MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.
+- Informs: MG-540
+
+**S784** Microsoft (living document). *Change color contrast in Windows*. Microsoft Support, Windows accessibility. No DOI; <https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Turn contrast themes on or off (Windows 11)): In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.
+- Limitations / opposing findings: Describes the user procedure only; no design guidance.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.
+- Alternatives: Linking to general help only.
+- Test: governance.accessibility_review (How to start section references S784)
+- Decision: MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.
+- Informs: MG-540
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4998,6 +5020,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 
 | Feature | Sources or rationale |
 | MG-539 | S780, S781, S782 |
+| MG-540 | S783, S784 |
 | MG-541 | S781 |
 |---|---|
 | MG-302 | S300, S301, S302 |
