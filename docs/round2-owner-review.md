@@ -28,8 +28,8 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-299 | clean Windows VM | pending | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
 | MG-302 | native actual GUI screenshot inventory | pending | not started |
 | MG-314 | native measured task baseline | pending | not started |
-| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | not started |
-| MG-375 | approved real Claude/Qwen full-song run | pending | not started |
+| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: optional real hardware power-cut run; simulated process-kill tests pass |
+| MG-375 | approved real Claude/Qwen full-song run | pending | owner action: approve budget for the real Claude/Qwen plan-only vs tool-use comparison run |
 | MG-429 | native GPU and remote desktop evidence | pending | not started |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
