@@ -3213,7 +3213,21 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Alternatives: Notes-only rearrangement (rejected: harmony and controllers desynchronise); skipping locked tracks silently (rejected: hidden partial result).
 - Test: tests/core_standalone/arrangement_templates_check.cpp (placement oracle; lock refusals)
 - Decision: MG-442: a template section receives all material owned by its source section (notes, controller events, chords, key context on every track); adaptation fails closed and lists the locks it would break instead of skipping locked tracks.
-- Informs: MG-442
+- Informs: MG-442, MG-443
+
+
+### Round 3 region lock sources (MG-443)
+
+**S621** Fender Musical Instruments Corporation (2026 (living manual)). *Fender Studio Pro manual: Lock Tracks or Events*. fenderstudiopromanual.fender.com. No DOI; <https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/Lock_Track_Lock_Event.htm>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-443 research).).
+
+- Claim (Track Lock; Event Lock (Time Lock, Edit Lock); how locks are shown; what remains allowed on a locked track): A locked track blocks adding, deleting, recording and pasting events and arranger moves, while mute, solo, reorder, colour and rename stay allowed; event locks separately block moving in time (time lock) and changing contents (edit lock); locks are shown with small icons; locking is recorded in undo history.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; MidiGenesis protects time ranges rather than whole events and uses one strict lock per region.
+- Provenance / licence: Fender documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: Musicians expect a lock to block content changes but not playback or mixing, and to see it with a non-colour cue.
+- Alternatives: Separate time and edit locks per region (deferred); hiding or muting locked material (rejected: locks are about protection, not visibility).
+- Test: tests/core_standalone/region_locks_check.cpp (boundary matrix); tests/gui/test_region_lock_panel.cpp
+- Decision: MG-443: a region lock refuses any change to protected material (add, delete, move, resize, alter) inside an exact range, leaves visibility and mixing untouched, is shown with a lock glyph and text (not colour alone), and adding or removing it is one undo step by the person.
+- Informs: MG-443
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -3466,6 +3480,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
 | MG-442 | S620, S322, S481 |
+| MG-443 | S621, S620 |
 
 ## Excluded candidates (not counted)
 
