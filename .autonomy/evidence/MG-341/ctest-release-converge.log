@@ -1,0 +1,145 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+      Start 327: governance.final_reconcile_negative
+      Start 306: governance.round2_audit
+      Start 488: governance.quality_gate_negative
+      Start 295: governance.baseline_negative
+      Start 294: governance.distribution
+      Start 487: governance.quality_gate
+      Start 334: research.round3_negative
+      Start 293: governance.sbom
+      Start 302: governance.threat_model_negative
+      Start 304: governance.protocol_negative
+      Start 301: governance.architecture
+      Start 310: governance.round3_migration_negative
+      Start 309: governance.round3_migration
+      Start 311: governance.research_register
+      Start 324: governance.evaluation_protocol_negative
+      Start 300: governance.architecture_negative
+ 1/70 Test #300: governance.architecture_negative ...........   Passed    4.67 sec
+      Start 326: governance.provider_privacy_negative
+ 2/70 Test #324: governance.evaluation_protocol_negative ....   Passed    4.81 sec
+      Start 490: governance.offline_probe_negative
+ 3/70 Test #311: governance.research_register ...............   Passed    4.91 sec
+      Start 315: governance.research_backlog_negative
+ 4/70 Test #309: governance.round3_migration ................   Passed    5.10 sec
+      Start 328: governance.final_reconcile
+ 5/70 Test #487: governance.quality_gate ....................   Passed    5.30 sec
+      Start 303: governance.threat_model
+ 6/70 Test #328: governance.final_reconcile .................   Passed    3.60 sec
+      Start 491: governance.evidence_map_negative
+ 7/70 Test #310: governance.round3_migration_negative .......   Passed    8.80 sec
+      Start 298: governance.active_scope
+ 8/70 Test #303: governance.threat_model ....................   Passed    3.75 sec
+      Start 265: governance.workspace_fault_oracle
+ 9/70 Test #298: governance.active_scope ....................   Passed    0.64 sec
+      Start 297: governance.active_scope_negative
+10/70 Test #301: governance.architecture ....................   Passed    9.60 sec
+      Start 489: governance.offline_probe_selftest
+11/70 Test #315: governance.research_backlog_negative .......   Passed    4.95 sec
+      Start 299: governance.ci_evidence
+12/70 Test #490: governance.offline_probe_negative ..........   Passed    5.07 sec
+      Start 305: governance.protocol
+13/70 Test #304: governance.protocol_negative ...............   Passed   10.60 sec
+      Start  34: core.workspace_inflight_standalone
+14/70 Test  #34: core.workspace_inflight_standalone .........   Passed    0.09 sec
+      Start 263: test_workspace_atomic
+15/70 Test #305: governance.protocol ........................   Passed    1.02 sec
+      Start 296: governance.baseline_integrity
+16/70 Test #263: test_workspace_atomic ......................   Passed    0.27 sec
+      Start 314: governance.research_backlog
+17/70 Test #293: governance.sbom ............................   Passed   11.24 sec
+      Start 135: test_mcp_workspace
+18/70 Test #314: governance.research_backlog ................   Passed    0.39 sec
+      Start 319: governance.workspace_envelope_oracle
+19/70 Test #302: governance.threat_model_negative ...........   Passed   11.40 sec
+      Start 262: test_workspace_durability
+20/70 Test #489: governance.offline_probe_selftest ..........   Passed    1.80 sec
+      Start  33: core.workspace_intent_standalone
+21/70 Test  #33: core.workspace_intent_standalone ...........   Passed    0.06 sec
+      Start 320: governance.workspace_access
+22/70 Test #296: governance.baseline_integrity ..............   Passed    0.59 sec
+      Start 492: governance.evidence_map
+23/70 Test #319: governance.workspace_envelope_oracle .......   Passed    0.38 sec
+      Start 355: research.review_gate_negative
+24/70 Test #320: governance.workspace_access ................   Passed    0.25 sec
+      Start  23: core.workspace_identity_standalone
+25/70 Test #326: governance.provider_privacy_negative .......   Passed    7.12 sec
+      Start 307: governance.owner_review
+26/70 Test #299: governance.ci_evidence .....................   Passed    1.94 sec
+      Start 316: governance.workspace_adr
+27/70 Test #265: governance.workspace_fault_oracle ..........   Passed    2.46 sec
+28/70 Test #297: governance.active_scope_negative ...........   Passed    2.41 sec
+      Start 317: governance.workspace_adr_negative
+      Start 321: governance.workspace_access_negative
+29/70 Test #492: governance.evidence_map ....................   Passed    0.35 sec
+      Start 322: governance.workspace_access_negative_sql
+30/70 Test #321: governance.workspace_access_negative .......   Passed    0.14 sec
+      Start 308: governance.baseline_report
+31/70 Test #316: governance.workspace_adr ...................   Passed    0.18 sec
+      Start 323: governance.evaluation_protocol
+32/70 Test #317: governance.workspace_adr_negative ..........   Passed    0.17 sec
+      Start 325: governance.provider_privacy
+33/70 Test #307: governance.owner_review ....................   Passed    0.23 sec
+      Start 261: test_workspace_writer
+34/70 Test  #23: core.workspace_identity_standalone .........   Passed    0.27 sec
+      Start 330: research.round3_mg305
+35/70 Test #322: governance.workspace_access_negative_sql ...   Passed    0.17 sec
+      Start 329: research.round3_mg304
+36/70 Test #355: research.review_gate_negative ..............   Passed    0.39 sec
+      Start 354: research.review_gate
+37/70 Test #135: test_mcp_workspace .........................   Passed    0.95 sec
+      Start 332: research.round3_mg307
+38/70 Test #323: governance.evaluation_protocol .............   Passed    0.18 sec
+      Start 333: research.round3_mg308
+39/70 Test #325: governance.provider_privacy ................   Passed    0.20 sec
+      Start 331: research.round3_mg306
+40/70 Test #308: governance.baseline_report .................   Passed    0.24 sec
+      Start  31: core.workspace_atomic_standalone
+41/70 Test #330: research.round3_mg305 ......................   Passed    0.23 sec
+      Start 264: test_workspace_crash
+42/70 Test  #31: core.workspace_atomic_standalone ...........   Passed    0.08 sec
+      Start  32: core.workspace_receipt_standalone
+43/70 Test #329: research.round3_mg304 ......................   Passed    0.26 sec
+      Start  30: core.workspace_durability_standalone
+44/70 Test #354: research.review_gate .......................   Passed    0.24 sec
+      Start  26: core.workspace_blob_standalone
+45/70 Test  #32: core.workspace_receipt_standalone ..........   Passed    0.07 sec
+      Start  27: core.workspace_service_standalone
+46/70 Test #332: research.round3_mg307 ......................   Passed    0.24 sec
+      Start 260: test_workspace_sqlite
+47/70 Test  #30: core.workspace_durability_standalone .......   Passed    0.07 sec
+      Start  25: core.workspace_envelope_standalone
+48/70 Test #262: test_workspace_durability ..................   Passed    1.05 sec
+      Start  29: core.workspace_read_model_standalone
+49/70 Test  #26: core.workspace_blob_standalone .............   Passed    0.08 sec
+      Start 267: governance.workspace_sqlite_oracle
+50/70 Test #333: research.round3_mg308 ......................   Passed    0.22 sec
+      Start  24: core.workspace_schema_standalone
+51/70 Test  #25: core.workspace_envelope_standalone .........   Passed    0.04 sec
+      Start 318: governance.workspace_schema_oracle
+52/70 Test  #27: core.workspace_service_standalone ..........   Passed    0.08 sec
+53/70 Test #331: research.round3_mg306 ......................   Passed    0.25 sec
+54/70 Test #261: test_workspace_writer ......................   Passed    0.42 sec
+55/70 Test  #24: core.workspace_schema_standalone ...........   Passed    0.06 sec
+56/70 Test  #29: core.workspace_read_model_standalone .......   Passed    0.12 sec
+57/70 Test #491: governance.evidence_map_negative ...........   Passed    3.88 sec
+58/70 Test #267: governance.workspace_sqlite_oracle .........   Passed    0.38 sec
+59/70 Test #318: governance.workspace_schema_oracle .........   Passed    0.40 sec
+60/70 Test #260: test_workspace_sqlite ......................   Passed    1.59 sec
+61/70 Test #264: test_workspace_crash .......................   Passed    1.82 sec
+62/70 Test #334: research.round3_negative ...................   Passed   18.55 sec
+63/70 Test #294: governance.distribution ....................   Passed   21.07 sec
+64/70 Test #295: governance.baseline_negative ...............   Passed   45.00 sec
+65/70 Test #488: governance.quality_gate_negative ...........   Passed   54.52 sec
+66/70 Test #306: governance.round2_audit ....................   Passed   64.15 sec
+67/70 Test #327: governance.final_reconcile_negative ........   Passed   88.61 sec
+      Start 292: governance.ledger_validator
+68/70 Test #292: governance.ledger_validator ................   Passed    3.16 sec
+      Start  28: core.workspace_writer_standalone
+69/70 Test  #28: core.workspace_writer_standalone ...........   Passed    1.39 sec
+      Start 266: test_workspace_lock
+70/70 Test #266: test_workspace_lock ........................   Passed    0.23 sec
+
+100% tests passed out of 70
+
+Total Test time (real) =  93.43 sec

@@ -27,6 +27,7 @@
 #include <thread>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/read_model.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -82,6 +83,11 @@ public:
     // thread snapshots the affected branch and publishes it (strictly after the commit). nullptr disables. Set it
     // before submitting work; the publisher must outlive the queue or be cleared first.
     void setPublisher(ReadModelPublisher* publisher);
+    // MG-337: commit, restore, createBranch and checkpoint jobs submitted through the methods above call
+    // tracker->beginSave() when they start on the writer thread and tracker->finish(result) after the service
+    // returned, i.e. strictly after the store commit (or its failure). nullptr disables. The tracker must outlive the
+    // queue or be cleared first.
+    void setSaveTracker(SaveTracker* tracker);
 
     // Refuses new jobs, runs the queued ones, joins the writer thread. Idempotent; must not be called from a job.
     void stop();
@@ -109,6 +115,7 @@ private:
     std::thread thread_;
     std::thread::id writerId_;
     std::atomic<ReadModelPublisher*> publisher_{nullptr};
+    std::atomic<SaveTracker*> tracker_{nullptr};
 };
 
 // A reader's own store handle and service, opened on the calling thread (never the writer's handle).
