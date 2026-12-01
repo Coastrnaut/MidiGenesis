@@ -1,0 +1,10 @@
+# Round 3 workspace bridges (MG-327..MG-331). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
+
+# MG-327: document bridge - one version per gesture, shared stale and lock checks for manual edits and approvals,
+# undo/redo as appended versions, refresh, read-only and failure handling, plan detachment without recompilation.
+add_executable(workspace_document_bridge_core_check core_standalone/workspace_document_bridge_check.cpp)
+target_link_libraries(workspace_document_bridge_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_document_bridge_core_check)
+add_test(NAME core.workspace_document_bridge_standalone COMMAND workspace_document_bridge_core_check)
+set_tests_properties(core.workspace_document_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_document_bridge_check: OK")

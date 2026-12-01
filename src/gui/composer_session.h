@@ -99,6 +99,7 @@ private:
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString note_;  // outcome of the last approve/reject, prefixed to the status after the refresh
+    QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
 
     QComboBox* genre_;
     QSpinBox *duration_, *seed_, *steps_, *calls_;

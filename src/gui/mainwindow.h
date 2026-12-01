@@ -42,6 +42,7 @@ public:
         bool audioDevice = true;  // false = transport logic without opening an output device (tests)
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
+        QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
