@@ -21,8 +21,9 @@
 
 namespace mg::ws {
 
-enum class IdKind : std::uint8_t { Workspace, Branch, Revision, Session, Task, Attempt, Candidate, Proposal, Decision, Event, Checkpoint };
-// "wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk".
+enum class IdKind : std::uint8_t { Workspace, Branch, Revision, Session, Task, Attempt, Candidate, Proposal, Decision, Event, Checkpoint,
+                                  Budget, ProviderAttempt };  // MG-485
+// "wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk", "bdg" (provider budget), "pat" (provider attempt).
 std::string_view idPrefix(IdKind k);
 std::optional<IdKind> idKindFromPrefix(std::string_view prefix);
 
@@ -65,6 +66,8 @@ using ProposalId = Id<IdKind::Proposal>;
 using DecisionId = Id<IdKind::Decision>;
 using EventId = Id<IdKind::Event>;
 using CheckpointId = Id<IdKind::Checkpoint>;
+using BudgetId = Id<IdKind::Budget>;                    // MG-485 provider budget
+using ProviderAttemptId = Id<IdKind::ProviderAttempt>;  // MG-485 provider attempt
 
 struct AnyId {
     IdKind kind = IdKind::Workspace;

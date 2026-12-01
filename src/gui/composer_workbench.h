@@ -9,6 +9,8 @@
 #include <QWidget>
 #include <cstdint>
 #include <optional>
+
+#include "midigenesis/workspace/workbench_bridge.h"
 #include <vector>
 
 #include "document.h"
@@ -51,6 +53,8 @@ public:
     bool auditionCurrent();
     const std::vector<orch::wb::Proposal>& proposals() const { return proposals_; }
     const std::optional<orch::wb::Preview>& currentPreview() const { return preview_; }
+    // MG-329 (workspace mode): the saved candidate behind the current preview (hash, branch, revision).
+    const std::optional<ws::WorkbenchPreview>& workspacePreview() const { return wsPreview_; }
     QListWidget* proposalList() const { return proposalList_; }
     QPlainTextEdit* compareView() const { return compareView_; }
     QPushButton* generateButton() const { return generateBtn_; }
@@ -96,6 +100,7 @@ private:
     QLabel* status_;
     std::vector<orch::wb::Proposal> proposals_;
     std::optional<orch::wb::Preview> preview_;
+    std::optional<ws::WorkbenchPreview> wsPreview_;  // MG-329
     int selected_ = -1;
     QString lastError_;
 

@@ -19,10 +19,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DDL = ROOT / "src" / "workspace" / "schema" / "0001_initial.sql"
+DDLS = [ROOT / "src" / "workspace" / "schema" / "0001_initial.sql",
+        ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql",  # MG-485
+        ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql",  # MG-490
+        ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"]  # MG-491
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-          "view_preferences"}
+          "view_preferences", "provider_budgets", "provider_attempts", "provider_audit",
+          "transcript_settings", "provider_transcripts"}
 
 
 def main() -> int:
@@ -43,14 +47,15 @@ def main() -> int:
     one = lambda sql: con.execute(sql).fetchone()[0]
     check(one("PRAGMA journal_mode") == "wal", "journal_mode is not wal")
     check(one("PRAGMA application_id") == 1296520011, "application_id mismatch")
-    check(one("PRAGMA user_version") == 1, "user_version is not 1")
+    check(one("PRAGMA user_version") == len(DDLS), f"user_version is not {len(DDLS)}")
     check(one("PRAGMA integrity_check") == "ok", "integrity_check failed")
     check(con.execute("PRAGMA foreign_key_check").fetchall() == [], "foreign_key_check reported violations")
     tables = {r[0] for r in con.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
     check(TABLES <= tables, f"missing tables {sorted(TABLES - tables)}")
-    ddl = DDL.read_bytes().decode("utf-8").replace("\r\n", "\n")
-    rec = con.execute("SELECT version, sha256 FROM schema_migrations").fetchall()
-    check(rec == [(1, hashlib.sha256(ddl.encode("utf-8")).hexdigest())], f"schema_migrations {rec}")
+    want = [(i + 1, hashlib.sha256(d.read_bytes().decode("utf-8").replace("\r\n", "\n").encode("utf-8")).hexdigest())
+            for i, d in enumerate(DDLS)]
+    rec = con.execute("SELECT version, sha256 FROM schema_migrations ORDER BY version").fetchall()
+    check(rec == want, f"schema_migrations {rec}")
 
     blobs = con.execute("SELECT hash, kind, size, data FROM blobs").fetchall()
     for h, kind, size, data in blobs:

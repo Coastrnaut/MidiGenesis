@@ -1,0 +1,70 @@
+#pragma once
+// Composer session record (MG-330). Contract: specs/330-mg-330-composer-session-bridge/contracts/session-record.md;
+// decision: docs/round3/adr/0001-workspace.md ownership table (composer session: candidates and decisions persisted by
+// the workspace; approval is a commit request validated against the current revision).
+// The durable part of a composer session, independent of any panel: start parameters, the role order and task
+// statuses, and every staged proposal with its status, the revision token it was prepared against and the stored
+// candidate (draft-branch revision and envelope hash, MG-329 saveCandidate). It is kept in the workspace checkpoint
+// draft bundle (MG-328, key "composer.session") so it survives closing the studio; coordinator internals are not
+// serialized, so after reopening, unfinished work is reported as interrupted and nothing is sent anywhere. JSON
+// "mg.composer.session/1" with bounded sizes; unknown schemas and malformed records are refused, never guessed. Part of
+// mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/ids.h"
+
+namespace mg::ws {
+
+inline constexpr const char* kSessionRecordSchema = "mg.composer.session/1";
+inline constexpr const char* kSessionDraftKey = "composer.session";
+inline constexpr std::size_t kMaxSessionProposals = 64;
+inline constexpr std::size_t kMaxSessionTasks = 64;
+inline constexpr std::size_t kMaxSessionText = 2000;
+
+struct SessionTask {
+    std::string role;    // role profile id
+    std::string status;  // queued | running | waiting_review | approved | failed | interrupted | skipped | done
+};
+
+struct SessionProposalRecord {
+    std::string id;          // coordinator proposal id
+    std::string role;
+    std::string summary;     // <= 2000 bytes
+    std::string status;      // staged | restaged | approved | rejected | withdrawn | interrupted | unavailable
+    std::string baseToken;   // workspace revision token the session was prepared against
+    std::optional<RevisionId> candidateRevision;
+    std::string candidateHash;
+    std::string candidateBranch;
+};
+
+struct SessionRecord {
+    std::string origin;            // brief | plan
+    std::string genre;
+    int durationSeconds = 0;
+    std::uint64_t seed = 1;
+    int maxSteps = 0;
+    int providerCalls = 0;
+    std::string providerMode;      // "offline" or the provider label used (never credentials)
+    std::string status;            // coordinator status name at the last save, or "interrupted" after reopening
+    std::string baseToken;         // document revision token at session start
+    std::vector<SessionTask> tasks;
+    std::vector<SessionProposalRecord> proposals;
+    std::string note;              // last decision outcome
+};
+
+Json sessionRecordToJson(const SessionRecord& r);
+// Errors: ws.session.schema (not a session record / unknown schema), ws.session.limit, ws.session.field.
+Result<SessionRecord> sessionRecordFromJson(const Json& j);
+Result<SessionRecord> parseSessionRecord(std::string_view text);
+// A record restored after reopening: running/queued tasks and the session become "interrupted"; proposals keep their
+// statuses (staged proposals stay approvable through their stored candidates).
+SessionRecord markInterrupted(SessionRecord r);
+
+}  // namespace mg::ws

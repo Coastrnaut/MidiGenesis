@@ -52,6 +52,7 @@
       "mnemonic": "T",
       "actions": [
         "action:actionExtensions",
+        "action:actionTranscriptControls",
         "action:actionGenerateExtension",
         "action:actionKeyboardShortcuts"
       ]
@@ -250,6 +251,18 @@
       "text": "Extensions...",
       "objectName": "actionExtensions",
       "mnemonic": "E",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTranscriptControls",
+      "menu": "menu:Tools",
+      "text": "Transcripts...",
+      "objectName": "actionTranscriptControls",
+      "mnemonic": "T",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -794,6 +807,7 @@
         "control:dockMgl/mglPreviewButton",
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
+        "control:dockMgl/mglSaveDraft",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -1158,8 +1172,8 @@
       "title": "",
       "modal": true,
       "entries": [
-        "dock:dockComposerSession",
         "dock:dockProviderStudio",
+        "function:ComposerSessionService::chooseProvider",
         "function:MainWindow::build",
         "function:MainWindow::ensureConsent",
         "function:requestConsent"
@@ -1395,6 +1409,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Delete transcripts",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Delete transcripts",
+      "modal": true,
+      "entries": [
+        "function:TranscriptControlsDialog::TranscriptControlsDialog"
+      ],
+      "files": [
+        "src/gui/transcript_controls.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Recover",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1409,6 +1437,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Start a new composer session",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Start a new composer session",
+      "modal": true,
+      "entries": [
+        "dock:dockComposerSession"
+      ],
+      "files": [
+        "src/gui/composer_session.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Unsaved changes",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1416,6 +1458,20 @@
       "modal": true,
       "entries": [
         "close"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:TranscriptControlsDialog",
+      "kind": "source-scan",
+      "class": "TranscriptControlsDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::openTranscriptControls"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2276,6 +2332,21 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglSaveDraft",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save draft",
+      "tool_tip": "",
+      "accessible_name": "Save plan draft",
+      "spoken_name": "Save plan draft",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
       "hidden": false,
       "focusable": true
     },
@@ -4591,6 +4662,7 @@
       "action:actionExportProductionMidi",
       "action:actionMakeVariations",
       "action:actionExtensions",
+      "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
       "action:actionThemeLight",
@@ -4662,15 +4734,18 @@
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QMessageBox:Delete composition",
+      "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
-      "dialog:QMessageBox:Unsaved changes"
+      "dialog:QMessageBox:Start a new composer session",
+      "dialog:QMessageBox:Unsaved changes",
+      "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
     "menus": 8,
-    "actions": 40,
+    "actions": 41,
     "docks": 16,
-    "controls": 199,
-    "dialogs": 19
+    "controls": 200,
+    "dialogs": 22
   }
 }

@@ -171,6 +171,34 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
+add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
+target_link_libraries(provider_budget_core_check PRIVATE mg_core)
+mg_apply_flags(provider_budget_core_check)
+add_test(NAME core.provider_budget_standalone COMMAND provider_budget_core_check)
+set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
+
+# MG-490: Qt-free provider audit persistence check (append, validation, result links, decorator, no text).
+add_executable(provider_audit_core_check core_standalone/provider_audit_check.cpp)
+target_link_libraries(provider_audit_core_check PRIVATE mg_core)
+mg_apply_flags(provider_audit_core_check)
+add_test(NAME core.provider_audit_standalone COMMAND provider_audit_core_check)
+set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
+
+# MG-491: Qt-free transcript vault check (default off, no plaintext path, expiry, deletion; test-only cipher).
+add_executable(transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
+target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
+mg_apply_flags(transcript_vault_core_check)
+add_test(NAME core.transcript_vault_standalone COMMAND transcript_vault_core_check)
+set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
+
+# MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
+add_executable(failover_policy_core_check core_standalone/failover_policy_check.cpp)
+target_link_libraries(failover_policy_core_check PRIVATE mg_core)
+mg_apply_flags(failover_policy_core_check)
+add_test(NAME core.failover_policy_standalone COMMAND failover_policy_core_check)
+set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
@@ -428,6 +456,14 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
+    mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
+    target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
+    mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
+    target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
+    target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
@@ -484,6 +520,9 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
+    # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
+    target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
 
     # MG-418: the layered roll navigation test again at emulated Qt display scale factors 1.25, 1.5 and 2.
     foreach(_mg_scale IN ITEMS "125=1.25" "150=1.5" "200=2")
@@ -1128,3 +1167,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
 
 # Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
+
+# Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")

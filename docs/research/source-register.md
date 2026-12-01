@@ -1171,7 +1171,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Living page.
 - Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
 - Decision: Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.
-- Informs: MG-317
+- Informs: MG-317, MG-485
 
 
 **S377** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *STRICT Tables*. sqlite.org. No DOI; <https://www.sqlite.org/stricttables.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/stricttables.html).
@@ -1497,7 +1497,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Alternatives: Fail over on every 4xx/5xx (rejected: evades usage limits); no failover (rejected: removes the owner-approved recovery for revoked keys).
 - Test: tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).
 - Decision: MG-482: every Claude chain uses the existing account failover only for 401/403 (unusable key) and never for 429, 400 spend limit or 529, so a usage limit is never dodged by switching accounts. The default budget layer adds no automatic retries.
-- Informs: MG-482, MG-484
+- Informs: MG-482, MG-484, MG-493
 
 
 **S401** OWASP Cheat Sheet Series (living document). *Server Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
@@ -1914,7 +1914,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.
 - Alternatives: Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).
 - Test: MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.
-- Informs: MG-308
+- Informs: MG-308, MG-492
 
 **S338** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility (overview)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible.html>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.).
 
@@ -2056,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316
+- Informs: MG-316, MG-491, MG-492
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2850,6 +2850,135 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
 - Informs: MG-415
 
+### Round 3 provider ledger, audit and transcript sources (MG-485, MG-490..MG-493)
+
+**S530** SQLite project (D. R. Hipp et al.) (living document). *Partial Indexes*. sqlite.org. No DOI; <https://www.sqlite.org/partialindex.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 research)).
+
+- Claim (Sections 2 (Creating Partial Indexes), 2.1 (Unique Partial Indexes), 4 (Supported Versions)): A partial index is a CREATE INDEX with a WHERE clause that indexes only the rows for which the expression is true; a UNIQUE partial index enforces uniqueness only among those rows. Partial indexes exist since SQLite 3.8.0; the WHERE expression may not use subqueries, other tables, non-deterministic functions or bound parameters.
+- Limitations / opposing findings: Living document; describes the engine, not the MidiGenesis schema. Files with partial indexes cannot be read by SQLite before 3.8.0 (the workspace already requires 3.37.0).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Uniqueness enforced by the engine survives bugs in any single code path and concurrent writers.
+- Alternatives: Application-only uniqueness (kept as well, for the in-memory store); a separate table per budget kind (rejected: duplicates the limit columns).
+- Test: tests/scripts/test_workspace_schema.py test_provider_budget_constraints (duplicate session label, duplicate role budget).
+- Decision: MG-485: migration 0002 enforces one session budget per session label (UNIQUE partial index WHERE kind = 'session') and one role budget per role in a session (UNIQUE partial index WHERE kind = 'role') in the database itself, in addition to the ledger's own checks.
+- Informs: MG-485
+
+
+**S531** Anthropic (living document). *Rate limits (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/api/rate-limits>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 and MG-493 research)).
+
+- Claim (About rate limits; Spend limits (Reaching your spend cap, Setting your own spend limit); Rate limits; Response headers (retry-after)): Organizations have monthly spend limits and rate limits measured in requests, input tokens and output tokens per minute; exceeding a rate limit returns HTTP 429, with a retry-after header when there is one; reaching the tier spend cap also returns 429 (rate_limit_error, error_code enforced_spend_limit_reached) without retry-after, and retrying fails until access resumes; a user-set spend limit returns 400; output-token limits count actual tokens, not max_tokens.
+- Limitations / opposing findings: Living vendor document about the Claude API only; local OpenAI-compatible servers have their own (or no) limits. Provider-side limits are enforced after the fact and per organization, not per MidiGenesis session.
+- Provenance / licence: Vendor documentation paraphrased; nothing copied.
+- Design hypothesis: A conservative local reservation in the dimensions the provider meters keeps the musician's own limit binding even though the provider enforces its limits only per organization and after the fact.
+- Alternatives: Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).
+- Test: tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.
+- Decision: MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.
+- Informs: MG-485, MG-493
+
+
+**S532** OWASP Foundation, Cheat Sheet Series contributors (living document). *Logging Cheat Sheet (OWASP Cheat Sheet Series)*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-490 research)).
+
+- Claim (Design, implementation, and testing: Event attributes; Data to exclude. Deployment and operation: Protection. Attacks on Logs: Integrity): Application event logs should record when, where, who and what for each event (timestamps and an interaction identifier, application and code location, identity, event type and description). Session identifiers, access tokens, passwords, encryption keys and sensitive personal data should usually not be logged directly; remove, mask, hash or encrypt them instead. Logs at rest need protection against tampering and deletion, and access to them should be restricted.
+- Limitations / opposing findings: General web-application guidance, not specific to AI provider calls or desktop applications; a local database file is not tamper-proof against a user with file access.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Fingerprints plus identity fields give durable provenance for every AI contribution without retaining anything sensitive.
+- Alternatives: Storing redacted request and answer text in the audit (rejected: that is a transcript, opt-in and encrypted under MG-491); keeping audit only in memory (rejected: lost on restart).
+- Test: tests/core_standalone/provider_audit_check.cpp (no marker text, validation refusals); tests/workspace_qt/test_provider_audit_sqlite.cpp (no marker bytes in the database files).
+- Decision: MG-490: the workspace audit row records when (created_at), where (provider, kind, model, profile id), who (session label, role) and what (outcome, failure code, usage, fingerprints) for each provider exchange. Prompts, answers, tool arguments, keys, e-mail and paths are never stored; content is represented only by SHA-256 fingerprints. Rows are append-only through the application, with RESTRICT foreign keys.
+- Informs: MG-490
+
+
+**S533** Microsoft (living document). *CryptUnprotectData function (dpapi.h)*. learn.microsoft.com (Win32 API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (Parameters (pOptionalEntropy, dwFlags), Return value, Remarks): CryptUnprotectData decrypts a DATA_BLOB and checks its integrity; usually only a user with the same logon credentials, on the same computer, can decrypt. If optional entropy was used to encrypt, the same entropy must be supplied to decrypt. It returns FALSE on failure. CRYPTPROTECT_UI_FORBIDDEN makes any UI requirement fail instead of prompting. The output buffer must be freed with LocalFree and sensitive data cleared with SecureZeroMemory. Tampering may be reported with varying error codes, and in some cases the call may succeed with corrupted output, so an application-level integrity check is advised.
+- Limitations / opposing findings: Living vendor reference; the prompt-structure flow is deprecated (not used here). Behaviour across roaming profiles and domain recovery is described only on the CryptProtectData page (S454).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Integrity checks above DPAPI turn the documented 'may succeed with corrupted output' case into a clean refusal.
+- Alternatives: Relying on DPAPI's own MAC only (rejected per the vendor's remark); a custom key in Credential Manager (rejected: more key management for no gain on one local user).
+- Test: tests/qt/test_transcript_dpapi.cpp dpapiRoundTripAndForeignContexts; tests/core_standalone/transcript_vault_check.cpp (scheme, integrity, format).
+- Decision: MG-491: DpapiTranscriptCipher passes an application entropy and CRYPTPROTECT_UI_FORBIDDEN, zeroes and frees output buffers, and treats any failure as an error that yields no text. The vault stores the ciphertext SHA-256 and checks it before decrypting, and requires a magic header and valid JSON after decrypting.
+- Informs: MG-491
+
+
+**S534** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA secure_delete (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_secure_delete>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (PRAGMA secure_delete): With secure_delete on, SQLite overwrites deleted content with zeros; the default is normally off, which leaves forensic traces. Applications that want no traces should enable it before deleting or updating, or run VACUUM afterwards. FAST mode zeroes b-tree pages but can leave traces on freelist pages. The setting does not scrub virtual-table shadow tables.
+- Limitations / opposing findings: Living document; the section does not discuss WAL frames or backups, so copies there are treated as residual risk.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: With secure_delete on, a deleted transcript's ciphertext no longer appears in the closed database file.
+- Alternatives: VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).
+- Test: tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).
+- Decision: MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.
+- Informs: MG-491
+
+### Round 3 workspace bridge sources (MG-327..MG-331)
+
+**S520** Martin Fowler (with David Rice) (2002 (catalog page, living)). *Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)*. martinfowler.com, P of EAA catalog. No DOI; <https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.).
+
+- Claim (Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)): Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.
+- Limitations / opposing findings: Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.
+- Provenance / licence: Paraphrased from the public catalog page; nothing copied or committed.
+- Design hypothesis: Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.
+- Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
+- Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
+- Informs: MG-327
+
+**S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
+
+- Claim (Detailed Description; 'Clean State'; push(); cleanIndex()): An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.
+- Limitations / opposing findings: Describes Qt's in-memory command stack; it does not address persistent or append-only history.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.
+- Alternatives: Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo
+- Decision: MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.
+- Informs: MG-327
+
+**S523** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 13.1.1 If-Match*. IETF RFC 9110. No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.).
+
+- Claim (Section 13.1.1 If-Match; Section 13.2.2 precedence): If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.
+- Limitations / opposing findings: HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.
+- Alternatives: Weak comparison by score similarity (rejected: a changed version must block the request).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp
+- Decision: MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.
+- Informs: MG-327, MG-329
+
+**S522** Microsoft (LSP maintainers) (2022 (3.17, living page)). *Language Server Protocol Specification 3.17, Text Document Synchronization*. microsoft.github.io/language-server-protocol. No DOI; <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/>. Accessed 2026-11-30; verification: official page (Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).).
+
+- Claim (VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications): A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.
+- Limitations / opposing findings: Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.
+- Alternatives: Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).
+- Test: tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp
+- Decision: MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.
+- Informs: MG-328
+
+**S524** The Qt Company (living document (Qt 6)). *Model/View Programming (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/model-view-programming.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-330 research).).
+
+- Claim (Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'): Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.
+- Limitations / opposing findings: Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.
+- Alternatives: Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).
+- Test: tests/gui/test_session_workspace.cpp panelRecreationKeepsSession
+- Decision: MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.
+- Informs: MG-330
+
+**S525** Model Context Protocol project (Linux Foundation) (2026 (revision 2026-07-28)). *Model Context Protocol specification 2026-07-28: Server Tools*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-331 research).).
+
+- Claim ('User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'): Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.
+- Limitations / opposing findings: Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.
+- Alternatives: Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).
+- Test: tests/core_standalone/mcp_song_workspace_check.cpp
+- Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
+- Informs: MG-331
+
 ### Round 3 piano roll navigation sources (MG-416..MG-420)
 
 Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
@@ -3203,6 +3332,17 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-434 | S510, S427 |
 | MG-435 | S510, S513 |
 | MG-436 | S510, S511, S512, S514 |
+| MG-485 | S530, S531, S376 |
+| MG-490 | S532 |
+| MG-491 | S533, S534, S454 |
+| MG-492 | S454, S337 |
+| MG-493 | S400, S531 |
+
+| MG-327 | S520, S521, S523 |
+| MG-329 | S523 |
+| MG-328 | S522 |
+| MG-330 | S524 |
+| MG-331 | S525 |
 
 ## Excluded candidates (not counted)
 

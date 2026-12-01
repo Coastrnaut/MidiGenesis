@@ -1,4 +1,4 @@
-// Composer session panel (MG-221). See composer_session.h.
+// Composer session service and panel (MG-221, MG-330). See composer_session.h.
 #include "composer_session.h"
 
 #include <QAbstractButton>
@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
@@ -20,6 +21,9 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::gui {
 
@@ -28,6 +32,7 @@ namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
 
 const char* kSessionSeedPlan = "MGL 1\nCOMPOSITION \"Composer session\"\nTEMPO 120\nSECTION A 4 BARS\nTRACK P { ENGINE pad_voice_led; ROLE pad }\n";
+constexpr const char* kSessionAgentRole = "composer";
 
 std::optional<mgl::Project> compilePlan(const QString& text, QString* why) {
     auto parsed = mgl::parseText(text.toStdString());
@@ -61,9 +66,463 @@ QTableWidget* makeTable(QWidget* parent, const QStringList& headers, const QStri
     return t;
 }
 
+bool awaiting(orch::ProposalStatus s) { return s == orch::ProposalStatus::Staged || s == orch::ProposalStatus::Restaged; }
+
 }  // namespace
 
-ComposerSessionPanel::ComposerSessionPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
+// ======================================================================= service
+
+ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* parent) : QObject(parent), doc_(doc) {
+    watcher_ = new QFutureWatcher<void>(this);
+    connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
+        finishRefresh();
+        persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
+        emit updated();
+    });
+    setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
+}
+
+ComposerSessionService::~ComposerSessionService() {
+    if (coordinator_) coordinator_->cancel();
+    watcher_->waitForFinished();
+}
+
+bool ComposerSessionService::isRunning() const { return watcher_->isRunning(); }
+void ComposerSessionService::waitForRun() { watcher_->waitForFinished(); }
+
+bool ComposerSessionService::startFromBrief(const StartParams& p) {
+    if (isRunning()) {
+        setStatus(tr("A session is running; cancel it first."));
+        emit updated();
+        return false;
+    }
+    QString why;
+    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why);
+    if (!seedProject) {
+        setStatus(tr("Cannot start: %1").arg(why));
+        emit updated();
+        return false;
+    }
+    if (!mayReplaceRestored()) return false;
+    orch::CompositionBrief brief;
+    if (!p.genre.isEmpty()) brief.genre = p.genre.toStdString();
+    brief.durationSeconds = p.durationSeconds;
+    brief.title = "Composer session";
+    params_ = p;
+    origin_ = QStringLiteral("brief");
+    return start(std::move(*seedProject), brief);
+}
+
+bool ComposerSessionService::startFromPlan(const StartParams& p) {
+    if (isRunning()) {
+        setStatus(tr("A session is running; cancel it first."));
+        emit updated();
+        return false;
+    }
+    const QString text = planSupplier_ ? planSupplier_() : QString();
+    if (text.trimmed().isEmpty()) {
+        setStatus(tr("Cannot start: there is no MGL plan. Write one in the MGL plan panel or start from a brief."));
+        emit updated();
+        return false;
+    }
+    QString why;
+    auto project = compilePlan(text, &why);
+    if (!project) {
+        setStatus(tr("Cannot start: %1").arg(why));
+        emit updated();
+        return false;
+    }
+    if (!mayReplaceRestored()) return false;
+    params_ = p;
+    origin_ = QStringLiteral("plan");
+    return start(std::move(*project), std::nullopt);
+}
+
+void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
+    provider_.reset();
+    gated_.reset();
+    innerProvider_.reset();
+    providerMode_ = "offline";
+    if (!params_.useProvider) return;
+    if (!providerSupplier_) {
+        setStatus(tr("Offline: no provider is configured."));
+        return;
+    }
+    auto access = providerSupplier_();
+    if (!access.provider) {
+        setStatus(tr("Offline: provider unavailable (%1).").arg(access.unavailable));
+        return;
+    }
+    innerProvider_ = access.provider;
+    if (innerProvider_->capabilities().requiresConsent) {
+        if (!consentStore_) {
+            setStatus(tr("Offline: provider use needs consent and no consent store is available."));
+            innerProvider_.reset();
+            return;
+        }
+        auto scope = consentStore_->grantFor(access.request);
+        if (scope == qt::ConsentScope::None) {
+            scope = consentPrompter_ ? consentPrompter_(access.request) : [&] {
+                ConsentDialog dlg(access.request, nullptr);
+                dlg.exec();
+                return dlg.chosenScope();
+            }();
+            if (scope == qt::ConsentScope::None) {
+                setStatus(tr("Offline: network use was not allowed; nothing is sent."));
+                innerProvider_.reset();
+                return;
+            }
+            consentStore_->grant(access.request, scope);
+        }
+        gated_ = std::make_shared<qt::ConsentGatedProvider>(*innerProvider_, *consentStore_, access.request);
+        provider_ = gated_;
+    } else {
+        provider_ = innerProvider_;
+    }
+    cfg.provider = provider_.get();
+    providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
+}
+
+bool ComposerSessionService::mayReplaceRestored() {
+    if (!restored_) return true;
+    int open = 0;
+    for (const auto& p : restored_->proposals) open += (p.status == "staged" || p.status == "restaged") && p.candidateRevision ? 1 : 0;
+    if (open == 0) return true;
+    if (replacePrompter_ && replacePrompter_(open)) return true;
+    setStatus(tr("Kept the saved session: %n change(s) still await your decision. Approve or reject them first, or confirm starting over.",
+                 "", open));
+    emit updated();
+    return false;
+}
+
+bool ComposerSessionService::start(mgl::Project project, std::optional<orch::CompositionBrief> brief) {
+    auto created = orch::CompositionState::create(std::move(project));
+    if (!created.ok()) {
+        setStatus(tr("Cannot start: %1").arg(q(created.error.message)));
+        emit updated();
+        return false;
+    }
+    orch::SessionConfig cfg;
+    cfg.brief = std::move(brief);
+    cfg.seed = static_cast<std::uint64_t>(params_.seed);
+    cfg.budget.maxSteps = params_.maxSteps;
+    cfg.budget.providerCallsPerSession = params_.providerCalls;
+    setStatus(tr("Starting offline."));
+    chooseProvider(cfg);
+    if (auto bad = orch::validateSessionConfig(cfg)) {
+        setStatus(tr("Cannot start: %1").arg(q(*bad)));
+        emit updated();
+        return false;
+    }
+    coordinator_.reset();
+    state_ = std::move(created.state);
+    docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
+    restored_.reset();
+    saved_.clear();
+    coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
+    runAsync();
+    return true;
+}
+
+void ComposerSessionService::runAsync() {
+    if (!coordinator_ || isRunning()) return;
+    setStatus(tr("Running (%1)...").arg(providerMode_));
+    orch::Coordinator* c = coordinator_.get();
+    watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
+    emit updated();
+}
+
+void ComposerSessionService::cancel() {
+    if (!coordinator_) return;
+    coordinator_->cancel();
+    if (!isRunning()) {
+        coordinator_->run();  // records the cancellation
+        finishRefresh();
+        persist();
+        setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+        emit updated();
+        return;
+    }
+    setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+    emit updated();
+}
+
+bool ComposerSessionService::approveRow(int row) {
+    if (!coordinator_ && restored_) return approveRestored(row);
+    if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
+        setStatus(tr("Select a staged change first."));
+        emit updated();
+        return false;
+    }
+    const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
+    if (p.pendingId.empty() || !awaiting(p.status)) {
+        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        emit updated();
+        return false;
+    }
+    // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
+    // session records an approval, so the panel and the document never disagree; nothing is overwritten.
+    if (doc_->revisionToken() != docBase_) {
+        note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.");
+        afterDecision();
+        return false;
+    }
+    std::string base;
+    for (const auto& info : state_->pending())
+        if (info.id == p.pendingId) base = info.baseRevision;
+    const auto res = state_->approve({p.pendingId, base, orch::kUserAuthor});
+    if (!res.ok()) {
+        note_ = tr("Not applied: %1.").arg(q(res.error.code + " " + res.error.message));
+        afterDecision();
+        return false;
+    }
+    const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
+    QString why;
+    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why)) {  // one version / undo step, same checks as edits
+        note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
+        afterDecision();
+        return false;
+    }
+    docBase_ = doc_->revisionToken();
+    note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
+    afterDecision();
+    return true;
+}
+
+// MG-330: approval of a proposal restored from the workspace: the stored candidate is committed exactly (hash check)
+// against the base token recorded when the session ran; a changed song is refused as stale.
+bool ComposerSessionService::approveRestored(int row) {
+    auto& rec = *restored_;
+    if (row < 0 || row >= static_cast<int>(rec.proposals.size())) {
+        setStatus(tr("Select a staged change first."));
+        emit updated();
+        return false;
+    }
+    auto& p = rec.proposals[static_cast<std::size_t>(row)];
+    if ((p.status != "staged" && p.status != "restaged") || !p.candidateRevision) {
+        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        emit updated();
+        return false;
+    }
+    QString why;
+    if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
+                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why)) {
+        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
+        emit updated();
+        return false;
+    }
+    p.status = "applied";
+    for (auto& other : rec.proposals)  // the other staged proposals were prepared against the replaced version
+        if (&other != &p && (other.status == "staged" || other.status == "restaged")) other.status = "withdrawn";
+    rec.note = "approved " + p.id;
+    setStatus(tr("Approved %1 from the saved session; the composition was updated (undo is available).").arg(q(p.id)));
+    persist();
+    emit updated();
+    return true;
+}
+
+bool ComposerSessionService::rejectRow(int row) {
+    if (!coordinator_ && restored_) {
+        auto& rec = *restored_;
+        if (row < 0 || row >= static_cast<int>(rec.proposals.size())) return false;
+        auto& p = rec.proposals[static_cast<std::size_t>(row)];
+        if (p.status != "staged" && p.status != "restaged") return false;
+        p.status = "rejected";  // the candidate version stays stored (never deleted here)
+        setStatus(tr("Rejected %1.").arg(q(p.id)));
+        persist();
+        emit updated();
+        return true;
+    }
+    if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
+        setStatus(tr("Select a staged change first."));
+        emit updated();
+        return false;
+    }
+    const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
+    if (p.pendingId.empty() || !awaiting(p.status)) {
+        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        emit updated();
+        return false;
+    }
+    const auto err = state_->reject(p.pendingId);
+    note_ = err.ok() ? tr("Rejected %1.").arg(q(p.id)) : tr("Not rejected: %1.").arg(q(err.code));
+    afterDecision();
+    return err.ok();
+}
+
+void ComposerSessionService::afterDecision() {
+    coordinator_->refresh();
+    if (coordinator_->status() == orch::SessionStatus::AwaitingApproval) {
+        runAsync();  // the plan was decided: continue the session on the then-current score
+        return;
+    }
+    finishRefresh();
+    persist();
+    emit updated();
+}
+
+void ComposerSessionService::finishRefresh() {
+    if (!coordinator_ || isRunning()) return;
+    const auto& c = *coordinator_;
+    switch (c.status()) {
+        case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
+        case orch::SessionStatus::Completed:
+        case orch::SessionStatus::BudgetExhausted: {
+            std::size_t waiting = 0;
+            for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
+            setStatus(tr("Session %1 (%2): %3 change(s) await your approval.").arg(q(orch::sessionStatusName(c.status())), providerMode_).arg(waiting));
+            break;
+        }
+        case orch::SessionStatus::Cancelled: setStatus(tr("Cancelled: no further role runs.")); break;
+        case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
+        default: break;
+    }
+    if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
+        setStatus(note_ + QLatin1Char(' ') + status_);
+        note_.clear();
+    }
+}
+
+std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposalRows() const {
+    std::vector<ProposalRow> rows;
+    if (coordinator_) {
+        for (const auto& p : coordinator_->proposals()) {
+            QStringList fp;
+            for (const auto& x : p.footprint.describe()) fp << q(x);
+            ProposalRow r{q(p.id), q(p.role), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
+                          q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
+                          q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)), awaiting(p.status)};
+            rows.push_back(std::move(r));
+        }
+    } else if (restored_) {
+        for (const auto& p : restored_->proposals) {
+            const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
+            ProposalRow r{q(p.id), q(p.role), tr("saved"), QString(), q(p.status), QString(),
+                          p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary), open};
+            rows.push_back(std::move(r));
+        }
+    }
+    return rows;
+}
+
+ws::SessionRecord ComposerSessionService::buildRecord() const {
+    ws::SessionRecord r;
+    r.origin = origin_.isEmpty() ? std::string("plan") : origin_.toStdString();
+    r.genre = params_.genre.toStdString();
+    r.durationSeconds = params_.durationSeconds;
+    r.seed = static_cast<std::uint64_t>(params_.seed);
+    r.maxSteps = params_.maxSteps;
+    r.providerCalls = params_.providerCalls;
+    r.providerMode = providerMode_.toStdString();
+    r.baseToken = docBase_.toStdString();
+    if (!coordinator_) return r;
+    const auto& c = *coordinator_;
+    r.status = isRunning() ? std::string("running") : orch::sessionStatusName(c.status());
+    for (const auto& role : c.roleOrder()) {
+        std::string st = "done";
+        if (isRunning()) st = "running";
+        else if (c.status() == orch::SessionStatus::AwaitingApproval) st = "waiting_review";
+        else if (c.status() == orch::SessionStatus::Cancelled) st = "skipped";
+        else if (c.status() == orch::SessionStatus::Failed) st = "failed";
+        r.tasks.push_back({role, st});
+    }
+    for (const auto& p : c.proposals()) {
+        ws::SessionProposalRecord pr;
+        pr.id = p.id;
+        pr.role = p.role;
+        pr.summary = p.summary.substr(0, ws::kMaxSessionText);
+        pr.status = orch::proposalStatusName(p.status);
+        pr.baseToken = docBase_.toStdString();
+        if (auto it = saved_.find(p.id); it != saved_.end()) {
+            pr.candidateRevision = it->second.candidateRevision;
+            pr.candidateHash = it->second.candidateHash;
+            pr.candidateBranch = it->second.candidateBranch;
+            pr.baseToken = it->second.baseToken;
+        }
+        r.proposals.push_back(std::move(pr));
+    }
+    if (r.proposals.size() > ws::kMaxSessionProposals) r.proposals.resize(ws::kMaxSessionProposals);
+    if (r.tasks.size() > ws::kMaxSessionTasks) r.tasks.resize(ws::kMaxSessionTasks);
+    return r;
+}
+
+Status ComposerSessionService::persist() {
+    auto* bridge = doc_->bridge();
+    auto* svc = doc_->workspaceService();
+    if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
+    if (restored_ && !coordinator_) {
+        return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()));
+    }
+    if (!coordinator_ || isRunning()) return okStatus();
+    // Save the candidate of every staged proposal that has none yet: the whole session score after approving it,
+    // on top of the document version the session was prepared against.
+    if (bridge->token() == docBase_.toStdString()) {
+        for (const auto& p : coordinator_->proposals()) {
+            if (!awaiting(p.status) || p.pendingId.empty() || saved_.count(p.id)) continue;
+            auto result = state_->pendingResult(p.pendingId);
+            if (!result) continue;
+            const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
+            auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
+            if (!env.ok()) continue;
+            auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
+                                           "composer session proposal " + p.id);
+            if (!saved.ok()) {
+                setStatus(status_ + tr(" (candidate %1 not saved: %2)").arg(q(p.id), q(saved.error().code)));
+                continue;
+            }
+            ws::SessionProposalRecord pr;
+            pr.candidateRevision = saved->revision;
+            pr.candidateHash = saved->hash;
+            pr.candidateBranch = saved->branch;
+            pr.baseToken = docBase_.toStdString();
+            saved_[p.id] = pr;
+        }
+    }
+    const auto rec = buildRecord();
+    auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
+    if (!st.ok()) setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
+    return st;
+}
+
+bool ComposerSessionService::restoreFromWorkspace() {
+    if (coordinator_ || isRunning()) return false;
+    const auto text = doc_->draft(QString::fromUtf8(ws::kSessionDraftKey));
+    if (!text) return false;
+    auto rec = ws::parseSessionRecord(text->toStdString());
+    if (!rec.ok()) {
+        setStatus(tr("The saved composer session could not be read (%1); it was ignored.").arg(q(rec.error().code)));
+        emit updated();
+        return false;
+    }
+    restored_ = ws::markInterrupted(std::move(rec).take());
+    providerMode_ = QStringLiteral("offline");  // nothing is sent on reopen
+    docBase_ = q(restored_->baseToken);
+    std::size_t open = 0;
+    for (const auto& p : restored_->proposals) open += (p.status == "staged" || p.status == "restaged") && p.candidateRevision ? 1 : 0;
+    setStatus(tr("Restored the saved composer session (%1): %2 change(s) can still be approved or rejected; nothing was sent.")
+                  .arg(q(restored_->status))
+                  .arg(open));
+    emit updated();
+    return true;
+}
+
+// ======================================================================= panel
+
+ComposerSessionPanel::ComposerSessionPanel(StudioDocument* doc, QWidget* parent)
+    : QWidget(parent), svc_(new ComposerSessionService(doc, this)), ownsService_(true) {
+    build();
+}
+
+ComposerSessionPanel::ComposerSessionPanel(ComposerSessionService* service, QWidget* parent) : QWidget(parent), svc_(service) { build(); }
+
+ComposerSessionPanel::~ComposerSessionPanel() {
+    if (ownsService_) {  // a panel-owned service stops its run before the widgets go away
+        if (svc_->coordinator()) svc_->cancel();
+        svc_->waitForRun();
+    }
+}
+
+void ComposerSessionPanel::build() {
     setObjectName("composerSessionPanel");
     setAccessibleName(tr("Composer session"));
     auto* root = new QVBoxLayout(this);
@@ -154,8 +613,14 @@ ComposerSessionPanel::ComposerSessionPanel(StudioDocument* doc, QWidget* parent)
     statusLabel_->setWordWrap(true);
     root->addWidget(statusLabel_);
 
-    watcher_ = new QFutureWatcher<void>(this);
-    connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
+    if (!svc_->hasReplacePrompter())  // MG-330: the person confirms before a saved session with open changes is replaced
+        svc_->setReplacePrompter([this](int open) {
+            return QMessageBox::question(this, tr("Start a new composer session"),
+                                         tr("The saved session still has %n change(s) awaiting your decision. Their candidates stay saved "
+                                            "in the song workspace. Start a new session anyway?",
+                                            "", open)) == QMessageBox::Yes;
+        });
+    connect(svc_, &ComposerSessionService::updated, this, [this] {
         refreshViews();
         emit sessionUpdated();
     });
@@ -164,236 +629,61 @@ ComposerSessionPanel::ComposerSessionPanel(StudioDocument* doc, QWidget* parent)
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(approve_, &QPushButton::clicked, this, [this] { approveRow(proposals_->currentRow()); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectRow(proposals_->currentRow()); });
-    setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
     refreshViews();
 }
 
-ComposerSessionPanel::~ComposerSessionPanel() {
-    if (coordinator_) coordinator_->cancel();
-    watcher_->waitForFinished();
+ComposerSessionService::StartParams ComposerSessionPanel::params() const {
+    ComposerSessionService::StartParams p;
+    p.genre = genre_->currentData().toString();
+    p.durationSeconds = duration_->value();
+    p.seed = seed_->value();
+    p.maxSteps = steps_->value();
+    p.providerCalls = calls_->value();
+    p.useProvider = useProvider_->isChecked();
+    return p;
 }
 
-bool ComposerSessionPanel::isRunning() const { return watcher_->isRunning(); }
-
-QString ComposerSessionPanel::statusText() const { return status_; }
-QString ComposerSessionPanel::providerModeText() const { return providerMode_; }
-
-void ComposerSessionPanel::setStatus(const QString& s) {
-    status_ = s;
-    statusLabel_->setText(s);
-}
-
-bool ComposerSessionPanel::startFromBrief() {
-    if (isRunning()) {
-        setStatus(tr("A session is running; cancel it first."));
-        return false;
-    }
-    QString why;
-    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why);
-    if (!seedProject) {
-        setStatus(tr("Cannot start: %1").arg(why));
-        return false;
-    }
-    orch::CompositionBrief brief;
-    const QString g = genre_->currentData().toString();
-    if (!g.isEmpty()) brief.genre = g.toStdString();
-    brief.durationSeconds = duration_->value();
-    brief.title = "Composer session";
-    return start(std::move(*seedProject), brief);
-}
-
-bool ComposerSessionPanel::startFromPlan() {
-    if (isRunning()) {
-        setStatus(tr("A session is running; cancel it first."));
-        return false;
-    }
-    const QString text = planSupplier_ ? planSupplier_() : QString();
-    if (text.trimmed().isEmpty()) {
-        setStatus(tr("Cannot start: there is no MGL plan. Write one in the MGL plan panel or start from a brief."));
-        return false;
-    }
-    QString why;
-    auto project = compilePlan(text, &why);
-    if (!project) {
-        setStatus(tr("Cannot start: %1").arg(why));
-        return false;
-    }
-    return start(std::move(*project), std::nullopt);
-}
-
-void ComposerSessionPanel::chooseProvider(orch::SessionConfig& cfg) {
-    provider_.reset();
-    gated_.reset();
-    innerProvider_.reset();
-    providerMode_ = "offline";
-    if (!useProvider_->isChecked()) return;
-    if (!providerSupplier_) {
-        setStatus(tr("Offline: no provider is configured."));
-        return;
-    }
-    auto access = providerSupplier_();
-    if (!access.provider) {
-        setStatus(tr("Offline: provider unavailable (%1).").arg(access.unavailable));
-        return;
-    }
-    innerProvider_ = access.provider;
-    if (innerProvider_->capabilities().requiresConsent) {
-        if (!consentStore_) {
-            setStatus(tr("Offline: provider use needs consent and no consent store is available."));
-            innerProvider_.reset();
-            return;
-        }
-        auto scope = consentStore_->grantFor(access.request);
-        if (scope == qt::ConsentScope::None) {
-            scope = consentPrompter_ ? consentPrompter_(access.request) : [&] {
-                ConsentDialog dlg(access.request, this);
-                dlg.exec();
-                return dlg.chosenScope();
-            }();
-            if (scope == qt::ConsentScope::None) {
-                setStatus(tr("Offline: network use was not allowed; nothing is sent."));
-                innerProvider_.reset();
-                return;
-            }
-            consentStore_->grant(access.request, scope);
-        }
-        gated_ = std::make_shared<qt::ConsentGatedProvider>(*innerProvider_, *consentStore_, access.request);
-        provider_ = gated_;
-    } else {
-        provider_ = innerProvider_;
-    }
-    cfg.provider = provider_.get();
-    providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
-}
-
-bool ComposerSessionPanel::start(mgl::Project project, std::optional<orch::CompositionBrief> brief) {
-    auto created = orch::CompositionState::create(std::move(project));
-    if (!created.ok()) {
-        setStatus(tr("Cannot start: %1").arg(q(created.error.message)));
-        return false;
-    }
-    orch::SessionConfig cfg;
-    cfg.brief = std::move(brief);
-    cfg.seed = static_cast<std::uint64_t>(seed_->value());
-    cfg.budget.maxSteps = steps_->value();
-    cfg.budget.providerCallsPerSession = calls_->value();
-    setStatus(tr("Starting offline."));
-    chooseProvider(cfg);
-    if (auto bad = orch::validateSessionConfig(cfg)) {
-        setStatus(tr("Cannot start: %1").arg(q(*bad)));
-        return false;
-    }
-    coordinator_.reset();
-    state_ = std::move(created.state);
-    coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
-    runAsync();
-    return true;
-}
-
-void ComposerSessionPanel::runAsync() {
-    if (!coordinator_ || isRunning()) return;
-    setStatus(tr("Running (%1)...").arg(providerMode_));
-    for (auto* w : std::initializer_list<QWidget*>{startBrief_, startPlan_, approve_, reject_}) w->setEnabled(false);
-    cancel_->setEnabled(true);
-    orch::Coordinator* c = coordinator_.get();
-    watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
-}
-
-void ComposerSessionPanel::cancel() {
-    if (!coordinator_) return;
-    coordinator_->cancel();
-    if (!isRunning()) {
-        coordinator_->run();  // records the cancellation
-        refreshViews();
-        emit sessionUpdated();
-    }
-    setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
-}
-
-bool ComposerSessionPanel::approveRow(int row) {
-    if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
-        setStatus(tr("Select a staged change first."));
-        return false;
-    }
-    const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
-    if (p.pendingId.empty() || (p.status != orch::ProposalStatus::Staged && p.status != orch::ProposalStatus::Restaged)) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
-        return false;
-    }
-    std::string base;
-    for (const auto& info : state_->pending())
-        if (info.id == p.pendingId) base = info.baseRevision;
-    const auto res = state_->approve({p.pendingId, base, orch::kUserAuthor});
-    if (!res.ok()) {
-        note_ = tr("Not applied: %1.").arg(q(res.error.code + " " + res.error.message));
-        afterDecision();
-        return false;
-    }
-    const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
-    doc_->setComposition(res.snapshot->project.score, label);  // one undo step
-    note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
-    afterDecision();
-    return true;
-}
-
-bool ComposerSessionPanel::rejectRow(int row) {
-    if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
-        setStatus(tr("Select a staged change first."));
-        return false;
-    }
-    const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
-    if (p.pendingId.empty() || (p.status != orch::ProposalStatus::Staged && p.status != orch::ProposalStatus::Restaged)) {
-        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
-        return false;
-    }
-    const auto err = state_->reject(p.pendingId);
-    note_ = err.ok() ? tr("Rejected %1.").arg(q(p.id)) : tr("Not rejected: %1.").arg(q(err.code));
-    afterDecision();
-    return err.ok();
-}
-
-void ComposerSessionPanel::afterDecision() {
-    coordinator_->refresh();
-    if (coordinator_->status() == orch::SessionStatus::AwaitingApproval) {
-        runAsync();  // the plan was decided: continue the session on the then-current score
-        return;
-    }
-    refreshViews();
-    emit sessionUpdated();
-}
+bool ComposerSessionPanel::startFromBrief() { return svc_->startFromBrief(params()); }
+bool ComposerSessionPanel::startFromPlan() { return svc_->startFromPlan(params()); }
 
 void ComposerSessionPanel::refreshViews() {
-    const bool running = isRunning();
+    const bool running = svc_->isRunning();
+    const auto* c = svc_->coordinator();
+    const auto rows = svc_->proposalRows();
     startBrief_->setEnabled(!running);
     startPlan_->setEnabled(!running);
-    cancel_->setEnabled(running || (coordinator_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval));
-    const bool any = coordinator_ && !coordinator_->proposals().empty();
+    cancel_->setEnabled(running || (c && c->status() == orch::SessionStatus::AwaitingApproval));
+    const bool any = !rows.empty();
     approve_->setEnabled(!running && any);
     reject_->setEnabled(!running && any);
-    if (!coordinator_) {
-        proposals_->setRowCount(0);
-        findings_->setRowCount(0);
-        log_->clear();
-        budget_->setText(tr("No session (offline by default)"));
-        return;
-    }
-    const auto& c = *coordinator_;
-    QStringList roles;
-    for (const auto& r : c.roleOrder()) roles << q(r);
-    plan_->setText(tr("Plan: %1 | status %2 | provider: %3").arg(roles.join(QStringLiteral(" > ")), q(orch::sessionStatusName(c.status())), providerMode_));
-    proposals_->setRowCount(static_cast<int>(c.proposals().size()));
-    for (int i = 0; i < static_cast<int>(c.proposals().size()); ++i) {
-        const auto& p = c.proposals()[static_cast<std::size_t>(i)];
-        QStringList fp;
-        for (const auto& x : p.footprint.describe()) fp << q(x);
-        const QStringList cells = {q(p.id), q(p.role), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
-                                   q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
-                                   q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason))};
+    statusLabel_->setText(svc_->statusText());
+    proposals_->setRowCount(static_cast<int>(rows.size()));
+    for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
+        const auto& r = rows[static_cast<std::size_t>(i)];
+        const QStringList cells = {r.id, r.role, r.stage, r.decision, r.status, r.pending, r.footprint, r.summary};
         for (int k = 0; k < cells.size(); ++k) proposals_->setItem(i, k, new QTableWidgetItem(cells[k]));
     }
-    findings_->setRowCount(static_cast<int>(c.findings().size()));
-    for (int i = 0; i < static_cast<int>(c.findings().size()); ++i) {
-        const auto& f = c.findings()[static_cast<std::size_t>(i)];
+    if (!c) {
+        findings_->setRowCount(0);
+        if (const auto& rec = svc_->restoredRecord()) {  // MG-330: a session restored from the song workspace
+            QStringList tasks;
+            for (const auto& t : rec->tasks) tasks << q(t.role) + QStringLiteral(" (") + q(t.status) + QLatin1Char(')');
+            plan_->setText(tr("Saved session | status %1 | tasks: %2 | provider: offline (nothing is sent on reopen)")
+                               .arg(q(rec->status), tasks.isEmpty() ? tr("none") : tasks.join(QStringLiteral(" > "))));
+            log_->setPlainText(tr("Restored from the song workspace. The run log of the previous session is not kept; its outcomes are."));
+            budget_->setText(tr("Saved session budgets: steps %1, provider calls %2").arg(rec->maxSteps).arg(rec->providerCalls));
+        } else {
+            log_->clear();
+            budget_->setText(tr("No session (offline by default)"));
+        }
+        return;
+    }
+    QStringList roles;
+    for (const auto& r : c->roleOrder()) roles << q(r);
+    plan_->setText(tr("Plan: %1 | status %2 | provider: %3").arg(roles.join(QStringLiteral(" > ")), q(orch::sessionStatusName(c->status())), svc_->providerModeText()));
+    findings_->setRowCount(static_cast<int>(c->findings().size()));
+    for (int i = 0; i < static_cast<int>(c->findings().size()); ++i) {
+        const auto& f = c->findings()[static_cast<std::size_t>(i)];
         QStringList tracks;
         for (const auto& t : f.tracks) tracks << q(t);
         const QString bars = f.bars > 1 ? QStringLiteral("%1-%2").arg(f.bar).arg(f.bar + f.bars - 1) : QString::number(f.bar);
@@ -401,10 +691,10 @@ void ComposerSessionPanel::refreshViews() {
         for (int k = 0; k < cells.size(); ++k) findings_->setItem(i, k, new QTableWidgetItem(cells[k]));
     }
     QStringList lines;
-    for (const auto& e : c.log().entries()) lines << QStringLiteral("%1 [%2/%3] %4: %5").arg(e.seq).arg(q(e.role), q(e.stage), q(e.event), q(e.message));
+    for (const auto& e : c->log().entries()) lines << QStringLiteral("%1 [%2/%3] %4: %5").arg(e.seq).arg(q(e.role), q(e.stage), q(e.event), q(e.message));
     log_->setPlainText(lines.join('\n'));
-    const auto& u = c.usage();
-    const auto& b = c.config().budget;
+    const auto& u = c->usage();
+    const auto& b = c->config().budget;
     budget_->setText(tr("Steps %1/%2 | provider calls %3/%4 | output tokens %5/%6%7 | proposals %8/%9")
                          .arg(u.steps)
                          .arg(b.maxSteps)
@@ -415,26 +705,6 @@ void ComposerSessionPanel::refreshViews() {
                          .arg(u.tokensReported ? QString() : tr(" (not reported)"))
                          .arg(u.proposals)
                          .arg(b.proposalsPerSession));
-    if (!running) {
-        switch (c.status()) {
-            case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
-            case orch::SessionStatus::Completed:
-            case orch::SessionStatus::BudgetExhausted: {
-                std::size_t waiting = 0;
-                for (const auto& p : c.proposals())
-                    waiting += (p.status == orch::ProposalStatus::Staged || p.status == orch::ProposalStatus::Restaged) ? 1 : 0;
-                setStatus(tr("Session %1 (%2): %3 change(s) await your approval.").arg(q(orch::sessionStatusName(c.status())), providerMode_).arg(waiting));
-                break;
-            }
-            case orch::SessionStatus::Cancelled: setStatus(tr("Cancelled: no further role runs.")); break;
-            case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
-            default: break;
-        }
-        if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
-            setStatus(note_ + QLatin1Char(' ') + status_);
-            note_.clear();
-        }
-    }
 }
 
 }  // namespace mg::gui
