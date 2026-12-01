@@ -5050,7 +5050,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Show the model's free-text reasoning (rejected: not stored, not reliable, may expose prompts).
 - Test: tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)
 - Decision: MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.
-- Informs: MG-468
+- Informs: MG-468, MG-471
 
 **S843** Microsoft (2026). *Guidelines for progress controls (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-469 research); Types of progress, Is this the right control? and Progress controls best practices read.).
 
@@ -5073,6 +5073,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/agentviz_timeline_events_check.cpp (marker width >= 24 px, every-pixel hit oracle); tests/gui/test_task_event_strip.cpp (keyboard)
 - Decision: MG-470: proposal markers are 24 px wide targets on top of the task bars; hit testing uses the drawn rectangles; Left/Right/Enter reach every event.
 - Informs: MG-470
+
+**S845** International Press Telecommunications Council (IPTC) (2025). *IPTC Photo Metadata User Guide: Applying Metadata to AI-generated Images; Guidance for using Digital Source Type*. IPTC Photo Metadata Standard documentation, User Guide. No DOI; <https://www.iptc.org/std/photometadata/documentation/userguide/>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-471 research); the sections Applying Metadata to AI-generated Images and Guidance for using Digital Source Type read.).
+
+- Claim (Applying Metadata to AI-generated Images (AI System Used, AI System Version Used, Creator); Guidance for using Digital Source Type (trainedAlgorithmicMedia, compositeWithTrainedAlgorithmicMedia, algorithmicMedia, digitalCreation, humanEdits)): Media should say how it was made using a controlled vocabulary that separates content created by a trained generative model, content edited with one, purely algorithmic (non-trained) content and human-made content; for AI output, the AI system used and its version are recorded in their own fields, and the creator field is left empty rather than naming a person.
+- Limitations / opposing findings: Written for images; applied by analogy to symbolic music; the vocabulary has no term for scripted test doubles or replays, which the product adds explicitly.
+- Provenance / licence: IPTC documentation paraphrased; nothing copied.
+- Design hypothesis: Authorship badges distinguish the person, a trained model (Claude, Qwen, other local model), and native algorithms, and show the model name and version as recorded; scripted mocks and replays get their own kinds so they are never presented as model output.
+- Alternatives: One 'AI' badge for all non-human output (hides the algorithmic/model difference); naming the provider from its endpoint (guesses).
+- Test: tests/core_standalone/agentviz_provenance_badges_check.cpp (kinds, model and version split, mock and replay never a model)
+- Decision: MG-471: badges use the kinds person, Claude, Qwen, local model, algorithmic, mock, replay, unknown provider and system, with the recorded model label and version; mock and replay badges never carry a model name.
+- Informs: MG-471
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5995,6 +6006,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-468 | S841, S842 |
 | MG-469 | S843 (reused: S622, S691) |
 | MG-470 | S844 (reused: S510) |
+| MG-471 | S845 (reused: S842, S624) |
 
 ## Excluded candidates (not counted)
 

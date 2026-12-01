@@ -12613,7 +12613,8 @@
       "test": "tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)",
       "decision": "MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.",
       "informs": [
-        "MG-468"
+        "MG-468",
+        "MG-471"
       ]
     },
     {
@@ -12664,6 +12665,31 @@
       "decision": "MG-470: proposal markers are 24 px wide targets on top of the task bars; hit testing uses the drawn rectangles; Left/Right/Enter reach every event.",
       "informs": [
         "MG-470"
+      ]
+    },
+    {
+      "id": "S845",
+      "category": "format-spec",
+      "title": "IPTC Photo Metadata User Guide: Applying Metadata to AI-generated Images; Guidance for using Digital Source Type",
+      "authors": "International Press Telecommunications Council (IPTC)",
+      "year": "2025",
+      "venue": "IPTC Photo Metadata Standard documentation, User Guide",
+      "doi": "none",
+      "url": "https://www.iptc.org/std/photometadata/documentation/userguide/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Two read-only page fetches on 2026-12-01 (MG-471 research); the sections Applying Metadata to AI-generated Images and Guidance for using Digital Source Type read.",
+      "claim": "Media should say how it was made using a controlled vocabulary that separates content created by a trained generative model, content edited with one, purely algorithmic (non-trained) content and human-made content; for AI output, the AI system used and its version are recorded in their own fields, and the creator field is left empty rather than naming a person.",
+      "locator": "Applying Metadata to AI-generated Images (AI System Used, AI System Version Used, Creator); Guidance for using Digital Source Type (trainedAlgorithmicMedia, compositeWithTrainedAlgorithmicMedia, algorithmicMedia, digitalCreation, humanEdits)",
+      "method": "Industry metadata standard guidance.",
+      "limitations": "Written for images; applied by analogy to symbolic music; the vocabulary has no term for scripted test doubles or replays, which the product adds explicitly.",
+      "provenance_license": "IPTC documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Authorship badges distinguish the person, a trained model (Claude, Qwen, other local model), and native algorithms, and show the model name and version as recorded; scripted mocks and replays get their own kinds so they are never presented as model output.",
+      "alternatives": "One 'AI' badge for all non-human output (hides the algorithmic/model difference); naming the provider from its endpoint (guesses).",
+      "test": "tests/core_standalone/agentviz_provenance_badges_check.cpp (kinds, model and version split, mock and replay never a model)",
+      "decision": "MG-471: badges use the kinds person, Claude, Qwen, local model, algorithmic, mock, replay, unknown provider and system, with the recorded model label and version; mock and replay badges never carry a model name.",
+      "informs": [
+        "MG-471"
       ]
     }
   ],
@@ -15143,6 +15169,12 @@
     "MG-470": {
       "sources": [
         "S844"
+      ]
+    },
+    "MG-471": {
+      "sources": [
+        "S845",
+        "S842"
       ]
     }
   },

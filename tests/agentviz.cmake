@@ -28,3 +28,10 @@ target_link_libraries(agentviz_timeline_events_check PRIVATE mg_core)
 mg_apply_flags(agentviz_timeline_events_check)
 add_test(NAME core.agentviz_timeline_events COMMAND agentviz_timeline_events_check)
 set_tests_properties(core.agentviz_timeline_events PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_timeline_events_check: OK" TIMEOUT 300)
+
+# MG-471: provenance badges (every kind from stored records; mock and replay never a model; zero writes).
+add_executable(agentviz_provenance_badges_check core_standalone/agentviz_provenance_badges_check.cpp)
+target_link_libraries(agentviz_provenance_badges_check PRIVATE mg_core)
+mg_apply_flags(agentviz_provenance_badges_check)
+add_test(NAME core.agentviz_provenance_badges COMMAND agentviz_provenance_badges_check)
+set_tests_properties(core.agentviz_provenance_badges PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_provenance_badges_check: OK" TIMEOUT 300)

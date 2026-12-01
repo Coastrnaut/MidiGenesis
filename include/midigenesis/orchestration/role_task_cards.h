@@ -46,6 +46,8 @@ struct TaskLastResult {
     std::string provenance;  // "offline algorithmic (no model)" | "mock provider (protocol test, not a real model)" | "model <label> via <profile>" | "provider <profile>, model not recorded"
     bool mock = false;
     std::string providerProfile, model;  // as stored in the candidate provenance
+    std::string decision;                // the person's newest patch decision (MG-473 handoff view), "" when not read
+    std::string badge;                   // MG-471 provenance badge text of this candidate (last result only), "" when not read
     ws::UtcTime at;
     std::string text() const;
 };

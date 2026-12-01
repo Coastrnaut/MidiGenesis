@@ -17,7 +17,7 @@ struct CueRow {
 };
 // UTF-8 symbols: each status word of one view has its own symbol; the word is always shown beside it.
 // No two words share a symbol, so a symbol alone never names two statuses.
-constexpr std::array<CueRow, 19> kCues = {{
+constexpr std::array<CueRow, 28> kCues = {{
     // MG-467 role catalog
     {"available", "\xE2\x97\x8B", "statusOffline", ""},           // U+25CB white circle
     {"assigned", "\xE2\x97\x86", "statusSaving", "task"},         // U+25C6 black diamond
@@ -39,6 +39,16 @@ constexpr std::array<CueRow, 19> kCues = {{
     {"draft", "\xE2\x9C\x8E", "statusDraft", "draft"},       // U+270E pencil
     {"approved", "\xE2\x98\x85", "statusAccepted", "accepted"},  // U+2605 black star
     {"blocked", "\xE2\x8A\x97", "statusFailed", ""},          // U+2297 circled times
+    // MG-471 authorship (provenance badges)
+    {"person", "\xE2\x99\xA6", "statusAccepted", ""},               // U+2666 black diamond suit
+    {"Claude", "\xE2\x9D\x96", "statusProposal", "proposal"},       // U+2756 black diamond minus white x
+    {"Qwen", "\xE2\x9D\x8B", "statusProposal", "proposal"},         // U+274B heavy eight teardrop-spoked asterisk
+    {"local model", "\xE2\x9C\xBD", "statusProposal", "proposal"},  // U+273D heavy teardrop-spoked asterisk
+    {"algorithmic", "\xE2\x9A\x99", "statusSaving", ""},            // U+2699 gear
+    {"mock", "\xE2\x93\x9C", "statusUncertain", "uncertain"},       // U+24DC circled latin small m
+    {"replay", "\xE2\x86\xBA", "statusUncertain", "uncertain"},     // U+21BA anticlockwise open circle arrow
+    {"unknown provider", "\xE2\x9D\x94", "statusOffline", ""},      // U+2754 white question mark ornament
+    {"system", "\xE2\x96\xA3", "statusLocked", ""},                 // U+25A3 white square containing black small square
     {"unknown", "?", "statusUncertain", "uncertain"},
 }};
 }  // namespace

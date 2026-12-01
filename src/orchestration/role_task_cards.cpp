@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "midigenesis/orchestration/agent_handoff.h"
 #include "midigenesis/orchestration/agent_viz.h"
+#include "midigenesis/orchestration/provenance_badges.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/task_dag.h"
 
@@ -44,7 +46,9 @@ std::string TaskBudgetView::text() const {
 std::string TaskLastResult::text() const {
     if (!present) return "no stored result yet";
     return "candidate " + candidateRevision + " on " + candidateBranch + ": +" + std::to_string(added) + " -" + std::to_string(removed) +
-           " ~" + std::to_string(modified) + " notes; " + provenance + "; stored " + ws::formatUtc(at);
+           " ~" + std::to_string(modified) + " notes; " + provenance + (badge.empty() ? std::string() : "; authorship: " + badge) +
+           (decision.empty() ? std::string() : "; decision: " + decision) +
+           "; stored " + ws::formatUtc(at);
 }
 
 std::string TaskCard::modelText() const {
@@ -215,6 +219,29 @@ Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::Se
         TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, cands.value());
         if (auto cur = currencyOf.find(t.record.id.str()); cur != currencyOf.end()) card.budget.currency = cur->second;
         set.cards.push_back(std::move(card));
+    }
+    // The person's decisions come from the MG-473 handoff view (one reading of the session's decision records), not
+    // a second lookup here.
+    SessionService sessions(service.store());
+    auto handoff = buildHandoffView(service, sessions, session);
+    if (!handoff.ok()) return handoff.error();
+    for (auto& c : set.cards) {
+        const auto* h = handoff.value().find(c.key);
+        if (!h) continue;
+        auto decide = [&](TaskLastResult& r) {
+            for (const auto& hc : h->candidates)
+                if (hc.record == r.recordHash) r.decision = std::string(outputDecisionName(hc.decision));
+        };
+        for (auto& r : c.results) decide(r);
+        if (c.lastResult.present) decide(c.lastResult);
+    }
+    // MG-471: the authorship badge of each last result, from the shared proposal-detail provenance.
+    for (auto& c : set.cards) {
+        if (!c.lastResult.present) continue;
+        auto b = candidateBadge(service, c.lastResult.recordHash);
+        if (!b.ok()) return b.error();
+        c.lastResult.badge = b.value().text();
+        if (!c.results.empty()) c.results.back().badge = c.lastResult.badge;
     }
     return set;
 }
