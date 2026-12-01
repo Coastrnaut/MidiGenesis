@@ -33,7 +33,7 @@ them to be non-empty.
 
 | ID | Title | Verification | Accessed | Informs |
 |---|---|---|---|---|
-| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302 |
+| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302, MG-520 |
 | S301 | QGuiApplication Class (Qt 6 documentation): supported command line ... | official page | 2026-11-30 | MG-302 |
 | S302 | QKeySequence Class (Qt 6 documentation): SequenceFormat and standar... | official page | 2026-11-30 | MG-302 |
 | S303 | Task Analysis: Support Users in Achieving Their Goals | official page | 2026-11-30 | MG-303 |
@@ -168,7 +168,7 @@ them to be non-empty.
 | S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
-| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512 |
+| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519 |
 | S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513 |
 | S482 | FluidSynth API reference: MIDI Channel Messages | official page | 2026-11-30 | MG-514, MG-515 |
 | S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |
@@ -204,6 +204,24 @@ them to be non-empty.
 | S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
 | S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
 | S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
+| S540 | Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 lo... | full text | 2026-11-30 | MG-517 |
+| S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
+| S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
+| S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
+| S560 | Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor... | official page | 2026-11-30 | MG-416 |
+| S561 | QKeyEvent Class (Qt 6): isAutoRepeat | official page | 2026-11-30 | MG-416 |
+| S562 | Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MI... | official page | 2026-11-30 | MG-417 |
+| S563 | Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Valu... | official page | 2026-11-30 | MG-417 |
+| S564 | Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigati... | official page | 2026-11-30 | MG-418 |
+| S565 | QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position | official page | 2026-11-30 | MG-418 |
+| S566 | Live 12 Reference Manual: Editing MIDI, 10.5.2 Selecting Notes an... | official page | 2026-11-30 | MG-419 |
+| S567 | Windows Desktop Design Guidelines: List Views (Usage patterns; Mu... | official page | 2026-11-30 | MG-419 |
+| S568 | Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode | official page | 2026-11-30 | MG-420 |
+| S569 | Logic Pro X User Guide: Add notes in the Piano Roll Editor | official page | 2026-11-30 | MG-420 |
+| S570 | Live 12 Reference Manual: Arrangement View (6.11 Using the ...Tim... | official page | 2026-11-30 | MG-437 |
+| S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
+| S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
+| S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
 | S590 | MoveFileExW function (winbase.h) | official page | 2026-11-30 | MG-332 |
 | S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
 | S592 | RFC 6901 JavaScript Object Notation (JSON) Pointer | full text | 2026-11-30 | MG-333 |

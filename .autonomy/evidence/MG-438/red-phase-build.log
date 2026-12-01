@@ -1,0 +1,20 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target track_ops_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/tests/CMakeLists.txt
+  track_ops_check.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\tests\core_standalone\track_ops_check.cpp(101,5): error C2039: 'group': is not a member of 'mg::Track' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\track_ops_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\include\midigenesis\core\score.h(50,8):
+      see declaration of 'mg::Track'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\tests\core_standalone\track_ops_check.cpp(113,5): error C2039: 'group': is not a member of 'mg::Track' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\build\windows-msvc\tests\track_ops_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bfb0f87179a1384\include\midigenesis\core\score.h(50,8):
+      see declaration of 'mg::Track'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...

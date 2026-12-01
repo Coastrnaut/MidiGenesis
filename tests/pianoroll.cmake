@@ -76,3 +76,50 @@ target_link_libraries(pianoroll_overlap_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_overlap_check)
 add_test(NAME core.pianoroll_overlap COMMAND pianoroll_overlap_check)
 set_tests_properties(core.pianoroll_overlap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_overlap_check: OK" TIMEOUT 300)
+
+# MG-416: piano keyboard - labels (anchors + independent oracle over 128 pitches x 3 middle-C conventions), label
+# policy, key rows equal roll rows at many row heights and scrolls, keyAtY inverse, single-voice audition state machine
+# with guaranteed note-off (randomized >= 6,000 events, cancel/output swap/destruction).
+add_executable(pianoroll_keyboard_check core_standalone/pianoroll_keyboard_check.cpp)
+target_link_libraries(pianoroll_keyboard_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_keyboard_check)
+add_test(NAME core.pianoroll_keyboard COMMAND pianoroll_keyboard_check)
+set_tests_properties(core.pianoroll_keyboard PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_keyboard_check: OK" TIMEOUT 300)
+if(Python3_EXECUTABLE)
+    add_test(NAME core.pianoroll_keyboard_oracle
+             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_keyboard_oracle.py" $<TARGET_FILE:pianoroll_keyboard_check>)
+    set_tests_properties(core.pianoroll_keyboard_oracle PROPERTIES PASS_REGULAR_EXPRESSION "keyboard oracle: 768 values compared, 0 mismatches" TIMEOUT 300)
+endif()
+
+# MG-417: grid and snap - exact grid positions against an independent oracle (18 divisions x 8 bars of a variable
+# meter, every tick), idempotent drift-free snapping, snapped drags and grid nudges, override, quantize preview and its
+# Timing edit (all-or-nothing, undo).
+add_executable(pianoroll_snap_check core_standalone/pianoroll_snap_check.cpp)
+target_link_libraries(pianoroll_snap_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_snap_check)
+add_test(NAME core.pianoroll_snap COMMAND pianoroll_snap_check)
+set_tests_properties(core.pianoroll_snap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_snap_check: OK" TIMEOUT 300)
+
+# MG-418: zoom and pan - exact ladders, 20,000 anchored zooms per axis, 10,000 pan round trips, wheel accumulation,
+# simulated display scales 1/1.25/1.5/2 (floored logical pixels), fit optimality.
+add_executable(pianoroll_navigation_check core_standalone/pianoroll_navigation_check.cpp)
+target_link_libraries(pianoroll_navigation_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_navigation_check)
+add_test(NAME core.pianoroll_navigation COMMAND pianoroll_navigation_check)
+set_tests_properties(core.pianoroll_navigation PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_navigation_check: OK" TIMEOUT 300)
+
+# MG-419: selection tools - lasso/range against a brute-force oracle with Replace/Add/Toggle modes, Shift/Ctrl clicks,
+# keyboard cursor order, keyboard<->mouse equivalence over random targets, selection by IDs, summaries, shared notes.
+add_executable(pianoroll_selection_check core_standalone/pianoroll_selection_check.cpp)
+target_link_libraries(pianoroll_selection_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_selection_check)
+add_test(NAME core.pianoroll_selection COMMAND pianoroll_selection_check)
+set_tests_properties(core.pianoroll_selection PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_selection_check: OK" TIMEOUT 300)
+
+# MG-420: note creation - Create edit validation/apply/undo, draw gesture defaults (snap, length, velocity), cancel,
+# randomized draw gestures with locks, visibility and lock races: one edit per completed gesture, never into locked tracks.
+add_executable(pianoroll_create_check core_standalone/pianoroll_create_check.cpp)
+target_link_libraries(pianoroll_create_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_create_check)
+add_test(NAME core.pianoroll_create COMMAND pianoroll_create_check)
+set_tests_properties(core.pianoroll_create PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_create_check: OK" TIMEOUT 300)

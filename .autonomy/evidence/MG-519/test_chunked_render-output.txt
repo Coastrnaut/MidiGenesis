@@ -1,0 +1,13 @@
+********* Start testing of TestChunkedRender *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestChunkedRender::initTestCase()
+PASS   : TestChunkedRender::regionsAreExactSlices()
+PASS   : TestChunkedRender::streamEqualsWholeRender()
+PASS   : TestChunkedRender::startDoesNotWaitForTheRender()
+PASS   : TestChunkedRender::cancelStopsPromptly()
+PASS   : TestChunkedRender::underrunsAreReportedAndThePlayheadStalls()
+QINFO  : TestChunkedRender::latencyMeasuredAndMemoryBounded() MG-519 measured first-chunk latency on this host: 0.680 ms (chunk 0.50 s)
+PASS   : TestChunkedRender::latencyMeasuredAndMemoryBounded()
+PASS   : TestChunkedRender::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1168ms
+********* Finished testing of TestChunkedRender *********

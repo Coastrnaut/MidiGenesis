@@ -1,0 +1,33 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 294: ux.inventory_drift
+ 1/14 Test #294: ux.inventory_drift ...............   Passed    1.09 sec
+      Start 295: ux.usability_baseline
+ 2/14 Test #295: ux.usability_baseline ............   Passed   23.15 sec
+      Start 352: ux.capability_map_negative
+      Start 356: ux.wireframes_negative
+      Start 354: ux.glossary_negative
+      Start 321: ux.task_analysis_negative
+      Start 360: ux.trust_language_negative
+      Start 361: ux.usability_baseline_negative
+      Start 293: ux.inventory_negative
+      Start 355: ux.wireframes
+      Start 351: ux.capability_map
+      Start 353: ux.glossary
+      Start 320: ux.task_analysis
+      Start 359: ux.trust_language
+ 3/14 Test #320: ux.task_analysis .................   Passed    0.10 sec
+ 4/14 Test #355: ux.wireframes ....................   Passed    0.13 sec
+ 5/14 Test #359: ux.trust_language ................   Passed    0.12 sec
+ 6/14 Test #353: ux.glossary ......................   Passed    0.14 sec
+ 7/14 Test #351: ux.capability_map ................   Passed    0.15 sec
+ 8/14 Test #293: ux.inventory_negative ............   Passed    0.20 sec
+ 9/14 Test #361: ux.usability_baseline_negative ...   Passed    0.36 sec
+10/14 Test #321: ux.task_analysis_negative ........   Passed    1.09 sec
+11/14 Test #360: ux.trust_language_negative .......   Passed    1.78 sec
+12/14 Test #354: ux.glossary_negative .............   Passed    1.89 sec
+13/14 Test #356: ux.wireframes_negative ...........   Passed    2.64 sec
+14/14 Test #352: ux.capability_map_negative .......   Passed    3.26 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  27.55 sec
