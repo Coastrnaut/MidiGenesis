@@ -1,0 +1,7 @@
+source revision (worktree HEAD; stubs and tests uncommitted): 3517b8cde3faa074047b4b6eadfca3b4e0cc50ad
+command: ctest --preset windows-msvc-release -R <the ten MG-472..476 tests> -j 10 --output-on-failure (red phase: failing stub definitions)
+ 3/10 Test #440: test_stage_history_panel .........***Failed    1.09 sec
+10/10 Test #767: core.stage_history ...............***Failed  Required regular expression not found. Regex=[stage_history_check: OK
+CHECK failed: sh.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\stage_history_check.cpp:60)
+CHECK failed: sh.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\stage_history_check.cpp:60)
+0% tests passed, 10 tests failed out of 10

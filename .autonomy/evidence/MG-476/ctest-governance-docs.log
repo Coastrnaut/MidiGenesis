@@ -1,0 +1,68 @@
+ 1/67 Test #501: governance.round3_migration ................   Passed    6.73 sec
+ 2/67 Test #683: governance.quality_gate ....................   Passed    8.39 sec
+ 3/67 Test #483: governance.sbom ............................   Passed   11.84 sec
+ 4/67 Test #540: ux.capability_map_negative .................   Passed   18.22 sec
+ 5/67 Test #488: governance.active_scope ....................   Passed    0.60 sec
+ 6/67 Test #484: governance.distribution ....................   Passed   12.51 sec
+ 7/67 Test #531: docs.check .................................   Passed    9.12 sec
+ 8/67 Test #494: governance.threat_model_negative ...........   Passed    5.75 sec
+ 9/67 Test #491: governance.architecture ....................   Passed   18.41 sec
+10/67 Test #502: governance.round3_migration_negative .......   Passed    5.03 sec
+11/67 Test #496: governance.protocol_negative ...............   Passed    5.49 sec
+12/67 Test #495: governance.threat_model ....................   Passed    3.82 sec
+13/67 Test #490: governance.architecture_negative ...........   Passed    5.22 sec
+14/67 Test #503: governance.research_register ...............   Passed    4.14 sec
+15/67 Test #686: governance.offline_probe_negative ..........   Passed    4.09 sec
+16/67 Test #519: governance.accessibility_claims ............   Passed    0.74 sec
+17/67 Test #544: ux.wireframes_negative .....................   Passed    4.02 sec
+18/67 Test #522: governance.provider_privacy_negative .......   Passed    3.00 sec
+19/67 Test #516: governance.evaluation_protocol_negative ....   Passed    3.54 sec
+20/67 Test #548: ux.trust_language_negative .................   Passed    2.42 sec
+21/67 Test #507: governance.research_backlog_negative .......   Passed    1.72 sec
+22/67 Test #532: docs.check_negative ........................   Passed    2.37 sec
+23/67 Test #687: governance.evidence_map_negative ...........   Passed    1.79 sec
+24/67 Test #505: ux.task_analysis_negative ..................   Passed    1.70 sec
+25/67 Test #542: ux.glossary_negative .......................   Passed    4.32 sec
+26/67 Test #337: governance.workspace_fault_oracle ..........   Passed    3.93 sec
+27/67 Test #685: governance.offline_probe_selftest ..........   Passed    1.25 sec
+28/67 Test #486: governance.baseline_integrity ..............   Passed    0.19 sec
+29/67 Test #524: governance.final_reconcile .................   Passed    1.30 sec
+30/67 Test #489: governance.ci_evidence .....................   Passed    0.87 sec
+31/67 Test #487: governance.active_scope_negative ...........   Passed    1.19 sec
+32/67 Test #549: ux.usability_baseline_negative .............   Passed    0.35 sec
+33/67 Test #492: governance.edit_paths_negative .............   Passed    0.56 sec
+34/67 Test #497: governance.protocol ........................   Passed    0.56 sec
+35/67 Test #510: governance.workspace_schema_oracle .........   Passed    0.22 sec
+36/67 Test #518: governance.accessibility_review_negative ...   Passed    0.37 sec
+37/67 Test #506: governance.research_backlog ................   Passed    0.19 sec
+38/67 Test #512: governance.workspace_access ................   Passed    0.34 sec
+39/67 Test #353: governance.workspace_sqlite_oracle .........   Passed    0.20 sec
+40/67 Test #539: ux.capability_map ..........................   Passed    0.23 sec
+41/67 Test #805: docs.artwork ...............................   Passed    0.13 sec
+42/67 Test #543: ux.wireframes ..............................   Passed    0.13 sec
+43/67 Test #511: governance.workspace_envelope_oracle .......   Passed    0.13 sec
+44/67 Test #472: ux.inventory_negative ......................   Passed    0.22 sec
+45/67 Test #688: governance.evidence_map ....................   Passed    0.21 sec
+46/67 Test #520: governance.accessibility_claims_negative ...   Passed    0.18 sec
+47/67 Test #500: governance.baseline_report .................   Passed    0.12 sec
+48/67 Test #493: governance.edit_paths ......................   Passed    0.08 sec
+49/67 Test #499: governance.owner_review ....................   Passed    0.14 sec
+50/67 Test #515: governance.evaluation_protocol .............   Passed    0.10 sec
+51/67 Test #541: ux.glossary ................................   Passed    0.16 sec
+52/67 Test #517: governance.accessibility_review ............   Passed    0.12 sec
+53/67 Test #547: ux.trust_language ..........................   Passed    0.15 sec
+54/67 Test #504: ux.task_analysis ...........................   Passed    0.12 sec
+55/67 Test #509: governance.workspace_adr_negative ..........   Passed    0.14 sec
+56/67 Test #508: governance.workspace_adr ...................   Passed    0.16 sec
+57/67 Test #513: governance.workspace_access_negative .......   Passed    0.11 sec
+58/67 Test #514: governance.workspace_access_negative_sql ...   Passed    0.13 sec
+59/67 Test #521: governance.provider_privacy ................   Passed    0.12 sec
+60/67 Test #485: governance.baseline_negative ...............   Passed   90.62 sec
+61/67 Test #498: governance.round2_audit ....................   Passed  112.16 sec
+62/67 Test #523: governance.final_reconcile_negative ........   Passed  130.62 sec
+63/67 Test #684: governance.quality_gate_negative ...........   Passed  150.67 sec
+64/67 Test #474: ux.usability_baseline ......................   Passed   18.41 sec
+65/67 Test #482: governance.ledger_validator ................   Passed    2.84 sec
+66/67 Test #473: ux.inventory_drift .........................   Passed    2.86 sec
+67/67 Test #475: ux.studio2_first_song ......................   Passed    1.66 sec
+100% tests passed out of 67

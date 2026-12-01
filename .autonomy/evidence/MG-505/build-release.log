@@ -1,0 +1,62 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\revision_request_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_revision_request_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_revision_request_panel.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target inline_correction_check
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\inline_correction_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target region_instructions_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\region_instructions_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target candidate_store_check
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\candidate_store_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target preference_feedback_check
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\preference_feedback_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target candidate_annotations_check
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\candidate_annotations_check.exe

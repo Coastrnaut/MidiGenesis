@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `e248f8f459`.
+**Result: complete** at revision `109dd8bb2f`.
 
 ## Release hold
 
@@ -19,7 +19,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 - Ledger entries: 301
 - Spec directories: 136 round 1, 165 round 2
 - States: blocked 2, pass 299
-- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pending 280
+- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pass 206, pending 74
 
 ## Features not passed
 
@@ -30,7 +30,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 ## Evidence
 
-Passed features verified: 299; checks verified: 2157; distinct logs hashed: 241; real-validation passes with real evidence: 8.
+Passed features verified: 299; checks verified: 2157; distinct logs hashed: 242; real-validation passes with real evidence: 9.
 
 Round-1 passes whose recorded source revision predates the current history root: 131 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -57,7 +57,7 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-129 | real overnight campaign | pending | - | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-130 | real VisualCore/projectM integration | pass | real-integration | Observed real projectM 4.1.8 integration on the development host (1758/1758 frames, real_projectm CTest 2/2, via MG-296). VisualCore not available on this host: that part not performed. No visual-quality claim. |
 | MG-135 | clean machine install | pending | - | - |
-| MG-142 | real CI and MusicXML validation | blocked | ci+xsd | Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made. |
+| MG-142 | real CI and MusicXML validation | pass | real-integration | Owner approved the MusicXML 4.0 XSDs (2026-12-01); 10/10 exports valid under MSXML 6 and .NET System.Xml.Schema against the official W3C v4.0 schemas (hashes equal the vendored copy); negative control rejected; hosted CI pass on run 46370442125 kept |
 | MG-181 | real Claude and local Qwen run | pass | real-model | One owner-approved run: Claude Opus 5.5 (3 calls: model listing, plan, one repair; accepted after repair) and local Qwen qwen/qwen3.8-27b (accepted first try); no key material in evidence. |
 | MG-201 | real Claude MCP client session | pass | real-model | Real Claude Code 2.1.312 client (owner's signed-in account) drove midigenesis_mcp over stdio on 2026-11-30: open session, list 9 projects, open, score summary, metrics catalog, close; read-only. |
 | MG-285 | human blind listening | not_applicable | - | Owner decision 2026-11-30: no study with human participants will be run; the study package and analysis remain available. |
@@ -67,7 +67,7 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-295 | actual DAW import | pending | - | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
 | MG-296 | real VisualCore/projectM integration | pass | real-integration | Same observed projectM run as MG-130; VisualCore not performed; no visual-quality claim. |
 | MG-298 | real authorized Claude smoke | pass | real-model | Actual authorized smoke = MG-181 owner-approved run (Claude Opus 5.5 remote, accepted after one repair; local Qwen accepted first); classified real by the MG-298 classifier; mocks classified separately. |
-| MG-299 | clean Windows VM | pending | - | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
+| MG-299 | clean Windows VM | pending | owner-step | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 
 ## Blocked
 
@@ -80,7 +80,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `e248f8f459`; commits: 204; attribution findings: 0; forbidden-wording findings: 0.
+Revision `109dd8bb2f`; commits: 667; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -96,11 +96,10 @@ None.
 6. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
 7. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
 8. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
-9. Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.
-10. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
-11. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
-12. Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).
-13. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step).
-14. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
-15. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
-16. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+9. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
+10. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+11. Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).
+12. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+13. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+14. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+15. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.

@@ -1,0 +1,31 @@
+﻿# MG-550 native run 2026-12-01T11:57:07.3840903-05:00: startup_resume_bench --out startup.json (5 runs; versions 30 / 10 / 3), Release, offscreen platform, temporary folder on the system drive; source ff188bad + working tree. First run (no error capture for the failing notes1m .mgproj import): startup-first-run.log
+startup_resume_bench: Intel(R) Core(TM) i9-14900K
+song160   open                p50      109.3 ms  p95      127.2 ms  max      127.2 ms  verified 5/5
+          phases (median ms): database 2.5 head 21.1 lock 11.7 recovery_scan 20.4 services 51.5 session_start 4.0
+song160   open_after_unclean  p50      126.8 ms  p95      226.2 ms  max      226.2 ms  verified 5/5
+          phases (median ms): database 2.5 head 21.8 lock 9.6 recovery 23.4 recovery_scan 23.7 services 45.7 session_start 4.0
+song160   import_mgproj       p50       55.8 ms  p95       68.3 ms  max       68.3 ms  verified 5/5
+song160   import_smf          p50        3.6 ms  p95       10.9 ms  max       10.9 ms  verified 5/5
+song160   import_archive      p50     1170.1 ms  p95     1798.8 ms  max     1798.8 ms  verified 5/5
+notes100k open                p50      849.0 ms  p95     1248.7 ms  max     1248.7 ms  verified 5/5
+          phases (median ms): database 3.6 head 401.9 lock 10.7 recovery_scan 384.5 services 49.3 session_start 4.5
+notes100k open_after_unclean  p50     1618.0 ms  p95     1923.1 ms  max     1923.1 ms  verified 5/5
+          phases (median ms): database 2.7 head 497.3 lock 9.7 recovery 459.1 recovery_scan 514.3 services 155.7 session_start 4.1
+notes100k import_mgproj       p50     1247.1 ms  p95     1749.8 ms  max     1749.8 ms  verified 5/5
+notes100k import_smf          p50       70.1 ms  p95      167.2 ms  max      167.2 ms  verified 5/5
+notes100k import_archive      p50     8531.0 ms  p95     9149.6 ms  max     9149.6 ms  verified 5/5
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+notes1m   open                p50    13728.3 ms  p95    14804.0 ms  max    14804.0 ms  verified 5/5
+          phases (median ms): database 2.9 head 6736.2 lock 9.5 recovery_scan 6826.9 services 94.1 session_start 52.5
+notes1m   open_after_unclean  p50    39375.8 ms  p95    71714.2 ms  max    71714.2 ms  verified 5/5
+          phases (median ms): database 10.3 head 16879.1 lock 49.4 recovery 7024.2 recovery_scan 12142.6 services 234.0 session_start 108.3
+notes1m   import_mgproj       p50     1099.5 ms  p95     1222.4 ms  max     1222.4 ms  verified 0/5
+notes1m   import_smf          p50      895.8 ms  p95     1297.7 ms  max     1297.7 ms  verified 5/5
+notes1m   import_archive      p50    34949.8 ms  p95    38088.4 ms  max    38088.4 ms  verified 5/5
+startup_resume_bench: report written (15 rows, load before 0.97 after 1.00) WITH FAILED CHECKS
+exit 1
+# The bench exits 1 because the notes1m .mgproj import fails its effect check: the report row is status failed with error 'json.too_large: JSON input exceeds byte limit' (a 1,000,000-note .mgproj exceeds the JSON reader's byte limit). Recorded as a blocker, not a measurement. Host load was 0.97 before / 1.00 after (other agents building); notes1m open_after_unclean p95 71.7 s is one outlier of 5 runs (p50 39.4 s).

@@ -1,0 +1,23 @@
+﻿MG-468 red phase 2026-12-01T12:39:16.1694725-05:00 source 6ed749e0 + uncommitted MG-468 tests; src/orchestration/role_task_cards.cpp is a stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 437: test_role_task_cards_panel
+    Start 755: core.agentviz_task_cards
+1/2 Test #437: test_role_task_cards_panel .......***Failed    0.22 sec
+
+2/2 Test #755: core.agentviz_task_cards .........***Exception: SegFault  4.57 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   4.91 sec
+
+The following tests FAILED:
+	437 - test_role_task_cards_panel (Failed)
+	755 - core.agentviz_task_cards (SEGFAULT)
+ctest : Errors while running CTest
+At line:1 char:546
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.agentviz_tas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

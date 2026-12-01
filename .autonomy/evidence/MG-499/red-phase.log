@@ -1,0 +1,19 @@
+# MG-499 red phase: stub syncViewport/mapSelection/ReadOnlyEditSink (uncommitted stub on d2a708da), ctest --preset windows-msvc-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 442: test_side_by_side_panel
+    Start 768: core.compare_sync
+1/2 Test #768: core.compare_sync ................***Failed  Required regular expression not found. Regex=[compare_sync_check: OK
+]  0.04 sec
+CHECK failed: s.scrollX == 1234 && s.scrollY == 456 && s.rowHeight == 11 && s.zoom == (Zoom{3, 8}) (C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\tests\core_standalone\compare_sync_check.cpp:56)
+
+2/2 Test #442: test_side_by_side_panel ..........***Failed    0.12 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.34 sec
+
+The following tests FAILED:
+	442 - test_side_by_side_panel (Failed)
+	768 - core.compare_sync (Failed)
+Errors while running CTest

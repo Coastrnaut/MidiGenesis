@@ -2260,10 +2260,12 @@
       "title": "Promote candidate",
       "modal": true,
       "entries": [
-        "function:MainWindow::promoteCandidateInteractive"
+        "function:MainWindow::promoteCandidateInteractive",
+        "function:SideBySideRollPanel::requestPromotion"
       ],
       "files": [
-        "src/gui/mainwindow.cpp"
+        "src/gui/mainwindow.cpp",
+        "src/gui/side_by_side_panel.cpp"
       ],
       "controls": []
     },
@@ -3225,10 +3227,10 @@
       "owner": "dock:dockMgl",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Preview",
+      "text": "Dry run",
       "tool_tip": "",
-      "accessible_name": "Preview plan",
-      "spoken_name": "Preview plan",
+      "accessible_name": "Dry run plan",
+      "spoken_name": "Dry run plan",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,

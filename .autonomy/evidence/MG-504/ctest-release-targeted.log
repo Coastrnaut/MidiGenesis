@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 425: test_preference_feedback_panel
+    Start 844: test_candidate_feedback_sqlite
+    Start 841: core.compare_metrics
+    Start 843: core.preference_feedback
+    Start 101: core.candidate_store
+    Start 842: core.candidate_annotations
+    Start 255: test_preference_model
+1/7 Test #843: core.preference_feedback .........   Passed    0.13 sec
+2/7 Test #101: core.candidate_store .............   Passed    0.12 sec
+3/7 Test #425: test_preference_feedback_panel ...   Passed    0.19 sec
+4/7 Test #842: core.candidate_annotations .......   Passed    0.18 sec
+5/7 Test #844: test_candidate_feedback_sqlite ...   Passed    0.30 sec
+6/7 Test #255: test_preference_model ............   Passed    0.21 sec
+7/7 Test #841: core.compare_metrics .............   Passed    0.34 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.50 sec

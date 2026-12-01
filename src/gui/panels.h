@@ -2,6 +2,7 @@
 // Studio panels: MG-108 wizard, MG-114 variations, MG-115 quality, MG-116 jobs, MG-117 models, MG-118 library.
 #include <QDialog>
 #include <QFutureWatcher>
+#include "midigenesis/core/jobs.h"
 #include <QWidget>
 #include <atomic>
 #include <functional>
@@ -112,11 +113,17 @@ private:
 
 // ---------------- MG-116 ----------------
 struct JobContext { std::atomic<bool>* cancel; std::atomic<int>* progress; };
+// MG-547: jobs run on a bounded mg::jobs::JobScheduler (fixed workers, bounded waiting queue, normal priority) instead of
+// the process-wide pool: "queued" until a worker starts the job, a queued job cancelled never runs, a refused start
+// (too many waiting, list closed) is shown as failed with the reason, and the destructor cancels and joins everything.
+// A job cancelled while running ends "cancelled" and its late result is discarded.
 class JobManager : public QWidget {
     Q_OBJECT
 public:
-    explicit JobManager(QWidget* parent = nullptr);
+    explicit JobManager(QWidget* parent = nullptr, mg::jobs::SchedulerOptions options = {});
     ~JobManager() override;
+    std::size_t workerCount() const;              // MG-547
+    mg::jobs::SchedulerStats schedulerStats() const;
     using JobFn = std::function<QString(JobContext)>;  // returns an error message ("" = success)
     int start(const QString& name, JobFn fn, int timeoutMs = 0, int retries = 0);
     void cancel(int id);
@@ -130,15 +137,19 @@ public:
 
 signals:
     void jobFinished(int id, const QString& state);
-    void jobStarted(int id);  // MG-400
+    void jobStarted(int id);  // MG-400 (submitted; the state is "queued" until a worker starts it)
+    void jobStateChanged(int id, const QString& state);  // MG-547: queued -> running
 
 private:
-    struct Job { QString name; JobFn fn; std::shared_ptr<std::atomic<bool>> cancel; std::shared_ptr<std::atomic<int>> progress; QString state; int retries; int timeoutMs; QFutureWatcher<QString>* watcher = nullptr; QString error; };
+    struct Job { QString name; JobFn fn; std::shared_ptr<std::atomic<bool>> cancel; std::shared_ptr<std::atomic<int>> progress; QString state; int retries; int timeoutMs; std::uint64_t task = 0; int attempt = 0; QString error; };
     std::map<int, Job> jobs_;
     int next_ = 1;
     QTableWidget* table_;
+    std::unique_ptr<mg::jobs::JobScheduler> scheduler_;  // MG-547; null only if it could not start (jobs then fail)
     void launch(int id);
     void refreshRow(int id);
+    void onStarted(int id, int attempt);
+    void onDone(int id, int attempt, mg::jobs::JobState final, const QString& result);
 };
 
 // ---------------- MG-117 ----------------

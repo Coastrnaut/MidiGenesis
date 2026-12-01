@@ -1,0 +1,25 @@
+﻿d57b283ad78094437c69946fc652e8de789cea1c
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 367: test_compare_metrics_panel
+    Start 839: core.compare_metrics
+1/2 Test #367: test_compare_metrics_panel .......***Failed    0.10 sec
+
+2/2 Test #839: core.compare_metrics .............***Failed  Required regular expression not found. Regex=[compare_metrics_check: OK
+]  0.05 sec
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\tests\core_standalone\compare_metrics_check.cpp:71)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.24 sec
+
+The following tests FAILED:
+	367 - test_compare_metrics_panel (Failed)
+	839 - core.compare_metrics (Failed)
+ctest : Errors while running CTest
+At line:1 char:668
++ ... phase.log"; ctest --preset windows-msvc-release -R "core.compare_metr ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

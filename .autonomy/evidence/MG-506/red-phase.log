@@ -1,0 +1,25 @@
+﻿e0e910f355ffd92ce2aeec702970612394285351
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 470: test_variant_ranking_panel
+    Start 847: core.variant_ranking
+1/2 Test #470: test_variant_ranking_panel .......***Failed    0.24 sec
+
+2/2 Test #847: core.variant_ranking .............***Failed  Required regular expression not found. Regex=[variant_ranking_check: OK
+]  0.14 sec
+variant_ranking_check: unexpected exception: Result::take on error: orch.rank.unimplemented: not implemented
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.44 sec
+
+The following tests FAILED:
+	470 - test_variant_ranking_panel (Failed)
+	847 - core.variant_ranking (Failed)
+ctest : Errors while running CTest
+At line:1 char:741
++ ... phase.log"; ctest --preset windows-msvc-release -R "core.variant_rank ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

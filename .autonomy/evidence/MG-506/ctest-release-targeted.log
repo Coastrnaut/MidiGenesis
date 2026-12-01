@@ -1,0 +1,23 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 847: core.variant_ranking
+    Start 470: test_variant_ranking_panel
+    Start 141: test_diversity_search
+    Start 843: core.compare_metrics
+    Start 845: core.preference_feedback
+    Start 255: test_preference_model
+    Start 546: oracle.multiobjective_ranking
+    Start 140: test_diversity
+    Start 261: test_ranking
+1/9 Test #470: test_variant_ranking_panel .......   Passed    0.29 sec
+2/9 Test #141: test_diversity_search ............   Passed    0.28 sec
+3/9 Test #255: test_preference_model ............   Passed    0.14 sec
+4/9 Test #140: test_diversity ...................   Passed    0.08 sec
+5/9 Test #845: core.preference_feedback .........   Passed    0.20 sec
+6/9 Test #843: core.compare_metrics .............   Passed    0.25 sec
+7/9 Test #546: oracle.multiobjective_ranking ....   Passed    0.19 sec
+8/9 Test #261: test_ranking .....................   Passed    0.13 sec
+9/9 Test #847: core.variant_ranking .............   Passed    0.86 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   0.93 sec

@@ -227,4 +227,14 @@ Result<bool> DocumentBridge::refresh() {
     return changed;
 }
 
+Status DocumentBridge::adoptHead(Snapshot head, UndoState undo) {
+    if (!(head.branch.id == head_.branch.id)) return Status::fail("ws.bridge.branch", "the stored version belongs to another branch");
+    if (head.token.sequence <= head_.token.sequence)
+        return Status::fail("ws.bridge.adopt", "the stored version is not newer than the version shown");
+    head_ = std::move(head);
+    undoState_ = std::move(undo);
+    lastError_.reset();
+    return okStatus();
+}
+
 }  // namespace mg::ws

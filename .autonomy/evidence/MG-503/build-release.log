@@ -1,0 +1,50 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\candidate_annotations_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_candidate_feedback_sqlite.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_candidate_annotation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_candidate_annotation_panel.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\candidate_store_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_role_context
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  test_role_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_role_context.exe

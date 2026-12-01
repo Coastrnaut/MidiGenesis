@@ -1,0 +1,14 @@
+command: cmake --build --preset windows-msvc-release -j 16 (exit 0; /W4 /WX; lines naming this feature's targets, errors and warnings)
+  1>Automatic MOC and UIC for target stage_history_check
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\stage_history_check.exe
+  agent_findings_panel.cpp
+  agent_handoff_panel.cpp
+  result_summary_panel.cpp
+  1>Automatic MOC and UIC for target test_agent_handoff_panel
+  1>Automatic MOC and UIC for target test_agent_findings_panel
+  test_agent_findings_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\test_agent_findings_panel.exe
+  test_agent_handoff_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\test_agent_handoff_panel.exe
+  1>Automatic MOC and UIC for target test_stage_history_panel
+  test_stage_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\test_stage_history_panel.exe
+  1>Automatic MOC and UIC for target test_result_summary_panel
+  test_result_summary_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\test_result_summary_panel.exe

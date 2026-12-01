@@ -87,6 +87,10 @@ public:
     // Re-reads the branch head and its undo/redo state; true when the token changed (another writer committed). The
     // other writer's change becomes the next undo step (undo never jumps over it).
     Result<bool> refresh();
+    // MG-547 (drag-release fix): installs a head that another bridge of the same branch committed on the workspace writer
+    // thread (EditAutosave asynchronous store), together with its undo state, without re-reading it. Errors:
+    // ws.bridge.branch (another branch), ws.bridge.adopt (not newer than the observed head); the head is unchanged then.
+    Status adoptHead(Snapshot head, UndoState undo);
 
     // Code and message of the last refusal; cleared by the next success.
     const std::optional<Error>& lastError() const { return lastError_; }

@@ -1,0 +1,3 @@
+﻿# MG-551 performance gate run-20261201T173942Z, revision fd10a1a8+working-tree, build build/windows-msvc/Release, mode full
+studio_baseline baseline --out .autonomy\evidence\MG-551\run-20261201T173942Z\studio.json --revision fd10a1a8+working-tree -> exit 0 in 25.7 s
+frame_budget_bench --out .autonomy\evidence\MG-551\run-20261201T173942Z\frame-budget.json -> exit 0 in 569.7 s

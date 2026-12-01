@@ -1,0 +1,29 @@
+﻿363d1e02668418eaf168abe9e3ff361d6fc3aca6
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 366: test_candidate_annotation_panel
+    Start 841: core.candidate_annotations
+    Start 842: test_candidate_feedback_sqlite
+1/3 Test #366: test_candidate_annotation_panel ...***Failed    0.17 sec
+
+2/3 Test #841: core.candidate_annotations ........***Failed  Required regular expression not found. Regex=[candidate_annotations_check: OK
+]  0.10 sec
+CHECK failed: !r.ok() && r.error().code == b.code (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\tests\core_standalone\candidate_annotations_check.cpp:66)
+
+3/3 Test #842: test_candidate_feedback_sqlite ....***Failed    0.13 sec
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   0.52 sec
+
+The following tests FAILED:
+	366 - test_candidate_annotation_panel (Failed)
+	841 - core.candidate_annotations (Failed)
+	842 - test_candidate_feedback_sqlite (Failed)
+ctest : Errors while running CTest
+At line:1 char:403
++ ... phase.log"; ctest --preset windows-msvc-release -R "core.candidate_an ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

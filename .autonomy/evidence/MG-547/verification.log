@@ -1,0 +1,14 @@
+# MG-547 verification (2026-12-01, worktree branch on top of be863078)
+Red phase: red-phase.log (jobs.h missing; tests written first)
+Release build (cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16): exit 0, /W4 /WX clean
+Full Release suite (before the notification-hub fix): 770/772; test_notifications timed out (the hub only refreshed
+  on submit, so "1 running" never appeared once jobs start as "queued"; fixed by JobManager::jobStateChanged and a hub
+  connection) and test_keyboard_action_map failed (host reduced-motion default; unrelated, same as before MG-547)
+After the fix: ctest -R "test_notifications|test_async_jobs|core.jobs|test_project_header|test_simple_compose|
+  test_provider|test_model|job|test_mainwindow|test_studio_shell" -j 16: 16/16 passed
+core.jobs_standalone and test_async_jobs: passed (measurements.log)
+Qt-free core: cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16: exit 0;
+  ctest -R "core.jobs|workspace_autosave|generators": 2/2 passed
+python -I scripts/research_check.py: OK (469 sources)
+Converge: converged (FR-001..FR-009, SC-001..SC-005 implemented and tested); tasks.md unchanged by converge
+Checklists left unchecked for the lead: requirements.md 16 items, async-jobs.md 25 items

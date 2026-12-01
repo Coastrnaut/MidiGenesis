@@ -1,0 +1,20 @@
+﻿# MG-548 native run 2026-12-01T09:58:16.9287965-05:00: memory_budget_bench --out memory.json (defaults: 30 versions / 30 edits, notes1m 15 versions / 12 edits), Release, offscreen platform; source cdaf4a60 + working tree
+memory_budget_bench: Intel(R) Core(TM) i9-14900K
+song160   song_copy  notes 7000 estimate 505552 B measured 536576 B factor 1.061
+song160   scene      measured 970752 B
+song160   workspace  30 versions: slope over the last 20 69158 B/version (one copy 536576 B) GROWS
+song160   legacy uncapped 30 edits: history 15672400 B, private growth 20828160 B
+song160   legacy capped   30 edits: history 15672400 B, private growth 22028288 B (cap 16777216 B, violations 0)
+song160   render     321.0 s of audio = 113248800 B (21168000 B/min); 16 MB cache refused 1
+notes100k song_copy  notes 100000 estimate 7201552 B measured 7376896 B factor 1.024
+notes100k scene      measured 10207232 B
+notes100k workspace  30 versions: slope over the last 20 1143086 B/version (one copy 7376896 B) GROWS
+notes100k legacy uncapped 30 edits: history 223248400 B, private growth 248553472 B
+notes100k legacy capped   30 edits: history 21604656 B, private growth 4698112 B (cap 25206664 B, violations 0)
+notes1m   song_copy  notes 1000000 estimate 72001552 B measured 72151040 B factor 1.002
+notes1m   scene      measured 76132352 B
+notes1m   workspace  15 versions: slope over the last 5 11874304 B/version (one copy 72151040 B) GROWS
+notes1m   legacy uncapped 12 edits: history 936020464 B, private growth 793710592 B
+notes1m   legacy capped   12 edits: history 216004656 B, private growth 72151040 B (cap 252006664 B, violations 0)
+memory_budget_bench: report written (16 rows, load before 0.32 after 0.26)
+exit 0
