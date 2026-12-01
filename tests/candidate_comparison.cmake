@@ -17,3 +17,11 @@ target_link_libraries(note_diff_check PRIVATE mg_core)
 mg_apply_flags(note_diff_check)
 add_test(NAME core.note_diff COMMAND note_diff_check)
 set_tests_properties(core.note_diff PROPERTIES PASS_REGULAR_EXPRESSION "note_diff_check: OK" TIMEOUT 300)
+
+# MG-499: side-by-side roll - viewport synchronization (scroll, zoom, row height; size kept), selection mapping by
+# stable ID with the IDs that have no counterpart, read-only sink refusing every note and controller edit.
+add_executable(compare_sync_check core_standalone/compare_sync_check.cpp)
+target_link_libraries(compare_sync_check PRIVATE mg_core)
+mg_apply_flags(compare_sync_check)
+add_test(NAME core.compare_sync COMMAND compare_sync_check)
+set_tests_properties(core.compare_sync PROPERTIES PASS_REGULAR_EXPRESSION "compare_sync_check: OK" TIMEOUT 300)
