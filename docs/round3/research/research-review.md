@@ -311,6 +311,24 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S680 | Principles of Mixed-Initiative User Interfaces | full text | 2026-12-01 | MG-367, MG-370, MG-371 |
+| S681 | A model for types and levels of human interaction with automation | bibliographic record | 2026-12-01 | MG-367, MG-368, MG-369 |
+| S682 | About protected branches | official page | 2026-12-01 | MG-368 |
+| S683 | Building effective agents | official page | 2026-12-01 | MG-369 |
+| S684 | Sagas | full text | 2026-12-01 | MG-370 |
+| S685 | Cancellation in Managed Threads | official page | 2026-12-01 | MG-371 |
+| S686 | std::stop_token | official page | 2026-12-01 | MG-371 |
+| S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
+| S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard intera... | official page | 2026-12-01 | MG-531 |
+| S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
+| S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
+| S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
+| S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
+| S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
+| S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
+| S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
+| S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
+| S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity inde... | official page | 2026-12-01 | MG-383 |
 | S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |

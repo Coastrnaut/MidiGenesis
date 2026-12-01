@@ -53,7 +53,7 @@ int main() {
         auto workspace = ws::WorkspaceService::create(store, "core check");
         check(workspace.ok(), "workspace");
         SessionService svc(store);
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto created = svc.create(cfg, planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
         check(created.ok() && created.value().tasks.size() == 8, "session created with 8 tasks");

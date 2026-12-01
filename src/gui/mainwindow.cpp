@@ -1,6 +1,8 @@
 #include "mainwindow.h"
+#include "command_palette.h"
 
 #include "midigenesis/export/production_midi.h"
+#include "theme_palette.h"
 
 #include <QAction>
 #include <algorithm>
@@ -24,6 +26,7 @@
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QScrollArea>
 #include <QStyleFactory>
 #include <QTimer>
 
@@ -146,7 +149,10 @@ Status MainWindow::stepBar(int delta) {  // MG-525
     }
     const Composition& c = doc_->comp();
     const int bars = std::max(1, c.totalBars());
-    const int bar = std::clamp(transport_->musicalPosition().bar + delta, 0, bars - 1);
+    // MG-526: a position a rounding error short of a bar line (seconds of a 90 BPM map) counts as on that bar line, so
+    // Next then Previous returns to the same bar (the gate found it landing one bar early).
+    const int here = c.timeMap.positionAtSeconds(transport_->snapshot().position + 5e-4).bar;
+    const int bar = std::clamp(here + delta, 0, bars - 1);
     transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(bar)));  // keeps playing when it was playing
     transportStatus_->refresh();
     return okStatus();
@@ -240,7 +246,14 @@ void MainWindow::build() {
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
         auto* d = new QDockWidget(title, this);
         d->setObjectName(name);
-        d->setWidget(w);
+        // MG-534: each panel sits in a frameless scroll area, so a tall panel (large font or display scale) scrolls
+        // inside its dock instead of forcing the window taller than the screen; it never shrinks below its minimum size.
+        auto* scroll = new QScrollArea(d);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->setWidget(w);
+        d->setWidget(scroll);
         d->setAccessibleName(title);
         addDockWidget(area, d);
         return d;
@@ -600,6 +613,11 @@ void MainWindow::buildMenus() {
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
     });
+    // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
+        if (!palette_) palette_ = new CommandPalette(this);
+        palette_->open();
+    });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
         dlg.exec();
@@ -655,6 +673,7 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
@@ -705,6 +724,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
     d->show();
@@ -767,19 +787,8 @@ bool MainWindow::restoreLayout() {
 }
 
 void MainWindow::applyTheme(const QString& name) {
-    QPalette p = QStyleFactory::create("Fusion") ? QStyleFactory::create("Fusion")->standardPalette() : QApplication::palette();
-    if (name == "dark") {
-        p.setColor(QPalette::Window, QColor(37, 37, 38)); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, QColor(30, 30, 30)); p.setColor(QPalette::Text, Qt::white);
-        p.setColor(QPalette::Button, QColor(53, 53, 53)); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, QColor(42, 130, 218)); p.setColor(QPalette::HighlightedText, Qt::black);
-    } else if (name == "high-contrast") {
-        p.setColor(QPalette::Window, Qt::black); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, Qt::black); p.setColor(QPalette::Text, Qt::yellow);
-        p.setColor(QPalette::Button, Qt::black); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, Qt::cyan); p.setColor(QPalette::HighlightedText, Qt::black);
-        p.setColor(QPalette::Mid, Qt::white);
-    }
+    // MG-533: every theme takes its colours from the MG-312 design tokens (audited by test_contrast_audit).
+    const QPalette p = tokenPalette(name);
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     theme_ = name == "dark" || name == "high-contrast" ? name : "light";
@@ -830,6 +839,27 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         statusBar()->showMessage(msg);
     });
     return id;
+}
+
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+    const int id = startComposeJob(name, std::move(fn));
+    providerJobs_.insert(id);
+    connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
+        if (jid != id) return;
+        providerJobs_.erase(id);
+        emit providerJobsChanged();
+    });
+    emit providerJobsChanged();
+    return id;
+}
+
+int MainWindow::providerJobsActive() const {
+    int n = 0;
+    for (int id : providerJobs_) {
+        const QString s = jobs_->state(id);
+        if (s == QLatin1String("queued") || s == QLatin1String("running")) ++n;
+    }
+    return n;
 }
 
 int MainWindow::composeAsync(const gen::ComposeRequest& req) {
@@ -887,7 +917,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -956,7 +986,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;

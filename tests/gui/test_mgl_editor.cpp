@@ -15,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextLayout>
+#include <QScrollArea>
 #include <QtTest>
 
 #include "mainwindow.h"
@@ -340,7 +341,7 @@ void TestMglEditor::accessibleNamesAndDock() {
     QVERIFY(w.mglEditor() != nullptr);
     auto* dock = w.findChild<QDockWidget*>("dockMgl");
     QVERIFY(dock != nullptr);
-    QCOMPARE(dock->widget(), static_cast<QWidget*>(w.mglEditor()));
+    QCOMPARE(qobject_cast<QScrollArea*>(dock->widget())->widget(), static_cast<QWidget*>(w.mglEditor()));  // MG-534: panels sit in a scroll area
     QVERIFY(!dock->accessibleName().isEmpty());
 }
 

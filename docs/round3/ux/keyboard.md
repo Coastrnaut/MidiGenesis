@@ -9,6 +9,9 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. The one exception is F6 or Shift+F6, which can be given back to the pane command that owns it by default. Alt plus any menu-bar access key is refused as well.
 - Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
 - Fixed baseline conflicts: Transport moved from Alt+T, which it shared with Tools, to Alt+N. The Generators export shortcut moved from Alt+E, which hid the Edit menu, to Alt+X. Twelve panels gained View > Panels commands. Quit gained Ctrl+Q, because Windows defines no standard Quit key.
+- Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
+  or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
+  its menu does; Escape closes and returns focus. Unavailable commands are listed with the reason and never run.
 - Not covered here: piano-roll note creation and selection without a pointer (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter.
 
 ## Bindings
@@ -31,6 +34,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
+| `actionCommandPalette` | Tools > Command palette... | window | Ctrl+K | Ctrl+K or Alt+T, P |
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |
@@ -88,6 +92,27 @@ The window is divided into regions (MG-528). Tab and Shift+Tab move through the 
 | 5 | `dockLibrary` | Front panel of the right stack (Library by default) |
 | 6 | `dockJobs` | Front panel of the bottom stack (Jobs by default) |
 
+## Arrangement timeline keys (MG-531)
+
+The arrangement timeline (`arrangementTimelineView`) does every pointer action with keys as well. Each row names the pointer gesture, the keys that do the same, and what CTest `test_accessible_arrangement` compares between the two (two views of one song, one driven by the pointer and one by keys). These keys work only while the timeline has focus; Tab, Shift+Tab and F6 still leave it. The keyboard bar cursor starts at the first bar of the focused section, otherwise at the first visible bar, and stops at the first and last bar of the song. The spoken status names the active track, the section and its bars, and the AI work recorded for that cell (stored status words and exact note counts from the agent overlay, never a progress estimate); without a song workspace it says that AI work is shown for a song workspace only. The agent overlay panel speaks each cell the same way. The table equals `mg::arrange::timelineKeyEquivalents()`.
+
+| Id | Pointer gesture | Keys | End state compared |
+|---|---|---|---|
+| `marker.click` | Click a section marker | Left or Right to the section, then Enter or Space | Focused section; its range over all tracks; section and range notices |
+| `lane.click` | Click a lane header | Up or Down | Active track and track selection; track notice |
+| `lane.ctrl_click` | Ctrl+click a lane header | Ctrl+Up or Ctrl+Down | Lane added to the track selection and made active |
+| `bar.click` | Click a bar on a lane | Ctrl+Left or Ctrl+Right (bar cursor) | One-bar range on the lane's tracks |
+| `bar.shift_click` | Shift+click a bar on a lane | Shift+Left or Shift+Right | Bar range from the anchor bar |
+| `overview.click` | Click the overview strip | Home, End, Page Up or Page Down | Target position visible; follow suspended |
+| `wheel` | Mouse wheel | Page Up or Page Down | View scrolled; follow suspended |
+| `ctrl_wheel` | Ctrl+mouse wheel | + or - | One zoom step |
+| `tooltip` | Hover a section marker | Left or Right (spoken description) | Section description in the spoken text |
+| `escape` | None (keyboard only) | Esc | Range cleared |
+| `fit` | None (keyboard only) | F or Shift+F | Song, range or focused section fits the view |
+| `listing` | None (keyboard only) | Ctrl+L | Whole arrangement as spoken text until the next key |
+
+Automated evidence only: a Narrator walkthrough of these keys is owner-pending (MG-540).
+
 ## Spoken names (MG-529)
 
 Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).
@@ -117,9 +142,16 @@ transport stay as they are.
 | `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
+| `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
+| `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
 Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.
 The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
 to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.
+The project header above the tabs (MG-397) is read-only text except Retry save, which appears only while saving has
+failed and runs Edit > Retry save. In this shell View > Panels > Models and Provider studio open the AI providers
+dock on the matching tab, and Composer session / View > Composer workbench open the AI composer dock (MG-399); the
+keys and access paths are unchanged. The notification banner under the header (MG-400) never takes focus; its
+buttons are reached with Tab, and View > Panels > Notifications shows the history and details.

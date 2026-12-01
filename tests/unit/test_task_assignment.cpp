@@ -19,7 +19,7 @@ struct Fixture {
     Fixture() {
         workspace.emplace(ws::WorkspaceService::create(store, "assignment test", ids).value());
         QVERIFY(workspace->createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.mode = ws::SessionMode::Collaborative;
         cfg.branch = "draft-1";
         cfg.seed = 100;

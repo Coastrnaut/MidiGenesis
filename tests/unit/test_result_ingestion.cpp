@@ -433,7 +433,7 @@ private slots:
     void outcomesAreRecordedWithoutModelText() {
         Workspace w;
         const Composition base = song();
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto session = SessionService(w.store).create(cfg, planSongDag({{"a", 1, 8}}).take(), TaskActor::user()).take();
         const auto task = session.tasks.front().record.id;
