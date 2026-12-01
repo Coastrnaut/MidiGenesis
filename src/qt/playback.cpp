@@ -71,13 +71,18 @@ Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt
     stop();
     auto buf = backend ? backend->render(c, opt) : audio::render(c, opt);
     if (!buf) return buf.error();
-    QByteArray pcm(static_cast<qsizetype>(buf.value().samples.size() * 2), 0);
-    auto* out = reinterpret_cast<qint16*>(pcm.data());
-    for (std::size_t i = 0; i < buf.value().samples.size(); ++i)
-        out[i] = static_cast<qint16>(std::lround(std::clamp(double(buf.value().samples[i]), -1.0, 1.0) * 32767.0));
-    sampleRate_ = buf.value().sampleRate;
-    source_->setPcm(pcm, sampleRate_, buf.value().channels);
+    loadBuffer(buf.value());
     return okStatus();
+}
+
+void PreviewPlayer::loadBuffer(const audio::Buffer& b) {
+    stop();
+    QByteArray pcm(static_cast<qsizetype>(b.samples.size() * 2), 0);
+    auto* out = reinterpret_cast<qint16*>(pcm.data());
+    for (std::size_t i = 0; i < b.samples.size(); ++i)
+        out[i] = static_cast<qint16>(std::lround(std::clamp(double(b.samples[i]), -1.0, 1.0) * 32767.0));
+    sampleRate_ = b.sampleRate;
+    source_->setPcm(pcm, sampleRate_, b.channels);
 }
 
 Status PreviewPlayer::play(bool useDevice) {

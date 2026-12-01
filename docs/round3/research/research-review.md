@@ -194,6 +194,8 @@ them to be non-empty.
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
 | S540 | Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 lo... | full text | 2026-11-30 | MG-517 |
+| S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
+| S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
 
 ## URL equivalences
 

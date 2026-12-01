@@ -17,6 +17,16 @@ TransportService::TransportService(bool useDevice, QObject* parent) : QObject(pa
     connect(player_, &PreviewPlayer::stateChanged, this, [this](bool) { emit stateChanged(); });
 }
 
+std::string TransportService::cacheScope(TransportOwner owner, const QString& label) {
+    switch (owner) {
+        case TransportOwner::Song: return "song";
+        case TransportOwner::InstrumentPreview: return "preview";
+        case TransportOwner::CandidateAudition: return "candidate:" + label.toStdString();
+        case TransportOwner::None: break;
+    }
+    return {};
+}
+
 void TransportService::changeOwner(TransportOwner previous) {
     const TransportOwner now = state_.snapshot().owner;
     if (previous == now) return;
@@ -31,8 +41,24 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
     if (!hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
     const TransportOwner previous = state_.snapshot().owner;
     player_->stop();  // nothing of the previous owner keeps sounding
-    ++renders_;
-    auto st = player_->load(c, opt, backend);
+    // MG-518: reuse immutable rendered audio of exactly this content, instrument and settings in this owner's scope.
+    const exporter::RenderKey rk = exporter::makeRenderKey(cacheScope(owner, label), c, backend, opt);
+    Status st = okStatus();
+    if (auto hit = rk.valid() ? cache_->find(rk) : nullptr) {
+        ++cacheHits_;
+        player_->loadBuffer(*hit);
+    } else {
+        ++renders_;
+        auto buf = backend ? backend->render(c, opt) : audio::render(c, opt);
+        if (buf) {
+            auto shared = std::make_shared<const audio::Buffer>(std::move(buf.value()));
+            if (rk.valid()) cache_->insert(rk, shared);
+            player_->loadBuffer(*shared);
+        } else {
+            st = buf.error();
+        }
+    }
+    ++loads_;
     Status claimed = st.ok() ? state_.claim(owner, label.toStdString(), key.toStdString(), player_->duration()) : Status(st.error());
     if (!claimed.ok()) {
         player_->source()->setPcm({}, 44100, 2);  // drop whatever the player still held

@@ -101,6 +101,7 @@ private:
 
     void refreshPlan();
     void refreshButtons();
+    void dropCandidateAudio();  // MG-518: candidate audio leaves the render cache when proposals change
     void refreshOps();
     void showPreview();
     void populateTools();

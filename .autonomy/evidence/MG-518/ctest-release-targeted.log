@@ -1,0 +1,71 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 301: test_track_mixer
+ 1/33 Test #301: test_track_mixer .....................   Passed    1.20 sec
+      Start  72: core.render_cache_standalone
+      Start  80: test_arrangement_templates
+      Start  30: core.transport_standalone
+      Start  68: core.instrument_source_standalone
+      Start  69: core.instrument_browser_standalone
+      Start  71: core.meters_standalone
+      Start  22: core.composer_workbench_standalone
+      Start 253: test_meter_service
+      Start  91: test_composer_workbench_core
+      Start 113: test_instrument_idioms
+      Start 269: test_studio_prefs
+      Start 143: test_meters
+      Start 272: test_transport_service
+      Start 235: test_transport_state
+      Start 159: test_mgl_arrangement
+      Start 256: test_playback_library
+ 2/33 Test  #72: core.render_cache_standalone .........   Passed    0.29 sec
+ 3/33 Test  #30: core.transport_standalone ............   Passed    0.30 sec
+ 4/33 Test  #68: core.instrument_source_standalone ....   Passed    0.30 sec
+ 5/33 Test  #22: core.composer_workbench_standalone ...   Passed    0.22 sec
+ 6/33 Test  #71: core.meters_standalone ...............   Passed    0.27 sec
+ 7/33 Test  #69: core.instrument_browser_standalone ...   Passed    0.28 sec
+      Start 271: test_transport_cache
+      Start 300: test_timeline_view
+      Start 525: core.timeline_hierarchy
+      Start 526: core.timeline_readonly
+      Start 527: core.timeline_markers
+      Start 528: core.timeline_lanes
+ 8/33 Test #235: test_transport_state .................   Passed    0.23 sec
+      Start 529: core.timeline_range
+ 9/33 Test  #91: test_composer_workbench_core .........   Passed    0.40 sec
+10/33 Test #143: test_meters ..........................   Passed    0.33 sec
+      Start 530: core.timeline_navigation
+      Start 121: test_mcp_arrangement
+11/33 Test #113: test_instrument_idioms ...............   Passed    0.53 sec
+      Start 112: test_instrument_browser
+12/33 Test #272: test_transport_service ...............   Passed    0.50 sec
+      Start 114: test_instrument_source
+13/33 Test #271: test_transport_cache .................   Passed    0.40 sec
+      Start 216: test_render_cache
+14/33 Test  #80: test_arrangement_templates ...........   Passed    0.78 sec
+15/33 Test #526: core.timeline_readonly ...............   Passed    0.44 sec
+16/33 Test #253: test_meter_service ...................   Passed    0.70 sec
+17/33 Test #112: test_instrument_browser ..............   Passed    0.15 sec
+18/33 Test #114: test_instrument_source ...............   Passed    0.12 sec
+19/33 Test #216: test_render_cache ....................   Passed    0.11 sec
+20/33 Test #269: test_studio_prefs ....................   Passed    0.88 sec
+21/33 Test #528: core.timeline_lanes ..................   Passed    0.58 sec
+22/33 Test #529: core.timeline_range ..................   Passed    0.60 sec
+23/33 Test #300: test_timeline_view ...................   Passed    0.76 sec
+24/33 Test #159: test_mgl_arrangement .................   Passed    0.84 sec
+25/33 Test #527: core.timeline_markers ................   Passed    0.71 sec
+26/33 Test #121: test_mcp_arrangement .................   Passed    0.59 sec
+27/33 Test #530: core.timeline_navigation .............   Passed    1.03 sec
+28/33 Test #525: core.timeline_hierarchy ..............   Passed    1.19 sec
+29/33 Test #256: test_playback_library ................   Passed    1.51 sec
+      Start 299: test_studio
+30/33 Test #299: test_studio ..........................   Passed    5.35 sec
+      Start 280: test_composer_workbench
+31/33 Test #280: test_composer_workbench ..............   Passed    1.36 sec
+      Start 286: test_instrument_preview
+32/33 Test #286: test_instrument_preview ..............   Passed    1.56 sec
+      Start 285: test_instrument_browser_panel
+33/33 Test #285: test_instrument_browser_panel ........   Passed    0.66 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =  12.72 sec

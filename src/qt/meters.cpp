@@ -19,14 +19,14 @@ Status MeterService::measure(const Composition& song, const exporter::PreviewMix
     if (snap.stale) return Status::fail("meters.stale", "the loaded song audio is out of date");
     const PcmSource* src = transport_->player()->source();
     if (src->frames() == 0) return Status::fail("meters.no_audio", "the player holds no audio");
-    auto tl = exporter::measureTrackMeters(song, mix, opt, backend, windowSeconds);
+    auto tl = exporter::measureTrackMeters(song, mix, opt, backend, windowSeconds, transport_->renderCache().get());
     if (!tl) return tl.error();
     const QByteArray& pcm = src->pcm();
     master_ = exporter::measurePcm16(reinterpret_cast<const std::int16_t*>(pcm.constData()), static_cast<std::size_t>(src->frames()),
                                      src->channels(), tl.value().windowFrames);
     timeline_ = std::move(tl.value());
     key_ = snap.contentKey;
-    renderGeneration_ = transport_->renderCount();
+    renderGeneration_ = transport_->loadCount();
     follower_.resetClips();
     ++measures_;
     emit measuredChanged();
@@ -36,7 +36,7 @@ Status MeterService::measure(const Composition& song, const exporter::PreviewMix
 bool MeterService::measured() {
     if (!timeline_) return false;
     const auto snap = transport_->snapshot();
-    return snap.owner == TransportOwner::Song && !snap.stale && snap.contentKey == key_ && transport_->renderCount() == renderGeneration_;
+    return snap.owner == TransportOwner::Song && !snap.stale && snap.contentKey == key_ && transport_->loadCount() == renderGeneration_;
 }
 
 exporter::MeterMode MeterService::mode() const {

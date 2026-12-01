@@ -385,6 +385,12 @@ target_link_libraries(meters_core_check PRIVATE mg_core)
 mg_apply_flags(meters_core_check)
 add_test(NAME core.meters_standalone COMMAND meters_core_check)
 set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
+# MG-518: Qt-free render cache check (content keys, hit/miss, invalidation), every preset.
+add_executable(render_cache_core_check core_standalone/render_cache_check.cpp)
+target_link_libraries(render_cache_core_check PRIVATE mg_core)
+mg_apply_flags(render_cache_core_check)
+add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
+set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")

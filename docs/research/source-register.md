@@ -2864,6 +2864,30 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Informs: MG-517
 
 
+**S541** Ableton AG (living document). *Live 12 Reference Manual, 38 Computer Audio Resources and Strategies (38.1.4 Track Freeze)*. ableton.com. No DOI; <https://www.ableton.com/en/manual/computer-audio-resources-and-strategies/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Section 38.1.4 Track Freeze): Freezing renders a sample file for each clip of a track so playback reads the files instead of recomputing devices; while frozen, device and clip settings that would change the rendered sound are locked; unfreezing returns to real-time computation; freeze files are stored in the project folder (or a temporary folder for unsaved sets).
+- Limitations / opposing findings: Describes a product feature, not a cache algorithm; Live locks edits instead of invalidating.
+- Provenance / licence: Manual text paraphrased; no UI or code copied.
+- Design hypothesis: Keying by content makes reuse safe without restricting editing.
+- Alternatives: Freeze-style locking (rejected: blocks editing); time-based expiry (rejected: can serve stale audio).
+- Test: tests/unit/test_render_cache.cpp keyCoversEverySoundInput, invalidationByScopePrefixAndInstrument
+- Decision: MG-518: rendered audio is reused only while everything that changes the sound is identical; instead of locking edits, the key includes the score content hash, instrument and settings, so an edit simply misses and the old entry is dropped.
+- Informs: MG-518
+
+
+**S542** The Qt Company (living document). *QCache Class (Qt Core, Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qcache.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Detailed Description; insert(), setMaxCost(), totalCost()): QCache bounds a cache by a total cost: each insert carries a cost roughly proportional to memory, and when the total exceeds maxCost objects are deleted starting with the least recently accessed; an object whose cost exceeds maxCost is not kept; the class is reentrant, not thread-safe.
+- Limitations / opposing findings: Qt container; the Qt-free core cannot use it, so the design is reimplemented with standard containers.
+- Provenance / licence: Qt documentation paraphrased; no code copied.
+- Design hypothesis: A byte bound with LRU eviction keeps memory predictable for long songs.
+- Alternatives: Entry-count bound (rejected: one long render can be hundreds of MB).
+- Test: tests/unit/test_render_cache.cpp boundedByBytesWithLru, invalidOrUnnamedNeverCached
+- Decision: MG-518: the render cache is bounded by bytes (cost = sample bytes), evicts least recently used entries, refuses entries larger than the bound, and guards its state with a mutex because the streaming worker (MG-519) reads it.
+- Informs: MG-518
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3090,6 +3114,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-436 | S510, S511, S512, S514 |
 | MG-517 | S540, S480 |
 | MG-519 | S480 |
+| MG-518 | S541, S542 |
 
 ## Excluded candidates (not counted)
 

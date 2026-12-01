@@ -6,6 +6,7 @@
 #include <cstdio>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/render_cache.h"
 
 namespace mg::exporter {
 
@@ -96,7 +97,7 @@ Composition stemComposition(const Composition& song, const PreviewMix& mix, Stab
 }
 
 Result<MeterTimeline> measureTrackMeters(const Composition& song, const PreviewMix& mix, const audio::RenderOptions& opt,
-                                         const SynthBackend* backend, double windowSeconds) {
+                                         const SynthBackend* backend, double windowSeconds, RenderCache* cache) {
     using R = Result<MeterTimeline>;
     if (!(windowSeconds > 0.0) || !std::isfinite(windowSeconds)) return R::fail("meters.bad_window", "meter window must be positive");
     const int wf = static_cast<int>(std::lround(windowSeconds * opt.sampleRate));
@@ -118,7 +119,16 @@ Result<MeterTimeline> measureTrackMeters(const Composition& song, const PreviewM
             continue;
         }
         const Composition stem = stemComposition(song, mix, t.id);
-        auto buf = backend ? backend->render(stem, stemOpt) : audio::render(stem, stemOpt);
+        auto renderStem = [&] { return backend ? backend->render(stem, stemOpt) : audio::render(stem, stemOpt); };
+        Result<AudioPtr> buf = Result<AudioPtr>::fail("meters.no_render", "not rendered");
+        const RenderKey key = makeRenderKey("stem:" + std::to_string(t.id), stem, backend, stemOpt);
+        if (cache && key.valid()) {
+            buf = cache->getOrRender(key, renderStem);
+        } else if (auto r = renderStem()) {
+            buf = AudioPtr(std::make_shared<const audio::Buffer>(std::move(r.value())));
+        } else {
+            buf = Result<AudioPtr>(r.error());
+        }
         if (!buf) {
             m.state = MeterState::NotMeasured;
             m.error = buf.error().code;
@@ -126,9 +136,9 @@ Result<MeterTimeline> measureTrackMeters(const Composition& song, const PreviewM
             continue;
         }
         m.state = MeterState::Active;
-        m.windows = measureWindows(buf.value(), wf);
+        m.windows = measureWindows(*buf.value(), wf);
         for (const auto& w : m.windows) m.peakDbfs = std::max(m.peakDbfs, w.peakDbfs);
-        for (float s : buf.value().samples)
+        for (float s : buf.value()->samples)
             if (std::fabs(double(s)) >= kClipThreshold) ++m.clippedSamples;
         m.windows.shrink_to_fit();
         tl.tracks.push_back(std::move(m));
