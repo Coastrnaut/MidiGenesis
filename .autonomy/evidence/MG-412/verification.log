@@ -1,0 +1,68 @@
+# MG-412 verification: Release build (-j 16, no warnings) and targeted tests
+# date 2026-12-01T00:43:41Z revision bdba84f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll_raster|design\.tokens" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+      Start 473: core.pianoroll_ghosts
+      Start 322: design.tokens_negative
+      Start 472: core.pianoroll_multitrack
+      Start 321: design.tokens
+      Start 467: core.pianoroll_scene
+      Start 468: core.pianoroll_viewport
+      Start 252: test_layered_roll_raster
+      Start 469: core.pianoroll_layers
+      Start 471: core.pianoroll_palette_oracle
+      Start 470: core.pianoroll_palette
+ 1/10 Test #473: core.pianoroll_ghosts ............   Passed    0.20 sec
+ 2/10 Test #472: core.pianoroll_multitrack ........   Passed    0.19 sec
+ 3/10 Test #469: core.pianoroll_layers ............   Passed    0.19 sec
+ 4/10 Test #468: core.pianoroll_viewport ..........   Passed    0.21 sec
+ 5/10 Test #470: core.pianoroll_palette ...........   Passed    0.20 sec
+ 6/10 Test #252: test_layered_roll_raster .........   Passed    0.24 sec
+ 7/10 Test #321: design.tokens ....................   Passed    0.29 sec
+ 8/10 Test #471: core.pianoroll_palette_oracle ....   Passed    0.34 sec
+ 9/10 Test #467: core.pianoroll_scene .............   Passed    0.40 sec
+10/10 Test #322: design.tokens_negative ...........   Passed    2.67 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   2.76 sec
+exit 0
+$ test_layered_roll_raster.exe (direct run, offscreen) slot results:
+PASS   : TestLayeredRollRaster::initTestCase()
+PASS   : TestLayeredRollRaster::sameCommandStream()
+PASS   : TestLayeredRollRaster::imageAndPictureIdentical()
+PASS   : TestLayeredRollRaster::pixelsMatchDrawList()
+PASS   : TestLayeredRollRaster::widgetPaintsSameList()
+PASS   : TestLayeredRollRaster::tokenThemedRender()
+PASS   : TestLayeredRollRaster::multiTrackPixelFixture()
+PASS   : TestLayeredRollRaster::widgetUsesLayerModel()
+PASS   : TestLayeredRollRaster::ghostOverlapOutlines()
+PASS   : TestLayeredRollRaster::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 15ms
+hit guarantee: OK (97920 pixels, 97860 context and 35832 active inspection candidates, 0 editable ghosts)
+outline pass: OK
+dimming: OK
+pianoroll_ghosts_check: OK
+# MG-412 Qt-free core-only build (windows-msvc-core, -j 16) and targeted tests
+# date 2026-12-01T00:44:04Z revision bdba84f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-core-debug -R "core\.pianoroll_" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc-core
+    Start 267: core.pianoroll_multitrack
+    Start 262: core.pianoroll_scene
+    Start 263: core.pianoroll_viewport
+    Start 264: core.pianoroll_layers
+    Start 266: core.pianoroll_palette_oracle
+    Start 265: core.pianoroll_palette
+    Start 268: core.pianoroll_ghosts
+1/7 Test #265: core.pianoroll_palette ...........   Passed    0.19 sec
+2/7 Test #266: core.pianoroll_palette_oracle ....   Passed    0.35 sec
+3/7 Test #264: core.pianoroll_layers ............   Passed    0.53 sec
+4/7 Test #263: core.pianoroll_viewport ..........   Passed    1.07 sec
+5/7 Test #262: core.pianoroll_scene .............   Passed    2.28 sec
+6/7 Test #268: core.pianoroll_ghosts ............   Passed    2.39 sec
+7/7 Test #267: core.pianoroll_multitrack ........   Passed    3.84 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   3.91 sec
+exit 0

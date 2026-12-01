@@ -1,0 +1,18 @@
+# MG-415 red phase: pick-list API, pitchName and describeCandidate declared as stubs; press has no ambiguity rule
+# date 2026-12-01T01:08:59Z revision 131403f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_overlap" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 478: core.pianoroll_overlap
+1/1 Test #478: core.pianoroll_overlap ...........***Failed  Required regular expression not found. Regex=[pianoroll_overlap_check: OK
+]  0.02 sec
+CHECK failed: pitchName(60) == "C4" && pitchName(61) == "C#4" && pitchName(0) == "C-1" && pitchName(127) == "G9" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3091436b3dde4677\tests\core_standalone\pianoroll_overlap_check.cpp:63)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.08 sec
+
+The following tests FAILED:
+	478 - core.pianoroll_overlap (Failed)
+Errors while running CTest
+exit 8

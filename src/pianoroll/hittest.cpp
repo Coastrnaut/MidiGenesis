@@ -19,8 +19,10 @@ const LayerView* LayerOrder::find(StableId trackId) const {
 }
 
 namespace {
+// `context` marks a non-active layer; `contextEditable` decides whether such candidates may be editable (only the
+// explicit multi-track policy allows it; inspection never does).
 void collect(const TrackItems& t, const LayerView& lv, const Viewport& vp, std::int64_t x, std::int64_t y,
-             std::vector<HitCandidate>& out) {
+             bool context, bool contextEditable, std::vector<HitCandidate>& out) {
     const int pitch = vp.pitchAtY(y);
     if (pitch < kMinPitch || pitch > kMaxPitch) return;
     std::vector<std::uint32_t> idx;
@@ -31,7 +33,8 @@ void collect(const TrackItems& t, const LayerView& lv, const Viewport& vp, std::
         if (!r.contains(x, y)) continue;
         const std::int64_t handle = std::min<std::int64_t>(kResizeHandlePx, r.w / 2);
         const bool edge = r.w >= 2 && x >= r.x + r.w - handle;
-        out.push_back({n.noteId, n.trackId, edge ? HitPart::ResizeEnd : HitPart::Body, lv.editable && !n.locked});
+        const bool editable = lv.editable && !n.locked && (!context || contextEditable);
+        out.push_back({n.noteId, n.trackId, edge ? HitPart::ResizeEnd : HitPart::Body, editable, context});
     }
 }
 }  // namespace
@@ -41,11 +44,18 @@ HitResult hitTest(const Scene& scene, const LayerOrder& order, const Viewport& v
     HitResult res;
     auto visit = [&](const LayerView& lv) {
         if (!lv.visible) return;
-        if (const TrackItems* t = scene.track(lv.trackId)) collect(*t, lv, vp, x, y, res.candidates);
+        const bool context = lv.trackId != order.active;
+        if (const TrackItems* t = scene.track(lv.trackId))
+            collect(*t, lv, vp, x, y, context, policy == HitPolicy::AllEditable, res.candidates);
     };
     const LayerView* active = order.active ? order.find(order.active) : nullptr;
     if (policy == HitPolicy::ActiveTrackOnly) {
         if (active) visit(*active);
+    } else if (policy == HitPolicy::Inspect) {
+        // MG-412: every visible layer, active first then front to back; ghosts reported as context, never editable.
+        if (active) visit(*active);
+        for (auto it = order.layers.rbegin(); it != order.layers.rend(); ++it)
+            if (it->trackId != order.active) visit(*it);
     } else {
         if (active && active->editable) visit(*active);
         for (auto it = order.layers.rbegin(); it != order.layers.rend(); ++it)

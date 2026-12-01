@@ -1,0 +1,76 @@
+# MG-411 verification: Release build (-j 16) and targeted tests
+# date 2026-12-01T00:29:53Z revision 4499668 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll_raster|design\.tokens" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 472: core.pianoroll_multitrack
+    Start 252: test_layered_roll_raster
+    Start 321: design.tokens
+    Start 322: design.tokens_negative
+    Start 467: core.pianoroll_scene
+    Start 468: core.pianoroll_viewport
+    Start 469: core.pianoroll_layers
+    Start 470: core.pianoroll_palette
+    Start 471: core.pianoroll_palette_oracle
+1/9 Test #252: test_layered_roll_raster .........   Passed    2.49 sec
+2/9 Test #472: core.pianoroll_multitrack ........   Passed    2.54 sec
+3/9 Test #321: design.tokens ....................   Passed    2.42 sec
+4/9 Test #467: core.pianoroll_scene .............   Passed    2.00 sec
+5/9 Test #468: core.pianoroll_viewport ..........   Passed    1.06 sec
+6/9 Test #469: core.pianoroll_layers ............   Passed    0.57 sec
+7/9 Test #470: core.pianoroll_palette ...........   Passed    0.08 sec
+8/9 Test #471: core.pianoroll_palette_oracle ....   Passed    0.27 sec
+9/9 Test #322: design.tokens_negative ...........   Passed    3.34 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   3.63 sec
+exit 0
+$ test_layered_roll_raster.exe (direct run, offscreen) slot results:
+PASS   : TestLayeredRollRaster::initTestCase()
+PASS   : TestLayeredRollRaster::sameCommandStream()
+PASS   : TestLayeredRollRaster::imageAndPictureIdentical()
+PASS   : TestLayeredRollRaster::pixelsMatchDrawList()
+PASS   : TestLayeredRollRaster::widgetPaintsSameList()
+PASS   : TestLayeredRollRaster::tokenThemedRender()
+PASS   : TestLayeredRollRaster::multiTrackPixelFixture()
+PASS   : TestLayeredRollRaster::widgetUsesLayerModel()
+PASS   : TestLayeredRollRaster::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 8ms
+# MG-411 Qt-free core-only build (windows-msvc-core, Debug config of the core preset, -j 16; no Qt linked) and targeted tests
+# date 2026-12-01T00:35:59Z revision 4499668 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-core-debug -R "core\.pianoroll_" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc-core
+    Start 262: core.pianoroll_scene
+    Start 263: core.pianoroll_viewport
+    Start 264: core.pianoroll_layers
+    Start 265: core.pianoroll_palette
+    Start 266: core.pianoroll_palette_oracle
+    Start 267: core.pianoroll_multitrack
+1/6 Test #265: core.pianoroll_palette ...........   Passed    0.09 sec
+2/6 Test #266: core.pianoroll_palette_oracle ....   Passed    0.17 sec
+3/6 Test #264: core.pianoroll_layers ............   Passed    0.27 sec
+4/6 Test #263: core.pianoroll_viewport ..........   Passed    0.57 sec
+5/6 Test #262: core.pianoroll_scene .............   Passed    1.22 sec
+6/6 Test #267: core.pianoroll_multitrack ........   Passed    2.14 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   2.36 sec
+exit 0
+# MG-411 research register and repo hygiene checks
+# date 2026-12-01T00:36:06Z revision 4499668 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "governance\.research|research_register|hygiene" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 265: policy.repo_hygiene
+    Start 286: governance.research_register
+    Start 289: governance.research_backlog
+    Start 290: governance.research_backlog_negative
+1/4 Test #289: governance.research_backlog ............   Passed    0.16 sec
+2/4 Test #290: governance.research_backlog_negative ...   Passed    1.29 sec
+3/4 Test #286: governance.research_register ...........   Passed    2.48 sec
+4/4 Test #265: policy.repo_hygiene ....................   Passed   22.40 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  22.44 sec
+exit 0

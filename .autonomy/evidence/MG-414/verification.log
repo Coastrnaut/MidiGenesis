@@ -1,0 +1,80 @@
+# MG-414 verification: Release build (-j 16, no warnings) and targeted tests
+# date 2026-12-01T01:04:14Z revision 8dc6be7 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll|design\.tokens|test_studio$" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+      Start 477: core.pianoroll_multiedit
+      Start 324: design.tokens_negative
+      Start 260: test_studio
+      Start 474: core.pianoroll_multitrack
+      Start 323: design.tokens
+      Start 469: core.pianoroll_scene
+      Start 476: core.pianoroll_focus
+      Start 470: core.pianoroll_viewport
+      Start 254: test_layered_roll_raster
+      Start 471: core.pianoroll_layers
+      Start 473: core.pianoroll_palette_oracle
+      Start 475: core.pianoroll_ghosts
+      Start 472: core.pianoroll_palette
+      Start 252: test_layered_roll_focus
+      Start 253: test_layered_roll_multiedit
+ 1/15 Test #254: test_layered_roll_raster .........   Passed    0.93 sec
+ 2/15 Test #260: test_studio ......................   Passed    2.39 sec
+ 3/15 Test #474: core.pianoroll_multitrack ........   Passed    2.34 sec
+ 4/15 Test #477: core.pianoroll_multiedit .........   Passed    2.43 sec
+ 5/15 Test #323: design.tokens ....................   Passed    2.32 sec
+ 6/15 Test #469: core.pianoroll_scene .............   Passed    2.00 sec
+ 7/15 Test #476: core.pianoroll_focus .............   Passed    1.44 sec
+ 8/15 Test #324: design.tokens_negative ...........   Passed    2.43 sec
+ 9/15 Test #470: core.pianoroll_viewport ..........   Passed    1.10 sec
+10/15 Test #471: core.pianoroll_layers ............   Passed    0.68 sec
+11/15 Test #473: core.pianoroll_palette_oracle ....   Passed    0.44 sec
+12/15 Test #472: core.pianoroll_palette ...........   Passed    0.09 sec
+13/15 Test #475: core.pianoroll_ghosts ............   Passed    0.27 sec
+14/15 Test #252: test_layered_roll_focus ..........   Passed    0.06 sec
+15/15 Test #253: test_layered_roll_multiedit ......   Passed    0.03 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   2.52 sec
+exit 0
+$ test_layered_roll_multiedit.exe (direct run, offscreen) slot results:
+PASS   : TestLayeredRollMultiEdit::initTestCase()
+PASS   : TestLayeredRollMultiEdit::bannerShowsScope()
+PASS   : TestLayeredRollMultiEdit::unconfirmedBulkRefusedThenConfirmed()
+PASS   : TestLayeredRollMultiEdit::keyboardBulkEditsExactUndo()
+PASS   : TestLayeredRollMultiEdit::scopeChangeNeedsReconfirmation()
+PASS   : TestLayeredRollMultiEdit::backToFocusDropsOtherTracks()
+PASS   : TestLayeredRollMultiEdit::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 2ms
+scope and texts: OK
+confirmation: OK
+gestures and keyboard: OK
+random bulk edits: OK (1200 attempts, 429 applied with exact undo, 728 stale refusals with no change)
+pianoroll_multiedit_check: OK
+# MG-414 Qt-free core-only build (windows-msvc-core, -j 16) and targeted tests
+# date 2026-12-01T01:04:27Z revision 8dc6be7 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-core-debug -R "core\.pianoroll_" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc-core
+    Start 267: core.pianoroll_multitrack
+    Start 268: core.pianoroll_ghosts
+    Start 262: core.pianoroll_scene
+    Start 263: core.pianoroll_viewport
+    Start 264: core.pianoroll_layers
+    Start 269: core.pianoroll_focus
+    Start 266: core.pianoroll_palette_oracle
+    Start 265: core.pianoroll_palette
+    Start 270: core.pianoroll_multiedit
+1/9 Test #265: core.pianoroll_palette ...........   Passed    0.09 sec
+2/9 Test #266: core.pianoroll_palette_oracle ....   Passed    0.19 sec
+3/9 Test #264: core.pianoroll_layers ............   Passed    0.27 sec
+4/9 Test #269: core.pianoroll_focus .............   Passed    0.27 sec
+5/9 Test #263: core.pianoroll_viewport ..........   Passed    0.56 sec
+6/9 Test #268: core.pianoroll_ghosts ............   Passed    1.22 sec
+7/9 Test #262: core.pianoroll_scene .............   Passed    1.24 sec
+8/9 Test #267: core.pianoroll_multitrack ........   Passed    2.13 sec
+9/9 Test #270: core.pianoroll_multiedit .........   Passed    2.65 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   2.96 sec
+exit 0
