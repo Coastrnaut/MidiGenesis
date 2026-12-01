@@ -37,6 +37,10 @@ public:
     // All visible table text, row by row (tests and screen-reader equivalents).
     QString tableText() const;
 
+signals:
+    // MG-465: a read failure for the studio alert center (assertive).
+    void statusPosted(const QString& text, bool assertive);
+
 protected:
     void showEvent(QShowEvent* e) override;
 

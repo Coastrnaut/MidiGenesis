@@ -12345,6 +12345,31 @@
       "informs": [
         "MG-464"
       ]
+    },
+    {
+      "id": "S833",
+      "category": "accessibility",
+      "title": "Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023 (Understanding WCAG 2.2, living document)",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-465 research)",
+      "claim": "Status messages - results of an action, waiting state, progress, errors - that do not change context must be programmatically determinable so assistive technology can present them without moving focus; the note says this applies generally to accessibility APIs, not only markup.",
+      "locator": "Intent; Examples of status messages; Techniques (situations A-C); note on accessibility APIs",
+      "method": "Normative standard and its informative Understanding document.",
+      "limitations": "Web-oriented; gives no desktop-specific technique; conformance of a desktop app is not claimed by passing automated checks.",
+      "provenance_license": "Paraphrased; nothing copied (W3C document).",
+      "design_hypothesis": "Composer outcomes (choice made, refused, approval waiting, errors) are posted to the studio's MG-537 alert center so they reach assistive technology without moving focus, and every composer status text says what happened and what to do next.",
+      "alternatives": "Move focus to a dialog on every result (rejected: context changes interrupt keyboard work); rely on visual status only (rejected: not exposed).",
+      "test": "tests/gui/test_composer_accessibility.cpp (alert history after composer actions; status texts).",
+      "decision": "MG-465: composer panels report outcomes as status text and through the alert center.",
+      "informs": [
+        "MG-465"
+      ]
     }
   ],
   "feature_map": {
@@ -14770,6 +14795,11 @@
     "MG-464": {
       "sources": [
         "S832"
+      ]
+    },
+    "MG-465": {
+      "sources": [
+        "S833"
       ]
     }
   },
