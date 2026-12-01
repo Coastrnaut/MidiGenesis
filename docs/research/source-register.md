@@ -5389,6 +5389,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-457 | S820 (reused: S326, S327, S398, S622) |
+| MG-458 | (reused: S310, S311, S680) |
 
 ## Excluded candidates (not counted)
 
