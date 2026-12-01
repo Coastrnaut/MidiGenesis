@@ -9,3 +9,12 @@ target_link_libraries(plan_editing_check PRIVATE mg_core)
 mg_apply_flags(plan_editing_check)
 add_test(NAME core.plan_editing COMMAND plan_editing_check)
 set_tests_properties(core.plan_editing PROPERTIES PASS_REGULAR_EXPRESSION "plan_editing_check: OK" TIMEOUT 300)
+
+# MG-453: region instructions - scope oracle (ticks across a metre change, in-scope/sounding/omitted notes, locks,
+# chords), payload holds exactly the scoped notes, field diagnostics, result patch matrix (boundary ticks, chosen notes,
+# other tracks, locks, region locks), person-only durable records, reopen, read-only, damaged records, 100k timing.
+add_executable(region_instructions_check core_standalone/region_instructions_check.cpp)
+target_link_libraries(region_instructions_check PRIVATE mg_core)
+mg_apply_flags(region_instructions_check)
+add_test(NAME core.region_instructions COMMAND region_instructions_check)
+set_tests_properties(core.region_instructions PROPERTIES PASS_REGULAR_EXPRESSION "region_instructions_check: OK" TIMEOUT 300)

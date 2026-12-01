@@ -372,6 +372,7 @@ them to be non-empty.
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
+| S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
 
 ## URL equivalences
 

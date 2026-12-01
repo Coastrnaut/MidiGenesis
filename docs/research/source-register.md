@@ -5158,6 +5158,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
 - Informs: MG-452
 
+### Round 3 region instruction source (MG-453)
+
+**S811** Ableton AG (2024 (living manual, version 12)). *Ableton Live 12 Reference Manual: MIDI Tools*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/midi-tools/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-453 research))
+
+- Claim (11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools): Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.
+- Method: Vendor documentation read for interaction conventions; no product testing.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.
+- Provenance / licence: Ableton documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.
+- Alternatives: Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).
+- Test: tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp
+- Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
+- Informs: MG-453
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5320,6 +5334,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-452 | S810 (reused: S310, S680) |
+| MG-453 | S811 (reused: S560) |
 
 ## Excluded candidates (not counted)
 

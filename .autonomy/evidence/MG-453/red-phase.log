@@ -1,0 +1,19 @@
+20463107c3b44add819bbc02097e109be883fc75
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 420: test_region_instruction_panel
+    Start 736: core.region_instructions
+1/2 Test #736: core.region_instructions .........***Failed  Required regular expression not found. Regex=[region_instructions_check: OK
+]  0.16 sec
+CHECK failed: s.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\tests\core_standalone\region_instructions_check.cpp:107)
+
+2/2 Test #420: test_region_instruction_panel ....***Failed    0.39 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.06 sec
+
+The following tests FAILED:
+	420 - test_region_instruction_panel (Failed)
+	736 - core.region_instructions (Failed)
+Errors while running CTest
