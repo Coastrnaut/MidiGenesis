@@ -1512,3 +1512,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
 
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
+
+# Round 3 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
+include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")

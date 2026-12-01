@@ -1,0 +1,19 @@
+# Round 3 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
+# every preset including core-only; the Qt panel tests live in tests/gui (globbed) and are marked serial here.
+
+# MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,
+# save before dispatch, failing saves give no ticket, reopen restores, malformed stored draft reported).
+add_executable(composer_brief_check core_standalone/composer_brief_check.cpp)
+target_link_libraries(composer_brief_check PRIVATE mg_core)
+mg_apply_flags(composer_brief_check)
+add_test(NAME core.composer_brief COMMAND composer_brief_check)
+set_tests_properties(core.composer_brief PROPERTIES PASS_REGULAR_EXPRESSION "composer_brief_check: OK" TIMEOUT 300)
+
+if(MIDIGENESIS_BUILD_QT)
+    # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
+    foreach(_mg_composer_test IN ITEMS test_brief_panel)
+        if(TEST ${_mg_composer_test})
+            set_tests_properties(${_mg_composer_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+        endif()
+    endforeach()
+endif()

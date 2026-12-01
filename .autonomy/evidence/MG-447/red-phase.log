@@ -1,0 +1,18 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc
+    Start 361: test_brief_panel
+1/2 Test #361: test_brief_panel .................Exit code 0xc0000409***Exception:   0.25 sec
+
+    Start 775: core.composer_brief
+2/2 Test #775: core.composer_brief ..............***Failed  Required regular expression not found. Regex=[composer_brief_check: OK
+]  0.04 sec
+CHECK failed: !t.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\core_standalone\composer_brief_check.cpp:67)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.47 sec
+
+The following tests FAILED:
+	361 - test_brief_panel (Exit code 0xc0000409)
+	775 - core.composer_brief (Failed)
+Errors while running CTest
