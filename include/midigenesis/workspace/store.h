@@ -327,6 +327,21 @@ struct ProviderTranscriptRecord {
     std::string ciphertext;  // protected bytes only
 };
 
+// ---------------- MG-450 prompt history (migration 0008) ----------------
+// One request the person started from a brief: source plan | quick_start | reuse, the branch and its head version at
+// that moment, the brief description and its canonical text. An erased entry keeps the row with empty texts and the
+// erase time (secure_delete overwrites the old bytes); nothing else references or depends on it.
+struct PromptRecord {
+    std::int64_t seq = 0;  // assigned by the store
+    BranchId branch;
+    RevisionId revision;
+    std::string source;
+    std::string promptText;  // <= 16384 bytes
+    std::string briefJson;   // <= 65536 bytes
+    UtcTime createdAt;
+    std::optional<UtcTime> erasedAt;
+};
+
 // ---------------- MG-347 backup inventory ----------------
 struct SnapshotInventory {
     int schemaVersion = 0;
@@ -404,6 +419,15 @@ public:
     virtual Result<SnapshotInventory> inventory() {
         return Result<SnapshotInventory>::fail("ws.store.not_supported", "this store cannot list its contents");
     }
+
+    // MG-450 prompt history (seq order). Stores without it report ws.store.not_supported.
+    virtual Result<std::vector<PromptRecord>> promptHistory() {
+        return Result<std::vector<PromptRecord>>::fail("ws.store.not_supported", "this store has no prompt history");
+    }
+    virtual Result<std::optional<PromptRecord>> promptEntry(std::int64_t seq) {
+        (void)seq;
+        return Result<std::optional<PromptRecord>>::fail("ws.store.not_supported", "this store has no prompt history");
+    }
 };
 
 class StoreTransaction : public StoreReader {
@@ -457,6 +481,18 @@ public:
         (void)value;
         (void)at;
         return Status::fail("ws.store.unsupported", "this store keeps no view preferences");
+    }
+    // MG-450. insertPrompt checks the source, sizes and references (ws.store.constraint) and returns the new seq;
+    // erasePrompt overwrites and clears the texts of a live entry and sets erasedAt (unknown or already erased:
+    // ws.store.constraint). Stores without a prompt history report ws.store.not_supported.
+    virtual Result<std::int64_t> insertPrompt(const PromptRecord& r) {
+        (void)r;
+        return Result<std::int64_t>::fail("ws.store.not_supported", "this store has no prompt history");
+    }
+    virtual Status erasePrompt(std::int64_t seq, UtcTime at) {
+        (void)seq;
+        (void)at;
+        return Status::fail("ws.store.not_supported", "this store has no prompt history");
     }
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;

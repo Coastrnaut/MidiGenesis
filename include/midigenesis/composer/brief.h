@@ -1,0 +1,110 @@
+#pragma once
+// Natural-language song brief (MG-447). Contract: specs/447-mg-447-natural-language-brief/contracts/brief.md.
+// The musician's free-text prompt plus optional structured fields (genre, mood, tempo, meter, duration, instruments,
+// constraints) in one strict versioned record "mg.composer.brief/1" (canonical JSON, sorted keys, exact round trip).
+// The brief is user-authored intent kept in the song workspace's checkpoint draft bundle (key "composer.brief") of the
+// branch being edited; it never becomes part of an accepted version by itself and never contains credentials.
+// Editing only marks the draft dirty (the periodic checkpoint keeps it); nothing here dispatches. saveForDispatch() is
+// the only way to obtain a BriefTicket: it validates, refuses artist/work imitation, stores the exact canonical text
+// as a checkpoint draft, re-reads it and only then returns the ticket; a caller hands work to an algorithm or provider
+// only with a ticket (autocreator.md section 5, commit protocol item 1: the brief is committed before any request).
+// Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::composer {
+
+inline constexpr const char* kBriefSchema = "mg.composer.brief/1";
+inline constexpr const char* kBriefDraftKey = "composer.brief";
+inline constexpr std::size_t kMaxPromptBytes = 16384;  // same as the durable session brief (MG-359)
+inline constexpr std::size_t kMaxGenreBytes = 64;
+inline constexpr std::size_t kMaxMoodBytes = 128;
+inline constexpr std::size_t kMaxInstruments = 16;
+inline constexpr std::size_t kMaxInstrumentBytes = 64;
+inline constexpr std::size_t kMaxConstraints = 32;
+inline constexpr std::size_t kMaxConstraintBytes = 300;
+inline constexpr double kMinBriefTempo = 20.0, kMaxBriefTempo = 300.0;
+inline constexpr double kMinBriefSeconds = 2.0, kMaxBriefSeconds = 1200.0;
+
+struct Meter {
+    int numerator = 4;
+    int denominator = 4;
+    bool operator==(const Meter&) const = default;
+};
+
+struct SongBrief {
+    std::string prompt;  // free text, may be empty
+    std::optional<std::string> genre;  // gen::genrePresets() id (case-insensitive)
+    std::optional<std::string> mood;
+    std::optional<double> tempo;            // BPM 20..300
+    std::optional<Meter> meter;             // 1..32 / 1,2,4,8,16,32
+    std::optional<double> durationSeconds;  // 2..1200
+    std::vector<std::string> instruments;   // <= 16, each 1..64 bytes
+    std::vector<std::string> constraints;   // <= 32, each 1..300 bytes
+    bool operator==(const SongBrief&) const = default;
+};
+
+// True when the prompt is blank (spaces only) and no structured field is set.
+bool briefIsEmpty(const SongBrief& b);
+
+// ---------------- text form ----------------
+Json briefToJson(const SongBrief& b);
+std::string canonicalBriefText(const SongBrief& b);  // briefToJson(b).dump()
+std::string briefHash(const SongBrief& b);           // sha256Hex(canonicalBriefText(b))
+// Strict parse. Errors: composer.brief.json (not JSON / not an object), composer.brief.schema (missing or other
+// schema), composer.brief.unknown (unknown key), composer.brief.field (wrong type), composer.brief.limit (text or list
+// over its size bound, invalid UTF-8). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
+// briefIssues().
+Result<SongBrief> parseBrief(std::string_view text);
+
+// ---------------- validation ----------------
+struct BriefIssue {
+    std::string field;    // prompt | genre | mood | tempo | meter | duration_seconds | instruments | constraints
+    std::string code;     // composer.brief.<field>
+    std::string message;  // one sentence for the person
+};
+// Every range/content problem in field order (control characters, key-shaped text, unknown genre, ranges, sizes).
+std::vector<BriefIssue> briefIssues(const SongBrief& b);
+// The first issue as an error; ok when there is none.
+Status validateBrief(const SongBrief& b);
+// The phrase that asks to imitate an artist or a work (MG-249 detector) in the prompt, mood or constraints.
+std::optional<std::string> briefArtistReference(const SongBrief& b);
+// Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,
+// duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
+orch::CompositionBrief toCompositionBrief(const SongBrief& b);
+
+// ---------------- save before dispatch ----------------
+struct BriefTicket {
+    std::string text;    // canonical brief text exactly as stored
+    std::string hash;    // sha256Hex(text)
+    std::string branch;  // branch whose draft bundle holds it
+    ws::CheckpointId checkpoint;  // checkpoint that stored it
+};
+
+// Stores (key, text) durably and returns the checkpoint written.
+using BriefSaver = std::function<Result<ws::CheckpointRecord>(const std::string& key, const std::string& text)>;
+// Re-reads the stored draft of `key` (nullopt when absent).
+using BriefReader = std::function<Result<std::optional<std::string>>(const std::string& key)>;
+
+// validate -> artist check -> save -> re-read and compare -> ticket. Errors: composer.brief.empty,
+// composer.brief.<field>, composer.brief.artist_reference, composer.brief.save (the store refused; message names the
+// store error), composer.brief.verify (re-read missing or different). No ticket means nothing may be dispatched.
+Result<BriefTicket> saveForDispatch(const SongBrief& b, std::string branch, const BriefSaver& save, const BriefReader& reread);
+// Workspace form: saver = ws::saveDraft(service, branch, key, text, Manual) (one checkpoint transaction), reader =
+// ws::latestDrafts(service, branch).
+Result<BriefTicket> saveForDispatch(ws::WorkspaceService& service, std::string_view branch, const SongBrief& b);
+
+// The brief stored in the latest checkpoint drafts of `branch`: nullopt when none. Errors: composer.brief.stored (the
+// stored text is not a readable brief; it is left untouched), service errors.
+Result<std::optional<SongBrief>> loadBriefDraft(ws::WorkspaceService& service, std::string_view branch);
+
+}  // namespace mg::composer

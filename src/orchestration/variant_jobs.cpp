@@ -1,0 +1,604 @@
+// Variant jobs (MG-457). See include/midigenesis/orchestration/variant_jobs.h and
+// specs/457-mg-457-candidate-generation-ui/contracts/variant-jobs.md.
+#include "midigenesis/orchestration/variant_jobs.h"
+
+#include <algorithm>
+#include <chrono>
+#include <set>
+
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/task_assignment.h"
+
+namespace mg::orch {
+
+namespace {
+
+Error fail(const std::string& code, std::string message) { return Error{code, std::move(message)}; }
+
+inline constexpr std::size_t kMaxEventsScanned = 200000;
+
+bool validEngineLabel(std::string_view e) {
+    if (e.empty() || e.size() > 32) return false;
+    for (char c : e) {
+        const bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == ':' || c == '-';
+        if (!ok) return false;
+    }
+    return true;
+}
+
+const Track* trackByName(const Composition& c, std::string_view name) {
+    for (const auto& t : c.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+Json specToJson(const VariantJobSpec& s, const std::string& actor) {
+    Json j = Json::object();
+    j["schema"] = kVariantJobSchema;
+    j["task"] = s.task.str();
+    j["count"] = s.count;
+    j["baseSeed"] = static_cast<std::int64_t>(s.baseSeed);
+    Json seeds = Json::array();
+    for (int i = 0; i < s.count; ++i) seeds.push(static_cast<std::int64_t>(s.baseSeed + static_cast<std::uint64_t>(i)));
+    j["seeds"] = seeds;
+    Json tracks = Json::array();
+    for (const auto& t : s.tracks) tracks.push(t);
+    j["tracks"] = tracks;
+    j["engine"] = s.engine;
+    j["providerProfile"] = s.providerProfile;
+    j["model"] = s.model;
+    j["mock"] = s.mock;
+    j["tokensPerVariant"] = s.tokensPerVariant;
+    Json l = Json::object();
+    l["maxRequests"] = s.limits.maxRequests;
+    l["maxTokens"] = s.limits.maxTokens;
+    l["maxSeconds"] = s.limits.maxSeconds;
+    j["limits"] = l;
+    j["actor"] = actor;
+    return j;
+}
+
+Result<VariantJobSpec> specFromJson(const Json& j) {
+    if (!j.isObject() || j["schema"].asString() != kVariantJobSchema) return fail("orch.variant.record", "not a variant job record");
+    VariantJobSpec s;
+    auto task = ws::TaskId::parse(j["task"].asString());
+    if (!task.ok()) return fail("orch.variant.record", "job record names no valid task");
+    s.task = task.value();
+    s.count = static_cast<int>(j["count"].asInt(-1));
+    s.baseSeed = static_cast<std::uint64_t>(j["baseSeed"].asInt(-1));
+    if (!j["tracks"].isArray()) return fail("orch.variant.record", "job record has no track list");
+    for (const auto& t : j["tracks"].asArray()) s.tracks.push_back(t.asString());
+    s.engine = j["engine"].asString();
+    s.providerProfile = j["providerProfile"].asString();
+    s.model = j["model"].asString();
+    s.mock = j["mock"].asBool();
+    s.tokensPerVariant = j["tokensPerVariant"].asInt(-1);
+    s.limits.maxRequests = j["limits"]["maxRequests"].asInt(-1);
+    s.limits.maxTokens = j["limits"]["maxTokens"].asInt(-1);
+    s.limits.maxSeconds = j["limits"]["maxSeconds"].asInt(-1);
+    if (auto v = validateVariantSpec(s); !v.ok()) return fail("orch.variant.record", "stored job record is invalid: " + v.error().message);
+    return s;
+}
+
+Json resultToJson(const ws::EventId& job, const VariantResult& r) {
+    Json j = Json::object();
+    j["schema"] = kVariantResultSchema;
+    j["job"] = job.str();
+    j["index"] = r.index;
+    j["seed"] = static_cast<std::int64_t>(r.seed);
+    j["outcome"] = std::string(variantOutcomeName(r.outcome));
+    if (!r.candidate.empty()) j["candidate"] = r.candidate;
+    j["created"] = r.created;
+    if (r.sameAs) j["sameAs"] = *r.sameAs;
+    if (!r.code.empty()) j["code"] = r.code;
+    j["requests"] = r.requests;
+    j["tokens"] = r.tokens ? Json(*r.tokens) : Json(nullptr);
+    j["countedTokens"] = r.countedTokens;
+    j["elapsedMs"] = r.elapsedMs;
+    return j;
+}
+
+std::optional<VariantOutcome> outcomeFromName(std::string_view n) {
+    if (n == "stored") return VariantOutcome::Stored;
+    if (n == "refused") return VariantOutcome::Refused;
+    if (n == "failed") return VariantOutcome::Failed;
+    if (n == "not_run") return VariantOutcome::NotRun;
+    return std::nullopt;
+}
+
+Result<VariantResult> resultFromJson(const Json& j) {
+    VariantResult r;
+    r.index = static_cast<int>(j["index"].asInt(-1));
+    r.seed = static_cast<std::uint64_t>(j["seed"].asInt(0));
+    auto o = outcomeFromName(j["outcome"].asString());
+    if (!o) return fail("orch.variant.record", "variant result with an unknown outcome");
+    r.outcome = *o;
+    r.candidate = j["candidate"].asString();
+    r.created = j["created"].asBool();
+    if (j.contains("sameAs")) r.sameAs = static_cast<int>(j["sameAs"].asInt());
+    r.code = j["code"].asString();
+    r.requests = j["requests"].asInt();
+    if (j["tokens"].isInt()) r.tokens = j["tokens"].asInt();
+    r.countedTokens = j["countedTokens"].asInt();
+    r.elapsedMs = j["elapsedMs"].asInt();
+    if (r.outcome == VariantOutcome::Stored && r.candidate.empty()) return fail("orch.variant.record", "stored variant without candidate");
+    return r;
+}
+
+// Builds the view of job `id` from the task's events (oldest first).
+Result<VariantJobView> buildView(const ws::EventId& id, const std::vector<ws::EventRecord>& events) {
+    VariantJobView v;
+    bool found = false;
+    for (const auto& e : events) {
+        if (e.kind != kVariantJobEvent || e.id != id) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok()) return fail("orch.variant.record", "unreadable job record");
+        auto spec = specFromJson(j.value());
+        if (!spec.ok()) return spec.error();
+        v.id = id;
+        v.spec = spec.value();
+        v.actor = j.value()["actor"].asString();
+        v.at = e.createdAt;
+        found = true;
+    }
+    if (!found) return fail("orch.variant.unknown_job", "no variant job " + id.str());
+    v.rows.resize(static_cast<std::size_t>(v.spec.count));
+    for (int i = 0; i < v.spec.count; ++i) {
+        v.rows[static_cast<std::size_t>(i)].index = i;
+        v.rows[static_cast<std::size_t>(i)].seed = v.spec.baseSeed + static_cast<std::uint64_t>(i);
+    }
+    bool started = false;
+    const std::string idText = id.str();
+    for (const auto& e : events) {
+        if (e.kind != kVariantStartEvent && e.kind != kVariantResultEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || j.value()["job"].asString() != idText) continue;
+        const auto index = j.value()["index"].asInt(-1);
+        if (index < 0 || index >= v.spec.count) return fail("orch.variant.record", "variant record outside the job");
+        auto& row = v.rows[static_cast<std::size_t>(index)];
+        if (e.kind == kVariantStartEvent) {
+            started = true;
+            if (!row.result) row.state = VariantRowState::Interrupted;
+            continue;
+        }
+        if (row.result) return fail("orch.variant.record", "two results for one variant");
+        auto r = resultFromJson(j.value());
+        if (!r.ok()) return r.error();
+        if (r.value().index != index) return fail("orch.variant.record", "variant result index mismatch");
+        row.result = r.value();
+        switch (r.value().outcome) {
+            case VariantOutcome::Stored: row.state = VariantRowState::Stored; break;
+            case VariantOutcome::Refused: row.state = VariantRowState::Refused; break;
+            case VariantOutcome::Failed: row.state = VariantRowState::Failed; break;
+            case VariantOutcome::NotRun: row.state = VariantRowState::NotRun; break;
+        }
+    }
+    bool missing = false, stopped = false;
+    for (const auto& row : v.rows) {
+        if (!row.result) {
+            missing = true;
+            continue;
+        }
+        v.usage.requests += row.result->requests;
+        v.usage.countedTokens += row.result->countedTokens;
+        v.usage.elapsedMs += row.result->elapsedMs;
+        if (!row.result->tokens && row.result->outcome != VariantOutcome::NotRun) ++v.usage.unknownTokenVariants;
+        if (row.result->outcome == VariantOutcome::NotRun) {
+            stopped = true;
+            if (v.stopCode.empty()) v.stopCode = row.result->code;
+        }
+    }
+    if (missing)
+        v.state = started ? VariantJobState::Interrupted : VariantJobState::Requested;
+    else
+        v.state = stopped ? VariantJobState::Stopped : VariantJobState::Complete;
+    return v;
+}
+
+std::string limitWord(std::string_view code) {
+    if (code == "limit.requests") return "request limit";
+    if (code == "limit.tokens") return "token limit";
+    if (code == "limit.time") return "time limit";
+    if (code == "cancelled") return "cancelled";
+    return std::string(code);
+}
+
+// The session view of a task; the read snapshot is closed before returning (no reader stays open across writes).
+Result<SessionView> sessionOfTask(ws::WorkspaceService& song, SessionService& sessions, const ws::TaskId& task) {
+    ws::SessionId session;
+    {
+        auto reader = song.store().read();
+        if (!reader.ok()) return reader.error();
+        auto row = reader.value()->task(task);
+        if (!row.ok()) return row.error();
+        if (!row.value()) return fail("orch.session.not_found", "no task " + task.str());
+        session = row.value()->session;
+    }
+    return sessions.load(session);
+}
+
+}  // namespace
+
+std::string_view variantOutcomeName(VariantOutcome o) {
+    switch (o) {
+        case VariantOutcome::Stored: return "stored";
+        case VariantOutcome::Refused: return "refused";
+        case VariantOutcome::Failed: return "failed";
+        case VariantOutcome::NotRun: return "not_run";
+    }
+    return "failed";
+}
+
+std::string_view variantRowStateName(VariantRowState s) {
+    switch (s) {
+        case VariantRowState::NotRunYet: return "not_run_yet";
+        case VariantRowState::Interrupted: return "interrupted";
+        case VariantRowState::Stored: return "stored";
+        case VariantRowState::Refused: return "refused";
+        case VariantRowState::Failed: return "failed";
+        case VariantRowState::NotRun: return "not_run";
+    }
+    return "not_run_yet";
+}
+
+std::string_view variantJobStateName(VariantJobState s) {
+    switch (s) {
+        case VariantJobState::Requested: return "requested";
+        case VariantJobState::Interrupted: return "interrupted";
+        case VariantJobState::Complete: return "complete";
+        case VariantJobState::Stopped: return "stopped";
+    }
+    return "requested";
+}
+
+Status validateVariantSpec(const VariantJobSpec& s) {
+    if (s.count < 1 || s.count > kMaxVariants) return fail("orch.variant.count", "the number of variants must be 1 to 8");
+    if (s.baseSeed > kMaxVariantSeed - static_cast<std::uint64_t>(s.count - 1))
+        return fail("orch.variant.seed", "the seed must be 0 to 2^53-1 for every variant (base + index)");
+    if (s.tracks.empty() || s.tracks.size() > kMaxVariantTracks) return fail("orch.variant.tracks", "choose 1 to 8 tracks");
+    std::set<std::string> seen;
+    for (const auto& t : s.tracks) {
+        if (t.empty() || t.size() > kMaxTrackNameBytes) return fail("orch.variant.tracks", "track names are 1 to 64 bytes");
+        if (!seen.insert(t).second) return fail("orch.variant.tracks", "track '" + t + "' is listed twice");
+    }
+    if (!validEngineLabel(s.engine)) return fail("orch.variant.engine", "the engine label is 1 to 32 characters a-z 0-9 _ . : -");
+    if (s.model.size() > 128) return fail("orch.variant.engine", "the model label is limited to 128 bytes");
+    if (!isValidProviderProfileId(s.providerProfile)) return fail("orch.variant.profile", "not a provider profile id");
+    if (!s.providerBacked() && s.providerProfile != kOfflineProfile)
+        return fail("orch.variant.profile", "the native engine runs offline (profile 'offline')");
+    if (s.providerBacked() && s.providerProfile == kOfflineProfile)
+        return fail("orch.variant.profile", "a provider engine needs a provider profile");
+    if (s.limits.maxRequests < 0 || s.limits.maxRequests > kMaxVariantRequests) return fail("orch.variant.limits", "request limit 0..10000");
+    if (s.limits.maxTokens < 0 || s.limits.maxTokens > kMaxVariantTokens) return fail("orch.variant.limits", "token limit 0..10^12");
+    if (s.limits.maxSeconds < 0 || s.limits.maxSeconds > kMaxVariantSeconds) return fail("orch.variant.limits", "time limit 0..604800 seconds");
+    if (s.tokensPerVariant < 0 || s.tokensPerVariant > kMaxTokensPerVariant)
+        return fail("orch.variant.limits", "tokens per variant 0..10^9");
+    return okStatus();
+}
+
+int VariantJobView::stored() const {
+    int n = 0;
+    for (const auto& r : rows)
+        if (r.state == VariantRowState::Stored) ++n;
+    return n;
+}
+
+int VariantJobView::remaining() const {
+    int n = 0;
+    for (const auto& r : rows)
+        if (!r.result) ++n;
+    return n;
+}
+
+std::string variantLimitsText(const VariantJobSpec& s) {
+    std::string t = std::to_string(s.count) + (s.count == 1 ? " variant" : " variants") + ", seeds " + std::to_string(s.baseSeed) + ".." +
+                    std::to_string(s.baseSeed + static_cast<std::uint64_t>(s.count - 1)) + ". ";
+    if (!s.providerBacked()) {
+        t += "Engine: offline native engine; no provider request is made, so request and token limits do not apply. ";
+    } else {
+        t += "Engine: " + s.engine + (s.mock ? " (mock)" : "") + ". Requests: at most " + std::to_string(s.limits.maxRequests) + ". ";
+        t += "Tokens: " + (s.limits.maxTokens == 0 ? std::string("no limit") : "at most " + std::to_string(s.limits.maxTokens)) +
+             " (unknown usage counts as " + std::to_string(s.tokensPerVariant) + " per variant). ";
+    }
+    t += "Time: " + (s.limits.maxSeconds == 0 ? std::string("no limit") : "at most " + std::to_string(s.limits.maxSeconds) + " s") + ".";
+    return t;
+}
+
+std::string variantLimitsText(const VariantJobView& v) {
+    const auto& s = v.spec;
+    std::string t = std::to_string(v.stored()) + " of " + std::to_string(s.count) + " variants stored; ";
+    t += std::to_string(v.remaining()) + " without result. ";
+    if (!s.providerBacked()) {
+        t += "Engine: offline native engine; no provider request is made. ";
+    } else {
+        t += "Requests " + std::to_string(v.usage.requests) + " of " + std::to_string(s.limits.maxRequests) + ". ";
+        t += "Tokens counted " + std::to_string(v.usage.countedTokens) +
+             (s.limits.maxTokens == 0 ? std::string(" (no limit)") : " of " + std::to_string(s.limits.maxTokens));
+        if (v.usage.unknownTokenVariants > 0)
+            t += "; usage unknown for " + std::to_string(v.usage.unknownTokenVariants) + " variant(s), counted at the reservation";
+        t += ". ";
+    }
+    const std::int64_t seconds = (v.usage.elapsedMs + 999) / 1000;
+    t += "Time " + std::to_string(seconds) + " s" + (s.limits.maxSeconds == 0 ? std::string(" (no limit)") : " of " + std::to_string(s.limits.maxSeconds) + " s") + ".";
+    if (!v.stopCode.empty()) t += " Stopped: " + limitWord(v.stopCode) + ".";
+    return t;
+}
+
+VariantGenerator nativeVariantGenerator() {
+    return [](const VariantWork& w) -> Result<VariantProduct> {
+        Composition copy = w.base.envelope.score;
+        edit::RegenSpec spec;
+        for (const auto& name : w.tracks) {
+            const Track* t = trackByName(copy, name);
+            if (!t) return fail("orch.variant.tracks", "track '" + name + "' is not in the base version");
+            spec.tracks.push_back(t->id);
+        }
+        if (w.scope.wholeSong) {
+            spec.startBar = 0;
+            spec.endBar = std::max(1, copy.totalBars());
+        } else {
+            spec.startBar = w.scope.fromBar - 1;
+            spec.endBar = w.scope.toBar;
+        }
+        spec.seed = w.seed;
+        auto rep = edit::regenerateRegion(copy, spec);
+        if (!rep.ok()) return rep.error();
+        const NotePatch patch = patchBetween(w.base.envelope.score, copy);
+        VariantProduct p;
+        p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + " (native selective regeneration).", {}, patch);
+        p.requests = 0;
+        p.tokens = 0;
+        return p;
+    };
+}
+
+VariantJobService::VariantJobService(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)
+    : song_(&song), sessions_(&sessions), ids_(&ids), clock_(std::move(clock)) {}
+
+ws::UtcTime VariantJobService::now() const { return clock_ ? clock_() : ws::utcNow(); }
+
+Status VariantJobService::append(const ws::TaskId& task, const char* kind, const Json& payload) {
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, task.str(), payload.dump(), now()}); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Status VariantJobService::checkAllowed(const ws::TaskId& task) {
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only; variants cannot be generated");
+    auto view = sessionOfTask(*song_, *sessions_, task);
+    if (!view.ok()) return view.error();
+    const auto& rec = view.value().record;
+    if (rec.status == ws::SessionStatus::Paused) return fail("orch.session.paused", "the session is paused; resume it first");
+    if (rec.status == ws::SessionStatus::Interrupted)
+        return fail("orch.session.interrupted", "the session was interrupted; resume it first");
+    if (rec.status == ws::SessionStatus::Cancelled || rec.status == ws::SessionStatus::Completed)
+        return fail("orch.session.closed", "the session is closed");
+    const auto* t = view.value().task(task);
+    if (!t) return fail("orch.session.not_found", "no task " + task.str());
+    if (isFinalTaskState(t->state))
+        return fail("orch.variant.task_final", "the task is " + std::string(taskStateName(t->state)) + "; it takes no new variants");
+    return okStatus();
+}
+
+Result<VariantJobView> VariantJobService::request(const VariantJobSpec& spec, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.variant.not_permitted", "only the person requests variants");
+    if (auto s = validateVariantSpec(spec); !s.ok()) return s.error();
+    if (auto s = checkAllowed(spec.task); !s.ok()) return s.error();
+    auto view = sessionOfTask(*song_, *sessions_, spec.task);
+    if (!view.ok()) return view.error();
+    const auto* t = view.value().task(spec.task);
+    auto base = song_->snapshotAt(t->assignment.baseRevision.str());
+    if (!base.ok()) return base.error();
+    const auto& scopeTracks = t->assignment.scope.tracks;
+    for (const auto& name : spec.tracks) {
+        const Track* tr = trackByName(base.value().envelope.score, name);
+        if (!tr) return fail("orch.variant.tracks", "track '" + name + "' does not exist in the task's base version");
+        if (tr->locked) return fail("orch.variant.tracks", "track '" + name + "' is locked");
+        if (!scopeTracks.empty() && std::find(scopeTracks.begin(), scopeTracks.end(), name) == scopeTracks.end())
+            return fail("orch.variant.tracks", "track '" + name + "' is outside the task scope");
+    }
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    {
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error();
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kVariantJobEvent, spec.task.str(), specToJson(spec, actor.label()).dump(), now()});
+            !s.ok())
+            return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    }
+    return load(eid.value());
+}
+
+Result<ws::TaskId> VariantJobService::taskOfJob(const ws::EventId& job) {
+    auto reader = song_->store().read();
+    if (!reader.ok()) return reader.error();
+    auto evs = reader.value()->events(kMaxEventsScanned);
+    if (!evs.ok()) return evs.error();
+    for (const auto& e : evs.value()) {
+        if (e.id != job) continue;
+        if (e.kind != kVariantJobEvent || !e.subject) return fail("orch.variant.unknown_job", job.str() + " is not a variant job");
+        auto t = ws::TaskId::parse(*e.subject);
+        if (!t.ok()) return fail("orch.variant.record", "job record with an invalid subject");
+        return t.value();
+    }
+    return fail("orch.variant.unknown_job", "no variant job " + job.str());
+}
+
+Result<VariantJobView> VariantJobService::load(const ws::EventId& job) {
+    auto task = taskOfJob(job);
+    if (!task.ok()) return task.error();
+    auto reader = song_->store().read();
+    if (!reader.ok()) return reader.error();
+    auto evs = reader.value()->eventsFor(task.value().str());
+    if (!evs.ok()) return evs.error();
+    return buildView(job, evs.value());
+}
+
+Result<std::vector<VariantJobView>> VariantJobService::list(const ws::TaskId& task) {
+    auto reader = song_->store().read();
+    if (!reader.ok()) return reader.error();
+    auto evs = reader.value()->eventsFor(task.str());
+    if (!evs.ok()) return evs.error();
+    std::vector<VariantJobView> out;
+    for (const auto& e : evs.value()) {
+        if (e.kind != kVariantJobEvent) continue;
+        auto v = buildView(e.id, evs.value());
+        if (!v.ok()) return v.error();
+        out.push_back(std::move(v).take());
+    }
+    return out;
+}
+
+Status VariantJobService::writeNotRun(const VariantJobView& job, const std::string& code) {
+    for (const auto& row : job.rows) {
+        if (row.result) continue;
+        // An interrupted provider variant keeps its state for the person's decision (it may have been charged).
+        if (row.state == VariantRowState::Interrupted && job.spec.providerBacked()) continue;
+        VariantResult r;
+        r.index = row.index;
+        r.seed = row.seed;
+        r.outcome = VariantOutcome::NotRun;
+        r.code = code;
+        r.tokens = 0;
+        if (auto s = append(job.spec.task, kVariantResultEvent, resultToJson(job.id, r)); !s.ok()) return s;
+    }
+    return okStatus();
+}
+
+Status VariantJobService::cancelRemaining(const ws::EventId& job, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.variant.not_permitted", "only the person cancels variants");
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only");
+    auto v = load(job);
+    if (!v.ok()) return v.error();
+    return writeNotRun(v.value(), "cancelled");
+}
+
+Result<std::optional<VariantWork>> VariantJobService::next(const ws::EventId& job, const TaskActor& actor, const VariantRunOptions& options) {
+    using R = Result<std::optional<VariantWork>>;
+    if (actor.kind != TaskActorKind::User) return fail("orch.variant.not_permitted", "only the person runs variants");
+    auto v = load(job);
+    if (!v.ok()) return v.error();
+    const auto& view = v.value();
+    if (auto s = checkAllowed(view.spec.task); !s.ok()) return s.error();
+    const VariantRow* pick = nullptr;
+    for (const auto& row : view.rows) {
+        if (row.result) continue;
+        if (row.state == VariantRowState::Interrupted && view.spec.providerBacked() && !options.acknowledgeCharged) continue;
+        pick = &row;
+        break;
+    }
+    if (!pick) return R(std::optional<VariantWork>{});
+    const auto& spec = view.spec;
+    std::string stop;
+    if (options.cancelled && options.cancelled())
+        stop = "cancelled";
+    else if (spec.limits.maxSeconds > 0 && view.usage.elapsedMs >= spec.limits.maxSeconds * 1000)
+        stop = "limit.time";
+    else if (spec.providerBacked() && view.usage.requests >= spec.limits.maxRequests)
+        stop = "limit.requests";
+    else if (spec.limits.maxTokens > 0 && view.usage.countedTokens + spec.tokensPerVariant > spec.limits.maxTokens)
+        stop = "limit.tokens";
+    if (!stop.empty()) {
+        if (auto s = writeNotRun(view, stop); !s.ok()) return s.error();
+        return R(std::optional<VariantWork>{});
+    }
+    auto session = sessionOfTask(*song_, *sessions_, spec.task);
+    if (!session.ok()) return session.error();
+    const auto* t = session.value().task(spec.task);
+    if (!t) return fail("orch.session.not_found", "no task " + spec.task.str());
+    auto base = song_->snapshotAt(t->assignment.baseRevision.str());
+    if (!base.ok()) return base.error();
+    Json start = Json::object();
+    start["schema"] = kVariantStartSchema;
+    start["job"] = job.str();
+    start["index"] = pick->index;
+    start["seed"] = static_cast<std::int64_t>(pick->seed);
+    if (auto s = append(spec.task, kVariantStartEvent, start); !s.ok()) return s.error();
+    VariantWork w;
+    w.job = job;
+    w.index = pick->index;
+    w.seed = pick->seed;
+    w.rerun = pick->state == VariantRowState::Interrupted;
+    w.base = std::move(base).take();
+    w.scope = ingestScopeOf(t->assignment);
+    w.tracks = spec.tracks;
+    w.role = t->assignment.role;
+    w.remainingRequests = spec.providerBacked() ? spec.limits.maxRequests - view.usage.requests : 0;
+    w.remainingTokens = spec.limits.maxTokens > 0 ? spec.limits.maxTokens - view.usage.countedTokens : -1;
+    return R(std::optional<VariantWork>(std::move(w)));
+}
+
+Result<VariantResult> VariantJobService::finish(const VariantWork& work, const Result<VariantProduct>& product, std::int64_t elapsedMs) {
+    auto v = load(work.job);
+    if (!v.ok()) return v.error();
+    const auto& view = v.value();
+    const auto& spec = view.spec;
+    if (work.index < 0 || work.index >= spec.count) return fail("orch.variant.record", "variant index outside the job");
+    if (view.rows[static_cast<std::size_t>(work.index)].result) return fail("orch.variant.record", "the variant already has a result");
+    VariantResult r;
+    r.index = work.index;
+    r.seed = work.seed;
+    r.elapsedMs = std::max<std::int64_t>(0, elapsedMs);
+    if (!product.ok()) {
+        r.outcome = VariantOutcome::Failed;
+        r.code = product.error().code;
+        // A failed provider variant may still have sent its request: counted conservatively.
+        r.requests = spec.providerBacked() ? 1 : 0;
+        if (!spec.providerBacked()) r.tokens = 0;
+    } else {
+        const auto& p = product.value();
+        r.requests = p.requests;
+        r.tokens = p.tokens;
+        auto ir = ingestRoleResultJson(work.base.envelope.score, work.scope, p.roleResult);
+        if (ir.outcome == IngestOutcome::Quarantined) {
+            r.outcome = VariantOutcome::Refused;
+            r.code = ir.issues.empty() ? "ingest.refused" : ir.issues.front().code;
+        } else if (ir.outcome == IngestOutcome::Summarized || ir.patch.empty()) {
+            r.outcome = VariantOutcome::Refused;
+            r.code = "ingest.no_change";
+        } else {
+            CandidateStoreOptions opts;
+            opts.requireTaskRow = true;
+            auto stored = storeIngestedCandidate(*song_, *ids_, spec.task, CandidateProvenance{work.role, spec.providerProfile, spec.model, spec.mock},
+                                                 work.base, ir, now(), opts);
+            if (!stored.ok()) return stored.error();
+            r.outcome = VariantOutcome::Stored;
+            r.candidate = stored.value().recordHash;
+            r.created = stored.value().created;
+            for (const auto& row : view.rows) {
+                if (row.index >= work.index || !row.result) continue;
+                if (row.result->outcome == VariantOutcome::Stored && row.result->candidate == r.candidate) {
+                    r.sameAs = row.index;
+                    break;
+                }
+            }
+        }
+    }
+    r.countedTokens = r.tokens ? *r.tokens : spec.tokensPerVariant;
+    if (auto s = append(spec.task, kVariantResultEvent, resultToJson(work.job, r)); !s.ok()) return s.error();
+    return r;
+}
+
+Result<VariantJobView> VariantJobService::run(const ws::EventId& job, const VariantGenerator& generator, const TaskActor& actor,
+                                              const VariantRunOptions& options) {
+    if (!generator) return fail("orch.variant.engine", "no generator");
+    for (int guard = 0; guard <= kMaxVariants; ++guard) {
+        auto w = next(job, actor, options);
+        if (!w.ok()) return w.error();
+        if (!w.value()) break;
+        const auto t0 = std::chrono::steady_clock::now();
+        Result<VariantProduct> product = generator(*w.value());
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+        auto r = finish(*w.value(), product, static_cast<std::int64_t>(ms));
+        if (!r.ok()) return r.error();
+    }
+    return load(job);
+}
+
+}  // namespace mg::orch

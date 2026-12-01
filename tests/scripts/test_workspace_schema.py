@@ -21,6 +21,7 @@ DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-4
 DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  # MG-491
 DDL6 = ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql"  # MG-340/MG-485 link
 DDL7 = ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"  # MG-546 history lookup indexes
+DDL8 = ROOT / "src" / "workspace" / "schema" / "0008_prompt_history.sql"  # MG-450 prompt history
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
@@ -239,6 +240,36 @@ class SchemaOracle(unittest.TestCase):
             detail = " | ".join(r[3] for r in con.execute("EXPLAIN QUERY PLAN " + sql, ("x",) * sql.count("?")))
             self.assertIn(index, detail, sql)
             self.assertNotIn("TEMP B-TREE", detail, sql)
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_migration_0008_prompt_history(self):
+        # MG-450: one additive table; an existing schema-7 database upgrades in place with every row unchanged; erased
+        # entries must have empty text; sources are restricted; references are enforced.
+        ddl = [p.read_bytes().decode("utf-8").replace(chr(13) + chr(10), chr(10)) for p in (DDL5, DDL6, DDL7, DDL8)]
+        ddl8 = ddl[3]
+        self.assertIn(f'"{hashlib.sha256(ddl8.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0008_prompt_history.sql changed: add a new migration instead of editing a released one")
+        for word in ("DROP ", "DELETE ", "UPDATE ", "ALTER ", "VACUUM"):
+            self.assertNotIn(word, chr(10).join(x for x in ddl8.splitlines() if not x.startswith("--")).upper().replace("ON DELETE", ""), f"0008 must be additive ({word.strip()})")
+        con = seeded()
+        con.executescript("BEGIN;" + ddl[0] + ddl[1] + ddl[2] + "COMMIT;")
+        tables = [r[0] for r in con.execute("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'")]
+        before = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}
+        con.executescript("BEGIN;" + ddl8 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 8)
+        self.assertEqual({t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}, before)
+        branch = con.execute("select id from branches limit 1").fetchone()[0]
+        revision = con.execute("select id from revisions limit 1").fetchone()[0]
+        ins = "INSERT INTO prompt_history (branch_id, revision_id, source, prompt_text, brief_json, created_at, erased_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        con.execute(ins, (branch, revision, "plan", "warm ballad", "{}", TS, None))
+        con.execute(ins, (branch, revision, "quick_start", "", "", TS, TS))
+        for bad in [(branch, revision, "agent", "x", "{}", TS, None),          # unknown source
+                    (branch, revision, "plan", "x", "{}", TS, TS),             # erased but text kept
+                    ("brn_missing", revision, "plan", "x", "{}", TS, None),   # missing branch
+                    (branch, revision, "plan", "x" * 16385, "{}", TS, None)]:  # text over 16 KiB
+            with self.assertRaises(sqlite3.DatabaseError):
+                con.execute(ins, bad)
+        self.assertEqual(con.execute("select count(*) from prompt_history").fetchone()[0], 2)
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_pinned_hash_matches(self):

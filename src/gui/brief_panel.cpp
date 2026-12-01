@@ -1,0 +1,269 @@
+// MG-447 brief panel: edits mark the workspace draft dirty; Plan song saves first and emits a ticket only after the
+// stored draft matched (composer::saveForDispatch).
+#include "brief_panel.h"
+
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+
+#include "accessible_naming.h"
+#include "midigenesis/composer/prompt_history.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+namespace mg::gui {
+
+namespace {
+QString qs(const std::string& s) { return QString::fromStdString(s); }
+std::vector<std::string> lines(const QString& text) {
+    std::vector<std::string> out;
+    for (const QString& l : text.split(QLatin1Char('\n'))) {
+        const QString t = l.trimmed();
+        if (!t.isEmpty()) out.push_back(t.toStdString());
+    }
+    return out;
+}
+QString joined(const std::vector<std::string>& v) {
+    QStringList l;
+    for (const auto& s : v) l << qs(s);
+    return l.join(QLatin1Char('\n'));
+}
+}  // namespace
+
+BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
+    setObjectName(QStringLiteral("briefPanel"));
+    setWindowTitle(tr("Song brief"));
+    auto* root = new QVBoxLayout(this);
+    auto* form = new QFormLayout;
+    root->addLayout(form);
+
+    prompt_ = new QPlainTextEdit(this);
+    prompt_->setObjectName(QStringLiteral("briefPrompt"));
+    prompt_->setAccessibleName(tr("Describe the song"));
+    prompt_->setPlaceholderText(tr("For example: a slow, warm piano ballad that builds to a big last chorus"));
+    prompt_->setTabChangesFocus(true);
+    form->addRow(tr("&Description"), prompt_);
+
+    genre_ = new QComboBox(this);
+    genre_->setObjectName(QStringLiteral("briefGenre"));
+    genre_->setAccessibleName(tr("Genre"));
+    genre_->addItem(tr("Not set"), QString());
+    for (const auto& p : gen::genrePresets()) genre_->addItem(qs(p.name), qs(p.id));
+    form->addRow(tr("&Genre"), genre_);
+
+    mood_ = new QLineEdit(this);
+    mood_->setObjectName(QStringLiteral("briefMood"));
+    mood_->setAccessibleName(tr("Mood"));
+    mood_->setMaxLength(static_cast<int>(composer::kMaxMoodBytes));
+    form->addRow(tr("&Mood"), mood_);
+
+    tempo_ = new QDoubleSpinBox(this);
+    tempo_->setObjectName(QStringLiteral("briefTempo"));
+    tempo_->setAccessibleName(tr("Tempo in beats per minute"));
+    tempo_->setRange(0, composer::kMaxBriefTempo);
+    tempo_->setDecimals(1);
+    tempo_->setSpecialValueText(tr("Not set"));
+    form->addRow(tr("&Tempo"), tempo_);
+
+    auto* meterRow = new QHBoxLayout;
+    meterNum_ = new QSpinBox(this);
+    meterNum_->setObjectName(QStringLiteral("briefMeterNumerator"));
+    meterNum_->setAccessibleName(tr("Beats per bar"));
+    meterNum_->setRange(0, 32);
+    meterNum_->setSpecialValueText(tr("Not set"));
+    meterDen_ = new QComboBox(this);
+    meterDen_->setObjectName(QStringLiteral("briefMeterDenominator"));
+    meterDen_->setAccessibleName(tr("Beat unit"));
+    for (int d : {1, 2, 4, 8, 16, 32}) meterDen_->addItem(QString::number(d), d);
+    meterDen_->setCurrentText(QStringLiteral("4"));
+    meterRow->addWidget(meterNum_);
+    meterRow->addWidget(new QLabel(QStringLiteral("/"), this));
+    meterRow->addWidget(meterDen_);
+    form->addRow(tr("M&eter"), meterRow);
+
+    seconds_ = new QDoubleSpinBox(this);
+    seconds_->setObjectName(QStringLiteral("briefSeconds"));
+    seconds_->setAccessibleName(tr("Duration in seconds"));
+    seconds_->setRange(0, composer::kMaxBriefSeconds);
+    seconds_->setDecimals(0);
+    seconds_->setSpecialValueText(tr("Not set"));
+    form->addRow(tr("D&uration (seconds)"), seconds_);
+
+    instruments_ = new QPlainTextEdit(this);
+    instruments_->setObjectName(QStringLiteral("briefInstruments"));
+    instruments_->setAccessibleName(tr("Instruments, one per line"));
+    instruments_->setTabChangesFocus(true);
+    form->addRow(tr("&Instruments"), instruments_);
+
+    constraints_ = new QPlainTextEdit(this);
+    constraints_->setObjectName(QStringLiteral("briefConstraints"));
+    constraints_->setAccessibleName(tr("Constraints, one per line"));
+    constraints_->setTabChangesFocus(true);
+    form->addRow(tr("&Constraints"), constraints_);
+
+    issues_ = new QLabel(this);
+    issues_->setObjectName(QStringLiteral("briefIssues"));
+    issues_->setWordWrap(true);
+    root->addWidget(issues_);
+
+    plan_ = new QPushButton(tr("&Plan song"), this);
+    plan_->setObjectName(QStringLiteral("briefPlan"));
+    plan_->setAccessibleName(tr("Plan song"));
+    plan_->setAccessibleDescription(tr("Saves the brief first; nothing is started while you type"));
+    root->addWidget(plan_);
+
+    status_ = new QLabel(this);
+    status_->setObjectName(QStringLiteral("briefStatus"));
+    status_->setWordWrap(true);
+    root->addWidget(status_);
+    exposeLabelTextTree(this);
+
+    connect(prompt_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
+    connect(genre_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
+    connect(mood_, &QLineEdit::textChanged, this, &BriefPanel::edited);
+    connect(tempo_, &QDoubleSpinBox::valueChanged, this, &BriefPanel::edited);
+    connect(meterNum_, &QSpinBox::valueChanged, this, &BriefPanel::edited);
+    connect(meterDen_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
+    connect(seconds_, &QDoubleSpinBox::valueChanged, this, &BriefPanel::edited);
+    connect(instruments_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
+    connect(constraints_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
+    connect(plan_, &QPushButton::clicked, this, [this] { planSong(); });
+    reload();
+}
+
+composer::SongBrief BriefPanel::brief() const {
+    composer::SongBrief b;
+    b.prompt = prompt_->toPlainText().toStdString();
+    const QString g = genre_->currentData().toString();
+    if (!g.isEmpty()) b.genre = g.toStdString();
+    const QString m = mood_->text().trimmed();
+    if (!m.isEmpty()) b.mood = m.toStdString();
+    if (tempo_->value() > 0) b.tempo = tempo_->value();
+    if (meterNum_->value() > 0) b.meter = composer::Meter{meterNum_->value(), meterDen_->currentData().toInt()};
+    if (seconds_->value() > 0) b.durationSeconds = seconds_->value();
+    b.instruments = lines(instruments_->toPlainText());
+    b.constraints = lines(constraints_->toPlainText());
+    return b;
+}
+
+void BriefPanel::setBrief(const composer::SongBrief& b) {
+    loading_ = true;
+    prompt_->setPlainText(qs(b.prompt));
+    int gi = 0;
+    if (b.genre) {
+        for (int i = 1; i < genre_->count(); ++i)
+            if (genre_->itemData(i).toString().compare(qs(*b.genre), Qt::CaseInsensitive) == 0) gi = i;
+    }
+    genre_->setCurrentIndex(gi);
+    mood_->setText(b.mood ? qs(*b.mood) : QString());
+    tempo_->setValue(b.tempo ? *b.tempo : 0.0);
+    meterNum_->setValue(b.meter ? b.meter->numerator : 0);
+    if (b.meter) meterDen_->setCurrentText(QString::number(b.meter->denominator));
+    seconds_->setValue(b.durationSeconds ? *b.durationSeconds : 0.0);
+    instruments_->setPlainText(joined(b.instruments));
+    constraints_->setPlainText(joined(b.constraints));
+    loading_ = false;
+    edited();
+}
+
+void BriefPanel::reload() {
+    status_->clear();
+    if (!doc_ || !doc_->workspaceService()) {
+        updateIssues();
+        return;
+    }
+    const auto text = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
+    if (!text) {
+        updateIssues();
+        return;
+    }
+    auto b = composer::parseBrief(text->toStdString());
+    if (!b.ok()) {
+        status_->setText(tr("The stored brief could not be read (%1); it was left unchanged.").arg(qs(b.error().code)));
+        return;
+    }
+    loading_ = true;
+    setBrief(b.value());  // edited() below is suppressed by loading_ only for the controls' own signals
+    loading_ = false;
+    updateIssues();
+}
+
+void BriefPanel::edited() {
+    if (loading_) return;
+    updateIssues();
+    if (!doc_ || !doc_->workspaceService()) return;
+    // Typing only marks the draft dirty: the periodic checkpoint keeps it. Nothing is sent or started here.
+    const QString text = qs(composer::canonicalBriefText(brief()));
+    if (doc_->draft(QString::fromLatin1(composer::kBriefDraftKey)) == text) return;
+    if (auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), text); !st.ok())
+        status_->setText(tr("The brief cannot be kept: %1").arg(qs(st.error().message)));
+}
+
+void BriefPanel::updateIssues() {
+    const composer::SongBrief b = brief();
+    const auto is = composer::briefIssues(b);
+    QStringList l;
+    for (const auto& i : is) l << qs(i.message);
+    // The text stays as typed, but a request to imitate an artist or a work is flagged now and refused at Plan song.
+    if (const auto ref = composer::briefArtistReference(b))
+        l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
+    issueCount_ = static_cast<int>(l.size());
+    issues_->setText(l.join(QLatin1Char('\n')));
+}
+
+bool BriefPanel::planSong() {
+    if (busy_) return false;
+    if (!doc_ || !doc_->workspaceService()) {
+        status_->setText(tr("Open or create a song workspace first: the brief is saved there before anything starts. Nothing was started."));
+        return false;
+    }
+    const std::string branch = doc_->bridge() ? doc_->bridge()->branch() : std::string("main");
+    auto saver = [this](const std::string& key, const std::string& text) -> Result<ws::CheckpointRecord> {
+        auto st = doc_->saveDraft(qs(key), qs(text), true);
+        if (!st.ok()) return st.error();
+        const auto* v = doc_->checkpointView();
+        if (!v || !v->last) return Result<ws::CheckpointRecord>::fail("composer.brief.save", "no checkpoint was recorded");
+        return *v->last;
+    };
+    auto reader = [this, branch](const std::string& key) -> Result<std::optional<std::string>> {
+        auto d = ws::latestDrafts(*doc_->workspaceService(), branch);
+        if (!d.ok()) return d.error();
+        return d.value().get(key);
+    };
+    auto ticket = composer::saveForDispatch(brief(), branch, saver, reader);
+    if (!ticket.ok()) {
+        QString msg = qs(ticket.error().message);
+        if (!msg.contains(QStringLiteral("nothing was started"), Qt::CaseInsensitive) &&
+            !msg.contains(QStringLiteral("Nothing was"), Qt::CaseInsensitive))
+            msg += tr(" The brief was not sent; nothing was started.");
+        status_->setText(msg);
+        return false;
+    }
+    // MG-450: the request is recorded in the song's prompt history before it is handed on; no record, no request.
+    if (auto rec = composer::recordPrompt(*doc_->workspaceService(), branch, brief(), "plan"); !rec.ok()) {
+        status_->setText(tr("The brief is saved, but the request could not be recorded (%1); nothing was started.").arg(qs(rec.error().message)));
+        return false;
+    }
+    status_->setText(tr("Brief saved; planning requested."));
+    emit planRequested(ticket.value());
+    return true;
+}
+
+void BriefPanel::setDispatchBusy(bool busy) {
+    busy_ = busy;
+    plan_->setEnabled(!busy);
+}
+
+void BriefPanel::setPlanActionVisible(bool visible) { plan_->setVisible(visible); }
+
+QString BriefPanel::statusText() const { return status_->text(); }
+
+}  // namespace mg::gui

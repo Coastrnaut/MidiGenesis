@@ -1,0 +1,68 @@
+#pragma once
+// MG-447 brief panel: the musician's natural-language brief (prompt plus optional genre, mood, tempo, meter, duration,
+// instruments and constraints). Every edit only marks the workspace draft "composer.brief" dirty (the periodic
+// checkpoint keeps it); nothing is sent or started while typing. "Plan song" stores the exact brief first
+// (composer::saveForDispatch over the attached workspace) and emits planRequested(ticket) only after the stored draft
+// was re-read and matched; otherwise the status says the brief was not saved and nothing was started. No provider
+// handle lives here. Not docked yet: the Studio 2.0 shell pages (MG-402..406) host it later (seam: construct with the
+// studio document and connect planRequested).
+#include <QString>
+#include <QWidget>
+
+#include "document.h"
+#include "midigenesis/composer/brief.h"
+
+class QComboBox;
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+
+namespace mg::gui {
+
+class BriefPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit BriefPanel(StudioDocument* doc, QWidget* parent = nullptr);
+
+    composer::SongBrief brief() const;   // what the controls show
+    void setBrief(const composer::SongBrief& b);  // fills the controls and marks the draft dirty
+    // Reloads the controls from the document's current draft (after attaching or switching branch).
+    void reload();
+    // Plan song: returns true when a ticket was emitted.
+    bool planSong();
+    // While the host runs a dispatch the Plan song action is disabled (one dispatch per press).
+    void setDispatchBusy(bool busy);
+    // MG-448: hosts that start work themselves (the quick-start wizard) hide the Plan song action.
+    void setPlanActionVisible(bool visible);
+    QString statusText() const;
+    int issueCount() const { return issueCount_; }
+
+signals:
+    void planRequested(const mg::composer::BriefTicket& ticket);
+
+private:
+    void edited();
+    void updateIssues();
+
+    StudioDocument* doc_;
+    QPlainTextEdit* prompt_ = nullptr;
+    QComboBox* genre_ = nullptr;
+    QLineEdit* mood_ = nullptr;
+    QDoubleSpinBox* tempo_ = nullptr;
+    QSpinBox* meterNum_ = nullptr;
+    QComboBox* meterDen_ = nullptr;
+    QDoubleSpinBox* seconds_ = nullptr;
+    QPlainTextEdit* instruments_ = nullptr;
+    QPlainTextEdit* constraints_ = nullptr;
+    QLabel* issues_ = nullptr;
+    QPushButton* plan_ = nullptr;
+    QLabel* status_ = nullptr;
+    bool loading_ = false;
+    bool busy_ = false;
+    int issueCount_ = 0;
+};
+
+}  // namespace mg::gui

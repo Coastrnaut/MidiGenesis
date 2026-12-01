@@ -25,6 +25,8 @@ extern const char kSchema0006[];  // MG-340/MG-485 integration
 extern const std::size_t kSchema0006Size;
 extern const char kSchema0007[];  // MG-546
 extern const std::size_t kSchema0007Size;
+extern const char kSchema0008[];  // MG-450
+extern const std::size_t kSchema0008Size;
 }  // namespace detail
 
 namespace {
@@ -43,6 +45,8 @@ constexpr std::string_view kSchema0005Sha256 = "8ab533a5f8755f7d0d6354a76bb65df8
 constexpr std::string_view kSchema0006Sha256 = "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286";
 // Pinned SHA-256 of 0007_history_indexes.sql (MG-546, LF line endings).
 constexpr std::string_view kSchema0007Sha256 = "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d";
+// Pinned SHA-256 of 0008_prompt_history.sql (MG-450, LF line endings).
+constexpr std::string_view kSchema0008Sha256 = "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc";
 
 std::string upper(std::string_view s) {
     std::string out(s);
@@ -143,6 +147,7 @@ const std::vector<Migration>& migrations() {
         {5, "request_journal", std::string_view(detail::kSchema0005, detail::kSchema0005Size), kSchema0005Sha256},
         {6, "request_journal_provider_link", std::string_view(detail::kSchema0006, detail::kSchema0006Size), kSchema0006Sha256},
         {7, "history_indexes", std::string_view(detail::kSchema0007, detail::kSchema0007Size), kSchema0007Sha256},
+        {8, "prompt_history", std::string_view(detail::kSchema0008, detail::kSchema0008Size), kSchema0008Sha256},
     };
     return list;
 }
@@ -181,7 +186,9 @@ const std::vector<std::string_view>& requiredTables() {
                                                     // MG-490
                                                     "provider_audit",
                                                     // MG-491
-                                                    "transcript_settings", "provider_transcripts"};
+                                                    "transcript_settings", "provider_transcripts",
+                                                    // MG-450
+                                                    "prompt_history"};
     return t;
 }
 
