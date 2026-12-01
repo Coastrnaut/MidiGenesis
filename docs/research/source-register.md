@@ -3226,6 +3226,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Shift held during a move drag constrains it to the axis with the larger pixel displacement since the press (ties: time), re-evaluated on every move so the musician can switch without releasing; the status line and accessible description state the operation, count and signed amounts, with 'time only' or 'pitch only'.
 - Informs: MG-421
 
+**S612** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (copy-drag, cut/copy/paste) and 10.7.2 Duplicate Time*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-422); sections 10.5.1, 10.5.4 and 10.7.2 read.)
+
+- Claim (10.5.1 Editing Notes; 10.5.4 Moving Notes (copy modifier); 10.7.2 Time commands (Duplicate Time)): Holding a modifier while dragging selected notes copies them (also when pressed after the drag started); copy and paste place pasted notes at the insert marker; Ctrl+D with a loop brace duplicates the notes inside it after the brace; a Duplicate Time command copies a selected time span with its notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the insert marker is a concept this roll does not have yet; behaviour across several tracks at once is not described; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A keyboard duplicate that places the copy directly after the selected material, and a paste at an explicit destination, let musicians repeat phrases without retyping or dragging.
+- Alternatives: Copy-drag only; paste at an exact tick under the pointer; duplicate by exact span length (ignores bar alignment under meter changes).
+- Test: core.pianoroll_clipboard (duplicate into the next bar, paste at any bar, randomized timing/ID/undo checks); test_layered_roll_clipboard (Ctrl+D, Ctrl+C, Ctrl+V).
+- Decision: Ctrl+D duplicates the selection into the bar after its last bar (same tracks, same in-bar offset); Ctrl+C copies an in-memory snapshot; Ctrl+V pastes at the bar under the pointer or after the previous paste; copy-drag is left for later.
+- Informs: MG-422
+
+**S613** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Copy notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa917aaef.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-422).)
+
+- Claim (Page 'Copy notes in the Piano Roll Editor' (Option-drag; Clipboard copy and paste; Copy MIDI Events dialog: mode, destination, number of copies, target track)): Notes can be copied by modifier-drag or through the clipboard, where paste inserts them at the playhead keeping their pitch; a Copy MIDI Events function copies a source range to an explicit destination position, a chosen number of times, into the track selected beforehand, with merge, replace or insert modes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; replace/insert modes and the playhead are not adopted here; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Making the destination position and the destination track explicit (rather than inferred) prevents notes landing in the wrong track, especially with locked or context tracks visible.
+- Alternatives: Paste into the currently active track only; infer the target from the pointer row.
+- Test: core.pianoroll_clipboard (same-track, active-track and explicit mappings; unmapped and out-of-scope refusals; lock at apply); test_layered_roll_clipboard (Ctrl+Shift+V, explicit mapping API).
+- Decision: Pastes use an explicit TrackMapping (same tracks by default, Ctrl+Shift+V into the active track, or per-track pairs); a source track without a usable target refuses the whole paste with pianoroll.paste_unmapped_track; pasting merges (overlaps allowed), never replaces.
+- Informs: MG-422
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3451,6 +3475,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-414 | S505, S501, S502, S504, S426 |
 | MG-415 | S503, S505 |
 | MG-421 | S610, S611 |
+| MG-422 | S612, S613 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |

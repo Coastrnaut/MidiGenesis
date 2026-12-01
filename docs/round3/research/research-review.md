@@ -224,6 +224,8 @@ them to be non-empty.
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
 | S610 | Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 1... | official page | 2026-11-30 | MG-421 |
 | S611 | Logic Pro X User Guide: Move notes in the Piano Roll Editor | official page | 2026-11-30 | MG-421 |
+| S612 | Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (cop... | official page | 2026-11-30 | MG-422 |
+| S613 | Logic Pro X User Guide: Copy notes in the Piano Roll Editor | official page | 2026-11-30 | MG-422 |
 
 ## URL equivalences
 

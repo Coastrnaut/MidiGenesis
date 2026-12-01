@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -106,6 +107,21 @@ public:
     void setTool(mg::roll::RollTool tool);
     mg::roll::RollTool tool() const { return gesture_.tool(); }
     void setDrawTrack(StableId trackId);
+    // MG-422 copy, paste and duplicate. The song is read (never written) for copying and placement; edits go through
+    // the edit sink as ONE Create edit each (one undo step). Ctrl+C copies the selection; Ctrl+V pastes with the
+    // current mapping (default: same tracks) at the bar under the pointer, else after the previous paste (or after
+    // the copied group); Ctrl+Shift+V pastes into the active track; Ctrl+D duplicates into the bar after the selection.
+    // The new notes become the selection. The clipboard is an in-memory snapshot (never persisted, not the system
+    // clipboard).
+    void setSong(const mg::Composition* song) { song_ = song; }
+    const mg::roll::NoteClipboard& clipboard() const { return clipboard_; }
+    void setPasteMapping(const mg::roll::TrackMapping& mapping);
+    const mg::roll::TrackMapping& pasteMapping() const { return mapping_; }
+    bool copySelection();
+    bool pasteAtBar(int bar);                                       // with pasteMapping()
+    bool pasteAtBar(int bar, const mg::roll::TrackMapping& mapping);
+    bool duplicateSelection();
+    int nextPasteBar() const;
 
 public slots:
     void fitSelection();  // MG-418: Z
@@ -153,6 +169,12 @@ private:
     // resize cursor and hint; Alt+Shift+Left/Right resize the end edge and Alt+Ctrl+Left/Right the start edge; Escape
     // and focus loss cancel a drag and restore the selection from before the press (no edit).
     void updateHover(const QPoint& p);
+    const mg::Composition* song_ = nullptr;
+    mg::roll::NoteClipboard clipboard_;
+    mg::roll::TrackMapping mapping_;
+    int nextPasteBar_ = -1;
+    bool submitPaste(const mg::roll::NoteEdit& edit, int bar, std::size_t barSpan);
+    void refuseClipboard(const mg::Error& e);
     void cancelGesture();
     bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state

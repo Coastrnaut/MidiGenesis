@@ -166,6 +166,7 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
             n.duration = nn.duration;
             n.pitch = nn.pitch;
             n.velocity = nn.velocity;
+            n.articulation = nn.articulation;
             for (auto& tr : song.tracks)
                 if (tr.id == nn.trackId) {
                     tr.notes.push_back(n);

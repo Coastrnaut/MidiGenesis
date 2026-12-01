@@ -108,6 +108,7 @@ void LayeredRollEditor::refresh() {
     auto built = Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
+    view_->setSong(&song);  // MG-422: read-only access for copy and paste placement
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);
     view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
