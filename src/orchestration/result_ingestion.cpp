@@ -1,0 +1,711 @@
+// Structured result ingestion (MG-362). See include/midigenesis/orchestration/result_ingestion.h.
+#include "midigenesis/orchestration/result_ingestion.h"
+
+#include <algorithm>
+#include <map>
+#include <set>
+#include <utility>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+
+namespace mg::orch {
+
+namespace {
+
+constexpr const char* kSchemaMsg = "the result does not match the mg.role.result/1 schema";
+
+struct Issues {
+    std::vector<IngestIssue> list;
+    bool truncated = false;
+    void add(std::string code, std::string path, std::string message) {
+        if (list.size() >= kMaxIngestIssues) {
+            if (!truncated) {
+                truncated = true;
+                list.back() = IngestIssue{"ingest.truncated", "", "more issues were found than are kept"};
+            }
+            return;
+        }
+        list.push_back(IngestIssue{std::move(code), std::move(path), std::move(message)});
+    }
+    bool empty() const { return list.empty(); }
+};
+
+std::string idx(std::string_view base, std::size_t i) { return std::string(base) + "/" + std::to_string(i); }
+
+// Keeps only path segments from the result vocabulary (model-chosen property names never reach an issue).
+std::string safePath(const std::string& path) {
+    static const std::set<std::string, std::less<>> vocab = {"schema", "summary", "findings", "patch", "add", "remove", "modify",
+                                                              "track", "pitch", "start", "duration", "velocity", "id", "bar", "message"};
+    if (path.empty()) return {};
+    std::string out;
+    std::size_t pos = 0;
+    while (pos < path.size()) {
+        if (path[pos] != '/') return "/*";
+        const std::size_t next = path.find('/', pos + 1);
+        const std::string seg = path.substr(pos + 1, next == std::string::npos ? std::string::npos : next - pos - 1);
+        const bool digits = !seg.empty() && seg.size() <= 6 && std::all_of(seg.begin(), seg.end(), [](char c) { return c >= '0' && c <= '9'; });
+        out += "/" + ((digits || vocab.count(seg)) ? seg : std::string("*"));
+        if (next == std::string::npos) break;
+        pos = next;
+    }
+    return out;
+}
+
+// Replaces C0/C1 controls, DEL and bidirectional marks with a space and drops invalid UTF-8 bytes.
+std::string cleanText(std::string_view s) {
+    std::string out;
+    out.reserve(s.size());
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {
+            out += (c < 0x20 || c == 0x7F) ? ' ' : static_cast<char>(c);
+            ++i;
+            continue;
+        }
+        std::size_t len = (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+        if (len == 0 || i + len > s.size()) {
+            ++i;
+            continue;
+        }
+        bool valid = true;
+        for (std::size_t k = 1; k < len; ++k)
+            if ((static_cast<unsigned char>(s[i + k]) & 0xC0) != 0x80) valid = false;
+        if (!valid) {
+            ++i;
+            continue;
+        }
+        std::uint32_t cp = len == 2 ? (c & 0x1Fu) : len == 3 ? (c & 0x0Fu) : (c & 0x07u);
+        for (std::size_t k = 1; k < len; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3Fu);
+        const bool control = cp >= 0x80 && cp <= 0x9F;
+        const bool bidi = cp == 0x200E || cp == 0x200F || (cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2066 && cp <= 0x2069);
+        if (control || bidi)
+            out += ' ';
+        else
+            out.append(s.substr(i, len));
+        i += len;
+    }
+    return out;
+}
+
+int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(t).bar + 1; }
+
+struct Located {
+    std::size_t track = 0, note = 0;
+};
+
+struct BaseIndex {
+    std::map<std::string, std::vector<std::size_t>, std::less<>> tracksByName;
+    std::map<StableId, Located> notes;
+    explicit BaseIndex(const Composition& c) {
+        for (std::size_t t = 0; t < c.tracks.size(); ++t) {
+            tracksByName[c.tracks[t].name].push_back(t);
+            for (std::size_t n = 0; n < c.tracks[t].notes.size(); ++n) notes[c.tracks[t].notes[n].id] = Located{t, n};
+        }
+    }
+};
+
+class ScopeCheck {
+public:
+    ScopeCheck(const Composition& base, const IngestScope& scope) : base_(base), scope_(scope) {
+        songLimit_ = std::max(base.totalBars(), 1) + kWholeSongMarginBars;
+        for (const auto& s : base.sections)
+            if (s.locked) lockedSections_.push_back(&s);
+    }
+    bool trackInScope(std::string_view name) const {
+        return scope_.tracks.empty() || std::find(scope_.tracks.begin(), scope_.tracks.end(), name) != scope_.tracks.end();
+    }
+    bool barInScope(int bar) const {
+        if (scope_.wholeSong) return bar >= 1 && bar <= songLimit_;
+        return bar >= scope_.fromBar && bar <= scope_.toBar;
+    }
+    // Span [start, start+duration) on `track`.
+    void span(Issues& is, const std::string& path, const std::string& track, Tick start, Tick duration) const {
+        if (!trackInScope(track)) is.add("ingest.scope", path, "the change touches a track outside the task scope");
+        const int first = barOf(base_, start);
+        const int last = barOf(base_, std::max<Tick>(start, start + duration - 1));
+        if (!barInScope(first) || !barInScope(last)) is.add("ingest.scope", path, "the change touches bars outside the task scope");
+        for (const Section* s : lockedSections_) {
+            const int from = s->startBar + 1, to = s->startBar + s->bars;
+            if (first <= to && last >= from) is.add("ingest.lock", path, "the change touches a locked section");
+        }
+    }
+    void footprint(Issues& is, const Footprint& fp) const {
+        if (fp.whole) is.add("ingest.scope", "/footprint", "the change replaces the whole song");
+        if (!fp.tracks.empty()) is.add("ingest.scope", "/footprint", "the change alters track properties");
+        if (!fp.planPaths.empty()) is.add("ingest.scope", "/footprint", "the change alters the plan, sections or constraints");
+        for (int bar : fp.chordBars)
+            if (!barInScope(bar)) is.add("ingest.scope", "/footprint", "the change alters chords outside the task scope");
+        for (const auto& [track, bar] : fp.cells)
+            if (!trackInScope(track) || !barInScope(bar)) {
+                is.add("ingest.scope", "/footprint", "the footprint lies outside the task scope");
+                break;
+            }
+    }
+
+private:
+    const Composition& base_;
+    const IngestScope& scope_;
+    int songLimit_ = 1;
+    std::vector<const Section*> lockedSections_;
+};
+
+void checkRanges(Issues& is, const std::string& path, std::optional<int> pitch, std::optional<Tick> start, std::optional<Tick> duration,
+                 std::optional<int> velocity) {
+    if (pitch && (*pitch < 0 || *pitch > 127)) is.add("ingest.range", path + "/pitch", "pitch must be 0..127");
+    if (velocity && (*velocity < 1 || *velocity > 127)) is.add("ingest.range", path + "/velocity", "velocity must be 1..127");
+    if (start && (*start < 0 || *start > kMaxPatchTick)) is.add("ingest.range", path + "/start", "start must be a tick >= 0");
+    if (duration && (*duration < 1 || *duration > kMaxPatchTick)) is.add("ingest.range", path + "/duration", "duration must be >= 1 tick");
+}
+
+Footprint footprintOfScores(const Composition& before, const Composition& after) {
+    mgl::Project a, b;
+    a.score = before;
+    b.score = after;
+    return footprintBetween(a, b);
+}
+
+IngestResult quarantine(Issues is) {
+    IngestResult r;
+    r.outcome = IngestOutcome::Quarantined;
+    r.issues = std::move(is.list);
+    return r;
+}
+
+Json schemaInt() {
+    Json j = Json::object();
+    j["type"] = Json("integer");
+    return j;
+}
+Json schemaString() {
+    Json j = Json::object();
+    j["type"] = Json("string");
+    return j;
+}
+Json closedObject(Json props, std::vector<std::string> required) {
+    Json j = Json::object();
+    j["type"] = Json("object");
+    j["properties"] = std::move(props);
+    Json req = Json::array();
+    for (auto& r : required) req.push(Json(r));
+    j["required"] = req;
+    j["additionalProperties"] = Json(false);
+    return j;
+}
+Json arrayOf(Json items) {
+    Json j = Json::object();
+    j["type"] = Json("array");
+    j["items"] = std::move(items);
+    return j;
+}
+
+std::optional<std::int64_t> optInt(const Json& o, std::string_view key) {
+    if (!o.contains(key)) return std::nullopt;
+    return o[key].asInt();
+}
+
+}  // namespace
+
+std::string_view ingestOutcomeName(IngestOutcome o) {
+    switch (o) {
+        case IngestOutcome::Accepted: return "accepted";
+        case IngestOutcome::Summarized: return "summarized";
+        case IngestOutcome::Quarantined: return "quarantined";
+    }
+    return "quarantined";
+}
+
+Json roleResultSchema() {
+    Json finding = Json::object();
+    finding["track"] = schemaString();
+    finding["bar"] = schemaInt();
+    finding["message"] = schemaString();
+    Json add = Json::object();
+    add["track"] = schemaString();
+    add["pitch"] = schemaInt();
+    add["start"] = schemaInt();
+    add["duration"] = schemaInt();
+    add["velocity"] = schemaInt();
+    Json modify = Json::object();
+    modify["id"] = schemaInt();
+    modify["pitch"] = schemaInt();
+    modify["start"] = schemaInt();
+    modify["duration"] = schemaInt();
+    modify["velocity"] = schemaInt();
+    Json patch = Json::object();
+    patch["add"] = arrayOf(closedObject(add, {"track", "pitch", "start", "duration", "velocity"}));
+    patch["remove"] = arrayOf(schemaInt());
+    patch["modify"] = arrayOf(closedObject(modify, {"id"}));
+    Json schemaConst = Json::object();
+    schemaConst["type"] = Json("string");
+    Json en = Json::array();
+    en.push(Json(kRoleResultSchemaId));
+    schemaConst["enum"] = en;
+    Json props = Json::object();
+    props["schema"] = schemaConst;
+    props["summary"] = schemaString();
+    props["findings"] = arrayOf(closedObject(finding, {"bar", "message"}));
+    props["patch"] = closedObject(patch, {"add", "remove", "modify"});
+    return closedObject(props, {"schema", "summary", "findings", "patch"});
+}
+
+Json notePatchToJson(const NotePatch& p) {
+    Json add = Json::array();
+    for (const auto& a : p.add) {
+        Json j = Json::object();
+        j["track"] = Json(a.track);
+        j["pitch"] = Json(a.pitch);
+        j["start"] = Json(static_cast<std::int64_t>(a.start));
+        j["duration"] = Json(static_cast<std::int64_t>(a.duration));
+        j["velocity"] = Json(a.velocity);
+        add.push(std::move(j));
+    }
+    std::vector<StableId> rem = p.remove;
+    std::sort(rem.begin(), rem.end());
+    Json remove = Json::array();
+    for (auto id : rem) remove.push(Json(static_cast<std::int64_t>(id)));
+    std::vector<NoteModify> mods = p.modify;
+    std::stable_sort(mods.begin(), mods.end(), [](const NoteModify& a, const NoteModify& b) { return a.id < b.id; });
+    Json modify = Json::array();
+    for (const auto& m : mods) {
+        Json j = Json::object();
+        j["id"] = Json(static_cast<std::int64_t>(m.id));
+        if (m.pitch) j["pitch"] = Json(*m.pitch);
+        if (m.start) j["start"] = Json(static_cast<std::int64_t>(*m.start));
+        if (m.duration) j["duration"] = Json(static_cast<std::int64_t>(*m.duration));
+        if (m.velocity) j["velocity"] = Json(*m.velocity);
+        modify.push(std::move(j));
+    }
+    Json out = Json::object();
+    out["add"] = add;
+    out["modify"] = modify;
+    out["remove"] = remove;
+    return out;
+}
+
+std::string notePatchHash(const NotePatch& p) { return sha256Hex(notePatchToJson(p).dump()); }
+
+Result<NotePatch> notePatchFromJson(const Json& j) {
+    using R = Result<NotePatch>;
+    if (!j.isObject() || !j["add"].isArray() || !j["remove"].isArray() || !j["modify"].isArray())
+        return R::fail("ingest.schema", "a patch has add, remove and modify arrays");
+    NotePatch p;
+    for (const auto& a : j["add"].asArray()) {
+        if (!a.isObject() || !a["track"].isString() || !a["pitch"].isInt() || !a["start"].isInt() || !a["duration"].isInt() ||
+            !a["velocity"].isInt())
+            return R::fail("ingest.schema", "an addition has track, pitch, start, duration and velocity");
+        p.add.push_back(NoteAdd{a["track"].asString(), static_cast<int>(std::clamp<std::int64_t>(a["pitch"].asInt(), -1, 1000)),
+                                a["start"].asInt(), a["duration"].asInt(),
+                                static_cast<int>(std::clamp<std::int64_t>(a["velocity"].asInt(), -1, 1000))});
+    }
+    for (const auto& r : j["remove"].asArray()) {
+        if (!r.isInt() || r.asInt() < 1) return R::fail("ingest.schema", "a removal is a note id >= 1");
+        p.remove.push_back(static_cast<StableId>(r.asInt()));
+    }
+    for (const auto& m : j["modify"].asArray()) {
+        if (!m.isObject() || !m["id"].isInt() || m["id"].asInt() < 1) return R::fail("ingest.schema", "a modification names a note id >= 1");
+        for (const char* k : {"pitch", "start", "duration", "velocity"})
+            if (m.contains(k) && !m[k].isInt()) return R::fail("ingest.schema", "modified fields are integers");
+        NoteModify x;
+        x.id = static_cast<StableId>(m["id"].asInt());
+        if (auto v = optInt(m, "pitch")) x.pitch = static_cast<int>(std::clamp<std::int64_t>(*v, -1, 1000));
+        if (auto v = optInt(m, "start")) x.start = *v;
+        if (auto v = optInt(m, "duration")) x.duration = *v;
+        if (auto v = optInt(m, "velocity")) x.velocity = static_cast<int>(std::clamp<std::int64_t>(*v, -1, 1000));
+        p.modify.push_back(x);
+    }
+    return p;
+}
+
+IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, const NotePatch& patch) {
+    Issues is;
+    if (patch.size() > kMaxPatchOps) {
+        is.add("ingest.oversized", "/patch", "the patch has more than 512 operations");
+        return quarantine(std::move(is));
+    }
+    const BaseIndex index(base);
+    const ScopeCheck sc(base, scope);
+    std::set<StableId> touched;
+    for (std::size_t i = 0; i < patch.add.size(); ++i) {
+        const auto& a = patch.add[i];
+        const std::string path = idx("/patch/add", i);
+        auto it = index.tracksByName.find(a.track);
+        if (a.track.empty() || a.track.size() > kMaxIngestTrackNameBytes || it == index.tracksByName.end())
+            is.add("ingest.track", path + "/track", "the track does not exist in the base version");
+        else if (it->second.size() > 1)
+            is.add("ingest.track", path + "/track", "the track name is ambiguous in the base version");
+        checkRanges(is, path, a.pitch, a.start, a.duration, a.velocity);
+        if (a.start >= 0 && a.duration >= 1 && a.start <= kMaxPatchTick && a.duration <= kMaxPatchTick) sc.span(is, path, a.track, a.start, a.duration);
+    }
+    for (std::size_t i = 0; i < patch.remove.size(); ++i) {
+        const std::string path = idx("/patch/remove", i);
+        auto it = index.notes.find(patch.remove[i]);
+        if (it == index.notes.end()) {
+            is.add("ingest.note", path, "the note id does not exist in the base version");
+            continue;
+        }
+        if (!touched.insert(patch.remove[i]).second) is.add("ingest.duplicate", path, "the note id appears more than once");
+        const auto& t = base.tracks[it->second.track];
+        const auto& n = t.notes[it->second.note];
+        sc.span(is, path, t.name, n.start, n.duration);
+    }
+    for (std::size_t i = 0; i < patch.modify.size(); ++i) {
+        const auto& m = patch.modify[i];
+        const std::string path = idx("/patch/modify", i);
+        auto it = index.notes.find(m.id);
+        if (it == index.notes.end()) {
+            is.add("ingest.note", path + "/id", "the note id does not exist in the base version");
+            continue;
+        }
+        if (!touched.insert(m.id).second) is.add("ingest.duplicate", path + "/id", "the note id appears more than once");
+        if (!m.pitch && !m.start && !m.duration && !m.velocity) is.add("ingest.schema", path, "a modification changes at least one field");
+        checkRanges(is, path, m.pitch, m.start, m.duration, m.velocity);
+        const auto& t = base.tracks[it->second.track];
+        const auto& n = t.notes[it->second.note];
+        sc.span(is, path, t.name, n.start, n.duration);
+        const Tick ns = m.start.value_or(n.start), nd = m.duration.value_or(n.duration);
+        if (ns >= 0 && nd >= 1 && ns <= kMaxPatchTick && nd <= kMaxPatchTick) sc.span(is, path, t.name, ns, nd);
+    }
+    if (!is.empty()) return quarantine(std::move(is));
+
+    Composition cand = base;
+    const std::set<StableId> removed(patch.remove.begin(), patch.remove.end());
+    std::map<StableId, const NoteModify*> mods;
+    for (const auto& m : patch.modify) mods[m.id] = &m;
+    for (auto& t : cand.tracks) {
+        std::vector<Note> kept;
+        kept.reserve(t.notes.size());
+        for (auto n : t.notes) {
+            if (removed.count(n.id)) continue;
+            if (auto it = mods.find(n.id); it != mods.end()) {
+                const NoteModify& m = *it->second;
+                if (m.pitch) n.pitch = *m.pitch;
+                if (m.start) n.start = *m.start;
+                if (m.duration) n.duration = *m.duration;
+                if (m.velocity) n.velocity = *m.velocity;
+            }
+            kept.push_back(n);
+        }
+        t.notes = std::move(kept);
+    }
+    for (const auto& a : patch.add) {
+        const std::size_t ti = index.tracksByName.find(a.track)->second.front();
+        Note n;
+        n.id = cand.allocateId();
+        n.pitch = a.pitch;
+        n.start = a.start;
+        n.duration = a.duration;
+        n.velocity = a.velocity;
+        cand.tracks[ti].notes.push_back(n);
+    }
+    for (auto& t : cand.tracks) t.sortEvents();
+
+    IngestResult r;
+    r.footprint = footprintOfScores(base, cand);
+    sc.footprint(is, r.footprint);
+    for (const auto& v : lockViolations(base, cand)) is.add("ingest.lock", "lock:" + v, "the change alters locked material");
+    if (!is.empty()) {
+        auto q = quarantine(std::move(is));
+        q.footprint = r.footprint;
+        return q;
+    }
+    r.patch = patch;
+    std::sort(r.patch.remove.begin(), r.patch.remove.end());
+    std::stable_sort(r.patch.modify.begin(), r.patch.modify.end(), [](const NoteModify& a, const NoteModify& b) { return a.id < b.id; });
+    r.resultHash = notePatchHash(r.patch);
+    r.outcome = patch.empty() ? IngestOutcome::Summarized : IngestOutcome::Accepted;
+    if (!patch.empty()) r.candidate = std::move(cand);
+    return r;
+}
+
+IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& scope, const Json& value) {
+    Issues is;
+    if (auto v = ai::validateJsonSchema(value, roleResultSchema())) {
+        is.add("ingest.schema", safePath(v->path), kSchemaMsg);
+        return quarantine(std::move(is));
+    }
+    const std::string summary = value["summary"].asString();
+    if (summary.size() > kMaxSummaryBytes) is.add("ingest.oversized", "/summary", "the summary is longer than 2000 bytes");
+    const auto& fs = value["findings"].asArray();
+    if (fs.size() > kMaxFindings) is.add("ingest.oversized", "/findings", "more than 64 findings");
+    const ScopeCheck sc(base, scope);
+    const BaseIndex index(base);
+    std::vector<Finding> findings;
+    for (std::size_t i = 0; i < fs.size() && i < kMaxFindings; ++i) {
+        const auto& f = fs[i];
+        const std::string path = idx("/findings", i);
+        Finding x;
+        x.bar = static_cast<int>(std::clamp<std::int64_t>(f["bar"].asInt(), -1, 1'000'000));
+        x.message = f["message"].asString();
+        x.track = f["track"].asString();
+        if (x.message.empty() || x.message.size() > kMaxFindingBytes) is.add("ingest.finding", path + "/message", "a finding message has 1..500 bytes");
+        if (x.track.size() > kMaxIngestTrackNameBytes) is.add("ingest.finding", path + "/track", "a finding track name has at most 64 bytes");
+        if (!sc.barInScope(x.bar)) is.add("ingest.finding", path + "/bar", "the finding points outside the task scope");
+        if (!x.track.empty() && (!index.tracksByName.count(x.track) || !sc.trackInScope(x.track)))
+            is.add("ingest.finding", path + "/track", "the finding names a track outside the task scope");
+        x.message = cleanText(x.message);
+        x.track = cleanText(x.track);
+        findings.push_back(std::move(x));
+    }
+    auto patch = notePatchFromJson(value["patch"]);
+    if (!patch.ok()) is.add(patch.error().code, "/patch", patch.error().message);
+    if (!is.empty()) return quarantine(std::move(is));
+    IngestResult r = checkNotePatch(base, scope, patch.value());
+    if (!r.ok()) return r;
+    r.summary = cleanText(summary);
+    r.findings = std::move(findings);
+    return r;
+}
+
+IngestResult ingestRoleResult(const Composition& base, const IngestScope& scope, const ai::StructuredRequest& request,
+                              const ai::StructuredResponse& response, const IngestOptions& options) {
+    Issues is;
+    if (!response.ok) {
+        is.add("ingest.provider", response.failure.code, "the provider response is a failure");
+        return quarantine(std::move(is));
+    }
+    if (response.stopReason != ai::StopReason::EndTurn && response.stopReason != ai::StopReason::None) {
+        is.add("ingest.provider", ai::stopReasonName(response.stopReason), "the response did not end normally");
+        return quarantine(std::move(is));
+    }
+    if (auto denial = ai::isolateResponse(request, response, options.isolation)) {
+        is.add("ingest.isolation", denial->code, "the response failed response isolation");
+        return quarantine(std::move(is));
+    }
+    if (!response.toolCalls.empty()) {
+        is.add("ingest.tool_call", "/tool_calls", "a final role result carries no tool calls");
+        return quarantine(std::move(is));
+    }
+    auto parsed = ai::parseStructuredReply(response.text, request.outputSchema.has_value(), options.structured);
+    if (!parsed.ok()) {
+        is.add("ingest.parse", parsed.error().code, "the response is not one well-formed JSON result");
+        return quarantine(std::move(is));
+    }
+    return ingestRoleResultJson(base, scope, parsed.value());
+}
+
+ai::SemanticValidator roleResultValidator(Composition base, IngestScope scope) {
+    return [base = std::move(base), scope = std::move(scope)](const Json& value) -> std::optional<std::string> {
+        const IngestResult r = ingestRoleResultJson(base, scope, value);
+        if (r.ok()) return std::nullopt;
+        const auto& first = r.issues.front();
+        return first.code + " " + first.path + ": " + first.message;
+    };
+}
+
+NotePatch patchBetween(const Composition& base, const Composition& candidate) {
+    struct Where {
+        std::string track;
+        const Note* note = nullptr;
+    };
+    std::map<StableId, Where> before, after;
+    for (const auto& t : base.tracks)
+        for (const auto& n : t.notes) before[n.id] = Where{t.name, &n};
+    for (const auto& t : candidate.tracks)
+        for (const auto& n : t.notes) after[n.id] = Where{t.name, &n};
+    NotePatch p;
+    for (const auto& t : candidate.tracks)
+        for (const auto& n : t.notes) {
+            auto it = before.find(n.id);
+            if (it == before.end() || it->second.track != t.name) p.add.push_back(NoteAdd{t.name, n.pitch, n.start, n.duration, n.velocity});
+        }
+    for (const auto& [id, w] : before) {
+        auto it = after.find(id);
+        if (it == after.end() || it->second.track != w.track) {
+            p.remove.push_back(id);
+            continue;
+        }
+        const Note& a = *w.note;
+        const Note& b = *it->second.note;
+        NoteModify m;
+        m.id = id;
+        if (a.pitch != b.pitch) m.pitch = b.pitch;
+        if (a.start != b.start) m.start = b.start;
+        if (a.duration != b.duration) m.duration = b.duration;
+        if (a.velocity != b.velocity) m.velocity = b.velocity;
+        if (m.pitch || m.start || m.duration || m.velocity) p.modify.push_back(m);
+    }
+    return p;
+}
+
+ToolRunVerdict ingestToolRun(ws::WorkspaceService& song, const ws::Snapshot& base, const IngestScope& scope,
+                             const std::vector<ai::ToolDefinition>& offered, const std::vector<ai::ChatTurn>& transcript,
+                             const std::vector<StagedCandidateRef>& staged, const IngestOptions& options) {
+    Issues is;
+    ToolRunVerdict v;
+    ai::StructuredRequest offeredRequest;
+    offeredRequest.tools = offered;
+    std::set<std::string> callIds, answered;
+    std::size_t callNo = 0, resultNo = 0;
+    for (const auto& turn : transcript) {
+        if (!turn.toolCalls.empty()) {
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = turn.text;
+            r.toolCalls = turn.toolCalls;
+            r.stopReason = ai::StopReason::ToolUse;
+            if (auto f = ai::validateToolCalls(turn.toolCalls)) is.add("ingest.tool_call", "tool:" + std::to_string(callNo), "malformed tool calls");
+            if (auto d = ai::isolateResponse(offeredRequest, r, options.isolation))
+                is.add("ingest.tool_call", "tool:" + std::to_string(callNo), "a tool call failed response isolation (" + d->code + ")");
+            for (const auto& c : turn.toolCalls) {
+                ++v.callsChecked;
+                ++callNo;
+                if (!callIds.insert(c.id).second) is.add("ingest.tool_call", "tool:" + std::to_string(callNo - 1), "a tool call id is reused");
+            }
+        }
+        for (const auto& res : turn.toolResults) {
+            ++v.resultsChecked;
+            const std::string path = "result:" + std::to_string(resultNo++);
+            if (!callIds.count(res.toolUseId) || !answered.insert(res.toolUseId).second)
+                is.add("ingest.tool_result", path, "a tool result does not answer exactly one earlier tool call");
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = res.content;
+            r.stopReason = ai::StopReason::EndTurn;
+            if (auto d = ai::isolateResponse(ai::StructuredRequest{}, r, options.isolation))
+                is.add("ingest.tool_result", path, "a tool result failed response isolation (" + d->code + ")");
+        }
+    }
+    if (!transcript.empty() && !transcript.back().toolCalls.empty() && transcript.back().toolResults.empty())
+        is.add("ingest.tool_call", "tool:" + std::to_string(callNo == 0 ? 0 : callNo - 1), "the run ended with unanswered tool calls");
+
+    const std::string baseToken = base.token.str();
+    std::vector<StagedCandidateCheck> checks;
+    for (const auto& ref : staged) {
+        StagedCandidateCheck c;
+        c.ref = ref;
+        const std::string path = "proposal:" + std::to_string(checks.size());
+        auto rev = ws::RevisionId::parse(ref.revision);
+        if (!rev.ok()) {
+            is.add("ingest.proposal", path, "the staged candidate revision id is malformed");
+            checks.push_back(std::move(c));
+            continue;
+        }
+        auto env = ws::loadStoredCandidate(song, rev.value(), ref.hash);
+        auto snap = song.snapshotAt(ref.revision);
+        if (!env.ok() || !snap.ok()) {
+            is.add("ingest.proposal", path, "the staged candidate cannot be loaded or its hash does not match");
+            checks.push_back(std::move(c));
+            continue;
+        }
+        bool ok = true;
+        const auto& s = snap.value();
+        if (s.branch.kind == ws::BranchKind::Main || s.branch.name != ref.branch) {
+            is.add("ingest.proposal", path, "the staged candidate is not on its own draft branch");
+            ok = false;
+        }
+        if (s.revision.parents.empty() || s.revision.parents.front() != base.revision.id || ref.baseToken != baseToken) {
+            is.add("ingest.proposal", path, "the staged candidate was not prepared against the task base version");
+            ok = false;
+        }
+        const Composition& cand = env.value().score;
+        c.patch = patchBetween(base.envelope.score, cand);
+        c.resultHash = notePatchHash(c.patch);
+        c.footprint = footprintOfScores(base.envelope.score, cand);
+        Issues local;
+        IngestResult pr = checkNotePatch(base.envelope.score, scope, c.patch);
+        for (auto& i : pr.issues) local.add(i.code, path + i.path, i.message);
+        ScopeCheck(base.envelope.score, scope).footprint(local, c.footprint);
+        for (const auto& lv : lockViolations(base.envelope.score, cand)) local.add("ingest.lock", path + "/lock:" + lv, "the change alters locked material");
+        if (env.value().constraints != base.envelope.constraints) local.add("ingest.scope", path, "the candidate changes the song constraints");
+        for (auto& i : local.list) is.add(i.code, i.path, i.message);
+        c.valid = ok && local.empty();
+        checks.push_back(std::move(c));
+    }
+    v.issues = std::move(is.list);
+    if (v.issues.empty()) {
+        v.outcome = checks.empty() ? IngestOutcome::Summarized : IngestOutcome::Accepted;
+        v.staged = std::move(checks);
+    } else {
+        v.outcome = IngestOutcome::Quarantined;
+        v.withheld = std::move(checks);
+    }
+    return v;
+}
+
+namespace {
+
+Json issuesJson(const std::vector<IngestIssue>& issues) {
+    Json a = Json::array();
+    for (const auto& i : issues) {
+        Json j = Json::object();
+        j["code"] = Json(i.code);
+        j["path"] = Json(i.path.size() > 200 ? i.path.substr(0, 200) : i.path);
+        a.push(std::move(j));
+    }
+    return a;
+}
+
+Json footprintJson(const Footprint& fp) {
+    Json a = Json::array();
+    for (const auto& d : fp.describe()) {
+        if (a.size() >= 256) break;
+        a.push(Json(d.size() > 200 ? d.substr(0, 200) : d));
+    }
+    return a;
+}
+
+Status appendTaskEvent(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::TaskId& task, const Json& payload, ws::UtcTime at) {
+    if (task.isNull()) return Status::fail("ingest.task", "a task id is required");
+    std::string text = payload.dump();
+    if (text.size() > 16384) return Status::fail("ingest.event", "the outcome record exceeds 16 KiB");
+    auto id = ids.next<ws::IdKind::Event>();
+    if (!id.ok()) return id.error();
+    auto tx = store.write();
+    if (!tx.ok()) return tx.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{id.value(), kTaskResultEventKind, task.str(), std::move(text), at}); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+}  // namespace
+
+Json ingestionEventPayload(const IngestResult& r) {
+    Json p = Json::object();
+    p["schema"] = Json(kTaskResultEventSchema);
+    p["kind"] = Json("result");
+    p["outcome"] = Json(std::string(ingestOutcomeName(r.outcome)));
+    p["issueCount"] = Json(static_cast<std::int64_t>(r.issues.size()));
+    p["issues"] = issuesJson(r.issues);
+    p["resultHash"] = r.resultHash.empty() ? Json() : Json(r.resultHash);
+    p["operations"] = Json(static_cast<std::int64_t>(r.patch.size()));
+    p["findings"] = Json(static_cast<std::int64_t>(r.findings.size()));
+    p["footprint"] = footprintJson(r.footprint);
+    return p;
+}
+
+Json toolRunEventPayload(const ToolRunVerdict& v) {
+    Json p = Json::object();
+    p["schema"] = Json(kTaskResultEventSchema);
+    p["kind"] = Json("tool_run");
+    p["outcome"] = Json(std::string(ingestOutcomeName(v.outcome)));
+    p["issueCount"] = Json(static_cast<std::int64_t>(v.issues.size()));
+    p["issues"] = issuesJson(v.issues);
+    p["calls"] = Json(static_cast<std::int64_t>(v.callsChecked));
+    p["results"] = Json(static_cast<std::int64_t>(v.resultsChecked));
+    auto refs = [](const std::vector<StagedCandidateCheck>& cs) {
+        Json a = Json::array();
+        for (const auto& c : cs) {
+            Json j = Json::object();
+            j["revision"] = Json(ws::RevisionId::parse(c.ref.revision).ok() ? c.ref.revision : std::string("invalid"));
+            j["resultHash"] = c.resultHash.empty() ? Json() : Json(c.resultHash);
+            a.push(std::move(j));
+        }
+        return a;
+    };
+    p["staged"] = refs(v.staged);
+    p["withheld"] = refs(v.withheld);
+    return p;
+}
+
+Status recordIngestion(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::TaskId& task, const IngestResult& r, ws::UtcTime at) {
+    return appendTaskEvent(store, ids, task, ingestionEventPayload(r), at);
+}
+
+Status recordToolRun(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::TaskId& task, const ToolRunVerdict& v, ws::UtcTime at) {
+    return appendTaskEvent(store, ids, task, toolRunEventPayload(v), at);
+}
+
+}  // namespace mg::orch

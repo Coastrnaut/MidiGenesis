@@ -222,6 +222,8 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
+| S630 | Input Validation Cheat Sheet | official page | 2026-11-30 | MG-362 |
+| S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
 
 ## URL equivalences
 
