@@ -1,0 +1,39 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/build/windows-msvc-core
+      Start 282: core.pianoroll_scene
+      Start 283: core.pianoroll_viewport
+      Start 284: core.pianoroll_layers
+      Start 285: core.pianoroll_palette
+      Start 286: core.pianoroll_palette_oracle
+      Start 287: core.pianoroll_multitrack
+      Start 288: core.pianoroll_ghosts
+      Start 289: core.pianoroll_focus
+      Start 290: core.pianoroll_multiedit
+      Start 291: core.pianoroll_overlap
+      Start 292: core.pianoroll_keyboard
+      Start 293: core.pianoroll_keyboard_oracle
+      Start 294: core.pianoroll_snap
+      Start 295: core.pianoroll_navigation
+      Start 296: core.pianoroll_selection
+      Start 297: core.pianoroll_create
+ 1/17 Test #285: core.pianoroll_palette ...........   Passed    0.62 sec
+ 2/17 Test #286: core.pianoroll_palette_oracle ....   Passed    0.59 sec
+ 3/17 Test #284: core.pianoroll_layers ............   Passed    0.67 sec
+ 4/17 Test #293: core.pianoroll_keyboard_oracle ...   Passed    0.24 sec
+ 5/17 Test #291: core.pianoroll_overlap ...........   Passed    0.35 sec
+ 6/17 Test #295: core.pianoroll_navigation ........   Passed    0.15 sec
+      Start 298: core.pianoroll_move
+ 7/17 Test #292: core.pianoroll_keyboard ..........   Passed    0.32 sec
+ 8/17 Test #289: core.pianoroll_focus .............   Passed    0.51 sec
+ 9/17 Test #297: core.pianoroll_create ............   Passed    0.16 sec
+10/17 Test #283: core.pianoroll_viewport ..........   Passed    0.93 sec
+11/17 Test #294: core.pianoroll_snap ..............   Passed    0.71 sec
+12/17 Test #282: core.pianoroll_scene .............   Passed    2.03 sec
+13/17 Test #288: core.pianoroll_ghosts ............   Passed    1.98 sec
+14/17 Test #298: core.pianoroll_move ..............   Passed    1.77 sec
+15/17 Test #296: core.pianoroll_selection .........   Passed    2.36 sec
+16/17 Test #287: core.pianoroll_multitrack ........   Passed    2.99 sec
+17/17 Test #290: core.pianoroll_multiedit .........   Passed    3.89 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   4.34 sec

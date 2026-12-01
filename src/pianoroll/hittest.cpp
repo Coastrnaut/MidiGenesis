@@ -31,10 +31,16 @@ void collect(const TrackItems& t, const LayerView& lv, const Viewport& vp, std::
         const NoteItem& n = t.items[*it];
         const PixelRect r = vp.noteRect(n);
         if (!r.contains(x, y)) continue;
-        const std::int64_t handle = std::min<std::int64_t>(kResizeHandlePx, r.w / 2);
-        const bool edge = r.w >= 2 && x >= r.x + r.w - handle;
+        HitPart part = HitPart::Body;
+        if (r.w >= kStartHandleMinWidthPx) {  // MG-421: start and end handles
+            if (x < r.x + kResizeHandlePx) part = HitPart::ResizeStart;
+            else if (x >= r.x + r.w - kResizeHandlePx) part = HitPart::ResizeEnd;
+        } else {
+            const std::int64_t handle = std::min<std::int64_t>(kResizeHandlePx, r.w / 2);
+            if (r.w >= 2 && x >= r.x + r.w - handle) part = HitPart::ResizeEnd;
+        }
         const bool editable = lv.editable && !n.locked && (!context || contextEditable);
-        out.push_back({n.noteId, n.trackId, edge ? HitPart::ResizeEnd : HitPart::Body, editable, context});
+        out.push_back({n.noteId, n.trackId, part, editable, context});
     }
 }
 }  // namespace

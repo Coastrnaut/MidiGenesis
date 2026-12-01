@@ -11,8 +11,11 @@
 #include <memory>
 
 #include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/expression.h"
 #include "midigenesis/pianoroll/gesture.h"
+#include "midigenesis/pianoroll/guides.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
@@ -49,6 +52,20 @@ class LayeredRollWidget : public QWidget {
 public:
     explicit LayeredRollWidget(QWidget* parent = nullptr);
     void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr);
+    // MG-423 companion views (velocity lane): the current scene and theme, and the single edit path. submitEdit hands a
+    // NoteEdit made elsewhere to the same handling as a roll gesture (EditSink -> one undo step; status and signals).
+    std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
+    const mg::roll::RenderTheme& theme() const { return theme_; }
+    void submitEdit(const mg::roll::NoteEdit& edit);
+    // MG-424: expression lane edits through the same sink (one undo step), song and time map for the lanes.
+    void submitExpression(const mg::roll::ExpressionEdit& edit);
+    // MG-425 scale and chord guides (view state; the roll starts with both off). K toggles the scale guide, J the
+    // chord guide. Guides never change notes; with both off the draw list is unchanged.
+    void setGuideSettings(const mg::roll::GuideSettings& s);
+    const mg::roll::GuideSettings& guideSettings() const { return guides_; }
+    QString guideText() const;  // describeGuides at the note cursor (or the view's left edge)
+    const mg::Composition* song() const { return song_; }
+    const mg::TimeMap* timeMap() const { return timeMap_; }
     void setLayerOrder(const mg::roll::LayerOrder& order);
     void setViewport(const mg::roll::Viewport& vp);
     void setTheme(const mg::roll::RenderTheme& theme);
@@ -106,6 +123,21 @@ public:
     void setTool(mg::roll::RollTool tool);
     mg::roll::RollTool tool() const { return gesture_.tool(); }
     void setDrawTrack(StableId trackId);
+    // MG-422 copy, paste and duplicate. The song is read (never written) for copying and placement; edits go through
+    // the edit sink as ONE Create edit each (one undo step). Ctrl+C copies the selection; Ctrl+V pastes with the
+    // current mapping (default: same tracks) at the bar under the pointer, else after the previous paste (or after
+    // the copied group); Ctrl+Shift+V pastes into the active track; Ctrl+D duplicates into the bar after the selection.
+    // The new notes become the selection. The clipboard is an in-memory snapshot (never persisted, not the system
+    // clipboard).
+    void setSong(const mg::Composition* song) { song_ = song; }
+    const mg::roll::NoteClipboard& clipboard() const { return clipboard_; }
+    void setPasteMapping(const mg::roll::TrackMapping& mapping);
+    const mg::roll::TrackMapping& pasteMapping() const { return mapping_; }
+    bool copySelection();
+    bool pasteAtBar(int bar);                                       // with pasteMapping()
+    bool pasteAtBar(int bar, const mg::roll::TrackMapping& mapping);
+    bool duplicateSelection();
+    int nextPasteBar() const;
 
 public slots:
     void fitSelection();  // MG-418: Z
@@ -117,6 +149,7 @@ signals:
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
+    void sceneChanged();  // MG-423: emitted after setScene (song change)
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
@@ -149,6 +182,19 @@ private:
     QString quantizeText_;
     mg::roll::WheelNavigator wheel_;
     bool keyboardAnchor(std::int64_t& x, std::int64_t& y) const;  // pointer over the roll -> true
+    // MG-421 move and resize: Shift during a drag constrains a move to one axis; hovering a start/end handle shows a
+    // resize cursor and hint; Alt+Shift+Left/Right resize the end edge and Alt+Ctrl+Left/Right the start edge; Escape
+    // and focus loss cancel a drag and restore the selection from before the press (no edit).
+    void updateHover(const QPoint& p);
+    const mg::Composition* song_ = nullptr;
+    mg::roll::GuideSettings guides_{false, false};
+    mg::roll::NoteClipboard clipboard_;
+    mg::roll::TrackMapping mapping_;
+    int nextPasteBar_ = -1;
+    bool submitPaste(const mg::roll::NoteEdit& edit, int bar, std::size_t barSpan);
+    void refuseClipboard(const mg::Error& e);
+    void cancelGesture();
+    bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 

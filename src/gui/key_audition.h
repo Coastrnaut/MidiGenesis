@@ -23,18 +23,21 @@ class KeyAuditioner : public QObject {
 public:
     static constexpr double kMaxHoldSeconds = 4.0;
     static constexpr const char* kLabel = "key audition";
+    static constexpr int kVelocity = 96;  // default key velocity; callers may pass 1..127 (MG-421 roll bridge)
     using BackendFn = std::function<const exporter::SynthBackend*()>;
     using TrackFn = std::function<StableId()>;
     KeyAuditioner(StudioDocument* doc, qt::TransportService* transport, BackendFn backend, TrackFn activeTrack, QObject* parent = nullptr);
     ~KeyAuditioner() override;
 
     // One-note composition for `pitch` with the active track's program/channel/role (piano when there is none).
-    static Composition noteComposition(const Composition& song, StableId track, int pitch);
-    bool press(int pitch, QString* error = nullptr);  // pitch 0..127; restarts when another key is held
+    static Composition noteComposition(const Composition& song, StableId track, int pitch, int velocity = kVelocity);
+    // pitch 0..127, velocity clamped to 1..127; restarts when another key (or the same key at another velocity) is held
+    bool press(int pitch, QString* error = nullptr, int velocity = kVelocity);
     void release();                                   // reason "release"
     void cancel(const QString& reason);               // focus_lost, hidden, escape, app_inactive, ...
     bool active() const { return active_; }
     int pitch() const { return pitch_; }
+    int velocity() const { return velocity_; }
     QString lastStopReason() const { return lastStop_; }
     QString statusText() const { return status_; }
 
@@ -54,6 +57,7 @@ private:
     TrackFn activeTrack_;
     bool active_ = false;
     int pitch_ = -1;
+    int velocity_ = kVelocity;
     QString lastStop_, status_;
 };
 

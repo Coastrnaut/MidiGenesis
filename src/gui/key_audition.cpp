@@ -35,10 +35,10 @@ KeyAuditioner::~KeyAuditioner() {
     }
 }
 
-Composition KeyAuditioner::noteComposition(const Composition& song, StableId track, int pitch) {
+Composition KeyAuditioner::noteComposition(const Composition& song, StableId track, int pitch, int velocity) {
     exporter::PitchPreviewRequest r;
     r.pitch = std::clamp(pitch, 0, 127);
-    r.velocity = 96;
+    r.velocity = std::clamp(velocity, 1, 127);
     r.lengthTicks = static_cast<Tick>(kMaxHoldSeconds * 2 * 480);  // 120 BPM: 2 beats per second
     for (const Track& t : song.tracks)
         if (t.id == track) {
@@ -53,16 +53,18 @@ bool KeyAuditioner::owns() const {
     return transport_->isOwner(TransportOwner::InstrumentPreview) && transport_->snapshot().label == kLabel;
 }
 
-bool KeyAuditioner::press(int pitch, QString* error) {
+bool KeyAuditioner::press(int pitch, QString* error, int velocity) {
     if (pitch < 0 || pitch > 127) return false;  // outside the keyboard range: ignored
-    if (active_ && pitch == pitch_) return true;
+    velocity = std::clamp(velocity, 1, 127);
+    if (active_ && pitch == pitch_ && velocity == velocity_) return true;
     if (active_) finish(QStringLiteral("retrigger"), true);
     const StableId track = activeTrack_ ? activeTrack_() : 0;
-    const Composition c = noteComposition(doc_->comp(), track, pitch);
+    const Composition c = noteComposition(doc_->comp(), track, pitch, velocity);
     const exporter::SynthBackend* backend = backend_ ? backend_() : nullptr;
     const Track& t = c.tracks.front();
-    const QString key = QString("key:program:%1/channel:%2/pitch:%3/backend:%4")
-                            .arg(t.program).arg(t.channel).arg(pitch).arg(backend ? QString::fromStdString(backend->name()) : QString("oscillator"));
+    const QString key = QString("key:program:%1/channel:%2/pitch:%3/velocity:%4/backend:%5")
+                            .arg(t.program).arg(t.channel).arg(pitch).arg(velocity)
+                            .arg(backend ? QString::fromStdString(backend->name()) : QString("oscillator"));
     auto st = transport_->claimAndLoad(TransportOwner::InstrumentPreview, QString::fromLatin1(kLabel), key, c, {}, backend);
     if (st.ok()) st = transport_->play();
     if (!st.ok()) {
@@ -72,6 +74,7 @@ bool KeyAuditioner::press(int pitch, QString* error) {
     }
     active_ = true;
     pitch_ = pitch;
+    velocity_ = velocity;
     status_ = tr("Auditioning %1 (program %2)").arg(QString::fromStdString(exporter::keyName(pitch, 4))).arg(t.program + 1);
     emit started(pitch);
     return true;
