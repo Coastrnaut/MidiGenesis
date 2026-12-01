@@ -1,0 +1,96 @@
+#pragma once
+// Durable tool loop (MG-494). Contract: specs/494-mg-494-resume-retry-routing/contracts/resume-routing.md; records:
+// specs/494-mg-494-resume-retry-routing/data-model.md.
+// Runs the MG-174 strict client tool loop with every step recorded in the workspace before the loop proceeds, so an
+// interrupted loop resumes from its last durable record without repeating paid calls:
+// - before every provider send a `toolloop.turn_dispatched` record is committed (write-ahead); every answer is stored
+//   (content blob of kind response, `toolloop.turn_answered` / `toolloop.turn_failed`) before any tool of that answer
+//   runs; every handler is bracketed by `toolloop.tool_started` / `toolloop.tool_result`;
+// - on resume saved answers and tool results are replayed (no call, no handler); a started tool without a saved result
+//   is run again only when the caller declares it safe to repeat (read/analyze), otherwise the model receives an
+//   is_error result saying the result was lost (one tool_result per tool_use, as the provider protocol requires);
+// - a turn whose dispatch was recorded without an answer has an unknown outcome: nothing is sent until a person
+//   resolves it (resolveUnknownTurn: retry with the duplicate-charge acknowledgement for billable providers, or
+//   abandon). A re-sent turn is a NEW answer that may differ from the lost one (model nondeterminism): the run reports
+//   resentAfterUnknown and the record carries "send" > 1. A failure that provably sent nothing (consent, budget,
+//   policy refusals) leaves the turn sendable without a decision.
+// Records hold ids, codes, digests and blob hashes only; turn and tool-result content lives in local blobs and is
+// never logged. Nothing here retries or sends on its own. Part of mg_core: no Qt, no network.
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::ws {
+
+inline constexpr std::size_t kMaxLoopIdBytes = 48;
+inline constexpr const char* kLoopAnswerSchema = "mg.toolloop.answer/1";
+inline constexpr const char* kLoopResultSchema = "mg.toolloop.result/1";
+
+enum class LoopStatus { NotStarted, InProgress, DecisionNeeded, FinishedOk, FinishedFailed };
+std::string_view loopStatusName(LoopStatus s);  // not_started | in_progress | decision_needed | finished_ok | finished_failed
+
+struct LoopInfo {
+    TaskId task;
+    std::string loop;
+    LoopStatus status = LoopStatus::NotStarted;
+    int turnsAnswered = 0;
+    int toolResults = 0;
+    int sends = 0;                    // recorded dispatches (every send of every turn)
+    std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
+    std::string requestDigest;
+    std::string finishCode;           // finished loops: "" (ok) or the failure code
+};
+
+struct DurableLoopOptions {
+    ai::ToolLoopOptions loop;  // loop.journal is set by the runner; the first run's maxIterations is kept on resume
+    // Provider tool names that may run again after an interruption (read/analyze tools); empty = none.
+    std::function<bool(std::string_view providerToolName)> rerunSafe;
+    // The MG-485 ledger attempt of the last send (e.g. the chain's persistent budget layer), recorded with the answer.
+    std::function<std::optional<ProviderAttemptId>()> ledgerAttempt;
+    // Test seam: the run writes at most this many records; every later record fails (code toolloop.interrupted), which
+    // stops the loop exactly as a crash at that point would.
+    std::optional<int> recordLimit;
+};
+
+struct DurableLoopRun {
+    ai::ToolLoopResult result;
+    LoopStatus status = LoopStatus::InProgress;
+    int providerCalls = 0;        // provider.send calls made by this run
+    int replayedTurns = 0;        // answers taken from the workspace
+    int replayedToolResults = 0;  // tool results taken from the workspace (lost substitutes included)
+    int lostToolResults = 0;      // started tools answered with the "result lost" error instead of running again
+    bool resentAfterUnknown = false;  // this run re-sent a turn whose earlier answer was lost (may differ)
+};
+
+// Digest of what a loop is started with: model, system, turns, output schema, limits and the tool definitions.
+std::string loopRequestDigest(const ai::StructuredRequest& request, const std::vector<ai::ClientTool>& tools);
+
+// Starts or resumes loop `loopId` of `task`. Errors (nothing recorded or sent): ws.toolloop.id, ws.toolloop.not_found
+// (no such task), ws.toolloop.changed (a resume with another request or tool set), ws.toolloop.integrity (unreadable or
+// inconsistent records or blobs), ws.service.read_only, ws.store.*. Loop failures are reported in result.failure:
+// toolloop.decision_needed, toolloop.abandoned, toolloop.record (a record could not be written: nothing further was
+// sent or run), toolloop.interrupted (test seam), and the MG-174 and provider codes.
+Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& task, const std::string& loopId, ai::ModelProvider& provider,
+                                          const ai::StructuredRequest& request, const std::vector<ai::ClientTool>& tools,
+                                          DurableLoopOptions options = {}, IdGenerator& ids = processIdGenerator());
+
+// Read-only. Errors: ws.toolloop.id, ws.toolloop.integrity, ws.store.*.
+Result<LoopInfo> loopStatus(WorkspaceStore& store, const TaskId& task, std::string_view loopId);
+// Every loop of every task of every session that is not finished, in task then start order. Read-only.
+Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store);
+
+// The person's decision on the unknown turn of a loop. Errors: ws.toolloop.not_permitted (not a user),
+// ws.toolloop.state (no unknown turn), ws.toolloop.choice (send is not offered), ws.toolloop.confirmation (billable
+// retry without acknowledgement), ws.toolloop.id, ws.toolloop.integrity, ws.service.read_only, ws.store.*.
+Status resolveUnknownTurn(WorkspaceStore& store, const TaskId& task, std::string_view loopId, Resolution choice, const Actor& actor,
+                          bool acknowledgePossibleDuplicateCharge, bool billable = true, IdGenerator& ids = processIdGenerator());
+
+}  // namespace mg::ws

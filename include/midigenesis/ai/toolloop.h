@@ -8,6 +8,7 @@
 // tools). Facts verified against the official documentation on 2026-11-30 (specs/174-mg-174-strict-tool-use).
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -28,12 +29,32 @@ struct ClientTool {
     ToolHandler handler;
 };
 
+// MG-494: optional durability hooks. A journal can replay a saved answer or tool result instead of sending or running
+// (resume), refuse a send (e.g. an unknown earlier send that a person has not resolved) and record every step before
+// the loop proceeds. A refusal or recording failure stops the loop with that failure; nothing further is sent or run.
+// Without a journal the loop behaves exactly as before.
+class ToolLoopJournal {
+public:
+    virtual ~ToolLoopJournal() = default;
+    // The saved answer for this provider call (1-based iteration), or nullopt to send.
+    virtual std::optional<StructuredResponse> savedResponse(int iteration) = 0;
+    // Called immediately before the provider is called; a failure means nothing is sent.
+    virtual std::optional<ProviderFailure> beforeSend(int iteration, const StructuredRequest& req) = 0;
+    // Called with every provider answer (success or failure) before any tool of that answer runs.
+    virtual std::optional<ProviderFailure> afterResponse(int iteration, const StructuredResponse& r) = 0;
+    // A saved (or substituted) result for this call, or nullopt to run the handler.
+    virtual std::optional<ToolOutcome> savedToolResult(int iteration, const ToolCall& call) = 0;
+    virtual std::optional<ProviderFailure> beforeTool(int iteration, const ToolCall& call) = 0;
+    virtual std::optional<ProviderFailure> afterTool(int iteration, const ToolCall& call, const ToolOutcome& outcome) = 0;
+};
+
 struct ToolLoopOptions {
     int maxIterations = 8;           // provider calls per loop (1..32)
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;
     std::string correlationId;       // empty -> generated ("toolloop-<n>")
+    ToolLoopJournal* journal = nullptr;  // MG-494: durability hooks (must outlive the call); null = MG-174 behaviour
 };
 
 struct ToolLoopEvent {
@@ -58,6 +79,10 @@ struct ToolLoopResult {
     std::vector<ChatTurn> transcript;  // every turn sent and received, in order
     TokenUsage usage;                  // summed over all iterations (reported only if every response reported it)
     ProviderFailure failure;
+    // MG-494: provider.send calls made by this run; answers and tool results taken from the journal instead.
+    int providerCalls = 0;
+    int replayedTurns = 0;
+    int replayedToolResults = 0;
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,
