@@ -21,10 +21,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DDLS = [ROOT / "src" / "workspace" / "schema" / "0001_initial.sql",
         ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql",  # MG-485
-        ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"]  # MG-490
+        ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql",  # MG-490
+        ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"]  # MG-491
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-          "view_preferences", "provider_budgets", "provider_attempts", "provider_audit"}
+          "view_preferences", "provider_budgets", "provider_attempts", "provider_audit",
+          "transcript_settings", "provider_transcripts"}
 
 
 def main() -> int:

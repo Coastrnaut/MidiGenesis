@@ -470,3 +470,23 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 - **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
   against mistakes in the app, not against someone editing the file directly.
 - A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
+
+### Encrypted workspace transcripts (MG-491)
+
+The project can keep the redacted request and answer text of an exchange, but **only if you switch it on**
+(`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects keep no text.
+
+- **Encrypted for you.** Text is encrypted with the Windows data protection API for the current Windows user, plus a
+  MidiGenesis-specific entropy, before it reaches the project file. The file holds ciphertext only. If encryption
+  fails or is unavailable (for example in a core-only build), nothing is saved. There is never a plaintext copy.
+- **Redacted first.** A transcript is refused if redacting it again would still change it, for example if a key is
+  still in the text.
+- **One per exchange.** Each transcript belongs to one workspace audit row (MG-490). Its expiry is fixed when it is
+  saved (1 to 365 days). Changing the retention later does not re-date existing transcripts.
+- **Deleting.** Delete one, delete all, or purge expired ones. The ciphertext is overwritten with zeros and the row
+  removed. The database runs with `secure_delete` on, so the bytes leave the closed file. Audit rows, budget attempts,
+  versions and music are never touched.
+- **Limits.** Ciphertext opens only for the same Windows user, normally on the same computer: it does not move to
+  another account or machine. Older copies can remain in backups, exports, or journal pages that have not been
+  checkpointed yet. Automated tests stand in for a second user with a different entropy and foreign or damaged blobs.
+  A real second-account check is owner-only. The MG-179 transcript files above are a separate, older mechanism.

@@ -17,6 +17,8 @@ extern const char kSchema0002[];
 extern const std::size_t kSchema0002Size;
 extern const char kSchema0003[];
 extern const std::size_t kSchema0003Size;
+extern const char kSchema0004[];
+extern const std::size_t kSchema0004Size;
 }  // namespace detail
 
 namespace {
@@ -25,6 +27,8 @@ namespace {
 constexpr std::string_view kSchema0001Sha256 = "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89";
 // Pinned SHA-256 of 0002_provider_budget.sql (MG-485, LF line endings).
 constexpr std::string_view kSchema0002Sha256 = "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595";
+// Pinned SHA-256 of 0004_provider_transcripts.sql (MG-491, LF line endings).
+constexpr std::string_view kSchema0004Sha256 = "5df1bd8e8227b0c185b3211564ee37a9fdb8c5a2f97e30de14ccd6506b0a2dc4";
 // Pinned SHA-256 of 0003_provider_audit.sql (MG-490, LF line endings).
 constexpr std::string_view kSchema0003Sha256 = "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9";
 
@@ -123,6 +127,7 @@ const std::vector<Migration>& migrations() {
         {1, "initial", std::string_view(detail::kSchema0001, detail::kSchema0001Size), kSchema0001Sha256},
         {2, "provider_budget", std::string_view(detail::kSchema0002, detail::kSchema0002Size), kSchema0002Sha256},
         {3, "provider_audit", std::string_view(detail::kSchema0003, detail::kSchema0003Size), kSchema0003Sha256},
+        {4, "provider_transcripts", std::string_view(detail::kSchema0004, detail::kSchema0004Size), kSchema0004Sha256},
     };
     return list;
 }
@@ -159,7 +164,9 @@ const std::vector<std::string_view>& requiredTables() {
                                                     // MG-485
                                                     "provider_budgets", "provider_attempts",
                                                     // MG-490
-                                                    "provider_audit"};
+                                                    "provider_audit",
+                                                    // MG-491
+                                                    "transcript_settings", "provider_transcripts"};
     return t;
 }
 

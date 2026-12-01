@@ -1986,7 +1986,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316
+- Informs: MG-316, MG-491
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2604,6 +2604,30 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-490
 
 
+**S533** Microsoft (living document). *CryptUnprotectData function (dpapi.h)*. learn.microsoft.com (Win32 API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (Parameters (pOptionalEntropy, dwFlags), Return value, Remarks): CryptUnprotectData decrypts a DATA_BLOB and checks its integrity; usually only a user with the same logon credentials, on the same computer, can decrypt. If optional entropy was used to encrypt, the same entropy must be supplied to decrypt. It returns FALSE on failure. CRYPTPROTECT_UI_FORBIDDEN makes any UI requirement fail instead of prompting. The output buffer must be freed with LocalFree and sensitive data cleared with SecureZeroMemory. Tampering may be reported with varying error codes, and in some cases the call may succeed with corrupted output, so an application-level integrity check is advised.
+- Limitations / opposing findings: Living vendor reference; the prompt-structure flow is deprecated (not used here). Behaviour across roaming profiles and domain recovery is described only on the CryptProtectData page (S454).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Integrity checks above DPAPI turn the documented 'may succeed with corrupted output' case into a clean refusal.
+- Alternatives: Relying on DPAPI's own MAC only (rejected per the vendor's remark); a custom key in Credential Manager (rejected: more key management for no gain on one local user).
+- Test: tests/qt/test_transcript_dpapi.cpp dpapiRoundTripAndForeignContexts; tests/core_standalone/transcript_vault_check.cpp (scheme, integrity, format).
+- Decision: MG-491: DpapiTranscriptCipher passes an application entropy and CRYPTPROTECT_UI_FORBIDDEN, zeroes and frees output buffers, and treats any failure as an error that yields no text. The vault stores the ciphertext SHA-256 and checks it before decrypting, and requires a magic header and valid JSON after decrypting.
+- Informs: MG-491
+
+
+**S534** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA secure_delete (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_secure_delete>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (PRAGMA secure_delete): With secure_delete on, SQLite overwrites deleted content with zeros; the default is normally off, which leaves forensic traces. Applications that want no traces should enable it before deleting or updating, or run VACUUM afterwards. FAST mode zeroes b-tree pages but can leave traces on freelist pages. The setting does not scrub virtual-table shadow tables.
+- Limitations / opposing findings: Living document; the section does not discuss WAL frames or backups, so copies there are treated as residual risk.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: With secure_delete on, a deleted transcript's ciphertext no longer appears in the closed database file.
+- Alternatives: VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).
+- Test: tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).
+- Decision: MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.
+- Informs: MG-491
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2812,6 +2836,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-489 | S439, S440, S441, S442, S443, S444 |
 | MG-485 | S530, S531, S376 |
 | MG-490 | S532 |
+| MG-491 | S533, S534, S454 |
 
 ## Excluded candidates (not counted)
 
