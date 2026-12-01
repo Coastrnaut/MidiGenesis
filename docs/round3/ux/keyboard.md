@@ -97,6 +97,14 @@ transport stay as they are.
 | `actionWorkspaceArrange` | View > Workspaces > Arrange | window | Ctrl+3 | Ctrl+3 or Alt+V, O, A |
 | `actionWorkspaceAnalyze` | View > Workspaces > Analyze | window | Ctrl+4 | Ctrl+4 or Alt+V, O, N |
 | `actionWorkspaceHistory` | View > Workspaces > History | window | Ctrl+5 | Ctrl+5 or Alt+V, O, H |
+| `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
+| `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionShowTrackManager` | View > Panels > Track manager | window | none | Alt+V, P, R |
+| `actionShowSectionEdit` | View > Panels > Section inspector | window | none | Alt+V, P, I |
+| `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
+| `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
+| `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
-workspace).
+workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
+Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.

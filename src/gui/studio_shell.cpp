@@ -17,7 +17,19 @@
 #include <QTabWidget>
 #include <QVBoxLayout>
 
+#include <QDockWidget>
+#include <QToolButton>
+#include <algorithm>
+
 #include "accessible_naming.h"
+#include "energy_curve_panel.h"
+#include "expression_lane.h"
+#include "harmony_lane_panel.h"
+#include "midigenesis/shell/layout.h"
+#include "motif_lane_panel.h"
+#include "section_edit_panel.h"
+#include "track_manager_panel.h"
+#include "velocity_lane.h"
 #include "mainwindow.h"
 #include "midigenesis/shell/switcher.h"
 #include "pianoroll_edit.h"
@@ -45,6 +57,15 @@ QAction* shellAction(QMenu* menu, const char* name, const QString& text) {
     QAction* a = menu->addAction(text);
     a->setObjectName(QString::fromLatin1(name));
     return a;
+}
+// Named dock of the shell (scripts/ux_gui_inventory.py reads the literal name argument).
+QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, const char* name, Qt::DockWidgetArea area) {
+    auto* d = new QDockWidget(title, w);
+    d->setObjectName(QString::fromLatin1(name));
+    d->setWidget(content);
+    d->setAccessibleName(title);
+    w->addDockWidget(area, d);
+    return d;
 }
 CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
@@ -76,6 +97,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     central_->addWidget(pages_);
     central_->setStretchFactor(1, 1);
     w_->setCentralWidget(central_);
+    buildShellDocks();  // MG-395
 
     // One view per workspace page on the shared model: every page reads every published revision (MG-392).
     auto& model = w_->presentation()->model();
@@ -89,11 +111,14 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 
 StudioShell::~StudioShell() {
     // Detach the hosted views from the shared selection/playhead and the audition output before they go away.
-    if (arrangeTimeline_) {
-        arrangeTimeline_->setSelectionModel(nullptr);
-        arrangeTimeline_->setPlayhead(nullptr);
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()}) {
+        if (!tl) continue;
+        tl->setSelectionModel(nullptr);
+        tl->setPlayhead(nullptr);
+        tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
     if (w_ && w_->presentation())
         for (auto id : views_) w_->presentation()->model().detachView(id);
@@ -127,6 +152,18 @@ void StudioShell::buildHeader() {
     });
     row->addWidget(tabs_);
     row->addStretch(1);
+    // MG-395: presentation level (Simple / Professional); changes panels only.
+    levelToggle_ = new QToolButton(header_);
+    levelToggle_->setObjectName(QStringLiteral("levelToggle"));
+    levelToggle_->setText(tr("Professional"));
+    levelToggle_->setAccessibleName(tr("Professional level"));
+    levelToggle_->setToolTip(tr("Show the professional panels (Ctrl+Shift+L); the song stays as it is"));
+    levelToggle_->setCheckable(true);
+    levelToggle_->setFocusPolicy(Qt::TabFocus);
+    connect(levelToggle_, &QToolButton::clicked, this, [this] {
+        (void)w_->presentation()->dispatch(QStringLiteral("actionToggleLevel"), CommandSource::Button);
+    });
+    row->addWidget(levelToggle_);
 }
 
 QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
@@ -143,6 +180,15 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     auto* col = new QVBoxLayout(layered);
     col->setContentsMargins(0, 0, 0, 0);
     col->setSpacing(0);
+    // MG-395 (Professional level): the arrangement timeline above the roll, a second read-only view over the document
+    // sharing the selection and playhead with the Arrange workspace.
+    editTimeline_ = new ArrangementTimelineView(w_->document(), layered);
+    editTimeline_->setObjectName(QStringLiteral("editTimeline"));
+    editTimeline_->setSelectionModel(&selection_);
+    editTimeline_->setPlayhead(&playhead_);
+    editTimeline_->setMaximumHeight(180);
+    editTimeline_->hide();
+    col->addWidget(editTimeline_);
     auto* rollRow = new QHBoxLayout;
     rollRow->setSpacing(0);
     roll_ = new LayeredRollWidget(layered);
@@ -154,6 +200,17 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     rollRow->addWidget(keys_);
     rollRow->addWidget(roll_, 1);
     col->addLayout(rollRow, 1);
+    // MG-395 (Professional level): velocity and controller/expression lanes under the roll (MG-423/MG-424); they edit
+    // through the roll's edit path (one undo step per gesture).
+    velocity_ = new VelocityLaneWidget(layered);
+    velocity_->attachRoll(roll_);
+    velocity_->setAuditionOutput(audition_.get());
+    velocity_->hide();
+    col->addWidget(velocity_);
+    expression_ = new ExpressionLaneWidget(layered);
+    expression_->attachRoll(roll_);
+    expression_->hide();
+    col->addWidget(expression_);
     rollEditor_ = std::make_unique<LayeredRollEditor>(w_->document(), roll_);
     rollEditor_->setSharedSelection(&selection_);
     auto ensureActive = [this] {
@@ -183,6 +240,9 @@ QWidget* StudioShell::buildArrangePage() {
     arrangeTimeline_->setSelectionModel(&selection_);
     arrangeTimeline_->setPlayhead(&playhead_);
     connect(arrangeTimeline_, &ArrangementTimelineView::trackActivated, this, [this](quint64 id) {
+        if (rollEditor_) (void)rollEditor_->setActiveTrack(static_cast<StableId>(id));
+    });
+    connect(editTimeline_, &ArrangementTimelineView::trackActivated, this, [this](quint64 id) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(static_cast<StableId>(id));
     });
     lay->addWidget(arrangeTimeline_, 1);
@@ -250,8 +310,90 @@ QWidget* StudioShell::buildHistoryPage() {
     return page;
 }
 
+void StudioShell::buildShellDocks() {
+    // MG-395: the merged arrangement panels (MG-437..MG-441) docked in the Studio 2.0 shell only; hidden until a layout
+    // shows them. Views over the document; every change is one document step (one undo step).
+    layers_.reconcile(w_->document()->comp());
+    auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
+    connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
+        if (rollEditor_) rollEditor_->setLayers(layers_);
+        for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+            if (tl) tl->update();
+    });
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+        if (tl) tl->setLayerModel(&layers_);
+    auto* tracks = w_->findChild<QDockWidget*>(QStringLiteral("dockTracks"));
+    auto* chords = w_->findChild<QDockWidget*>(QStringLiteral("dockChords"));
+    auto* quality = w_->findChild<QDockWidget*>(QStringLiteral("dockQuality"));
+    QDockWidget* d = shellDock(w_, manager, tr("Track manager"), "dockTrackManager", Qt::LeftDockWidgetArea);
+    if (tracks) w_->splitDockWidget(tracks, d, Qt::Vertical);
+    d = shellDock(w_, new SectionEditPanel(w_->document(), w_), tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
+    if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
+    for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
+                           shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
+                           shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea)})
+        if (quality) w_->tabifyDockWidget(quality, b);
+    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve"})
+        if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
+}
+
+shell::Level StudioShell::level() const { return w_->presentation()->model().level(); }
+
+bool StudioShell::setLevel(shell::Level l, CommandSource source) {
+    if (level() != l) (void)w_->presentation()->dispatch(QStringLiteral("actionToggleLevel"), source);
+    return level() == l;
+}
+
+ArrangementTimelineView* StudioShell::editTimeline() const { return editTimeline_.data(); }
+
+void StudioShell::applyLayout(bool force) {
+    const Workspace ws = workspace();
+    const shell::Level lv = level();
+    if (!force && appliedWorkspace_ == static_cast<int>(ws) && appliedLevel_ == static_cast<int>(lv)) return;
+    appliedWorkspace_ = static_cast<int>(ws);
+    appliedLevel_ = static_cast<int>(lv);
+    // Default visibility first, then the musician's saved arrangement for this workspace and level (if its version
+    // matches; otherwise the default stays).
+    const auto defaults = shell::defaultPanels(ws, lv);
+    for (const auto& p : shell::panelCatalog()) {
+        auto* dock = w_->findChild<QDockWidget*>(QString::fromUtf8(p.dock.data(), int(p.dock.size())));
+        if (!dock) continue;  // e.g. the Library when its database is unavailable
+        const bool show = std::find(defaults.begin(), defaults.end(), p.dock) != defaults.end();
+        dock->setVisible(show);
+        if (show) dock->raise();
+    }
+    auto s = settings();
+    const QByteArray saved = s->value(QString::fromStdString(shell::layoutSettingKey(ws, lv))).toByteArray();
+    if (!saved.isEmpty()) (void)w_->restoreState(saved, shell::kLayoutVersion);
+    const bool pro = shell::showsProfessionalParts(lv);
+    if (editTimeline_) editTimeline_->setVisible(pro);
+    if (velocity_) velocity_->setVisible(pro);
+    if (expression_) expression_->setVisible(pro);
+}
+
+void StudioShell::saveCurrentLayout() {
+    auto s = settings();
+    s->setValue(QString::fromStdString(shell::layoutSettingKey(workspace(), level())), w_->saveState(shell::kLayoutVersion));
+    s->sync();
+    w_->statusBar()->showMessage(tr("Layout saved for the %1 workspace (%2 level).").arg(wsLabel(workspace()), level() == shell::Level::Simple ? tr("Simple") : tr("Professional")));
+}
+
+void StudioShell::resetLayout() {
+    auto s = settings();
+    s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
+    s->sync();
+    applyLayout(true);
+    w_->statusBar()->showMessage(tr("Default layout restored for the %1 workspace.").arg(wsLabel(workspace())));
+}
+
 void StudioShell::registerCommands() {
     auto& disp = w_->presentation()->dispatcher();
+    // MG-395: presentation level (view state only).
+    (void)disp.add({"actionToggleLevel", "Professional level", false, false}, [this](const shell::CommandContext&) {
+        auto& m = w_->presentation()->model();
+        (void)m.setLevel(m.level() == shell::Level::Simple ? shell::Level::Professional : shell::Level::Simple);
+        return okStatus();
+    });
     for (Workspace ws : shell::kWorkspaces) {
         (void)disp.add({shell::workspaceActionId(ws), std::string(shell::workspaceLabel(ws)) + " workspace", false, false},
                        [this, ws](const shell::CommandContext&) {
@@ -280,13 +422,43 @@ void StudioShell::installMenus() {
         group->addAction(a);
         connect(a, &QAction::triggered, this, [this, ws] { switchTo(ws, triggerSource()); });
     }
+    // MG-395: level and layout commands.
+    view->addSeparator();
+    QAction* levelAction = shellAction(view, "actionToggleLevel", tr("Profession&al level"));
+    levelAction->setCheckable(true);
+    levelAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L));
+    levelAction->setStatusTip(tr("Show or hide the professional panels; the song stays as it is"));
+    connect(levelAction, &QAction::triggered, this, [this] {
+        (void)w_->presentation()->dispatch(QStringLiteral("actionToggleLevel"), triggerSource());
+    });
+    auto* reset = shellAction(view, "actionResetLayout", tr("R&eset layout"));
+    reset->setStatusTip(tr("Forget the saved layout of this workspace and level and show the default panels"));
+    connect(reset, &QAction::triggered, this, [this] { resetLayout(); });
+    QMenu* panels = nullptr;
+    for (QAction* a : view->actions())
+        if (a->menu() && a->menu()->title().remove(QLatin1Char('&')) == QStringLiteral("Panels")) panels = a->menu();
+    if (panels) {
+        connect(shellAction(panels, "actionShowTrackManager", tr("T&rack manager")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockTrackManager")); });
+        connect(shellAction(panels, "actionShowSectionEdit", tr("Sect&ion inspector")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockSectionEdit")); });
+        connect(shellAction(panels, "actionShowHarmonyLane", tr("&Harmony lane")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockHarmonyLane")); });
+        connect(shellAction(panels, "actionShowMotifLane", tr("M&otif lane")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockMotifLane")); });
+        connect(shellAction(panels, "actionShowEnergyCurve", tr("Energ&y curve")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
+    }
     onViewState();
 }
 
 void StudioShell::restoreState() {
     auto s = settings();
-    restored_ = true;
+    // Read both saved values before applying either: applying one saves the current state of the other.
+    const auto savedLevel = shell::restoreLevel(s->value(QString::fromUtf8(shell::kLevelSettingKey.data())).toString().toStdString());
     const auto saved = shell::restoreWorkspace(s->value(QString::fromUtf8(shell::kWorkspaceSettingKey.data())).toString().toStdString());
+    (void)setLevel(savedLevel.level);
+    restored_ = true;
     (void)w_->presentation()->dispatch(wsAction(saved.workspace), CommandSource::Script);
     onViewState();
     if (saved.invalid) w_->statusBar()->showMessage(tr("The saved workspace was not recognised; showing Compose."));
@@ -322,6 +494,17 @@ void StudioShell::onViewState() {
         s->setValue(key, id);
         s->sync();
     }
+    // MG-395: level widgets follow the model; the level is saved like the workspace; panels follow the layout.
+    const bool pro = level() == shell::Level::Professional;
+    if (levelToggle_) levelToggle_->setChecked(pro);
+    if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionToggleLevel"))) a->setChecked(pro);
+    const QString levelKey = QString::fromUtf8(shell::kLevelSettingKey.data());
+    const QString levelId = QString::fromUtf8(shell::levelId(level()).data());
+    if (restored_ && s->value(levelKey).toString() != levelId) {
+        s->setValue(levelKey, levelId);
+        s->sync();
+    }
+    applyLayout();
     if (w_->statusBar()) w_->statusBar()->showMessage(workspaceStatus());
     emit workspaceChanged(i);
 }
