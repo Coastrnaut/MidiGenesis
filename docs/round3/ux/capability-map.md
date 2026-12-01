@@ -179,6 +179,9 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mixerLegend` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 export meaning of every control |
+| `mixerMasterMeter` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 measured master level of the played audio |
+| `mixerMeterMode` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 what the meters measure (logical playhead label without a device) |
+| `mixerMeterReset` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-517 resets latched CLIP indicators |
 | `mixerResetPreview` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-516 resets preview-only values |
 | `mixerStatus` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 status |
 | `mixerTable` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 strips: mute, solo, state, MIDI volume/pan (exported), trim/preview mute (preview only) |

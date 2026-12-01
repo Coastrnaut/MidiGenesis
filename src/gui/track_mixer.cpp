@@ -2,6 +2,7 @@
 #include "track_mixer.h"
 
 #include "editors.h"
+#include "midigenesis/qt/meters.h"
 
 #include <QCheckBox>
 #include <QDoubleSpinBox>
@@ -10,6 +11,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -49,13 +51,31 @@ TrackMixerPanel::TrackMixerPanel(StudioDocument* doc, QWidget* parent) : QWidget
     nameTableCornerButton(table_);  // MG-142 convention
     table_->setColumnCount(ColumnCount);
     table_->setHorizontalHeaderLabels({tr("Track"), tr("Mute"), tr("Solo"), tr("State"), tr("MIDI volume (export)"), tr("MIDI pan (export)"),
-                                       tr("Trim dB (preview only)"), tr("Preview mute (preview only)")});
+                                       tr("Trim dB (preview only)"), tr("Preview mute (preview only)"), tr("Level (measured)")});
     table_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     root->addWidget(table_, 1);
     reset_ = new QPushButton(tr("Reset preview-only values"), this);
     reset_->setObjectName("mixerResetPreview");
     reset_->setAccessibleName(tr("Reset preview-only trim and preview mute"));
     root->addWidget(reset_);
+    // MG-517: meters measured from the rendered audio; the mode label says what the levels follow.
+    meterMode_ = new QLabel(tr("Meters: no song audio measured yet"), this);
+    meterMode_->setObjectName("mixerMeterMode");
+    meterMode_->setAccessibleName(tr("What the level meters measure"));
+    meterMode_->setWordWrap(true);
+    root->addWidget(meterMode_);
+    masterMeter_ = new QLabel(this);
+    masterMeter_->setObjectName("mixerMasterMeter");
+    masterMeter_->setAccessibleName(tr("Master level of the played audio"));
+    root->addWidget(masterMeter_);
+    meterReset_ = new QPushButton(tr("Reset clip indicators"), this);
+    meterReset_->setObjectName("mixerMeterReset");
+    meterReset_->setAccessibleName(tr("Reset the latched CLIP indicators"));
+    meterReset_->setEnabled(false);
+    root->addWidget(meterReset_);
+    meterTimer_ = new QTimer(this);
+    meterTimer_->setInterval(100);  // 10 Hz refresh (S540); a lookup only, never a render
+    connect(meterTimer_, &QTimer::timeout, this, [this] { refreshMeters(); });
     status_ = new QLabel(this);
     status_->setObjectName("mixerStatus");
     status_->setAccessibleName(tr("Track mixer status"));
@@ -179,6 +199,63 @@ void TrackMixerPanel::refresh() {
     }
     reset_->setEnabled(!mix_.neutral());
     updating_ = false;
+    refreshMeters();
 }
+
+void TrackMixerPanel::setMeterService(qt::MeterService* meters) {
+    meters_ = meters;
+    meterReset_->setEnabled(meters_ != nullptr);
+    connect(meterReset_, &QPushButton::clicked, this, [this] {
+        if (meters_) meters_->resetClips();
+        refreshMeters();
+    });
+    connect(meters_, &qt::MeterService::measuredChanged, this, [this] { refreshMeters(); });
+    if (isVisible()) meterTimer_->start();
+    refreshMeters();
+}
+
+void TrackMixerPanel::showEvent(QShowEvent* e) {
+    QWidget::showEvent(e);
+    if (meters_) meterTimer_->start();
+}
+
+void TrackMixerPanel::hideEvent(QHideEvent* e) {
+    QWidget::hideEvent(e);
+    meterTimer_->stop();
+}
+
+void TrackMixerPanel::refreshMeters() {
+    if (!meters_) return;
+    const exporter::MeterReading r = meters_->reading();
+    meterMode_->setText(r.valid ? meters_->modeLabel() : tr("Meters: %1 (levels appear when the song is played with this dock open)")
+                                                             .arg(QString::fromStdString(r.invalidReason)));
+    masterMeter_->setText(r.valid ? tr("Master (played audio): %1").arg(QString::fromStdString(exporter::meterText(r.master))) : QString());
+    const auto& c = doc_->comp();
+    for (int i = 0; i < table_->rowCount() && i < static_cast<int>(c.tracks.size()); ++i) {
+        const StableId id = c.tracks[static_cast<std::size_t>(i)].id;
+        QString text = tr("No song audio loaded");
+        if (r.valid) {
+            const exporter::TrackLevel* l = r.find(id);
+            text = l ? QString::fromStdString(exporter::meterText(*l)) : tr("Not measured: track added after the audio was rendered");
+        }
+        auto* item = table_->item(i, Meter);
+        if (!item) {
+            item = new QTableWidgetItem;
+            item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+            table_->setItem(i, Meter, item);
+        }
+        if (item->text() != text) item->setText(text);
+    }
+}
+
+QString TrackMixerPanel::meterText(StableId track) const {
+    const auto& c = doc_->comp();
+    for (int i = 0; i < table_->rowCount() && i < static_cast<int>(c.tracks.size()); ++i)
+        if (c.tracks[static_cast<std::size_t>(i)].id == track) return table_->item(i, Meter) ? table_->item(i, Meter)->text() : QString();
+    return {};
+}
+
+QString TrackMixerPanel::masterMeterText() const { return masterMeter_->text(); }
+QString TrackMixerPanel::meterModeText() const { return meterMode_->text(); }
 
 }  // namespace mg::gui

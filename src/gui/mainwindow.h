@@ -9,6 +9,7 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
+#include "midigenesis/qt/meters.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/routing.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -74,6 +75,9 @@ public:
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     InstrumentBrowserPanel* instrumentBrowser() { return instrumentBrowser_; }  // MG-515
     TrackMixerPanel* trackMixer() { return mixer_; }  // MG-516
+    qt::MeterService* meters() { return meters_; }      // MG-517
+    // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
+    Status measureMeters();
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
@@ -159,6 +163,7 @@ private:
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515
     TrackMixerPanel* mixer_ = nullptr;  // MG-516
+    qt::MeterService* meters_ = nullptr;  // MG-517
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;

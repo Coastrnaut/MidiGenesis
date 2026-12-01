@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512
+- Informs: MG-512, MG-517, MG-519
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -2636,6 +2636,20 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-489
 
 
+### Round 3 playback sources (MG-517..MG-520)
+
+**S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
+
+- Claim (Section 2.2 Integration - times and methods, meter ballistics; 2.8 Display requirements; 2.9 Calibration and Table 1): Momentary loudness uses a 0.4 s sliding window and short-term loudness a 3 s window. The update rate for live meters must be at least 10 Hz. No further attack or release slowdown is applied in EBU Mode, and a meter using other parameters must say clearly that EBU Mode is not in effect. Calibration uses a 1 kHz stereo sine at -18 dBFS peak.
+- Limitations / opposing findings: Specifies loudness (LUFS) meters; the MidiGenesis meters are sample peak/RMS level meters and do not claim EBU Mode compliance.
+- Provenance / licence: EBU technical publication, paraphrased; nothing copied or committed.
+- Design hypothesis: No ballistics means every shown value was measured; a 10 Hz refresh meets the live-meter update rate.
+- Alternatives: LUFS meter (deferred); decaying peak ballistics (rejected: values that were never measured).
+- Test: tests/unit/test_meters.cpp stemsEqualIndependentOracle, logicalModeIsLabelled
+- Decision: MG-517: meters show measured peak/RMS per 50 ms window without ballistics, refresh at 10 Hz while playing, and the label says 'peak/RMS dBFS (not loudness)'.
+- Informs: MG-517
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2847,6 +2861,8 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-514 | S482, S483 |
 | MG-515 | S484, S151, S482 |
 | MG-516 | S485, S150 |
+| MG-517 | S540, S480 |
+| MG-519 | S480 |
 
 ## Excluded candidates (not counted)
 

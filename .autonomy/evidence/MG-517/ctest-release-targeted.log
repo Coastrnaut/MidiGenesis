@@ -1,0 +1,47 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 290: test_track_mixer
+ 1/21 Test #290: test_track_mixer .....................   Passed    0.72 sec
+      Start 289: test_studio
+ 2/21 Test #289: test_studio ..........................   Passed    3.47 sec
+      Start  22: core.composer_workbench_standalone
+      Start  30: core.transport_standalone
+      Start  68: core.instrument_source_standalone
+      Start  69: core.instrument_browser_standalone
+      Start  70: core.mixer_standalone
+      Start  71: core.meters_standalone
+      Start  90: test_composer_workbench_core
+      Start 111: test_instrument_browser
+      Start 112: test_instrument_idioms
+      Start 113: test_instrument_source
+      Start 142: test_meters
+      Start 180: test_mixer
+      Start 250: test_meter_service
+      Start 232: test_transport_state
+      Start 268: test_transport_service
+      Start 266: test_studio_prefs
+ 3/21 Test #113: test_instrument_source ...............   Passed    0.06 sec
+ 4/21 Test #111: test_instrument_browser ..............   Passed    0.07 sec
+ 5/21 Test  #30: core.transport_standalone ............   Passed    0.11 sec
+ 6/21 Test  #68: core.instrument_source_standalone ....   Passed    0.11 sec
+ 7/21 Test  #22: core.composer_workbench_standalone ...   Passed    0.12 sec
+ 8/21 Test  #69: core.instrument_browser_standalone ...   Passed    0.10 sec
+ 9/21 Test  #70: core.mixer_standalone ................   Passed    0.09 sec
+10/21 Test  #71: core.meters_standalone ...............   Passed    0.09 sec
+11/21 Test  #90: test_composer_workbench_core .........   Passed    0.13 sec
+12/21 Test #180: test_mixer ...........................   Passed    0.10 sec
+13/21 Test #142: test_meters ..........................   Passed    0.12 sec
+14/21 Test #232: test_transport_state .................   Passed    0.09 sec
+15/21 Test #112: test_instrument_idioms ...............   Passed    0.20 sec
+16/21 Test #266: test_studio_prefs ....................   Passed    0.14 sec
+17/21 Test #268: test_transport_service ...............   Passed    0.21 sec
+18/21 Test #250: test_meter_service ...................   Passed    0.36 sec
+      Start 275: test_composer_workbench
+19/21 Test #275: test_composer_workbench ..............   Passed    1.12 sec
+      Start 280: test_instrument_preview
+20/21 Test #280: test_instrument_preview ..............   Passed    1.09 sec
+      Start 279: test_instrument_browser_panel
+21/21 Test #279: test_instrument_browser_panel ........   Passed    0.49 sec
+
+100% tests passed out of 21
+
+Total Test time (real) =   7.44 sec

@@ -379,6 +379,12 @@ target_link_libraries(mixer_core_check PRIVATE mg_core)
 mg_apply_flags(mixer_core_check)
 add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
 set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+# MG-517: Qt-free per-track meter check (observed stem levels, inactive tracks, logical label), every preset.
+add_executable(meters_core_check core_standalone/meters_check.cpp)
+target_link_libraries(meters_core_check PRIVATE mg_core)
+mg_apply_flags(meters_core_check)
+add_test(NAME core.meters_standalone COMMAND meters_core_check)
+set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
