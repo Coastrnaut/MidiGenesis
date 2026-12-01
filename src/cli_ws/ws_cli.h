@@ -1,0 +1,31 @@
+#pragma once
+// midigenesis_ws (MG-332): workspace-enabled command line. Contract: specs/332-mg-332-cli-bridge/contracts/ws-cli.md.
+// A separate program from the legacy Qt-free `midigenesis` CLI (ADR R3-0001 decision B: the storage adapter needs
+// Qt Core + Qt Sql). It reaches a song workspace only through the SQLite adapter, the project lock, WorkspaceService
+// and the shared command contract with the caller bound as the person (hostActor(Host::Cli)); it never runs SQL.
+// Inspect, validate and export open the database read-only without the project lock; write commands take the lock
+// and are refused while another session holds it. Exports are derivatives written outside the workspace directory.
+// No network, no GUI.
+#include <iosfwd>
+#include <string>
+#include <vector>
+
+namespace mg::wscli {
+
+inline constexpr int kExitOk = 0;
+inline constexpr int kExitUsage = 2;
+inline constexpr int kExitIo = 3;
+inline constexpr int kExitParse = 4;
+inline constexpr int kExitValidation = 5;
+inline constexpr int kExitExport = 6;
+inline constexpr int kExitRefused = 7;
+inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
+
+// Exit code for a workspace error code (ws.service.stale -> 7, ws.store.open -> 3, ...).
+int exitCodeFor(const std::string& errorCode);
+
+// Runs one command line (args excludes the program name). Normal output goes to `out`, diagnostics to `err`;
+// `in` is read only by `command --request -`.
+int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in);
+
+}  // namespace mg::wscli

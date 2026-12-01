@@ -19,6 +19,18 @@ target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
 add_test(NAME core.provider_routing COMMAND provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
+add_executable(orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
+target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
+mg_apply_flags(orchestration_tasks_check)
+add_test(NAME core.orchestration_tasks COMMAND orchestration_tasks_check)
+set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
+# MG-361: per-role MCP tool sets and role context (links mg_mcp; every preset incl. core-only).
+add_executable(role_tools_check core_standalone/role_tools_check.cpp)
+target_link_libraries(role_tools_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_check)
+add_test(NAME core.role_tools COMMAND role_tools_check)
+set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
@@ -242,6 +254,13 @@ target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
 add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
+# crash recovery; move-only single-use DispatchPermit. Every preset.
+add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
+target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_budget_link_core_check)
+add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
+set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
@@ -507,6 +526,9 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
+    mg_add_qtest(test_session_sqlite workspace_qt/test_session_sqlite.cpp)
+    target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
@@ -536,6 +558,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
     target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
+    mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
+    target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
@@ -550,6 +575,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:workspace_lock_holder>")
     add_dependencies(test_workspace_lock workspace_lock_holder)
     set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
+    include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
     add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
     target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_sqlite_fixture)
@@ -715,6 +742,10 @@ if(Python3_FOUND)
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
+    # MG-336: every edit path is listed and ends in the workspace service (inventory checked against the tree).
+    add_test(NAME governance.edit_paths_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_edit_paths_check.py")
+    add_test(NAME governance.edit_paths COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/edit_paths_check.py")
+    set_tests_properties(governance.edit_paths PROPERTIES PASS_REGULAR_EXPRESSION "edit_paths_check: OK")
     # MG-144: threat register traceability, generated threat model and tool-surface policy
     add_test(NAME governance.threat_model_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_threat_check.py")
     add_test(NAME governance.threat_model COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/threat_check.py")
@@ -1248,6 +1279,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
 # Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
+# Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 

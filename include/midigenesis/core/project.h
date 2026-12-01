@@ -11,6 +11,8 @@ namespace mg {
 
 // Project file = canonical composition JSON wrapped with a format header and content hash.
 Status saveProject(const std::string& path, const Composition& c);
+// The exact bytes saveProject writes (format header line + canonical body), for callers that write elsewhere (MG-332).
+std::string projectText(const Composition& c);
 Result<Composition> loadProject(const std::string& path);
 
 // Writes text atomically: temp file + flush + rename; the previous file is kept as <path>.bak.

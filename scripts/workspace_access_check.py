@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCANNED = ("src/gui", "src/cli", "src/mcp", "src/visualhost", "src/workspace", "src/core", "src/orchestration",
+SCANNED = ("src/gui", "src/cli", "src/cli_ws", "src/mcp", "src/visualhost", "src/workspace", "src/core", "src/orchestration",
            "include/midigenesis/gui", "include/midigenesis/mcp", "include/midigenesis/workspace")
 PATTERN = re.compile(r"QSqlDatabase|QSqlQuery|QSQLITE|\bsqlite3_\w+|workspace\.sqlite")
 EXTENSIONS = {".cpp", ".h", ".hpp", ".cc", ".txt"}

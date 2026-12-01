@@ -10,48 +10,49 @@ implementation is complete. Generated unchecked; the lead reviews.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every artefact written by one commit enumerated (blobs, version, parents, head, decision, proposal status, event)? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are all decision kinds allowed on the commit path, and the excluded one, listed? [Completeness, Spec §FR-002, Clarifications]
-- [ ] CHK003 - Are the proposal preconditions and the single permitted transition specified? [Completeness, Spec §FR-003]
-- [ ] CHK004 - Are the orchestration records the decision depends on (session, task, candidate, proposal) required in both store implementations? [Completeness, Spec §FR-006]
+- [x] CHK001 - Is every artefact written by one commit enumerated (blobs, version, parents, head, decision, proposal status, event)? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are all decision kinds allowed on the commit path, and the excluded one, listed? [Completeness, Spec §FR-002, Clarifications]
+- [x] CHK003 - Are the proposal preconditions and the single permitted transition specified? [Completeness, Spec §FR-003]
+- [x] CHK004 - Are the orchestration records the decision depends on (session, task, candidate, proposal) required in both store implementations? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "each statement" defined in a way that yields a reproducible, finite enumeration? [Clarity, Clarifications]
-- [ ] CHK006 - Are the two fault timings (before and after execution) defined precisely? [Clarity, Spec §FR-007]
-- [ ] CHK007 - Is "equal state" defined, including which columns and rows are excluded from comparison and why? [Clarity, Clarifications]
+- [x] CHK005 - Is "each statement" defined in a way that yields a reproducible, finite enumeration? [Clarity, Clarifications]
+- [x] CHK006 - Are the two fault timings (before and after execution) defined precisely? [Clarity, Spec §FR-007]
+- [x] CHK007 - Is "equal state" defined, including which columns and rows are excluded from comparison and why? [Clarity, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Is the after-commit fault outcome (post state, reported failure) consistent with MG-337's "never saved before commit" rule? [Consistency, Spec §US1 AC3]
-- [ ] CHK009 - Do FR-003 and FR-009 agree that decisions remain optional for approval commits? [Consistency]
-- [ ] CHK010 - Are error codes consistent between spec, contract and existing service codes? [Consistency, Spec §FR-002..FR-004]
+- [x] CHK008 - Is the after-commit fault outcome (post state, reported failure) consistent with MG-337's "never saved before commit" rule? [Consistency, Spec §US1 AC3]
+- [x] CHK009 - Do FR-003 and FR-009 agree that decisions remain optional for approval commits? [Consistency]
+- [x] CHK010 - Are error codes consistent between spec, contract and existing service codes? [Consistency, Spec §FR-002..FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 - Is the matrix size (2N faults + clean run) stated so coverage can be measured? [Measurability, Spec §SC-001]
-- [ ] CHK012 - Is the independent-reader requirement stated so that self-verification is excluded? [Measurability, Spec §FR-008]
+- [x] CHK011 - Is the matrix size (2N faults + clean run) stated so coverage can be measured? [Measurability, Spec §SC-001]
+- [x] CHK012 - Is the independent-reader requirement stated so that self-verification is excluded? [Measurability, Spec §FR-008]
 
 ## Scenario Coverage
 
-- [ ] CHK013 - Are exception flows for missing, non-pending and foreign proposals specified? [Coverage, Edge Cases]
-- [ ] CHK014 - Are stale-token and lock-violation interactions with decisions specified? [Coverage, Spec §FR-010]
-- [ ] CHK015 - Is the deduplicated-blob variant (fewer statements) addressed? [Coverage, Edge Cases]
+- [x] CHK013 - Are exception flows for missing, non-pending and foreign proposals specified? [Coverage, Edge Cases]
+- [x] CHK014 - Are stale-token and lock-violation interactions with decisions specified? [Coverage, Spec §FR-010]
+- [x] CHK015 - Is the deduplicated-blob variant (fewer statements) addressed? [Coverage, Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK016 - Are human-control rules (only the person approves) stated for decision kinds? [Human control, Spec §FR-004]
-- [ ] CHK017 - Are privacy constraints on decision content stated? [Privacy, Spec §FR-011]
-- [ ] CHK018 - Is the absence of network activity stated? [Security, Spec §FR-011]
-- [ ] CHK019 - Is the lack of a UI surface (and so of keyboard requirements here) explicitly assigned to later features? [Accessibility, Assumptions]
+- [x] CHK016 - Are human-control rules (only the person approves) stated for decision kinds? [Human control, Spec §FR-004]
+- [x] CHK017 - Are privacy constraints on decision content stated? [Privacy, Spec §FR-011]
+- [x] CHK018 - Is the absence of network activity stated? [Security, Spec §FR-011]
+- [x] CHK019 - Is the lack of a UI surface (and so of keyboard requirements here) explicitly assigned to later features? [Accessibility, Assumptions]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK020 - Is the evidence limit (statement faults in one process; no power loss) documented? [Assumption]
-- [ ] CHK021 - Is the "no migration needed" assumption traceable to the existing schema? [Assumption, Data model]
-- [ ] CHK022 - Are dependencies on MG-322, MG-323 and MG-337 named? [Dependency, Design basis]
+- [x] CHK020 - Is the evidence limit (statement faults in one process; no power loss) documented? [Assumption]
+- [x] CHK021 - Is the "no migration needed" assumption traceable to the existing schema? [Assumption, Data model]
+- [x] CHK022 - Are dependencies on MG-322, MG-323 and MG-337 named? [Dependency, Design basis]
 
 ## Notes
 
 - Generated by /speckit-checklist; items intentionally unchecked for the lead reviewer.
 - Gaps resolved during generation: FR-010 (invariants before writes) and FR-011 (privacy, no network) added.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; durability/orchestration rules cross-checked against the fault-injection, crash and lifecycle tests and the lead-assigned integration (unified store, budget link, move-only permit).
