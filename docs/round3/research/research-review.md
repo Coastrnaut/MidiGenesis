@@ -331,6 +331,8 @@ them to be non-empty.
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
 | S760 | QSplitter Class (Qt 6) | official page | 2026-12-01 | MG-402 |
 | S761 | Screen sizes and breakpoints for responsive design (Windows apps) | official page | 2026-12-01 | MG-402 |
+| S762 | Icons in Windows apps | official page | 2026-12-01 | MG-403 |
+| S763 | QIconEngine Class (Qt 6) | official page | 2026-12-01 | MG-403 |
 
 ## URL equivalences
 

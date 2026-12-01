@@ -8,6 +8,7 @@
 
 #include "accessible_naming.h"
 #include "fit_label.h"
+#include "semantic_icons.h"
 #include "mainwindow.h"
 
 namespace mg::gui {
@@ -46,6 +47,10 @@ GlobalTransportBar::GlobalTransportBar(MainWindow* window, QWidget* parent) : QW
     stop_ = button(this, QStringLiteral("transportStop"), tr("Stop"), tr("Stop playback"), tr("Stop (period)"));
     loop_ = button(this, QStringLiteral("transportLoop"), tr("Loop"), tr("Loop"), tr("Loop the selected bars, or the whole song (Ctrl+L)"));
     loop_->setCheckable(true);
+    // MG-403: the MG-312 icons beside the words (shape, word and colour together; never the icon alone).
+    setSemanticIcon(play_, QStringLiteral("play"));
+    setSemanticIcon(stop_, QStringLiteral("stop"));
+    setSemanticIcon(loop_, QStringLiteral("loop"));
     seek_ = new QSlider(Qt::Horizontal, this);
     seek_->setObjectName(QStringLiteral("transportSeek"));
     seek_->setAccessibleName(tr("Playback position"));

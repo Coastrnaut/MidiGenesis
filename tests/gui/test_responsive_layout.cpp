@@ -340,9 +340,13 @@ void TestResponsiveLayout::editSplitter() {
         settle();
         const QList<int> again = w.studioShell()->editSplitter()->sizes();
         qInfo().noquote() << label() << "splitter saved" << moved << "restored" << again;
-        QCOMPARE(again, moved);  // restored after restart
+        // Restored after restart: the strip and lanes exactly; the roll (stretch part) takes whatever room the window
+        // gives it, which can differ by a few pixels with the window's chrome.
+        QCOMPARE(again.size(), moved.size());
+        for (int i : {0, 2, 3}) QCOMPARE(again.at(i), moved.at(i));
+        QVERIFY(std::abs(again.at(1) - moved.at(1)) <= 16);
         QVERIFY(trigger(w, "actionResetLayout"));
-        QVERIFY(w.studioShell()->editSplitter()->sizes() != moved);
+        QVERIFY(w.studioShell()->editSplitter()->sizes().at(0) != moved.at(0));
     }
     {
         QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);

@@ -379,8 +379,10 @@ void StudioShell::buildShellDocks() {
     // shows them. Views over the document; every change is one document step (one undo step).
     layers_.reconcile(w_->document()->comp());
     auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
+    trackManager_ = manager;
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
         if (rollEditor_) rollEditor_->setLayers(layers_);
+        applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
             if (tl) tl->update();
     });
@@ -769,6 +771,16 @@ void StudioShell::refreshHistory() {
     }
     if (historyUndo_) historyUndo_->setEnabled(doc->canUndo());
     if (historyRedo_) historyRedo_->setEnabled(doc->canRedo());
+}
+
+// ---- MG-403 theme ----
+
+void StudioShell::applyTheme(roll::Theme t) {
+    theme_ = t;
+    if (trackManager_) trackManager_->setTheme(t);
+    if (roll_ && rollEditor_) roll_->setTrackPalette(roll::TrackPalette::builtin(), t, &rollEditor_->layers());
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+        if (tl) tl->setTheme(t);
 }
 
 // ---- MG-402 responsive layout ----

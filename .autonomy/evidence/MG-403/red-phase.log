@@ -1,0 +1,33 @@
+﻿MG-403 red phase 2026-12-01T04:51:50.1864314-05:00 source 7368dc65 + uncommitted MG-403 tests; src/shell/icons.cpp and theme.cpp are stubs
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+    Start 418: test_theme_tokens
+1/4 Test #418: test_theme_tokens ................***Failed    3.44 sec
+
+    Start 725: core.shell_icons
+    Start 726: core.shell_theme
+    Start 727: docs.artwork
+2/4 Test #725: core.shell_icons .................***Failed  Required regular expression not found. Regex=[shell_icons_check: OK
+]  0.08 sec
+CHECK failed: icons.size() == 16 (C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\core_standalone\shell_icons_check.cpp:26)
+
+3/4 Test #726: core.shell_theme .................***Failed  Required regular expression not found. Regex=[shell_theme_check: OK
+]  0.04 sec
+CHECK failed: resolveTheme(ThemeChoice::Dark, dark, hc) == roll::Theme::Dark (C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\core_standalone\shell_theme_check.cpp:25)
+
+4/4 Test #727: docs.artwork .....................   Passed    0.15 sec
+
+25% tests passed, 3 tests failed out of 4
+
+Total Test time (real) =   3.89 sec
+
+The following tests FAILED:
+	418 - test_theme_tokens (Failed)
+	725 - core.shell_icons (Failed)
+	726 - core.shell_theme (Failed)
+ctest : Errors while running CTest
+At line:1 char:605
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.shell_icons| ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

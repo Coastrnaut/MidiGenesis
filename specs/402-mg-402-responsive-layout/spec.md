@@ -118,7 +118,7 @@ lists them with the run date and method.
 - **FR-005**: Fold state MUST be saved per workspace and level as a view preference; showing a panel of a folded
   area through View > Panels MUST unfold that area.
 - **FR-006**: When the window is too small for the centre minimum plus the visible panel areas, the shell MUST fold
-  areas automatically (bottom while the height is short, then right, then left while the width is short; centre minimum 800x360 logical; an area the musician brought back is left alone), tell the musician in the status bar, and unfold only
+  areas automatically (bottom while the height is short, then right, then left while the width is short; centre minimum 960x420 (raised from 800x360 by MG-403: with the token theme applied at start the shell's own minimum width rose above 800, so an 800-wide threshold could no longer act); an area the musician brought back is left alone), tell the musician in the status bar, and unfold only
   automatically folded areas when room returns.
 - **FR-007**: At 1280x720 logical pixels, for every workspace and level, the critical controls (named in the
   contract) MUST be visible, inside the window and not clipped, and the window's minimum size MUST NOT exceed

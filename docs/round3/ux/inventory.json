@@ -102,6 +102,7 @@
       "title": "View",
       "mnemonic": "V",
       "actions": [
+        "action:actionThemeSystem",
         "action:actionThemeLight",
         "action:actionThemeDark",
         "action:actionThemeHighContrast",
@@ -474,6 +475,18 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionThemeSystem",
+      "menu": "menu:View",
+      "text": "Follow system theme",
+      "objectName": "actionThemeSystem",
+      "mnemonic": "S",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionThemeLight",
       "menu": "menu:View",
       "text": "Light theme",
@@ -481,7 +494,7 @@
       "mnemonic": "L",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -493,7 +506,7 @@
       "mnemonic": "D",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -505,7 +518,7 @@
       "mnemonic": "H",
       "shortcut": "",
       "shortcut_native": "",
-      "checkable": false,
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -5204,6 +5217,7 @@
       "action:actionPlayExternal",
       "action:actionMidiPanic",
       "action:actionMidiDevices",
+      "action:actionThemeSystem",
       "action:actionThemeLight",
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
@@ -5288,7 +5302,7 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 53,
+    "actions": 54,
     "docks": 16,
     "controls": 216,
     "dialogs": 28

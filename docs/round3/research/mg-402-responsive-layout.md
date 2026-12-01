@@ -11,7 +11,7 @@ Design notes (project decisions):
 
 - Fold, never remove: a folded area hides its panels and remembers which were open and in front; unfolding restores
   exactly that set (autocreator.md section 4: no feature removed by hiding docks).
-- Automatic folding only when the workspace page would drop below 800x360 logical pixels (a comfortable editing
+- Automatic folding only when the workspace page would drop below 960x420 logical pixels (800x360 until MG-403; the shell's own minimum width is about 800) (a comfortable editing
   area; the widgets' hard minimums already stop the window shrinking further): the bottom area while the height is
   short (lanes and analysis are the most optional while editing), then right, then left while the width is short
   (track list last, it is the main navigation). Folds made by the musician are never undone automatically, and an
