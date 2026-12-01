@@ -11835,6 +11835,31 @@
       "informs": [
         "MG-496"
       ]
+    },
+    {
+      "id": "S840",
+      "category": "hci",
+      "title": "HAX Toolkit Guideline 1: Make clear what the system can do",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft HAX Toolkit, Guidelines for Human-AI Interaction",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-what-the-system-can-do/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-467 research); guideline text and patterns 1A-1E read.",
+      "claim": "People should be helped to understand what an AI system can and cannot do, including gaps in the tasks and domains it covers, because unclear expectations lead to frustration or misuse; patterns include an introductory explanation, exposed controls and showing the kinds of outputs the system produces.",
+      "locator": "Guideline 1 description; patterns 1A introductory blurb, 1C expose system controls, 1E show a set of system outputs",
+      "method": "Design guideline derived from the Amershi et al. CHI 2019 study (registered as S310); toolkit page.",
+      "limitations": "General guidance for AI products; it does not prescribe how a multi-role music system should present its roles.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Listing every role contract with what the product actually runs (task kinds, staged coordinator stage, provider use, tool count) and labelling the roles no workflow runs as contract only sets accurate expectations before work starts.",
+      "alternatives": "Show only runnable roles (hides the 20-role contract); show all roles as available (overstates capability).",
+      "test": "tests/core_standalone/agentviz_role_catalog_check.cpp (capability oracle, contract-only roles); tests/gui/test_role_catalog_panel.cpp",
+      "decision": "MG-467: the role catalog shows the 20 contracts with capabilities read from the implementation tables; roles without a task kind or coordinator stage are labelled contract only - not run automatically.",
+      "informs": [
+        "MG-467"
+      ]
     }
   ],
   "feature_map": {
@@ -14162,6 +14187,11 @@
       "sources": [
         "S768",
         "S769"
+      ]
+    },
+    "MG-467": {
+      "sources": [
+        "S840"
       ]
     }
   },

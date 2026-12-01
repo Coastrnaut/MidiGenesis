@@ -5019,6 +5019,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
 - Informs: MG-406
 
+**S840** Microsoft (2026). *HAX Toolkit Guideline 1: Make clear what the system can do*. Microsoft HAX Toolkit, Guidelines for Human-AI Interaction. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-what-the-system-can-do/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-467 research); guideline text and patterns 1A-1E read.).
+
+- Claim (Guideline 1 description; patterns 1A introductory blurb, 1C expose system controls, 1E show a set of system outputs): People should be helped to understand what an AI system can and cannot do, including gaps in the tasks and domains it covers, because unclear expectations lead to frustration or misuse; patterns include an introductory explanation, exposed controls and showing the kinds of outputs the system produces.
+- Limitations / opposing findings: General guidance for AI products; it does not prescribe how a multi-role music system should present its roles.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Listing every role contract with what the product actually runs (task kinds, staged coordinator stage, provider use, tool count) and labelling the roles no workflow runs as contract only sets accurate expectations before work starts.
+- Alternatives: Show only runnable roles (hides the 20-role contract); show all roles as available (overstates capability).
+- Test: tests/core_standalone/agentviz_role_catalog_check.cpp (capability oracle, contract-only roles); tests/gui/test_role_catalog_panel.cpp
+- Decision: MG-467: the role catalog shows the 20 contracts with capabilities read from the implementation tables; roles without a task kind or coordinator stage are labelled contract only - not run automatically.
+- Informs: MG-467
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5554,6 +5565,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-355 | S774, S454 |
 | MG-356 | S459 |
 | MG-406 | S768, S769 |
+| MG-467 | S840 (reused: S720, S427) |
 
 ## Excluded candidates (not counted)
 

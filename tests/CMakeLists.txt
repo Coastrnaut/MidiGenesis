@@ -1528,6 +1528,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Round 3 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
+# Round 3 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/agentviz.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
