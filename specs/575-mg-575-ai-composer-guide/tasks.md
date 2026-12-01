@@ -49,8 +49,8 @@ Tests are requested (constitution V, FR-010): the checker and its negative self-
 
 - [X] T014 Write `## Related guides` and add one link line to docs/guides/composer-session.md and docs/guides/provider-operations.md (FR-012)
 - [X] T015 Green run: checker, self-test, provider_privacy_check, research_check; save logs under .autonomy/evidence/MG-575/
-- [ ] T016 Configure (`cmake --preset windows-msvc`) and run `ctest --preset windows-msvc-release -R "^(governance|docs)\."`; save log to .autonomy/evidence/MG-575/ctest-governance-docs.log
-- [ ] T017 `git merge main`, rerun T015/T016 if main changed, commit the feature scoped
+- [X] T016 Configure (`cmake --preset windows-msvc`) and run `ctest --preset windows-msvc-release -R "^(governance|docs)\."`; save log to .autonomy/evidence/MG-575/ctest-governance-docs.log
+- [X] T017 `git merge main`, rerun T015/T016 if main changed, commit the feature scoped
 
 ## Optional real validation (not part of this feature)
 

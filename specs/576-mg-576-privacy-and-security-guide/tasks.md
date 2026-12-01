@@ -41,8 +41,8 @@ Tests requested (FR-006, FR-010, constitution V): checker rules and register dis
 - [X] T012 [US5] Write `## Threat model alignment` (rows for T26..T32 and T09, T10, T11, T25; open threats T01, T20 named as open), `## Limitations`, `## Related documents` in docs/guides/privacy-security.md
 - [X] T013 Add a Round 3 section with a link to the guide in docs/security.md
 - [X] T014 Green runs (guide checker, self-test, threat_check, test_threat_check, provider_privacy_check, scope_check) into .autonomy/evidence/MG-576/
-- [ ] T015 Configure and run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` into .autonomy/evidence/MG-576/ctest-governance-docs.log
-- [ ] T016 `git merge main`; rerun T014/T015 if main changed; commit scoped
+- [X] T015 Configure and run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` into .autonomy/evidence/MG-576/ctest-governance-docs.log
+- [X] T016 `git merge main`; rerun T014/T015 if main changed; commit scoped
 
 ## Optional real validation
 
