@@ -283,6 +283,14 @@ them to be non-empty.
 | S647 | QGuiApplication Class (Qt 6): session management, commitDataRequest | official page | 2026-12-01 | MG-345 |
 | S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
 | S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
+| S650 | git-merge-base: find as good common ancestors as possible for a m... | official page | 2026-11-30 | MG-377 |
+| S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
+| S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
+| S653 | PROV-DM: The PROV Data Model (W3C Recommendation) | official page | 2026-11-30 | MG-378 |
+| S654 | GNU Emacs Manual, section Undo | official page | 2026-11-30 | MG-379 |
+| S655 | git-tag: create, list, delete or verify tags | official page | 2026-11-30 | MG-380 |
+| S656 | git-branch: list, create, or delete branches | official page | 2026-11-30 | MG-381 |
+| S657 | git-check-ref-format: ensures that a reference name is well formed | official page | 2026-11-30 | MG-380 |
 | S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
 | S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
 | S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
