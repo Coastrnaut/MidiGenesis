@@ -3,6 +3,7 @@
 // differences by stable id, and the song as a second read-only reader of the workspace sees it.
 #include <QPoint>
 #include <QTabBar>
+#include <QTabWidget>
 #include <optional>
 #include <set>
 #include <string>
@@ -108,6 +109,39 @@ inline int tabIndexOf(QTabBar* bar, const QString& text) {
     for (int i = 0; i < bar->count(); ++i)
         if (bar->tabText(i).remove(QLatin1Char('&')) == text) return i;
     return -1;
+}
+
+// The AI composer tab widget (MG-465) of the open studio.
+inline QTabWidget* composerTabWidget(Harness& h) { return h.studio()->findChild<QTabWidget*>(QStringLiteral("composerTabs")); }
+
+// Opens the AI composer through View > Composer workbench (a counted menu step).
+inline bool openComposer(Harness& h, const char* stepId) {
+    h.step(stepId, "menu", true);
+    const bool shown = h.menu("actionComposerWorkbench") &&
+                       h.waitFor([&h] { return composerTabWidget(h) && composerTabWidget(h)->isVisible(); }, 2000, QStringLiteral("the AI composer"));
+    if (shown) h.ok(QStringLiteral("View > Composer workbench"));
+    return shown;
+}
+
+// Shows an AI composer tab: a click on the tab when it is in view, otherwise Ctrl+Tab on the tab widget until it
+// is current (each press counted; the tab row scrolls when the dock is narrow).
+inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString& label) {
+    QTabWidget* tabs = composerTabWidget(h);
+    h.step(stepId, "click", true);
+    const int i = tabs ? tabIndexOf(tabs->tabBar(), label) : -1;
+    if (i < 0) {
+        h.error(QStringLiteral("no %1 tab in the AI composer").arg(label));
+        return false;
+    }
+    QTabBar* bar = tabs->tabBar();
+    if (tabs->currentIndex() != i && bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
+    for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
+    if (tabs->currentIndex() == i) {
+        h.ok(label);
+        return true;
+    }
+    h.error(QStringLiteral("%1 tab not shown").arg(label));
+    return false;
 }
 
 }  // namespace mg::harness

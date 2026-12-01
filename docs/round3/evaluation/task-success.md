@@ -85,6 +85,28 @@ song nor its versions; a second reader of the workspace saw the same song.
 Generate is an **expected refusal** in every run: the manual edits detached the plan (plan state `detached`), so the
 workbench disables Generate - finding F3 below. The candidate comparison panels remain a gap (MG-511).
 
+## MG-555 guided journey (record `.autonomy/evidence/MG-555/guided.json`)
+
+A guided song session on main with the 20-bar mode fixture song and its plan. **The agent side is a scripted MOCK**
+(steps with method `mock`, no interactions, no provider): it finishes the song-wide tasks and stores three bass
+candidates through the product's session and candidate services; the person's side uses the real Approvals tab of the
+AI composer. Release, same host, 3 runs; busy fraction 0.12 before the timed runs.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| guided | 17 | 11 | 14 | 15 | 0 | 0 | 1.0 | 0 | 3 | 0 | 336 (332-385) |
+
+Steps: View > Composer workbench; the Approvals tab is out of view in the AI composer's tab row, so Ctrl+Tab seven
+times; select the plan, Approve; MOCK agent; Refresh; reject candidate 2; Ctrl+Q; reopen; Approvals tab again (seven
+Ctrl+Tab); approve candidate 1; candidate 3 is now listed as STALE and its approval is refused (expected refusal);
+reject candidate 3.
+
+Acceptance (every run): **main changes only when authorized** - met: main kept its version through plan approval, the
+MOCK agent's three candidates, both rejections, the close and reopen and the refused stale approval, and advanced by
+exactly one version with the person's candidate approval. **All decisions saved** - met: read from the workspace
+database at the end: plan approve, candidate reject, candidate approve, candidate reject, all by the person; the two
+waiting candidates and the earlier decisions survived the reopen.
+
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 | Journey | Step | Missing | Owner |
@@ -112,6 +134,22 @@ workbench disables Generate - finding F3 below. The candidate comparison panels 
   a plan to get proposals." The detachment and its reason (which the workbench reports as `workbench.plan_detached`
   when Generate is called directly) are not shown on that path, so a person is told to load a plan that the song
   still references. Owner: composer workbench (MG-293/MG-328 area).
+
+- **F4 (open, reported): the Approvals tab hides why an approval was refused.** When a decision is refused (for example
+  a candidate whose base is no longer the head of its branch), the panel writes "Not done: <reason>" and then refreshes
+  the list, which replaces the status with the waiting count, so the reason never stays visible. Owner: approval inbox
+  panel (MG-454).
+- **F5 (observation): one approval makes the other waiting candidates of the same base stale.** The candidates touched
+  disjoint bars, yet after one approval the others are refused (listed as STALE) rather than revalidated as a disjoint
+  rebase; AutoCreator section 5 allows either, so this is recorded as the studio's current behaviour, not a failure.
+  The person must reject (or ask for revision of) each remaining candidate. Owner: guided mode / conflict resolution
+  (MG-365, MG-367).
+- **F6 (open, reported): the studio's song view does not follow an approval made in the Approvals tab.** After the
+  person approves a candidate, main has the new version (confirmed through the workspace service and a second reader),
+  but the studio's own song view keeps showing the earlier song until the workspace is reopened: the approval commits
+  through a separate document bridge and the studio document is not refreshed. A manual edit made at that moment would
+  start from the earlier song (and should then be refused as stale by the compare-and-commit path; not exercised here).
+  Owner: composer tabs / document bridge (MG-465, MG-327).
 
 ## Limitations
 
