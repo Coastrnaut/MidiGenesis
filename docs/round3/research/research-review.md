@@ -366,6 +366,11 @@ them to be non-empty.
 | S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
+| S790 | Non-Determinism of "Deterministic" LLM Settings | abstract | 2026-12-01 | MG-494 |
+| S791 | Idempotent requests (Stripe API reference) | official page | 2026-12-01 | MG-494 |
+| S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
+| S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
+| S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 
 ## URL equivalences
 

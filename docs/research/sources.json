@@ -11178,6 +11178,131 @@
       "informs": [
         "MG-546"
       ]
+    },
+    {
+      "id": "S790",
+      "category": "orchestration",
+      "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+      "authors": "Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin",
+      "year": "2024 (v5 2025)",
+      "venue": "arXiv preprint 2408.04667",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2408.04667",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research)",
+      "claim": "Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.",
+      "locator": "Abstract",
+      "method": "Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).",
+      "limitations": "Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.",
+      "alternatives": "Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).",
+      "decision": "MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S791",
+      "category": "orchestration",
+      "title": "Idempotent requests (Stripe API reference)",
+      "authors": "Stripe",
+      "year": "2026 (living documentation)",
+      "venue": "docs.stripe.com",
+      "doi": "none",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.",
+      "locator": "Idempotent requests",
+      "method": "Official API reference of a payment provider (behaviour description).",
+      "limitations": "Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.",
+      "alternatives": "Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.",
+      "decision": "MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S792",
+      "category": "orchestration",
+      "title": "Events and Event History (Temporal documentation)",
+      "authors": "Temporal Technologies",
+      "year": "2026 (living documentation)",
+      "venue": "docs.temporal.io",
+      "doi": "none",
+      "url": "https://docs.temporal.io/workflow-execution/event",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).",
+      "locator": "What is an Event History?; Activity Events; What is a Side Effect?",
+      "method": "Official product documentation of a durable-execution engine.",
+      "limitations": "Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.",
+      "alternatives": "Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).",
+      "decision": "MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S793",
+      "category": "orchestration",
+      "title": "Parallel tool use (Claude Platform documentation)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "platform.claude.com",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).",
+      "locator": "Execution semantics; Disable parallel tool use",
+      "method": "Official API documentation (behaviour description).",
+      "limitations": "Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.",
+      "alternatives": "Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).",
+      "test": "tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).",
+      "decision": "MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.",
+      "informs": [
+        "MG-496"
+      ]
+    },
+    {
+      "id": "S794",
+      "category": "orchestration",
+      "title": "Mocks Aren't Stubs",
+      "authors": "Martin Fowler",
+      "year": "2007",
+      "venue": "martinfowler.com",
+      "doi": "none",
+      "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.",
+      "locator": "Test Doubles; State vs. Behavior Verification",
+      "method": "Practitioner article (terminology after Meszaros).",
+      "limitations": "Terminology and testing style; no statement about language models.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.",
+      "alternatives": "Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).",
+      "test": "tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).",
+      "decision": "MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.",
+      "informs": [
+        "MG-496"
+      ]
     }
   ],
   "feature_map": {
@@ -13412,6 +13537,19 @@
       "sources": [
         "S758",
         "S759"
+      ]
+    },
+    "MG-494": {
+      "sources": [
+        "S790",
+        "S791",
+        "S792"
+      ]
+    },
+    "MG-496": {
+      "sources": [
+        "S793",
+        "S794"
       ]
     }
   },
