@@ -5551,6 +5551,56 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
 - Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
 - Informs: MG-451
+### Round 3 AI composer workspace control sources (MG-457..MG-461)
+
+**S820** The Qt Company (2026 (living documentation, Qt 6)). *QSpinBox Class (Qt Widgets, Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qspinbox.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-457 research))
+
+- Claim (Detailed Description): A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.
+- Method: Official API documentation.
+- Limitations / opposing findings: Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.
+- Alternatives: Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).
+- Test: tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).
+- Decision: MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.
+- Informs: MG-457
+
+**S821** Maria Rosala (Nielsen Norman Group) (2020). *User Control and Freedom (Usability Heuristic #3)*. nngroup.com article (published 2020-11-29). No DOI; <https://www.nngroup.com/articles/user-control-and-freedom/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-459 research))
+
+- Claim (Article body (clear exits; cancellation; undo and redo; do not trap users)): Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.
+- Method: Practitioner guidance (usability heuristic with examples).
+- Limitations / opposing findings: General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.
+- Alternatives: Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).
+- Test: tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).
+- Decision: MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.
+- Informs: MG-459
+
+**S822** Microsoft (2026 (page dated 2026-07-08)). *Guidelines for progress controls - Windows apps*. Microsoft Learn (Windows App SDK design guidance). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-460 research))
+
+- Claim (Types of progress; Is this the right control?; No progress indication necessary): A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.
+- Method: Official platform design guidance.
+- Limitations / opposing findings: Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.
+- Alternatives: A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).
+- Test: tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).
+- Decision: MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.
+- Informs: MG-460
+
+**S823** Jakob Nielsen (Nielsen Norman Group) (2018 (last reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-461 research))
+
+- Claim (Article body (when to confirm; be specific; button labels; defaults; recovery)): Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.
+- Method: Practitioner guidance from usability research experience.
+- Limitations / opposing findings: General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.
+- Alternatives: Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).
+- Test: tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).
+- Decision: MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.
+- Informs: MG-461
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5735,6 +5785,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-449 | S802, S803 (reused: S439, S441, S800) |
 | MG-450 | S804, S805 (reused: S534) |
 | MG-451 | S806, S807 (reused: S310) |
+| MG-457 | S820 (reused: S326, S327, S398, S622) |
+| MG-458 | (reused: S310, S311, S680) |
+| MG-459 | S821 (reused: S310, S398, S622) |
+| MG-460 | S822 (reused: S398, S622) |
+| MG-461 | S823 (reused: S310, S790, S821) |
 
 ## Excluded candidates (not counted)
 

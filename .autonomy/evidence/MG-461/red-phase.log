@@ -1,0 +1,15 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target provider_handoff_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/tests/CMakeLists.txt
+  provider_handoff_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+provider_handoff_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::HandoffPreview> __cdecl mg::orch::previewHandoff(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,struct mg::orch::HandoffScope const &,struct mg::orch::HandoffTarget const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?previewHandoff@orch@mg@@YA?AV?$Result@UHandoffPreview@orch@mg@@@2@AEAVWorkspaceService@ws@2@AEAVSessionService@12@AEBUHandoffScope@12@AEBUHandoffTarget@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl `anonymous namespace'::budgetAndUnresolved(void)" (?budgetAndUnresolved@?A0x721492dc@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\tests\provider_handoff_check.vcxproj]
+provider_handoff_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::HandoffResult> __cdecl mg::orch::applyHandoff(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,struct mg::orch::HandoffScope const &,struct mg::orch::HandoffTarget const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,bool,struct mg::orch::TaskActor const &,class mg::ws::IdGenerator &)" (?applyHandoff@orch@mg@@YA?AV?$Result@UHandoffResult@orch@mg@@@2@AEAVWorkspaceService@ws@2@AEAVSessionService@12@AEBUHandoffScope@12@AEBUHandoffTarget@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_NAEBUTaskActor@12@AEAVIdGenerator@52@@Z) referenced in function "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl `anonymous namespace'::budgetAndUnresolved(void)" (?budgetAndUnresolved@?A0x721492dc@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\tests\provider_handoff_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\Release\provider_handoff_check.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f7444ad5f4fe8bf\build\windows-msvc\tests\provider_handoff_check.vcxproj]

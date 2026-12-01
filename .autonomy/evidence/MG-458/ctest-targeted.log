@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc
+    Start 770: core.run_policy
+    Start 423: test_run_policy_panel
+1/2 Test #770: core.run_policy ..................   Passed    0.38 sec
+2/2 Test #423: test_run_policy_panel ............   Passed    0.64 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.20 sec
