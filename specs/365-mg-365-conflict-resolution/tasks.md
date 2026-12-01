@@ -29,3 +29,8 @@
 
 - [X] T011 Research note docs/round3/research/mg-365-conflict-resolution.md; source S634; research checks
 - [X] T012 Release and core builds; targeted tests; logs; commit
+
+## Phase 6: Convergence
+
+- [X] T013 Show that staged conflicts are listed after reopening the workspace (conflictRecords on a reopened service) in tests/unit/test_conflict_resolution.cpp, per T007 (partial)
+- [X] T014 Note: concurrent read conflicts are exercised with note reads (a note patch cannot change chords; chord reads are covered by the rebase matrix), per US3 (partial)

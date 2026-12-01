@@ -187,6 +187,8 @@ private slots:
             QCOMPARE(recs.front().record, f.cand.recordHash);
             QVERIFY(f.rebase(k.reads.value_or(bassReads())).ok());
             QCOMPARE(conflictRecords(f.store, f.task).take().size(), std::size_t(1));  // idempotent
+            auto reopened = ws::WorkspaceService::open(f.store).take();  // staged conflicts survive a reopen
+            QCOMPARE(conflictRecords(reopened.store(), f.task).take().size(), std::size_t(1));
         }
         // Constraint change.
         Fixture f;

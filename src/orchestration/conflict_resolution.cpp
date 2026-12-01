@@ -6,7 +6,7 @@
 #include <set>
 
 #include "midigenesis/mgl/transaction.h"
-#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/footprint.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::orch {
