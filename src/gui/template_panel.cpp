@@ -42,7 +42,7 @@ TemplatePanel::TemplatePanel(BriefPanel* target, QWidget* parent) : QWidget(pare
     filter_ = new QLineEdit(this);
     filter_->setObjectName(QStringLiteral("promptTemplateFilter"));
     filter_->setAccessibleName(tr("Filter templates"));
-    top->addRow(tr("&Filter"), filter_);
+    top->addRow(tr("F&ilter"), filter_);
     list_ = new QListWidget(this);
     list_->setObjectName(QStringLiteral("promptTemplateList"));
     list_->setAccessibleName(tr("Templates"));

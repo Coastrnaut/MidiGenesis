@@ -236,6 +236,9 @@ int main(int argc, char** argv) {
         doc.setComposition(song, QStringLiteral("frame budget"));
         gui::LayeredRollWidget view;
         view.resize(kW, kH);
+        // Frames are drawn into an image or a framebuffer object, never to the screen; keep the widget off the desktop
+        // so a long notes1m frame (seconds) does not leave a "Not Responding" window on the person's screen (MG-551).
+        view.setAttribute(Qt::WA_DontShowOnScreen);
         view.show();
         gui::LayeredRollEditor editor(&doc, &view);
         if (!editor.setActiveTrack(doc.comp().tracks[3].id).ok()) return 1;
@@ -365,6 +368,7 @@ int main(int argc, char** argv) {
     meta["qt"] = QString::fromLatin1(qVersion());
     meta["build_config"] = QStringLiteral(MG_STR(MG_BUILD_CONFIG));
     meta["platform"] = QGuiApplication::platformName();
+    meta["window_on_screen"] = false;  // MG-551: the measured widget is never mapped on the desktop
     meta["timestamp_utc"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
     meta["load_before"] = r4(loadBefore);
     meta["load_after"] = r4(loadAfter);

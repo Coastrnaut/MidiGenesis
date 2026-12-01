@@ -47,7 +47,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     plans_ = new QComboBox(this);
     plans_->setObjectName("planEditorPlans");
     plans_->setAccessibleName(tr("Saved plans with status"));
-    newButton_ = new QPushButton(tr("&New plan"), this);
+    newButton_ = new QPushButton(tr("Ne&w plan"), this);
     newButton_->setObjectName("planEditorNew");
     newButton_->setAccessibleName(tr("Start a new unsaved plan"));
     top->addWidget(new QLabel(tr("Plan:"), this));
@@ -70,7 +70,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     genre_ = new QLineEdit(briefBox);
     genre_->setObjectName("planEditorGenre");
     genre_->setAccessibleName(tr("Genre"));
-    form->addRow(tr("&Genre"), genre_);
+    form->addRow(tr("Genre"), genre_);
     mood_ = new QLineEdit(briefBox);
     mood_->setObjectName("planEditorMood");
     mood_->setAccessibleName(tr("Mood"));
@@ -83,7 +83,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     tempo_->setObjectName("planEditorTempo");
     tempo_->setAccessibleName(tr("Tempo in beats per minute"));
     tempo_->setRange(0, 400);
-    form->addRow(tr("&Tempo (BPM)"), tempo_);
+    form->addRow(tr("Tempo (BPM)"), tempo_);
     auto* meter = new QHBoxLayout();
     meterNum_ = new QSpinBox(briefBox);
     meterNum_->setObjectName("planEditorMeterNumerator");
@@ -96,7 +96,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     meter->addWidget(meterNum_);
     meter->addWidget(new QLabel("/", briefBox));
     meter->addWidget(meterDen_);
-    form->addRow(tr("M&etre"), meter);
+    form->addRow(tr("Metre"), meter);
     target_ = new QSpinBox(briefBox);
     target_->setObjectName("planEditorTarget");
     target_->setAccessibleName(tr("Target duration in seconds, 0 for unspecified"));
@@ -158,7 +158,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     kinds_[7]->setObjectName("planEditorKindExpression");
     root->addWidget(kindBox);
 
-    previewButton_ = new QPushButton(tr("Pre&view plan"), this);
+    previewButton_ = new QPushButton(tr("Preview plan"), this);
     previewButton_->setObjectName("planEditorPreview");
     previewButton_->setAccessibleName(tr("Validate and preview the plan without saving"));
     root->addWidget(previewButton_);
@@ -205,7 +205,7 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     altButton_ = new QPushButton(tr("Create a&lternative"), this);
     altButton_->setObjectName("planEditorAlternative");
     altButton_->setAccessibleName(tr("Create an alternative plan from the saved plan"));
-    startButton_ = new QPushButton(tr("Start sess&ion"), this);
+    startButton_ = new QPushButton(tr("Start session"), this);
     startButton_->setObjectName("planEditorStart");
     startButton_->setAccessibleName(tr("Start a session from the saved plan"));
     for (auto* b : {saveButton_, rejectButton_, altButton_, startButton_}) buttons->addWidget(b);

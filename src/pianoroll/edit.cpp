@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <vector>
 
 namespace mg::roll {
 
@@ -123,10 +124,18 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
             if (e.timings[i].noteId != e.targets[i].noteId)
                 return fail("pianoroll.edit_timing_mismatch", "timing " + id(i) + " is for note " + id(e.timings[i].noteId) + ", not " + id(e.targets[i].noteId));
     }
-    // Index the song once: note id -> (track, note).
+    // Locate the targets in one pass: note id -> (track, note), only for the named notes (MG-547: indexing every note of
+    // a 100,000-note song cost about 20 ms per call on the drag-release path; the scan is unchanged, the map is small).
     std::map<StableId, std::pair<const Track*, const Note*>> where;
-    for (const auto& t : song.tracks)
-        for (const auto& n : t.notes) where.emplace(n.id, std::make_pair(&t, &n));
+    {
+        std::vector<StableId> wanted;
+        wanted.reserve(e.targets.size());
+        for (const auto& tg : e.targets) wanted.push_back(tg.noteId);
+        std::sort(wanted.begin(), wanted.end());
+        for (const auto& t : song.tracks)
+            for (const auto& n : t.notes)
+                if (std::binary_search(wanted.begin(), wanted.end(), n.id)) where.emplace(n.id, std::make_pair(&t, &n));
+    }
     std::set<StableId> seen;
     bool anyTimingChange = false;
     for (const auto& tg : e.targets) {

@@ -40,7 +40,7 @@ inline constexpr const char* kMixTextureReviewerRole = "mix_texture_reviewer";
 inline constexpr std::size_t kMaxRunLogEntries = 512;
 inline constexpr std::size_t kMaxRunLogMessageBytes = 300;
 inline constexpr int kMaxSessionSteps = 32;
-inline constexpr int kMaxParallelWorkers = 4;
+inline constexpr int kMaxCoordinatorWorkers = 4;  // MG-466: renamed from kMaxParallelWorkers (clashed with MG-373 parallel_roles.h)
 
 enum class SessionStage { Plan, Analysis, Proposal, Critique, Revision, Review };
 std::string sessionStageName(SessionStage s);  // plan | analysis | proposal | critique | revision | review
