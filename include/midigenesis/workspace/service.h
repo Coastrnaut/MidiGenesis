@@ -212,6 +212,14 @@ public:
     // ws.service.proposal, ws.envelope.*, ws.store.*. MG-338: blobs, revision, parents, head move, decision, proposal
     // approval and event are written in ONE store transaction; any error leaves nothing visible.
     Result<CommitResult> commit(const ChangeRequest& request, const Actor& caller);
+    // MG-342 amendment (owner decision 2026-12-01, "Separate undo steps"): the person's ordered changes of one branch,
+    // each its own version (and durable undo step), all written in ONE store transaction. requests[0].baseToken is
+    // checked like commit(); every later request is prepared against the version written just before it (its own
+    // baseToken is ignored). A manual edit or lock change equal to the version before it stores no version. Every
+    // check of commit() runs per request; any error leaves nothing visible. Returns the versions written, oldest first.
+    // Errors: those of commit(); ws.service.sequence (no request, or requests naming different branches);
+    // ws.service.noop when no request changes anything.
+    Result<std::vector<CommitResult>> commitSequence(std::vector<ChangeRequest> requests, const Actor& caller);
     // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo).
     Result<CommitResult> restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
                                  std::string reason, const Actor& caller);
@@ -280,6 +288,8 @@ private:
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
     Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
     UtcTime now() const;

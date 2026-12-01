@@ -229,9 +229,12 @@ public:
     QString recoverySummary() const;               // one plain sentence: condition, next task, pending proposals
 
     // ---- MG-342 manual edit autosave (attached mode) ----
-    // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
-    // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
-    // pending copy first. Errors: ws.autosave.options; doc.ws.no_workspace in legacy mode.
+    // Completed gestures become pending steps stored after the debounce (default 0 = at once, the MG-327 behaviour;
+    // the studio window uses 500 ms). Owner decision 2026-12-01, "Separate undo steps": every person edit is its own
+    // undo step, even inside the autosave pause; durable saves still batch - each apply()/setComposition() is stored
+    // as its own version, all pending steps in order in one store transaction. Undo, redo, approvals, plan compiles,
+    // export and revisionToken() store any pending steps first. Errors: ws.autosave.options; doc.ws.no_workspace in
+    // legacy mode.
     Status setAutosaveOptions(const ws::AutosaveOptions& options);
     bool hasPendingEdits() const;
     // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
