@@ -62,11 +62,17 @@ ConsentCheck consentCheckFor(ConsentStore& store, ConsentRequest request);
 // the inner provider. A provider instance that was cancelled by a revocation must be recreated after a new grant.
 class ConsentGatedProvider : public mg::ai::ModelProvider {
 public:
-    ConsentGatedProvider(mg::ai::ModelProvider& inner, ConsentStore& store, ConsentRequest request);
+    // MG-486: alwaysRequire makes the gate check even when the inner capabilities do not say requiresConsent (the
+    // factory sets it when the consent policy requires consent, so a substituted adapter cannot weaken the rule).
+    ConsentGatedProvider(mg::ai::ModelProvider& inner, ConsentStore& store, ConsentRequest request, bool alwaysRequire = false);
     ~ConsentGatedProvider() override;
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
-    mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    mg::ai::ProviderCapabilities capabilities() const override {
+        auto c = inner_.capabilities();
+        c.requiresConsent = c.requiresConsent || alwaysRequire_;
+        return c;
+    }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
     bool revoked() const { return revoked_; }
@@ -78,6 +84,7 @@ private:
     ConsentStore& store_;
     ConsentRequest request_;
     int listener_ = 0;
+    bool alwaysRequire_ = false;
     bool revoked_ = false;
     int sent_ = 0;
 };

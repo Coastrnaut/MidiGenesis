@@ -22,6 +22,9 @@ struct PrivacyPolicy {
     std::size_t maxTurnChars = 20000;      // system prompt and each turn
     std::vector<std::string> secrets;      // exact strings replaced by [secret]
     std::vector<std::string> personalTerms;  // whole word, case-insensitive, length >= 3 -> [personal]
+    // MG-488: raw audio or file content (data:/file: URIs, long base64 runs, audio/MIDI signatures, NUL bytes) is
+    // refused by PrivacyFilteredProvider (privacy.raw_media, nothing sent) unless explicitly allowed. Off by default.
+    bool allowRawMedia = false;
 };
 
 struct RedactionReport {
@@ -49,7 +52,8 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
 // constants and stay unchanged).
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report = nullptr);
 
-// Decorator: every request is sanitised before the inner provider sees it.
+// Decorator: every request is sanitised before the inner provider sees it; MG-488: a request carrying raw media or
+// file content is refused (privacy.raw_media) unless the policy allows it.
 class PrivacyFilteredProvider : public ModelProvider {
 public:
     PrivacyFilteredProvider(ModelProvider& inner, PrivacyPolicy policy) : inner_(inner), policy_(std::move(policy)) {}

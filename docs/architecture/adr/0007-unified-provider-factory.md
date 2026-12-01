@@ -23,6 +23,13 @@ New entry points obtain chains from the window's factory, and tests install mock
 loopback fake servers, because testing the adapter itself is their purpose. The rules cover src/, include/ (network
 objects) and the outbound developer tools in tests/tools.
 
+MG-486 amendment (2026-11-30): consent grants (`ConsentStore::grant`) are written only where the user answered the
+consent prompt (the consent dialog, the main window, the composer session and the provider studio) and by the explicitly
+invoked owner smoke tool. Provider, orchestration, resume and recovery code can never grant or restore consent, so
+reopening a project or resuming a task never re-authorizes network use. Whether consent is required is decided by the
+single Qt-free rule `mg::ai::consentRequired` (loopback exempt by default, gated under the explicit "require" policy).
+
 ## Rules
 - provider-adapter-factory-only
 - network-objects-transport-only
+- consent-grant-user-sites-only

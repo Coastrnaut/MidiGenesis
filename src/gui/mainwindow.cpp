@@ -149,6 +149,15 @@ void MainWindow::build() {
                 return a;
             }
             o.local = *cfg;
+            // MG-486: a local route that needs consent under the policy gets the same consent gate as Claude; the
+            // panel asks before it starts (the chain reports requiresConsent).
+            if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
+                a.request = localConsentRequest(*cfg);
+                // The adapter's own check (like Claude's): fails after any revocation; the gate checks the grant.
+                o.local->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
+                o.consentStore = consent_.get();
+                o.consentRequest = a.request;
+            }
         } else if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {
             a.unavailable = why.isEmpty() ? tr("no provider selected in the Models panel") : why;
             return a;
@@ -457,18 +466,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
     const qt::ConsentRequest request = qt::consentRequestFor(ps);
-    qt::ConsentScope scope = consent_->grantFor(request);
-    if (scope == qt::ConsentScope::None) {
-        scope = consentPrompter_ ? consentPrompter_(request) : [&] {
-            ConsentDialog dlg(request, this);
-            dlg.exec();
-            return dlg.chosenScope();
-        }();
-        if (scope == qt::ConsentScope::None) {
-            statusBar()->showMessage(tr("Not sent: network use was not allowed."));
-            return -1;
-        }
-        consent_->grant(request, scope);
+    if (!ensureConsent(request)) {
+        statusBar()->showMessage(tr("Not sent: network use was not allowed."));
+        return -1;
     }
     // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
     // is used up; the adapter then refuses with consent_required and sends nothing more.
@@ -524,15 +524,44 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     });
 }
 
+bool MainWindow::ensureConsent(const qt::ConsentRequest& request) {
+    if (consent_->grantFor(request) != qt::ConsentScope::None) return true;
+    const qt::ConsentScope scope = consentPrompter_ ? consentPrompter_(request) : [&] {
+        ConsentDialog dlg(request, this);
+        dlg.exec();
+        return dlg.chosenScope();
+    }();
+    if (scope == qt::ConsentScope::None) return false;
+    consent_->grant(request, scope);
+    return true;
+}
+
+qt::ConsentRequest MainWindow::localConsentRequest(const qt::LlmEndpointConfig& cfg) const {
+    qt::ProviderSettings ps = models_->providerSettings();
+    ps.provider = qt::ProviderChoice::LocalCompatible;
+    ps.localEndpoint = cfg.baseUrl;
+    ps.localModel = cfg.model;
+    return qt::consentRequestFor(ps);
+}
+
 int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title) {
     auto cfg = models_->approvedLlm();
     if (!cfg) {  // gate: nothing is constructed and no network object exists
         statusBar()->showMessage(tr("Local LLM planning unavailable: %1").arg(models_->llmGateReason()));
         return -1;
     }
+    // MG-486: under the explicit "require" loopback policy the local server is treated like a remote one: ask first,
+    // then the job's embedded check fails after any revocation (epoch). The default policy keeps MG-171's exemption.
+    if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
+        if (!ensureConsent(localConsentRequest(*cfg))) {
+            statusBar()->showMessage(tr("Not sent: use of the model server was not allowed."));
+            return -1;
+        }
+        cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
+    }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
-        qt::ProviderChainOptions o;  // MG-482: shared pipeline (loopback: no consent needed, MG-171)
+        qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
         auto built = factory->build(std::move(o));

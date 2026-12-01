@@ -135,6 +135,16 @@ them to be non-empty.
 | S432 | QTest Namespace (Qt Test) | official page | 2026-11-30 | MG-314 |
 | S433 | QElapsedTimer Class | official page | 2026-11-30 | MG-314 |
 | S434 | Quantitative vs. Qualitative Usability Testing | official page | 2026-11-30 | MG-314 |
+| S435 | How should we obtain, record and manage consent? | official page | 2026-11-30 | MG-486 |
+| S436 | Secure Hash Standard (SHS), FIPS PUB 180-4 | official page | 2026-11-30 | MG-487 |
+| S437 | LLM02:2025 Sensitive Information Disclosure | official page | 2026-11-30 | MG-487, MG-488 |
+| S438 | Principle (c): Data minimisation | official page | 2026-11-30 | MG-488 |
+| S439 | LLM01:2025 Prompt Injection | official page | 2026-11-30 | MG-489 |
+| S440 | LLM05:2025 Improper Output Handling | official page | 2026-11-30 | MG-489 |
+| S441 | Mitigate jailbreaks and prompt injections | official page | 2026-11-30 | MG-488, MG-489 |
+| S442 | Define tools | official page | 2026-11-30 | MG-489 |
+| S443 | The JavaScript Object Notation (JSON) Data Interchange Format (R... | full text | 2026-11-30 | MG-489 |
+| S444 | JSON Schema Validation: A Vocabulary for Structural Validation o... | full text | 2026-11-30 | MG-489 |
 | S450 | QPainter Class (Qt 6 documentation): Performance and paint devices | official page | 2026-11-30 | MG-316 |
 | S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |

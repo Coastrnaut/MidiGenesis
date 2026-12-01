@@ -49,6 +49,28 @@ to another provider by itself. Every dispatch records the profile, the requested
 reported. The routing table is stored in your user settings. Editing it in the studio comes with the provider
 routing workspace (MG-485+).
 
+### Consent on every path (MG-486)
+
+One rule decides whether MidiGenesis must ask before contacting a model server. It covers composing, composer
+sessions, the provider studio check, the Models panel connection test and model lists.
+
+- Claude always needs your consent for its destination and model.
+- A compatible server on another computer always needs it.
+- A server on this computer (loopback, for example LM Studio at `127.0.0.1`) needs no consent by default, because
+  the request does not leave the computer. A local server can still forward requests elsewhere. If you want to be
+  asked for local servers too, tick **Ask before contacting model servers on this computer** in the Models panel.
+  The setting is saved with your provider settings, and local servers are then treated exactly like remote ones.
+
+Status checks and model lists are not exempt, because they contact the server too. Without consent nothing is sent.
+Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
+shown.
+
+When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
+does not reopen work that was already refused. That work starts again only when you start it. A "this session"
+answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
+behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
+`consent-grant-user-sites-only`).
+
 ## Claude API keys from a key file (MG-169/MG-172 amendment)
 
 Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that
@@ -307,6 +329,58 @@ check, and the key-material scan result. Exit codes: 0 completed, 3 a section bl
 show the destination ("this computer" for a local server), provider, model, whether the network
 policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
 even read) and the exact request body, byte-identical to what is then sent.
+
+**Context minimization (MG-488).** A scoped request (`buildScopedContext`, `midigenesis/ai/context_scope.h`)
+carries only:
+
+- tempo, meter and key;
+- the notes of the selected tracks that start in the selected bars;
+- the chords and sections in those bars;
+- the locks there, as constraints (locked tracks elsewhere appear only by reference);
+- your constraints, redacted.
+
+**Wider context** is off by default. When you turn it on, it adds a summary of the rest of the song: every section,
+and each other track's role, note count and pitch range, never its notes. Tracks and regions you mark private are
+never shared, whatever the option and even when locked. Only the number of withheld items is sent. Song metadata is
+never read. The title and track names follow the sharing toggles above. Every provider request also passes a
+raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
+signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
+
+**Response isolation (MG-489).** Everything a model returns is untrusted data. The outermost layer of every provider
+chain checks each response before any musical code sees it, and denies it with a typed, non-retryable failure:
+
+| Code | When |
+|---|---|
+| `response.unexpected_tool` | The model called a tool that was not offered in that request. |
+| `response.tool_input` | The tool arguments are not a JSON object, exceed the limits, or do not match the offered tool's schema. |
+| `response.malformed_json` | Structured output was requested and the reply is not well-formed JSON (a Markdown code fence is fine). |
+| `response.oversized` | The text exceeds 256 KiB, or the response has more than 16 tool calls. |
+| `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
+| `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
+
+A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
+4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
+can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
+your approvals still apply, and MidiGenesis never runs model-generated code. Structured music plans are additionally
+checked against their schema and meaning (MG-173). Those checks may ask the model to repair its answer, within a
+small fixed number of attempts.
+
+**Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
+request the inspector shows the payload exactly as it will be sent:
+
+- where it goes ("this computer" or the remote host), the provider, the model and whether the network policy allows
+  it;
+- the retention summary and the redaction counts;
+- the headers, with credentials shown as `[REDACTED]`;
+- the request body after redaction, and its SHA-256 fingerprint.
+
+You can change what you share (title, track names), and the payload is rebuilt as you change it. **Send this
+payload** approves exactly the shown bytes. The approval is checked immediately before transmission and covers one
+request only. If anything differs from what you saw (text, model, sharing setting or destination), nothing is sent
+(`payload.mismatch`). A chain that requires an approval and has none sends nothing either (`payload.not_approved`).
+**Do not send** is the default button. The studio check request carries no song data, so the sharing toggles do not
+change it. Requests that carry music show the effect directly.
 
 **What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
 Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model

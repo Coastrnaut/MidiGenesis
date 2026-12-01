@@ -1,0 +1,309 @@
+// MG-488 context minimization: scoped, private-aware, metadata-free provider context and the raw-media detector.
+// Core module: no Qt, no network, no I/O. See include/midigenesis/ai/context_scope.h.
+#include "midigenesis/ai/context_scope.h"
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+#include <string_view>
+
+#include "midigenesis/theory/theory.h"
+
+namespace mg::ai {
+
+namespace {
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+bool inRange(int bar, int start, int end) { return bar >= start && bar < end; }
+
+int songBars(const Composition& c) {
+    Tick last = 0;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) last = std::max(last, n.end());
+    for (const auto& ch : c.chords) last = std::max(last, ch.start + ch.duration);
+    int bars = 1;
+    for (const auto& s : c.sections) bars = std::max(bars, s.startBar + s.bars);
+    if (last > 0) bars = std::max(bars, c.timeMap.tickToBar(last - 1).bar + 1);
+    return bars;
+}
+
+// "<role> <n>" by track order, as in the MG-179 summary; the redacted name when the user shares track names.
+std::map<StableId, std::string> trackRefs(const Composition& c, const PrivacyPolicy& p, RedactionReport* r) {
+    std::map<StableId, std::string> refs;
+    std::map<TrackRole, int> perRole;
+    for (const auto& t : c.tracks) {
+        const std::string byRole = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        refs[t.id] = p.shareTrackNames && !t.name.empty() ? redactText(t.name, p, r) : byRole;
+    }
+    return refs;
+}
+
+bool privateNote(const Composition& c, StableId track, const Note& n, const std::vector<PrivateRegion>& regions, int totalBars) {
+    const int bar = c.timeMap.tickToBar(n.start).bar;
+    for (const auto& reg : regions) {
+        if (reg.track != 0 && reg.track != track) continue;
+        const int end = reg.bars > 0 ? reg.startBar + reg.bars : totalBars + 1;
+        if (inRange(bar, reg.startBar, end)) return true;
+    }
+    return false;
+}
+
+}  // namespace
+
+Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScope& scope, const PrivacyPolicy& policy) {
+    if (scope.tracks.empty()) return fail("context.empty_selection", "select at least one track to share");
+    if (scope.startBar < 0 || scope.bars < 0) return fail("context.bad_range", "the bar range must start at bar 0 or later");
+    if (scope.maxNotes < 1 || scope.maxNotes > kMaxContextNotes) return fail("context.bad_limits", "the note limit must be 1..20000");
+    if (scope.constraints.size() > kMaxContextConstraints) return fail("context.bad_limits", "at most 16 constraints can be shared");
+    std::set<StableId> known;
+    for (const auto& t : c.tracks) known.insert(t.id);
+    for (auto id : scope.tracks)
+        if (!known.count(id)) return fail("context.unknown_track", "the selection names a track that is not in the song");
+    for (const auto& reg : scope.privateRegions)
+        if (reg.startBar < 0 || reg.bars < 0) return fail("context.bad_range", "a private region has an invalid bar range");
+
+    ScopedContext out;
+    RedactionReport& rep = out.report;
+    const int total = songBars(c);
+    const int start = std::min(scope.startBar, total);
+    const int end = scope.bars > 0 ? std::min(scope.startBar + scope.bars, total) : total;
+    const Tick a = c.timeMap.barToTick(start), b = c.timeMap.barToTick(end);
+    const std::set<StableId> selected(scope.tracks.begin(), scope.tracks.end());
+    const std::set<StableId> priv(scope.privateTracks.begin(), scope.privateTracks.end());
+    const auto refs = trackRefs(c, policy, &rep);
+
+    Json ctx = Json::object();
+    Json sc = Json::object();
+    sc["startBar"] = start;
+    sc["bars"] = end - start;
+    sc["wider"] = scope.widerContext;
+    ctx["scope"] = sc;
+    const auto meter = c.timeMap.meterAtBar(start);
+    Json music = Json::object();
+    music["tempo"] = std::round(c.timeMap.bpmAt(a) * 100.0) / 100.0;
+    music["meter"] = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
+    music["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale;
+    music["ppq"] = c.timeMap.ppq();
+    ctx["music"] = music;
+    if (policy.shareTitle) ctx["title"] = redactText(c.title, policy, &rep);  // metadata is never read
+
+    // Selected, non-private tracks: notes starting inside [start, end), minus private regions, deterministic order.
+    struct Item {
+        std::size_t track;
+        const Note* note;
+    };
+    std::vector<std::pair<const Track*, std::vector<const Note*>>> shared;
+    for (const auto& t : c.tracks) {
+        if (!selected.count(t.id)) continue;
+        if (priv.count(t.id)) {
+            ++out.withheldPrivateTracks;
+            continue;
+        }
+        std::vector<const Note*> notes;
+        for (const auto& n : t.notes) {
+            if (n.start < a || n.start >= b) continue;
+            if (privateNote(c, t.id, n, scope.privateRegions, total)) {
+                ++out.withheldPrivateNotes;
+                continue;
+            }
+            notes.push_back(&n);
+        }
+        std::sort(notes.begin(), notes.end(), [](const Note* x, const Note* y) {
+            if (x->start != y->start) return x->start < y->start;
+            if (x->pitch != y->pitch) return x->pitch < y->pitch;
+            return x->id < y->id;
+        });
+        shared.emplace_back(&t, std::move(notes));
+    }
+    // Truncation: keep the earliest notes across tracks (start, pitch, id), mark the context truncated.
+    std::size_t totalNotes = 0;
+    for (const auto& s : shared) totalNotes += s.second.size();
+    if (totalNotes > scope.maxNotes) {
+        std::vector<std::pair<std::size_t, const Note*>> all;
+        for (std::size_t i = 0; i < shared.size(); ++i)
+            for (const Note* n : shared[i].second) all.emplace_back(i, n);
+        std::sort(all.begin(), all.end(), [](const auto& x, const auto& y) {
+            if (x.second->start != y.second->start) return x.second->start < y.second->start;
+            if (x.second->pitch != y.second->pitch) return x.second->pitch < y.second->pitch;
+            return x.second->id < y.second->id;
+        });
+        all.resize(scope.maxNotes);
+        for (auto& s : shared) s.second.clear();
+        for (const auto& [i, n] : all) shared[i].second.push_back(n);
+        out.truncated = true;
+    }
+    Json tracks = Json::array();
+    for (const auto& [t, notes] : shared) {
+        Json tj = Json::object();
+        tj["ref"] = refs.at(t->id);
+        tj["role"] = roleName(t->role);
+        tj["locked"] = t->locked;
+        Json nj = Json::array();
+        for (const Note* n : notes) {
+            const auto pos = c.timeMap.tickToBar(n->start);
+            Json row = Json::array();
+            row.push(pos.bar);
+            row.push(static_cast<std::int64_t>(pos.tickInBar));
+            row.push(static_cast<std::int64_t>(n->duration));
+            row.push(n->pitch);
+            row.push(n->velocity);
+            row.push(n->locked || t->locked);
+            nj.push(std::move(row));
+            ++out.sharedNotes;
+            if (n->locked || t->locked) ++out.lockedNotes;
+        }
+        tj["notes"] = std::move(nj);
+        tracks.push(std::move(tj));
+        ++out.sharedTracks;
+    }
+    ctx["tracks"] = std::move(tracks);
+
+    Json chords = Json::array();
+    int lockedChords = 0;
+    for (const auto& ch : c.chords) {
+        if (ch.start >= b || ch.start + std::max<Tick>(ch.duration, 1) <= a) continue;
+        Json cj = Json::object();
+        cj["bar"] = c.timeMap.tickToBar(ch.start).bar;
+        cj["symbol"] = redactText(ch.symbol, policy, &rep);
+        cj["roman"] = redactText(ch.roman, policy, &rep);
+        cj["locked"] = ch.locked;
+        if (ch.locked) ++lockedChords;
+        chords.push(std::move(cj));
+    }
+    ctx["chords"] = std::move(chords);
+
+    auto sectionJson = [&](const Section& s) {
+        Json sj = Json::object();
+        sj["label"] = redactText(s.label, policy, &rep);
+        sj["type"] = redactText(s.type, policy, &rep);
+        sj["startBar"] = s.startBar;
+        sj["bars"] = s.bars;
+        sj["energy"] = std::round(s.energy * 100.0) / 100.0;
+        sj["locked"] = s.locked;
+        return sj;
+    };
+    Json sections = Json::array();
+    Json lockedSections = Json::array();
+    for (const auto& s : c.sections) {
+        if (s.startBar >= end || s.startBar + std::max(s.bars, 1) <= start) continue;
+        sections.push(sectionJson(s));
+        if (s.locked) lockedSections.push(redactText(s.label, policy, &rep));
+    }
+    ctx["sections"] = std::move(sections);
+
+    Json cons = Json::object();
+    Json lockedTracks = Json::array();
+    for (const auto& t : c.tracks)
+        if (t.locked && !priv.count(t.id)) lockedTracks.push(refs.at(t.id));  // references only, never notes
+    cons["lockedTracks"] = std::move(lockedTracks);
+    cons["lockedSections"] = std::move(lockedSections);
+    cons["lockedNotes"] = out.lockedNotes;
+    cons["lockedChords"] = lockedChords;
+    Json user = Json::array();
+    for (const auto& text : scope.constraints) {
+        std::string t = redactText(text, policy, &rep);
+        if (t.size() > kMaxConstraintChars) {
+            t.resize(kMaxConstraintChars);
+            rep.truncated = true;
+        }
+        user.push(std::move(t));
+    }
+    cons["user"] = std::move(user);
+    ctx["constraints"] = std::move(cons);
+
+    if (scope.widerContext) {
+        out.wider = true;
+        Json song = Json::object();
+        Json all = Json::array();
+        for (const auto& s : c.sections) all.push(sectionJson(s));
+        song["sections"] = std::move(all);
+        Json others = Json::array();
+        for (const auto& t : c.tracks) {
+            if (selected.count(t.id)) continue;
+            if (priv.count(t.id)) {
+                ++out.withheldPrivateTracks;
+                continue;
+            }
+            int lo = 127, hi = 0, count = 0;
+            for (const auto& n : t.notes) {
+                if (privateNote(c, t.id, n, scope.privateRegions, total)) continue;  // private regions stay out of summaries
+                lo = std::min(lo, n.pitch);
+                hi = std::max(hi, n.pitch);
+                ++count;
+            }
+            Json oj = Json::object();
+            oj["ref"] = refs.at(t.id);
+            oj["role"] = roleName(t.role);
+            oj["notes"] = count;
+            oj["low"] = count ? lo : 0;
+            oj["high"] = count ? hi : 0;
+            others.push(std::move(oj));
+        }
+        song["otherTracks"] = std::move(others);
+        ctx["song"] = std::move(song);
+    }
+    Json withheld = Json::object();
+    withheld["privateTracks"] = out.withheldPrivateTracks;
+    withheld["privateNotes"] = out.withheldPrivateNotes;
+    ctx["withheld"] = std::move(withheld);
+    ctx["truncated"] = out.truncated;
+    out.text = ctx.dump();
+    out.context = std::move(ctx);
+    return out;
+}
+
+namespace {
+
+bool isB64(unsigned char ch) { return std::isalnum(ch) || ch == '+' || ch == '/' || ch == '='; }
+
+std::optional<std::string> scan(std::string_view s) {
+    // data: URI with a media type (data:audio/wav;base64,... or data:application/octet-stream,...)
+    for (std::size_t i = s.find("data:"); i != std::string_view::npos; i = s.find("data:", i + 1)) {
+        const std::size_t semi = s.find_first_of(";,", i + 5);
+        const std::size_t slash = s.find('/', i + 5);
+        if (semi != std::string_view::npos && slash != std::string_view::npos && slash < semi && semi - i < 80) {
+            bool token = true;
+            for (std::size_t k = i + 5; k < semi; ++k) {
+                const auto ch = static_cast<unsigned char>(s[k]);
+                token = token && (std::isalnum(ch) || ch == '/' || ch == '-' || ch == '+' || ch == '.');
+            }
+            if (token) return "data_uri";
+        }
+    }
+    {
+        std::string lower(s.substr(0, std::min<std::size_t>(s.size(), 1 << 20)));
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (lower.find("file:/") != std::string::npos) return "file_uri";
+    }
+    std::size_t run = 0;
+    for (unsigned char ch : s) {
+        run = isB64(ch) ? run + 1 : 0;
+        if (run >= kRawMediaBase64Run) return "base64";
+    }
+    for (std::size_t i = s.find("RIFF"); i != std::string_view::npos; i = s.find("RIFF", i + 1)) {
+        const auto w = s.substr(i, 16);
+        if (w.find("WAVE") != std::string_view::npos || w.find("AVI ") != std::string_view::npos) return "signature";
+    }
+    for (std::string_view sig : {std::string_view("MThd"), std::string_view("OggS"), std::string_view("fLaC")})
+        if (s.find(sig) != std::string_view::npos) return "signature";
+    for (std::size_t i = s.find("ID3"); i != std::string_view::npos; i = s.find("ID3", i + 1))
+        if (i + 3 < s.size() && static_cast<unsigned char>(s[i + 3]) >= 2 && static_cast<unsigned char>(s[i + 3]) <= 4) return "signature";
+    if (s.find('\0') != std::string_view::npos) return "binary";  // after signatures: a file header names the format
+    return std::nullopt;
+}
+
+}  // namespace
+
+std::optional<std::string> rawMediaViolation(const StructuredRequest& req) {
+    if (auto v = scan(req.system)) return v;
+    for (const auto& t : req.turns) {
+        if (auto v = scan(t.text)) return v;
+        for (const auto& r : t.toolResults)
+            if (auto v = scan(r.content)) return v;
+    }
+    return std::nullopt;
+}
+
+}  // namespace mg::ai

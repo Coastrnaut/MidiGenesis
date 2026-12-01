@@ -233,7 +233,8 @@ QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const 
 }
 
 mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
-    auto c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(cfg_.baseUrl));
+    // MG-486: requiresConsent follows the explicit consent policy (loopback exempt unless the user requires consent).
+    auto c = mg::ai::applyConsentPolicy(mg::ai::localCompatibleCapabilities(!hostIsLoopback(cfg_.baseUrl)), cfg_.consentPolicy);
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
     c.toolUse = cfg_.supportsTools;                    // MG-178
     c.structuredOutput = cfg_.supportsStructuredOutput;  // MG-178
@@ -253,7 +254,8 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
                                                  "the request timeout exceeds the 15 minute maximum; nothing was sent"));
     // Unsupported tools/schemas (capability flags) are refused here, before sending.
     if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
-    // MG-171: an endpoint on another computer is contacted only with the user's affirmative consent.
+    // MG-171/MG-486: an endpoint that needs consent under the policy (another computer, or loopback under "require") is
+    // contacted only with the user's affirmative consent.
     if (capabilities().requiresConsent && (!cfg_.consent || !cfg_.consent()))
         return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination and model first; nothing was sent"));
     // MG-178: the model always comes from the request or the user's selection; there is no built-in default.
@@ -285,6 +287,12 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         return r;
     };
     hr.body = buildChatCompletionsBody(req, model, cfg_.temperature, cfg_.topP);  // MG-179: shared with the payload preview
+    // MG-487: exact payload binding, the last check before transmission (no connection on refusal).
+    if (cfg_.payloadGate)
+        if (auto f = cfg_.payloadGate(hr.body, hr.url)) {
+            hr.headers.clear();
+            return scrub(failedResponse(*this, *f));
+        }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
     last_.elapsedMs = res.elapsedMs;

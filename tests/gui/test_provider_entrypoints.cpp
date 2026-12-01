@@ -12,6 +12,7 @@
 #include <mutex>
 
 #include "mainwindow.h"
+#include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -229,6 +230,73 @@ private slots:
         QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "consent_gate"}));
         QVERIFY2(p->providerModeText().contains("mock-claude"), qPrintable(p->providerModeText()));
     }
+    // MG-486: under the explicit "require" loopback policy, the local paths ask first (compose) or refuse (connection
+    // test, a status check); declining builds nothing and sends nothing. The policy is persisted with the settings.
+    void loopbackRequirePolicyGatesLocalPaths() {
+        QTemporaryDir d;
+        const auto o = opts(d);
+        {
+            MainWindow w(o);
+            Recorder rec;
+            rec.install(w.providerFactory());
+            readyForLocal(w.models());
+            QVERIFY(!w.models()->loopbackConsentRequired());
+            w.models()->setLoopbackConsentRequired(true);
+            QVERIFY(w.models()->approvedLlm().has_value());
+            QCOMPARE(int(w.models()->approvedLlm()->consentPolicy.loopback), int(ai::LoopbackConsent::Require));
+            int prompts = 0;
+            w.setConsentPrompter([&](const qt::ConsentRequest&) {
+                ++prompts;
+                return qt::ConsentScope::None;
+            });
+            QCOMPARE(w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3), -1);
+            QCOMPARE(prompts, 1);
+            const QString res = w.models()->testConnection();
+            QVERIFY2(res.contains("Not contacted"), qPrintable(res));
+            QVERIFY(rec.entries().empty());
+            QCOMPARE(rec.adapterSends.load(), 0);
+            w.setConsentPrompter([&](const qt::ConsentRequest&) {
+                ++prompts;
+                return qt::ConsentScope::Session;
+            });
+            const int id = w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3);
+            QVERIFY(id > 0);
+            QCOMPARE(prompts, 2);
+            QVERIFY(w.jobs()->waitFor(id, 60000));
+            settle();
+            QCOMPARE(w.jobs()->state(id), QString("done"));
+            QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_local"});
+            QVERIFY(rec.last().consentRequired);
+            QCOMPARE(QString::fromStdString(rec.last().consentSource), QString("embedded"));
+        }
+        MainWindow again(o);  // persisted: a new window (restart) still requires consent and holds no session grant
+        QVERIFY(again.models()->loopbackConsentRequired());
+    }
+
+    // MG-486 convergence T019: the composer session's local route under "require" carries the consent gate and asks.
+    void composerSessionLocalRouteNeedsConsentUnderRequire() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        readyForLocal(w.models());
+        w.models()->setLoopbackConsentRequired(true);
+        int prompts = 0;
+        w.setConsentPrompter([&](const qt::ConsentRequest&) {
+            ++prompts;
+            return qt::ConsentScope::None;
+        });
+        auto* p = w.composerSession();
+        p->providerCheck()->setChecked(true);
+        p->startFromBrief();
+        QTRY_VERIFY_WITH_TIMEOUT(!p->isRunning(), 60000);
+        QCOMPARE(prompts, 1);
+        QCOMPARE(rec.adapterSends.load(), 0);
+        QVERIFY(rec.last().consentRequired);
+        QCOMPARE(QString::fromStdString(rec.last().consentSource), QString("gate"));
+        QVERIFY(hasLayers(rec.last(), {"consent_gate"}));
+    }
+
     void routingTableIsLoadedAndExposed() {  // MG-484: persisted per user, loaded by the window (no editing UI yet)
         QTemporaryDir d;
         const auto o = opts(d);

@@ -359,8 +359,11 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
             out.failures.push_back(code + ": " + msg);
             return out;
         };
+        // MG-489: the shared response isolation denies malformed structured JSON (content dropped). That is the same
+        // defect this loop repairs, so it stays repairable; every other provider failure is never repaired.
+        const bool isolatedMalformed = !r.ok && r.failure.code == "response.malformed_json";
         // Never repaired: provider failures (offline, consent, timeout, refusal mapped by the adapter, ...).
-        if (!r.ok) {
+        if (!r.ok && !isolatedMalformed) {
             out.failure = r.failure;
             out.failures.push_back(describeFailure(r.failure));
             return out;
@@ -370,7 +373,8 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
             return stop(FailureKind::MalformedResponse, "structured.truncated", "the reply was cut off (" + r.stopReasonRaw + "); it is not parsed");
         if (r.stopReason == StopReason::PauseTurn) return stop(FailureKind::MalformedResponse, "structured.incomplete", "the reply is incomplete (pause_turn)");
         std::string reason, hint;
-        auto parsed = parseStructuredReply(r.text, out.constrained, opts);
+        auto parsed = isolatedMalformed ? Result<Json>::fail("structured.parse", "the reply was not well-formed JSON (rejected by response isolation)")
+                                        : parseStructuredReply(r.text, out.constrained, opts);
         if (!parsed) reason = parsed.error().code + ": " + parsed.error().message;
         else {
             Json v = normaliseEnumCase(parsed.value(), schema);
