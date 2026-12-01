@@ -486,6 +486,41 @@ set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
 set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
 
+# MG-362: Qt-free structured result ingestion check (every preset incl. core-only).
+add_executable(result_ingestion_check core_standalone/result_ingestion_check.cpp)
+target_link_libraries(result_ingestion_check PRIVATE mg_core)
+mg_apply_flags(result_ingestion_check)
+add_test(NAME core.result_ingestion COMMAND result_ingestion_check)
+set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
+
+# MG-363: Qt-free candidate storage check (every preset incl. core-only).
+add_executable(candidate_store_check core_standalone/candidate_store_check.cpp)
+target_link_libraries(candidate_store_check PRIVATE mg_core)
+mg_apply_flags(candidate_store_check)
+add_test(NAME core.candidate_store COMMAND candidate_store_check)
+set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
+
+# MG-364: Qt-free dependency invalidation check (every preset incl. core-only).
+add_executable(dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
+target_link_libraries(dependency_invalidation_check PRIVATE mg_core)
+mg_apply_flags(dependency_invalidation_check)
+add_test(NAME core.dependency_invalidation COMMAND dependency_invalidation_check)
+set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
+
+# MG-365: Qt-free conflict resolution check (every preset incl. core-only).
+add_executable(conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
+target_link_libraries(conflict_resolution_check PRIVATE mg_core)
+mg_apply_flags(conflict_resolution_check)
+add_test(NAME core.conflict_resolution COMMAND conflict_resolution_check)
+set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
+
+# MG-366: Qt-free manual edit synchronization check (every preset incl. core-only).
+add_executable(edit_sync_check core_standalone/edit_sync_check.cpp)
+target_link_libraries(edit_sync_check PRIVATE mg_core)
+mg_apply_flags(edit_sync_check)
+add_test(NAME core.edit_sync COMMAND edit_sync_check)
+set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
@@ -564,6 +599,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
+    mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
+    target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).

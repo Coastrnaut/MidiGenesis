@@ -1135,7 +1135,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.
 - Provenance / licence: Book text CC BY-NC-SA; paraphrased, nothing copied.
 - Decision: Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.
-- Informs: MG-321
+- Informs: MG-321, MG-363
 
 
 **S373** Git project (living document). *Git hash function transition*. git-scm.com. No DOI; <https://git-scm.com/docs/hash-function-transition>. Accessed 2026-11-30; verification: official page (https://git-scm.com/docs/hash-function-transition).
@@ -2972,7 +2972,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
 - Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
 - Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
-- Informs: MG-327
+- Informs: MG-327, MG-366
 
 **S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
 
@@ -3819,6 +3819,56 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-321 | S369, S371, S372, S373 |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
+### Round 3 orchestration result sources (MG-362..MG-366)
+
+**S630** OWASP Cheat Sheet Series (2026 (living document)). *Input Validation Cheat Sheet*. OWASP Cheat Sheet Series (cheatsheetseries.owasp.org). No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Input Validation Strategies (syntactic and semantic validation; Allowlist vs Denylist); Parse Safely, Then Validate; Common Pitfalls): Validation should cover both syntax (expected type and format) and semantics (whether the value makes sense for the operation, e.g. an end after a start); allowlists that define what is accepted are preferred over denylists; size and parser-depth limits apply before parsing and values are validated before business processing or storage; data from internal sources is validated when it crosses a trust boundary.
+- Method: Practitioner security guidance (community-maintained cheat sheet).
+- Limitations / opposing findings: Web-application oriented; it does not address model output or musical semantics specifically, and it is a living document whose wording may change.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Treating each role result and each tool call/result as untrusted input crossing a trust boundary, validated by bounded parsing, then a closed schema (allowlist of fields), then musical semantics (ranges, existing ids, scope, locks), prevents invalid or out-of-scope music from reaching a candidate.
+- Alternatives: Denylist screening only (rejected: the guidance prefers allowlists); semantic checks only in the approval UI (rejected: too late, candidates would already exist).
+- Test: tests/unit/test_result_ingestion.cpp invalidOutputIsQuarantined (30 fixtures), tests/core_standalone/result_ingestion_check.cpp.
+- Decision: MG-362: ingestion layers are isolation (size, encoding, injection, offered tools), closed-schema validation, then semantic checks in code; any failure quarantines the whole result with codes and paths only.
+- Informs: MG-362
+
+**S631** Anthropic (2026 (living document)). *Handle tool calls (tool_result blocks and is_error)*. Claude Platform documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Handling results from client tools (tool_use fields, steps 1-5, tool_result fields, formatting requirements, warning on untrusted content); Handling errors with is_error): A client tool_use block carries an id, a name and an input that conforms to the tool's input schema; the caller answers every tool_use block with one tool_result naming its tool_use_id, results first in the next user turn, optionally with is_error for failed or invalid calls, and should bound retries; tool results often carry content from outside the caller's control and should be treated as untrusted because of indirect prompt injection.
+- Method: Vendor API documentation (living document).
+- Limitations / opposing findings: Describes the Claude Messages API; local OpenAI-compatible servers use a different wire format (mapped by MG-174), and the page gives no guarantee about model behaviour.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Re-checking every recorded tool call (offered name, schema, bounds) and every tool result (one answer per earlier call id, bounds, encoding, injection markers) at ingestion makes tool use subject to the same trust boundary as a final answer.
+- Alternatives: Trusting the tool loop's in-flight checks alone (rejected: ingestion must be independent of the loop that produced the transcript).
+- Test: tests/unit/test_result_ingestion.cpp toolRunStagesOnlyValidCandidates; tests/unit/test_mcp_role_ingestion.cpp.
+- Decision: MG-362: ingestToolRun applies response isolation to every tool call with the offered tools as allowlist and to every tool result, requires each result to answer exactly one earlier call, and quarantines the whole run on any issue.
+- Informs: MG-362
+
+**S633** Free Software Foundation (GNU make maintainers) (2026 (living manual)). *GNU make manual, 2.3 How make Processes a Makefile*. GNU make manual (gnu.org). No DOI; <https://www.gnu.org/software/make/manual/html_node/How-Make-Works.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-364 research))
+
+- Claim (Section 2.3 How make Processes a Makefile): make remakes a target when it does not exist or when one of its prerequisites (for an object file, its source or an included header) is newer than the target; rules that the goal does not depend on are not processed unless requested explicitly.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes file timestamps in a build tool, not musical dependencies; make has no notion of partially overlapping regions or of labelling instead of rebuilding.
+- Provenance / licence: GNU manual (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Declaring each task's upstream inputs (harmony bars, motifs, locks, notes, constraints, plan) and marking stale only the tasks whose declared inputs changed keeps unrelated work intact, as a build only remakes targets whose prerequisites changed.
+- Alternatives: Invalidate every pending task on any change (rejected: discards unrelated work); hashing every input of every task (deferred: less explainable than declared reads).
+- Test: tests/unit/test_dependency_invalidation.cpp changeMatrix (exact stale/retained pattern per change kind).
+- Decision: MG-364: tasks and candidates are stale exactly when an upstream change intersects their declared read set; unaffected work is retained untouched and stale work gets an append-only label naming the dependency and bars or ids.
+- Informs: MG-364
+
+**S634** Git project (git-scm.com) (2026 (living documentation)). *git-rebase documentation (DESCRIPTION)*. Git reference manual, git-scm.com. No DOI; <https://git-scm.com/docs/git-rebase>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-365 research))
+
+- Claim (DESCRIPTION section): git rebase replays a branch's commits, one by one and in order, on top of a new starting point and then moves the branch to the result; when a commit conflicts, the rebase stops at that commit and leaves the resolution to the user, who can resolve and continue, skip the commit or abort and return to the original state.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes text-file version control with line-based conflicts; musical changes here are replayed as note patches by stable ids, conflicts are determined by footprints and declared reads rather than text overlap, and nothing is ever auto-merged.
+- Provenance / licence: Git documentation (GPL-2.0) paraphrased; nothing copied.
+- Design hypothesis: Replaying an agent proposal onto the person's newer version when nothing collides, and stopping with every reason when something does, preserves the person's manual changes without discarding disjoint agent work.
+- Alternatives: Discard every proposal prepared on an older version (rejected: loses disjoint work); automatic three-way merge of conflicting notes (rejected: forbidden by autocreator section 5).
+- Test: tests/unit/test_conflict_resolution.cpp disjointCandidateIsRebasedAndApprovable, conflictsAreStagedForReview; tests/unit/test_edit_sync.cpp.
+- Decision: MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.
+- Informs: MG-365, MG-366
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -3914,6 +3964,11 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-362 | S630, S631 |
+| MG-363 | S372 |
+| MG-364 | S633 |
+| MG-365 | S634 |
+| MG-366 | S634, S520 |
 
 ## Excluded candidates (not counted)
 

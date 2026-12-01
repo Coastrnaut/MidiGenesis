@@ -259,6 +259,10 @@ them to be non-empty.
 | S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
 | S623 | Considerations for Visualizing Comparison | official page | 2026-11-30 | MG-445 |
 | S624 | PROV-DM: The PROV Data Model | official page | 2026-11-30 | MG-446 |
+| S630 | Input Validation Cheat Sheet | official page | 2026-11-30 | MG-362 |
+| S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
+| S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |
+| S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 
 ## URL equivalences
 
