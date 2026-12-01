@@ -206,6 +206,7 @@ them to be non-empty.
 | S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
 | S590 | MoveFileExW function (winbase.h) | official page | 2026-11-30 | MG-332 |
 | S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
+| S592 | RFC 6901 JavaScript Object Notation (JSON) Pointer | full text | 2026-11-30 | MG-333 |
 
 ## URL equivalences
 

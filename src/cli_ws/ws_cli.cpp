@@ -17,6 +17,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -433,6 +434,139 @@ int cmdCreate(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// ---------------- import (MG-333) ----------------
+Json readJson(const LegacyRead& r, const CommitResult& cr) {
+    Json j = Json::object();
+    j["revision"] = cr.revision.str();
+    j["sequence"] = Json(cr.sequence);
+    j["scoreHash"] = r.scoreHash;
+    j["format"] = std::string(legacyFormatName(r.format));
+    j["fileName"] = r.fileName;
+    j["sourceSha256"] = r.sourceSha256;
+    return j;
+}
+
+bool sameOrInside(const fs::path& p, const fs::path& dir) {
+    std::error_code ec;
+    return insideDir(p, dir) || fs::equivalent(p, dir, ec);
+}
+
+// Removes what this import created: the whole directory when it did not exist before, else its (new) entries.
+void removeCreated(const fs::path& dir, bool createdDir) {
+    std::error_code ec;
+    if (createdDir) {
+        fs::remove_all(dir, ec);
+        return;
+    }
+    for (const auto& e : fs::directory_iterator(dir, ec)) fs::remove_all(e.path(), ec);
+}
+
+int cmdImport(Ctx& c, const Args& a) {
+    if (a.positional.size() > 1 || !a.has("into") || (a.positional.empty() && !a.has("journal"))) return usage(c.err);
+    const std::string dir = a.get("into");
+    const fs::path target = pathFromUtf8(dir);
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        try {
+            seed = std::stoull(a.get("seed"));
+        } catch (...) {
+            return refuse(c, {"ws.cli.usage", "--seed must be a non-negative integer"}, kExitUsage);
+        }
+    }
+    std::optional<LegacyFormat> format;
+    if (!a.positional.empty()) {
+        format = a.has("format") ? legacyFormatFromName(a.get("format")) : legacyFormatForPath(a.positional[0]);
+        if (!format || *format == LegacyFormat::Journal)
+            return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi or mgl (journals go to --journal)"},
+                          kExitUsage);
+    }
+    std::vector<std::string> sources = a.positional;
+    if (a.has("journal")) sources.push_back(a.get("journal"));
+    for (const auto& s : sources)
+        if (sameOrInside(pathFromUtf8(s), target))
+            return refuse(c, {"ws.cli.inside_workspace", "a source lies inside the target directory; import into a new directory elsewhere"});
+    std::error_code ec;
+    const bool existed = fs::exists(target, ec);
+    if (existed && (!fs::is_directory(target, ec) || !fs::is_empty(target, ec)))
+        return refuse(c, {"ws.cli.exists", "imports go only into a new or empty directory; nothing was changed"});
+
+    // Read and validate every source before the target is touched.
+    std::optional<LegacyRead> primary, journal;
+    if (!a.positional.empty()) {
+        auto r = readLegacy(a.positional[0], *format, seed);
+        if (!r.ok()) return refuse(c, r.error());
+        primary = std::move(r).take();
+    }
+    if (a.has("journal")) {
+        auto r = readLegacy(a.get("journal"), LegacyFormat::Journal, seed);
+        if (!r.ok()) return refuse(c, r.error());
+        journal = std::move(r).take();
+    }
+    const LegacyRead& mainSrc = primary ? *primary : *journal;
+
+    if (!existed && (!fs::create_directories(target, ec) || ec))
+        return refuse(c, {"ws.cli.io", "cannot create the directory: " + ec.message()}, kExitIo);
+    std::optional<Error> failure;
+    std::string workspaceId;
+    std::optional<ImportOutcome> outcome;
+    {
+        auto opened = openForWrite(dir);
+        if (!opened.ok()) {
+            failure = opened.error();
+        } else {
+            auto svc = WorkspaceService::create(*opened->store, a.get("title", mainSrc.title.empty() ? std::string("Imported song") : mainSrc.title));
+            if (!svc.ok()) {
+                failure = svc.error();
+            } else {
+                workspaceId = svc->info().id.str();
+                auto out = importLegacy(svc.value(), primary, journal, hostActor(Host::Cli));
+                if (!out.ok()) failure = out.error();
+                else outcome = out.value();
+            }
+        }
+    }  // the store closes and the lock is released here
+    if (failure) {
+        removeCreated(target, !existed);
+        Error e = *failure;
+        e.message += "; the import was undone and the sources were not changed";
+        return refuse(c, e);
+    }
+    std::vector<DroppedItem> dropped = primary ? primary->dropped : std::vector<DroppedItem>{};
+    std::vector<std::string> warnings = primary ? primary->warnings : std::vector<std::string>{};
+    if (journal) {
+        dropped.insert(dropped.end(), journal->dropped.begin(), journal->dropped.end());
+        warnings.insert(warnings.end(), journal->warnings.begin(), journal->warnings.end());
+    }
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["workspace"] = workspaceId;
+        j["main"] = readJson(mainSrc, outcome->main);
+        j["recovered"] = outcome->recovered ? readJson(*journal, *outcome->recovered) : Json();
+        Json ds = Json::array();
+        for (const auto& d : dropped) {
+            Json x = Json::object();
+            x["where"] = d.where;
+            x["what"] = d.what;
+            ds.push(x);
+        }
+        j["dropped"] = ds;
+        Json ws = Json::array();
+        for (const auto& w : warnings) ws.push(w);
+        j["warnings"] = ws;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "imported " << legacyFormatName(mainSrc.format) << " " << mainSrc.fileName << " as version #" << outcome->main.sequence
+              << " of workspace " << workspaceId << "\n";
+        if (outcome->recovered)
+            c.out << "recovered journal snapshot stored on branch " << kRecoveredBranchName << " (compare it with main; nothing was merged)\n";
+        for (const auto& d : dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
+        for (const auto& w : warnings) c.out << "warning: " << w << "\n";
+        c.out << "the source files were not changed\n";
+    }
+    return kExitOk;
+}
+
 // ---------------- command (shared contract) ----------------
 bool isWriteCommand(std::string_view name) {
     return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
@@ -481,7 +615,8 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
 int exitCodeFor(const std::string& code) {
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
-                                                  "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge"};
+                                                  "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
+                                                  "ws.import.not_empty"};
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text"};
     if (refused.count(code)) return kExitRefused;
@@ -489,6 +624,8 @@ int exitCodeFor(const std::string& code) {
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;
+    if (code == "ws.import.format" || code == "ws.import.none") return kExitUsage;
+    if (code == "ws.import.plan" || code == "ws.import.journal") return kExitValidation;
     return kExitIo;
 }
 
@@ -512,6 +649,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
+        if (sub == "import") return cmdImport(c, a);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }

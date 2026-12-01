@@ -1,0 +1,264 @@
+// Legacy import (MG-333). See include/midigenesis/workspace/legacy_import.h and
+// specs/333-mg-333-legacy-import/contracts/legacy-import.md.
+#include "midigenesis/workspace/legacy_import.h"
+
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
+#include <map>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/content_hash.h"
+
+namespace mg::ws {
+
+namespace {
+
+constexpr std::size_t kMaxFileNameBytes = 200;
+
+std::string lower(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+
+std::string pointerToken(const std::string& key) {
+    std::string out;
+    for (char c : key) {
+        if (c == '~') out += "~0";
+        else if (c == '/') out += "~1";
+        else out += c;
+    }
+    return out;
+}
+
+void diff(const Json& a, const Json& b, const std::string& at, std::vector<std::string>& out) {
+    if (a.isObject()) {
+        if (!b.isObject()) return;  // a type change is not a dropped key
+        for (const auto& [k, v] : a.asObject()) {
+            const std::string path = at + "/" + pointerToken(k);
+            if (!b.contains(k)) out.push_back(path);
+            else diff(v, b[k], path, out);
+        }
+    } else if (a.isArray()) {
+        if (!b.isArray()) return;
+        const auto& aa = a.asArray();
+        const auto& ba = b.asArray();
+        for (std::size_t i = 0; i < aa.size(); ++i) {
+            const std::string path = at + "/" + std::to_string(i);
+            if (i >= ba.size()) out.push_back(path);
+            else diff(aa[i], ba[i], path, out);
+        }
+    }
+}
+
+std::string fileNameOf(const std::string& path) {
+    std::string n = pathToUtf8(pathFromUtf8(path).filename());
+    if (n.size() > kMaxFileNameBytes) n.resize(kMaxFileNameBytes);
+    return n;
+}
+
+std::string stemOf(const std::string& path) { return pathToUtf8(pathFromUtf8(path).stem()); }
+
+template <class T>
+Result<T> readFail(const Error& e) {
+    return Result<T>::fail("ws.import.read", e.code + ": " + e.message);
+}
+
+Result<LegacyRead> finish(LegacyRead r, Composition score, const std::string& path) {
+    r.title = score.title.empty() ? stemOf(path) : score.title;
+    r.scoreHash = contentHash(BlobKind::Score, toJson(score).dump());
+    auto env = envelopeFromScore(std::move(score));
+    if (!env.ok()) return env.error();
+    r.envelope = std::move(env).take();
+    if (r.dropped.size() > kMaxReportedDrops) {
+        const std::size_t more = r.dropped.size() - kMaxReportedDrops;
+        r.dropped.resize(kMaxReportedDrops);
+        r.dropped.push_back({"report.truncated", std::to_string(more) + " more dropped items not listed"});
+    }
+    return r;
+}
+
+std::string lockHashOf(const RevisionEnvelope& e) {
+    auto enc = encodeEnvelope(e);
+    return enc.ok() ? enc->locks.hash : std::string();
+}
+
+std::string kindLabel(LegacyFormat f) { return std::string(legacyFormatName(f)); }
+
+}  // namespace
+
+std::string_view legacyFormatName(LegacyFormat f) {
+    switch (f) {
+        case LegacyFormat::Project: return "mgproj";
+        case LegacyFormat::Midi: return "midi";
+        case LegacyFormat::Mgl: return "mgl";
+        case LegacyFormat::Journal: return "journal";
+    }
+    return "mgproj";
+}
+
+std::optional<LegacyFormat> legacyFormatFromName(std::string_view name) {
+    for (auto f : {LegacyFormat::Project, LegacyFormat::Midi, LegacyFormat::Mgl, LegacyFormat::Journal})
+        if (legacyFormatName(f) == name) return f;
+    return std::nullopt;
+}
+
+std::optional<LegacyFormat> legacyFormatForPath(const std::string& path) {
+    const std::string ext = lower(pathToUtf8(pathFromUtf8(path).extension()));
+    if (ext == ".mgproj") return LegacyFormat::Project;
+    if (ext == ".mid" || ext == ".midi") return LegacyFormat::Midi;
+    if (ext == ".mgl" || ext == ".json") return LegacyFormat::Mgl;
+    return std::nullopt;
+}
+
+std::vector<std::string> droppedJsonPaths(const Json& original, const Json& kept) {
+    std::vector<std::string> out;
+    diff(original, kept, "", out);
+    return out;
+}
+
+std::string importScope(const LegacyRead& r) {
+    std::string s = "import " + kindLabel(r.format) + " " + r.fileName + " sha256=" + r.sourceSha256 + " score=" + r.scoreHash +
+                    " dropped=" + std::to_string(r.dropped.size());
+    if (s.size() > kMaxScopeBytes) s.resize(kMaxScopeBytes);
+    return s;
+}
+
+Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed) {
+    using R = Result<LegacyRead>;
+    LegacyRead r;
+    r.format = format;
+    r.fileName = fileNameOf(path);
+    switch (format) {
+        case LegacyFormat::Project: {
+            auto text = readText(path);
+            if (!text.ok()) return readFail<LegacyRead>(text.error());
+            r.sourceSha256 = sha256Hex(text.value());
+            auto score = loadProject(path);  // the legacy loader is the oracle
+            if (!score.ok()) return readFail<LegacyRead>(score.error());
+            // Dropped keys: the parsed project body against the reserialized legacy-loaded score.
+            const std::string& s = text.value();
+            const auto nl = s.find('\n');
+            std::string body = nl == std::string::npos ? std::string() : s.substr(nl + 1);
+            if (!body.empty() && body.back() == '\n') body.pop_back();
+            auto original = Json::parse(body);
+            if (original.ok())
+                for (const auto& p : droppedJsonPaths(original.value(), toJson(score.value())))
+                    r.dropped.push_back({p, "field not read by the v1 score model; not imported"});
+            return finish(std::move(r), std::move(score).take(), path);
+        }
+        case LegacyFormat::Midi: {
+            auto bytes = midi::readFileBytes(path);
+            if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
+            r.sourceSha256 = sha256Hex(bytes.value());
+            auto smf = midi::readSmf(bytes.value());
+            if (!smf.ok()) return readFail<LegacyRead>(smf.error());
+            midi::ImportReport rep;
+            auto score = midi::smfToComposition(smf.value(), rep);
+            if (!score.ok()) return readFail<LegacyRead>(score.error());
+            if (rep.droppedSysEx > 0) r.dropped.push_back({"midi.sysex", std::to_string(rep.droppedSysEx) + " SysEx message(s) not preserved"});
+            if (rep.droppedMeta > 0) r.dropped.push_back({"midi.meta", std::to_string(rep.droppedMeta) + " unsupported meta event(s) not preserved"});
+            if (rep.unmatchedNoteOffs > 0)
+                r.dropped.push_back({"midi.unmatched_note_off", std::to_string(rep.unmatchedNoteOffs) + " note-off(s) without a matching note-on ignored"});
+            if (rep.danglingNoteOns > 0)
+                r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
+            std::map<std::string, int> codes;
+            for (const auto& w : rep.warnings) ++codes[w.code];
+            for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
+            return finish(std::move(r), std::move(score).take(), path);
+        }
+        case LegacyFormat::Mgl: {
+            auto text = readText(path);
+            if (!text.ok()) return readFail<LegacyRead>(text.error());
+            r.sourceSha256 = sha256Hex(text.value());
+            auto parsed = mgl::parseAny(text.value());
+            auto planError = [](const std::vector<mgl::Diagnostic>& ds) {
+                std::string m;
+                int n = 0;
+                for (const auto& d : ds) {
+                    if (d.severity != mgl::Severity::Error) continue;
+                    if (n++ < 5) m += (m.empty() ? "" : "; ") + d.code + ": " + d.message;
+                }
+                return R::fail("ws.import.plan", "the plan has errors and was not imported: " + m);
+            };
+            if (!parsed.ok()) return planError(parsed.diagnostics);
+            mgl::CompileOptions o;
+            o.seed = seed;
+            auto compiled = mgl::compile(*parsed.document, o);
+            if (!compiled.ok()) return planError(compiled.diagnostics);
+            for (const auto& d : compiled.diagnostics)
+                if (d.severity == mgl::Severity::Warning) r.warnings.push_back(d.code + ": " + d.message);
+            mgl::Project project{*parsed.document, *compiled.composition};
+            const Composition score = project.score;
+            r.title = score.title.empty() ? stemOf(path) : score.title;
+            r.scoreHash = contentHash(BlobKind::Score, toJson(score).dump());
+            auto env = envelopeFromProject(project);
+            if (!env.ok()) return env.error();
+            r.envelope = std::move(env).take();
+            return r;
+        }
+        case LegacyFormat::Journal: {
+            auto text = readText(path);
+            if (!text.ok()) return readFail<LegacyRead>(text.error());
+            r.sourceSha256 = sha256Hex(text.value());
+            auto score = RecoveryJournal(path).recoverLatest();
+            if (!score.ok())
+                return R::fail("ws.import.journal", "the recovery journal holds no complete snapshot (" + score.error().message + ")");
+            r.warnings.push_back("only the last complete journal snapshot is imported; earlier snapshots and a torn tail are not");
+            return finish(std::move(r), std::move(score).take(), path);
+        }
+    }
+    return R::fail("ws.import.format", "unknown legacy format");
+}
+
+Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<LegacyRead>& primary,
+                                   const std::optional<LegacyRead>& journal, const Actor& caller) {
+    using R = Result<ImportOutcome>;
+    if (!primary && !journal) return R::fail("ws.import.none", "nothing to import: give a project, MIDI file, plan or journal");
+    auto hist = svc.history("main", 2);
+    if (!hist.ok()) return hist.error();
+    auto branches = svc.branches();
+    if (!branches.ok()) return branches.error();
+    if (hist->size() != 1 || branches->size() != 1)
+        return R::fail("ws.import.not_empty", "imports go only into a new workspace; this one already holds versions");
+    auto initial = svc.snapshot("main");
+    if (!initial.ok()) return initial.error();
+    const std::string initialLocks = lockHashOf(initial->envelope);
+
+    auto commitOn = [&](const std::string& branch, const LegacyRead& src) -> Result<CommitResult> {
+        auto head = svc.snapshot(branch);
+        if (!head.ok()) return head.error();
+        ChangeRequest req;
+        req.branch = branch;
+        req.baseToken = head->token.str();
+        req.proposed = src.envelope;
+        if (lockHashOf(src.envelope) != initialLocks) req.kind = ChangeKind::LockChange;  // required for any lock change
+        else if (src.format == LegacyFormat::Mgl) req.kind = ChangeKind::MglCompile;
+        else req.kind = ChangeKind::ManualEdit;
+        req.reason = "import " + kindLabel(src.format) + " " + src.fileName;
+        if (req.reason.size() > kMaxReasonBytes) req.reason.resize(kMaxReasonBytes);
+        req.scope = importScope(src);
+        return svc.commit(req, caller);
+    };
+
+    ImportOutcome out;
+    const LegacyRead& mainSrc = primary ? *primary : *journal;
+    auto m = commitOn("main", mainSrc);
+    if (!m.ok()) return m.error();
+    out.main = m.value();
+    if (primary && journal) {
+        auto b = svc.createBranch(kRecoveredBranchName, BranchKind::Draft, initial->revision.id.str(), caller);
+        if (!b.ok()) return b.error();
+        auto rc = commitOn(kRecoveredBranchName, *journal);
+        if (!rc.ok()) return rc.error();
+        out.recovered = rc.value();
+    }
+    return out;
+}
+
+}  // namespace mg::ws

@@ -3003,6 +3003,17 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-332: inspect, validate and export open the workspace database read-only without the project lock; the user guide states that SQLite may create the -wal/-shm companion files while the database file and the lock file stay byte-identical.
 - Informs: MG-332
 
+**S592** P. Bryan (ed.), K. Zyp, M. Nottingham (ed.) (IETF) (2013). *RFC 6901 JavaScript Object Notation (JSON) Pointer*. IETF RFC 6901 (Standards Track). No DOI; <https://www.rfc-editor.org/rfc/rfc6901.html>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-333 research); sections 3 and 4 read.).
+
+- Claim (Section 3 Syntax; Section 4 Evaluation): A JSON Pointer is a sequence of reference tokens, each preceded by a slash; a literal tilde in a token is written ~0 and a literal slash ~1 (decoded ~1 first, then ~0); array tokens are zero-based decimal indices without leading zeros.
+- Limitations / opposing findings: Defines the path notation only; it says nothing about which fields a MidiGenesis project may hold.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A standard, unambiguous path lets the musician and tests locate each dropped field in the original file.
+- Alternatives: Dotted paths (rejected: ambiguous for keys containing dots); field names without paths (rejected: not locatable).
+- Test: tests/core_standalone/workspace_legacy_import_check.cpp checkDroppedPaths, checkProjectUnknownFieldsAndCorruption
+- Decision: MG-333: every project field the v1 score model does not read is reported by its JSON Pointer path (with ~0/~1 escaping), so the musician sees exactly what was not imported.
+- Informs: MG-333
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3239,6 +3250,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-330 | S524 |
 | MG-331 | S525 |
 | MG-332 | S590, S591 |
+| MG-333 | S592 |
 
 ## Excluded candidates (not counted)
 

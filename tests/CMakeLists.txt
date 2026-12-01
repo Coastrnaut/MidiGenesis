@@ -1162,3 +1162,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
 
 # Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
+
+# Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")

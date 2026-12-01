@@ -324,6 +324,79 @@ private slots:
         QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, makeCommand("no.such").dump()).code, mg::wscli::kExitParse);
     }
 
+    // MG-333: legacy import through the command line on real workspace files.
+    void importProjectAndJournal() {
+        mg::Composition proj = scoreWith(60);
+        proj.title = "Old song";
+        proj.tracks[0].notes[0].locked = true;
+        const QString src = tmp_.filePath("old.mgproj");
+        QVERIFY(mg::saveProject(u8(src), proj).ok());
+        const QString jr = tmp_.filePath("recovery.mgj");
+        QVERIFY(mg::RecoveryJournal(u8(jr)).append(scoreWith(70)).ok());
+        const QByteArray srcBefore = fileHash(src), jrBefore = fileHash(jr);
+        QFile f(src);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray srcBytes = f.readAll();
+        f.close();
+
+        const QString dir = tmp_.filePath("imported.mgworkspace");
+        const Out r = runCli({"import", u8(src), "--into", u8(dir), "--journal", u8(jr), "--json"});
+        QVERIFY2(r.code == 0, r.out.c_str());
+        const mg::Json j = r.json();
+        QCOMPARE(QString::fromStdString(j["main"]["fileName"].asString()), QStringLiteral("old.mgproj"));
+        QVERIFY(!j["recovered"].isNull());
+        auto legacy = mg::loadProject(u8(src));
+        QVERIFY(legacy.ok());
+        QCOMPARE(j["main"]["scoreHash"].asString(), contentHash(BlobKind::Score, mg::toJson(legacy.value()).dump()));
+        QCOMPARE(QString::fromStdString(runCli({"info", u8(dir), "--json"}).json()["workspace"]["title"].asString()), QStringLiteral("Old song"));
+        QCOMPARE(runCli({"history", u8(dir), "--json"}).json()["revisions"].size(), std::size_t(2));
+        QCOMPARE(runCli({"history", u8(dir), "--branch", "recovered-journal", "--json"}).json()["revisions"].size(), std::size_t(2));
+        // Roundtrip: the imported version exported back is byte-identical to the canonical source.
+        const QString back = tmp_.filePath("roundtrip.mgproj");
+        QCOMPARE(runCli({"export", u8(dir), "--out", u8(back)}).code, 0);
+        QFile b(back);
+        QVERIFY(b.open(QIODevice::ReadOnly));
+        QCOMPARE(b.readAll(), srcBytes);
+        QCOMPARE(fileHash(src), srcBefore);
+        QCOMPARE(fileHash(jr), jrBefore);
+        QCOMPARE(runCli({"validate", u8(dir)}).code, 0);
+    }
+
+    void importRefusalsLeaveNothing() {
+        const QString src = tmp_.filePath("r.mgproj");
+        QVERIFY(mg::saveProject(u8(src), scoreWith(62)).ok());
+        // Non-empty target: refused, untouched.
+        const QString busy = tmp_.filePath("import-busy");
+        QVERIFY(QDir().mkpath(busy));
+        QFile keep(QDir(busy).filePath("mine.txt"));
+        QVERIFY(keep.open(QIODevice::WriteOnly));
+        keep.write("x");
+        keep.close();
+        QCOMPARE(runCli({"import", u8(src), "--into", u8(busy)}).code, mg::wscli::kExitRefused);
+        QCOMPARE(QDir(busy).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).size(), qsizetype(1));
+        // Invalid plan: refused before the target is created.
+        const QString plan = tmp_.filePath("broken.mgl");
+        QFile p(plan);
+        QVERIFY(p.open(QIODevice::WriteOnly));
+        p.write("not a plan {{{");
+        p.close();
+        const QString target = tmp_.filePath("import-plan.mgworkspace");
+        QCOMPARE(runCli({"import", u8(plan), "--into", u8(target)}).code, mg::wscli::kExitValidation);
+        QVERIFY(!QFileInfo::exists(target));
+        // Source inside the target directory, unknown format, nothing to import.
+        const QString holder = tmp_.filePath("import-inside");
+        QVERIFY(QDir().mkpath(holder));
+        const QString inner = QDir(holder).filePath("in.mgproj");
+        QVERIFY(mg::saveProject(u8(inner), scoreWith(64)).ok());
+        QCOMPARE(runCli({"import", u8(inner), "--into", u8(holder)}).code, mg::wscli::kExitRefused);
+        QCOMPARE(runCli({"import", u8(tmp_.filePath("x.wav")), "--into", u8(tmp_.filePath("w1"))}).code, mg::wscli::kExitUsage);
+        QCOMPARE(runCli({"import", "--into", u8(tmp_.filePath("w2"))}).code, mg::wscli::kExitUsage);
+        QVERIFY(!QFileInfo::exists(tmp_.filePath("w1")) && !QFileInfo::exists(tmp_.filePath("w2")));
+        // A missing source: I/O refusal, nothing created.
+        QCOMPARE(runCli({"import", u8(tmp_.filePath("missing.mid")), "--into", u8(tmp_.filePath("w3"))}).code, mg::wscli::kExitIo);
+        QVERIFY(!QFileInfo::exists(tmp_.filePath("w3")));
+    }
+
     void usageAndVersion() {
         QCOMPARE(runCli({}).code, mg::wscli::kExitUsage);
         QCOMPARE(runCli({"frobnicate"}).code, mg::wscli::kExitUsage);
