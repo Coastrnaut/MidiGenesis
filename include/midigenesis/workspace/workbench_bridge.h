@@ -25,6 +25,7 @@ struct WorkbenchPreview {
     std::string proposalId, txDigest;
     std::string baseToken;          // token of the version the preview was computed against
     RevisionId baseRevision;
+    std::optional<BranchId> originBranch;  // MG-382: branch of the head the preview was computed on
     std::string previewHash;        // envelope content hash of the candidate
     std::string candidateBranch;    // draft branch name when saved
     std::optional<RevisionId> candidateRevision;
@@ -39,6 +40,7 @@ struct SavedCandidate {
     std::string branch;   // draft branch holding the candidate
     RevisionId revision;  // the candidate revision
     std::string hash;     // its envelope content hash
+    BranchId origin;      // MG-382: the branch whose head the candidate was prepared on (pass to acceptStoredCandidate)
 };
 // Persists `candidate` as one agent_patch revision by agent:<agentRole> on a new draft branch "<stem>-<base sequence>"
 // (suffix -2, -3, ... when taken) forked at `head`. Errors: ws.service.*, ws.store.*, ws.workbench.name.
@@ -48,8 +50,10 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
 // The stored candidate, verified against `hash`. Errors: ws.workbench.hash, ws.service.*, ws.blob.*, ws.envelope.*.
 Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const RevisionId& revision, const std::string& hash);
 // Commits the stored candidate as the person's approval prepared against `baseToken`, then verifies the committed hash.
+// MG-382: with `origin`, refused (ws.bridge.branch, nothing written) unless the bridge's branch is that branch.
 Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const RevisionId& revision, const std::string& hash,
-                                           std::string_view baseToken, std::string label);
+                                           std::string_view baseToken, std::string label,
+                                           const std::optional<BranchId>& origin = std::nullopt);
 
 // The candidate's envelope on top of `head`: with a loadable plan mirror the plan is attached (MG-328
 // compiledEnvelope), otherwise the score replaces the head's music (envelopeWithScore). Errors: ws.envelope.*.

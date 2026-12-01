@@ -12,12 +12,18 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <functional>
 #include <memory>
 #include <optional>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+
+namespace mg::tl {
+class SharedSelection;
+struct CarriedSelection;
+}
 
 namespace mg::ws {
 class DocumentBridge;
@@ -78,7 +84,10 @@ public:
     // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
     // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
     // token is malformed.
-    bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // MG-382: `originBranch` (branch id the result was prepared for, "" = unknown) is refused with ws.bridge.branch
+    // when another branch is active, before anything is written.
+    bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr,
+                 const QString& originBranch = {});
     // Code of the last refusal ("" after a success).
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.
@@ -91,7 +100,20 @@ public:
     // MG-329/330/331: commits a stored candidate revision (workbench, composer session or assistant) exactly, verified
     // against `hash`, as the person's approval prepared against `baseToken`. Same refusals as above.
     bool acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
-                               QString* error = nullptr);
+                               QString* error = nullptr, const QString& originBranch = {});
+
+    // ---- MG-382 branch switch (attached mode) ----
+    // Makes another branch (name or id) the active one: the transient preview is cancelled, the pending edit is stored on
+    // the leaving branch (a failed save refuses the switch), dirty drafts are checkpointed with the leaving branch, then
+    // the document, autosave and periodic checkpoints follow the target's head and drafts. The switch itself writes no
+    // version, head, name or work record. With `selection`, the shared selection is carried by stable identity
+    // (lastCarry() reports what was dropped). Refusals: ws.switch.unknown, ws.switch.archived, the MG-342 save error
+    // code, doc.ws.no_workspace. Switching to the active branch is a no-op.
+    bool switchBranch(const QString& branch, mg::tl::SharedSelection* selection = nullptr, QString* error = nullptr);
+    QString activeBranch() const;    // name ("" in legacy mode)
+    QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
+    QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
+    const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
@@ -186,6 +208,7 @@ private:
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
+    std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
     class QTimer* saveTimer_ = nullptr;
     class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
