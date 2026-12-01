@@ -1,0 +1,314 @@
+// Qt-free provider budget ledger check (MG-485): links only mg_core, runs in every preset including core-only.
+// In-memory workspace store + MG-324 writer queue: 8 threads racing 4x the allowed reservations admit exactly the
+// limit; a role limit binds before the session limit; an unknown cost is refused under a cost limit; the charging
+// table; overrun; double settlement; recovery of interrupted attempts; read-only and failed-commit refusals send
+// nothing; the PersistentBudgetProvider decorator calls its (counting mock) provider only after a durable reservation.
+#include <atomic>
+#include <cstdio>
+#include <exception>
+#include <thread>
+#include <vector>
+
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/writer_queue.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg::ws;
+namespace ai = mg::ai;
+
+BudgetLimitValues limits(std::int64_t requests, std::int64_t in = 0, std::int64_t out = 0, std::int64_t cost = 0) {
+    BudgetLimitValues l;
+    l.maxRequests = requests;
+    l.maxInputTokens = in;
+    l.maxOutputTokens = out;
+    l.maxCostMicros = cost;
+    return l;
+}
+
+ReservationRequest request(std::string label, std::string role, std::int64_t in = 100, std::int64_t out = 50,
+                           std::optional<std::int64_t> cost = 1000) {
+    ReservationRequest r;
+    r.sessionLabel = std::move(label);
+    r.role = std::move(role);
+    r.providerProfile = "prof_claude_main";
+    r.model = "model-under-test";
+    r.inputTokens = in;
+    r.outputTokens = out;
+    r.costMicros = cost;
+    return r;
+}
+
+std::shared_ptr<MemoryWorkspaceStore> newStore() {
+    auto mem = std::make_shared<MemoryWorkspaceStore>();
+    if (!WorkspaceService::create(*mem, "budget").ok()) return nullptr;
+    return mem;
+}
+
+// FR-002/FR-003, SC-001: racing reservations through the writer queue never exceed the session limit.
+int checkConcurrentSessionLimit() {
+    auto mem = newStore();
+    CHECK(mem);
+    constexpr int kLimit = 25, kThreads = 8, kPerThread = kLimit * 4 / kThreads + 1;
+    ProviderBudgetLedger setup(*mem);
+    CHECK(setup.openSession("song-a", limits(kLimit)).ok());
+    auto q = WriterQueue::start([mem]() -> mg::Result<std::shared_ptr<WorkspaceStore>> { return std::shared_ptr<WorkspaceStore>(mem); });
+    CHECK(q.ok());
+    QueuedBudgetPort port(*q.value());
+    std::atomic<int> admitted{0}, exceeded{0}, other{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < kThreads; ++t)
+        threads.emplace_back([&, t] {
+            for (int i = 0; i < kPerThread; ++i) {
+                auto r = port.reserve(request("song-a", t % 2 ? "melody" : "harmony"));
+                if (r.ok()) {
+                    ++admitted;
+                    if (i % 3 == 0) (void)port.settle(r->id, Settlement{SettleOutcome::Completed, true, 80, 40, 900, ""});
+                } else if (r.error().code == "ws.budget.exceeded") {
+                    ++exceeded;
+                } else {
+                    ++other;
+                }
+            }
+        });
+    for (auto& th : threads) th.join();
+    q.value()->stop();
+    CHECK(other == 0);
+    CHECK(admitted == kLimit);
+    CHECK(exceeded == kThreads * kPerThread - kLimit);
+    auto u = setup.usage("song-a");
+    CHECK(u.ok());
+    CHECK(u->requests == kLimit);
+    CHECK(u->attempts == kLimit);  // refused reservations store nothing
+    std::printf("concurrency: %d threads, %d tries, %d admitted (limit %d)\n", kThreads, kThreads * kPerThread, admitted.load(), kLimit);
+    return 0;
+}
+
+// US1-2: the role limit binds; other roles keep using the session budget. Token and cost limits are inequalities over
+// charges plus open reservations.
+int checkRoleAndDimensions() {
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("s", limits(10, 1000, 0, 5000)).ok());
+    CHECK(l.setRoleBudget("s", "arranger", limits(2)).ok());
+    auto dup = l.setRoleBudget("s", "arranger", limits(3));
+    CHECK(!dup.ok() && dup.error().code == "ws.budget.exists");
+    CHECK(l.reserve(request("s", "arranger")).ok());
+    CHECK(l.reserve(request("s", "arranger")).ok());
+    auto third = l.reserve(request("s", "arranger"));
+    CHECK(!third.ok() && third.error().code == "ws.budget.exceeded");
+    CHECK(third.error().message.find("role") != std::string::npos);
+    CHECK(l.reserve(request("s", "melody")).ok());  // other role: session still has room
+    // Input tokens: 3 x 100 used; a 701-token reservation would cross 1000.
+    auto big = l.reserve(request("s", "melody", 701));
+    CHECK(!big.ok() && big.error().code == "ws.budget.exceeded" && big.error().message.find("input_tokens") != std::string::npos);
+    CHECK(l.reserve(request("s", "melody", 700, 1, 1000)).ok());  // exactly at the limit is allowed
+    // Cost: 4 x 1000 = 4000 reserved; 1001 more crosses 5000.
+    auto pricey = l.reserve(request("s", "melody", 0, 1, 1001));
+    CHECK(!pricey.ok() && pricey.error().message.find("cost") != std::string::npos);
+    // Unknown cost under a cost limit is refused, never treated as zero.
+    auto unknown = l.reserve(request("s", "melody", 0, 1, std::nullopt));
+    CHECK(!unknown.ok() && unknown.error().code == "ws.budget.cost_unknown");
+    auto ru = l.usage("s", "arranger");
+    CHECK(ru.ok() && ru->requests == 2);
+    // Without a cost limit an unknown cost is admitted and counted as unknown.
+    CHECK(l.openSession("free", limits(0)).ok());
+    CHECK(l.reserve(request("free", "melody", 10, 10, std::nullopt)).ok());
+    auto fu = l.usage("free");
+    CHECK(fu.ok() && fu->unknownCostAttempts == 1 && fu->knownCostMicros == 0);
+    // Unknown session, bad limits, bad text.
+    auto none = l.reserve(request("nope", "melody"));
+    CHECK(!none.ok() && none.error().code == "ws.budget.no_session");
+    auto neg = l.openSession("neg", limits(-1));
+    CHECK(!neg.ok() && neg.error().code == "ws.budget.limits");
+    auto mail = l.reserve(request("s", "someone@example.invalid"));
+    CHECK(!mail.ok() && mail.error().code == "ws.budget.text");
+    auto path = l.openSession("C:\\Users\\x", limits(1));
+    CHECK(!path.ok() && path.error().code == "ws.budget.label");
+    return 0;
+}
+
+// FR-005/FR-006, US3: charging table, overrun, double settlement.
+int checkSettlement() {
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("s", limits(0, 1000, 0, 0)).ok());
+    // Completed with usage below the reservation: actual charged, difference released.
+    auto a = l.reserve(request("s", "r", 400, 50, 1000));
+    CHECK(a.ok());
+    CHECK(l.markDispatched(a->id).ok());
+    auto settled = l.settle(a->id, Settlement{SettleOutcome::Completed, true, 120, 30, 300, ""});
+    CHECK(settled.ok() && settled->state == AttemptState::Completed && !settled->overrun);
+    auto again = l.settle(a->id, Settlement{SettleOutcome::FailedSent, false, 0, 0, std::nullopt, "x"});
+    CHECK(!again.ok() && again.error().code == "ws.budget.state");
+    auto u = l.usage("s");
+    CHECK(u.ok() && u->inputTokens == 120 && u->outputTokens == 30 && u->knownCostMicros == 300 && u->requests == 1);
+    // Failed before sending: released entirely.
+    auto b = l.reserve(request("s", "r", 400, 50, 1000));
+    CHECK(b.ok());
+    CHECK(l.settle(b->id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "consent.denied"}).ok());
+    u = l.usage("s");
+    CHECK(u.ok() && u->requests == 1 && u->inputTokens == 120);
+    // Failed after sending without usage: charged at the reservation.
+    auto c = l.reserve(request("s", "r", 300, 50, 1000));
+    CHECK(c.ok() && l.markDispatched(c->id).ok());
+    CHECK(l.settle(c->id, Settlement{SettleOutcome::FailedSent, false, 0, 0, std::nullopt, "net.timeout"}).ok());
+    u = l.usage("s");
+    CHECK(u.ok() && u->requests == 2 && u->inputTokens == 420 && u->knownCostMicros == 1300);
+    // Cancelled before dispatch releases; after dispatch it stays charged.
+    auto d = l.reserve(request("s", "r", 10, 10, 10));
+    CHECK(d.ok() && l.settle(d->id, Settlement{SettleOutcome::Cancelled, false, 0, 0, std::nullopt, "cancelled"}).ok());
+    auto e = l.reserve(request("s", "r", 10, 10, 10));
+    CHECK(e.ok() && l.markDispatched(e->id).ok());
+    CHECK(l.settle(e->id, Settlement{SettleOutcome::Cancelled, false, 0, 0, std::nullopt, "cancelled"}).ok());
+    u = l.usage("s");
+    CHECK(u.ok() && u->requests == 3 && u->inputTokens == 430);
+    // Overrun: reported usage above the reservation is charged and flagged; the exhausted limit refuses the next one.
+    auto f = l.reserve(request("s", "r", 100, 10, 10));
+    CHECK(f.ok() && l.markDispatched(f->id).ok());
+    auto over = l.settle(f->id, Settlement{SettleOutcome::Completed, true, 600, 10, 10, ""});
+    CHECK(over.ok() && over->overrun);
+    u = l.usage("s");
+    CHECK(u.ok() && u->inputTokens == 1030 && u->overruns == 1);
+    auto next = l.reserve(request("s", "r", 0, 1, 1));
+    CHECK(!next.ok() && next.error().code == "ws.budget.exceeded");
+    // Usage and state validation.
+    auto g = l.reserve(request("s2-missing", "r"));
+    CHECK(!g.ok());
+    auto unknownAttempt = l.settle(ProviderAttemptId(processIdGenerator().next<IdKind::ProviderAttempt>().value()),
+                                   Settlement{SettleOutcome::Completed, false, 0, 0, std::nullopt, ""});
+    CHECK(!unknownAttempt.ok() && unknownAttempt.error().code == "ws.budget.attempt");
+    return 0;
+}
+
+// FR-007: recovery marks open attempts uncertain and keeps them charged; sends nothing.
+int checkRecovery() {
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("s", limits(3)).ok());
+    auto a = l.reserve(request("s", "r"));
+    auto b = l.reserve(request("s", "r"));
+    CHECK(a.ok() && b.ok() && l.markDispatched(b->id).ok());
+    auto n = l.recoverInterrupted();
+    CHECK(n.ok() && n.value() == 2);
+    auto u = l.usage("s");
+    CHECK(u.ok() && u->uncertainAttempts == 2 && u->openAttempts == 0 && u->requests == 2 && u->inputTokens == 200);
+    auto late = l.settle(a->id, Settlement{SettleOutcome::Completed, true, 1, 1, 1, ""});
+    CHECK(!late.ok() && late.error().code == "ws.budget.state");
+    auto again = l.recoverInterrupted();
+    CHECK(again.ok() && again.value() == 0);
+    return 0;
+}
+
+class CountingProvider : public ai::ModelProvider {
+public:
+    std::string name() const override { return "mock:counting"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ++calls;
+        if (fail) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::ServerError, "http.500", "mock failure", 500));
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = "{}";
+        r.providerName = name();
+        r.isMock = true;
+        r.usage.inputTokens = 20;
+        r.usage.outputTokens = 10;
+        r.usage.reported = report;
+        return r;
+    }
+    int calls = 0;
+    bool fail = false;
+    bool report = true;
+};
+
+ai::StructuredRequest smallRequest() {
+    ai::StructuredRequest r;
+    r.model = "model-under-test";
+    r.system = "system";
+    r.turns.push_back(ai::ChatTurn{"user", "compose eight bars", {}, {}});
+    r.maxTokens = 64;
+    return r;
+}
+
+// SC-004 + FR-010: the decorator reserves before forwarding and sends nothing when refused or unstorable.
+int checkDecorator() {
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("s", limits(2)).ok());
+    DirectBudgetPort port(*mem);
+    CountingProvider inner;
+    PersistentBudgetProvider p(inner, port, BudgetBinding{"s", "melody", "prof_test", ""});
+    auto r1 = p.send(smallRequest());
+    CHECK(r1.ok && inner.calls == 1 && p.lastAttempt());
+    auto rec = l.attempts("s");
+    CHECK(rec.ok() && rec->size() == 1 && rec->front().state == AttemptState::Completed && rec->front().usageKnown &&
+          *rec->front().inputTokens == 20);
+    CHECK(rec->front().reservedOutputTokens == 64 && rec->front().reservedInputTokens >= 20);
+    CHECK(!rec->front().reservedCostMicros);  // no user price: unknown, never zero
+    inner.fail = true;
+    auto r2 = p.send(smallRequest());
+    CHECK(!r2.ok && inner.calls == 2);
+    rec = l.attempts("s");
+    CHECK(rec.ok() && rec->back().state == AttemptState::FailedSent && rec->back().failureCode == "http.500");
+    // Limit reached: refused before the provider is called.
+    auto r3 = p.send(smallRequest());
+    CHECK(!r3.ok && r3.failure.code == "budget.persistent_refused" && r3.failure.kind == ai::FailureKind::LimitExceeded);
+    CHECK(!r3.failure.retryable && inner.calls == 2);
+    // Storage unavailable (read-only, failed commit): nothing is sent.
+    CHECK(l.openSession("t", limits(0)).ok());
+    PersistentBudgetProvider q(inner, port, BudgetBinding{"t", "melody", "prof_test", ""});
+    mem->setReadOnly(true);
+    auto r4 = q.send(smallRequest());
+    CHECK(!r4.ok && r4.failure.code == "budget.persistent_unavailable" && inner.calls == 2);
+    mem->setReadOnly(false);
+    mem->failNextCommitForTest();
+    auto r5 = q.send(smallRequest());
+    CHECK(!r5.ok && r5.failure.code == "budget.persistent_unavailable" && inner.calls == 2);
+    // Usage not reported: charged at the reservation (conservative).
+    inner.fail = false;
+    inner.report = false;
+    auto r6 = q.send(smallRequest());
+    CHECK(r6.ok && inner.calls == 3);
+    auto tu = l.usage("t");
+    CHECK(tu.ok() && tu->requests == 1 && tu->outputTokens == 64);
+    // Priced: the reservation carries a worst-case cost rounded up to micro-units.
+    ai::PriceTable prices;
+    CHECK(prices.set(ai::ModelPrice{"model-under-test", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    PersistentBudgetProvider priced(inner, port, BudgetBinding{"t", "melody", "prof_test", ""}, prices);
+    inner.report = true;
+    CHECK(priced.send(smallRequest()).ok);
+    auto ta = l.attempts("t");
+    CHECK(ta.ok() && ta->back().reservedCostMicros && *ta->back().reservedCostMicros > 0 && ta->back().costMicros &&
+          *ta->back().costMicros == 210);  // 20 x 3 + 10 x 15 = 210 micro-USD
+    return 0;
+}
+
+int runAll() {
+    if (checkConcurrentSessionLimit()) return 1;
+    if (checkRoleAndDimensions()) return 1;
+    if (checkSettlement()) return 1;
+    if (checkRecovery()) return 1;
+    if (checkDecorator()) return 1;
+    return 0;
+}
+
+}  // namespace
+
+int main() {
+    try {
+        if (runAll()) return 1;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "unexpected exception: %s\n", e.what());
+        return 1;
+    }
+    std::printf("provider_budget_check: OK\n");
+    return 0;
+}

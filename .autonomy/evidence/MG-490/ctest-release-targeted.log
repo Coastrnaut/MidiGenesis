@@ -1,0 +1,49 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-afb2dbbf6867cc385/build/windows-msvc
+      Start 296: governance.architecture
+      Start 306: governance.research_register
+      Start 295: governance.architecture_negative
+      Start 310: governance.research_backlog_negative
+      Start 273: test_provider_entrypoints
+      Start 257: test_workspace_sqlite
+      Start 259: test_provider_budget_sqlite
+      Start 258: test_workspace_writer
+      Start  27: core.workspace_service_standalone
+      Start 244: test_provider_factory
+      Start  23: core.workspace_identity_standalone
+      Start 315: governance.workspace_access
+      Start 262: governance.workspace_sqlite_oracle
+      Start 313: governance.workspace_schema_oracle
+      Start 309: governance.research_backlog
+      Start  24: core.workspace_schema_standalone
+ 1/22 Test #244: test_provider_factory ......................   Passed    0.16 sec
+      Start  29: core.provider_budget_standalone
+ 2/22 Test  #27: core.workspace_service_standalone ..........   Passed    0.25 sec
+ 3/22 Test #259: test_provider_budget_sqlite ................   Passed    0.34 sec
+      Start 316: governance.workspace_access_negative
+      Start 317: governance.workspace_access_negative_sql
+ 4/22 Test  #24: core.workspace_schema_standalone ...........   Passed    0.09 sec
+ 5/22 Test  #23: core.workspace_identity_standalone .........   Passed    0.16 sec
+      Start  30: core.provider_audit_standalone
+      Start 260: test_provider_audit_sqlite
+ 6/22 Test  #29: core.provider_budget_standalone ............   Passed    0.13 sec
+ 7/22 Test #258: test_workspace_writer ......................   Passed    0.40 sec
+ 8/22 Test #315: governance.workspace_access ................   Passed    0.24 sec
+ 9/22 Test  #30: core.provider_audit_standalone .............   Passed    0.08 sec
+10/22 Test #316: governance.workspace_access_negative .......   Passed    0.11 sec
+11/22 Test #309: governance.research_backlog ................   Passed    0.22 sec
+12/22 Test #317: governance.workspace_access_negative_sql ...   Passed    0.10 sec
+13/22 Test #262: governance.workspace_sqlite_oracle .........   Passed    0.23 sec
+14/22 Test #313: governance.workspace_schema_oracle .........   Passed    0.24 sec
+15/22 Test #257: test_workspace_sqlite ......................   Passed    0.59 sec
+16/22 Test #260: test_provider_audit_sqlite .................   Passed    0.16 sec
+17/22 Test #273: test_provider_entrypoints ..................   Passed    1.28 sec
+18/22 Test #310: governance.research_backlog_negative .......   Passed    1.65 sec
+19/22 Test #295: governance.architecture_negative ...........   Passed    2.44 sec
+20/22 Test #306: governance.research_register ...............   Passed    2.75 sec
+21/22 Test #296: governance.architecture ....................   Passed    4.81 sec
+      Start  28: core.workspace_writer_standalone
+22/22 Test  #28: core.workspace_writer_standalone ...........   Passed    1.41 sec
+
+100% tests passed out of 22
+
+Total Test time (real) =   6.33 sec

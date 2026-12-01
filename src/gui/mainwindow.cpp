@@ -33,6 +33,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "transcript_controls.h"
 
 namespace mg::gui {
 
@@ -50,13 +51,27 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
+    // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    if (!opt_.workspaceDir.isEmpty()) {
+        auto st = doc_->attachWorkspace(opt_.workspaceDir);
+        statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
+                                                                  : tr("Song workspace opened; every edit is saved as a version."))
+                                    : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
+                                                                                    QString::fromStdString(st.error().message)));
+        if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
+            if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+        if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+    }
+    // ---- end MG-327 ----
 }
 
 MainWindow::~MainWindow() {
     // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
     // for its run) while the consent store still exists, not later with the other child widgets.
+    auto* sessionService = session_ ? session_->service() : nullptr;  // MG-330: the service holds the provider chain
     delete session_;
     session_ = nullptr;
+    delete sessionService;
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
@@ -134,7 +149,8 @@ void MainWindow::build() {
     tabifyDockWidget(m, dock(generators_, tr("Generators"), "dockGenerators", Qt::RightDockWidgetArea));
 
     // MG-221: composer session (MG-218 coordinator); offline unless the user ticks provider use and consents (MG-171)
-    session_ = new ComposerSessionPanel(doc_, this);
+    // MG-330: the window owns the composer session service; the panel is a view that may be closed and recreated.
+    session_ = new ComposerSessionPanel(new ComposerSessionService(doc_, this), this);
     session_->setPlanSupplier([this] { return mgl_->planText(); });
     session_->setConsent(consent_.get(), [this](const qt::ConsentRequest& r) {
         if (consentPrompter_) return consentPrompter_(r);
@@ -330,6 +346,7 @@ void MainWindow::buildMenus() {
         d->raise();
         d->activateWindow();
     });
+    act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
         if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
@@ -862,6 +879,15 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     doc_->clearJournal();  // clean shutdown
     saveLayout();
     e->accept();
+}
+
+void MainWindow::openTranscriptControls() {
+    if (!transcriptPort_) {
+        statusBar()->showMessage(tr("Transcripts belong to workspace projects; no workspace project is open."));
+        return;
+    }
+    TranscriptControlsDialog dlg(*transcriptPort_, this);
+    dlg.exec();
 }
 
 }  // namespace mg::gui

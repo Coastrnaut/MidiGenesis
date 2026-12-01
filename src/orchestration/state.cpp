@@ -589,6 +589,13 @@ std::vector<PendingInfo> CompositionState::pending() const {
     return out;
 }
 
+SnapshotPtr CompositionState::pendingResult(const std::string& pendingId) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    for (const auto& [k, p] : pending_)
+        if (p.info.id == pendingId && p.info.status == PendingStatus::Pending) return p.result;
+    return nullptr;
+}
+
 std::vector<RevisionRecord> CompositionState::history() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return history_;

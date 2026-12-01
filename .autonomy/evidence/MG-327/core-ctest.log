@@ -1,0 +1,35 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc-core
+      Start 274: core.workspace_document_bridge_standalone
+      Start  29: core.workspace_read_model_standalone
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  96: governance.workspace_schema_oracle
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start  97: governance.workspace_envelope_oracle
+      Start  98: governance.workspace_access
+      Start  95: governance.workspace_adr_negative
+      Start  94: governance.workspace_adr
+      Start 100: governance.workspace_access_negative_sql
+      Start  99: governance.workspace_access_negative
+ 1/15 Test  #25: core.workspace_envelope_standalone ..........   Passed    0.16 sec
+ 2/15 Test  #24: core.workspace_schema_standalone ............   Passed    0.21 sec
+ 3/15 Test #274: core.workspace_document_bridge_standalone ...   Passed    0.35 sec
+ 4/15 Test  #26: core.workspace_blob_standalone ..............   Passed    0.17 sec
+ 5/15 Test  #95: governance.workspace_adr_negative ...........   Passed    0.11 sec
+ 6/15 Test #100: governance.workspace_access_negative_sql ....   Passed    0.10 sec
+ 7/15 Test  #27: core.workspace_service_standalone ...........   Passed    0.16 sec
+ 8/15 Test  #94: governance.workspace_adr ....................   Passed    0.11 sec
+ 9/15 Test  #99: governance.workspace_access_negative ........   Passed    0.10 sec
+10/15 Test  #96: governance.workspace_schema_oracle ..........   Passed    0.25 sec
+11/15 Test  #98: governance.workspace_access .................   Passed    0.17 sec
+12/15 Test  #97: governance.workspace_envelope_oracle ........   Passed    0.19 sec
+13/15 Test  #23: core.workspace_identity_standalone ..........   Passed    1.31 sec
+14/15 Test  #29: core.workspace_read_model_standalone ........   Passed    1.50 sec
+      Start  28: core.workspace_writer_standalone
+15/15 Test  #28: core.workspace_writer_standalone ............   Passed    4.35 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   5.95 sec
