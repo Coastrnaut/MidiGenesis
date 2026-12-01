@@ -32,7 +32,7 @@ void setup(World& w) {
     IdGenerator& ids = processIdGenerator();
     auto tx = std::move(w.store.write()).take();
     const UtcTime t = utcNow();
-    SessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Autonomous, std::nullopt, "{}", SessionStatus::Active, t, t};
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Autonomous, std::nullopt, "{}", SessionStatus::Active, t, t};
     TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "lead", "", head.revision.id, "[]", "[]", "claude-default", 1, 3,
                     TaskStatus::Queued, "", t, t};
     (void)tx->insertSession(s);

@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QHBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -32,6 +33,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "transcript_controls.h"
 
 namespace mg::gui {
 
@@ -49,13 +51,27 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
+    // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    if (!opt_.workspaceDir.isEmpty()) {
+        auto st = doc_->attachWorkspace(opt_.workspaceDir);
+        statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
+                                                                  : tr("Song workspace opened; every edit is saved as a version."))
+                                    : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
+                                                                                    QString::fromStdString(st.error().message)));
+        if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
+            if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+        if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+    }
+    // ---- end MG-327 ----
 }
 
 MainWindow::~MainWindow() {
     // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
     // for its run) while the consent store still exists, not later with the other child widgets.
+    auto* sessionService = session_ ? session_->service() : nullptr;  // MG-330: the service holds the provider chain
     delete session_;
     session_ = nullptr;
+    delete sessionService;
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
@@ -75,9 +91,16 @@ void MainWindow::build() {
     doc_->setJournalPath(opt_.journalPath);
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
+    // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
+    auto* rollArea = new QWidget(this);
+    rollArea->setObjectName("pianoRollArea");
+    auto* rollRow = new QHBoxLayout(rollArea);
+    rollRow->setContentsMargins(0, 0, 0, 0);
+    rollRow->setSpacing(0);
+    rollRow->addWidget(roll_, 1);
     auto* split = new QSplitter(Qt::Vertical, this);
     split->addWidget(timeline_);
-    split->addWidget(roll_);
+    split->addWidget(rollArea);
     split->setStretchFactor(1, 3);
     setCentralWidget(split);
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
@@ -126,7 +149,8 @@ void MainWindow::build() {
     tabifyDockWidget(m, dock(generators_, tr("Generators"), "dockGenerators", Qt::RightDockWidgetArea));
 
     // MG-221: composer session (MG-218 coordinator); offline unless the user ticks provider use and consents (MG-171)
-    session_ = new ComposerSessionPanel(doc_, this);
+    // MG-330: the window owns the composer session service; the panel is a view that may be closed and recreated.
+    session_ = new ComposerSessionPanel(new ComposerSessionService(doc_, this), this);
     session_->setPlanSupplier([this] { return mgl_->planText(); });
     session_->setConsent(consent_.get(), [this](const qt::ConsentRequest& r) {
         if (consentPrompter_) return consentPrompter_(r);
@@ -190,33 +214,56 @@ void MainWindow::build() {
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
-    player_ = new qt::PreviewPlayer(this);
+    transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    {
+        // MG-520: key audition through the active track's instrument and the selected instrument source.
+        keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
+                                         [this] { return roll_->track(); }, this);
+        keyboard_ = new PianoKeyboardWidget(keyAudition_, roll_->parentWidget());
+        keyboard_->setRowMapping(roll_->topPitch(), roll_->noteHeight());
+        qobject_cast<QHBoxLayout*>(roll_->parentWidget()->layout())->insertWidget(0, keyboard_);
+    }
     {
         // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
         const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;
         const QString userManifest = opt_.settingsFile.isEmpty() ? qt::defaultUserSoundFontManifest()
                                                                  : QFileInfo(opt_.settingsFile).absolutePath() + "/soundfonts.json";
-        instrumentPreview_ = new InstrumentPreviewPanel(doc_, player_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
-                                                        userManifest, opt_.audioDevice, this);
+        instrumentPreview_ = new InstrumentPreviewPanel(doc_, transport_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
+                                                        userManifest, this);
         tabifyDockWidget(q, dock(instrumentPreview_, tr("Instrument preview"), "instrumentPreviewDock", Qt::BottomDockWidgetArea));
         j->raise();
-        connect(instrumentPreview_, &InstrumentPreviewPanel::previewLoaded, this, [this] { playerStale_ = true; });
         connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
-            if (player_->isPlaying()) player_->stop();
-            playerStale_ = true;
+            transport_->invalidateAll();  // every rendered audio used the old instruments
+            transport_->renderCache()->clear();  // MG-518: no cached audio of the old instrument source
         });
+        // MG-515: instrument browser (GM search, pitch audition through the shared transport with the current
+        // instrument source, set track instrument as one undo step).
+        instrumentBrowser_ = new InstrumentBrowserPanel(doc_, transport_, [this] { return instrumentPreview_->backend().get(); }, this);
+        tabifyDockWidget(q, dock(instrumentBrowser_, tr("Instrument browser"), "instrumentBrowserDock", Qt::BottomDockWidgetArea));
+        // MG-516: track mixer (song values as undo steps; preview-only trim/mute applied to song renders only).
+        mixer_ = new TrackMixerPanel(doc_, this);
+        tabifyDockWidget(q, dock(mixer_, tr("Track mixer"), "trackMixerDock", Qt::BottomDockWidgetArea));
+        connect(mixer_, &TrackMixerPanel::previewMixChanged, this, [this] { transport_->invalidate(transport::TransportOwner::Song); });
+        // MG-517: observed per-track meters in the mixer; measured when song audio is loaded while the dock is open.
+        meters_ = new qt::MeterService(transport_, this);
+        mixer_->setMeterService(meters_);
+        if (auto* md = findChild<QDockWidget*>("trackMixerDock"))
+            connect(md, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+                if (visible && transport_->isOwner(transport::TransportOwner::Song) && !meters_->measured()) measureMeters();
+            });
+        j->raise();
     }
     {
-        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition uses player_.
-        workbench_ = new ComposerWorkbench(doc_, player_, this);
+        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition claims the shared transport (MG-512).
+        workbench_ = new ComposerWorkbench(doc_, transport_, this);
         tabifyDockWidget(m, dock(workbench_, tr("Composer workbench"), "dockComposerWorkbench", Qt::RightDockWidgetArea));
         if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the visible tab unchanged
         else m->raise();
-        connect(workbench_, &ComposerWorkbench::auditionLoaded, this, [this] { playerStale_ = true; });
     }
     connect(doc_, &StudioDocument::changed, this, [this] {
-        if (player_->isPlaying()) player_->stop();  // never keep playing stale material
-        playerStale_ = true;
+        transport_->invalidate(transport::TransportOwner::Song);  // never keep playing stale song material
+        transport_->renderCache()->invalidateScope("song");    // MG-518: an edit drops the earlier song audio
+        transport_->renderCache()->invalidatePrefix("stem:");  // and the meter stems of earlier versions
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
     });
@@ -263,7 +310,8 @@ void MainWindow::buildMenus() {
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
     file->addSeparator();
-    act(file, tr("&Quit"), "actionQuit", QKeySequence::Quit, [this] { close(); });
+    // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
+    act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
     act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
     act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
@@ -298,6 +346,7 @@ void MainWindow::buildMenus() {
         d->raise();
         d->activateWindow();
     });
+    act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
         if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
@@ -310,47 +359,118 @@ void MainWindow::buildMenus() {
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
     });
-    auto* transport = menuBar()->addMenu(tr("&Transport"));
+    act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
+        KeyboardShortcutsDialog dlg(keymap_, this);
+        dlg.exec();
+    });
+    // MG-527: Tools keeps Alt+T (Windows convention); Transport moved from the conflicting Alt+T to Alt+N.
+    auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
     auto* view = menuBar()->addMenu(tr("&View"));
-    act(view, tr("Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
-    act(view, tr("Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
-    act(view, tr("High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
-    auto* rm = act(view, tr("Reduce motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
+    // MG-527: every View command has a distinct access key.
+    act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
+    act(view, tr("&Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
+    act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
+    auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
-    act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
+    act(view, tr("&Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
     });
-    act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+    act(view, tr("Instrument &browser"), "actionInstrumentBrowser", QKeySequence(), [this] {  // MG-515
+        if (auto* d = findChild<QDockWidget*>("instrumentBrowserDock")) { d->show(); d->raise(); }
+    });
+    act(view, tr("Trac&k mixer"), "actionTrackMixer", QKeySequence(), [this] {  // MG-516
+        if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
+    });
+    act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
-    act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
+    nav_ = new FocusNavigator(this);
+    // Application scope so F6 also works from a floating (undocked) panel window.
+    act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
+    act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })
+        ->setShortcutContext(Qt::ApplicationShortcut);
+    // MG-527: reopen every panel from the keyboard (12 had no menu command); show, raise in its tab group, focus inside.
+    auto* panels = view->addMenu(tr("&Panels"));
+    act(panels, tr("&Tracks"), "actionShowTracks", QKeySequence(), [this] { showPanel("dockTracks"); });
+    act(panels, tr("&Chords"), "actionShowChords", QKeySequence(), [this] { showPanel("dockChords"); });
+    act(panels, tr("&Quality"), "actionShowQuality", QKeySequence(), [this] { showPanel("dockQuality"); });
+    act(panels, tr("&Variations"), "actionShowVariations", QKeySequence(), [this] { showPanel("dockVariations"); });
+    act(panels, tr("&Models"), "actionShowModels", QKeySequence(), [this] { showPanel("dockModels"); });
+    act(panels, tr("&Evaluation"), "actionShowEvaluation", QKeySequence(), [this] { showPanel("dockEvaluation"); });
+    act(panels, tr("M&GL plan"), "actionShowMgl", QKeySequence(), [this] { showPanel("dockMgl"); });
+    act(panels, tr("Ge&nerators"), "actionShowGenerators", QKeySequence(), [this] { showPanel("dockGenerators"); });
+    act(panels, tr("Composer &session"), "actionShowComposerSession", QKeySequence(), [this] { showPanel("dockComposerSession"); });
+    act(panels, tr("&Provider studio"), "actionShowProviderStudio", QKeySequence(), [this] { showPanel("dockProviderStudio"); });
+    act(panels, tr("&Jobs"), "actionShowJobs", QKeySequence(), [this] { showPanel("dockJobs"); });
+    act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });
     auto* help = menuBar()->addMenu(tr("&Help"));
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
+    // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
+    keymap_ = new KeyActionMap(this);
+    {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        const QStringList skipped = keymap_->load(*s);
+        if (!skipped.isEmpty())
+            statusBar()->showMessage(tr("Keyboard shortcuts: %1 saved binding(s) ignored, defaults kept (%2). See Tools > Keyboard shortcuts.")
+                                         .arg(skipped.size())
+                                         .arg(skipped.join(QStringLiteral("; "))));
+    }
+    connect(keymap_, &KeyActionMap::bindingsChanged, this, [this] {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        keymap_->save(*s);
+        s->sync();
+    });
+}
+
+bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback
+    return (nav_ && nav_->focusNextPrev(next)) || QMainWindow::focusNextPrevChild(next);
+}
+
+void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    auto* d = findChild<QDockWidget*>(dockName);
+    if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
+    d->show();
+    d->raise();
+    focusFirstIn(d->widget());
 }
 
 void MainWindow::togglePlayback() {
-    if (player_->isPlaying()) { player_->pause(); statusBar()->showMessage(tr("Paused")); return; }
-    if (playerStale_) {
-        const auto& c = doc_->comp();
-        bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
-        bool audible = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !t.muted && (!anySolo || t.solo); });
-        if (!audible) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
-        auto st = player_->load(c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
-        if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
-        playerStale_ = false;
+    // MG-512: Space pauses the playing song; otherwise it plays the song, claiming the single transport (which stops
+    // an instrument preview or candidate audition and tells it so). Fresh paused song material resumes where it was.
+    using transport::TransportOwner;
+    if (transport_->isPlaying() && transport_->isOwner(TransportOwner::Song)) {
+        transport_->pause();
+        statusBar()->showMessage(transport_->describe());
+        return;
     }
-    auto st = player_->play(opt_.audioDevice);
+    // MG-516: the song is rendered with the preview-only mix (trim, preview mute); the key names the mix so a changed
+    // mix is never mistaken for current material. The score itself is never changed by the preview mix.
+    const Composition c = exporter::applyPreviewMix(doc_->comp(), mixer_->previewMix());
+    if (!qt::hasAudibleNotes(c)) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
+    const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
+    auto st = transport_->claimAndLoad(TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
+    if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
+    if (mixer_->isVisible() && !meters_->measured()) measureMeters();  // MG-517 (stems of the same backend)
+    st = transport_->play();
     const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
                                                                           : tr("original oscillator synth");
-    statusBar()->showMessage(st ? tr("Playing preview (%1)").arg(synth) : QString::fromStdString(st.error().message));
+    statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
+}
+
+Status MainWindow::measureMeters() {
+    auto st = meters_->measure(doc_->comp(), mixer_->previewMix(), {}, instrumentPreview_->backend().get());
+    mixer_->refreshMeters();
+    return st;
 }
 
 void MainWindow::stopPlayback() {
-    player_->stop();
+    transport_->stop();
     statusBar()->showMessage(tr("Stopped"));
 }
 
@@ -388,6 +508,7 @@ void MainWindow::applyTheme(const QString& name) {
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     theme_ = name == "dark" || name == "high-contrast" ? name : "light";
+    tracks_->setColorTheme(theme_ == "dark" ? roll::Theme::Dark : theme_ == "high-contrast" ? roll::Theme::HighContrast : roll::Theme::Light);  // MG-529
 }
 
 void MainWindow::setReducedMotion(bool on) {
@@ -758,6 +879,15 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     doc_->clearJournal();  // clean shutdown
     saveLayout();
     e->accept();
+}
+
+void MainWindow::openTranscriptControls() {
+    if (!transcriptPort_) {
+        statusBar()->showMessage(tr("Transcripts belong to workspace projects; no workspace project is open."));
+        return;
+    }
+    TranscriptControlsDialog dlg(*transcriptPort_, this);
+    dlg.exec();
 }
 
 }  // namespace mg::gui

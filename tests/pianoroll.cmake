@@ -36,3 +36,43 @@ if(Python3_EXECUTABLE)
              COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_palette_oracle.py" $<TARGET_FILE:pianoroll_palette_check>)
     set_tests_properties(core.pianoroll_palette_oracle PROPERTIES PASS_REGULAR_EXPRESSION "palette oracle: [0-9]+ values compared, 0 mismatches" TIMEOUT 300)
 endif()
+
+# MG-411: multi-track rendering - committed drawn-note fixture (layer, track, note, rectangle, paint order), layer
+# stacking with shared styles, hidden layers, front-most drawn note equal to hit testing, bounded batching.
+add_executable(pianoroll_multitrack_check core_standalone/pianoroll_multitrack_check.cpp)
+target_link_libraries(pianoroll_multitrack_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_multitrack_check)
+add_test(NAME core.pianoroll_multitrack COMMAND pianoroll_multitrack_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/multitrack_drawn_notes.txt")
+set_tests_properties(core.pianoroll_multitrack PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multitrack_check: OK" TIMEOUT 300)
+
+# MG-412: ghost notes - focus hit tests never return editable ghosts (random property test), inspection marks context,
+# ghost outline pass after all ghost fills, optional dimming with a visibility floor, cues unchanged.
+add_executable(pianoroll_ghosts_check core_standalone/pianoroll_ghosts_check.cpp)
+target_link_libraries(pianoroll_ghosts_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_ghosts_check)
+add_test(NAME core.pianoroll_ghosts COMMAND pianoroll_ghosts_check)
+set_tests_properties(core.pianoroll_ghosts PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_ghosts_check: OK" TIMEOUT 300)
+
+# MG-413: focus mode - click/drag/delete cannot modify inactive tracks (randomized gesture driver), one edit per
+# gesture, clamping, cancel, typed validation refusals.
+add_executable(pianoroll_focus_check core_standalone/pianoroll_focus_check.cpp)
+target_link_libraries(pianoroll_focus_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_focus_check)
+add_test(NAME core.pianoroll_focus COMMAND pianoroll_focus_check)
+set_tests_properties(core.pianoroll_focus PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_focus_check: OK" TIMEOUT 300)
+
+# MG-414: explicit multi-track edit - scope rules and texts, confirmation rule, randomized bulk edits with injected
+# stale targets (all-or-nothing, tracks outside the scope unchanged) and exact undo through the core UndoHistory.
+add_executable(pianoroll_multiedit_check core_standalone/pianoroll_multiedit_check.cpp)
+target_link_libraries(pianoroll_multiedit_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_multiedit_check)
+add_test(NAME core.pianoroll_multiedit COMMAND pianoroll_multiedit_check)
+set_tests_properties(core.pianoroll_multiedit PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multiedit_check: OK" TIMEOUT 300)
+
+# MG-415: overlap selection - pick list instead of a guess for overlapping editable notes (randomized: no ambiguous
+# edit, edits target only the explicit selection), keyboard cycling with wrap, accept/cancel/additive, stale picks.
+add_executable(pianoroll_overlap_check core_standalone/pianoroll_overlap_check.cpp)
+target_link_libraries(pianoroll_overlap_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_overlap_check)
+add_test(NAME core.pianoroll_overlap COMMAND pianoroll_overlap_check)
+set_tests_properties(core.pianoroll_overlap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_overlap_check: OK" TIMEOUT 300)

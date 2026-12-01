@@ -982,7 +982,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.
 - Provenance / licence: MIDI Association document; obtain only by owner download, never commit.
 - Decision: Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.
-- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295
+- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513
 
 **S086** MIDI Association (living page). *General MIDI specifications page*. midi.org. No DOI; <https://midi.org/general-midi>. Accessed 2026-11-30; verification: official page (https://midi.org/general-midi).
 
@@ -1007,7 +1007,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Living page; only the controller assignments listed were read; no device behaviour is implied.
 - Provenance / licence: MIDI Association page; facts paraphrased, nothing copied or committed.
 - Decision: MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.
-- Informs: MG-295
+- Informs: MG-295, MG-516
 
 
 **S151** MIDI Association (living page). *Summary of MIDI 1.0 Messages*. midi.org. No DOI; <https://midi.org/summary-of-midi-1-0-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/summary-of-midi-1-0-messages).
@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295
+- Informs: MG-295, MG-515, MG-520
 
 
 ### Round 3 workspace storage (18)
@@ -1171,7 +1171,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Living page.
 - Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
 - Decision: Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.
-- Informs: MG-317
+- Informs: MG-317, MG-485
 
 
 **S377** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *STRICT Tables*. sqlite.org. No DOI; <https://www.sqlite.org/stricttables.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/stricttables.html).
@@ -1458,7 +1458,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.
 - Provenance / licence: Read only; no Qt documentation text copied beyond short identifiers.
 - Decision: Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.
-- Informs: MG-302
+- Informs: MG-302, MG-520
 
 **S301** The Qt Company (2026). *QGuiApplication Class (Qt 6 documentation): supported command line options and platformName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
 
@@ -1497,7 +1497,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Alternatives: Fail over on every 4xx/5xx (rejected: evades usage limits); no failover (rejected: removes the owner-approved recovery for revoked keys).
 - Test: tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).
 - Decision: MG-482: every Claude chain uses the existing account failover only for 401/403 (unusable key) and never for 429, 400 spend limit or 529, so a usage limit is never dodged by switching accounts. The default budget layer adds no automatic retries.
-- Informs: MG-482, MG-484
+- Informs: MG-482, MG-484, MG-493
 
 
 **S401** OWASP Cheat Sheet Series (living document). *Server Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
@@ -1570,6 +1570,76 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Test: tests/unit/test_role_routing.cpp precedenceAndSources, dispatchUsesChosenProfileAndRecordsIt.
 - Decision: MG-484: the musician selects a provider profile (Claude, local Qwen) or offline per composer role with per-task overrides; every dispatch records the exact profile and model so choices can be compared honestly.
 - Informs: MG-484
+
+### Round 3 playback and instrument sources (MG-512..MG-516)
+
+Added 2026-11-30 for transport, tempo/meter playback, instrument preview selector, instrument browser and track mixer; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S480** The Qt Company (living document). *QAudioSink Class (Qt Multimedia 6)*. doc.qt.io Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/qaudiosink.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 research)).
+
+- Claim (Section 'State and error handling' and the member function documentation of start, stop, suspend, resume, reset and stateChanged): suspend() pauses processing while keeping buffered data and resume() continues from the pre-suspend state; stop() releases the system resource and sets the stopped state; reset() halts output immediately and discards buffered data; every state change is reported through stateChanged, and errors leave the sink stopped.
+- Limitations / opposing findings: Living documentation for the current Qt 6 release; the project's Qt 6 baseline may differ in minor details (for example the QAudio/QtAudio namespace rename noted on the page). No device behaviour was measured.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: A single transport that maps pause to 'keep position, stop pulling frames' and stop to 'release output and reset to start' gives consistent semantics regardless of which panel started playback.
+- Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
+- Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
+- Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
+- Informs: MG-512, MG-517, MG-519
+
+**S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
+
+- Claim (Sections 6.3 'Transport and Playback' and 6.5 'Time Signature Changes'): The Arrangement Position fields show the play position in bars, beats and sixteenths and can be edited; double-clicking Stop (or Home on Windows) returns the insert marker to the start position. Time signature markers can be placed anywhere, are not quantized and may create fragmentary bars; the meter can also be changed at the current play location.
+- Limitations / opposing findings: Vendor manual describing one commercial DAW; it shows a convention, not a usability result. MidiGenesis anchors meter changes to bar boundaries (MG-011) and does not support fragmentary bars.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Musicians expect one shared transport with a musical position (bar.beat.tick) next to clock time, and a stop that returns to the start.
+- Alternatives: Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).
+- Test: tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.
+- Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
+- Informs: MG-512, MG-513
+
+**S482** FluidSynth project (living document). *FluidSynth API reference: MIDI Channel Messages*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__midi__messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)).
+
+- Claim (Group 'MIDI Channel Messages': fluid_synth_all_notes_off, fluid_synth_all_sounds_off, fluid_synth_program_change, fluid_synth_cc): fluid_synth_all_notes_off moves every voice on a channel (or all channels with -1) into its release phase; fluid_synth_all_sounds_off stops them immediately without release; fluid_synth_program_change selects program 0..127 on a channel; fluid_synth_cc sends a controller 0..127 with value 0..127.
+- Limitations / opposing findings: API reference of the current FluidSynth 2.x; MidiGenesis renders offline through a run-time loaded library and tests use an original substitute library, never FluidSynth itself.
+- Provenance / licence: FluidSynth documentation paraphrased; nothing copied or bundled.
+- Design hypothesis: Instrument choice is a per-channel program selected before rendering; previews that render complete note-on/note-off pairs offline end in silence by construction.
+- Alternatives: Live synthesis with streamed note-ons (rejected for now: stuck notes on interruption need all-notes-off handling and a real-time thread).
+- Test: tests/gui/test_instrument_preview.cpp sourceSelectorRightsAndVisibleFallback; tests/unit/test_instrument_browser.cpp pitchPreviewEndsInSilence.
+- Decision: MG-514: FluidSynth remains an optional, explicitly selected source with oscillator fallback; MG-515: pitch auditions are offline one-note renders that always end in silence, and any new claim or stop silences the shared transport.
+- Informs: MG-514, MG-515
+
+**S483** FluidSynth project (living document). *FluidSynth API reference: SoundFont Management*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__soundfont__management.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514 research)).
+
+- Claim (Group 'SoundFont Management', Detailed Description; fluid_synth_sfload and fluid_synth_sfunload): A SoundFont must be loaded into the synth before any sound is produced; fluid_synth_sfload stacks the loaded font on top, rejects structurally defective files and returns an ID or FLUID_FAILED; unloading is deferred while voices still use the samples.
+- Limitations / opposing findings: Describes loading mechanics only; says nothing about SoundFont licensing, which remains the musician's recorded decision (MG-294 approval manifest).
+- Provenance / licence: FluidSynth documentation paraphrased; nothing copied or bundled.
+- Design hypothesis: Without a loaded, approved SoundFont FluidSynth cannot sound, so an explicit FluidSynth choice must fall back visibly to the built-in oscillator rather than fail playback.
+- Alternatives: Fail playback when FluidSynth is selected but unusable (rejected: hides the music behind configuration); silent automatic fallback (rejected: the musician would not know why it sounds different).
+- Test: tests/qt/test_fluidsynth_loader.cpp explicitFluidSynthFallsBackVisibly, oscillatorChoiceLoadsNoLibrary; tests/unit/test_instrument_source.cpp decisionTable.
+- Decision: MG-514: three explicit instrument sources (automatic, oscillator, FluidSynth); an unusable FluidSynth choice plays with the oscillator under a visible banner naming the cause; the oscillator choice never loads the external library; rights shown only from recorded approvals.
+- Informs: MG-514
+
+**S484** MIDI Association (living page). *General MIDI Level 1*. midi.org. No DOI; <https://midi.org/?p=1417>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-515 research)).
+
+- Claim (Page 'General MIDI Level 1' (sections 'General MIDI', 'Level 1')): Under MIDI, sounds are selected by program number rather than by a description of the sound; General MIDI Level 1 assigns a specific instrument name to each program number, but the specification does not define the acoustic characteristics of each named sound.
+- Limitations / opposing findings: Overview page; the full GM1 document (sound set table, percussion map) is a member download and was not fetched. The 16 family groupings and program names used are the existing project table already used by production MIDI export (MG-295).
+- Provenance / licence: MIDI Association page paraphrased; nothing copied or committed.
+- Design hypothesis: An instrument browser can promise names and numbers but not timbre: the same program sounds different on the oscillator and on any SoundFont.
+- Alternatives: Describing the expected sound of each program (rejected: not defined by GM1 and backend-dependent).
+- Test: tests/unit/test_instrument_browser.cpp programListAndFamilies, search; tests/gui/test_instrument_browser.cpp dockSearchAndAccessibleNames.
+- Decision: MG-515: the browser lists the 128 GM1 program names with 1-based numbers and families and makes no timbre claim; auditions use the musician's current instrument source (MG-514).
+- Informs: MG-515
+
+**S485** Ableton AG (living document). *Live 12 Reference Manual, chapter 18 Mixing (18.1 The Live Mixer, 18.6 Soloing and Cueing)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/mixing/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-516 research); sections 18.1 and 18.6 were read).
+
+- Claim (Section 18.1 'The Live Mixer' (items 2-5) and section 18.6 'Soloing and Cueing'): Turning off a track's Track Activator mutes its output; the Solo switch solos a track by muting all others, exclusive by default, with Ctrl-click or the Exclusive Solo option allowing several soloed tracks; each track has volume and pan controls; Solo in Place and the Cue mode let a track be previewed without changing what the main output plays, the Track Activator still deciding whether a track is heard at the Main output.
+- Limitations / opposing findings: Vendor manual for one commercial DAW: a convention, not a usability result. Cue mode needs dedicated hardware outputs; MidiGenesis has a single preview output.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Musicians expect mute and solo as monitoring controls where mute wins and several solos may combine, and expect preview-only monitoring adjustments to stay separate from what the main output (here: the song and its export) contains.
+- Alternatives: Exclusive solo by default (deferred to a preference: the existing render rule combines solos); storing preview trims in the song (rejected: monitoring would leak into exports).
+- Test: tests/unit/test_mixer.cpp soloMuteTruthTable, soloRenderEqualsMuteRender, previewMixNeverReachesSongOrExport; tests/gui/test_track_mixer.cpp songValuesAreOneUndoStepEach, previewValuesNeverTouchTheSong.
+- Decision: MG-516: mute/solo are song playback flags with the combining-solo, mute-wins rule shown in words per track; MIDI volume/pan are tick-0 CC7/CC10 song values written to exported MIDI; trim and preview mute are session-only preview values never saved or exported.
+- Informs: MG-516
 
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
@@ -1844,7 +1914,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.
 - Alternatives: Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).
 - Test: MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.
-- Informs: MG-308
+- Informs: MG-308, MG-492
 
 **S338** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility (overview)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible.html>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.).
 
@@ -1986,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316
+- Informs: MG-316, MG-491, MG-492
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2392,7 +2462,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
-- Informs: MG-409
+- Informs: MG-409, MG-411, MG-412, MG-413, MG-414
 
 **S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
 
@@ -2400,7 +2470,49 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410
+- Informs: MG-410, MG-434
+
+### Round 3 timeline sources (MG-432..MG-436)
+
+**S510** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navigation and Zooming, 6.4 Locators, 6.9 Selecting Clips and Time)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-432).)
+
+- Claim (6.1 Layout (Arrangement Overview, track lanes, locators); 6.2 Navigation and Zooming (zoom to time selection, +/- keys, Follow); 6.4 Launching the Arrangement with Locators; 6.9 Selecting Clips and Time): Clips sit in per-track lanes stacked vertically; an Overview strip shows the whole arrangement with an outline of the visible part that can be dragged to scroll or zoom and double-clicked to show everything; a key zooms to the current time selection and another steps back through zoom states; +/- zoom around the selection; Follow keeps the playback position in view and pauses while the user scrolls or edits; locators are named points that can be jumped to; dragging in the background selects a timespan, shift-click extends it.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Decision: Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.
+- Informs: MG-432, MG-433, MG-434, MG-435, MG-436
+
+**S511** Andy Cockburn; Amy Karlson; Benjamin B. Bederson (2009). *A review of overview+detail, zooming, and focus+context interfaces*. ACM Computing Surveys 41(1), 1-31. DOI 10.1145/1456650.1456652; <https://doi.org/10.1145/1456650.1456652>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.)
+
+- Claim (Abstract (four approaches: overview+detail, zooming, focus+context, cue-based techniques)): Interfaces that let users move between focused and contextual views fall into four approaches: overview+detail separates the views spatially, zooming separates them in time, focus+context shows the focus inside the context, and cue-based techniques highlight or suppress items.
+- Limitations / opposing findings: Only the abstract was read; the paper's empirical comparisons were not checked; survey classification is not evidence that this layout is usable.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Use overview+detail (timeline + minimap above the roll) plus linear zoom; reject fisheye distortion because exact tick/bar positions must stay linear.
+- Informs: MG-432, MG-436
+
+**S512** Ben Shneiderman (1996). *The eyes have it: a task by data type taxonomy for information visualizations*. Proceedings 1996 IEEE Symposium on Visual Languages, pp. 336-343. DOI 10.1109/VL.1996.545307; <https://doi.org/10.1109/VL.1996.545307>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-436); no abstract in the record and full text not read.)
+
+- Claim (Bibliographic record only (title, proceedings, pages)): Bibliographic record of the paper that proposes a task-by-data-type taxonomy for information visualisation (widely cited for the overview, zoom and filter, details-on-demand mantra; that content was not re-read in this pass).
+- Limitations / opposing findings: Only the bibliographic record was verified; the mantra is cited from the paper's title context and secondary familiarity, not re-read; no empirical evidence.
+- Provenance / licence: Cited only.
+- Decision: Initial timeline view fits the whole song; one action fits a section or selection.
+- Informs: MG-436
+
+**S513** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Understanding page on 2026-11-30 (MG-435).)
+
+- Claim (Success Criterion text (Level AA); Intent; Examples (slider track click, adjacent text input)): Functionality that uses dragging must also be operable by a single pointer without dragging unless dragging is essential; people using trackballs, head pointers or eye gaze find dragging hard; clicking a slider track or typing a value are acceptable alternatives.
+- Limitations / opposing findings: Web-content criterion applied to a desktop widget as a design target, not a conformance claim.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Every range selection is reachable by click, shift-click and keyboard; drag is an optional shortcut.
+- Informs: MG-433, MG-435
+
+**S514** The Qt Company (2026 (Qt 6.12.1 documentation)). *QAbstractScrollArea Class (Qt Widgets)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qabstractscrollarea.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-436).)
+
+- Claim (Detailed Description (viewport, scroll bars, subclass responsibilities, scrollContentsBy, painting the viewport)): A scroll area has a central viewport with scroll bars that appear when content exceeds it; subclasses must set scroll bar range, value and page step, react to scroll bar changes, paint the viewport according to the values and call update on the viewport; programmatic scrolling should go through the scroll bars.
+- Limitations / opposing findings: Describes the toolkit contract only; scroll bar values are int, so very long songs need pixel ranges within int.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
+- Informs: MG-436
 
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
@@ -2566,7 +2678,358 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-489
 
 
-### Round 3 durability and crash recovery sources (MG-337..MG-341) (3)
+### Round 3 keyboard, focus and naming sources (MG-527..MG-529)
+
+Added 2026-11-30 for the keyboard action map, focus traversal and accessible naming. Feature notes: docs/round3/research/.
+
+**S490** Microsoft (2024 (page dated 2024-06-11)). *Access keys design guidelines (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/access-keys>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (sections 'Overview', 'Set access key scope', 'Avoid access key collisions', 'Choose access keys'): An access key is Alt plus one or more alphanumeric keys; access keys may be scoped (a primary scope such as the menu bar and secondary scopes inside it) and may repeat across scopes. A collision is two elements in the same scope with the same key, and the system then processes only the first, so keys should be unique within a scope. Single-character keys, the command's first letter or a distinctive consonant, and well-known precedents (F for File) are recommended.
+- Limitations / opposing findings: Written for WinUI/XAML access keys, not Qt menus; Qt maps '&' mnemonics to Alt+letter with comparable behaviour (S492). No user data in the page.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Unique access keys per scope make every menu command reachable with a short predictable key path.
+- Alternatives: Arrow-key menu navigation only (works but slow and not discoverable); renaming the Tools menu (rejected: convention).
+- Test: tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, defaultMapHasNoConflictsAndKnownFixes, everyCriticalCommandReachable.
+- Decision: MG-527: each menu-bar menu and each command inside a menu has an access key unique in its scope; duplicates are reported as conflicts; Transport moves to Alt+N so Tools keeps the conventional Alt+T.
+- Informs: MG-527
+
+
+**S491** Microsoft (2026 (page dated 2026-08-28)). *Keyboard accelerators (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/keyboard-accelerators>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (sections 'Scoped accelerators', 'Resolving accelerators', 'Common Keyboard Accelerators'): Accelerators are app-wide or scoped to a region and fire only while focus is in that scope. When two accelerators share a key combination the first one found wins. Common accelerators include Ctrl+N (new item), Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save, Ctrl+F find, F6 and Shift+F6 for the next and previous pane; apps should stay consistent with these.
+- Limitations / opposing findings: WinUI guidance; the page does not list a Quit accelerator; consistency, not a usability measurement.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Explicit scopes plus overlap detection prevent silent first-match shadowing.
+- Alternatives: Allow overlaps and rely on Qt's ambiguity signal (rejected: the user gets no feedback).
+- Test: tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, assignClearResetAndRefusals.
+- Decision: MG-527: window and panel scopes in the action map; the same key in overlapping scopes is a conflict because only one command can win; conventional Ctrl keys kept; F6/Shift+F6 reserved for pane movement (MG-528).
+- Informs: MG-527, MG-528
+
+
+**S492** The Qt Company (living page (Qt 6.11)). *QShortcut Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qshortcut.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (Detailed Description; property 'context'; signal activatedAmbiguously()): A shortcut's context (Qt::ShortcutContext) decides when it may fire; the default is window scope. A completed key sequence that still matches more than one shortcut emits activatedAmbiguously() instead of activated(). An '&' in widget text creates an Alt+letter mnemonic ('&&' for a literal ampersand); Windows usually hides the underline until Alt is pressed.
+- Limitations / opposing findings: API reference; behaviour of ambiguous matches seen by the user (nothing happens) is inferred from the signal contract.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Detecting ambiguity at assignment time avoids keys that silently stop working.
+- Alternatives: Handle activatedAmbiguously at run time (rejected: too late for the user).
+- Test: tests/gui/test_keyboard_action_map.cpp assignClearResetAndRefusals.
+- Decision: MG-527: panel shortcuts use WidgetWithChildrenShortcut and carry stable ids; duplicate keys in overlapping contexts are refused because an ambiguous key would do nothing.
+- Informs: MG-527
+
+
+**S493** The Qt Company (living page (Qt 6.11)). *QKeySequence Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qkeysequence.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (Detailed Description, 'Standard Shortcuts' table; enum SequenceFormat (NativeText, PortableText)): PortableText is the platform-neutral format meant for reading and writing files; NativeText is for display. Standard keys map to platform bindings, and the standard-shortcut table lists no Quit key for Windows (Ctrl+Q only on Apple, KDE and GNOME).
+- Limitations / opposing findings: Living page; tables can change between Qt versions.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Portable storage keeps bindings readable and stable across sessions and machines.
+- Alternatives: Store key codes as integers (rejected: unreadable, layout dependent).
+- Test: tests/gui/test_keyboard_action_map.cpp overridesPersistAndCorruptDataSkipped, defaultMapHasNoConflictsAndKnownFixes.
+- Decision: MG-527: overrides stored as PortableText, displayed as NativeText; Quit gets an explicit Ctrl+Q because the Windows standard binding is empty.
+- Informs: MG-527
+
+**S494** The Qt Company (living page (Qt 6.11)). *Keyboard Focus in Widgets (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/focus.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Focus Motion' (Tab or Shift+Tab), 'The User Moves the Focus to This Window'): Tab and Shift+Tab move focus around a circular per-window list whose default order is widget construction order; QWidget::setTabOrder changes it. Most focusable widgets should take part in Tab focus; text editors that need to insert tabs are the noted exception. When a window regains focus, the widget that last had focus gets it back.
+- Limitations / opposing findings: The page says nothing about visible focus indicators or compound widgets; behaviour of dynamically created children is inferred from 'construction order'.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: A live, region-based order stays logical when panels rebuild their controls.
+- Alternatives: One-time QWidget::setTabOrder at build (rejected: rebuilt children are appended at the end of the chain).
+- Test: tests/gui/test_focus_traversal.cpp tabCycleFollowsRegionOrder, noKeyboardTrapsInWindow.
+- Decision: MG-528: the studio computes its Tab order live by region instead of relying on construction order, because panels rebuild children at run time; text editors move focus on Tab.
+- Informs: MG-528
+
+
+**S495** Microsoft (2026 (page dated 2026-11-10)). *Keyboard accessibility (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Keyboard navigation among UI elements', 'Keyboard navigation between application panes with F6', 'An example of a visual state for a focus indicator'): Tab order defaults to insertion order and should match the visual reading order; divergence must be intentional and tested. F6 moves between major panes, Shift+F6 reverses, it must be implemented explicitly, and each F6 region should have an accessible name. Composite controls keep one tab stop and use arrow keys inside. Focusable custom controls must show a clear visual focus indicator.
+- Limitations / opposing findings: WinUI guidance; Qt Widgets differ in mechanism. No measurement of how users perceive the order.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Region jumps plus a visual-order Tab path reduce keystrokes without hiding controls.
+- Alternatives: Tab only (rejected: dozens of stops per panel); custom key per panel (kept: View > Panels from MG-527 complements F6).
+- Test: tests/gui/test_focus_traversal.cpp f6CyclesRegions, canvasesShowFocusOutline.
+- Decision: MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.
+- Informs: MG-528
+
+**S496** Microsoft (2026 (page dated 2026-08-29)). *Expose basic accessibility information (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/basic-accessibility-information>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research)).
+
+- Claim (sections 'Accessible name', 'Role and value' (note on repeating role terms), 'Accessible description (optional)', 'Accessible names from dynamic data'): Every element that conveys meaning or supports interaction needs an accessible name; buttons take it from visible text and image-only buttons need an explicit text equivalent of the action. Names must not repeat the role or type, because screen readers append the control type. The name is the short primary identifier; extra context belongs in the description, read on demand. Names produced from dynamic data must be checked after the data is bound.
+- Limitations / opposing findings: WinUI/XAML guidance; Qt Widgets reach UI Automation through Qt's own bridge. No measurement of comprehension.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Short, unique, type-free names plus descriptions for context make each control identifiable by ear.
+- Alternatives: Keep fixed captions as names (rejected: hides the status); put everything in the name (rejected: long, repetitive announcements).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported, windowScanHasNoDefects, statusLabelsSpeakTheirText, trackRowsAreSpoken.
+- Decision: MG-529: the scan requires a non-empty, letter-bearing name that does not end with the control type; status captions move to the description so the live text is the name; track rows get spoken descriptions built from the song data.
+- Informs: MG-529
+
+
+**S497** The Qt Company (living page (Qt 6.11)). *QWidget Class: accessibleName and accessibleDescription (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qwidget.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research); only the accessibleName, accessibleDescription and focusPolicy entries were read).
+
+- Claim (Property Documentation: accessibleName, accessibleDescription): accessibleName is the primary name assistive technology announces and must be set when the widget shows no text; it is empty by default. accessibleDescription conveys what the widget does, adds context to a short name and falls back to the tool tip when empty.
+- Limitations / opposing findings: Property reference; how Qt combines the property with visible text for each widget type is defined by QAccessible interfaces, which the scan reads directly instead of assuming.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Reading the exposed name rather than the property avoids false passes and false failures.
+- Alternatives: Property-only checks as in the MG-119 smoke (kept as a subset).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.
+- Decision: MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.
+- Informs: MG-529
+### Round 3 layered editing sources (MG-411..MG-415)
+
+Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, explicit multi-track editing and overlap selection; feature notes: docs/round3/research/.
+
+**S501** Apple Inc. (2018 (Logic Pro X 10.4 help, still published)). *Logic Pro User Guide: View multiple MIDI regions in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpa8ff98b7.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-411); the current support.apple.com page lists the same topic but its body did not render to automated retrieval.).
+
+- Claim (Page 'View multiple MIDI regions in the Piano Roll Editor' (whole page: showing several regions, help tag, region start lines, single-region view)): Notes from several MIDI regions can be shown at once in the Piano Roll (by selecting several regions or by link modes for a folder or project); notes from different regions can be selected and edited together; a help tag reports the number of selected events and the number of regions they come from; each region's start is marked by a vertical line in the region colour; double-clicking a note temporarily shows only that note's region.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Version 10.4 help page; the current guide body was not retrievable automatically; product documentation of one commercial DAW, not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect several tracks' notes in one roll with per-track colour identity, and a visible count of how many notes from how many tracks an action affects.
+- Alternatives: One roll per track; merged roll without track identity.
+- Test: core.pianoroll_multitrack (every visible track drawn with identity; layer order); MG-414 scope summary counts notes per track.
+- Decision: The layered roll draws all visible tracks together with track identity recoverable for every drawn note; bulk edits show the number of notes and tracks in scope (MG-414).
+- Informs: MG-411, MG-414
+
+**S500** Image-Line Software (2026 (FL Studio online manual, current)). *FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu, Editable ghosts option)*. FL Studio Online Manual (official). No DOI; <https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-412).).
+
+- Claim (Sections 'Piano roll Controls', 'Using the Piano roll', 'Ghost Notes', 'Ghost Note Menu (Icon)'): The piano roll shows ghost notes from other channels of the pattern and from overlapping pattern clips; in-pattern ghosts are drawn as solid blocks and out-of-pattern ghosts as open blocks; a toolbar control chooses which channels, tracks or clips show ghosts (show all/none); a dedicated gesture on a ghost note switches to the channel that owns it; an 'Editable ghosts' option, off unless chosen, lets ghost notes be edited like normal notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied; the editable-ghosts option is a counter-example to our focus rule and is recorded as a rejected alternative.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Context notes from other tracks help orientation, but editing them should require an explicit choice; a quick way to identify (and switch to) a ghost's track reduces mode errors.
+- Alternatives: Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).
+- Test: core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.
+- Decision: Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.
+- Informs: MG-412, MG-413
+
+**S502** The Qt Company (2026 (Qt 6 documentation, current)). *QUndoCommand Class (Qt 6): command compression (id, mergeWith) and pushing commands*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qundocommand.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class reference on 2026-11-30 (MG-413).).
+
+- Claim (Detailed Description (command compression, macros, stack ownership); Member Function Documentation: id(), mergeWith(), isObsolete()): Undo commands represent single user actions pushed onto an undo stack that owns them; pushing after an undo discards the undone commands; consecutive commands with the same non-negative id may be merged by mergeWith so that undoing the merged command equals undoing both; several commands can be grouped as a macro; obsolete commands are removed on push.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes Qt's undo framework mechanics, not a usability finding; MidiGenesis uses its own snapshot undo (StudioDocument/UndoHistory) and later the workspace revision path.
+- Provenance / licence: Cited and paraphrased only; no documentation text or code copied.
+- Design hypothesis: An edit should be recorded once per completed user action; continuous pointer movement belongs to transient view state, not to the undo history, so no merging of per-move commands is needed.
+- Alternatives: Write on every mouse move and merge undo commands (rejected: document writes per pointer event, violates the Round 3 rule).
+- Test: core.pianoroll_focus (50 moves -> one edit result); test_layered_roll_focus (one document change and one undo step per drag; exact undo).
+- Decision: The gesture controller keeps drag state transient and emits one NoteEdit on release; the sink applies it as one undoable document step labelled with the action and counts.
+- Informs: MG-413, MG-414
+
+**S504** Page Laubheimer (Nielsen Norman Group) (2019). *Modes in User Interfaces: When They Help and When They Hurt Users*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/modes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-413).).
+
+- Claim (Sections Definition; Common Mode Errors and Usability Problems; Discoverability Problems and Modes; Summary (recommendations on mode indicators, labels, constructive messages, quasimodes)): A mode makes the same input produce different results depending on system state; mode slips happen when users lose track of the active mode; recommendations include at least two visible indicators of the active mode, clear naming and labels, avoiding modes where errors are costly, constructive messages when input seems intended for another mode, sparing use of confirmations, and quasimodes (held keys) as a way to avoid slips at some cost in discoverability.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; recommendations are general.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Focus and multi-track editing are modes; showing the mode and scope in text and visuals, and explaining refused input, reduces edits applied to the wrong tracks.
+- Alternatives: Silent refusal of input on context notes; implicit multi-track editing by selection.
+- Test: test_layered_roll_focus: status/accessible text names the mode and active track; context click yields a message naming the owning track. MG-414: scope summary shown before bulk edits.
+- Decision: The roll states the mode and target tracks as text in addition to the visual foreground/ghost cue; refused gestures explain why and how to proceed; multi-track editing requires an explicit switch and a shown scope.
+- Informs: MG-413, MG-414
+
+**S505** Page Laubheimer (Nielsen Norman Group) (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-414).).
+
+- Claim (Sections The 2 Gulfs; Preview Results; Preventing Both Mistakes and Slips (Remove Memory Burdens, Confirm Before Destructive Actions, Support Undo, Warn Before Errors Are Made)): Mistakes arise when the user's mental model does not match the system and users cannot see how actions change state; recommended remedies include previewing results before committing, confirming consequential or destructive actions with specifically labelled controls while avoiding overuse of confirmations (which trains users to dismiss them), supporting undo as a safety net, and warning before errors are made.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; it does not prescribe how often a scope confirmation should be requested.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Showing the multi-track scope (tracks in and out, with reasons) and confirming it once per scope before the first bulk edit, plus exact undo, reduces unintended edits to other tracks without confirmation fatigue.
+- Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
+- Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
+- Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
+- Informs: MG-414, MG-415
+
+**S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
+
+- Claim (Section Keyboard Interaction: single-select listbox (focus on entry, Down/Up Arrow, Home/End, type-ahead, selection follows focus)): For a single-select listbox, focus enters on the selected option or the first option; Down/Up Arrow move focus to the next/previous option; Home/End (optional, recommended for longer lists) move to the first/last option; type-ahead is recommended; selection may optionally follow focus, which can help in some situations and hurt accessibility in others.
+- Method: Normative-style authoring guidance from the W3C accessibility working group.
+- Limitations / opposing findings: Web (ARIA) guidance applied to a native desktop list as a design target, not a conformance claim; no screen-reader test was performed for this feature.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: A pick list for overlapping notes that follows the familiar listbox keyboard model (arrows, Home/End, Enter to choose, Escape to cancel) is operable without a mouse and predictable for keyboard and assistive-technology users.
+- Alternatives: Context menu (modal popup); selection following focus (would change the note selection while browsing the list).
+- Test: core.pianoroll_overlap (cycling with wrap, first/last, accept/cancel); test_layered_roll_overlap (keyboard-only workflow on the widget, focus return).
+- Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
+- Informs: MG-415
+
+### Round 3 provider ledger, audit and transcript sources (MG-485, MG-490..MG-493)
+
+**S530** SQLite project (D. R. Hipp et al.) (living document). *Partial Indexes*. sqlite.org. No DOI; <https://www.sqlite.org/partialindex.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 research)).
+
+- Claim (Sections 2 (Creating Partial Indexes), 2.1 (Unique Partial Indexes), 4 (Supported Versions)): A partial index is a CREATE INDEX with a WHERE clause that indexes only the rows for which the expression is true; a UNIQUE partial index enforces uniqueness only among those rows. Partial indexes exist since SQLite 3.8.0; the WHERE expression may not use subqueries, other tables, non-deterministic functions or bound parameters.
+- Limitations / opposing findings: Living document; describes the engine, not the MidiGenesis schema. Files with partial indexes cannot be read by SQLite before 3.8.0 (the workspace already requires 3.37.0).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Uniqueness enforced by the engine survives bugs in any single code path and concurrent writers.
+- Alternatives: Application-only uniqueness (kept as well, for the in-memory store); a separate table per budget kind (rejected: duplicates the limit columns).
+- Test: tests/scripts/test_workspace_schema.py test_provider_budget_constraints (duplicate session label, duplicate role budget).
+- Decision: MG-485: migration 0002 enforces one session budget per session label (UNIQUE partial index WHERE kind = 'session') and one role budget per role in a session (UNIQUE partial index WHERE kind = 'role') in the database itself, in addition to the ledger's own checks.
+- Informs: MG-485
+
+
+**S531** Anthropic (living document). *Rate limits (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/api/rate-limits>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-485 and MG-493 research)).
+
+- Claim (About rate limits; Spend limits (Reaching your spend cap, Setting your own spend limit); Rate limits; Response headers (retry-after)): Organizations have monthly spend limits and rate limits measured in requests, input tokens and output tokens per minute; exceeding a rate limit returns HTTP 429, with a retry-after header when there is one; reaching the tier spend cap also returns 429 (rate_limit_error, error_code enforced_spend_limit_reached) without retry-after, and retrying fails until access resumes; a user-set spend limit returns 400; output-token limits count actual tokens, not max_tokens.
+- Limitations / opposing findings: Living vendor document about the Claude API only; local OpenAI-compatible servers have their own (or no) limits. Provider-side limits are enforced after the fact and per organization, not per MidiGenesis session.
+- Provenance / licence: Vendor documentation paraphrased; nothing copied.
+- Design hypothesis: A conservative local reservation in the dimensions the provider meters keeps the musician's own limit binding even though the provider enforces its limits only per organization and after the fact.
+- Alternatives: Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).
+- Test: tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.
+- Decision: MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.
+- Informs: MG-485, MG-493
+
+
+**S532** OWASP Foundation, Cheat Sheet Series contributors (living document). *Logging Cheat Sheet (OWASP Cheat Sheet Series)*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-490 research)).
+
+- Claim (Design, implementation, and testing: Event attributes; Data to exclude. Deployment and operation: Protection. Attacks on Logs: Integrity): Application event logs should record when, where, who and what for each event (timestamps and an interaction identifier, application and code location, identity, event type and description). Session identifiers, access tokens, passwords, encryption keys and sensitive personal data should usually not be logged directly; remove, mask, hash or encrypt them instead. Logs at rest need protection against tampering and deletion, and access to them should be restricted.
+- Limitations / opposing findings: General web-application guidance, not specific to AI provider calls or desktop applications; a local database file is not tamper-proof against a user with file access.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Fingerprints plus identity fields give durable provenance for every AI contribution without retaining anything sensitive.
+- Alternatives: Storing redacted request and answer text in the audit (rejected: that is a transcript, opt-in and encrypted under MG-491); keeping audit only in memory (rejected: lost on restart).
+- Test: tests/core_standalone/provider_audit_check.cpp (no marker text, validation refusals); tests/workspace_qt/test_provider_audit_sqlite.cpp (no marker bytes in the database files).
+- Decision: MG-490: the workspace audit row records when (created_at), where (provider, kind, model, profile id), who (session label, role) and what (outcome, failure code, usage, fingerprints) for each provider exchange. Prompts, answers, tool arguments, keys, e-mail and paths are never stored; content is represented only by SHA-256 fingerprints. Rows are append-only through the application, with RESTRICT foreign keys.
+- Informs: MG-490
+
+
+**S533** Microsoft (living document). *CryptUnprotectData function (dpapi.h)*. learn.microsoft.com (Win32 API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (Parameters (pOptionalEntropy, dwFlags), Return value, Remarks): CryptUnprotectData decrypts a DATA_BLOB and checks its integrity; usually only a user with the same logon credentials, on the same computer, can decrypt. If optional entropy was used to encrypt, the same entropy must be supplied to decrypt. It returns FALSE on failure. CRYPTPROTECT_UI_FORBIDDEN makes any UI requirement fail instead of prompting. The output buffer must be freed with LocalFree and sensitive data cleared with SecureZeroMemory. Tampering may be reported with varying error codes, and in some cases the call may succeed with corrupted output, so an application-level integrity check is advised.
+- Limitations / opposing findings: Living vendor reference; the prompt-structure flow is deprecated (not used here). Behaviour across roaming profiles and domain recovery is described only on the CryptProtectData page (S454).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Integrity checks above DPAPI turn the documented 'may succeed with corrupted output' case into a clean refusal.
+- Alternatives: Relying on DPAPI's own MAC only (rejected per the vendor's remark); a custom key in Credential Manager (rejected: more key management for no gain on one local user).
+- Test: tests/qt/test_transcript_dpapi.cpp dpapiRoundTripAndForeignContexts; tests/core_standalone/transcript_vault_check.cpp (scheme, integrity, format).
+- Decision: MG-491: DpapiTranscriptCipher passes an application entropy and CRYPTPROTECT_UI_FORBIDDEN, zeroes and frees output buffers, and treats any failure as an error that yields no text. The vault stores the ciphertext SHA-256 and checks it before decrypting, and requires a magic header and valid JSON after decrypting.
+- Informs: MG-491
+
+
+**S534** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA secure_delete (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_secure_delete>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-491 research)).
+
+- Claim (PRAGMA secure_delete): With secure_delete on, SQLite overwrites deleted content with zeros; the default is normally off, which leaves forensic traces. Applications that want no traces should enable it before deleting or updating, or run VACUUM afterwards. FAST mode zeroes b-tree pages but can leave traces on freelist pages. The setting does not scrub virtual-table shadow tables.
+- Limitations / opposing findings: Living document; the section does not discuss WAL frames or backups, so copies there are treated as residual risk.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: With secure_delete on, a deleted transcript's ciphertext no longer appears in the closed database file.
+- Alternatives: VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).
+- Test: tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).
+- Decision: MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.
+- Informs: MG-491
+
+### Round 3 workspace bridge sources (MG-327..MG-331)
+
+**S520** Martin Fowler (with David Rice) (2002 (catalog page, living)). *Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)*. martinfowler.com, P of EAA catalog. No DOI; <https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.).
+
+- Claim (Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)): Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.
+- Limitations / opposing findings: Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.
+- Provenance / licence: Paraphrased from the public catalog page; nothing copied or committed.
+- Design hypothesis: Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.
+- Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
+- Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
+- Informs: MG-327
+
+**S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
+
+- Claim (Detailed Description; 'Clean State'; push(); cleanIndex()): An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.
+- Limitations / opposing findings: Describes Qt's in-memory command stack; it does not address persistent or append-only history.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.
+- Alternatives: Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo
+- Decision: MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.
+- Informs: MG-327
+
+**S523** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 13.1.1 If-Match*. IETF RFC 9110. No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.).
+
+- Claim (Section 13.1.1 If-Match; Section 13.2.2 precedence): If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.
+- Limitations / opposing findings: HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.
+- Alternatives: Weak comparison by score similarity (rejected: a changed version must block the request).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp
+- Decision: MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.
+- Informs: MG-327, MG-329
+
+**S522** Microsoft (LSP maintainers) (2022 (3.17, living page)). *Language Server Protocol Specification 3.17, Text Document Synchronization*. microsoft.github.io/language-server-protocol. No DOI; <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/>. Accessed 2026-11-30; verification: official page (Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).).
+
+- Claim (VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications): A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.
+- Limitations / opposing findings: Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.
+- Alternatives: Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).
+- Test: tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp
+- Decision: MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.
+- Informs: MG-328
+
+**S524** The Qt Company (living document (Qt 6)). *Model/View Programming (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/model-view-programming.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-330 research).).
+
+- Claim (Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'): Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.
+- Limitations / opposing findings: Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.
+- Alternatives: Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).
+- Test: tests/gui/test_session_workspace.cpp panelRecreationKeepsSession
+- Decision: MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.
+- Informs: MG-330
+
+**S525** Model Context Protocol project (Linux Foundation) (2026 (revision 2026-07-28)). *Model Context Protocol specification 2026-07-28: Server Tools*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-331 research).).
+
+- Claim ('User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'): Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.
+- Limitations / opposing findings: Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.
+- Alternatives: Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).
+- Test: tests/core_standalone/mcp_song_workspace_check.cpp
+- Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
+- Informs: MG-331
+
+### Round 3 playback sources (MG-517..MG-520)
+
+**S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
+
+- Claim (Section 2.2 Integration - times and methods, meter ballistics; 2.8 Display requirements; 2.9 Calibration and Table 1): Momentary loudness uses a 0.4 s sliding window and short-term loudness a 3 s window. The update rate for live meters must be at least 10 Hz. No further attack or release slowdown is applied in EBU Mode, and a meter using other parameters must say clearly that EBU Mode is not in effect. Calibration uses a 1 kHz stereo sine at -18 dBFS peak.
+- Limitations / opposing findings: Specifies loudness (LUFS) meters; the MidiGenesis meters are sample peak/RMS level meters and do not claim EBU Mode compliance.
+- Provenance / licence: EBU technical publication, paraphrased; nothing copied or committed.
+- Design hypothesis: No ballistics means every shown value was measured; a 10 Hz refresh meets the live-meter update rate.
+- Alternatives: LUFS meter (deferred); decaying peak ballistics (rejected: values that were never measured).
+- Test: tests/unit/test_meters.cpp stemsEqualIndependentOracle, logicalModeIsLabelled
+- Decision: MG-517: meters show measured peak/RMS per 50 ms window without ballistics, refresh at 10 Hz while playing, and the label says 'peak/RMS dBFS (not loudness)'.
+- Informs: MG-517
+
+
+**S541** Ableton AG (living document). *Live 12 Reference Manual, 38 Computer Audio Resources and Strategies (38.1.4 Track Freeze)*. ableton.com. No DOI; <https://www.ableton.com/en/manual/computer-audio-resources-and-strategies/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Section 38.1.4 Track Freeze): Freezing renders a sample file for each clip of a track so playback reads the files instead of recomputing devices; while frozen, device and clip settings that would change the rendered sound are locked; unfreezing returns to real-time computation; freeze files are stored in the project folder (or a temporary folder for unsaved sets).
+- Limitations / opposing findings: Describes a product feature, not a cache algorithm; Live locks edits instead of invalidating.
+- Provenance / licence: Manual text paraphrased; no UI or code copied.
+- Design hypothesis: Keying by content makes reuse safe without restricting editing.
+- Alternatives: Freeze-style locking (rejected: blocks editing); time-based expiry (rejected: can serve stale audio).
+- Test: tests/unit/test_render_cache.cpp keyCoversEverySoundInput, invalidationByScopePrefixAndInstrument
+- Decision: MG-518: rendered audio is reused only while everything that changes the sound is identical; instead of locking edits, the key includes the score content hash, instrument and settings, so an edit simply misses and the old entry is dropped.
+- Informs: MG-518
+
+
+**S542** The Qt Company (living document). *QCache Class (Qt Core, Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qcache.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Detailed Description; insert(), setMaxCost(), totalCost()): QCache bounds a cache by a total cost: each insert carries a cost roughly proportional to memory, and when the total exceeds maxCost objects are deleted starting with the least recently accessed; an object whose cost exceeds maxCost is not kept; the class is reentrant, not thread-safe.
+- Limitations / opposing findings: Qt container; the Qt-free core cannot use it, so the design is reimplemented with standard containers.
+- Provenance / licence: Qt documentation paraphrased; no code copied.
+- Design hypothesis: A byte bound with LRU eviction keeps memory predictable for long songs.
+- Alternatives: Entry-count bound (rejected: one long render can be hundreds of MB).
+- Test: tests/unit/test_render_cache.cpp boundedByBytesWithLru, invalidOrUnnamedNeverCached
+- Decision: MG-518: the render cache is bounded by bytes (cost = sample bytes), evicts least recently used entries, refuses entries larger than the bound, and guards its state with a mutex because the streaming worker (MG-519) reads it.
+- Informs: MG-518
+
+
+**S543** Microsoft (2024). *Low Latency Audio (Windows drivers)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-519 research)).
+
+- Claim (Terminology; Windows audio stack; FAQ (low latency trade-offs)): Render latency is the delay from an application submitting a buffer until it is heard. Shared-mode streams default to about 10 ms engine buffers; smaller buffers lower latency but cost power and are only needed by applications that require them; glitches come from interruptions of the audio streaming path.
+- Limitations / opposing findings: Driver-level guidance; MidiGenesis preview uses Qt Multimedia shared-mode defaults and does not tune engine periods.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Separating render-ahead latency from device latency keeps the measurement honest without a device.
+- Alternatives: Claiming end-to-end latency (rejected: needs a loopback measurement on a real device, owner-pending).
+- Test: tests/unit/test_chunked_render.cpp latencyMeasuredAndMemoryBounded
+- Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
+- Informs: MG-519
+
+
+### Round 3 durability and crash recovery sources (MG-337..MG-341) (8)
 
 Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
 
@@ -2603,10 +3066,6 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.
 - Informs: MG-337, MG-338
 
-### Round 3 atomic commit sources (MG-338) (1)
-
-Added 2026-11-30 for the atomic revision commit and its fault-injection matrix; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
-
 **S553** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *How SQLite Is Tested*. sqlite.org. No DOI; <https://www.sqlite.org/testing.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-338 research)).
 
 - Claim (Section 3 Anomaly Testing: 3.2 I/O Error Testing; 3.3 Crash Testing): SQLite's anomaly tests simulate I/O errors with a custom VFS that fails after a set number of operations, moving the failure point later on each iteration until the operation completes (once with a single failure, once with persistent failure), then run integrity_check; crash tests simulate power loss in a child process or with a snapshotting VFS and verify that the database is well-formed and that the transaction either completed or was fully rolled back.
@@ -2617,10 +3076,6 @@ Added 2026-11-30 for the atomic revision commit and its fault-injection matrix; 
 - Test: tests/scripts/test_workspace_fault_oracle.py (governance.workspace_fault_oracle); tests/workspace_qt/test_workspace_atomic.cpp
 - Decision: MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.
 - Informs: MG-338, MG-339
-
-### Round 3 crash simulation sources (MG-339) (2)
-
-Added 2026-11-30 for the durable proposal receipt crash tests; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
 
 **S554** Microsoft (living document (page dated 2025-12-30)). *TerminateProcess function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-339 research)).
 
@@ -2644,10 +3099,6 @@ Added 2026-11-30 for the durable proposal receipt crash tests; Round 3 entries a
 - Decision: MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().
 - Informs: MG-339, MG-340
 
-### Round 3 request intent sources (MG-340) (1)
-
-Added 2026-11-30 for the request intent journal; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
-
 **S556** Jayadeba Jena; Sanjay Dalal; Dmitrii Tishkin (IETF HTTPAPI Working Group) (2026 (Internet-Draft dated 2026-11-21)). *The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-09)*. IETF Datatracker, Internet-Draft (work in progress). No DOI; <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the Datatracker page on 2026-11-30 (MG-340 research)).
 
 - Claim (Section 1 (Introduction); sections 2.1-2.2 (syntax, uniqueness); 2.4 (fingerprint); 2.6-2.7 (behaviour, error scenarios)): POST and PATCH are not idempotent, so a client whose request timed out cannot tell whether it took effect or whether a retry is safe; the draft lets a client send a unique key so the server can recognise retries, answering a completed retry consistently, a concurrent retry with 409 and a key reused for a different payload (when fingerprinted) with 422.
@@ -2658,10 +3109,6 @@ Added 2026-11-30 for the request intent journal; Round 3 entries also record des
 - Test: tests/core_standalone/workspace_intent_check.cpp; tests/workspace_qt/test_workspace_crash.cpp
 - Decision: MG-340/MG-341: because the providers cannot be assumed to deduplicate, the client side records intent and a dispatch mark durably, never re-dispatches a dispatched attempt, and treats a crash after the mark as an uncertain (possibly billed) outcome that only an explicit user choice may retry as a new attempt.
 - Informs: MG-340, MG-341
-
-### Round 3 in-flight uncertainty sources (MG-341) (1)
-
-Added 2026-11-30 for the in-flight uncertainty outcomes and explicit retry choice; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
 
 **S557** Anthropic (living document). *Streaming messages (Claude API documentation)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-341 research)).
 
@@ -2874,6 +3321,9 @@ Added 2026-11-30 for the in-flight uncertainty outcomes and explicit retry choic
 | MG-408 | S420, S424, S425, S428 |
 | MG-409 | S426 |
 | MG-410 | S427, S388, S390, S391 |
+| MG-527 | S490, S491, S492, S493 |
+| MG-528 | S491, S494, S495 |
+| MG-529 | S496, S497 |
 
 | MG-314 | S430, S431, S432, S433, S434 |
 | MG-322 | S473 |
@@ -2885,6 +3335,36 @@ Added 2026-11-30 for the in-flight uncertainty outcomes and explicit retry choic
 | MG-487 | S436, S437 |
 | MG-488 | S438, S437, S441 |
 | MG-489 | S439, S440, S441, S442, S443, S444 |
+| MG-512 | S480, S481 |
+| MG-513 | S481, S085 |
+| MG-514 | S482, S483 |
+| MG-515 | S484, S151, S482 |
+| MG-516 | S485, S150 |
+| MG-411 | S501, S426 |
+| MG-412 | S500, S426 |
+| MG-413 | S502, S504, S426, S500 |
+| MG-414 | S505, S501, S502, S504, S426 |
+| MG-415 | S503, S505 |
+| MG-432 | S510, S511 |
+| MG-433 | S510, S513 |
+| MG-434 | S510, S427 |
+| MG-435 | S510, S513 |
+| MG-436 | S510, S511, S512, S514 |
+| MG-485 | S530, S531, S376 |
+| MG-490 | S532 |
+| MG-491 | S533, S534, S454 |
+| MG-492 | S454, S337 |
+| MG-493 | S400, S531 |
+
+| MG-327 | S520, S521, S523 |
+| MG-329 | S523 |
+| MG-328 | S522 |
+| MG-330 | S524 |
+| MG-331 | S525 |
+| MG-517 | S540, S480 |
+| MG-518 | S541, S542 |
+| MG-519 | S543, S480 |
+| MG-520 | S300, S151 |
 
 ## Excluded candidates (not counted)
 
@@ -2906,3 +3386,6 @@ Added 2026-11-30 for the in-flight uncertainty outcomes and explicit retry choic
 | Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
 | Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |
 | Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg) | Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on. |
+| Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
+| Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
+| Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |

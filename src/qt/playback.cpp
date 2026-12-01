@@ -11,18 +11,36 @@
 
 namespace mg::qt {
 
-PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::ReadOnly); }
+// MG-515: unbuffered, so QIODevice never keeps read-ahead samples of earlier material: after a stop, seek or reload
+// the very next read reflects the new state (no stale audio can sound after an audition was stopped or replaced).
+PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::ReadOnly | QIODevice::Unbuffered); }
 
 void PcmSource::setPcm(QByteArray pcm, int sampleRate, int channels) {
+    if (stream_) { stream_->cancel(); stream_.reset(); }  // MG-519: the worker never outlives its material
     pcm_ = std::move(pcm);
     sampleRate_ = sampleRate;
     channels_ = channels;
     frame_ = 0;
     loopStart_ = loopEnd_ = 0;
 }
-qint64 PcmSource::frames() const { return channels_ ? pcm_.size() / (2 * channels_) : 0; }
-void PcmSource::setPlaying(bool p) { playing_ = p; }
-void PcmSource::seekFrame(qint64 f) { frame_ = std::clamp<qint64>(f, 0, frames()); }
+void PcmSource::setStream(std::shared_ptr<exporter::ChunkStream> stream) {
+    setPcm({}, stream ? stream->sampleRate() : 44100, stream ? stream->channels() : 2);
+    stream_ = std::move(stream);
+}
+qint64 PcmSource::frames() const {
+    if (stream_) return static_cast<qint64>(stream_->totalFrames());
+    return channels_ ? pcm_.size() / (2 * channels_) : 0;
+}
+void PcmSource::setPlaying(bool p) {
+    playing_ = p;
+    if (stream_ && p && !stream_->running() && frame_ < frames()) stream_->start(static_cast<std::size_t>(frame_));
+}
+void PcmSource::seekFrame(qint64 f) {
+    frame_ = std::clamp<qint64>(f, 0, frames());
+    if (!stream_) return;
+    if (playing_) stream_->start(static_cast<std::size_t>(frame_));  // restart at the new position
+    else stream_->cancel();                                         // restarted by the next play
+}
 void PcmSource::setLoop(qint64 s, qint64 e) {
     loopStart_ = std::clamp<qint64>(s, 0, frames());
     loopEnd_ = std::clamp<qint64>(e, 0, frames());
@@ -34,6 +52,7 @@ qint64 PcmSource::readData(char* data, qint64 maxlen) {
     const qint64 bpf = 2 * channels_;
     qint64 want = (maxlen / bpf) * bpf;
     if (!playing_ || want <= 0) { std::memset(data, 0, static_cast<std::size_t>(maxlen)); return maxlen; }
+    if (stream_) return readStream(data, want);
     qint64 written = 0;
     while (written < want) {
         bool looping = loopEnd_ > loopStart_;
@@ -50,6 +69,29 @@ qint64 PcmSource::readData(char* data, qint64 maxlen) {
         frame_ += n;
     }
     return written;
+}
+
+qint64 PcmSource::readStream(char* data, qint64 want) {
+    // MG-519: never waits for the worker. Missing audio is silence and the playhead stays (the stream counts it).
+    const std::size_t ch = static_cast<std::size_t>(channels_);
+    std::size_t framesWanted = static_cast<std::size_t>(want / (2 * channels_));
+    const bool looping = loopEnd_ > loopStart_;
+    if (looping && frame_ < loopEnd_) framesWanted = std::min<std::size_t>(framesWanted, static_cast<std::size_t>(loopEnd_ - frame_));
+    scratch_.resize(framesWanted * ch);
+    const auto r = stream_->read(scratch_.data(), framesWanted);
+    auto* out = reinterpret_cast<qint16*>(data);
+    for (std::size_t i = 0; i < framesWanted * ch; ++i)
+        out[i] = static_cast<qint16>(std::lround(std::clamp(double(scratch_[i]), -1.0, 1.0) * 32767.0));
+    const qint64 used = static_cast<qint64>(framesWanted * ch * 2);
+    if (used < want) std::memset(data + used, 0, static_cast<std::size_t>(want - used));
+    frame_ = static_cast<qint64>(stream_->position());
+    if (looping && frame_ >= loopEnd_) {
+        frame_ = loopStart_;
+        stream_->start(static_cast<std::size_t>(frame_));
+    } else if (r.ended) {
+        playing_ = false;  // finished (or the stream ended on an error): silence from here on
+    }
+    return want;
 }
 
 PreviewPlayer::PreviewPlayer(QObject* parent) : QObject(parent), source_(new PcmSource(this)) {}
@@ -69,13 +111,27 @@ Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt
     stop();
     auto buf = backend ? backend->render(c, opt) : audio::render(c, opt);
     if (!buf) return buf.error();
-    QByteArray pcm(static_cast<qsizetype>(buf.value().samples.size() * 2), 0);
-    auto* out = reinterpret_cast<qint16*>(pcm.data());
-    for (std::size_t i = 0; i < buf.value().samples.size(); ++i)
-        out[i] = static_cast<qint16>(std::lround(std::clamp(double(buf.value().samples[i]), -1.0, 1.0) * 32767.0));
-    sampleRate_ = buf.value().sampleRate;
-    source_->setPcm(pcm, sampleRate_, buf.value().channels);
+    loadBuffer(buf.value());
     return okStatus();
+}
+
+Status PreviewPlayer::loadStreaming(const Composition& c, const audio::RenderOptions& opt, exporter::StreamOptions so) {
+    stop();
+    auto s = exporter::makeSongStream(c, opt, std::move(so));
+    if (!s) return s.error();
+    sampleRate_ = opt.sampleRate;
+    source_->setStream(s.value());
+    return okStatus();
+}
+
+void PreviewPlayer::loadBuffer(const audio::Buffer& b) {
+    stop();
+    QByteArray pcm(static_cast<qsizetype>(b.samples.size() * 2), 0);
+    auto* out = reinterpret_cast<qint16*>(pcm.data());
+    for (std::size_t i = 0; i < b.samples.size(); ++i)
+        out[i] = static_cast<qint16>(std::lround(std::clamp(double(b.samples[i]), -1.0, 1.0) * 32767.0));
+    sampleRate_ = b.sampleRate;
+    source_->setPcm(pcm, sampleRate_, b.channels);
 }
 
 Status PreviewPlayer::play(bool useDevice) {

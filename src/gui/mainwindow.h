@@ -9,7 +9,8 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
-#include "midigenesis/qt/playback.h"
+#include "midigenesis/qt/meters.h"
+#include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/routing.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -21,9 +22,16 @@
 #include "generator_browser.h"
 
 #include "composer_workbench.h"
+#include "instrument_browser.h"
 #include "instrument_preview.h"
+#include "focus_traversal.h"
+#include "keymap.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "track_mixer.h"
+#include "key_audition.h"
+
+#include "midigenesis/workspace/transcripts.h"
 
 class QTimer;
 
@@ -42,6 +50,7 @@ public:
         bool audioDevice = true;  // false = transport logic without opening an output device (tests)
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
+        QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -66,8 +75,17 @@ public:
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
 
     ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
-    qt::PreviewPlayer* player() { return player_; }
+    // MG-512: the studio's single transport (song, instrument preview and candidate audition share it).
+    qt::TransportService* transport() { return transport_; }
+    qt::PreviewPlayer* player() { return transport_->player(); }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
+    InstrumentBrowserPanel* instrumentBrowser() { return instrumentBrowser_; }  // MG-515
+    TrackMixerPanel* trackMixer() { return mixer_; }  // MG-516
+    qt::MeterService* meters() { return meters_; }      // MG-517
+    KeyAuditioner* keyAuditioner() { return keyAudition_; }       // MG-520
+    PianoKeyboardWidget* pianoKeyboard() { return keyboard_; }  // MG-520
+    // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
+    Status measureMeters();
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
@@ -78,6 +96,9 @@ public:
     mg::ai::ProviderProfileRegistry providerProfiles() const { return models_->providerProfiles(); }
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
+    KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
+    FocusNavigator* focusNavigator() { return nav_; }  // MG-528 focus regions, Tab order and F6
+    void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
 
@@ -122,8 +143,14 @@ public:
     qt::ExtensionHost& extensionHost() { return extHost_; }
     Status generateFromExtension(const QString& id);  // into the selected track and bar range, one undo step
 
+    // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
+    void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
+    // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
+    void openTranscriptControls();
+
 protected:
     void closeEvent(QCloseEvent* e) override;
+    bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
@@ -132,6 +159,7 @@ private:
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
+    std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;
@@ -149,12 +177,18 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
-    qt::PreviewPlayer* player_ = nullptr;
+    qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
+    InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515
+    TrackMixerPanel* mixer_ = nullptr;  // MG-516
+    qt::MeterService* meters_ = nullptr;  // MG-517
+    KeyAuditioner* keyAudition_ = nullptr;     // MG-520
+    PianoKeyboardWidget* keyboard_ = nullptr;  // MG-520
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;
-    bool playerStale_ = true;
+    KeyActionMap* keymap_ = nullptr;  // MG-527
+    FocusNavigator* nav_ = nullptr;   // MG-528
     QString theme_ = "light";
     bool reducedMotion_ = false;
     std::function<bool()> recoveryDecider_;

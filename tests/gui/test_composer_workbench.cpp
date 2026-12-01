@@ -76,6 +76,7 @@ private slots:
     void invalidPlanAndNoPlan();
     void toolBrowserAndRoles();
     void reviseFormDiscardsPreview();
+    void proposalChangesDropCandidateAudio();  // MG-518
 };
 
 void TestComposerWorkbench::dockAndAccessibility() {
@@ -196,9 +197,23 @@ void TestComposerWorkbench::fullJourneyPreservesUndoAndLocks() {
     unchanged("compare");
     QVERIFY(wbp.approveButton()->isEnabled());
     QVERIFY(wbp.compareView()->toPlainText().contains("critic"));
+    const wb::Preview pv0 = *wbp.currentPreview();
     QVERIFY(wbp.auditionCandidate());
     QVERIFY(w.player()->duration() > 0.0);
+    // MG-512: the candidate owns the single transport and plays; a song edit does not interrupt it
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::CandidateAudition);
+    QCOMPARE(w.transport()->snapshot().label, pv0.proposalId);
+    QVERIFY(w.transport()->isPlaying());
+    w.transport()->invalidate(transport::TransportOwner::Song);
+    QVERIFY(w.transport()->isPlaying());
+    w.findChild<QAction*>("actionPlay")->trigger();  // main Play takes the transport from the candidate
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::Song);
+    QVERIFY(wbp.statusText().contains("another source took over"));
     QVERIFY(wbp.auditionCurrent());
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::Song);  // the candidate was preempted
+    QVERIFY(w.transport()->isPlaying());
+    QVERIFY(wbp.statusText().contains("Auditioning the current piece"));  // own claim replaces the notice
+    w.transport()->stop();
     unchanged("audition");
     const wb::Preview pv = *wbp.currentPreview();
     QCOMPARE(pv.beforeRevision, base.fp);
@@ -359,6 +374,42 @@ void TestComposerWorkbench::reviseFormDiscardsPreview() {
     QVERIFY(wbp.compareSelected());
     QVERIFY(wbp.approveSelected());
     QVERIFY(doc->comp().metadata.at(wb::kPlanMetadataKey).find("Em") != std::string::npos);
+}
+
+// MG-518: audio rendered for proposal candidates is cached under the proposal; a new proposal set, a revision and an
+// approval drop every candidate entry, and a candidate entry is never served as the song.
+void TestComposerWorkbench::proposalChangesDropCandidateAudio() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    auto cache = w.transport()->renderCache();
+    auto candidates = [&] { return cache->invalidatePrefix("candidate:"); };  // counts and drops
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    int row = rowOfRole(wbp, "harmony_specialist");
+    QVERIFY(row >= 0);
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    QCOMPARE(cache->stats().entries, std::size_t(1));
+    QVERIFY(wbp.generateProposals());  // a new proposal set
+    QCOMPARE(candidates(), std::size_t(0));
+    row = rowOfRole(wbp, "harmony_specialist");
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    wb::OpRevision r;
+    r.op = 0;
+    r.chords = std::vector<std::string>{"Em"};
+    QVERIFY(wbp.reviseSelected(r));  // a revision
+    QCOMPARE(candidates(), std::size_t(0));
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    const int songRenders = w.transport()->renderCount();
+    QVERIFY(wbp.approveSelected());  // an approval
+    QCOMPARE(candidates(), std::size_t(0));
+    QVERIFY(wbp.auditionCurrent());  // the approved piece is rendered as song audio, not served from the candidate
+    QCOMPARE(w.transport()->renderCount(), songRenders + 1);
 }
 
 QTEST_MAIN(TestComposerWorkbench)

@@ -163,6 +163,30 @@ wrapped around any provider:
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
 limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
 
+### Workspace budget ledger (MG-485)
+
+The MG-176 ledger above lives in memory, one per provider chain. The workspace ledger
+(`midigenesis/workspace/provider_budget.h`, migration `0002_provider_budget.sql`) keeps limits and usage in the
+project, so they survive closing the app and hold across every chain working on the same song.
+
+- **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
+  arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
+  currency. 0 means unlimited. A role budget never lifts the session limit.
+- **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
+  `persistent_budget`, directly below `budget`), every attempt reserves its worst case first: one request, the
+  pessimistic input estimate, the full `max_tokens` and, when you entered a price, the worst-case cost rounded up.
+  The reservation is one workspace write transaction. The check counts charges plus open reservations plus this one,
+  so calls that race through the writer queue, or through two store handles, cannot overspend. Refused attempts are
+  never sent (`budget.persistent_refused`). If the reservation cannot be stored (read-only workspace, disk error),
+  nothing is sent (`budget.persistent_unavailable`).
+- **Settlement.** Reported usage replaces the reservation. Without reported usage, a completed or failed-after-send
+  attempt stays charged at its reservation. A failure before sending releases it. Usage above the reservation is
+  charged and flagged as an overrun. An unknown price is shown as unknown, never as zero, and refuses a reservation
+  under a cost limit.
+- **Restart.** Attempts that were reserved or dispatched when the app stopped become *uncertain* on recovery and stay
+  charged. Recovery sends nothing and never retries. A retry is always a new attempt with its own reservation.
+- Rows hold labels, opaque profile ids and codes. They never hold prompts, answers, keys, e-mail addresses or paths.
+
 ## Provider resilience (MG-177)
 
 Every provider failure is typed (`midigenesis/ai/resilience.h`), with a short remediation hint that
@@ -428,3 +452,72 @@ reports that the score may differ.
 Windows account using the Windows data protection API: only the same Windows user, normally on the
 same computer, can open it, and any modification is detected. They follow the same retention as
 transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.
+
+### Workspace audit (MG-490)
+
+Besides the per-session audit files above, every exchange through a chain with a workspace audit binding (factory
+layer `persistent_audit`, directly inside `audit`) is written to the project (migration `0003_provider_audit.sql`,
+`midigenesis/workspace/provider_audit.h`). One row per exchange holds provider name and kind, mock flag, model, profile
+id, session and role, the request-schema, request and response fingerprints (the same SHA-256 values as the MG-180
+audit), tool names, the redacted request id, stop reason, outcome (`completed`, `failed` or `refused` before
+sending), failure kind, code and HTTP status, reported usage, and the MG-485 attempt when the chain is budgeted.
+
+- **No transcript.** Rows never hold prompts, answers, tool arguments, keys, e-mail addresses or paths. Optional
+  encrypted transcripts are a separate, opt-in feature.
+- **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
+  and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
+  re-hash to the linked fingerprint.
+- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+  against mistakes in the app, not against someone editing the file directly.
+- A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
+
+### Encrypted workspace transcripts (MG-491)
+
+The project can keep the redacted request and answer text of an exchange, but **only if you switch it on**
+(`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects keep no text.
+
+- **Encrypted for you.** Text is encrypted with the Windows data protection API for the current Windows user, plus a
+  MidiGenesis-specific entropy, before it reaches the project file. The file holds ciphertext only. If encryption
+  fails or is unavailable (for example in a core-only build), nothing is saved. There is never a plaintext copy.
+- **Redacted first.** A transcript is refused if redacting it again would still change it, for example if a key is
+  still in the text.
+- **One per exchange.** Each transcript belongs to one workspace audit row (MG-490). Its expiry is fixed when it is
+  saved (1 to 365 days). Changing the retention later does not re-date existing transcripts.
+- **Deleting.** Delete one, delete all, or purge expired ones. The ciphertext is overwritten with zeros and the row
+  removed. The database runs with `secure_delete` on, so the bytes leave the closed file. Audit rows, budget attempts,
+  versions and music are never touched.
+- **Limits.** Ciphertext opens only for the same Windows user, normally on the same computer: it does not move to
+  another account or machine. Older copies can remain in backups, exports, or journal pages that have not been
+  checkpointed yet. Automated tests stand in for a second user with a different entropy and foreign or damaged blobs.
+  A real second-account check is owner-only. The MG-179 transcript files above are a separate, older mechanism.
+
+### Transcript controls (MG-492)
+
+**Tools > Transcripts** opens the controls for the open workspace project. While the studio has no workspace project
+open, the action says so. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
+days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
+number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
+there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
+Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
+dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
+copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
+
+### Provider failover policy (MG-493)
+
+One rule (`mg::ai::decideFailover`) decides what happens after a failure. The factory layer `failover_policy`
+(between `budget` and `persistent_budget`) applies it:
+
+- **401/403 (rejected key):** unchanged. With key-file accounts, the next usable key-file account of the *same*
+  provider is tried, with a notice. Otherwise the call fails. The Credential Manager key never switches.
+- **Rate limit (429), spend limit (402, the spend-cap 429, your own spend limit) and overload (529):** the work
+  **pauses**. Nothing is retried automatically, even when the MG-176 budget is configured with retries. No other
+  account and no other provider is used. The pause is stored in the project with the attempt, reason, code and any
+  suggested wait. It stays pending, including after reopening, until you choose:
+  - **Wait and retry** with the same provider: a new attempt is reserved in the budget ledger, so the retry is visible
+    and counted. If the budget is exhausted, the choice is refused and the pause stays.
+  - **Continue offline** with the native algorithms, or **Cancel**: nothing is sent.
+  - **Switch provider** for this unfinished work: only to a *different* provider profile, and only after you have
+    given consent for it. There is no "switch account" choice.
+- Only you can resolve a pause, once. AI roles and the system cannot.
+- Every other failure fails as before (MG-177).

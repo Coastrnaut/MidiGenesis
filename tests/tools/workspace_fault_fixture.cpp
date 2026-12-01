@@ -93,7 +93,7 @@ mg::Result<Prepared> prepare(const std::string& path, Deterministic& det) {
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
     const UtcTime t{kEpochMs + 2000000};
-    const SessionRecord s{det.ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Guided, std::nullopt, "{}",
+    const WorkspaceSessionRecord s{det.ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Guided, std::nullopt, "{}",
                           SessionStatus::Active, t, t};
     const TaskRecord task{det.ids.next<IdKind::Task>().value(), s.id, "composer", "whole song", e->revision, "[]", "[\"score\"]", "native",
                           3, 1, TaskStatus::WaitingReview, "", t, t};

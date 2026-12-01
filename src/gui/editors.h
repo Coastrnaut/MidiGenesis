@@ -6,6 +6,7 @@
 
 #include "document.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/pianoroll/palette.h"
 
 class QLabel;
 
@@ -43,6 +44,8 @@ protected:
     void mouseMoveEvent(QMouseEvent*) override;
     void wheelEvent(QWheelEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
+    void focusInEvent(QFocusEvent* e) override { QWidget::focusInEvent(e); update(); }    // MG-528: repaint focus outline
+    void focusOutEvent(QFocusEvent* e) override { QWidget::focusOutEvent(e); update(); }
 
 private:
     StudioDocument* doc_;
@@ -63,6 +66,7 @@ public:
     Tick snap() const { return snap_; }
     double pxPerTick() const { return pxPerTick_; }
     int noteHeight() const { return noteH_; }
+    int topPitch() const { return topPitch_; }  // MG-520: the keyboard strip follows the roll rows
     QPointF notePos(Tick t, int pitch) const;   // top-left of a note cell
     StableId selected() const { return selected_; }
     void select(StableId id) { selected_ = id; update(); }
@@ -76,6 +80,8 @@ protected:
     void mouseReleaseEvent(QMouseEvent*) override;
     void mouseDoubleClickEvent(QMouseEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
+    void focusInEvent(QFocusEvent* e) override { QWidget::focusInEvent(e); update(); }    // MG-528: repaint focus outline
+    void focusOutEvent(QFocusEvent* e) override { QWidget::focusOutEvent(e); update(); }
 
 private:
     StudioDocument* doc_;
@@ -115,6 +121,10 @@ class TrackPanel : public QTableWidget {
 public:
     explicit TrackPanel(StudioDocument* doc, QWidget* parent = nullptr);
     void refresh();
+    QString lastError() const { return lastError_; }  // MG-520: e.g. a refused program change on a locked track
+    // MG-529: palette theme for the track colour swatch and the spoken colour words (follows MainWindow::applyTheme).
+    void setColorTheme(roll::Theme t);
+    roll::Theme colorTheme() const { return colorTheme_; }
     enum Column { Name, Role, Mute, Solo, Lock, Program, Channel, ColumnCount };
 
 signals:
@@ -123,6 +133,8 @@ signals:
 private:
     StudioDocument* doc_;
     bool updating_ = false;
+    QString lastError_;
+    roll::Theme colorTheme_ = roll::Theme::Light;
 };
 
 }  // namespace mg::gui

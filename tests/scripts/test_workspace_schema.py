@@ -1,6 +1,6 @@
 """MG-319: execute the workspace schema DDL in an independent SQLite engine (Python's sqlite3, test-time oracle only).
 
-Applies src/workspace/schema/0001_initial.sql to an in-memory database with foreign keys enforced, loads the valid seed
+Applies src/workspace/schema/0001_initial.sql and 0002_provider_budget.sql (MG-485) to an in-memory database with foreign keys enforced, loads the valid seed
 fixture, then proves the negative fixtures fail (orphan references, bounds, enums, typed-id prefixes, STRICT types,
 RESTRICT deletes) and that the migration fixtures behave (empty -> v1, re-apply refused, pinned hash). MG-340: applies
 migration 0005 (request_journal) on top of v1 and checks version, indexing, constraints and its pinned hash.
@@ -16,22 +16,53 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DDL = ROOT / "src" / "workspace" / "schema" / "0001_initial.sql"
 DDL5 = ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql"
+DDL2 = ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql"
+DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-490
+DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  # MG-491
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
             "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-            "view_preferences"]
+            "view_preferences", "provider_budgets", "provider_attempts", "provider_audit", "transcript_settings",
+            "provider_transcripts"]
 
 
 def ddl_text():
     return DDL.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
+def ddl2_text():
+    return DDL2.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
+def ddl3_text():
+    return DDL3.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
 def fresh():
     con = sqlite3.connect(":memory:", isolation_level=None)
     con.execute("PRAGMA foreign_keys=ON")
-    con.executescript("BEGIN;" + ddl_text() + "COMMIT;")
+    con.executescript("BEGIN;" + ddl_text() + ddl2_text() + ddl3_text() + ddl4_text() + "COMMIT;")
     return con
+
+
+def ddl4_text():
+    return DDL4.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
+BDG = "bdg_0190163d-8694-739b-aea5-966c26f8ad9{}"
+PAT = "pat_0190163d-8694-739b-aea5-966c26f8ad9{}"
+TS = "2026-11-30T00:00:00.000Z"
+
+
+def budget_row(n, kind="session", parent=None, label="s", role=None, limit=0):
+    return ("INSERT INTO provider_budgets VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, 'USD', ?)",
+            (BDG.format(n), kind, parent, label, role, limit, TS))
+
+
+def attempt_row(n, session=1, state="reserved", dispatched=0, usage_known=0, inp=None, role_budget=None):
+    return ("INSERT INTO provider_attempts VALUES (?, ?, ?, 'r', 'prof', 'm', ?, ?, 10, 10, NULL, ?, ?, NULL, NULL, 0, '', ?, ?)",
+            (PAT.format(n), BDG.format(session), role_budget, state, dispatched, usage_known, inp, TS, TS))
 
 
 def seeded():
@@ -59,7 +90,7 @@ class SchemaOracle(unittest.TestCase):
         con = fresh()
         names = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
         self.assertTrue(set(REQUIRED) <= names, set(REQUIRED) - names)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)
         self.assertEqual(con.execute("PRAGMA application_id").fetchone()[0], 1296520011)
         for (sql,) in con.execute("select sql from sqlite_master where type='table'"):
             self.assertIn("STRICT", sql.upper())
@@ -156,8 +187,149 @@ class SchemaOracle(unittest.TestCase):
 
     def test_pinned_hash_matches(self):
         digest = hashlib.sha256(ddl_text().encode("utf-8")).hexdigest()
+        self.assertEqual(digest, "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
+                         "0001_initial.sql changed: add a new migration instead of editing a released one")
         self.assertIn(f'"{digest}"', SCHEMA_CPP.read_text(encoding="utf-8"),
                       "0001_initial.sql changed: add a new migration instead of editing a released one")
+        digest4 = hashlib.sha256(ddl4_text().encode("utf-8")).hexdigest()
+        self.assertIn(f'"{digest4}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0004_provider_transcripts.sql changed: add a new migration instead of editing a released one")
+        digest3 = hashlib.sha256(ddl3_text().encode("utf-8")).hexdigest()
+        self.assertEqual(digest3, "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9")
+        self.assertIn(f'"{digest3}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0003_provider_audit.sql changed: add a new migration instead of editing a released one")
+        digest2 = hashlib.sha256(ddl2_text().encode("utf-8")).hexdigest()
+        self.assertEqual(digest2, "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595")
+        self.assertIn(f'"{digest2}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0002_provider_budget.sql changed: add a new migration instead of editing a released one")
+
+    def test_v1_upgrades_to_v2(self):
+        con = sqlite3.connect(":memory:", isolation_level=None)
+        con.execute("PRAGMA foreign_keys=ON")
+        con.executescript("BEGIN;" + ddl_text() + "COMMIT;")
+        con.executescript("BEGIN;" + (FIX / "v1_seed.sql").read_text(encoding="utf-8") + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+        con.executescript("BEGIN;" + ddl2_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(con.execute("select count(*) from revisions").fetchone()[0], 2)  # v1 data kept
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_v2_upgrades_to_v3(self):
+        con = sqlite3.connect(":memory:", isolation_level=None)
+        con.execute("PRAGMA foreign_keys=ON")
+        con.executescript("BEGIN;" + ddl_text() + ddl2_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        con.executescript("BEGIN;" + ddl3_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)
+        con.executescript("BEGIN;" + ddl4_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)
+
+    def test_transcript_constraints(self):
+        con = fresh()
+        h = "a" * 64
+        con.execute("INSERT INTO provider_audit (session_label, role, provider_profile, provider_name, provider_kind, mock, model, "
+                    "request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, "
+                    "http_status, usage_known, created_at) VALUES ('s', 'r', 'p', 'm', 'offline', 1, 'm', '', ?, ?, ?, '[]', '', "
+                    "'completed', '', '', 0, 0, ?)", (h, h, h, TS))
+        later = "2026-12-30T00:00:00.000Z"
+        ins = "INSERT INTO provider_transcripts (audit_seq, scheme, ciphertext, ciphertext_sha256, plaintext_bytes, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        con.execute(ins, (1, "dpapi-user-v1", b"\x01\x02", h, 10, TS, later))
+        bad = {
+            "second transcript for one audit row": (1, "dpapi-user-v1", b"\x01", h, 1, TS, later),
+            "orphan audit row": (9, "dpapi-user-v1", b"\x01", h, 1, TS, later),
+            "unknown scheme": (1, "plain", b"\x01", h, 1, TS, later),
+            "empty ciphertext": (1, "dpapi-user-v1", b"", h, 1, TS, later),
+            "expiry not after creation": (1, "dpapi-user-v1", b"\x01", h, 1, TS, TS),
+            "plaintext too large": (1, "dpapi-user-v1", b"\x01", h, 1048577, TS, later),
+        }
+        for name, row in bad.items():
+            with self.subTest(case=name):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    con.execute(ins, row)
+        for days in (0, 366):
+            with self.assertRaises(sqlite3.DatabaseError):
+                con.execute("INSERT INTO transcript_settings VALUES (1, 1, ?, ?)", (days, TS))
+        con.execute("INSERT INTO transcript_settings VALUES (1, 0, 30, ?)", (TS,))
+        with self.assertRaises(sqlite3.DatabaseError):  # singleton
+            con.execute("INSERT INTO transcript_settings VALUES (2, 0, 30, ?)", (TS,))
+        with self.assertRaises(sqlite3.DatabaseError):  # RESTRICT: an audit row with a transcript cannot be deleted
+            con.execute("DELETE FROM provider_audit WHERE seq = 1")
+
+    def test_provider_audit_constraints(self):
+        con = seeded()
+        blob = con.execute("SELECT hash FROM blobs LIMIT 1").fetchone()[0]
+        rev = con.execute("SELECT id FROM revisions LIMIT 1").fetchone()[0]
+        h = "a" * 64
+        cols = ("session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, "
+                "request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, "
+                "input_tokens, output_tokens, result_hash, revision_id, created_at, linked_at")
+
+        def row(**kw):
+            base = dict(session_label="s", role="r", provider_profile="p", provider_name="mock", provider_kind="offline", mock=1,
+                        model="m", request_id="", schema_hash=h, request_hash=h, response_hash=h, tools="[]", stop_reason="",
+                        outcome="completed", failure_kind="", failure_code="", http_status=0, usage_known=0, input_tokens=None,
+                        output_tokens=None, result_hash=None, revision_id=None, created_at=TS, linked_at=None)
+            base.update(kw)
+            return base
+
+        def insert(r):
+            con.execute(f"INSERT INTO provider_audit ({cols}) VALUES ({', '.join('?' * 24)})", tuple(r[c.strip()] for c in cols.split(",")))
+
+        insert(row())
+        insert(row(result_hash=blob, revision_id=rev, linked_at=TS))
+        insert(row(outcome="refused", response_hash=None, failure_code="budget.persistent_refused"))
+        bad = {
+            "completed without response": row(response_hash=None),
+            "failed with response": row(outcome="failed"),
+            "bad outcome": row(outcome="sent"),
+            "link without time": row(result_hash=blob),
+            "revision without result": row(revision_id=rev),
+            "orphan result": row(result_hash="b" * 64, linked_at=TS),
+            "uppercase hash": row(request_hash="A" * 64),
+            "usage without flag": row(input_tokens=3),
+            "status out of range": row(http_status=1000),
+        }
+        for name, r in bad.items():
+            with self.subTest(case=name):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    insert(r)
+        with self.assertRaises(sqlite3.DatabaseError):  # RESTRICT: a linked result blob cannot be deleted
+            con.execute("DELETE FROM blobs WHERE hash = ?", (blob,))
+
+    def test_provider_budget_constraints(self):
+        def run(con, *rows):
+            con.execute("BEGIN")
+            try:
+                for sql, args in rows:
+                    con.execute(sql, args)
+                con.execute("COMMIT")
+            except sqlite3.DatabaseError:
+                con.execute("ROLLBACK")
+                raise
+
+        con = fresh()
+        run(con, budget_row(1), budget_row(2, "role", BDG.format(1), "s", "arranger", 3), attempt_row(1),
+            attempt_row(2, state="completed", dispatched=1, usage_known=1, inp=5, role_budget=BDG.format(2)))
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+        bad = {
+            "duplicate session label": [budget_row(3)],
+            "duplicate role budget": [budget_row(3, "role", BDG.format(1), "s", "arranger")],
+            "role without parent": [budget_row(3, "role", None, "s", "x")],
+            "session with role": [budget_row(3, "session", None, "t", "x")],
+            "negative limit": [budget_row(3, label="u", limit=-1)],
+            "orphan attempt": [attempt_row(3, session=9)],
+            "bad state": [attempt_row(3, state="sent")],
+            "dispatched flag": [attempt_row(3, state="dispatched", dispatched=0)],
+            "usage without flag": [attempt_row(3, usage_known=0, inp=7)],
+            "bad prefix": [("INSERT INTO provider_budgets VALUES (?, 'session', NULL, 'v', NULL, 0, 0, 0, 0, 'USD', ?)",
+                            ("brn_0190163d-8694-739b-aea5-966c26f8ad91", TS))],
+        }
+        for name, rows in bad.items():
+            with self.subTest(case=name):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    run(con, *rows)
+        with self.assertRaises(sqlite3.DatabaseError):  # RESTRICT: a budget with attempts cannot be deleted
+            con.execute("DELETE FROM provider_budgets WHERE id = ?", (BDG.format(1),))
 
 
 if __name__ == "__main__":

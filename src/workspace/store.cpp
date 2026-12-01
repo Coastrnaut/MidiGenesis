@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/store.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 
 namespace mg::ws {
@@ -126,6 +127,31 @@ std::optional<TaskStatus> taskStatusFromName(std::string_view n) { return fromTa
 std::optional<CandidateValidation> candidateValidationFromName(std::string_view n) { return fromTable(kValidations, n); }
 std::optional<ProposalStatus> proposalStatusFromName(std::string_view n) { return fromTable(kProposalStatuses, n); }
 std::optional<DecisionKind> decisionKindFromName(std::string_view n) { return fromTable(kDecisionKinds, n); }
+std::string_view budgetKindName(BudgetKind k) { return k == BudgetKind::Role ? "role" : "session"; }
+std::optional<BudgetKind> budgetKindFromName(std::string_view name) {
+    if (name == "session") return BudgetKind::Session;
+    if (name == "role") return BudgetKind::Role;
+    return std::nullopt;
+}
+std::string_view attemptStateName(AttemptState s) {
+    switch (s) {
+        case AttemptState::Reserved: return "reserved";
+        case AttemptState::Dispatched: return "dispatched";
+        case AttemptState::Completed: return "completed";
+        case AttemptState::FailedUnsent: return "failed_unsent";
+        case AttemptState::FailedSent: return "failed_sent";
+        case AttemptState::Uncertain: return "uncertain";
+        case AttemptState::Cancelled: return "cancelled";
+    }
+    return "reserved";
+}
+std::optional<AttemptState> attemptStateFromName(std::string_view name) {
+    for (AttemptState s : {AttemptState::Reserved, AttemptState::Dispatched, AttemptState::Completed, AttemptState::FailedUnsent,
+                           AttemptState::FailedSent, AttemptState::Uncertain, AttemptState::Cancelled})
+        if (attemptStateName(s) == name) return s;
+    return std::nullopt;
+}
+bool attemptStateOpen(AttemptState s) { return s == AttemptState::Reserved || s == AttemptState::Dispatched; }
 
 // ---------------- in-memory reference store ----------------
 
@@ -144,16 +170,23 @@ struct MemoryWorkspaceStore::State {
     BlobMap blobs;
     std::uint64_t maxSequence = 0;
     // MG-338
-    std::map<SessionId, SessionRecord> sessions;
+    std::map<SessionId, WorkspaceSessionRecord> sessions;
     std::map<TaskId, TaskRecord> tasks;
     std::map<CandidateId, CandidateRecord> candidates;
     std::map<ProposalId, ProposalRecord> proposals;
     std::vector<DecisionRecord> decisions;  // insertion order
     // MG-339
-    std::map<AttemptId, AttemptRecord> attempts;
+    std::map<AttemptId, AttemptRecord> taskAttempts;
     std::vector<AttemptId> attemptOrder;
     std::vector<ProposalId> proposalOrder;
     std::map<AttemptId, JournalEntry> journal;  // MG-340
+    std::vector<ProviderBudgetRecord> budgets;    // MG-485, creation order
+    std::vector<ProviderAttemptRecord> attempts;  // MG-485, creation order
+    std::vector<ProviderAuditRecord> audit;       // MG-490, sequence order
+    std::int64_t lastAuditSeq = 0;
+    std::optional<TranscriptSettingsRecord> transcriptSettings;  // MG-491
+    std::vector<ProviderTranscriptRecord> transcripts;
+    std::int64_t lastTranscriptSeq = 0;
 };
 
 namespace {
@@ -250,23 +283,145 @@ std::vector<EventRecord> newestEvents(const State& s, std::size_t limit) {
     return out;
 }
 
+std::optional<ProviderBudgetRecord> findBudget(const State& s, const BudgetId& id) {
+    for (const auto& b : s.budgets)
+        if (b.id == id) return b;
+    return std::nullopt;
+}
+std::optional<ProviderBudgetRecord> findSessionBudget(const State& s, std::string_view label) {
+    for (const auto& b : s.budgets)
+        if (b.kind == BudgetKind::Session && b.sessionLabel == label) return b;
+    return std::nullopt;
+}
+std::vector<ProviderBudgetRecord> findRoleBudgets(const State& s, const BudgetId& session) {
+    std::vector<ProviderBudgetRecord> out;
+    for (const auto& b : s.budgets)
+        if (b.kind == BudgetKind::Role && b.parent == session) out.push_back(b);
+    return out;
+}
+std::optional<ProviderAttemptRecord> findAttempt(const State& s, const ProviderAttemptId& id) {
+    for (const auto& a : s.attempts)
+        if (a.id == id) return a;
+    return std::nullopt;
+}
+std::vector<ProviderAttemptRecord> findAttempts(const State& s, const BudgetId& session) {
+    std::vector<ProviderAttemptRecord> out;
+    for (const auto& a : s.attempts)
+        if (a.sessionBudget == session) out.push_back(a);
+    return out;
+}
+std::vector<ProviderAttemptRecord> findOpenAttempts(const State& s) {
+    std::vector<ProviderAttemptRecord> out;
+    for (const auto& a : s.attempts)
+        if (attemptStateOpen(a.state)) out.push_back(a);
+    return out;
+}
+
+// Mirrors the CHECK constraints of migration 0002 so the reference store refuses what SQLite refuses.
+bool budgetRowValid(const ProviderBudgetRecord& b) {
+    const auto& l = b.limits;
+    if (b.id.isNull() || b.sessionLabel.empty() || b.sessionLabel.size() > 64) return false;
+    if (l.maxRequests < 0 || l.maxInputTokens < 0 || l.maxOutputTokens < 0 || l.maxCostMicros < 0) return false;
+    if (l.currency.empty() || l.currency.size() > 8) return false;
+    if (b.kind == BudgetKind::Session) return !b.parent && b.role.empty();
+    return b.parent && !b.role.empty() && b.role.size() <= 32;
+}
+bool attemptRowValid(const ProviderAttemptRecord& a) {
+    if (a.id.isNull() || a.role.empty() || a.role.size() > 32 || a.providerProfile.empty() || a.providerProfile.size() > 64) return false;
+    if (a.model.size() > 128 || a.failureCode.size() > 64) return false;
+    if (a.reservedInputTokens < 0 || a.reservedOutputTokens < 0 || (a.reservedCostMicros && *a.reservedCostMicros < 0)) return false;
+    if (!a.usageKnown && (a.inputTokens || a.outputTokens)) return false;
+    for (const auto* v : {&a.inputTokens, &a.outputTokens, &a.costMicros})
+        if (*v && **v < 0) return false;
+    if (a.state == AttemptState::Dispatched && !a.dispatched) return false;
+    return true;
+}
+
+std::vector<ProviderAuditRecord> auditWhere(const State& s, const std::function<bool(const ProviderAuditRecord&)>& keep,
+                                            std::size_t limit = static_cast<std::size_t>(-1)) {
+    std::vector<ProviderAuditRecord> out;
+    for (const auto& e : s.audit)
+        if (out.size() < limit && keep(e)) out.push_back(e);
+    return out;
+}
+std::optional<ProviderAuditRecord> findAudit(const State& s, std::int64_t seq) {
+    for (const auto& e : s.audit)
+        if (e.seq == seq) return e;
+    return std::nullopt;
+}
+
+std::optional<ProviderTranscriptRecord> findTranscript(const State& s, std::int64_t seq) {
+    for (const auto& t : s.transcripts)
+        if (t.info.seq == seq) return t;
+    return std::nullopt;
+}
+std::optional<TranscriptInfo> findTranscriptForAudit(const State& s, std::int64_t auditSeq) {
+    for (const auto& t : s.transcripts)
+        if (t.info.auditSeq == auditSeq) return t.info;
+    return std::nullopt;
+}
+std::vector<TranscriptInfo> transcriptInfos(const State& s) {
+    std::vector<TranscriptInfo> out;
+    for (const auto& t : s.transcripts) out.push_back(t.info);
+    return out;
+}
+std::vector<std::int64_t> expiredSeqs(const State& s, UtcTime now) {
+    std::vector<std::int64_t> out;
+    for (const auto& t : s.transcripts)
+        if (t.info.expiresAt <= now) out.push_back(t.info.seq);
+    return out;
+}
+
+#define MG_MEMORY_PROVIDER_READ_METHODS                                                                                \
+    Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return findBudget(st(), id); } \
+    Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view label) override {                       \
+        return findSessionBudget(st(), label);                                                                         \
+    }                                                                                                                  \
+    Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) override {                          \
+        return findRoleBudgets(st(), session);                                                                         \
+    }                                                                                                                  \
+    Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override {               \
+        return findAttempt(st(), id);                                                                                  \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) override {                    \
+        return findAttempts(st(), session);                                                                            \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return findOpenAttempts(st()); }   \
+    Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return findAudit(st(), seq); } \
+    Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) override {                        \
+        return auditWhere(st(), [](const ProviderAuditRecord&) { return true; }, limit);                              \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view label) override {                \
+        return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.sessionLabel == label; });                \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
+        return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.resultHash && *e.resultHash == hash; });  \
+    }                                                                                                                  \
+    Result<bool> candidateExists(const CandidateId& id) override { return st().candidates.count(id) != 0; } /* MG-338 */  \
+    Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return st().transcriptSettings; } \
+    Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return findTranscript(st(), seq); } \
+    Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return findTranscriptForAudit(st(), a); } \
+    Result<std::vector<TranscriptInfo>> transcriptList() override { return transcriptInfos(st()); }                  \
+    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return expiredSeqs(st(), now); }
+
 class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
+    MG_MEMORY_PROVIDER_READ_METHODS
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
     // MG-338
-    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
+    Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return findIn(st().tasks, id); }
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
     // MG-339
-    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().attempts, id); }
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().taskAttempts, id); }
     Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
             if (out.size() >= limit) break;
-            const auto& a = st().attempts.at(id);
+            const auto& a = st().taskAttempts.at(id);
             if (!state || a.state == *state) out.push_back(a);
         }
         return out;
@@ -276,7 +431,7 @@ public:
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
-            const auto& a = st().attempts.at(id);
+            const auto& a = st().taskAttempts.at(id);
             auto t = st().tasks.find(a.task);
             if (t != st().tasks.end() && t->second.session == session) out.push_back(a);
         }
@@ -310,23 +465,24 @@ private:
 class MemoryTransaction final : public StoreTransaction {
 public:
     MG_MEMORY_READ_METHODS
+    MG_MEMORY_PROVIDER_READ_METHODS
     MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }
     BlobStore& writeBlobs() override { return blobs_; }
     // MG-338
-    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
+    Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return findIn(st().tasks, id); }
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
     // MG-339
-    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().attempts, id); }
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().taskAttempts, id); }
     Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
             if (out.size() >= limit) break;
-            const auto& a = st().attempts.at(id);
+            const auto& a = st().taskAttempts.at(id);
             if (!state || a.state == *state) out.push_back(a);
         }
         return out;
@@ -336,7 +492,7 @@ public:
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
-            const auto& a = st().attempts.at(id);
+            const auto& a = st().taskAttempts.at(id);
             auto t = st().tasks.find(a.task);
             if (t != st().tasks.end() && t->second.session == session) out.push_back(a);
         }
@@ -373,18 +529,18 @@ public:
     }
     Status insertAttempt(const AttemptRecord& a) override {
         if (done_) return closed();
-        if (s_.attempts.count(a.id)) return fail("ws.store.constraint", "attempt id exists");
+        if (s_.taskAttempts.count(a.id)) return fail("ws.store.constraint", "attempt id exists");
         if (!s_.tasks.count(a.task)) return fail("ws.store.constraint", "attempt task does not exist");
         if (auto s = checkAttemptFields(a.reservedBudgetMicros, a.usage, a.responseHash); !s.ok()) return s;
-        s_.attempts.emplace(a.id, a);
+        s_.taskAttempts.emplace(a.id, a);
         s_.attemptOrder.push_back(a.id);
         return okStatus();
     }
     Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
                              const std::optional<std::string>& responseHash, UtcTime at) override {
         if (done_) return closed();
-        auto it = s_.attempts.find(id);
-        if (it == s_.attempts.end() || it->second.state != expected)
+        auto it = s_.taskAttempts.find(id);
+        if (it == s_.taskAttempts.end() || it->second.state != expected)
             return fail("ws.store.constraint", "attempt is missing or not " + std::string(dispatchStateName(expected)));
         if (auto s = checkAttemptFields(it->second.reservedBudgetMicros, usage, responseHash); !s.ok()) return s;
         it->second.state = next;
@@ -404,7 +560,7 @@ public:
         return okStatus();
     }
     // MG-338: the same referential and size rules as schema 0001.
-    Status insertSession(const SessionRecord& s) override {
+    Status insertSession(const WorkspaceSessionRecord& s) override {
         if (done_) return closed();
         if (s_.sessions.count(s.id)) return fail("ws.store.constraint", "session id exists");
         if (!hasBranch(s.branch)) return fail("ws.store.constraint", "session branch does not exist");
@@ -516,6 +672,101 @@ public:
         s_.events.push_back(e);
         return okStatus();
     }
+    Status insertProviderBudget(const ProviderBudgetRecord& b) override {
+        if (done_) return closed();
+        if (!budgetRowValid(b)) return fail("ws.store.constraint", "provider budget out of bounds");
+        for (const auto& x : s_.budgets) {
+            if (x.id == b.id) return fail("ws.store.constraint", "provider budget id exists");
+            if (b.kind == BudgetKind::Session && x.kind == BudgetKind::Session && x.sessionLabel == b.sessionLabel)
+                return fail("ws.store.constraint", "a session budget with this label exists");
+            if (b.kind == BudgetKind::Role && x.kind == BudgetKind::Role && x.parent == b.parent && x.role == b.role)
+                return fail("ws.store.constraint", "a budget for this role exists");
+        }
+        if (b.parent && !findBudget(s_, *b.parent)) return fail("ws.store.constraint", "parent budget does not exist");
+        s_.budgets.push_back(b);
+        return okStatus();
+    }
+    Status insertProviderAttempt(const ProviderAttemptRecord& a) override {
+        if (done_) return closed();
+        if (!attemptRowValid(a)) return fail("ws.store.constraint", "provider attempt out of bounds");
+        if (findAttempt(s_, a.id)) return fail("ws.store.constraint", "provider attempt id exists");
+        if (!findBudget(s_, a.sessionBudget) || (a.roleBudget && !findBudget(s_, *a.roleBudget)))
+            return fail("ws.store.constraint", "attempt references a missing budget");
+        s_.attempts.push_back(a);
+        return okStatus();
+    }
+    Status updateProviderAttempt(const ProviderAttemptRecord& a) override {
+        if (done_) return closed();
+        if (!attemptRowValid(a)) return fail("ws.store.constraint", "provider attempt out of bounds");
+        for (auto& x : s_.attempts)
+            if (x.id == a.id) {
+                x.state = a.state;
+                x.dispatched = a.dispatched;
+                x.usageKnown = a.usageKnown;
+                x.inputTokens = a.inputTokens;
+                x.outputTokens = a.outputTokens;
+                x.costMicros = a.costMicros;
+                x.overrun = a.overrun;
+                x.failureCode = a.failureCode;
+                x.updatedAt = a.updatedAt;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown provider attempt");
+    }
+    Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) override {
+        if (done_) return closed().error();
+        if (e.attempt && !findAttempt(s_, *e.attempt)) return fail("ws.store.constraint", "audit references a missing attempt").error();
+        if (e.resultHash || e.linkedAt) return fail("ws.store.constraint", "a new audit row carries no link").error();
+        ProviderAuditRecord row = e;
+        row.seq = ++s_.lastAuditSeq;
+        s_.audit.push_back(row);
+        return row.seq;
+    }
+    Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) override {
+        if (done_) return closed();
+        if (!s_.blobs.count(link.resultHash)) return fail("ws.store.constraint", "result blob missing");
+        if (link.revision && !s_.revisions.count(*link.revision)) return fail("ws.store.constraint", "revision missing");
+        if (link.candidate) return fail("ws.store.constraint", "candidate missing");
+        for (auto& e : s_.audit)
+            if (e.seq == seq) {
+                if (e.resultHash) return fail("ws.store.constraint", "audit row already linked");
+                e.resultHash = link.resultHash;
+                e.candidate = link.candidate;
+                e.revision = link.revision;
+                e.linkedAt = at;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown audit row");
+    }
+    Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
+        if (done_) return closed();
+        if (t.retentionDays < 1 || t.retentionDays > 365) return fail("ws.store.constraint", "retention must be 1..365 days");
+        s_.transcriptSettings = t;
+        return okStatus();
+    }
+    Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override {
+        if (done_) return closed().error();
+        if (!findAudit(s_, t.info.auditSeq)) return fail("ws.store.constraint", "transcript references a missing audit row").error();
+        if (findTranscriptForAudit(s_, t.info.auditSeq)) return fail("ws.store.constraint", "audit row already has a transcript").error();
+        if (t.ciphertext.empty() || t.ciphertext.size() > 2097152 || !(t.info.expiresAt > t.info.createdAt) ||
+            (t.info.scheme != "dpapi-user-v1" && t.info.scheme != "test-only-v1"))
+            return fail("ws.store.constraint", "transcript out of bounds").error();
+        ProviderTranscriptRecord row = t;
+        row.info.seq = ++s_.lastTranscriptSeq;
+        row.info.cipherBytes = static_cast<std::int64_t>(row.ciphertext.size());
+        s_.transcripts.push_back(std::move(row));
+        return s_.lastTranscriptSeq;
+    }
+    Status eraseTranscript(std::int64_t seq) override {
+        if (done_) return closed();
+        for (auto it = s_.transcripts.begin(); it != s_.transcripts.end(); ++it)
+            if (it->info.seq == seq) {
+                std::fill(it->ciphertext.begin(), it->ciphertext.end(), '\0');
+                s_.transcripts.erase(it);
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown transcript");
+    }
     Status commit() override {
         if (done_) return closed();
         done_ = true;
@@ -537,10 +788,10 @@ private:
             if (x.id == b) return true;
         return false;
     }
-    bool attemptExists(const AttemptId& id) const { return s_.attempts.count(id) != 0; }
+    bool attemptExists(const AttemptId& id) const { return s_.taskAttempts.count(id) != 0; }
     Status checkJournal(const JournalEntry& e) const {
-        if (!s_.attempts.count(e.attempt)) return fail("ws.store.constraint", "journal attempt does not exist");
-        if (e.retryOf && (!s_.attempts.count(*e.retryOf) || *e.retryOf == e.attempt))
+        if (!s_.taskAttempts.count(e.attempt)) return fail("ws.store.constraint", "journal attempt does not exist");
+        if (e.retryOf && (!s_.taskAttempts.count(*e.retryOf) || *e.retryOf == e.attempt))
             return fail("ws.store.constraint", "journal retry_of must name another existing attempt");
         if (e.requestDigest.size() != 64 ||
             !std::all_of(e.requestDigest.begin(), e.requestDigest.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }))

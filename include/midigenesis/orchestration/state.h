@@ -218,6 +218,9 @@ public:
     CommitResult approve(const Approval& approval);
     StateError reject(const std::string& pendingId);
     std::vector<PendingInfo> pending() const;
+    // MG-330: the staged result of a pending change (the snapshot its approval would install), or null when unknown
+    // or no longer pending. Read only: approval still goes through approve().
+    SnapshotPtr pendingResult(const std::string& pendingId) const;
     std::vector<RevisionRecord> history() const;
     const StateLimits& limits() const { return limits_; }
 

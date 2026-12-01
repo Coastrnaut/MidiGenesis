@@ -21,10 +21,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DDLS = [ROOT / "src" / "workspace" / "schema" / "0001_initial.sql",
+        ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql",  # MG-485
+        ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql",  # MG-490
+        ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql",  # MG-491
+        ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql"]  # MG-340
 SCHEMA_DIR = ROOT / "src" / "workspace" / "schema"
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-          "view_preferences", "request_journal"}
+          "view_preferences", "provider_budgets", "provider_attempts", "provider_audit",
+          "transcript_settings", "provider_transcripts", "request_journal"}
 
 
 def main() -> int:
@@ -47,6 +53,7 @@ def main() -> int:
     check(one("PRAGMA application_id") == 1296520011, "application_id mismatch")
     # Every migration file NNNN_*.sql is recorded with the SHA-256 of its LF-normalised text; user_version = highest.
     files = sorted(SCHEMA_DIR.glob("[0-9][0-9][0-9][0-9]_*.sql"))
+    check([f.name for f in files] == [d.name for d in DDLS], f"migration files {[f.name for f in files]} != DDLS")
     expected_migrations = [(int(f.name[:4]), hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()) for f in files]
     check(one("PRAGMA user_version") == expected_migrations[-1][0], "user_version is not the highest migration")
     check(one("PRAGMA integrity_check") == "ok", "integrity_check failed")

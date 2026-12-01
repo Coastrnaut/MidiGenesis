@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
     if (!head.ok()) return fail(head.error());
     IdGenerator& ids = processIdGenerator();
     const UtcTime t = utcNow();
-    SessionRecord s{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Collaborative, std::nullopt, "{}", SessionStatus::Active, t, t};
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Collaborative, std::nullopt, "{}", SessionStatus::Active, t, t};
     TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "melody", "bars 1-4", head->revision.id, "[]", "[]", "local-qwen", 9, 1,
                     TaskStatus::Running, "", t, t};
     AttemptRecord attempt{ids.next<IdKind::Attempt>().value(), task.id, DispatchState::Dispatched, 0, {}, std::nullopt, t, t};
