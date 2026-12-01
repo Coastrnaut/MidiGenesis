@@ -1188,3 +1188,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
 
 # Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
+
+# Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")

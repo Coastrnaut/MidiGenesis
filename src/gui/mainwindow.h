@@ -83,7 +83,7 @@ public:
     TrackMixerPanel* trackMixer() { return mixer_; }  // MG-516
     qt::MeterService* meters() { return meters_; }      // MG-517
     KeyAuditioner* keyAuditioner() { return keyAudition_; }       // MG-520
-    PianoKeyboardWidget* pianoKeyboard() { return keyboard_; }  // MG-520
+    KeyAuditionStrip* pianoKeyboard() { return keyboard_; }  // MG-520
     // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
     Status measureMeters();
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
@@ -183,7 +183,7 @@ private:
     TrackMixerPanel* mixer_ = nullptr;  // MG-516
     qt::MeterService* meters_ = nullptr;  // MG-517
     KeyAuditioner* keyAudition_ = nullptr;     // MG-520
-    PianoKeyboardWidget* keyboard_ = nullptr;  // MG-520
+    KeyAuditionStrip* keyboard_ = nullptr;  // MG-520
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;

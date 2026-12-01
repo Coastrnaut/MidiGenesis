@@ -169,6 +169,7 @@ Json toJson(const Composition& c) {
         e["locked"] = t.locked;
         e["muted"] = t.muted;
         e["solo"] = t.solo;
+        if (!t.group.empty()) e["group"] = t.group;  // MG-438: absent when unset (existing bytes unchanged)
         Json notes = Json::array();
         for (const auto& n : t.notes) {
             // compact positional form: [id,start,duration,pitch,velocity,articulation,locked,motif]
@@ -311,6 +312,8 @@ Result<Composition> compositionFromJson(const Json& raw) {
         tr.locked = t["locked"].asBool();
         tr.muted = t["muted"].asBool();
         tr.solo = t["solo"].asBool();
+        tr.group = t["group"].asString();
+        if (tr.group.size() > 64) return R::fail("schema.range", "track group longer than 64 bytes");
         for (const auto& n : t["notes"].asArray()) {
             const auto& a = n.asArray();
             if (a.size() < 5) return R::fail("schema.note", "note array too short");
