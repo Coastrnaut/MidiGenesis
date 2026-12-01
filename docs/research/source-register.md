@@ -5615,6 +5615,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-502: each cell shows raw value and units, normalized value, confidence and the registry explanation; unknown stays unknown; provenance names inputs, verified hashes, metric registry and style with a SHA-256 fingerprint; no aggregate score.
 - Informs: MG-502
 
+### Round 3 candidate annotations source (MG-503)
+
+**S891** Robert Sanderson, Paolo Ciccarese, Benjamin Young (editors), W3C (2017). *Web Annotation Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/annotation-model/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-503 research))
+
+- Claim (Section 3.2 (Bodies and Targets), Section 3.3.1 (creator), Section 3.3.5 (Motivation and Purpose)): An annotation relates zero or more bodies to one or more targets without changing the target; its creator names the agent responsible, and its motivation records why it was made, including commenting, bookmarking and tagging.
+- Method: Standards document (annotation data model).
+- Limitations / opposing findings: A web data model; it prescribes no storage, privacy or music semantics, and no local-only behaviour.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: A candidate annotation is a separate record about the candidate (its target), created by the person, holding three motivations - a comment (note), a bookmark (favourite) and tags - so the candidate and its music never change.
+- Alternatives: Store notes inside the content-addressed candidate record (rejected: changes its hash and the record); a free text file next to the song (rejected: not durable through the workspace service).
+- Test: tests/core_standalone/candidate_annotations_check.cpp (candidate record and music unchanged; versions; filters); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_candidate_annotation_panel.cpp
+- Decision: MG-503: annotations are person-only versioned records (annotation blob + candidate.annotation event) about a candidate with note, favourite and tags; latest wins; nothing musical is written; never part of a role context.
+- Informs: MG-503
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5805,6 +5819,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-460 | S822 (reused: S398, S622) |
 | MG-461 | S823 (reused: S310, S790, S821) |
 | MG-502 | S890 (reused: S310) |
+| MG-503 | S891 (reused: S310, S814) |
 
 ## Excluded candidates (not counted)
 

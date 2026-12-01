@@ -410,6 +410,7 @@ them to be non-empty.
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
 | S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
 | S890 | Guide to the expression of uncertainty in measurement (JCGM 100:2008) | full text | 2026-12-01 | MG-502 |
+| S891 | Web Annotation Data Model | official page | 2026-12-01 | MG-503 |
 
 ## URL equivalences
 
