@@ -4039,6 +4039,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.
 - Informs: MG-543
 
+**S754** Google, web.dev (living document (no date shown on the page)). *Measure performance with the RAIL model*. web.dev articles. DOI none; <https://web.dev/articles/rail>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.)
+
+- Claim (Animation (frame budget) and Response sections): At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).
+- Method: Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.
+- Limitations / opposing findings: Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.
+- Alternatives: Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).
+- Test: perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report
+- Decision: MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.
+- Informs: MG-544, MG-545
+
+**S755** Microsoft (living document (page updated 2025-12-13)). *Acquiring high-resolution time stamps*. Microsoft Learn, Win32 system information. DOI none; <https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.)
+
+- Claim (Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability): QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.
+- Method: Platform documentation.
+- Limitations / opposing findings: Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.
+- Alternatives: GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).
+- Test: perf.frame_budget_smoke; recorded report
+- Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
+- Informs: MG-544, MG-545
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |

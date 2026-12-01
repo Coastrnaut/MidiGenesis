@@ -16,6 +16,14 @@ if(Python3_EXECUTABLE)
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-542/baseline-run1.json"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-542/baseline-run2.json" --baseline)
     set_tests_properties(perf.studio_baseline_record PROPERTIES PASS_REGULAR_EXPRESSION "perf_baseline_check: OK n=2" TIMEOUT 120)
+    # MG-544: frame-budget report checker (fixtures) and the recorded native report of this host.
+    add_test(NAME perf.frame_budget_checker
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/frame_budget_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+    set_tests_properties(perf.frame_budget_checker PROPERTIES PASS_REGULAR_EXPRESSION "frame_budget_check: selftest OK cases=10" TIMEOUT 120)
+    add_test(NAME perf.frame_budget_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/frame_budget_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-544/frame-budget.json" --record)
+    set_tests_properties(perf.frame_budget_record PROPERTIES PASS_REGULAR_EXPRESSION "frame_budget_check: OK rows=18" TIMEOUT 120)
 endif()
 
 # MG-543: stress-case catalogue (Qt-free, every preset): counts, recorded fingerprints, bounds, SMF re-import.
@@ -50,6 +58,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/perf_baseline_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/studio_baseline_smoke.cmake")
         set_tests_properties(perf.studio_baseline_smoke PROPERTIES PASS_REGULAR_EXPRESSION "studio_baseline smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    # MG-544: frame budget under scroll/zoom/overlay (raster and, where a context exists, OpenGL); smoke on song160.
+    add_executable(frame_budget_bench tools/frame_budget_bench.cpp)
+    target_link_libraries(frame_budget_bench PRIVATE mg_gui Qt6::Widgets)
+    target_compile_definitions(frame_budget_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(frame_budget_bench)
+    if(Python3_EXECUTABLE)
+        add_test(NAME perf.frame_budget_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:frame_budget_bench>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/frame_budget_smoke_$<CONFIG>.json"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/frame_budget_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/frame_budget_smoke.cmake")
+        set_tests_properties(perf.frame_budget_smoke PROPERTIES PASS_REGULAR_EXPRESSION "frame_budget smoke: OK" TIMEOUT 900
             RUN_SERIAL TRUE
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()

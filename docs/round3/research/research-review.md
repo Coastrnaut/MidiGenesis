@@ -297,6 +297,8 @@ them to be non-empty.
 | S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
 | S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
 | S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
+| S754 | Measure performance with the RAIL model | official page | 2026-12-01 | MG-544, MG-545 |
+| S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545 |
 
 ## URL equivalences
 
