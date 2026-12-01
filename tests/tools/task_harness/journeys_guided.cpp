@@ -55,37 +55,6 @@ int mainVersions(Harness& h) {
     return hist.ok() ? static_cast<int>(hist.value().size()) : -1;
 }
 
-gui::ApprovalInboxPanel* inbox(Harness& h) {
-    return h.studio()->findChild<gui::ApprovalInboxPanel*>(QStringLiteral("approvalInboxPanel"));
-}
-
-// Clicks the row of the first inbox item matching `pred` (what the person reads in the list).
-bool selectItem(Harness& h, gui::ApprovalInboxPanel* panel, const std::function<bool(const orch::InboxItem&)>& pred, const QString& what) {
-    auto* tree = panel->findChild<QTreeWidget*>(QStringLiteral("approvalInboxList"));
-    const auto& items = panel->items();
-    for (int i = 0; i < static_cast<int>(items.size()); ++i) {
-        if (!pred(items[static_cast<std::size_t>(i)])) continue;
-        QTreeWidgetItem* row = tree->topLevelItem(i);
-        tree->scrollToItem(row);  // the person scrolls the list to the row (not counted)
-        Harness::settle();
-        h.click(tree->viewport(), tree->visualItemRect(row).center());
-        if (tree->currentItem() == row) {
-            h.ok(QString::fromStdString(items[static_cast<std::size_t>(i)].title()));
-            return true;
-        }
-        h.error(QStringLiteral("could not select %1").arg(what));
-        return false;
-    }
-    h.error(QStringLiteral("%1 is not waiting in the Approvals tab (%2 items)").arg(what).arg(items.size()));
-    return false;
-}
-
-void decide(Harness& h, gui::ApprovalInboxPanel* panel, bool approve, const QString& what) {
-    const int before = panel->itemCount();
-    h.click(panel->findChild<QPushButton*>(approve ? QStringLiteral("approvalInboxApprove") : QStringLiteral("approvalInboxReject")));
-    if (panel->itemCount() == before - 1) h.ok(panel->statusText());
-    else h.error(QStringLiteral("%1 not decided: %2").arg(what, panel->statusText()));
-}
 
 void guidedSetup(Harness& h) {
     g_guided = GuidedState{};
