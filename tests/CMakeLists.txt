@@ -254,6 +254,13 @@ target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
 add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-372: Qt-free retry policy check (failure classes, bounded linked attempt chains, explicit ambiguous retry, MG-493
+# pauses, persisted accounting on the memory store; mock providers only), every preset.
+add_executable(retry_policy_core_check core_standalone/retry_policy_check.cpp)
+target_link_libraries(retry_policy_core_check PRIVATE mg_core)
+mg_apply_flags(retry_policy_core_check)
+add_test(NAME core.retry_policy_standalone COMMAND retry_policy_core_check)
+set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
@@ -623,6 +630,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
     mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
     target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
+    mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
+    target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
