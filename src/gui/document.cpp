@@ -5,6 +5,7 @@
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -205,6 +206,48 @@ Status StudioDocument::recover() {
 }
 
 void StudioDocument::clearJournal() { if (!journalPath_.isEmpty()) RecoveryJournal(journalPath_.toStdString()).clear(); }
+
+StudioDocument::PlanStatus StudioDocument::planStatus() const {
+    PlanStatus s;
+    if (ws_) {
+        const auto v = ws::planViewOf(ws_->bridge->head().envelope);
+        s.state = qs(std::string(ws::planStateName(v.state)));
+        s.planText = qs(v.planText);
+        s.detachReason = qs(v.detachReason);
+        return s;
+    }
+    if (auto it = comp_.metadata.find(ws::kPlanMirrorKey); it != comp_.metadata.end()) {
+        s.state = QStringLiteral("legacy");
+        s.planText = qs(it->second);
+    }
+    return s;
+}
+
+bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    ws::CompileRequest req{source.toStdString(), seed, baseToken.toStdString(), label.toStdString()};
+    auto r = ws::compilePlan(*ws_->bridge, req);
+    if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+    ok();
+    emit changed();
+    return true;
+}
+
+Status StudioDocument::saveDraft(const QString& key, const QString& text) {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "drafts are kept only in a song workspace");
+    auto r = ws::saveDraft(*ws_->service, ws_->bridge->branch(), key.toStdString(), text.toStdString());
+    if (!r.ok()) return r.error();
+    return okStatus();
+}
+
+std::optional<QString> StudioDocument::draft(const QString& key) const {
+    if (!ws_) return std::nullopt;
+    auto b = ws::latestDrafts(*ws_->service, ws_->bridge->branch());
+    if (!b.ok()) return std::nullopt;
+    auto d = b->get(key.toStdString());
+    if (!d) return std::nullopt;
+    return qs(*d);
+}
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");

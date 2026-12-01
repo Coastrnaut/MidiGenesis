@@ -560,6 +560,7 @@
         "control:dockMgl/mglPreviewButton",
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
+        "control:dockMgl/mglSaveDraft",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -1902,6 +1903,20 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglSaveDraft",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save draft",
+      "tool_tip": "",
+      "accessible_name": "Save plan draft",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
       "hidden": false,
       "focusable": true
     },
@@ -3900,7 +3915,7 @@
     "menus": 7,
     "actions": 23,
     "docks": 14,
-    "controls": 181,
+    "controls": 182,
     "dialogs": 18
   }
 }

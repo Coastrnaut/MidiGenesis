@@ -72,6 +72,20 @@ public:
     // The bridge while attached (MG-328..MG-331 reuse it), else null.
     ws::DocumentBridge* bridge();
 
+    // ---- MG-328 plan semantics ----
+    struct PlanStatus {
+        QString state;         // none | attached | detached (workspace), legacy (plan text stored with the piece) | ""
+        QString planText;      // accepted (attached), reference (detached) or stored (legacy) plan text
+        QString detachReason;  // detached only
+    };
+    PlanStatus planStatus() const;
+    // Explicit compile of `source` prepared against `baseToken` (attached mode only): one mgl_compile version with the
+    // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
+    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
+    Status saveDraft(const QString& key, const QString& text);
+    std::optional<QString> draft(const QString& key) const;
+
 signals:
     void changed();
 

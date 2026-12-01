@@ -2600,6 +2600,17 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Decision: MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.
 - Informs: MG-327, MG-329
 
+**S522** Microsoft (LSP maintainers) (2022 (3.17, living page)). *Language Server Protocol Specification 3.17, Text Document Synchronization*. microsoft.github.io/language-server-protocol. No DOI; <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/>. Accessed 2026-11-30; verification: official page (Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).).
+
+- Claim (VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications): A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.
+- Limitations / opposing findings: Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.
+- Alternatives: Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).
+- Test: tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp
+- Decision: MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.
+- Informs: MG-328
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2809,6 +2820,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 
 | MG-327 | S520, S521, S523 |
 | MG-329 | S523 |
+| MG-328 | S522 |
 
 ## Excluded candidates (not counted)
 
