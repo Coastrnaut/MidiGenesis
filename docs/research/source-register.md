@@ -887,7 +887,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: New event types may be added.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: SSE parser ignores unknown events, accumulates input_json deltas parsed at block stop, treats error events as failure without applying partial output; cancellation aborts socket; fuzz + recorded-stream fixtures.
-- Informs: MG-168, MG-175, MG-177
+- Informs: MG-168, MG-175, MG-177, MG-371
 
 **S071** Anthropic (living document). *Errors; Rate limits*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/errors ; https://platform.claude.com/docs/en/api/rate-limits).
 
@@ -3655,7 +3655,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Alternatives: Auto-apply with undo (rejected: the canonical version would change before the person decided).
 - Test: tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp
 - Decision: MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).
-- Informs: MG-367, MG-370
+- Informs: MG-367, MG-370, MG-371
 
 **S681** Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens (2000). *A model for types and levels of human interaction with automation*. IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297. DOI 10.1109/3468.844354; <https://doi.org/10.1109/3468.844354>. Accessed 2026-12-01; verification: bibliographic record (Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.).
 
@@ -3706,6 +3706,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Test: tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp
 - Decision: MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.
 - Informs: MG-370
+
+### Round 3 session mode sources (MG-371)
+
+**S685** Microsoft (2026). *Cancellation in Managed Threads*. Microsoft Learn, .NET documentation (updated 2026). No DOI; <https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); introduction and the listening sections read.).
+
+- Claim (Introduction; 'Operation Cancellation Versus Object Cancellation'; 'Listening by Polling'; 'Listening by Registering a Callback'; 'Listening by Using a Wait Handle'): A token source issues one cancellation request to every copy of its token; listeners respond by polling, by registered callbacks (which should be fast and are used to unblock operations such as web requests) or by waiting on a handle; a cancelled token cannot be reset.
+- Limitations / opposing findings: .NET API documentation; MidiGenesis uses the equivalent C++20 standard facilities (S686), not .NET.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Cooperative cancellation with three listening styles stops every worker promptly without forcing unsafe termination.
+- Alternatives: A bare atomic flag (rejected: waits do not wake and providers are not told).
+- Test: tests/unit/test_cancellation.cpp
+- Decision: MG-371: one cancellation signal per session run reaches providers by callback, stream consumers by polling between events and waiting workers by an interruptible wait.
+- Informs: MG-371
+
+**S686** cppreference.com contributors (living document). *std::stop_token*. cppreference.com, C++ reference (thread support library). No DOI; <https://en.cppreference.com/w/cpp/thread/stop_token>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); page overview, member functions and notes read.).
+
+- Claim (Page overview; member functions stop_requested and stop_possible; notes on std::stop_callback and condition_variable_any interruptible waits): C++20 provides std::stop_token as a thread-safe view of a stop state owned by std::stop_source; std::stop_callback runs a function when a stop is requested; the token interrupts condition_variable_any waits.
+- Limitations / opposing findings: A reference site, not the ISO standard text; behaviour relied on is limited to the documented basics, exercised by tests on MSVC.
+- Provenance / licence: Reference paraphrased; nothing copied.
+- Design hypothesis: Standard primitives give a thread-safe, prompt signal without custom synchronization code.
+- Alternatives: A custom mutex and flag class (rejected: more code, same semantics).
+- Test: tests/unit/test_cancellation.cpp (wait ends within 1 s of cancel)
+- Decision: MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.
+- Informs: MG-371
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4036,6 +4060,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-368 | S682, S681 |
 | MG-369 | S683, S681 |
 | MG-370 | S684, S680 |
+| MG-371 | S685, S686, S070, S680 |
 
 ## Excluded candidates (not counted)
 
