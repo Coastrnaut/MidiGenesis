@@ -2,6 +2,9 @@
 #include "project_header_bar.h"
 #include "context_inspector.h"
 #include "notification_area.h"
+#include "offline_fallback_panel.h"
+#include "document.h"
+#include "midigenesis/workspace/service.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -398,6 +401,17 @@ void StudioShell::consolidateDocks() {
                 old->hide();
             }
         }
+    }
+    // MG-462: offline continuation of failed provider work, offered in the AI composer and chosen only by the person.
+    {
+        auto* fallback = new OfflineFallbackPanel(
+            [this]() -> ws::WorkspaceStore* {
+                auto* svc = w_->document() ? w_->document()->workspaceService() : nullptr;
+                return svc ? &svc->store() : nullptr;
+            },
+            composer);
+        fallback->setProperty("mgTab", QStringLiteral("offline_fallback"));
+        composer->addTab(fallback, tr("Offline fallback"));
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.
