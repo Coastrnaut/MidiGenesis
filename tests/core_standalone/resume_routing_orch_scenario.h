@@ -7,6 +7,7 @@
 
 #include "midigenesis/ai/failover_policy.h"
 #include "midigenesis/orchestration/resume_routing.h"
+#include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/workspace/provider_pause.h"
 #include "resume_routing_scenario.h"

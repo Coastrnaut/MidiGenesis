@@ -15,6 +15,7 @@
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/request_journal.h"
+#include "midigenesis/workspace/retry_policy.h"
 #include "midigenesis/workspace/service.h"
 
 namespace resume_routing {
@@ -369,6 +370,48 @@ inline std::string toolLoopFailures(const std::function<WorkspaceStore&()>& open
     return {};
 }
 
+// Edge cases (memory store hooks): a corrupt saved answer stops the resume with an integrity error and sends nothing;
+// a read-only workspace runs and records nothing; the ledger attempt of each send is recorded with its answer.
+inline std::string toolLoopEdges(MemoryWorkspaceStore& store) {
+    Ids ids;
+    RR_TRY(setup(store, ids));
+    ToolCounts counts;
+    const auto tools = loopTools(counts);
+    LoopMock mock("mock:qwen-local");
+    auto o = loopOptions();
+    int ledgerCalls = 0;
+    const ProviderAttemptId fakeAttempt = processIdGenerator().next<IdKind::ProviderAttempt>().value();
+    o.ledgerAttempt = [&]() -> std::optional<ProviderAttemptId> {
+        ++ledgerCalls;
+        return fakeAttempt;
+    };
+    o.recordLimit = 3;  // started, d1, a1: turn 1 answered and saved
+    auto first = runDurableToolLoop(store, ids.task, "edges", mock, loopRequest(), tools, o);
+    RR_CHECK(first.ok() && mock.calls == 1 && ledgerCalls == 1);
+    std::string answerHash;
+    for (const auto& e : loopEvents(store, ids.task)) {
+        if (e.kind != "toolloop.turn_answered") continue;
+        const auto p = mg::Json::parse(e.payload).value();
+        RR_CHECK(p["ledger_attempt"].asString() == fakeAttempt.str());
+        answerHash = p["answer"].asString();
+    }
+    RR_CHECK(!answerHash.empty());
+    // Read-only (e.g. a second instance): nothing is run, recorded or decided.
+    const auto before = loopEvents(store, ids.task).size();
+    store.setReadOnly(true);
+    auto ro = runDurableToolLoop(store, ids.task, "edges", mock, loopRequest(), tools, loopOptions());
+    RR_CHECK(!ro.ok() && ro.error().code == "ws.service.read_only" && mock.calls == 1);
+    auto roResolve = resolveUnknownTurn(store, ids.task, "edges", Resolution::Abandon, Actor::user(), false);
+    RR_CHECK(!roResolve.ok() && roResolve.error().code == "ws.service.read_only");
+    store.setReadOnly(false);
+    RR_CHECK(loopEvents(store, ids.task).size() == before);
+    // A corrupt saved answer: the resume stops with an integrity error; nothing is sent.
+    RR_CHECK(store.corruptBlobForTest(answerHash, "{\"schema\":\"tampered\"}"));
+    auto bad = runDurableToolLoop(store, ids.task, "edges", mock, loopRequest(), tools, loopOptions());
+    RR_CHECK(!bad.ok() && bad.error().code == "ws.toolloop.integrity" && mock.calls == 1 && counts.runs.empty());
+    return {};
+}
+
 // ---------------- US4: one charge across the journal and ledger views ----------------
 
 class CountingProvider : public ai::ModelProvider {
@@ -483,6 +526,85 @@ inline std::string linkedCharge(const std::function<WorkspaceStore&()>& open, co
         RR_CHECK(j->countedMicros == l->knownCostMicros && total.value() == l->knownCostMicros && total.value() == open1.value());
         RR_CHECK(mock.calls == 0);
     }
+    return {};
+}
+
+// A provider that fails with scripted failures first, then answers.
+class FlakyProvider : public CountingProvider {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (!failures.empty()) {
+            ++calls;
+            auto f = failures.front();
+            failures.erase(failures.begin());
+            auto r = ai::failedResponse(*this, f);
+            r.usage = {100, 0, 0, 0, true};
+            return r;
+        }
+        return CountingProvider::send(req);
+    }
+    std::vector<ai::ProviderFailure> failures;
+};
+
+// US4 with the MG-372 caller loop: every attempt of a retry chain is a linked ledger reservation adopted by the
+// workspace-budget layer, so each attempt is charged once and the layer never reserves on its own.
+inline std::string retryChainLinked(const std::function<WorkspaceStore&()>& open) {
+    Ids ids;
+    RR_TRY(setup(open(), ids));
+    WorkspaceStore& store = open();
+    DirectBudgetPort port(store);
+    RequestJournal journal(store);
+    RetryPolicy policy(journal);
+    ProviderBudgetLedger ledger(store);
+    ai::StructuredRequest req;
+    req.model = "mock-model";
+    req.system = "s";
+    req.turns = {{"user", "eight bars", {}, {}}};
+    req.maxTokens = 200;
+    FlakyProvider mock;
+    mock.failures = {ai::makeFailure(ai::FailureKind::ServerError, "http.503", "unavailable", 503)};
+    PersistentBudgetProvider layer(mock, port, BudgetBinding{kLabel, "melody", "pp_00112233aabbccdd", "mock-model"}, prices());
+    RetryRunOptions o;
+    o.ledger = RetryRunOptions::LedgerLink{&port, layer.reservationFor(req), [&](const ProviderAttemptId& id) { return layer.adoptReservation(id); }};
+    IntentInput first;
+    first.task = ids.task;
+    first.requestDigest = std::string(64, 'c');
+    // A linked run keeps no journal reservation of its own.
+    IntentInput own = first;
+    own.reserveMicros = 10;
+    auto refused = runWithRetryPolicy(policy, layer, req, own, o);
+    RR_CHECK(!refused.ok() && refused.error().code == "ws.journal.invalid" && mock.calls == 0);
+    auto run = runWithRetryPolicy(policy, layer, req, first, o);
+    RR_CHECK(run.ok() && run->succeeded && run->requestsSent == 2 && mock.calls == 2 && run->attempts.size() == 2);
+    auto rows = ledger.attempts(kLabel);
+    RR_CHECK(rows.ok() && rows->size() == 2);  // one ledger row per attempt: never a second reservation by the layer
+    {
+        auto rd = std::move(store.read()).take();
+        for (const auto& a : run->attempts) {
+            auto e = rd->journalEntry(a).value();
+            auto at = rd->attempt(a).value();
+            RR_CHECK(e && e->providerAttempt && at && at->reservedBudgetMicros == 0);
+        }
+    }
+    auto j = journal.budgetUsage(ids.session);
+    auto l = ledger.usage(kLabel);
+    auto total = journal.accountedMicros(ids.session, kLabel);
+    RR_CHECK(j.ok() && l.ok() && total.ok());
+    RR_CHECK(l->knownCostMicros > 0 && j->countedMicros == l->knownCostMicros && total.value() == l->knownCostMicros);
+
+    // A permanent failure: no retry; the successor's reservation is released at no charge.
+    FlakyProvider denied;
+    denied.failures = {ai::makeFailure(ai::FailureKind::Authentication, "http.401", "bad key", 401)};
+    PersistentBudgetProvider layer2(denied, port, BudgetBinding{kLabel, "melody", "pp_00112233aabbccdd", "mock-model"}, prices());
+    o.ledger->adopt = [&](const ProviderAttemptId& id) { return layer2.adoptReservation(id); };
+    first.requestDigest = std::string(64, 'd');
+    auto run2 = runWithRetryPolicy(policy, layer2, req, first, o);
+    RR_CHECK(run2.ok() && !run2->succeeded && denied.calls == 1 && run2->attempts.size() == 1);
+    auto l2 = ledger.usage(kLabel);
+    auto total2 = journal.accountedMicros(ids.session, kLabel);
+    auto j2 = journal.budgetUsage(ids.session);
+    RR_CHECK(l2.ok() && total2.ok() && j2.ok() && l2->openAttempts == 0);
+    RR_CHECK(total2.value() == l2->knownCostMicros && j2->countedMicros == l2->knownCostMicros);
     return {};
 }
 

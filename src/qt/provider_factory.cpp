@@ -78,7 +78,21 @@ std::string entryPointName(ProviderEntryPoint e) {
     return "unknown";
 }
 
+std::string retryOwnerName(RetryOwner o) { return o == RetryOwner::DurablePolicy ? "durable_policy" : "pipeline"; }
+
 // ---------------- ProviderChain ----------------
+Status ProviderChain::adoptReservation(const mg::ws::ProviderAttemptId& id) {
+    if (!persistentBudget_)
+        return Status::fail("factory.no_persistent_budget", "this chain has no workspace provider budget; there is no reservation to adopt");
+    return persistentBudget_->adoptReservation(id);
+}
+
+Result<mg::ws::ReservationRequest> ProviderChain::reservationFor(const mg::ai::StructuredRequest& req) const {
+    if (!persistentBudget_)
+        return Result<mg::ws::ReservationRequest>::fail("factory.no_persistent_budget", "this chain has no workspace provider budget");
+    return persistentBudget_->reservationFor(req);
+}
+
 ProviderChain::~ProviderChain() {
     // Destroy outermost first: every decorator holds a reference to the layer inside it.
     while (!owned_.empty()) owned_.pop_back();
@@ -150,6 +164,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     } else {
         limits.maxRateLimitRetries = 0;  // no entry point gains automatic retries from the shared pipeline
     }
+    // MG-494: one retry owner. Under the MG-372 durable policy the in-memory loop never retries (no doubled retries).
+    if (o.retryOwner == RetryOwner::DurablePolicy) {
+        if (limits.maxRateLimitRetries > 0)
+            return fail("factory.retry_owner",
+                        "the durable retry policy owns retries for this chain; in-pipeline automatic retries cannot be enabled as well");
+        limits.maxRateLimitRetries = 0;
+    }
     if (auto v = validateLimits(limits); !v) return v.error();
     const IsolationLimits isolation = o.isolation ? *o.isolation : IsolationLimits{};
     if (auto v = validateIsolationLimits(isolation); !v) return v.error();
@@ -217,6 +238,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
         persistentBudgetLayer = layer.get();
+        chain->persistentBudget_ = layer.get();
         push(std::move(layer), "persistent_budget");
     }
     if (o.failoverPolicy) {
@@ -238,6 +260,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
+        if (o.retryOwner == RetryOwner::DurablePolicy) {
+            RetryPolicy none;  // MG-177 loop disabled: one call per send
+            none.retryOn.clear();
+            none.maxRetries = 0;
+            b->setRetryPolicy(none);
+        }
+        chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");
     }
@@ -277,6 +306,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     rec.mockAdapter = mockAdapter;
     rec.consentRequired = consentRequired;
     rec.payloadBound = static_cast<bool>(o.payloadApproval);
+    rec.retryOwner = retryOwnerName(o.retryOwner);
     rec.consentSource = !consentRequired ? "none" : o.consentStore ? "gate" : "embedded";
     {
         std::lock_guard lock(m_);

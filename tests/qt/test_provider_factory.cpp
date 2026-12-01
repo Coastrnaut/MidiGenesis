@@ -14,7 +14,9 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/provider_pause.h"
+#include "midigenesis/workspace/retry_policy.h"
 #include "midigenesis/workspace/service.h"
+#include "../core_standalone/resume_routing_scenario.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -413,6 +415,104 @@ private slots:
         QVERIFY(chain.ok());
         QCOMPARE(chain.value()->send(simpleRequest()).failure.kind, FailureKind::RateLimited);
         QCOMPARE(seam.last->calls(), 1);  // no automatic retry: the request count of every entry point is unchanged
+    }
+
+    // MG-494 (b): exactly one retry owner. The pipeline's in-memory loop multiplies calls when enabled; a chain owned by
+    // the durable MG-372 policy makes one call per send and refuses to be built with in-pipeline retries.
+    void durablePolicyOwnsRetries() {
+        auto limited = failResponse(FailureKind::RateLimited, 429);
+        limited.failure.retryable = true;
+        limited.failure.retryAfterMs = 1;
+        BudgetLimits retrying;
+        retrying.maxRateLimitRetries = 2;
+        {
+            ProviderFactory f;
+            MockSeam seam{localCaps()};
+            seam.script = {limited};
+            seam.install(f);
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            o.budget = retrying;
+            auto chain = f.build(o);
+            QVERIFY(chain.ok());
+            QVERIFY(chain.value()->retryOwner() == RetryOwner::Pipeline);
+            QVERIFY(!chain.value()->send(simpleRequest()).ok);
+            QCOMPARE(seam.last->calls(), 3);  // what a doubled retry would multiply
+        }
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {limited};
+        seam.install(f);
+        std::vector<ChainRecord> records;
+        f.setObserver([&](const ChainRecord& r) { records.push_back(r); });
+        ProviderChainOptions nested;
+        nested.local = loopbackConfig();
+        nested.budget = retrying;
+        nested.retryOwner = RetryOwner::DurablePolicy;
+        auto refused = f.build(nested);
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("factory.retry_owner"));
+        QCOMPARE(seam.built, 0);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.retryOwner = RetryOwner::DurablePolicy;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QCOMPARE(records.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(records.front().retryOwner), QStringLiteral("durable_policy"));
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(seam.last->calls(), 1);
+        QCOMPARE(QString::fromStdString(chain.value()->adoptReservation(mg::ws::ProviderAttemptId{}).error().code),
+                 QStringLiteral("factory.no_persistent_budget"));
+    }
+
+    // MG-494 (a) + (b): an MG-372 retry chain through a factory chain with a workspace budget. Every attempt's ledger
+    // reservation is made first, linked by its journal intent and adopted by the chain's persistent budget layer, so the
+    // journal view, the ledger view and the single accounted total agree, with one adapter call per journal attempt.
+    void factoryChainChargesRetryChainOnce() {
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        resume_routing::Ids ids;
+        const std::string setupFailure = resume_routing::setup(*store, ids);
+        QVERIFY2(setupFailure.empty(), setupFailure.c_str());
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {failResponse(FailureKind::ServerError, 503), okResponse()};
+        seam.install(f);
+        auto port = std::make_shared<mg::ws::DirectBudgetPort>(*store);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.retryOwner = RetryOwner::DurablePolicy;
+        o.prices = resume_routing::prices();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{port, resume_routing::kLabel, "melody", "pp_00112233aabbccdd"};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        mg::ws::RequestJournal journal(*store);
+        mg::ws::RetryPolicy policy(journal);
+        const auto req = simpleRequest();
+        auto reservation = chain.value()->reservationFor(req);
+        QVERIFY(reservation.ok());
+        mg::ws::RetryRunOptions ro;
+        ro.ledger = mg::ws::RetryRunOptions::LedgerLink{port.get(), reservation.value(),
+                                                        [&](const mg::ws::ProviderAttemptId& id) { return chain.value()->adoptReservation(id); }};
+        mg::ws::IntentInput first;
+        first.task = ids.task;
+        first.requestDigest = std::string(64, 'e');
+        auto run = mg::ws::runWithRetryPolicy(policy, *chain.value(), req, first, ro);
+        QVERIFY2(run.ok(), run.ok() ? "" : run.error().message.c_str());
+        QVERIFY(run.value().succeeded);
+        QCOMPARE(run.value().attempts.size(), std::size_t(2));
+        QCOMPARE(seam.last->calls(), 2);  // one adapter call per journal attempt: retries are not doubled
+        mg::ws::ProviderBudgetLedger ledger(*store);
+        auto rows = ledger.attempts(resume_routing::kLabel);
+        QVERIFY(rows.ok());
+        QCOMPARE(rows.value().size(), std::size_t(2));
+        auto j = journal.budgetUsage(ids.session);
+        auto l = ledger.usage(resume_routing::kLabel);
+        auto total = journal.accountedMicros(ids.session, resume_routing::kLabel);
+        QVERIFY(j.ok() && l.ok() && total.ok());
+        QVERIFY(l.value().knownCostMicros > 0);
+        QCOMPARE(j.value().countedMicros, l.value().knownCostMicros);
+        QCOMPARE(total.value(), l.value().knownCostMicros);
     }
 
     void failoverOnlyOnUnusableKeys_data() {

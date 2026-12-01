@@ -22,6 +22,7 @@
 #include "midigenesis/ai/failover_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/request_journal.h"
 
 namespace mg::ws {
@@ -60,6 +61,9 @@ struct RetryRequest {
     std::int64_t reserveMicros = 0;
     std::optional<std::int64_t> budgetLimitMicros;
     bool billable = true;
+    // MG-494: a freshly reserved MG-485 ledger attempt that holds the successor's money (reserveMicros must then be 0):
+    // the successor intent links it and is charged once across the journal and ledger views.
+    std::optional<ProviderAttemptId> providerAttempt;
 };
 
 struct RetryStep {
@@ -134,6 +138,18 @@ struct RetryRunOptions {
     std::function<Status()> admit;
     // MG-371 cancellation: once stop is requested no further request is dispatched (code orch.retry.cancelled).
     std::optional<std::stop_token> stop;
+    // MG-494: one charge per attempt across both views when the provider is a factory chain with a workspace budget.
+    // Every attempt of the run (first and automatic retries) reserves its ledger attempt through `port`, its journal
+    // intent links that reservation (first.reserveMicros must be 0) and `adopt` hands the reservation to the chain's
+    // persistent budget layer immediately before the send, so the chain never reserves a second time. A successor
+    // reservation that is not used (no retry granted) is released at no charge. The chain must be built with
+    // RetryOwner::DurablePolicy so it makes no automatic retries of its own.
+    struct LedgerLink {
+        ProviderBudgetPort* port = nullptr;
+        ReservationRequest reservation;
+        std::function<Status(const ProviderAttemptId&)> adopt;
+    };
+    std::optional<LedgerLink> ledger;
 };
 // The caller-side loop: record `first` -> dispatch (one send per permit) -> on failure onFailure; repeats only for
 // RetryNow, reusing first's digest/reservation/limit/billable for every successor. Never sleeps. Errors: journal and
