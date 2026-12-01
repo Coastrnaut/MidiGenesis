@@ -1,0 +1,97 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4ca20fcdc8c3a488/build/windows-msvc
+      Start   4: core.orchestration_tasks
+      Start  24: core.orchestration_standalone
+      Start  89: core.result_ingestion
+      Start  90: core.candidate_store
+      Start  91: core.dependency_invalidation
+      Start  93: core.edit_sync
+      Start   6: core.orchestration_headers
+      Start 260: test_session_service
+      Start 342: test_composer_session
+      Start 328: test_candidate_store_sqlite
+      Start 319: test_session_sqlite
+      Start 379: test_session_workspace
+      Start 333: test_guided_sqlite
+      Start 114: test_candidate_store
+      Start 128: test_dependency_invalidation
+      Start 133: test_edit_sync
+ 1/46 Test #260: test_session_service .......................   Passed    0.44 sec
+ 2/46 Test #328: test_candidate_store_sqlite ................   Passed    0.34 sec
+ 3/46 Test #319: test_session_sqlite ........................   Passed    0.30 sec
+ 4/46 Test #114: test_candidate_store .......................   Passed    0.14 sec
+ 5/46 Test #128: test_dependency_invalidation ...............   Passed    0.08 sec
+      Start 329: test_collaborative_sqlite
+      Start  94: core.collaborative_mode
+      Start 118: test_collaborative_mode
+      Start  39: core.workspace_receipt_standalone
+      Start  40: core.workspace_intent_standalone
+ 6/46 Test   #4: core.orchestration_tasks ...................   Passed    1.53 sec
+ 7/46 Test  #89: core.result_ingestion ......................   Passed    1.05 sec
+ 8/46 Test  #90: core.candidate_store .......................   Passed    0.96 sec
+ 9/46 Test  #91: core.dependency_invalidation ...............   Passed    0.88 sec
+10/46 Test  #93: core.edit_sync .............................   Passed    0.80 sec
+11/46 Test   #6: core.orchestration_headers .................   Passed    0.75 sec
+12/46 Test #133: test_edit_sync .............................   Passed    0.29 sec
+      Start 239: test_orchestration_textures
+      Start  95: core.autonomous_mode
+      Start 126: test_critic_guided
+      Start  98: core.guided_mode
+      Start 637: core.workspace_session_record_standalone
+      Start  41: core.workspace_inflight_standalone
+      Start 142: test_guided_mode
+13/46 Test #118: test_collaborative_mode ....................   Passed    0.54 sec
+14/46 Test  #24: core.orchestration_standalone ..............   Passed    1.72 sec
+15/46 Test  #94: core.collaborative_mode ....................   Passed    0.59 sec
+16/46 Test  #39: core.workspace_receipt_standalone ..........   Passed    0.50 sec
+17/46 Test #239: test_orchestration_textures ................   Passed    0.37 sec
+18/46 Test #126: test_critic_guided .........................   Passed    0.24 sec
+      Start 255: test_result_ingestion
+      Start 107: test_autonomous_mode
+      Start  42: core.workspace_budget_link_standalone
+      Start 330: test_autonomous_sqlite
+      Start 326: test_budget_link_sqlite
+      Start 331: test_pause_resume_sqlite
+19/46 Test  #40: core.workspace_intent_standalone ...........   Passed    0.72 sec
+20/46 Test  #95: core.autonomous_mode .......................   Passed    0.59 sec
+21/46 Test  #98: core.guided_mode ...........................   Passed    0.46 sec
+22/46 Test #637: core.workspace_session_record_standalone ...   Passed    0.41 sec
+23/46 Test  #41: core.workspace_inflight_standalone .........   Passed    0.34 sec
+24/46 Test #255: test_result_ingestion ......................   Passed    0.25 sec
+25/46 Test #142: test_guided_mode ...........................   Passed    0.30 sec
+26/46 Test #107: test_autonomous_mode .......................   Passed    0.20 sec
+      Start  96: core.pause_resume
+      Start 241: test_pause_resume
+      Start  25: core.composer_workbench_standalone
+      Start  92: core.conflict_resolution
+      Start  97: core.cancellation
+      Start 113: test_cancellation
+      Start 120: test_composer_workbench_core
+      Start 121: test_conflict_resolution
+27/46 Test  #42: core.workspace_budget_link_standalone ......   Passed    0.84 sec
+28/46 Test #241: test_pause_resume ..........................   Passed    0.61 sec
+29/46 Test #333: test_guided_sqlite .........................   Passed    1.80 sec
+30/46 Test #330: test_autonomous_sqlite .....................   Passed    0.79 sec
+31/46 Test #326: test_budget_link_sqlite ....................   Passed    0.75 sec
+32/46 Test #331: test_pause_resume_sqlite ...................   Passed    0.71 sec
+33/46 Test #329: test_collaborative_sqlite ..................   Passed    1.59 sec
+34/46 Test #342: test_composer_session ......................   Passed    2.00 sec
+35/46 Test #379: test_session_workspace .....................   Passed    1.85 sec
+      Start 172: test_mcp_role_ingestion
+      Start 230: test_orch_lead_composer
+      Start 332: test_cancellation_sqlite
+36/46 Test  #96: core.pause_resume ..........................   Passed    0.77 sec
+37/46 Test  #25: core.composer_workbench_standalone .........   Passed    0.53 sec
+38/46 Test  #92: core.conflict_resolution ...................   Passed    0.32 sec
+39/46 Test  #97: core.cancellation ..........................   Passed    0.24 sec
+40/46 Test #113: test_cancellation ..........................   Passed    0.21 sec
+41/46 Test #120: test_composer_workbench_core ...............   Passed    0.19 sec
+42/46 Test #121: test_conflict_resolution ...................   Passed    0.14 sec
+43/46 Test #172: test_mcp_role_ingestion ....................   Passed    0.08 sec
+44/46 Test #332: test_cancellation_sqlite ...................   Passed    0.07 sec
+45/46 Test #230: test_orch_lead_composer ....................   Passed    0.18 sec
+      Start 343: test_composer_workbench
+46/46 Test #343: test_composer_workbench ....................   Passed    0.76 sec
+
+100% tests passed out of 46
+
+Total Test time (real) =   4.11 sec

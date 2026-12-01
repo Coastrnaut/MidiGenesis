@@ -24,8 +24,8 @@ struct Fixture {
     }
 };
 TaskGraph plan3() { return planSongDag({{"intro", 1, 4}, {"verse", 5, 12}, {"chorus", 13, 20}}).value(); }
-SessionConfig config(ws::SessionMode mode = ws::SessionMode::Collaborative, std::string branch = "draft-1") {
-    SessionConfig c;
+DurableSessionConfig config(ws::SessionMode mode = ws::SessionMode::Collaborative, std::string branch = "draft-1") {
+    DurableSessionConfig c;
     c.mode = mode;
     c.branch = std::move(branch);
     c.brief = "A bright pop song in G major, about 100 bpm, with a hopeful chorus.";
@@ -45,7 +45,7 @@ Status move(SessionService& svc, const ws::SessionId& sid, const std::string& ke
     return okStatus();
 }
 std::string fingerprint(const SessionView& v) {
-    std::string s = std::string(ws::sessionModeName(v.record.mode)) + "|" + v.record.branch.str() + "|" + std::string(sessionStageName(v.stage)) + "|" +
+    std::string s = std::string(ws::sessionModeName(v.record.mode)) + "|" + v.record.branch.str() + "|" + std::string(durableSessionStageName(v.stage)) + "|" +
                     std::string(ws::sessionStatusName(v.record.status)) + "|" + v.brief + "|" + std::to_string(v.checkpointSeconds) + "|" +
                     std::to_string(v.maxRevisionRounds) + "|" + std::to_string(v.seed) + "|" + v.graph.toJson().dump();
     for (const auto& t : v.tasks) {
@@ -61,10 +61,10 @@ class TestSessionService : public QObject {
     Q_OBJECT
 private slots:
     void stageNames() {
-        for (auto s : {SessionStage::Plan, SessionStage::Foundation, SessionStage::Sections, SessionStage::Arrangement, SessionStage::Review,
-                       SessionStage::Approval, SessionStage::Done})
-            QCOMPARE(sessionStageFromName(sessionStageName(s)), std::optional<SessionStage>(s));
-        QVERIFY(!sessionStageFromName("mixing"));
+        for (auto s : {DurableSessionStage::Plan, DurableSessionStage::Foundation, DurableSessionStage::Sections, DurableSessionStage::Arrangement, DurableSessionStage::Review,
+                       DurableSessionStage::Approval, DurableSessionStage::Done})
+            QCOMPARE(durableSessionStageFromName(durableSessionStageName(s)), std::optional<DurableSessionStage>(s));
+        QVERIFY(!durableSessionStageFromName("mixing"));
     }
 
     // US1 / SC-001: create then load is equal on every field.
@@ -75,7 +75,7 @@ private slots:
         QVERIFY2(created.ok(), created.ok() ? "" : created.error().message.c_str());
         const auto& v = created.value();
         QCOMPARE(v.tasks.size(), std::size_t{16});
-        QCOMPARE(v.stage, SessionStage::Plan);
+        QCOMPARE(v.stage, DurableSessionStage::Plan);
         QCOMPARE(v.record.status, ws::SessionStatus::Active);
         QCOMPARE(v.record.mode, ws::SessionMode::Collaborative);
         QVERIFY(v.record.briefHash.has_value());
@@ -175,7 +175,7 @@ private slots:
                  std::string("orch.session.not_found"));
         // Read-only store refuses writes.
         f.store.setReadOnly(true);
-        QVERIFY(!svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
+        QVERIFY(!svc.setStage(sid, DurableSessionStage::Foundation, TaskActor::systemActor()).ok());
         f.store.setReadOnly(false);
     }
 
@@ -184,13 +184,13 @@ private slots:
         SessionService svc(f.store, f.ids);
         const auto sid = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
         // Stage: system one step forward only; user any.
-        QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
-        QCOMPARE(svc.setStage(sid, SessionStage::Review, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
-        QCOMPARE(svc.setStage(sid, SessionStage::Plan, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
-        QCOMPARE(svc.setStage(sid, SessionStage::Sections, TaskActor::agent("coordinator")).error().code, std::string("orch.session.actor"));
-        QVERIFY(svc.setStage(sid, SessionStage::Review, TaskActor::user()).ok());
-        QVERIFY(svc.setStage(sid, SessionStage::Plan, TaskActor::user()).ok());
-        QCOMPARE(svc.load(sid).value().stage, SessionStage::Plan);
+        QVERIFY(svc.setStage(sid, DurableSessionStage::Foundation, TaskActor::systemActor()).ok());
+        QCOMPARE(svc.setStage(sid, DurableSessionStage::Review, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
+        QCOMPARE(svc.setStage(sid, DurableSessionStage::Plan, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
+        QCOMPARE(svc.setStage(sid, DurableSessionStage::Sections, TaskActor::agent("coordinator")).error().code, std::string("orch.session.actor"));
+        QVERIFY(svc.setStage(sid, DurableSessionStage::Review, TaskActor::user()).ok());
+        QVERIFY(svc.setStage(sid, DurableSessionStage::Plan, TaskActor::user()).ok());
+        QCOMPARE(svc.load(sid).value().stage, DurableSessionStage::Plan);
         // Mode: user only; main branch requires guided (draft target here, so any mode).
         QCOMPARE(svc.setMode(sid, ws::SessionMode::Autonomous, TaskActor::systemActor()).error().code, std::string("orch.session.actor"));
         QVERIFY(svc.setMode(sid, ws::SessionMode::Autonomous, TaskActor::user()).ok());
@@ -214,7 +214,7 @@ private slots:
         QCOMPARE(cancelled.record.status, ws::SessionStatus::Cancelled);
         for (const auto& t : cancelled.tasks) QCOMPARE(t.state, TaskState::Cancelled);
         QCOMPARE(move(svc, sid, "harmony@song", TaskState::Ready, TaskActor::user()).error().code, std::string("orch.session.closed"));
-        QCOMPARE(svc.setStage(sid, SessionStage::Done, TaskActor::user()).error().code, std::string("orch.session.closed"));
+        QCOMPARE(svc.setStage(sid, DurableSessionStage::Done, TaskActor::user()).error().code, std::string("orch.session.closed"));
         QCOMPARE(svc.cancel(sid, TaskActor::user(), "again").error().code, std::string("orch.session.closed"));
         // A session whose tasks are all final completes.
         const auto empty = svc.create(config(), TaskGraph{}, TaskActor::user()).value().record.id;

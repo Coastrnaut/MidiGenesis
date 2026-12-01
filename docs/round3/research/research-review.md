@@ -311,6 +311,13 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S680 | Principles of Mixed-Initiative User Interfaces | full text | 2026-12-01 | MG-367, MG-370, MG-371 |
+| S681 | A model for types and levels of human interaction with automation | bibliographic record | 2026-12-01 | MG-367, MG-368, MG-369 |
+| S682 | About protected branches | official page | 2026-12-01 | MG-368 |
+| S683 | Building effective agents | official page | 2026-12-01 | MG-369 |
+| S684 | Sagas | full text | 2026-12-01 | MG-370 |
+| S685 | Cancellation in Managed Threads | official page | 2026-12-01 | MG-371 |
+| S686 | std::stop_token | official page | 2026-12-01 | MG-371 |
 
 ## URL equivalences
 

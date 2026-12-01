@@ -31,6 +31,12 @@ target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
 add_test(NAME core.role_tools COMMAND role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
+add_executable(orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
+target_link_libraries(orchestration_headers_check PRIVATE mg_core)
+mg_apply_flags(orchestration_headers_check)
+add_test(NAME core.orchestration_headers COMMAND orchestration_headers_check)
+set_tests_properties(core.orchestration_headers PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_headers_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
@@ -545,6 +551,41 @@ mg_apply_flags(edit_sync_check)
 add_test(NAME core.edit_sync COMMAND edit_sync_check)
 set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
 
+# MG-368: Qt-free collaborative mode check (every preset incl. core-only).
+add_executable(collaborative_mode_check core_standalone/collaborative_mode_check.cpp)
+target_link_libraries(collaborative_mode_check PRIVATE mg_core)
+mg_apply_flags(collaborative_mode_check)
+add_test(NAME core.collaborative_mode COMMAND collaborative_mode_check)
+set_tests_properties(core.collaborative_mode PROPERTIES PASS_REGULAR_EXPRESSION "collaborative_mode_check: OK")
+
+# MG-369: Qt-free autonomous mode check (every preset incl. core-only).
+add_executable(autonomous_mode_check core_standalone/autonomous_mode_check.cpp)
+target_link_libraries(autonomous_mode_check PRIVATE mg_core)
+mg_apply_flags(autonomous_mode_check)
+add_test(NAME core.autonomous_mode COMMAND autonomous_mode_check)
+set_tests_properties(core.autonomous_mode PROPERTIES PASS_REGULAR_EXPRESSION "autonomous_mode_check: OK")
+
+# MG-370: Qt-free pause and resume check (every preset incl. core-only).
+add_executable(pause_resume_check core_standalone/pause_resume_check.cpp)
+target_link_libraries(pause_resume_check PRIVATE mg_core)
+mg_apply_flags(pause_resume_check)
+add_test(NAME core.pause_resume COMMAND pause_resume_check)
+set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
+
+# MG-371: Qt-free cancellation check (every preset incl. core-only).
+add_executable(cancellation_check core_standalone/cancellation_check.cpp)
+target_link_libraries(cancellation_check PRIVATE mg_core)
+mg_apply_flags(cancellation_check)
+add_test(NAME core.cancellation COMMAND cancellation_check)
+set_tests_properties(core.cancellation PROPERTIES PASS_REGULAR_EXPRESSION "cancellation_check: OK")
+
+# MG-367: Qt-free guided mode check (every preset incl. core-only).
+add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
+target_link_libraries(guided_mode_check PRIVATE mg_core)
+mg_apply_flags(guided_mode_check)
+add_test(NAME core.guided_mode COMMAND guided_mode_check)
+set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
@@ -629,6 +670,21 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
     mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
     target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
+    # MG-368: collaborative mode on real files across close and reopen.
+    mg_add_qtest(test_collaborative_sqlite workspace_qt/test_collaborative_sqlite.cpp)
+    target_link_libraries(test_collaborative_sqlite PRIVATE mg_workspace_qt)
+    # MG-369: autonomous mode on real files across close and reopen.
+    mg_add_qtest(test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
+    target_link_libraries(test_autonomous_sqlite PRIVATE mg_workspace_qt)
+    # MG-370: pause and resume on real files across close and reopen.
+    mg_add_qtest(test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
+    target_link_libraries(test_pause_resume_sqlite PRIVATE mg_workspace_qt)
+    # MG-371: cancellation on real files across close and reopen.
+    mg_add_qtest(test_cancellation_sqlite workspace_qt/test_cancellation_sqlite.cpp)
+    target_link_libraries(test_cancellation_sqlite PRIVATE mg_workspace_qt)
+    # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
+    mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
+    target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
