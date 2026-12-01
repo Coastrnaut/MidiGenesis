@@ -123,10 +123,11 @@ int main() {
     // Read-only proof: everything identical before/after.
     auto headsOf = [&] {
         std::vector<std::string> v;
-        for (const auto& br : svc.branches().value()) v.push_back(br.name + "=" + (br.head ? br.head->str() : ""));
+        auto all = svc.branches().take(); for (const auto& br : all) v.push_back(br.name + "=" + (br.head ? br.head->str() : ""));
         return v;
     };
     const auto headsBefore = headsOf();
+    CHECK(headsBefore.size() == 4);  // main, two candidate drafts, the person-made alternative
     const auto histBefore = svc.history("main", 1000).value().size();
     const auto cpBefore = svc.latestCheckpoint("main").value()->record.id.str();
 

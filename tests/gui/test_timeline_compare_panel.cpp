@@ -72,10 +72,11 @@ private slots:
         }
         auto heads = [&] {
             QStringList v;
-            for (const auto& b : svc->branches().value()) v << QString::fromStdString(b.name + "=" + (b.head ? b.head->str() : ""));
+            auto all = svc->branches().take(); for (const auto& b : all) v << QString::fromStdString(b.name + "=" + (b.head ? b.head->str() : ""));
             return v;
         };
         const QStringList h0 = heads();
+        QCOMPARE(h0.size(), 2);
         const auto n0 = svc->history("main", 1000).value().size();
         const std::string song0 = dump(doc.comp());
         const QString token0 = doc.revisionToken();

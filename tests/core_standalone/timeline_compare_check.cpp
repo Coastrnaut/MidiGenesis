@@ -143,10 +143,11 @@ int main() {
         if (!cm.ok()) { std::fprintf(stderr, "%s: %s\n", cm.error().code.c_str(), cm.error().message.c_str()); return 1; }
         auto heads = [&] {
             std::vector<std::string> v;
-            for (const auto& b : svc.branches().value()) v.push_back(b.name + "=" + (b.head ? b.head->str() : ""));
+            auto all = svc.branches().take(); for (const auto& b : all) v.push_back(b.name + "=" + (b.head ? b.head->str() : ""));
             return v;
         };
         const auto h0 = heads();
+        CHECK(h0.size() == 2);
         const auto n0 = svc.history("main", 1000).value().size();
         const auto c0 = svc.latestCheckpoint("main").value();
         auto w = compareVersions(svc, "main", "template/pop-2");
