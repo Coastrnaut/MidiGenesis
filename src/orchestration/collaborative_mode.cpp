@@ -271,6 +271,7 @@ Result<CollaborativeStatus> CollaborativeMode::status(const ws::SessionId& sessi
     auto staged = sessionStagings(*reader.value(), session);
     if (!staged.ok()) return staged.error();
     st.staged = std::move(staged).take();
+    reader.value().reset();  // one open read at a time: release it before listing candidates
     for (const auto& t : v.tasks) {
         if (t.state != TaskState::WaitingApproval) continue;
         auto cs = listCandidates(*song_, t.record.id);

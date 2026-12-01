@@ -8656,7 +8656,8 @@
       "test": "tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests",
       "informs": [
         "MG-367",
-        "MG-368"
+        "MG-368",
+        "MG-369"
       ]
     },
     {
@@ -8682,6 +8683,31 @@
       "test": "tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp",
       "informs": [
         "MG-368"
+      ]
+    },
+    {
+      "id": "S683",
+      "category": "api-spec",
+      "title": "Building effective agents",
+      "authors": "Erik Schluntz, Barry Zhang (Anthropic)",
+      "year": "2024",
+      "venue": "Anthropic Engineering, 19 December 2024",
+      "doi": "none",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-369 research); section 'Agents' read.",
+      "method": "Practitioner guidance from building agent systems; not a controlled study.",
+      "locator": "Section 'Agents' (under 'Building blocks, workflows, and agents')",
+      "claim": "Agents commonly include stopping conditions such as a maximum number of iterations to keep control, may pause at checkpoints for human feedback, cost more and can compound errors when autonomous, and should be tested in sandboxed environments with guardrails.",
+      "limitations": "General guidance for LLM agents, not music software; no numeric limits are recommended.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "decision": "MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.",
+      "design_hypothesis": "Explicit stopping conditions plus a sandboxed draft keep an autonomous run bounded and reviewable.",
+      "alternatives": "Unbounded runs with after-the-fact review (rejected: no unauthorized spending).",
+      "test": "tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp",
+      "informs": [
+        "MG-369"
       ]
     }
   ],
@@ -10545,6 +10571,12 @@
     "MG-368": {
       "sources": [
         "S682",
+        "S681"
+      ]
+    },
+    "MG-369": {
+      "sources": [
+        "S683",
         "S681"
       ]
     }

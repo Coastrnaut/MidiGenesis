@@ -534,6 +534,13 @@ mg_apply_flags(collaborative_mode_check)
 add_test(NAME core.collaborative_mode COMMAND collaborative_mode_check)
 set_tests_properties(core.collaborative_mode PROPERTIES PASS_REGULAR_EXPRESSION "collaborative_mode_check: OK")
 
+# MG-369: Qt-free autonomous mode check (every preset incl. core-only).
+add_executable(autonomous_mode_check core_standalone/autonomous_mode_check.cpp)
+target_link_libraries(autonomous_mode_check PRIVATE mg_core)
+mg_apply_flags(autonomous_mode_check)
+add_test(NAME core.autonomous_mode COMMAND autonomous_mode_check)
+set_tests_properties(core.autonomous_mode PROPERTIES PASS_REGULAR_EXPRESSION "autonomous_mode_check: OK")
+
 # MG-367: Qt-free guided mode check (every preset incl. core-only).
 add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
 target_link_libraries(guided_mode_check PRIVATE mg_core)
@@ -625,6 +632,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-368: collaborative mode on real files across close and reopen.
     mg_add_qtest(test_collaborative_sqlite workspace_qt/test_collaborative_sqlite.cpp)
     target_link_libraries(test_collaborative_sqlite PRIVATE mg_workspace_qt)
+    # MG-369: autonomous mode on real files across close and reopen.
+    mg_add_qtest(test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
+    target_link_libraries(test_autonomous_sqlite PRIVATE mg_workspace_qt)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
