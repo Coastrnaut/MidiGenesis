@@ -1654,7 +1654,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
-- Informs: MG-304, MG-310, MG-313, MG-441
+- Informs: MG-304, MG-310, MG-313, MG-441, MG-444
 
 **S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
 
@@ -3230,6 +3230,20 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Informs: MG-443
 
 
+### Round 3 agent overlay sources (MG-444)
+
+**S622** Katie Sherwin, Nielsen Norman Group (2014). *Progress Indicators Make a Slow System Less Insufferable*. nngroup.com. No DOI; <https://www.nngroup.com/articles/progress-indicators/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-444 research).).
+
+- Claim (Wait-Animation Progress Indicators (looped vs percent-done); Conclusion): Percent-done indicators suit long waits, and a count of processed items (for example 3 of 50) helps users judge progress when step durations vary; inaccurate time estimates damage credibility, and indicators that race ahead then stall frustrate users.
+- Limitations / opposing findings: About waiting for system operations, not about AI task status; guidance, not experimental evidence.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Exact counts and stored states keep the overlay credible where an estimated percentage would mislead.
+- Alternatives: Per-task percentage or estimated remaining time (rejected: no measured basis; violates the acceptance gate).
+- Test: tests/core_standalone/agent_overlay_check.cpp (no '%' in any text; counts equal hand-computed values)
+- Decision: MG-444: the agent overlay shows stored status words and exact counts (proposals, candidates, notes added/removed/changed) and never a percentage, progress bar or time estimate, because agent work has no measured duration.
+- Informs: MG-444
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3481,6 +3495,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-441 | S062, S310 |
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |
+| MG-444 | S622, S310 |
 
 ## Excluded candidates (not counted)
 

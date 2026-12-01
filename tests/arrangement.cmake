@@ -58,3 +58,11 @@ target_link_libraries(region_locks_check PRIVATE mg_core)
 mg_apply_flags(region_locks_check)
 add_test(NAME core.region_locks COMMAND region_locks_check)
 set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
+
+# MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
+# task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
+add_executable(agent_overlay_check core_standalone/agent_overlay_check.cpp)
+target_link_libraries(agent_overlay_check PRIVATE mg_core)
+mg_apply_flags(agent_overlay_check)
+add_test(NAME core.agent_overlay COMMAND agent_overlay_check)
+set_tests_properties(core.agent_overlay PROPERTIES PASS_REGULAR_EXPRESSION "agent_overlay_check: OK" TIMEOUT 300)
