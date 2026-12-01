@@ -37,7 +37,9 @@ public:
     bool isPlaying();
     int renderCount() const { return renders_; }
     const std::vector<transport::TransportEvent>& events() const { return state_.events(); }
-    // A short human description, e.g. "Playing: song" or "Paused: candidate audition (cand-2)".
+    // MG-513: the playhead as bar/beat/tick of the loaded material's tempo and meter map (not the live document).
+    MusicalPosition musicalPosition();
+    // A short human description, e.g. "Playing: song at 3.1.0" or "Paused: candidate audition (p2) at 1.2.0".
     QString describe();
 
 signals:
@@ -49,6 +51,7 @@ private:
     void changeOwner(transport::TransportOwner previous);
     PreviewPlayer* player_;
     transport::TransportState state_;
+    TimeMap map_{480};  // tempo/meter map of the loaded material (MG-513)
     bool useDevice_;
     int renders_ = 0;
 };

@@ -982,7 +982,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.
 - Provenance / licence: MIDI Association document; obtain only by owner download, never commit.
 - Decision: Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.
-- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295
+- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513
 
 **S086** MIDI Association (living page). *General MIDI specifications page*. midi.org. No DOI; <https://midi.org/general-midi>. Accessed 2026-11-30; verification: official page (https://midi.org/general-midi).
 
@@ -1595,8 +1595,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).
 - Test: tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.
 - Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
-- Informs: MG-512
-
+- Informs: MG-512, MG-513
 
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
@@ -2141,6 +2140,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
 | MG-512 | S480, S481 |
+| MG-513 | S481, S085 |
 
 ## Excluded candidates (not counted)
 

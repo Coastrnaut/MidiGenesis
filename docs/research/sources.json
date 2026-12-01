@@ -2105,7 +2105,8 @@
         "MG-157",
         "MG-158",
         "MG-195",
-        "MG-295"
+        "MG-295",
+        "MG-513"
       ]
     },
     {
@@ -4904,7 +4905,8 @@
       "test": "tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.",
       "decision": "MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.",
       "informs": [
-        "MG-512"
+        "MG-512",
+        "MG-513"
       ]
     }
   ],
@@ -6208,6 +6210,12 @@
       "sources": [
         "S480",
         "S481"
+      ]
+    },
+    "MG-513": {
+      "sources": [
+        "S481",
+        "S085"
       ]
     }
   },
