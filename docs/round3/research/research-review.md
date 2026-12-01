@@ -314,6 +314,7 @@ them to be non-empty.
 | S740 | Claude API errors (HTTP errors; Retries) | official page | 2026-12-01 | MG-372 |
 | S741 | RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods | official page | 2026-12-01 | MG-372 |
 | S742 | Timeouts, retries, and backoff with jitter (Amazon Builders' Library) | official page | 2026-12-01 | MG-372 |
+| S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 
 ## URL equivalences
 

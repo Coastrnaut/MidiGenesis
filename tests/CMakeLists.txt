@@ -261,6 +261,13 @@ target_link_libraries(retry_policy_core_check PRIVATE mg_core)
 mg_apply_flags(retry_policy_core_check)
 add_test(NAME core.retry_policy_standalone COMMAND retry_policy_core_check)
 set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
+# MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
+# workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
+add_executable(parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
+target_link_libraries(parallel_roles_core_check PRIVATE mg_core)
+mg_apply_flags(parallel_roles_core_check)
+add_test(NAME core.parallel_roles_standalone COMMAND parallel_roles_core_check)
+set_tests_properties(core.parallel_roles_standalone PROPERTIES PASS_REGULAR_EXPRESSION "parallel_roles_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
