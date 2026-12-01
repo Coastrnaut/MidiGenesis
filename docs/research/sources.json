@@ -6872,6 +6872,151 @@
       ]
     },
     {
+      "id": "S520",
+      "category": "design-system",
+      "title": "Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)",
+      "authors": "Martin Fowler (with David Rice)",
+      "year": "2002 (catalog page, living)",
+      "venue": "martinfowler.com, P of EAA catalog",
+      "doi": "none",
+      "url": "https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.",
+      "locator": "Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)",
+      "claim": "Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.",
+      "limitations": "Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.",
+      "provenance_license": "Paraphrased from the public catalog page; nothing copied or committed.",
+      "design_hypothesis": "Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.",
+      "alternatives": "Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable",
+      "decision": "MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.",
+      "informs": [
+        "MG-327"
+      ]
+    },
+    {
+      "id": "S521",
+      "category": "api-spec",
+      "title": "QUndoStack Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qundostack.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-327 research).",
+      "locator": "Detailed Description; 'Clean State'; push(); cleanIndex()",
+      "claim": "An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.",
+      "limitations": "Describes Qt's in-memory command stack; it does not address persistent or append-only history.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.",
+      "alternatives": "Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo",
+      "decision": "MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.",
+      "informs": [
+        "MG-327"
+      ]
+    },
+    {
+      "id": "S522",
+      "category": "protocol",
+      "title": "Language Server Protocol Specification 3.17, Text Document Synchronization",
+      "authors": "Microsoft (LSP maintainers)",
+      "year": "2022 (3.17, living page)",
+      "venue": "microsoft.github.io/language-server-protocol",
+      "doi": "none",
+      "url": "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).",
+      "locator": "VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications",
+      "claim": "A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.",
+      "limitations": "Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.",
+      "provenance_license": "Specification paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.",
+      "alternatives": "Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).",
+      "test": "tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp",
+      "decision": "MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.",
+      "informs": [
+        "MG-328"
+      ]
+    },
+    {
+      "id": "S523",
+      "category": "protocol",
+      "title": "RFC 9110 HTTP Semantics, section 13.1.1 If-Match",
+      "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+      "year": "2022",
+      "venue": "IETF RFC 9110",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.",
+      "locator": "Section 13.1.1 If-Match; Section 13.2.2 precedence",
+      "claim": "If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.",
+      "limitations": "HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.",
+      "provenance_license": "IETF RFC text paraphrased; nothing copied.",
+      "design_hypothesis": "A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.",
+      "alternatives": "Weak comparison by score similarity (rejected: a changed version must block the request).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp",
+      "decision": "MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.",
+      "informs": [
+        "MG-327",
+        "MG-329"
+      ]
+    },
+    {
+      "id": "S524",
+      "category": "api-spec",
+      "title": "Model/View Programming (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/model-view-programming.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-330 research).",
+      "locator": "Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'",
+      "claim": "Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.",
+      "limitations": "Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.",
+      "alternatives": "Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).",
+      "test": "tests/gui/test_session_workspace.cpp panelRecreationKeepsSession",
+      "decision": "MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.",
+      "informs": [
+        "MG-330"
+      ]
+    },
+    {
+      "id": "S525",
+      "category": "protocol",
+      "title": "Model Context Protocol specification 2026-07-28: Server Tools",
+      "authors": "Model Context Protocol project (Linux Foundation)",
+      "year": "2026 (revision 2026-07-28)",
+      "venue": "modelcontextprotocol.io specification",
+      "doi": "none",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-331 research).",
+      "locator": "'User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'",
+      "claim": "Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.",
+      "limitations": "Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.",
+      "provenance_license": "Specification paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.",
+      "alternatives": "Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).",
+      "test": "tests/core_standalone/mcp_song_workspace_check.cpp",
+      "decision": "MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.",
+      "informs": [
+        "MG-331"
+      ]
+    },
+    {
       "id": "S530",
       "category": "api-spec",
       "title": "Partial Indexes",
@@ -8574,6 +8719,33 @@
       "sources": [
         "S400",
         "S531"
+      ]
+    },
+    "MG-327": {
+      "sources": [
+        "S520",
+        "S521",
+        "S523"
+      ]
+    },
+    "MG-329": {
+      "sources": [
+        "S523"
+      ]
+    },
+    "MG-328": {
+      "sources": [
+        "S522"
+      ]
+    },
+    "MG-330": {
+      "sources": [
+        "S524"
+      ]
+    },
+    "MG-331": {
+      "sources": [
+        "S525"
       ]
     }
   },

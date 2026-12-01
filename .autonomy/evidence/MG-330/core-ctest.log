@@ -1,0 +1,43 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc-core
+      Start  28: core.workspace_writer_standalone
+ 1/19 Test  #28: core.workspace_writer_standalone .............   Passed    4.34 sec
+      Start 287: core.workspace_workbench_bridge_standalone
+      Start  23: core.workspace_identity_standalone
+      Start  29: core.workspace_read_model_standalone
+      Start 286: core.workspace_plan_bridge_standalone
+      Start 285: core.workspace_document_bridge_standalone
+      Start 104: governance.workspace_access
+      Start  24: core.workspace_schema_standalone
+      Start 102: governance.workspace_schema_oracle
+      Start 103: governance.workspace_envelope_oracle
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start 105: governance.workspace_access_negative
+      Start 106: governance.workspace_access_negative_sql
+      Start 101: governance.workspace_adr_negative
+      Start 100: governance.workspace_adr
+ 2/19 Test #104: governance.workspace_access ..................   Passed    0.24 sec
+ 3/19 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.16 sec
+ 4/19 Test  #24: core.workspace_schema_standalone .............   Passed    0.22 sec
+ 5/19 Test #103: governance.workspace_envelope_oracle .........   Passed    0.18 sec
+ 6/19 Test #286: core.workspace_plan_bridge_standalone ........   Passed    0.32 sec
+      Start  21: core.orchestration_standalone
+      Start 288: core.workspace_session_record_standalone
+ 7/19 Test  #27: core.workspace_service_standalone ............   Passed    0.16 sec
+ 8/19 Test #102: governance.workspace_schema_oracle ...........   Passed    0.29 sec
+ 9/19 Test  #26: core.workspace_blob_standalone ...............   Passed    0.21 sec
+10/19 Test #285: core.workspace_document_bridge_standalone ....   Passed    0.38 sec
+11/19 Test #105: governance.workspace_access_negative .........   Passed    0.13 sec
+12/19 Test #106: governance.workspace_access_negative_sql .....   Passed    0.12 sec
+13/19 Test #101: governance.workspace_adr_negative ............   Passed    0.12 sec
+14/19 Test #100: governance.workspace_adr .....................   Passed    0.11 sec
+15/19 Test #288: core.workspace_session_record_standalone .....   Passed    0.06 sec
+16/19 Test  #23: core.workspace_identity_standalone ...........   Passed    1.22 sec
+17/19 Test #287: core.workspace_workbench_bridge_standalone ...   Passed    1.55 sec
+18/19 Test  #29: core.workspace_read_model_standalone .........   Passed    1.52 sec
+19/19 Test  #21: core.orchestration_standalone ................   Passed   16.50 sec
+
+100% tests passed out of 19
+
+Total Test time (real) =  21.37 sec

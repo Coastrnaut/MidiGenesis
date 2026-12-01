@@ -1,0 +1,79 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc-core
+      Start  21: core.orchestration_standalone
+      Start 293: core.workspace_workbench_bridge_standalone
+      Start  29: core.workspace_read_model_standalone
+      Start  23: core.workspace_identity_standalone
+      Start 292: core.workspace_plan_bridge_standalone
+      Start 291: core.workspace_document_bridge_standalone
+      Start 104: governance.workspace_access
+      Start 102: governance.workspace_schema_oracle
+      Start  24: core.workspace_schema_standalone
+      Start 103: governance.workspace_envelope_oracle
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start 105: governance.workspace_access_negative
+      Start 106: governance.workspace_access_negative_sql
+      Start 101: governance.workspace_adr_negative
+ 1/37 Test #102: governance.workspace_schema_oracle ...........   Passed    0.33 sec
+ 2/37 Test #104: governance.workspace_access ..................   Passed    0.34 sec
+ 3/37 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.18 sec
+ 4/37 Test  #24: core.workspace_schema_standalone .............   Passed    0.27 sec
+ 5/37 Test #103: governance.workspace_envelope_oracle .........   Passed    0.22 sec
+      Start 100: governance.workspace_adr
+      Start 294: core.workspace_session_record_standalone
+      Start   4: core.mcp_standalone
+      Start   5: mcp.export_musicxml_xsd
+      Start   6: mcp.stdio_bad_grant
+ 6/37 Test  #27: core.workspace_service_standalone ............   Passed    0.19 sec
+ 7/37 Test #292: core.workspace_plan_bridge_standalone ........   Passed    0.56 sec
+ 8/37 Test  #26: core.workspace_blob_standalone ...............   Passed    0.25 sec
+ 9/37 Test #105: governance.workspace_access_negative .........   Passed    0.16 sec
+10/37 Test #106: governance.workspace_access_negative_sql .....   Passed    0.15 sec
+11/37 Test #101: governance.workspace_adr_negative ............   Passed    0.14 sec
+12/37 Test #291: core.workspace_document_bridge_standalone ....   Passed    0.51 sec
+13/37 Test #100: governance.workspace_adr .....................   Passed    0.13 sec
+      Start   7: mcp.stdio_resources
+      Start   8: mcp.stdio_grant_project_mutate
+      Start   9: mcp.stdio_legacy
+      Start  10: mcp.stdio_modern
+      Start  11: mcp.stdio_noise
+      Start  12: mcp.stdio_interactive
+      Start  13: mcp.end_to_end
+      Start  14: mcp.stdio_purity_negative
+14/37 Test #294: core.workspace_session_record_standalone .....   Passed    0.14 sec
+      Start  15: mcp.stdio_bad_root
+15/37 Test   #8: mcp.stdio_grant_project_mutate ...............   Passed    0.06 sec
+      Start  16: mcp.stdio_usage
+16/37 Test   #6: mcp.stdio_bad_grant ..........................   Passed    0.08 sec
+      Start  17: mcp.print_config
+17/37 Test  #15: mcp.stdio_bad_root ...........................   Passed    0.05 sec
+      Start  18: mcp.print_config_refused
+18/37 Test  #16: mcp.stdio_usage ..............................   Passed    0.05 sec
+      Start  19: mcp.print_config_bad_host
+19/37 Test  #14: mcp.stdio_purity_negative ....................   Passed    0.09 sec
+      Start  20: mcp.tool_catalog_current
+20/37 Test  #19: mcp.print_config_bad_host ....................   Passed    0.04 sec
+      Start 295: core.mcp_song_workspace_standalone
+21/37 Test   #7: mcp.stdio_resources ..........................   Passed    0.32 sec
+22/37 Test  #17: mcp.print_config .............................   Passed    0.30 sec
+23/37 Test  #10: mcp.stdio_modern .............................   Passed    0.36 sec
+24/37 Test   #9: mcp.stdio_legacy .............................   Passed    0.38 sec
+25/37 Test  #18: mcp.print_config_refused .....................   Passed    0.31 sec
+26/37 Test  #11: mcp.stdio_noise ..............................   Passed    0.41 sec
+27/37 Test  #12: mcp.stdio_interactive ........................   Passed    0.48 sec
+28/37 Test  #20: mcp.tool_catalog_current .....................   Passed    0.45 sec
+29/37 Test #295: core.mcp_song_workspace_standalone ...........   Passed    0.43 sec
+30/37 Test  #13: mcp.end_to_end ...............................   Passed    0.81 sec
+31/37 Test  #29: core.workspace_read_model_standalone .........   Passed    1.58 sec
+32/37 Test  #23: core.workspace_identity_standalone ...........   Passed    1.68 sec
+33/37 Test #293: core.workspace_workbench_bridge_standalone ...   Passed    2.18 sec
+34/37 Test   #5: mcp.export_musicxml_xsd ......................   Passed    3.93 sec
+35/37 Test  #21: core.orchestration_standalone ................   Passed   13.64 sec
+36/37 Test   #4: core.mcp_standalone ..........................   Passed   18.75 sec
+      Start  28: core.workspace_writer_standalone
+37/37 Test  #28: core.workspace_writer_standalone .............   Passed    4.18 sec
+
+100% tests passed out of 37
+
+Total Test time (real) =  23.75 sec

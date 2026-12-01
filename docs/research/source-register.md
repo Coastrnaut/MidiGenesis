@@ -2911,6 +2911,73 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.
 - Informs: MG-491
 
+### Round 3 workspace bridge sources (MG-327..MG-331)
+
+**S520** Martin Fowler (with David Rice) (2002 (catalog page, living)). *Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)*. martinfowler.com, P of EAA catalog. No DOI; <https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.).
+
+- Claim (Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)): Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.
+- Limitations / opposing findings: Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.
+- Provenance / licence: Paraphrased from the public catalog page; nothing copied or committed.
+- Design hypothesis: Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.
+- Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
+- Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
+- Informs: MG-327
+
+**S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
+
+- Claim (Detailed Description; 'Clean State'; push(); cleanIndex()): An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.
+- Limitations / opposing findings: Describes Qt's in-memory command stack; it does not address persistent or append-only history.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.
+- Alternatives: Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo
+- Decision: MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.
+- Informs: MG-327
+
+**S523** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 13.1.1 If-Match*. IETF RFC 9110. No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.).
+
+- Claim (Section 13.1.1 If-Match; Section 13.2.2 precedence): If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.
+- Limitations / opposing findings: HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.
+- Alternatives: Weak comparison by score similarity (rejected: a changed version must block the request).
+- Test: tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp
+- Decision: MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.
+- Informs: MG-327, MG-329
+
+**S522** Microsoft (LSP maintainers) (2022 (3.17, living page)). *Language Server Protocol Specification 3.17, Text Document Synchronization*. microsoft.github.io/language-server-protocol. No DOI; <https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/>. Accessed 2026-11-30; verification: official page (Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).).
+
+- Claim (VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications): A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.
+- Limitations / opposing findings: Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.
+- Alternatives: Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).
+- Test: tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp
+- Decision: MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.
+- Informs: MG-328
+
+**S524** The Qt Company (living document (Qt 6)). *Model/View Programming (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/model-view-programming.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-330 research).).
+
+- Claim (Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'): Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.
+- Limitations / opposing findings: Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.
+- Alternatives: Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).
+- Test: tests/gui/test_session_workspace.cpp panelRecreationKeepsSession
+- Decision: MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.
+- Informs: MG-330
+
+**S525** Model Context Protocol project (Linux Foundation) (2026 (revision 2026-07-28)). *Model Context Protocol specification 2026-07-28: Server Tools*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-331 research).).
+
+- Claim ('User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'): Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.
+- Limitations / opposing findings: Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.
+- Alternatives: Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).
+- Test: tests/core_standalone/mcp_song_workspace_check.cpp
+- Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
+- Informs: MG-331
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3141,6 +3208,12 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-491 | S533, S534, S454 |
 | MG-492 | S454, S337 |
 | MG-493 | S400, S531 |
+
+| MG-327 | S520, S521, S523 |
+| MG-329 | S523 |
+| MG-328 | S522 |
+| MG-330 | S524 |
+| MG-331 | S525 |
 
 ## Excluded candidates (not counted)
 

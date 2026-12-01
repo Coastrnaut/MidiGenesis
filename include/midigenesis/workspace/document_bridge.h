@@ -1,0 +1,88 @@
+#pragma once
+// Document bridge (MG-327). Contract: specs/327-mg-327-document-bridge/contracts/document-bridge.md; decision:
+// docs/round3/adr/0001-workspace.md ("Ownership of musical state": the studio document is a reader of the head version
+// and each edit gesture is one commit request). The bridge binds one branch of a WorkspaceService and turns studio
+// actions into ChangeRequests on the single compare-and-commit path. It performs no stale, lock or permission check of
+// its own: every check is the service's, so manual edits, lock changes, undo/redo and approvals of assistant or
+// workbench results share exactly one base-revision check and one lock check. The observed head is an immutable value
+// replaced only after a successful commit or refresh; on any refusal it stays unchanged. All commits are made by the
+// person (Actor::user()); the bridge never stores paths or credentials. Not thread-safe: use it on the thread that owns
+// the store (MG-323). Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::ws {
+
+inline constexpr std::size_t kMaxBridgeUndo = 200;
+
+class DocumentBridge {
+public:
+    // Reads the head of `branch` (name or id). Errors: snapshot errors (ws.service.branch, ws.blob.*, ws.envelope.*).
+    static Result<DocumentBridge> attach(WorkspaceService& service, std::string branch = "main");
+
+    const Snapshot& head() const { return head_; }
+    const Composition& score() const { return head_.envelope.score; }
+    std::string token() const { return head_.token.str(); }
+    const std::string& branch() const { return branch_; }
+    bool readOnly() const { return service_->readOnly(); }
+    WorkspaceService& service() { return *service_; }  // MG-329..MG-331 bridges reuse the same service
+
+    // A completed gesture of the person, computed from score(). Kind lock_change when the lock summary differs from
+    // the head, otherwise manual_edit; an attached plan becomes detached ("manual edit: <label>"), never recompiled.
+    // Errors: ws.bridge.noop (nothing changed), ws.service.{stale,locked,read_only,text,not_permitted}, ws.envelope.*,
+    // ws.store.*.
+    Result<CommitResult> edit(Composition edited, std::string label);
+    // The person approves a result (assistant proposal, workbench candidate) that was prepared against `baseToken`.
+    // The token is passed to the service unchanged - never replaced by the current head token - so a moved head is
+    // refused as stale. Errors: ws.bridge.token (empty or malformed), ws.bridge.noop, ws.service.*, ws.envelope.*.
+    Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label);
+    // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
+    Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label);
+
+    bool canUndo() const { return !undo_.empty(); }
+    bool canRedo() const { return !redo_.empty(); }
+    // Appends a version whose content equals the version before the last change of this session (kind undo) or the
+    // last undone one (kind redo). Errors: ws.bridge.empty, ws.service.*.
+    Result<CommitResult> undo();
+    Result<CommitResult> redo();
+    // Re-reads the branch head; true when the token changed (another writer committed). A changed head clears the
+    // undo and redo lists (they described this session's linear history only).
+    Result<bool> refresh();
+
+    // Code and message of the last refusal; cleared by the next success.
+    const std::optional<Error>& lastError() const { return lastError_; }
+
+private:
+    DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head)
+        : service_(&service), branch_(std::move(branch)), head_(std::move(head)) {}
+    Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label, bool clearRedo);
+    Result<CommitResult> finish(Result<CommitResult> r, const RevisionId& previous, bool pushUndo, bool clearRedo);
+    template <class T>
+    Result<T> refuse(Error e) {
+        lastError_ = e;
+        return Result<T>(std::move(e));
+    }
+
+    WorkspaceService* service_;
+    std::string branch_;
+    Snapshot head_;
+    std::vector<RevisionId> undo_, redo_;
+    std::optional<Error> lastError_;
+};
+
+// Kind a studio gesture commits as: lock_change when the lock summaries differ, manual_edit otherwise.
+ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited);
+// The envelope of `base` with `score` replacing the music: locks recomputed, constraints kept. MG-328 plan rules: an
+// attached plan is detached with `reason` (and the score's "mgl.plan" mirror removed) only when the music changed, so a
+// lock-only change keeps it attached; a detached plan never keeps a mirror; a plan mirror carried by imported material
+// in state none becomes a detached reference on the first music change. Never compiles. No lock check (the service
+// does). Errors: ws.envelope.*.
+Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason);
+
+}  // namespace mg::ws

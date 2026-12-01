@@ -1,0 +1,79 @@
+#pragma once
+// MGL bridge (MG-328). Contract: specs/328-mg-328-mgl-bridge/contracts/plan-bridge.md; decision:
+// docs/round3/adr/0001-workspace.md ("Commit path": manual edits not representable by the plan mark it detached; the
+// unsaved source draft is separate from the accepted plan; no new compiler).
+// One plan authority in a workspace: the revision envelope (plan state none | attached | detached, plus the plan AST).
+// The score metadata key "mgl.plan" (MG-293 workbench) is a derived mirror that exists only while the plan is attached
+// and then equals the canonical plan text; a manual edit that changes music detaches the plan and removes the mirror in
+// the same version (DocumentBridge::edit), so no plan-driven path can recompile over hand edits. A lock-only change
+// keeps the plan attached. Compilation happens only through compilePlan (explicit, previewed, prepared against a base
+// token, kind mgl_compile) and reuses the MG-159/MG-162 compiler. Unsaved editor text lives only in the checkpoint draft
+// bundle (mg.studio.drafts/1), never in a revision. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/workspace/document_bridge.h"
+
+namespace mg::ws {
+
+inline constexpr const char* kPlanMirrorKey = "mgl.plan";  // == orch::wb::kPlanMetadataKey
+inline constexpr const char* kDraftBundleSchema = "mg.studio.drafts/1";
+inline constexpr std::size_t kMaxDraftKeyBytes = 64;
+inline constexpr std::size_t kMaxDraftTextBytes = 1024u * 1024u;   // per draft
+inline constexpr std::size_t kMaxDraftBundleBytes = 4u * 1024u * 1024u;
+
+// What the studio shows about the plan of a version.
+struct PlanView {
+    PlanState state = PlanState::None;
+    std::string planText;      // canonical MGL text of the accepted (attached) or reference (detached) plan; "" for none
+    std::string detachReason;  // detached only
+};
+PlanView planViewOf(const RevisionEnvelope& e);
+
+// True when two scores differ only in lock flags (notes, tracks, chords, sections) and the plan mirror metadata.
+bool sameMusic(const Composition& a, const Composition& b);
+
+// The envelope of an explicit compile: `compiled` (the compiler's score over `base`) with the plan attached and the
+// mirror set to the canonical plan text. Errors: ws.envelope.*, ws.plan.print.
+Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled);
+
+struct CompileRequest {
+    std::string source;      // MGL text or JSON (<= kMaxDraftTextBytes)
+    std::uint64_t seed = 1;
+    std::string baseToken;   // token observed when the preview was made
+    std::string label = "compile MGL plan";
+};
+// Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
+// compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid
+// (diagnostics in the message), ws.plan.compile, ws.bridge.*, ws.service.{stale,locked,read_only}, ws.store.*.
+Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& request);
+
+// ---------------- drafts ----------------
+// {"schema":"mg.studio.drafts/1","drafts":{"<key>":"<text>",...}}; keys [a-z0-9._-]{1,64}; bounded sizes.
+class DraftBundle {
+public:
+    static Result<DraftBundle> parse(std::string_view json);  // ws.draft.schema, ws.draft.limit
+    std::string dump() const;                                  // canonical (sorted keys)
+    Status set(std::string key, std::string text);             // ws.draft.key, ws.draft.limit
+    void erase(std::string_view key);
+    std::optional<std::string> get(std::string_view key) const;
+    const std::map<std::string, std::string, std::less<>>& all() const { return drafts_; }
+
+private:
+    std::map<std::string, std::string, std::less<>> drafts_;
+};
+
+// Reads the latest checkpoint's draft bundle of `branch` (empty bundle when none or when the stored draft is not a
+// bundle). Errors: service/store errors.
+Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
+// Sets one draft key in the latest bundle and records a checkpoint (reason manual or close) by the person.
+Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
+                                   CheckpointReason reason = CheckpointReason::Manual);
+
+}  // namespace mg::ws
