@@ -131,6 +131,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(test_workspace_backup workspace_qt/test_workspace_backup.cpp)
     target_link_libraries(test_workspace_backup PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_backup PROPERTIES RUN_SERIAL TRUE)
+endif()
+
 # MG-352: migration safety - schema classification, mg.migration-backup/1 manifest and folder verification (Qt-free);
 # on real SQLite files a verified pre-migration safety copy in the old layout, failures injected at every migration
 # statement and a child killed inside the migration leave the original readable, newer schemas refused unchanged.

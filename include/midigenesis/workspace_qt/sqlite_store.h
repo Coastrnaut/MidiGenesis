@@ -73,6 +73,9 @@ class SqliteWorkspaceStore final : public WorkspaceStore {
 public:
     // `path` is the UTF-8 path of the database file. Errors: ws.store.open, ws.store.engine, ws.store.pragma,
     // ws.store.not_workspace, ws.schema.newer, ws.schema.pin, and mapped engine errors (ws.store.*).
+    // MG-352: a newer schema is refused (both modes) before anything is changed; an older one is refused read-only
+    // (ws.store.read_only) and, writable, first gets a verified pre-migration safety copy (ws.migration.backup when it
+    // cannot be written: the file is unchanged), then all pending migrations run in one transaction.
     static Result<std::unique_ptr<SqliteWorkspaceStore>> open(const std::string& path, SqliteOptions options = {});
     ~SqliteWorkspaceStore() override;
     SqliteWorkspaceStore(const SqliteWorkspaceStore&) = delete;

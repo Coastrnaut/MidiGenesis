@@ -5918,7 +5918,8 @@
       "test": "MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.",
       "decision": "Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-352"
       ]
     },
     {
@@ -10124,7 +10125,8 @@
       "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
       "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
       "informs": [
-        "MG-347"
+        "MG-347",
+        "MG-352"
       ]
     },
     {
@@ -10500,6 +10502,31 @@
       "decision": "MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.",
       "informs": [
         "MG-401"
+      ]
+    },
+    {
+      "id": "S770",
+      "category": "format-spec",
+      "title": "ALTER TABLE",
+      "authors": "SQLite project",
+      "year": "living page",
+      "venue": "SQLite documentation (lang_altertable.html)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_altertable.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.",
+      "method": "Engine documentation read; reproduced by failure injection at every migration statement.",
+      "locator": "8. Making Other Kinds Of Table Schema Changes",
+      "claim": "The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.",
+      "limitations": "The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.",
+      "design_hypothesis": "If a failure is injected before any migration statement, the database stays at the starting version with every row.",
+      "alternatives": "One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).",
+      "test": "tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)",
+      "informs": [
+        "MG-352"
       ]
     }
   ],
@@ -12630,6 +12657,13 @@
       "sources": [
         "S708",
         "S709"
+      ]
+    },
+    "MG-352": {
+      "sources": [
+        "S770",
+        "S700",
+        "S459"
       ]
     }
   },

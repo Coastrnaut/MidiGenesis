@@ -2106,7 +2106,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Promise zero data loss (unsupported).
 - Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
 - Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
-- Informs: MG-316
+- Informs: MG-316, MG-352
 
 **S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
 
@@ -4425,7 +4425,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
 - Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
 - Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
-- Informs: MG-347
+- Informs: MG-347, MG-352
 
 **S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
 
@@ -4525,6 +4525,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope
 - Decision: MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.
 - Informs: MG-351
+
+### Round 3 migration safety sources (MG-352)
+
+**S770** SQLite project (living page). *ALTER TABLE*. SQLite documentation (lang_altertable.html). No DOI; <https://www.sqlite.org/lang_altertable.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.).
+
+- Claim (8. Making Other Kinds Of Table Schema Changes): The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.
+- Limitations / opposing findings: The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: If a failure is injected before any migration statement, the database stays at the starting version with every row.
+- Alternatives: One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).
+- Test: tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)
+- Decision: MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.
+- Informs: MG-352
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4896,6 +4909,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-352 | S770, S700, S459 |
 
 ## Excluded candidates (not counted)
 

@@ -153,7 +153,7 @@ them to be non-empty.
 | S456 | AI-Assisted Music Production: A User Study on Text-to-Music Models | full text | 2026-11-30 | MG-316 |
 | S457 | Supporting Creative Ownership through Deep Learning-Based Music Var... | full text | 2026-11-30 | MG-316 |
 | S458 | CredWriteW function (wincred.h) | official page | 2026-11-30 | MG-316 |
-| S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316 |
+| S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316, MG-352 |
 | S460 | Model Context Protocol specification 2025-06-18: Transports | official page | 2026-11-30 | MG-316 |
 | S461 | LM Studio: OpenAI Compatibility Endpoints | official page | 2026-11-30 | MG-316 |
 | S463 | Response Times: The 3 Important Limits | official page | 2026-11-30 | MG-316 |
@@ -323,7 +323,7 @@ them to be non-empty.
 | S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
 | S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
 | S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
-| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
+| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347, MG-352 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 | S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |
 | S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
@@ -339,6 +339,7 @@ them to be non-empty.
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
 
 ## URL equivalences
 
