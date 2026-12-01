@@ -1,0 +1,25 @@
+﻿      Start 447: core.run_policy
+      Start 471: core.composer_brief
+      Start 475: core.composer_plan_card
+      Start  46: core.parallel_roles_standalone
+      Start 104: core.candidate_store
+      Start 379: core.workspace_candidate_promotion_standalone
+      Start 410: core.candidate_browser
+      Start 477: core.candidate_annotations
+ 2/14 Test #402: core.approval_inbox .............................   Passed    5.98 sec
+ 3/14 Test #403: core.proposal_detail ............................   Passed    5.47 sec
+ 4/14 Test #364: core.workspace_legacy_import_standalone .........   Passed    5.06 sec
+ 5/14 Test #446: core.variant_jobs ...............................   Passed    3.60 sec
+ 6/14 Test #447: core.run_policy .................................   Passed    3.35 sec
+ 7/14 Test #471: core.composer_brief .............................   Passed    2.75 sec
+ 8/14 Test #475: core.composer_plan_card .........................   Passed    2.27 sec
+ 9/14 Test #104: core.candidate_store ............................   Passed    1.45 sec
+10/14 Test #379: core.workspace_candidate_promotion_standalone ...   Passed    1.08 sec
+11/14 Test #464: core.stress_fixtures ............................   Passed    4.48 sec
+12/14 Test #477: core.candidate_annotations ......................   Passed    1.16 sec
+13/14 Test  #46: core.parallel_roles_standalone ..................   Passed    3.71 sec
+14/14 Test #410: core.candidate_browser ..........................   Passed   28.66 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  63.90 sec

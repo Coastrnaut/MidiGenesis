@@ -30,3 +30,27 @@ Code changes made by the gate (both found while building the journey):
   `kMaxCoordinatorWorkers`; `orchestration_headers_check` now includes both headers.
 - `StoreReader::sessionBudgets()` (memory and SQLite stores): the MG-463 cost view could list a budget period only when an
   audit row or renewal named it; stored session budgets are now listed directly.
+
+## Amendment 2026-12-01: composer integration divergences (follow-up)
+
+Follow-up to the divergences above; not a new feature (no spec directory). Each gap is wired with a core check written
+first (`followup-20261201/red-phase-core.log`: the new checks do not compile against the previous headers) and the
+journey extended to 8 steps (`followup-20261201/report.json`, `ctest-release.log`, `ctest-core-release.log`).
+
+- Resolved: MG-447 brief to MG-452 plan draft. `composer::toPlanBrief` / `planDraftFromBrief` map the brief field by
+  field (unset fields keep the plan's values; the brief stays the saved source). "Plan song" in the Brief tab, and a newly
+  shown plan editor, open an unsaved plan pre-filled from the brief. Journey step `plan_from_brief_and_card`.
+- Resolved: MG-451 plan card opens the MG-452 plan editor. `composer::planDraftFromCard` and the card's "Edit plan"
+  action (sections, key, opening tempo and metre, estimated duration; the brief fills the free text and lists).
+- Resolved: MG-454 approval inbox stages through MG-458 `RunPolicyService::stage`. `ApprovalInboxActions::stageResult`
+  and `ApprovalInboxPanel::stageResult`: the policy version the task keeps decides hold (waits in the inbox) or stage
+  (committed on the session draft); `approval_inbox_check` covers both halves of the future-only rule over a draft-branch
+  session; the journey shows the guided hold (version 0) and that the held result still waits after reopening.
+- Resolved: MG-455 rationale and audit links in the provider result path. `orch::traceStoredResult` records the stated
+  summary and findings and links the provider audit row to the candidate record and version; MG-457 variant jobs call it
+  (`VariantProduct::auditSeq`). The journey uses a scripted mock provider (`ai::ScriptedModelProvider`) behind
+  `ws::PersistentAuditProvider`: one audit row, labelled mock, linked; no real request (`realAuditRows` 0).
+- Still divergent: composer panels are AI composer tabs, not View-menu commands; the full draft is still made by the
+  MG-375 offline workflow (the plan editor is pre-filled and shown, not started); the future-only "staged" half is shown
+  in `approval_inbox_check`, not in the main-branch guided journey; the MG-373 parallel-role path carries no audit
+  sequence, so only variant jobs link audit rows.

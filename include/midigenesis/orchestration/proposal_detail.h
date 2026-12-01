@@ -10,6 +10,7 @@
 // never as the model's reasoning; no raw provider text or transcript is read. Recording a rationale validates and
 // stores the cleaned summary (blob + event, idempotent); reading never writes. Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -47,6 +48,22 @@ Result<CandidateRationale> recordCandidateRationale(ws::WorkspaceService& song, 
                                                     ws::UtcTime at);
 // The rationale of a candidate, if one was recorded.
 Result<std::optional<CandidateRationale>> candidateRationale(ws::WorkspaceService& song, std::string_view candidateRecordHash);
+
+// MG-466 follow-up: the provider result ingestion path. After a validated result is stored as a candidate, records
+// its stated summary and findings as the MG-455 rationale (when it has any; `source` says whether a provider result or
+// the native engines produced it) and links the provider audit row of the request (when `auditSeq` is given) to the
+// candidate record hash and the candidate version, so proposalDetail shows both. Domain refusals (a different
+// rationale already recorded, an unknown or already linked audit row) are reported in `notes` and never undo the
+// stored candidate; storage and service errors (ws.store.*, ws.service.read_only) are returned.
+struct ProviderResultTrace {
+    std::optional<CandidateRationale> rationale;  // recorded (or identical one already present)
+    bool auditLinked = false;
+    std::optional<std::int64_t> auditSeq;  // linked row
+    std::vector<std::string> notes;        // refusals, one line each (codes, no model text)
+};
+Result<ProviderResultTrace> traceStoredResult(ws::WorkspaceService& song, ws::IdGenerator& ids, const StoredCandidate& stored,
+                                              const IngestResult& result, RationaleSource source, std::optional<std::int64_t> auditSeq,
+                                              ws::UtcTime at);
 
 enum class ChangeKindOfNote { Added, Removed, Modified };
 std::string_view changeKindOfNoteName(ChangeKindOfNote k);  // added | removed | modified
