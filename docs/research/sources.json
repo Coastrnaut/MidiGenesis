@@ -5570,7 +5570,8 @@
       "alternatives": "Trust strict tool use and structured outputs alone (rejected: local models do not enforce schemas); an LLM-based injection classifier (rejected: needs another model call and is itself fallible).",
       "test": "tests/unit/test_response_isolation.cpp injectionDenied, unexpectedToolDenied.",
       "informs": [
-        "MG-489"
+        "MG-489",
+        "MG-449"
       ]
     },
     {
@@ -5619,7 +5620,8 @@
       "test": "tests/unit/test_context_minimization.cpp; tests/unit/test_response_isolation.cpp.",
       "informs": [
         "MG-488",
-        "MG-489"
+        "MG-489",
+        "MG-449"
       ]
     },
     {
@@ -11331,7 +11333,8 @@
       "test": "tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).",
       "decision": "MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.",
       "informs": [
-        "MG-447"
+        "MG-447",
+        "MG-449"
       ]
     },
     {
@@ -11357,6 +11360,56 @@
       "decision": "MG-448: proposeFolderName replaces reserved characters, trims trailing spaces and periods, suffixes device names; checkLocation refuses relative paths (including C:x and dot components), reserved components and paths over 240 bytes.",
       "informs": [
         "MG-448"
+      ]
+    },
+    {
+      "id": "S802",
+      "category": "security",
+      "title": "Trojan Source: Invisible Vulnerabilities",
+      "authors": "Nicholas Boucher and Ross Anderson",
+      "year": "2021 (arXiv 2111.00169; accepted at the 32nd USENIX Security Symposium, 2023)",
+      "venue": "arXiv preprint (cs.CR)",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2111.00169",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-449 research); full text not read",
+      "method": "Security research paper (attack description and evaluation across compilers and editors).",
+      "locator": "Abstract",
+      "claim": "Subtleties of text encoding can make the logical order of characters differ from the order in which they are displayed, so text looks different to a human reviewer than to the program that processes it.",
+      "limitations": "Studies source code and compilers, not prompts or music software; only the abstract was read.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "Prompt templates must not contain characters whose effect on what a provider receives differs from what the musician sees; refusing them keeps the preview identical to the sent text.",
+      "alternatives": "Allow and display such characters (rejected for short prompt text with no legitimate need); strip them silently (rejected: changes the template without telling anyone).",
+      "test": "tests/core_standalone/composer_templates_check.cpp (hidden-character table on bodies, names and choices; typed values).",
+      "decision": "MG-449: templates and typed values containing bidirectional controls, zero-width or other invisible characters are refused.",
+      "informs": [
+        "MG-449"
+      ]
+    },
+    {
+      "id": "S803",
+      "category": "security",
+      "title": "UTS #55: Unicode Source Code Handling (Version 2, Revision 5)",
+      "authors": "Unicode Consortium",
+      "year": "2024 (2024-01-29)",
+      "venue": "Unicode Technical Standard #55",
+      "doi": "none",
+      "url": "https://www.unicode.org/reports/tr55/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-449 research; first 100,000 characters read)",
+      "method": "Standards document (recommendations for editors and tools).",
+      "locator": "1.2.3 and 1.3.2 (bidirectional reordering and spoofing); 4.1 and 4.2 (display of default-ignorable and directional formatting characters); 5.2",
+      "claim": "Directional formatting characters can make text appear in an order different from its logical structure, enabling spoofing; default-ignorable characters are invisible yet change processing; editors should offer to reveal them while keeping their effect, and tools can convert text to an unambiguous plain form.",
+      "limitations": "Written for programming-language source code; it does not recommend forbidding these characters in general, only careful display and tooling.",
+      "provenance_license": "Standard paraphrased; nothing copied.",
+      "design_hypothesis": "For short, shipped prompt templates the simplest unambiguous form is to refuse default-ignorable, tag, private-use and directional formatting characters, so every character of a template is visible in its preview.",
+      "alternatives": "Reveal them with visible markers in the preview (more complex, still confusing in a brief).",
+      "test": "tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).",
+      "decision": "MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.",
+      "informs": [
+        "MG-449"
       ]
     }
   ],
@@ -13620,6 +13673,15 @@
         "S607",
         "S674",
         "S368"
+      ]
+    },
+    "MG-449": {
+      "sources": [
+        "S802",
+        "S803",
+        "S439",
+        "S441",
+        "S800"
       ]
     }
   },

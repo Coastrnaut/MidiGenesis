@@ -17,9 +17,17 @@ mg_apply_flags(composer_quickstart_check)
 add_test(NAME core.composer_quickstart COMMAND composer_quickstart_check)
 set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
 
+# MG-449: prompt templates (schema refusals, hidden-character / override / artist tables, every built-in template
+# renders a valid brief equal to its preview, typed-value refusals, catalogue properties).
+add_executable(composer_templates_check core_standalone/composer_templates_check.cpp)
+target_link_libraries(composer_templates_check PRIVATE mg_core)
+mg_apply_flags(composer_templates_check)
+add_test(NAME core.composer_templates COMMAND composer_templates_check)
+set_tests_properties(core.composer_templates PROPERTIES PASS_REGULAR_EXPRESSION "composer_templates_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
-    foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard)
+    foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel)
         if(TEST ${_mg_composer_test})
             set_tests_properties(${_mg_composer_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()
