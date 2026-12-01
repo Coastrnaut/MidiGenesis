@@ -1,0 +1,19 @@
+﻿source: 7408b9459e0d66b0318c45bde6701950b152aee1 + working tree; src/mcp/role_ingestion.cpp is the red-phase stub of the MG-361 adapter
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start 162: test_mcp_role_ingestion
+1/1 Test #162: test_mcp_role_ingestion ..........***Failed    0.07 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.19 sec
+
+The following tests FAILED:
+	162 - test_mcp_role_ingestion (Failed)
+ctest : Errors while running CTest
+At line:1 char:760
++ ... apter.log"; ctest --preset windows-msvc-release -R "test_mcp_role_ing ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

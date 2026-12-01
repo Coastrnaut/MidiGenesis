@@ -1,0 +1,25 @@
+﻿source: 76061e65c398071810f39eff62aa4a06035bfe16 + working tree; src/orchestration/conflict_resolution.cpp is the red-phase stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start  83: core.conflict_resolution
+    Start 103: test_conflict_resolution
+1/2 Test  #83: core.conflict_resolution .........***Failed  Required regular expression not found. Regex=[conflict_resolution_check: OK
+]  0.35 sec
+CHECK failed: write && id (C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e448ec467df7ff\tests\core_standalone\conflict_resolution_check.cpp:46)
+
+2/2 Test #103: test_conflict_resolution .........***Failed    0.15 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.76 sec
+
+The following tests FAILED:
+	 83 - core.conflict_resolution (Failed)
+	103 - test_conflict_resolution (Failed)
+ctest : Errors while running CTest
+At line:1 char:772
++ ... phase.log"; ctest --preset windows-msvc-release -j 16 -R "conflict_re ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
