@@ -32,6 +32,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "transcript_controls.h"
 
 namespace mg::gui {
 
@@ -304,6 +305,7 @@ void MainWindow::buildMenus() {
         d->raise();
         d->activateWindow();
     });
+    act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
         if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
@@ -829,6 +831,15 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     doc_->clearJournal();  // clean shutdown
     saveLayout();
     e->accept();
+}
+
+void MainWindow::openTranscriptControls() {
+    if (!transcriptPort_) {
+        statusBar()->showMessage(tr("Transcripts belong to workspace projects; no workspace project is open."));
+        return;
+    }
+    TranscriptControlsDialog dlg(*transcriptPort_, this);
+    dlg.exec();
 }
 
 }  // namespace mg::gui
