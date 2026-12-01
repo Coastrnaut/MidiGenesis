@@ -1,0 +1,75 @@
+# MG-413 verification: Release build (-j 16, no warnings) and targeted tests (incl. existing studio test)
+# date 2026-12-01T00:54:09Z revision 1c74098 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll|design\.tokens|test_studio$" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+      Start 252: test_layered_roll_focus
+      Start 323: design.tokens_negative
+      Start 475: core.pianoroll_focus
+      Start 259: test_studio
+      Start 473: core.pianoroll_multitrack
+      Start 322: design.tokens
+      Start 468: core.pianoroll_scene
+      Start 469: core.pianoroll_viewport
+      Start 253: test_layered_roll_raster
+      Start 470: core.pianoroll_layers
+      Start 472: core.pianoroll_palette_oracle
+      Start 474: core.pianoroll_ghosts
+      Start 471: core.pianoroll_palette
+ 1/13 Test #252: test_layered_roll_focus ..........   Passed    0.07 sec
+ 2/13 Test #475: core.pianoroll_focus .............   Passed    0.06 sec
+ 3/13 Test #471: core.pianoroll_palette ...........   Passed    0.01 sec
+ 4/13 Test #473: core.pianoroll_multitrack ........   Passed    0.06 sec
+ 5/13 Test #470: core.pianoroll_layers ............   Passed    0.03 sec
+ 6/13 Test #253: test_layered_roll_raster .........   Passed    0.04 sec
+ 7/13 Test #469: core.pianoroll_viewport ..........   Passed    0.08 sec
+ 8/13 Test #474: core.pianoroll_ghosts ............   Passed    0.07 sec
+ 9/13 Test #322: design.tokens ....................   Passed    0.10 sec
+10/13 Test #468: core.pianoroll_scene .............   Passed    0.15 sec
+11/13 Test #472: core.pianoroll_palette_oracle ....   Passed    0.13 sec
+12/13 Test #323: design.tokens_negative ...........   Passed    1.15 sec
+13/13 Test #259: test_studio ......................   Passed    2.01 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =   2.06 sec
+exit 0
+$ test_layered_roll_focus.exe (direct run, offscreen) slot results:
+PASS   : TestLayeredRollFocus::initTestCase()
+PASS   : TestLayeredRollFocus::dragIsOneEditWithExactUndo()
+PASS   : TestLayeredRollFocus::escapeAndFocusLossCancel()
+PASS   : TestLayeredRollFocus::contextNoteRefused()
+PASS   : TestLayeredRollFocus::deleteSelection()
+PASS   : TestLayeredRollFocus::staleScopeRefused()
+PASS   : TestLayeredRollFocus::modeTextNamesActiveTrack()
+PASS   : TestLayeredRollFocus::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 2ms
+scope: OK
+gestures: OK
+validation: OK
+random gestures: OK (2400 gestures, 115 applied edits, 250 context refusals, inactive tracks unchanged)
+pianoroll_focus_check: OK
+# MG-413 Qt-free core-only build (windows-msvc-core, -j 16) and targeted tests
+# date 2026-12-01T00:54:28Z revision 1c74098 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-core-debug -R "core\.pianoroll_" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc-core
+    Start 267: core.pianoroll_multitrack
+    Start 268: core.pianoroll_ghosts
+    Start 262: core.pianoroll_scene
+    Start 263: core.pianoroll_viewport
+    Start 264: core.pianoroll_layers
+    Start 266: core.pianoroll_palette_oracle
+    Start 265: core.pianoroll_palette
+    Start 269: core.pianoroll_focus
+1/8 Test #265: core.pianoroll_palette ...........   Passed    0.10 sec
+2/8 Test #266: core.pianoroll_palette_oracle ....   Passed    0.20 sec
+3/8 Test #264: core.pianoroll_layers ............   Passed    0.30 sec
+4/8 Test #269: core.pianoroll_focus .............   Passed    0.32 sec
+5/8 Test #263: core.pianoroll_viewport ..........   Passed    0.70 sec
+6/8 Test #268: core.pianoroll_ghosts ............   Passed    1.53 sec
+7/8 Test #262: core.pianoroll_scene .............   Passed    1.61 sec
+8/8 Test #267: core.pianoroll_multitrack ........   Passed    2.54 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   2.59 sec
+exit 0

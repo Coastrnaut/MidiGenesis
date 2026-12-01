@@ -1,0 +1,42 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/CMakeLists.txt
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\mg_core.lib
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\study_tool.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\midigenesis.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/CMakeLists.txt

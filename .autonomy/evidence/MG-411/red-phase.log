@@ -1,0 +1,18 @@
+# MG-411 red phase: stubbed drawnNotes/topDrawnNoteAt/drawnNotesText, no per-track barrier, placeholder fixture
+# date 2026-12-01T00:21:33Z revision 4499668 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_multitrack" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 472: core.pianoroll_multitrack
+1/1 Test #472: core.pianoroll_multitrack ........***Failed  Required regular expression not found. Regex=[pianoroll_multitrack_check: OK
+]  0.03 sec
+fixture mismatch; produced:
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.12 sec
+
+The following tests FAILED:
+	472 - core.pianoroll_multitrack (Failed)
+Errors while running CTest
+exit 8
