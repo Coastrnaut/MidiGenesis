@@ -44,7 +44,7 @@ RunPolicyPanel::RunPolicyPanel(mg::orch::RunPolicyService& policy, QWidget* pare
     layout->addWidget(current_);
 
     modes_ = new QButtonGroup(this);
-    guided_ = new QRadioButton(tr("&Guided: you approve the plan and every change"), this);
+    guided_ = new QRadioButton(tr("Gu&ided: you approve the plan and every change"), this);
     guided_->setObjectName(QStringLiteral("policyGuided"));
     name(guided_, tr("Guided"), tr("Every plan and every proposed change needs your approval"));
     collaborative_ = new QRadioButton(tr("C&ollaborative: you approve the plan and milestones; agents stage safe work on the draft"), this);
@@ -106,7 +106,7 @@ RunPolicyPanel::RunPolicyPanel(mg::orch::RunPolicyService& policy, QWidget* pare
         form->addRow(l, w);
     };
     addRow(tr("&Request limit:"), maxRequests_);
-    addRow(tr("&Time limit:"), maxMinutes_);
+    addRow(tr("Ti&me limit:"), maxMinutes_);
     addRow(tr("Cost &limit:"), maxCost_);
     addRow(tr("Acce&ptance:"), acceptance_);
     layout->addLayout(form);

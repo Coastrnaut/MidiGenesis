@@ -381,6 +381,8 @@ public:
     virtual Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) = 0;
     virtual Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view sessionLabel) = 0;
     virtual Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) = 0;  // creation order
+    // MG-466: every session budget (budget period), creation order, so read models can list periods without labels.
+    virtual Result<std::vector<ProviderBudgetRecord>> sessionBudgets() = 0;
     virtual Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) = 0;
     virtual Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) = 0;  // creation order
     virtual Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() = 0;  // reserved or dispatched

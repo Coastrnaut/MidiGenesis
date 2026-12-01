@@ -315,6 +315,12 @@ std::optional<ProviderBudgetRecord> findSessionBudget(const State& s, std::strin
         if (b.kind == BudgetKind::Session && b.sessionLabel == label) return b;
     return std::nullopt;
 }
+std::vector<ProviderBudgetRecord> findSessionBudgets(const State& s) {
+    std::vector<ProviderBudgetRecord> out;
+    for (const auto& b : s.budgets)
+        if (b.kind == BudgetKind::Session) out.push_back(b);
+    return out;
+}
 std::vector<ProviderBudgetRecord> findRoleBudgets(const State& s, const BudgetId& session) {
     std::vector<ProviderBudgetRecord> out;
     for (const auto& b : s.budgets)
@@ -399,6 +405,7 @@ std::vector<std::int64_t> expiredSeqs(const State& s, UtcTime now) {
     Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view label) override {                       \
         return findSessionBudget(st(), label);                                                                         \
     }                                                                                                                  \
+    Result<std::vector<ProviderBudgetRecord>> sessionBudgets() override { return findSessionBudgets(st()); }           \
     Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) override {                          \
         return findRoleBudgets(st(), session);                                                                         \
     }                                                                                                                  \

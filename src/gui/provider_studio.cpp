@@ -3,6 +3,7 @@
 #include "provider_studio.h"
 
 #include "payload_inspector.h"
+#include "off_ui_thread.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -577,7 +578,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     o.privacy = policy;
     o.budget = call;
     o.prices = qt::priceTableFor(prefs_);
-    o.approver = approver_;
+    o.approver = onThreadOf(this, approver_);  // MG-547: the request runs on a worker; approvals stay on this thread
     if (m == Mode::Claude) {
         auto cfg = models_->claudeConfig(check);
         if (!cfg) {
@@ -587,10 +588,10 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         auto pool = models_->accountPool();
         o.claude = *cfg;
         o.accounts = pool;
-        o.accountNotices = [this](const mg::ai::AccountNotice& n) {
+        o.accountNotices = onThreadOf(this, std::function<void(const mg::ai::AccountNotice&)>([this](const mg::ai::AccountNotice& n) {
             lastNotice_ = n;
             models_->showAccountNotice(n);
-        };
+        }));
         o.accountLabel = [pool] { return pool->activeEmail(); };
     } else {
         qt::LlmEndpointConfig cfg = qt::localConfigFrom(ps, models_->networkSettings(), check);
@@ -630,7 +631,8 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
             return Outcome::Gated;
         }
     }
-    const mg::ai::StructuredResponse r = chain.send(req);
+    // MG-547: the request runs on a worker thread while this thread keeps painting (input excluded until it returns).
+    const mg::ai::StructuredResponse r = runOffUiThread<mg::ai::StructuredResponse>([&chain, &req] { return chain.send(req); });
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
     usedRequests_ += totals.requestsSent;

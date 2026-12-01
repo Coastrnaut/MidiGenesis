@@ -4,6 +4,25 @@
 #include "project_header_bar.h"
 #include "context_inspector.h"
 #include "notification_area.h"
+#include "offline_fallback_panel.h"
+#include "cost_token_panel.h"
+#include "accessible_alerts.h"
+#include "approval_inbox_panel.h"
+#include "brief_panel.h"
+#include "composer_tabs.h"
+#include "inline_correction_panel.h"
+#include "next_action_card.h"
+#include "plan_card_panel.h"
+#include "plan_editor_panel.h"
+#include "prompt_history_panel.h"
+#include "proposal_detail_panel.h"
+#include "region_instruction_panel.h"
+#include "run_policy_panel.h"
+#include "session_controls_bar.h"
+#include "template_panel.h"
+#include "variant_generation_panel.h"
+#include "document.h"
+#include "midigenesis/workspace/service.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -470,6 +489,91 @@ void StudioShell::consolidateDocks() {
                 old->hide();
             }
         }
+    }
+    // MG-465: the composer panels of MG-447..MG-463 as AI composer tabs (catalogue order of
+    // midigenesis/shell/composer_access.h). Panels that take a song workspace are created when their tab is shown with
+    // a workspace open (WorkspacePanelHost); session panels follow the latest open song session.
+    {
+        auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
+        auto* provider = new ComposerServicesProvider(workspace, composer);
+        auto addTab = [composer](QWidget* page, const char* id, const QString& label) {
+            page->setProperty("mgTab", QString::fromLatin1(id));
+            composer->addTab(page, label);
+        };
+        auto host = [provider, composer](const QString& what, WorkspacePanelHost::Factory f) {
+            return new WorkspacePanelHost(what, std::move(f), provider, composer);
+        };
+        auto* brief = new BriefPanel(w_->document(), composer);
+        addTab(brief, "brief", tr("Brief"));
+        addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
+        addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));
+        addTab(new PlanCardPanel(w_->document(), brief, composer), "plan_card", tr("Plan card"));
+        addTab(host(tr("the plan editor"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new PlanEditorPanel(s.song, &s.sessions, p); }),
+               "plan_editor", tr("Plan editor"));
+        addTab(host(tr("region instructions"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new RegionInstructionPanel(s.song, QStringLiteral("main"), p); }),
+               "regions", tr("Regions"));
+        addTab(host(tr("the approval inbox"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ApprovalInboxPanel(s.song, s.sessions, p); }),
+               "approvals", tr("Approvals"));
+        addTab(host(tr("proposal details"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ProposalDetailPanel(s.song, p); }),
+               "proposal", tr("Proposal"));
+        addTab(host(tr("inline corrections"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new InlineCorrectionPanel(s.song, p); }),
+               "correction", tr("Correction"));
+        addTab(host(tr("variant generation"),
+                    [](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* v = new VariantGenerationPanel(s.variants, p);
+                        if (auto sid = s.latestOpenSession()) {
+                            auto view = s.sessions.load(*sid);
+                            if (view.ok())
+                                for (const auto& t : view.value().tasks)
+                                    if (t.state != orch::TaskState::Succeeded && t.state != orch::TaskState::Cancelled) {
+                                        v->setTask(t.record.id, QString::fromStdString(t.record.role + " " + t.key), {});
+                                        break;
+                                    }
+                        }
+                        return v;
+                    }),
+               "variants", tr("Variants"));
+        addTab(host(tr("the run policy"),
+                    [](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* r = new RunPolicyPanel(s.policy, p);
+                        if (auto sid = s.latestOpenSession()) {
+                            auto view = s.sessions.load(*sid);
+                            if (view.ok()) r->setSession(*sid, view.value().graph);
+                        }
+                        return r;
+                    }),
+               "run_policy", tr("Run policy"));
+        addTab(host(tr("the run controls"),
+                    [](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* b = new SessionControlsBar(s.controls, p);
+                        if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        return b;
+                    }),
+               "run_controls", tr("Run controls"));
+        addTab(host(tr("the next step"),
+                    [](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* c = new NextActionCard(s.song, s.sessions, s.journal, p);
+                        if (auto sid = s.latestOpenSession()) c->setSession(*sid);
+                        return c;
+                    }),
+               "next_step", tr("Next step"));
+
+        // MG-462: offline continuation of failed provider work, offered in the AI composer and chosen only by the person.
+        auto storeOf = [workspace]() -> ws::WorkspaceStore* {
+            auto* svc = workspace();
+            return svc ? &svc->store() : nullptr;
+        };
+        auto* fallback = new OfflineFallbackPanel(storeOf, composer);
+        addTab(fallback, "offline_fallback", tr("Offline fallback"));
+        // MG-463: read-only cost and token view of the song's durable provider ledger.
+        auto* costs = new CostTokenPanel(storeOf, {}, composer);
+        addTab(costs, "cost_tokens", tr("Cost and tokens"));
+        // MG-465: outcomes reach assistive technology through the MG-537 alert center without moving focus.
+        auto post = [this](const QString& text, bool assertive) {
+            if (auto* alerts = w_->alertCenter()) alerts->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
+        };
+        connect(fallback, &OfflineFallbackPanel::statusPosted, this, post);
+        connect(costs, &CostTokenPanel::statusPosted, this, post);
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.

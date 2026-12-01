@@ -405,10 +405,25 @@ them to be non-empty.
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S815 | QThreadPool Class (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S816 | Threads and QObjects (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S817 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
+| S818 | Memory Limits for Windows and Windows Server Releases | official page | 2026-12-01 | MG-548 |
+| S819 | Detecting the Remote Desktop Services environment | official page | 2026-12-01 | MG-549 |
 | S820 | QSpinBox Class (Qt Widgets, Qt 6 documentation) | official page | 2026-12-01 | MG-457 |
 | S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
 | S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
+| S830 | People + AI Guidebook: Errors + Graceful Failure | official page | 2026-12-01 | MG-462 |
+| S831 | Token counting (Claude Platform documentation) | official page | 2026-12-01 | MG-463 |
+| S832 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-464 |
+| S833 | Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2 | official page | 2026-12-01 | MG-465 |
+| S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
+| S841 | Cards: UI-Component Definition | official page | 2026-12-01 | MG-468 |
+| S842 | HAX Toolkit Guideline 11: Make clear why the system did what it did | official page | 2026-12-01 | MG-468, MG-471 |
+| S843 | Guidelines for progress controls (Windows apps) | official page | 2026-12-01 | MG-469 |
+| S844 | Understanding Success Criterion 2.5.8: Target Size (Minimum) (WCA... | official page | 2026-12-01 | MG-470 |
+| S845 | IPTC Photo Metadata User Guide: Applying Metadata to AI-generated... | official page | 2026-12-01 | MG-471 |
 | S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
 | S851 | Visual Studio Code documentation: Code navigation and editing (Er... | official page | 2026-12-01 | MG-472 |
 | S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |
@@ -432,6 +447,11 @@ them to be non-empty.
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
 | S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
 | S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
+| S890 | Evaluation of measurement data - Guide to the expression of uncer... | full text | 2026-12-01 | MG-502 |
+| S891 | Web Annotation Data Model | official page | 2026-12-01 | MG-503 |
+| S892 | Deep reinforcement learning from human preferences | abstract | 2026-12-01 | MG-504 |
+| S893 | AI Chains: Transparent and Controllable Human-AI Interaction by C... | abstract | 2026-12-01 | MG-505 |
+| S894 | The Use of MMR, Diversity-Based Reranking for Reordering Document... | full text | 2026-12-01 | MG-506 |
 
 ## URL equivalences
 
