@@ -3644,6 +3644,82 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+**S650** Git project (living document). *git-merge-base: find as good common ancestors as possible for a merge*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-merge-base>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); DESCRIPTION, OPERATION MODES and DISCUSSION read.).
+
+- Claim (DESCRIPTION; OPERATION MODES (--is-ancestor); DISCUSSION (criss-cross example)): A merge base is a best common ancestor of two commits: a common ancestor is better than another when the other is its ancestor, and a pair can have several best common ancestors after criss-cross merges, in which case the plain command does not specify which one it prints; --is-ancestor tests whether one commit is an ancestor of another.
+- Limitations / opposing findings: Describes Git's text-file history, not structured music versions; it does not prescribe how to choose among several best common ancestors.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A unique, deterministic common ancestor is enough for version diff fixtures and avoids unspecified choices.
+- Alternatives: Return every best common ancestor now (deferred: no consumer yet); pick by creation time (rejected: clocks may be equal or skewed).
+- Test: core.workspace_revision_graph_standalone checkNavigation (hand-computed oracle)
+- Decision: MG-377: the revision graph answers isAncestor (a version is its own ancestor) and a deterministic nearest common ancestor (the common ancestor with the highest sequence); richer merge-base rules for criss-cross histories are left to MG-384/MG-385.
+- Informs: MG-377
+
+**S651** SQLite project (D. R. Hipp et al.) (living document). *Atomic Commit In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/atomiccommit.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); sections 1-4 and 9 read.).
+
+- Claim (Sections 1 (Introduction), 2 (Hardware Assumptions), 3 (Single File Commit), 4 (Rollback), 9 (Things That Can Go Wrong)): SQLite makes the changes of one transaction appear all or nothing even when the operating system crashes or power fails during the commit, under stated assumptions about sector writes, working flush calls, file deletion and locking; broken locking, flushes that do not reach the disk and removed hot journals can defeat it.
+- Limitations / opposing findings: The article describes the rollback-journal mode; the workspace uses WAL mode, whose mechanism differs. Guarantees depend on hardware and file system honesty and are not tested here.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: One transaction per commit gives atomic head updates without a second recovery mechanism.
+- Alternatives: Write the head in a separate step with a repair pass on open (rejected: a window where the head names a missing version).
+- Test: core.workspace_revision_graph_standalone checkAtomicHead; test_workspace_versions graphGuardAndReopen
+- Decision: MG-377: a new version, its parent links, the branch head change and its event stay in one write transaction, so the head moves atomically; storage additionally refuses head moves that are not forward. Power-loss behaviour is not claimed beyond the engine's documented assumptions.
+- Informs: MG-377
+
+**S652** S. Chacon and B. Straub (2014 (2nd edition, online)). *Pro Git, section 10.2 Git Internals - Git Objects*. git-scm.com book. No DOI; <https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); Git Objects, Tree Objects, Commit Objects and Object Storage read.).
+
+- Claim (Section 10.2: Git Objects (introduction), Commit Objects, Object Storage): Git is a content-addressable store: an object's name is the hash of a type header plus its content, so equal content has the same name and changed content a new one; commit objects name a top-level tree and their parent commits, forming the history graph.
+- Limitations / opposing findings: Immutability and deduplication follow from the design but are not stated in these words; Git uses SHA-1 while the workspace uses SHA-256 over canonical bytes.
+- Provenance / licence: Pro Git is CC BY-NC-SA 3.0; paraphrased, nothing copied.
+- Design hypothesis: Content addressing makes silent alteration of a stored version detectable and lets alternatives share unchanged material.
+- Alternatives: Store a mutable current score plus a change log (rejected: rewrites possible, no content identity).
+- Test: core.workspace_revision_graph_standalone checkDamagedRecordSets (content); core.workspace_branch_creation_standalone (shared blobs)
+- Decision: MG-377: revision nodes are immutable records named by the content hash of their canonical envelope with ordered parent links; the graph check recomputes every component hash and compares it with the record. MG-381: a new branch only adds a head that names an existing version, so all content blobs stay shared.
+- Informs: MG-377, MG-381
+
+**S653** L. Moreau and P. Missier (eds.), W3C Provenance Working Group (2013 (Recommendation of 30 April 2013)). *PROV-DM: The PROV Data Model (W3C Recommendation)*. W3C Technical Report. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-378 research); sections 2.1 and 5.1-5.3 read (the first two thirds of the page).).
+
+- Claim (Sections 2.1.1-2.1.3 (overview); 5.1.3 Generation; 5.2.1 Derivation; 5.3.1 Agent types; 5.3.2 Attribution; 5.3.3 Association; 5.3.4 Delegation): Provenance is modelled with entities, activities that generate or use them, and agents that bear responsibility; generation, derivation (an update yielding a new entity), attribution of an entity to an agent and association of an agent with an activity are distinct relations, and agents may be persons, organizations or software agents, possibly acting on behalf of another agent.
+- Limitations / opposing findings: A general provenance vocabulary, not a music or version-control standard; MidiGenesis does not emit PROV serializations, it borrows the distinctions. The last third of the page was not read.
+- Provenance / licence: W3C document (W3C document licence) paraphrased; nothing copied.
+- Design hypothesis: Separating attribution (who), activity (operation) and derivation (base and result) lets every accepted change be traced without a raw provider transcript.
+- Alternatives: Free-text author strings only (rejected: not machine-checkable); store the provider transcript as provenance (rejected: transcripts are optional, off by default and private).
+- Test: core.workspace_revision_metadata_standalone
+- Decision: MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.
+- Informs: MG-378
+
+**S654** Free Software Foundation (living document). *GNU Emacs Manual, section Undo*. gnu.org (GNU Emacs Manual). No DOI; <https://www.gnu.org/software/emacs/manual/html_node/emacs/Undo.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-379 research); the Undo node only.).
+
+- Claim (Undo node: undo, undo-only, undo-redo, undo-limit / undo-strong-limit / undo-outer-limit): Emacs records undo as changes in the buffer's history: undo commands themselves become undoable once another command breaks the sequence, undo-only continues undoing without redoing, undo-redo undoes previous undos, and the record is bounded by byte limits.
+- Limitations / opposing findings: A text editor's in-memory undo of one buffer, not a persistent multi-user song history; its limits discard old records, which the workspace history never does.
+- Provenance / licence: GNU Emacs Manual (GNU FDL) paraphrased; nothing copied.
+- Design hypothesis: Append-only undo keeps every state recoverable while explicit undo/redo stacks preserve the expected redo behaviour.
+- Alternatives: Emacs-style undo of undos without a redo stack (rejected: unfamiliar to musicians used to DAW undo/redo); moving the branch head back (rejected: rewrites history).
+- Test: core.workspace_persistent_undo_standalone; test_workspace_versions undoAfterReopen
+- Decision: MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.
+- Informs: MG-379
+
+**S655** Git project (living document). *git-tag: create, list, delete or verify tags*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-tag>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); DESCRIPTION and DISCUSSION (On Re-tagging) read.).
+
+- Claim (DESCRIPTION; DISCUSSION - On Re-tagging): A tag is a reference that names a specific object, usually a commit; lightweight tags are plain names while annotated tags store tagger, date and message; the manual advises against moving a tag others may have seen and recommends a new name instead.
+- Limitations / opposing findings: Git tags are shared references in distributed repositories; a local song workspace has a single owner, so the re-tagging social problem is weaker.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Names that always resolve to the same verified content are trustworthy reference points for restore and comparison.
+- Alternatives: Mutable labels that follow the branch head (rejected: a name could silently change meaning); names stored only in view preferences (rejected: not part of history, lost in exports).
+- Test: core.workspace_named_versions_standalone
+- Decision: MG-380: a named version is a bookmark naming one immutable revision together with its content hash; a name is never silently moved to other content - renaming or re-pointing is an explicit remove-then-name recorded in history.
+- Informs: MG-380
+
+**S657** Git project (living document). *git-check-ref-format: ensures that a reference name is well formed*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-check-ref-format>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); the numbered rules in DESCRIPTION read.).
+
+- Claim (DESCRIPTION, rules 1-10): Reference names follow explicit rules: no ASCII control characters, no space, tilde, caret, colon, question mark, asterisk, open bracket or backslash, no consecutive dots or slashes, no leading or trailing slash, no trailing dot and no '@{' sequence.
+- Limitations / opposing findings: The rules protect Git's revision syntax and file-system storage of refs; musicians' version names need readable Unicode and spaces, so only the control-character and length aspects carry over.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A small, explicit validity rule avoids confusable or invisible names without forcing technical naming on musicians.
+- Alternatives: Git ref rules verbatim (rejected: forbid spaces and readable names); no rule (rejected: control characters and invisible duplicates).
+- Test: core.workspace_named_versions_standalone (name validation)
+- Decision: MG-380: version names are 1..128 bytes of valid UTF-8 without control characters, trimmed of surrounding spaces and unique ignoring ASCII case; spaces and non-ASCII letters are allowed because names are labels, never file names or query syntax.
+- Informs: MG-380
 ### Round 3 MIDI device, recording, export and playback accessibility sources (MG-521..MG-525)
 
 **S600** Microsoft (2024). *midiInOpen function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
@@ -4113,6 +4189,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
 - Informs: MG-396
 
+**S656** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-381 research); DESCRIPTION and OPTIONS (-f, --track) read.).
+
+- Claim (DESCRIPTION (second synopsis form); OPTIONS -f/--force): Creating a branch makes a new branch head that points at the current commit or at a given start point (a branch, a commit or a tag) without switching to it; an existing branch is only reset with an explicit force option.
+- Limitations / opposing findings: Git branches are references in a repository of text files; the page does not state explicitly that other branches are untouched (it follows from adding only a new reference).
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that only adds a pointer cannot damage the source and costs no content storage.
+- Alternatives: Copy the version's content into new blobs (rejected: duplicates storage, no shared identity); allow forced reset of an existing branch (rejected: would move a head sideways).
+- Test: core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision
+- Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
+- Informs: MG-381
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4433,16 +4520,21 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-377 | S650, S651, S652 |
+| MG-381 | S652, S656 |
+| MG-378 | S653 |
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-379 | S654 |
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-380 | S655, S657 |
 | MG-521 | S600, S601, S602, S151 |
 | MG-522 | S605, S601 |
 | MG-523 | S603, S604, S602, S151 |

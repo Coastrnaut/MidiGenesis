@@ -1,0 +1,3 @@
+3e544010059942233fa7fe4f55d15cc32011f711
+Evidence for MG-379 built on top of HEAD above plus the MG-379 working-tree changes committed with it.
+Full Release ctest: 626/627 in the parallel run; test_studio failed once under -j 16 load and passed when rerun alone 3 times (ctest-test_studio-rerun.log). Core-only ctest 294/294.

@@ -591,6 +591,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-377..MG-381: persistent versions on real files (head-advance guard, metadata, undo after reopen, names, branches).
+    mg_add_qtest(test_workspace_versions workspace_qt/test_workspace_versions.cpp)
+    target_link_libraries(test_workspace_versions PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
     mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
     target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
@@ -1352,6 +1355,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
 # Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
+# Round 3 persistent versions (MG-377..MG-381): revision graph, metadata, persistent undo, named versions, branches.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
