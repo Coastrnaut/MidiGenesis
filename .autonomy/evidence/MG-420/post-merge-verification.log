@@ -1,0 +1,179 @@
+﻿# MG-420 verification 2026-11-30T21:42:32 at 640b3e8 after merging main (702ed7d) into the MG-416..420 branch; host DESKTOP; Release + Qt-free core, -j 16 (no Debug build per owner speed rules)
+## cmake --build --preset windows-msvc-release -j 16
+release build exit: 0
+## ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll|timeline|test_document|core\.workspace" -j 16
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac7c9ba5d07f9f204/build/windows-msvc
+      Start 529: core.pianoroll_scene
+      Start 530: core.pianoroll_viewport
+      Start 531: core.pianoroll_layers
+      Start 532: core.pianoroll_palette
+      Start 533: core.pianoroll_palette_oracle
+      Start 534: core.pianoroll_multitrack
+      Start 536: core.pianoroll_focus
+      Start 535: core.pianoroll_ghosts
+      Start 537: core.pianoroll_multiedit
+      Start 309: test_timeline_view
+      Start 546: core.timeline_readonly
+      Start 547: core.timeline_markers
+      Start 539: core.pianoroll_keyboard
+      Start 545: core.timeline_hierarchy
+      Start 540: core.pianoroll_keyboard_oracle
+      Start 548: core.timeline_lanes
+ 1/47 Test #309: test_timeline_view ...........................   Passed    0.65 sec
+      Start 538: core.pianoroll_overlap
+ 2/47 Test #529: core.pianoroll_scene .........................   Passed    3.76 sec
+ 3/47 Test #530: core.pianoroll_viewport ......................   Passed    3.28 sec
+ 4/47 Test #531: core.pianoroll_layers ........................   Passed    2.91 sec
+ 5/47 Test #532: core.pianoroll_palette .......................   Passed    2.65 sec
+ 6/47 Test #534: core.pianoroll_multitrack ....................   Passed    2.60 sec
+ 7/47 Test #533: core.pianoroll_palette_oracle ................   Passed    2.62 sec
+ 8/47 Test #536: core.pianoroll_focus .........................   Passed    2.34 sec
+ 9/47 Test #535: core.pianoroll_ghosts ........................   Passed    1.93 sec
+10/47 Test #547: core.timeline_markers ........................   Passed    1.09 sec
+11/47 Test #546: core.timeline_readonly .......................   Passed    1.11 sec
+12/47 Test #537: core.pianoroll_multiedit .....................   Passed    1.47 sec
+13/47 Test #539: core.pianoroll_keyboard ......................   Passed    0.93 sec
+14/47 Test #540: core.pianoroll_keyboard_oracle ...............   Passed    0.66 sec
+      Start 549: core.timeline_range
+      Start 297: test_layered_roll_raster
+      Start 294: test_layered_roll_multiedit
+      Start 292: test_layered_roll_focus
+      Start 293: test_layered_roll_keyboard
+      Start 296: test_layered_roll_overlap
+      Start 550: core.timeline_navigation
+      Start 541: core.pianoroll_snap
+      Start 543: core.pianoroll_selection
+      Start 295: test_layered_roll_navigation
+      Start 299: test_layered_roll_snap
+      Start 298: test_layered_roll_selection
+      Start 544: core.pianoroll_create
+15/47 Test #548: core.timeline_lanes ..........................   Passed    2.95 sec
+16/47 Test #545: core.timeline_hierarchy ......................   Passed    3.09 sec
+17/47 Test #297: test_layered_roll_raster .....................   Passed    2.18 sec
+18/47 Test #294: test_layered_roll_multiedit ..................   Passed    2.10 sec
+19/47 Test #292: test_layered_roll_focus ......................   Passed    2.04 sec
+20/47 Test #293: test_layered_roll_keyboard ...................   Passed    1.98 sec
+21/47 Test #296: test_layered_roll_overlap ....................   Passed    1.91 sec
+22/47 Test #295: test_layered_roll_navigation .................   Passed    0.64 sec
+23/47 Test #299: test_layered_roll_snap .......................   Passed    0.57 sec
+24/47 Test #298: test_layered_roll_selection ..................   Passed    0.49 sec
+      Start 291: test_layered_roll_create
+      Start 315: test_layered_roll_navigation_scale200
+      Start 542: core.pianoroll_navigation
+      Start 313: test_layered_roll_navigation_scale125
+      Start 314: test_layered_roll_navigation_scale150
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+25/47 Test #538: core.pianoroll_overlap .......................   Passed    3.00 sec
+26/47 Test #549: core.timeline_range ..........................   Passed    2.66 sec
+27/47 Test #550: core.timeline_navigation .....................   Passed    2.10 sec
+28/47 Test #541: core.pianoroll_snap ..........................   Passed    1.74 sec
+29/47 Test #543: core.pianoroll_selection .....................   Passed    1.31 sec
+30/47 Test #291: test_layered_roll_create .....................   Passed    0.34 sec
+31/47 Test #315: test_layered_roll_navigation_scale200 ........   Passed    0.31 sec
+32/47 Test #313: test_layered_roll_navigation_scale125 ........   Passed    0.27 sec
+33/47 Test #314: test_layered_roll_navigation_scale150 ........   Passed    0.26 sec
+      Start  33: core.workspace_read_model_standalone
+      Start 283: test_document_workspace
+      Start 551: core.workspace_document_bridge_standalone
+      Start 552: core.workspace_plan_bridge_standalone
+      Start 553: core.workspace_workbench_bridge_standalone
+      Start 554: core.workspace_session_record_standalone
+34/47 Test #544: core.pianoroll_create ........................   Passed    0.94 sec
+35/47 Test #542: core.pianoroll_navigation ....................   Passed    0.62 sec
+36/47 Test  #24: core.workspace_schema_standalone .............   Passed    0.52 sec
+37/47 Test  #23: core.workspace_identity_standalone ...........   Passed    0.57 sec
+38/47 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.46 sec
+39/47 Test  #26: core.workspace_blob_standalone ...............   Passed    0.40 sec
+40/47 Test  #27: core.workspace_service_standalone ............   Passed    0.36 sec
+41/47 Test  #33: core.workspace_read_model_standalone .........   Passed    0.31 sec
+42/47 Test #551: core.workspace_document_bridge_standalone ....   Passed    0.20 sec
+43/47 Test #552: core.workspace_plan_bridge_standalone ........   Passed    0.14 sec
+44/47 Test #554: core.workspace_session_record_standalone .....   Passed    0.04 sec
+45/47 Test #553: core.workspace_workbench_bridge_standalone ...   Passed    0.13 sec
+46/47 Test #283: test_document_workspace ......................   Passed    0.31 sec
+      Start  28: core.workspace_writer_standalone
+47/47 Test  #28: core.workspace_writer_standalone .............   Passed    1.41 sec
+
+100% tests passed out of 47
+
+Total Test time (real) =   8.77 sec
+## cmake --build --preset windows-msvc-core-debug -j 16
+core build exit: 0
+## ctest --preset windows-msvc-core-debug -R "core\.pianoroll_|timeline|core\.workspace" -j 16
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac7c9ba5d07f9f204/build/windows-msvc-core
+      Start 300: core.timeline_navigation
+      Start 295: core.timeline_hierarchy
+      Start 287: core.pianoroll_multiedit
+      Start 284: core.pianoroll_multitrack
+      Start 293: core.pianoroll_selection
+      Start 279: core.pianoroll_scene
+      Start 285: core.pianoroll_ghosts
+      Start 299: core.timeline_range
+      Start 280: core.pianoroll_viewport
+      Start 291: core.pianoroll_snap
+      Start 286: core.pianoroll_focus
+      Start 281: core.pianoroll_layers
+      Start 297: core.timeline_markers
+      Start 283: core.pianoroll_palette_oracle
+      Start 289: core.pianoroll_keyboard
+      Start 282: core.pianoroll_palette
+ 1/33 Test #282: core.pianoroll_palette .......................   Passed    0.15 sec
+      Start 288: core.pianoroll_overlap
+ 2/33 Test #283: core.pianoroll_palette_oracle ................   Passed    0.28 sec
+      Start 298: core.timeline_lanes
+ 3/33 Test #286: core.pianoroll_focus .........................   Passed    0.46 sec
+      Start 290: core.pianoroll_keyboard_oracle
+ 4/33 Test #289: core.pianoroll_keyboard ......................   Passed    0.31 sec
+      Start 294: core.pianoroll_create
+ 5/33 Test #297: core.timeline_markers ........................   Passed    0.41 sec
+      Start 292: core.pianoroll_navigation
+ 6/33 Test #281: core.pianoroll_layers ........................   Passed    0.51 sec
+      Start 296: core.timeline_readonly
+ 7/33 Test #290: core.pianoroll_keyboard_oracle ...............   Passed    0.13 sec
+      Start  23: core.workspace_identity_standalone
+ 8/33 Test #291: core.pianoroll_snap ..........................   Passed    0.68 sec
+ 9/33 Test #288: core.pianoroll_overlap .......................   Passed    0.25 sec
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+10/33 Test #292: core.pianoroll_navigation ....................   Passed    0.23 sec
+11/33 Test #294: core.pianoroll_create ........................   Passed    0.28 sec
+12/33 Test #298: core.timeline_lanes ..........................   Passed    0.33 sec
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start  33: core.workspace_read_model_standalone
+13/33 Test #296: core.timeline_readonly .......................   Passed    0.35 sec
+14/33 Test #280: core.pianoroll_viewport ......................   Passed    1.01 sec
+      Start 301: core.workspace_document_bridge_standalone
+      Start 302: core.workspace_plan_bridge_standalone
+15/33 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.29 sec
+      Start 303: core.workspace_workbench_bridge_standalone
+16/33 Test  #27: core.workspace_service_standalone ............   Passed    0.23 sec
+17/33 Test  #26: core.workspace_blob_standalone ...............   Passed    0.29 sec
+      Start 304: core.workspace_session_record_standalone
+18/33 Test  #24: core.workspace_schema_standalone .............   Passed    0.44 sec
+19/33 Test #299: core.timeline_range ..........................   Passed    1.29 sec
+20/33 Test #304: core.workspace_session_record_standalone .....   Passed    0.07 sec
+21/33 Test #301: core.workspace_document_bridge_standalone ....   Passed    0.43 sec
+22/33 Test #302: core.workspace_plan_bridge_standalone ........   Passed    0.37 sec
+23/33 Test #279: core.pianoroll_scene .........................   Passed    1.95 sec
+24/33 Test #285: core.pianoroll_ghosts ........................   Passed    1.95 sec
+25/33 Test  #23: core.workspace_identity_standalone ...........   Passed    1.60 sec
+26/33 Test #293: core.pianoroll_selection .....................   Passed    2.71 sec
+27/33 Test  #33: core.workspace_read_model_standalone .........   Passed    1.55 sec
+28/33 Test #284: core.pianoroll_multitrack ....................   Passed    3.12 sec
+29/33 Test #303: core.workspace_workbench_bridge_standalone ...   Passed    1.91 sec
+30/33 Test #287: core.pianoroll_multiedit .....................   Passed    4.12 sec
+31/33 Test #300: core.timeline_navigation .....................   Passed    4.47 sec
+32/33 Test #295: core.timeline_hierarchy ......................   Passed    4.54 sec
+      Start  28: core.workspace_writer_standalone
+33/33 Test  #28: core.workspace_writer_standalone .............   Passed    4.14 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =   8.81 sec
+VERIFY DONE
+## ctest --preset windows-msvc-release -R "^(governance|docs|research)\." -j 16: 50/52 passed first; research.review_gate and its negative test failed because S560..S569 were missing from docs/round3/research/research-review.md's source inventory; rows added; rerun ctest -R "^research\.": 8/8 passed
