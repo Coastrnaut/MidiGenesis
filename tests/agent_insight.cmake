@@ -28,3 +28,12 @@ target_link_libraries(task_conflicts_check PRIVATE mg_core)
 mg_apply_flags(task_conflicts_check)
 add_test(NAME core.task_conflicts COMMAND task_conflicts_check)
 set_tests_properties(core.task_conflicts PROPERTIES PASS_REGULAR_EXPRESSION "task_conflicts_check: OK" TIMEOUT 300)
+
+# MG-475: agent result summaries - accepted, rejected, withdrawn (superseded, conflict, stale, task cancelled) and
+# waiting outputs with reasons copied from records, quarantined results, counts, grouping, artifacts load and verify,
+# record counts unchanged, summaries only under the MG-455 heading, reopen identical, timing smoke.
+add_executable(result_summaries_check core_standalone/result_summaries_check.cpp)
+target_link_libraries(result_summaries_check PRIVATE mg_core)
+mg_apply_flags(result_summaries_check)
+add_test(NAME core.result_summaries COMMAND result_summaries_check)
+set_tests_properties(core.result_summaries PROPERTIES PASS_REGULAR_EXPRESSION "result_summaries_check: OK" TIMEOUT 300)

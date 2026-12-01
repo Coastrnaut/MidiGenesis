@@ -5504,6 +5504,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.
 - Informs: MG-474
 
+### Round 3 agent result summaries source (MG-475)
+
+**S854** GitHub (2026). *About pull request reviews (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-475 research))
+
+- Claim (Review decision types; review conversations in the timeline): A review ends in one of three decisions - comment, approve or request changes - and review conversations appear in the pull request timeline so the team can track feedback and decisions.
+- Method: Official product documentation.
+- Limitations / opposing findings: Code review, not music; the page does not describe dismissed reviews or retention details.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Summarizing every specialist output as a small set of outcomes (accepted, rejected, revision requested, withdrawn, waiting) with the recorded reason, while the full artifact stays on record, lets the person review a session at a glance without losing the details.
+- Alternatives: A free-text narrative written by a model (rejected: could invent reasons); listing only accepted outputs (rejected: hides rejected and withdrawn work).
+- Test: tests/core_standalone/result_summaries_check.cpp (outcome and reason oracle, artifacts verified); tests/gui/test_result_summary_panel.cpp
+- Decision: MG-475: every output with its outcome and recorded reason (or 'no reason recorded'), referencing the stored artifact; result summaries quoted only under their heading.
+- Informs: MG-475
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5686,6 +5700,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-472 | S850, S851 (reused: S310, S744) |
 | MG-473 | S852 (reused: S813, S814) |
 | MG-474 | S853 (reused: S812) |
+| MG-475 | S854 (reused: S744, S813) |
 
 ## Excluded candidates (not counted)
 
