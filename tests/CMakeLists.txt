@@ -527,6 +527,13 @@ mg_apply_flags(edit_sync_check)
 add_test(NAME core.edit_sync COMMAND edit_sync_check)
 set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
 
+# MG-367: Qt-free guided mode check (every preset incl. core-only).
+add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
+target_link_libraries(guided_mode_check PRIVATE mg_core)
+mg_apply_flags(guided_mode_check)
+add_test(NAME core.guided_mode COMMAND guided_mode_check)
+set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
@@ -608,6 +615,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
     mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
     target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
+    # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
+    mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
+    target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
