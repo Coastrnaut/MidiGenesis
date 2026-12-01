@@ -68,3 +68,11 @@ target_link_libraries(pianoroll_multiedit_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_multiedit_check)
 add_test(NAME core.pianoroll_multiedit COMMAND pianoroll_multiedit_check)
 set_tests_properties(core.pianoroll_multiedit PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multiedit_check: OK" TIMEOUT 300)
+
+# MG-415: overlap selection - pick list instead of a guess for overlapping editable notes (randomized: no ambiguous
+# edit, edits target only the explicit selection), keyboard cycling with wrap, accept/cancel/additive, stale picks.
+add_executable(pianoroll_overlap_check core_standalone/pianoroll_overlap_check.cpp)
+target_link_libraries(pianoroll_overlap_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_overlap_check)
+add_test(NAME core.pianoroll_overlap COMMAND pianoroll_overlap_check)
+set_tests_properties(core.pianoroll_overlap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_overlap_check: OK" TIMEOUT 300)

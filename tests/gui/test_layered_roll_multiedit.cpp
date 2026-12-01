@@ -37,7 +37,7 @@ struct Rig {
     std::string json() const { return toJson(doc.comp()).dump(); }
     void selectAandC() {
         QTest::mouseClick(&view, Qt::LeftButton, {}, at(10, 60));                    // A note
-        QTest::mouseClick(&view, Qt::LeftButton, Qt::ControlModifier, at(50, 60));   // C note (front)
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::ControlModifier, at(65, 60));   // C note (A ends at x 59)
     }
 };
 

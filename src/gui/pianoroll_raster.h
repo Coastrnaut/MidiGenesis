@@ -17,6 +17,7 @@
 #include "midigenesis/pianoroll/palette.h"
 
 class QPainter;
+class QListWidget;
 
 namespace mg::gui {
 
@@ -69,6 +70,8 @@ public:
     // MG-414: scope description shown as a banner (multi-track mode) and in the accessible description.
     void setScopeDescription(const QString& text);
     QString scopeDescription() const { return scopeText_; }
+    // MG-415: overlap pick list ("Overlapping notes"); visible only while the gesture has an open list.
+    QListWidget* pickListWidget() const { return pickList_; }
 
 signals:
     void editRefused(const QString& code, const QString& message);
@@ -85,6 +88,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     std::shared_ptr<const mg::roll::Scene> scene_;
@@ -97,6 +101,9 @@ private:
     QString modeText_, statusText_, scopeText_;
     void updateAccessibleText();
     void handle(const mg::roll::GestureResult& r);
+    QListWidget* pickList_ = nullptr;
+    QPoint pickAt_;
+    void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 
 }  // namespace mg::gui

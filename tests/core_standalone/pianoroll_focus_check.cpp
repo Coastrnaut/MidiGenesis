@@ -268,6 +268,11 @@ int checkRandomGestures() {
                 case 1: r = gest.press(sc, o, vp, x, y, true); gest.release(sc, vp, x, y); break;
                 case 2: case 3: {
                     r = gest.press(sc, o, vp, x, y);
+                    if (r.kind == Kind::Ambiguous) {  // MG-415: overlapping active notes - choose one, then press again
+                        gest.cyclePick(int(g.range(0, 3)));
+                        gest.acceptPick(sc);
+                        r = gest.press(sc, o, vp, x, y);
+                    }
                     if (r.kind == Kind::Refused) break;
                     std::int64_t mx = x, my = y;
                     for (int m = 0; m < 5; ++m) { mx += g.range(-20, 20); my += g.range(-12, 12); gest.move(sc, vp, mx, my); }

@@ -14,12 +14,26 @@
 
 namespace mg::roll {
 
+// MG-415: one candidate of an overlap pick list.
+struct PickEntry {
+    StableId noteId = 0;
+    StableId trackId = 0;
+    std::string text;  // "Note <id>, track <track>, C4 (60), ticks <start>-<end>, velocity <v>"
+    bool operator==(const PickEntry&) const = default;
+};
+
+std::string pitchName(int pitch);                  // 60 -> "C4", 61 -> "C#4", 0 -> "C-1", 127 -> "G9"
+std::string describeCandidate(const NoteItem& n);  // PickEntry text
+
 struct GestureResult {
-    enum class Kind : std::uint8_t { None, SelectionChanged, Edit, Refused };
+    // Ambiguous (MG-415): two or more editable candidates under the pointer and none selected; `picks` lists them,
+    // front-most first. No press state is kept, so the following move/release cannot edit.
+    enum class Kind : std::uint8_t { None, SelectionChanged, Edit, Refused, Ambiguous };
     Kind kind = Kind::None;
     NoteEdit edit;        // Kind::Edit
     std::string code;     // Kind::Refused: pianoroll.no_edit_scope | ghost_not_editable | note_locked | empty_selection
     std::string message;  // human-readable reason (also for the status line)
+    std::vector<PickEntry> picks;  // Kind::Ambiguous
 };
 
 struct DragPreview {
@@ -54,6 +68,17 @@ public:
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
     GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
+    // MG-415 overlap pick list. setScope/syncSelection/cancelPick close it; nothing here edits the song.
+    bool picking() const { return !picks_.empty(); }
+    const std::vector<PickEntry>& pickList() const { return picks_; }
+    std::size_t pickIndex() const { return pickIndex_; }
+    void cyclePick(int step);  // wraps
+    void pickFirst();
+    void pickLast();
+    GestureResult acceptPick(const Scene& scene);  // selects the highlighted entry (toggles for an additive press)
+    GestureResult pickNote(const Scene& scene, StableId noteId);
+    void cancelPick();
+
     bool pressed() const { return state_ != State::Idle; }
     bool dragging() const { return state_ == State::Dragging; }
     const DragPreview& preview() const { return preview_; }
@@ -68,6 +93,10 @@ private:
     bool additive_ = false;
     StableId pressNote_ = 0;
     std::int64_t pressX_ = 0, pressY_ = 0;
+    std::vector<PickEntry> picks_;
+    std::size_t pickIndex_ = 0;
+    bool pickAdditive_ = false;
+    std::int64_t pickX_ = 0, pickY_ = 0;
     void select(NoteTarget t, bool additive);
     NoteEdit makeEdit(EditKind kind) const;
 };

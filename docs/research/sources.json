@@ -5796,7 +5796,33 @@
       "test": "core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).",
       "decision": "Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.",
       "informs": [
-        "MG-414"
+        "MG-414",
+        "MG-415"
+      ]
+    },
+    {
+      "id": "S503",
+      "category": "accessibility",
+      "title": "WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)",
+      "authors": "W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force)",
+      "year": "2024 (APG, current)",
+      "venue": "W3C WAI ARIA Authoring Practices Guide",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Read-only fetch of the pattern page on 2026-11-30 (MG-415).",
+      "locator": "Section Keyboard Interaction: single-select listbox (focus on entry, Down/Up Arrow, Home/End, type-ahead, selection follows focus)",
+      "claim": "For a single-select listbox, focus enters on the selected option or the first option; Down/Up Arrow move focus to the next/previous option; Home/End (optional, recommended for longer lists) move to the first/last option; type-ahead is recommended; selection may optionally follow focus, which can help in some situations and hurt accessibility in others.",
+      "method": "Normative-style authoring guidance from the W3C accessibility working group.",
+      "limitations": "Web (ARIA) guidance applied to a native desktop list as a design target, not a conformance claim; no screen-reader test was performed for this feature.",
+      "provenance_license": "Cited and paraphrased only.",
+      "design_hypothesis": "A pick list for overlapping notes that follows the familiar listbox keyboard model (arrows, Home/End, Enter to choose, Escape to cancel) is operable without a mouse and predictable for keyboard and assistive-technology users.",
+      "alternatives": "Context menu (modal popup); selection following focus (would change the note selection while browsing the list).",
+      "test": "core.pianoroll_overlap (cycling with wrap, first/last, accept/cancel); test_layered_roll_overlap (keyboard-only workflow on the widget, focus return).",
+      "decision": "The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.",
+      "informs": [
+        "MG-415"
       ]
     }
   ],
@@ -7190,6 +7216,12 @@
         "S502",
         "S504",
         "S426"
+      ]
+    },
+    "MG-415": {
+      "sources": [
+        "S503",
+        "S505"
       ]
     }
   },

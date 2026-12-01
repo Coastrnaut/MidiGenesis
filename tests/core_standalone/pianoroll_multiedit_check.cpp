@@ -105,8 +105,8 @@ int checkGesturesAndKeyboard() {
     const StableId a2 = f.song.tracks[0].notes[0].id, c11 = f.song.tracks[2].notes[0].id;
     CHECK(g.press(sc, o, vp, 10, rowY(vp, 60)).kind == Kind::SelectionChanged);  // A's note (B's note starts at x 30)
     g.release(sc, vp, 10, rowY(vp, 60));
-    CHECK(g.press(sc, o, vp, 50, rowY(vp, 60), true).kind == Kind::SelectionChanged);  // C over A; B (active) not in scope
-    g.release(sc, vp, 50, rowY(vp, 60));
+    CHECK(g.press(sc, o, vp, 65, rowY(vp, 60), true).kind == Kind::SelectionChanged);  // C only (A ends at x 59); B not in scope
+    g.release(sc, vp, 65, rowY(vp, 60));
     CHECK((g.selectedIds() == std::vector<StableId>{a2, c11}));
     // B is the active track but not in the multi scope: refused like any out-of-scope note.
     GestureResult r = g.press(sc, o, vp, 85, rowY(vp, 60));

@@ -1,0 +1,108 @@
+# MG-415 verification: Release build (-j 16, no warnings) and targeted tests (all layered-roll tests incl. MG-411..MG-414)
+# date 2026-12-01T01:13:00Z revision 131403f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_|test_layered_roll|design\.tokens|test_studio$" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+      Start 479: core.pianoroll_overlap
+      Start 325: design.tokens_negative
+      Start 478: core.pianoroll_multiedit
+      Start 261: test_studio
+      Start 475: core.pianoroll_multitrack
+      Start 324: design.tokens
+      Start 470: core.pianoroll_scene
+      Start 477: core.pianoroll_focus
+      Start 471: core.pianoroll_viewport
+      Start 255: test_layered_roll_raster
+      Start 472: core.pianoroll_layers
+      Start 474: core.pianoroll_palette_oracle
+      Start 476: core.pianoroll_ghosts
+      Start 473: core.pianoroll_palette
+      Start 252: test_layered_roll_focus
+      Start 253: test_layered_roll_multiedit
+ 1/17 Test #255: test_layered_roll_raster .........   Passed    1.08 sec
+      Start 254: test_layered_roll_overlap
+ 2/17 Test #479: core.pianoroll_overlap ...........   Passed    2.51 sec
+ 3/17 Test #475: core.pianoroll_multitrack ........   Passed    2.28 sec
+ 4/17 Test #324: design.tokens ....................   Passed    2.22 sec
+ 5/17 Test #478: core.pianoroll_multiedit .........   Passed    2.47 sec
+ 6/17 Test #477: core.pianoroll_focus .............   Passed    1.42 sec
+ 7/17 Test #470: core.pianoroll_scene .............   Passed    1.84 sec
+ 8/17 Test #253: test_layered_roll_multiedit ......   Passed    0.08 sec
+ 9/17 Test #252: test_layered_roll_focus ..........   Passed    0.09 sec
+10/17 Test #471: core.pianoroll_viewport ..........   Passed    1.32 sec
+11/17 Test #472: core.pianoroll_layers ............   Passed    0.90 sec
+12/17 Test #474: core.pianoroll_palette_oracle ....   Passed    0.56 sec
+13/17 Test #473: core.pianoroll_palette ...........   Passed    0.09 sec
+14/17 Test #254: test_layered_roll_overlap ........   Passed    0.11 sec
+15/17 Test #476: core.pianoroll_ghosts ............   Passed    0.45 sec
+16/17 Test #325: design.tokens_negative ...........   Passed    3.28 sec
+17/17 Test #261: test_studio ......................   Passed    4.69 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   4.94 sec
+exit 0
+$ test_layered_roll_overlap.exe (direct run, offscreen) slot results:
+PASS   : TestLayeredRollOverlap::initTestCase()
+PASS   : TestLayeredRollOverlap::keyboardOnlyPickThenDragEditsOnlyPicked()
+PASS   : TestLayeredRollOverlap::escapeCancels()
+PASS   : TestLayeredRollOverlap::tabHomeEndAndHighlight()
+PASS   : TestLayeredRollOverlap::repeatedClickCycles()
+PASS   : TestLayeredRollOverlap::songChangeClosesList()
+PASS   : TestLayeredRollOverlap::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 6ms
+texts: OK
+pick list: OK
+random: OK (2400 gestures, 1128 ambiguous presses with no edit, 552 edits on explicit selections)
+pianoroll_overlap_check: OK
+random gestures: OK (2400 gestures, 139 applied edits, 214 context refusals, inactive tracks unchanged)
+pianoroll_focus_check: OK
+# MG-415 Qt-free core-only build (windows-msvc-core, -j 16) and targeted tests
+# date 2026-12-01T01:13:20Z revision 131403f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-core-debug -R "core\.pianoroll_" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc-core
+      Start 267: core.pianoroll_multitrack
+      Start 270: core.pianoroll_multiedit
+      Start 268: core.pianoroll_ghosts
+      Start 262: core.pianoroll_scene
+      Start 263: core.pianoroll_viewport
+      Start 264: core.pianoroll_layers
+      Start 269: core.pianoroll_focus
+      Start 266: core.pianoroll_palette_oracle
+      Start 265: core.pianoroll_palette
+      Start 271: core.pianoroll_overlap
+ 1/10 Test #265: core.pianoroll_palette ...........   Passed    0.13 sec
+ 2/10 Test #271: core.pianoroll_overlap ...........   Passed    0.15 sec
+ 3/10 Test #266: core.pianoroll_palette_oracle ....   Passed    0.30 sec
+ 4/10 Test #264: core.pianoroll_layers ............   Passed    0.41 sec
+ 5/10 Test #269: core.pianoroll_focus .............   Passed    0.37 sec
+ 6/10 Test #263: core.pianoroll_viewport ..........   Passed    0.81 sec
+ 7/10 Test #268: core.pianoroll_ghosts ............   Passed    1.79 sec
+ 8/10 Test #262: core.pianoroll_scene .............   Passed    1.84 sec
+ 9/10 Test #267: core.pianoroll_multitrack ........   Passed    3.12 sec
+10/10 Test #270: core.pianoroll_multiedit .........   Passed    4.38 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   4.47 sec
+exit 0
+# MG-415 research register, docs and repo hygiene checks
+# date 2026-12-01T01:13:36Z revision 131403f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "governance\.research|hygiene|^(docs)\." -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 268: policy.repo_hygiene
+    Start 289: governance.research_register
+    Start 293: governance.research_backlog_negative
+    Start 292: governance.research_backlog
+    Start 310: docs.check
+    Start 311: docs.check_negative
+1/6 Test #292: governance.research_backlog ............   Passed    1.14 sec
+2/6 Test #293: governance.research_backlog_negative ...   Passed    9.37 sec
+3/6 Test #311: docs.check_negative ....................   Passed   10.67 sec
+4/6 Test #289: governance.research_register ...........   Passed   13.67 sec
+5/6 Test #310: docs.check .............................   Passed   19.03 sec
+6/6 Test #268: policy.repo_hygiene ....................   Passed   66.31 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  66.40 sec
+exit 0
