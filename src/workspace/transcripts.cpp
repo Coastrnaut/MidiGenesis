@@ -5,6 +5,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/writer_queue.h"
 
 namespace mg::ws {
 
@@ -176,6 +177,37 @@ Result<int> TranscriptVault::purgeExpired(UtcTime at) {
         if (auto s = tx.value()->eraseTranscript(seq); !s.ok()) return s.error();
     if (auto c = tx.value()->commit(); !c.ok()) return c.error();
     return static_cast<int>(expired.value().size());
+}
+
+// ---------------- MG-492 ports and export exclusion ----------------
+
+Result<TranscriptSettings> QueuedTranscriptPort::settings() {
+    return queue_.submit<TranscriptSettings>([](WorkspaceService& svc) { return TranscriptVault(svc.store()).settings(); }).get();
+}
+Status QueuedTranscriptPort::configure(bool enabled, int days) {
+    return queue_.submit<Unit>([enabled, days](WorkspaceService& svc) { return TranscriptVault(svc.store()).configure(enabled, days); }).get();
+}
+Result<std::vector<TranscriptInfo>> QueuedTranscriptPort::list() {
+    return queue_.submit<std::vector<TranscriptInfo>>([](WorkspaceService& svc) { return TranscriptVault(svc.store()).list(); }).get();
+}
+Status QueuedTranscriptPort::remove(std::int64_t seq) {
+    return queue_.submit<Unit>([seq](WorkspaceService& svc) { return TranscriptVault(svc.store()).remove(seq); }).get();
+}
+Result<int> QueuedTranscriptPort::removeAll() {
+    return queue_.submit<int>([](WorkspaceService& svc) { return TranscriptVault(svc.store()).removeAll(); }).get();
+}
+Result<int> QueuedTranscriptPort::purgeExpired(UtcTime at) {
+    return queue_.submit<int>([at](WorkspaceService& svc) { return TranscriptVault(svc.store()).purgeExpired(at); }).get();
+}
+
+const std::vector<std::string_view>& workspaceExportExclusions() {
+    static const std::vector<std::string_view> tables = {"provider_transcripts", "transcript_settings"};
+    return tables;
+}
+
+std::string_view exportExclusionReason() {
+    return "Transcripts are optional, encrypted for one Windows account and not portable; project exports never include them "
+           "or their settings (autocreator.md section 5: archives exclude keys and raw transcripts by default).";
 }
 
 }  // namespace mg::ws

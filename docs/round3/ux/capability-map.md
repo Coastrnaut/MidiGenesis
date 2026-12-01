@@ -37,6 +37,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 
 | Object | Kind | Current location | Workspace | Level | Discovery path | Steps | Notes |
 |---|---|---|---|---|---|---|---|
+| `actionTranscriptControls` | action | Tools > Transcripts | Global | Professional | Tools menu > Transcripts; command search | 2 | MG-492: opens the transcript controls for the open workspace project |
 | `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
 | `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
 | `actionCompose` | action | Generate > Compose (Ctrl+G) | Compose | Both | Compose workspace > Create song, or Ctrl+G | 1 | Opens the composition wizard dialog |
@@ -251,6 +252,17 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `testLlmConnection` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Only explicit user action contacts the local endpoint |
 | `timeline` | control | Central splitter, top | Arrange | Professional | Arrange workspace centre (default); level switch to Professional (Ctrl+Shift+L) | 1 | Arrangement timeline above the piano roll |
 | `trackPanel` | control | Tracks dock content | Edit | Both | Edit workspace left region | 1 |  |
+| `transcriptApplyButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptCloseButtons` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptControlsDialog` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-492: keep setting, retention, metadata list and deletion; never shows transcript text |
+| `transcriptDeleteAllButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first |
+| `transcriptDeleteButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first; keeps music, history, candidates and audit |
+| `transcriptInfoLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Encryption, portability, export exclusion and residual copies |
+| `transcriptKeepCheck` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Off by default |
+| `transcriptPurgeButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first; deletes expired transcripts |
+| `transcriptRetentionSpin` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | 1..365 days; 30 suggested |
+| `transcriptStatusLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptTable` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Metadata only |
 | `variationBrowser` | control | Variations dock content | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
 | `wbApprove` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 | Compare is read-only until approval; approval is one undo step |
 | `wbAuditionCandidate` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |

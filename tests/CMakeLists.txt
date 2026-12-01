@@ -462,6 +462,8 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
+    target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)

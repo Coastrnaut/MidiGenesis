@@ -10,6 +10,7 @@
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "midigenesis/workspace/writer_queue.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -142,11 +143,47 @@ int run() {
     return 0;
 }
 
+// MG-492: the ports offer settings, metadata and deletion only, directly or through the writer queue; the export
+// exclusion rule names the transcript tables.
+int runPorts() {
+    auto mem = std::make_shared<MemoryWorkspaceStore>();
+    CHECK(WorkspaceService::create(*mem, "ports").ok());
+    const std::int64_t a1 = addAudit(*mem), a2 = addAudit(*mem);
+    TestOnlyCipher cipher;
+    {
+        DirectTranscriptPort direct(*mem);
+        CHECK(!direct.settings()->enabled);
+        CHECK(direct.configure(true, 9).ok());
+        TranscriptVault vault(*mem);
+        CHECK(vault.save(a1, TranscriptText{"q", "a"}, cipher).ok() && vault.save(a2, TranscriptText{"q", "a"}, cipher).ok());
+        CHECK(direct.list()->size() == 2);
+    }
+    auto q = WriterQueue::start([mem]() -> mg::Result<std::shared_ptr<WorkspaceStore>> { return std::shared_ptr<WorkspaceStore>(mem); });
+    CHECK(q.ok());
+    QueuedTranscriptPort queued(*q.value());
+    CHECK(queued.settings()->retentionDays == 9);
+    auto rows = queued.list();
+    CHECK(rows.ok() && rows->size() == 2);
+    CHECK(queued.remove(rows->front().seq).ok());
+    CHECK(queued.remove(rows->front().seq).error().code == "ws.transcript.missing");
+    CHECK(queued.purgeExpired(UtcTime{0}).value() == 0);
+    CHECK(queued.removeAll().value() == 1);
+    CHECK(queued.configure(false, 9).ok() && !queued.settings()->enabled);
+    q.value()->stop();
+    CHECK(cipher.unprotects == 0);
+    CHECK(ProviderAuditLog(*mem).entries(10)->size() == 2);
+    const auto& excluded = workspaceExportExclusions();
+    CHECK(excluded.size() == 2 && excluded[0] == "provider_transcripts" && excluded[1] == "transcript_settings");
+    CHECK(!exportExclusionReason().empty());
+    return 0;
+}
+
 }  // namespace
 
 int main() {
     try {
         if (run()) return 1;
+        if (runPorts()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         return 1;
