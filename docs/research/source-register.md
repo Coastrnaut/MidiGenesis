@@ -4559,6 +4559,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.
 - Informs: MG-373
 
+**S744** Martin Fowler (2005). *Event Sourcing*. martinfowler.com (Further Enterprise Application Architecture development). No DOI; <https://martinfowler.com/eaaDev/EventSourcing.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-374 research))
+
+- Claim (How it Works; External Updates; External Queries): Event sourcing captures every change to application state as an event stored in sequence, so the state can be rebuilt by replaying the events (complete rebuild, temporal query, replay); replay must not resend messages to external systems, and answers of external queries must be recorded because they may differ on replay.
+- Method: Practitioner pattern description.
+- Limitations / opposing findings: A pattern essay, not a measured study; MidiGenesis applies it to one loop's records, not to the whole workspace.
+- Provenance / licence: Essay paraphrased; nothing copied.
+- Design hypothesis: Persisting every evaluated critique round with its exact transaction and replaying the kept transactions on the base lets an interrupted loop continue exactly where it stopped, without re-running provider work or storing a candidate twice.
+- Alternatives: Keep the loop in memory and save only the final proposal (rejected: a crash loses the rounds); store full snapshots per round only (rejected: no verified replay of what changed).
+- Test: tests/core_standalone/durable_critique_check.cpp checkInterruptedEqualsUninterrupted and checkNoDuplicateAfterCrash.
+- Decision: MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.
+- Informs: MG-374
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -4591,6 +4603,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-484 | S406, S400 |
 | MG-372 | S740, S741, S742 |
 | MG-373 | S743 |
+| MG-374 | S744 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

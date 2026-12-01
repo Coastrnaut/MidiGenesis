@@ -274,6 +274,13 @@ target_link_libraries(parallel_roles_core_check PRIVATE mg_core)
 mg_apply_flags(parallel_roles_core_check)
 add_test(NAME core.parallel_roles_standalone COMMAND parallel_roles_core_check)
 set_tests_properties(core.parallel_roles_standalone PROPERTIES PASS_REGULAR_EXPRESSION "parallel_roles_check: OK")
+# MG-374: Qt-free durable critique-revision loop check (persisted rounds and stop, resume equals uninterrupted, no
+# duplicate candidates, verified citations, evaluation tools under the shared budget; offline roles and mocks), every preset.
+add_executable(durable_critique_core_check core_standalone/durable_critique_check.cpp)
+target_link_libraries(durable_critique_core_check PRIVATE mg_core)
+mg_apply_flags(durable_critique_core_check)
+add_test(NAME core.durable_critique_standalone COMMAND durable_critique_core_check)
+set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
