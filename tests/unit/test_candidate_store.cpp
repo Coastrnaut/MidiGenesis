@@ -9,6 +9,7 @@
 #include <string>
 
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -205,6 +206,28 @@ private slots:
         QVERIFY(stored.ok() && stored.value().created);
         QCOMPARE(w.svc->branches().take().size(), branches);  // linked, not duplicated
         QCOMPARE(stored.value().record.candidateRevision, orphan.revision);
+    }
+
+    void durableTaskRowsAreRequiredWhenAsked() {
+        Workspace w;
+        SessionConfig cfg;
+        cfg.branch = "main";
+        auto session = SessionService(w.store).create(cfg, planSongDag({{"chorus", 9, 16}}).take(), TaskActor::user()).take();
+        const SessionTaskView* bassTask = nullptr;
+        for (const auto& t : session.tasks)
+            if (t.kind == TaskKind::Bass) bassTask = &t;
+        QVERIFY(bassTask);
+        const CandidateStoreOptions strict{true};
+        CandidateProvenance p = prov();
+        p.role = bassTask->record.role;
+        auto ok = storeIngestedCandidate(*w.svc, ws::processIdGenerator(), bassTask->record.id, p, w.head(), w.accepted(), kAt, strict);
+        QVERIFY2(ok.ok(), ok.ok() ? "" : ok.error().message.c_str());
+        QCOMPARE(storeIngestedCandidate(*w.svc, ws::processIdGenerator(), w.task, p, w.head(), w.accepted(), kAt, strict).error().code,
+                 std::string("cand.task"));
+        CandidateProvenance wrongRole = p;
+        wrongRole.role = "independent_critic";
+        QCOMPARE(storeIngestedCandidate(*w.svc, ws::processIdGenerator(), bassTask->record.id, wrongRole, w.head(), w.accepted(), kAt, strict).error().code,
+                 std::string("cand.provenance"));
     }
 
     void corruptionIsDetected() {

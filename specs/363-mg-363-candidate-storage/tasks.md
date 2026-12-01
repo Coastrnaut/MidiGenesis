@@ -37,4 +37,8 @@ T001 -> T002 -> US1 -> US2 -> US3 -> polish. MVP = US1 + US2 (acceptance).
 
 ## Phase 6: Convergence
 
-- [ ] T014 Refuse a task id that has no durable task row once the store port exposes task rows (MG-359 merged), in src/orchestration/candidate_store.cpp checkCommon, with a test in tests/unit/test_candidate_store.cpp, per Clarifications (task rows) (partial)
+- [X] T014 Refuse a task id that has no durable task row once the store port exposes task rows (MG-359 merged), in src/orchestration/candidate_store.cpp checkCommon, with a test in tests/unit/test_candidate_store.cpp, per Clarifications (task rows) (partial)
+
+## Phase 7: Convergence (after merging MG-357..361)
+
+- [X] T015 Add CandidateStoreOptions{requireTaskRow} to storeIngestedCandidate/storeStagedCandidate (refuse tasks without a durable row with cand.task and a provenance role other than the row role with cand.provenance) in src/orchestration/candidate_store.cpp, with durableTaskRowsAreRequiredWhenAsked in tests/unit/test_candidate_store.cpp; completes T014 per Clarifications (task rows) (partial)

@@ -82,13 +82,19 @@ struct LoadedCandidate {
 
 CandidateEvaluation evaluateCandidate(const Composition& base, const Composition& candidate, const Footprint& footprint);
 
+struct CandidateStoreOptions {
+    // Refuse a task without a durable MG-359 task row (cand.task) and a provenance role other than the row's role
+    // (cand.provenance). Session-driven storing sets it; core tests of free-standing results may leave it off.
+    bool requireTaskRow = false;
+};
+
 // Errors: cand.not_accepted, cand.task, cand.provenance, cand.base, ws.service.*, ws.store.*, ws.blob.*.
 Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                                const CandidateProvenance& provenance, const ws::Snapshot& base,
-                                               const IngestResult& accepted, ws::UtcTime at);
+                                               const IngestResult& accepted, ws::UtcTime at, const CandidateStoreOptions& options = {});
 Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                              const CandidateProvenance& provenance, const ws::Snapshot& base,
-                                             const StagedCandidateCheck& verified, ws::UtcTime at);
+                                             const StagedCandidateCheck& verified, ws::UtcTime at, const CandidateStoreOptions& options = {});
 // The task's candidates in storage order (oldest first), records hash-verified.
 Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& service, const ws::TaskId& task);
 // Record, patch (blob hash and result hash) and candidate version, all verified. Errors: cand.integrity, cand.record,
