@@ -198,3 +198,22 @@ target_link_libraries(pianoroll_playhead_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_playhead_check)
 add_test(NAME core.pianoroll_playhead COMMAND pianoroll_playhead_check)
 set_tests_properties(core.pianoroll_playhead PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_playhead_check: OK" TIMEOUT 300)
+
+# MG-429: render path selection - every refusal reason and its precedence over all failure-flag combinations
+# (remote session, no module, no context, old GL, software renderer, earlier context loss), parsing, frame statistics.
+add_executable(pianoroll_backend_check core_standalone/pianoroll_backend_check.cpp)
+target_link_libraries(pianoroll_backend_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_backend_check)
+add_test(NAME core.pianoroll_backend COMMAND pianoroll_backend_check)
+set_tests_properties(core.pianoroll_backend PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_backend_check: OK" TIMEOUT 300)
+
+# MG-429/MG-430 rendering benchmark (evidence tool run natively by hand); CTest runs a smoke pass on the offscreen
+# platform only (no timing claims from CTest).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
+    add_executable(roll_render_bench tools/roll_render_bench.cpp)
+    target_link_libraries(roll_render_bench PRIVATE mg_gui Qt6::Gui)
+    mg_apply_flags(roll_render_bench)
+    add_test(NAME perf.roll_render_bench_smoke COMMAND roll_render_bench --frames 2 --sizes 2000)
+    set_tests_properties(perf.roll_render_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "roll_render_bench: done" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

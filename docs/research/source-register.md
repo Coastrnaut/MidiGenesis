@@ -3649,6 +3649,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-428: playback start and seek re-arm follow and bring an off-screen playhead into view; paging, not centred continuous scrolling, is the default.
 - Informs: MG-428
 
+**S666** Microsoft (living document (page updated 2025-07-01)). *GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_REMOTECONTROL*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsystemmetrics>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-429 research); the SM_REMOTESESSION and SM_REMOTECONTROL rows were read.)
+
+- Claim (nIndex table rows SM_REMOTESESSION (0x1000) and SM_REMOTECONTROL (0x2001)): GetSystemMetrics(SM_REMOTESESSION) returns nonzero when the calling process belongs to a Terminal Services client session and zero for the console session; SM_REMOTECONTROL reports whether the session is being remotely controlled (shadowed).
+- Method: Platform API reference.
+- Limitations / opposing findings: Detects Remote Desktop client sessions, not every remoting product (third-party remote control of the console session reports 0); says nothing about GPU availability in such sessions.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Refusing the accelerated path in remote client sessions avoids GPU paths that are commonly unavailable or slow there, keeping the predictable raster path.
+- Alternatives: Probe GL only (may succeed with a software GL inside the session); ask the user (adds a decision without data).
+- Test: core.pianoroll_backend (remote_session reason); test_layered_roll_accel (injected remote probe falls back); real remote desktop run is owner-pending
+- Decision: MG-429: probeRendering() sets remoteSession from SM_REMOTESESSION; decideBackend() refuses acceleration there with reason remote_session.
+- Informs: MG-429
+
+**S667** The Qt Company (living document (Qt 6 documentation, current)). *Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, software OpenGL fallback)*. Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/windows-graphics.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-429 research).)
+
+- Claim (Page 'Qt for Windows - Graphics Acceleration' (dynamic loading; software fallback; QT_OPENGL; blocklist)): Qt on Windows loads the OpenGL implementation at run time; when the system opengl32.dll lacks OpenGL 2 or the environment cannot provide a proper OpenGL 2.0, Qt loads opengl32sw.dll, which pre-built packages ship as Mesa llvmpipe (a software rasterizer); QT_OPENGL and application attributes select desktop or software OpenGL, and a driver blocklist can disable desktop OpenGL for specific GPUs.
+- Method: Toolkit platform documentation.
+- Limitations / opposing findings: Does not discuss remote desktop for the OpenGL path; behaviour of specific drivers is not covered.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: An OpenGL context backed by llvmpipe or another software rasterizer gives no acceleration, so Auto must treat it as software and keep the raster path.
+- Alternatives: Treat any GL context as accelerated (would route the roll through a slower software GL).
+- Test: core.pianoroll_backend (software renderer names: llvmpipe, GDI Generic, Basic Render Driver, SwiftShader); roll_render_bench reports the probed renderer
+- Decision: MG-429: OpenGL below 2.0 -> gl_too_old; software renderers -> software_renderer for Auto; On may still choose them explicitly.
+- Informs: MG-429
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3917,6 +3941,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-426 | S660, S661 |
 | MG-427 | S662, S663 |
 | MG-428 | S664, S665 |
+| MG-429 | S666, S667 |
 
 ## Excluded candidates (not counted)
 

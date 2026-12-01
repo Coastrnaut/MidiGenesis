@@ -1,6 +1,8 @@
 // Layered piano roll raster backend (MG-407): executes the Qt-free draw list with QPainter.
 #include "pianoroll_raster.h"
 
+#include "pianoroll_accel.h"
+
 #include <QKeyEvent>
 #include <QListWidget>
 #include <QStringList>
@@ -113,6 +115,53 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setEditScope(mg::roll::EditScope{});
     vp_.width = width();
     vp_.height = height();
+    // MG-429: software by default; MIDIGENESIS_ROLL_RENDER=off|auto|on (testing and owner validation) overrides.
+    decision_ = decideBackend(RenderPreference::Off, RenderProbe{});
+    const QByteArray env = qgetenv("MIDIGENESIS_ROLL_RENDER");
+    if (!env.isEmpty()) setRenderPreference(parseRenderPreference(env.toStdString()));
+}
+
+// MG-429 render path ---------------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::setRenderPreference(RenderPreference pref, const RenderProbe* injected) {
+    renderPref_ = pref;
+    probeInjected_ = injected != nullptr;
+    if (injected) injectedProbe_ = *injected;
+    applyRenderDecision();
+}
+
+void LayeredRollWidget::applyRenderDecision() {
+    RenderProbe probe = probeInjected_ ? injectedProbe_ : (renderPref_ == RenderPreference::Off ? RenderProbe{} : probeRendering());
+    probe.contextLostBefore = probe.contextLostBefore || contextLostBefore_;
+    decision_ = decideBackend(renderPref_, probe);
+    const bool wantGl = decision_.path == RenderPath::Accelerated;
+#if defined(MG_HAVE_QT_OPENGL)
+    if (wantGl && !glSurface_) {
+        auto* s = new RollGlSurface(this);
+        s->setGeometry(rect());
+        connect(s, &RollGlSurface::contextLost, this, &LayeredRollWidget::onContextLost, Qt::QueuedConnection);
+        glSurface_ = s;
+        if (isVisible()) s->show();
+    }
+#endif
+    if (!wantGl && glSurface_) {
+        glSurface_->hide();
+        glSurface_->deleteLater();
+        glSurface_ = nullptr;
+    }
+    updateAccessibleText();
+    emit renderPathChanged();
+}
+
+void LayeredRollWidget::onContextLost() {
+    if (!glSurface_) return;
+    contextLostBefore_ = true;  // Auto will not retry in this session
+    applyRenderDecision();      // the probe now carries context_lost -> software
+}
+
+void LayeredRollWidget::simulateContextLossForTest() {
+    contextLostBefore_ = true;
+    applyRenderDecision();
 }
 
 void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm) {
@@ -520,6 +569,8 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     d += QLatin1Char(' ') + guideText();  // MG-425
+    d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
+    if (glSurface_) glSurface_->update();
     // MG-428: playhead, follow state and transport refusals.
     if (playhead_.visible || playhead_.stale) d += QLatin1Char(' ') + playheadText() + QLatin1Char('.');
     d += QLatin1Char(' ') + QString::fromStdString(follow_.text()) + QLatin1Char('.');
@@ -1085,11 +1136,16 @@ void LayeredRollWidget::clearQuantizePreview() {
 }
 
 void LayeredRollWidget::paintEvent(QPaintEvent*) {
+    if (glSurface_) {  // MG-429: the accelerated surface paints the same draw list
+        glSurface_->update();
+        return;
+    }
     QPainter p(this);
     paintDrawList(p, currentDrawList());
 }
 
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {
+    if (glSurface_) glSurface_->setGeometry(rect());  // MG-429
     vp_.width = width();
     vp_.height = height();
     emit viewportChanged();

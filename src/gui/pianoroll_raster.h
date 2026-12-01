@@ -13,6 +13,7 @@
 #include <optional>
 
 #include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/backend_select.h"
 #include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/drums.h"
@@ -172,6 +173,18 @@ public:
     mg::roll::FollowController& followController() { return follow_; }
     QString playheadText() const;
     void setPlaybackStatus(const QString& text);  // transport refusals ("Nothing to play.") shown in the status text
+    // MG-429 render path. Software (raster QPainter) is the default and the fallback; the optional accelerated path is a
+    // child OpenGL surface painting the same draw list, chosen by decideBackend(preference, probe). The preference
+    // starts Off (environment MIDIGENESIS_ROLL_RENDER=off|auto|on overrides it at construction). `injected` replaces the
+    // real probe (tests). A context failure or loss falls back to software for the rest of the session (view,
+    // selection, gesture and overlays are untouched because they live in this widget, not in the surface).
+    void setRenderPreference(mg::roll::RenderPreference pref, const mg::roll::RenderProbe* injected = nullptr);
+    mg::roll::RenderPreference renderPreference() const { return renderPref_; }
+    const mg::roll::BackendDecision& renderDecision() const { return decision_; }
+    QString renderPathText() const { return QString::fromStdString(decision_.text); }
+    bool isAccelerated() const { return glSurface_ != nullptr; }
+    QWidget* renderSurface() const { return glSurface_; }
+    void simulateContextLossForTest();
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
 
@@ -185,7 +198,8 @@ signals:
     void lanePresentationChanged();
     void seekRequested(mg::Tick tick);             // MG-428
     void loopRequested(mg::roll::TickRange range); // MG-428
-    void loopClearRequested();                     // MG-428  // MG-426: active track, its channel or the pitch-view choice changed
+    void loopClearRequested();                     // MG-428
+    void renderPathChanged();                      // MG-429  // MG-426: active track, its channel or the pitch-view choice changed
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
@@ -242,6 +256,14 @@ private:
     QStringList proposalLines_;
     QString proposalNotice_;
     std::uint64_t sceneFingerprint_ = 0;
+    mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
+    mg::roll::BackendDecision decision_;
+    QWidget* glSurface_ = nullptr;
+    bool contextLostBefore_ = false;
+    bool probeInjected_ = false;
+    mg::roll::RenderProbe injectedProbe_;
+    void applyRenderDecision();
+    void onContextLost();
     mg::roll::PlayheadView playhead_;       // MG-428
     mg::roll::FollowController follow_;     // MG-428
     QString playbackStatus_;

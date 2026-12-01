@@ -260,6 +260,8 @@ them to be non-empty.
 | S663 | Track changes in Word | official page | 2026-12-01 | MG-427 |
 | S664 | Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zo... | official page | 2026-12-01 | MG-428 |
 | S665 | Logic Pro X User Guide: Control how windows change as the playhea... | official page | 2026-12-01 | MG-428 |
+| S666 | GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_RE... | official page | 2026-12-01 | MG-429 |
+| S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
 
 ## URL equivalences
 
