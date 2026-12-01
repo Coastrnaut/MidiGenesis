@@ -8,9 +8,9 @@ bool isPercussionChannel(int channel);                // channel == kPercussionC
 bool isValidChannel(int channel);                     // 0..15
 std::string laneLabel(int note);                      // name, or "Note N"; "" outside 0..127
 std::string laneDescription(int note);                // "Drum lane Bass Drum 1 (36)" / "Drum lane Note 20 (20)"
-enum class LaneKind : std::uint8_t { PianoKeys, DrumLanes, PercussionPitchView };
+enum class LaneMode : std::uint8_t { PianoKeys, DrumLanes, PercussionPitchView };
 enum class ChannelNotice : std::uint8_t { None, DrumRoleOffChannel, InvalidChannel };
-struct LanePresentation { StableId trackId; LaneKind kind; ChannelNotice notice; int auditionChannel;
+struct LanePresentation { StableId trackId; LaneMode kind; ChannelNotice notice; int auditionChannel;
                           std::string modeText; std::string noticeText; };
 LanePresentation lanePresentation(StableId trackId, int channel, TrackRole role, bool pitchView);
 LanePresentation lanePresentation(const Scene&, StableId activeTrack, bool pitchView); // unknown -> PianoKeys, ch 0

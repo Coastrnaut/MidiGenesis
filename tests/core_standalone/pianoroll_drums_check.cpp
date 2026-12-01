@@ -85,21 +85,21 @@ int names(const char* oraclePath) {
 int presentation() {
     // Fixed cases from the spec.
     LanePresentation d = lanePresentation(7, 9, TrackRole::Drums, false);
-    CHECK(d.trackId == 7 && d.kind == LaneKind::DrumLanes && d.notice == ChannelNotice::None && d.auditionChannel == 9);
+    CHECK(d.trackId == 7 && d.kind == LaneMode::DrumLanes && d.notice == ChannelNotice::None && d.auditionChannel == 9);
     CHECK(d.drumNames());
     CHECK(d.modeText == "Drum lanes (percussion channel 10)" && d.noticeText.empty());
     LanePresentation pv = lanePresentation(7, 9, TrackRole::Pad, true);
-    CHECK(pv.kind == LaneKind::PercussionPitchView && !pv.drumNames() && pv.auditionChannel == 9);
+    CHECK(pv.kind == LaneMode::PercussionPitchView && !pv.drumNames() && pv.auditionChannel == 9);
     CHECK(pv.modeText == "Pitch view (percussion channel 10)");
     LanePresentation off = lanePresentation(3, 1, TrackRole::Drums, false);
-    CHECK(off.kind == LaneKind::PianoKeys && off.notice == ChannelNotice::DrumRoleOffChannel && off.auditionChannel == 1);
+    CHECK(off.kind == LaneMode::PianoKeys && off.notice == ChannelNotice::DrumRoleOffChannel && off.auditionChannel == 1);
     CHECK(off.modeText.empty());
     CHECK(off.noticeText == "Track uses channel 2, not the percussion channel 10: rows show pitches");
     LanePresentation inv = lanePresentation(3, 16, TrackRole::Lead, false);
-    CHECK(inv.kind == LaneKind::PianoKeys && inv.notice == ChannelNotice::InvalidChannel && inv.auditionChannel == 0);
+    CHECK(inv.kind == LaneMode::PianoKeys && inv.notice == ChannelNotice::InvalidChannel && inv.auditionChannel == 0);
     CHECK(inv.noticeText == "Track has an invalid channel (16): rows show pitches");
     LanePresentation pitched = lanePresentation(4, 0, TrackRole::Piano, true);  // pitch view flag has no effect
-    CHECK(pitched.kind == LaneKind::PianoKeys && pitched.notice == ChannelNotice::None && pitched.modeText.empty());
+    CHECK(pitched.kind == LaneMode::PianoKeys && pitched.notice == ChannelNotice::None && pitched.modeText.empty());
 
     // Randomized classification (SC-002).
     Lcg rng{0x426426u};
@@ -112,7 +112,7 @@ int presentation() {
         const bool perc = ch == 9;
         CHECK(isPercussionChannel(ch) == perc);
         CHECK(isValidChannel(ch) == (ch >= 0 && ch <= 15));
-        CHECK((p.kind != LaneKind::PianoKeys) == perc);
+        CHECK((p.kind != LaneMode::PianoKeys) == perc);
         CHECK(p.drumNames() == (perc && !pitchView));
         if (perc) CHECK(p.auditionChannel == 9 && p.notice == ChannelNotice::None);
         else if (ch >= 0 && ch <= 15) CHECK(p.auditionChannel == ch);
@@ -134,12 +134,12 @@ int presentation() {
     auto scene = Scene::build(song);
     CHECK(scene.ok());
     CHECK(scene.value().track(10)->channel == 9 && scene.value().track(11)->role == TrackRole::Drums);
-    CHECK(lanePresentation(scene.value(), 10, false).kind == LaneKind::DrumLanes);
+    CHECK(lanePresentation(scene.value(), 10, false).kind == LaneMode::DrumLanes);
     CHECK(lanePresentation(scene.value(), 11, false).notice == ChannelNotice::DrumRoleOffChannel);
-    CHECK(lanePresentation(scene.value(), 12, false).kind == LaneKind::PianoKeys);
+    CHECK(lanePresentation(scene.value(), 12, false).kind == LaneMode::PianoKeys);
     const LanePresentation none = lanePresentation(scene.value(), 99, false);
-    CHECK(none.kind == LaneKind::PianoKeys && none.notice == ChannelNotice::None && none.trackId == 99);
-    CHECK(lanePresentation(scene.value(), 0, true).kind == LaneKind::PianoKeys);
+    CHECK(none.kind == LaneMode::PianoKeys && none.notice == ChannelNotice::None && none.trackId == 99);
+    CHECK(lanePresentation(scene.value(), 0, true).kind == LaneMode::PianoKeys);
     return 0;
 }
 

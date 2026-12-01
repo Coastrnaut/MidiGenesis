@@ -13,6 +13,7 @@
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/drums.h"
 #include "midigenesis/pianoroll/expression.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/guides.h"
@@ -84,7 +85,8 @@ public:
     void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
     mg::roll::RollGesture& gesture() { return gesture_; }
     const mg::roll::RollGesture& gesture() const { return gesture_; }
-    QString modeText() const { return modeText_; }      // e.g. "Focus mode: editing track 6 only; other tracks are context."
+    // e.g. "Focus mode: editing track 6 only; other tracks are context." plus the MG-426 lane mode and channel notice.
+    QString modeText() const;
     QString statusText() const { return statusText_; }  // last refusal or applied edit
     // MG-414: scope description shown as a banner (multi-track mode) and in the accessible description.
     void setScopeDescription(const QString& text);
@@ -139,6 +141,13 @@ public:
     bool duplicateSelection();
     int nextPasteBar() const;
 
+    // MG-426 drum lanes (view state; never written to the song). The active track's channel decides: channel 10 shows
+    // drum lanes (GM percussion names) in an attached keyboard strip and drum names in percussion note labels; other
+    // channels keep piano keys (a drums-role track off channel 10 gets a notice). Ctrl+Shift+D toggles pitch view.
+    mg::roll::LanePresentation lanePresentation() const;
+    void setPitchView(bool on);
+    bool pitchView() const { return pitchView_; }
+
 public slots:
     void fitSelection();  // MG-418: Z
     void fitSong();       // MG-418: X
@@ -146,6 +155,7 @@ public slots:
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
     void viewportChanged();
+    void lanePresentationChanged();  // MG-426: active track, its channel or the pitch-view choice changed
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
@@ -196,6 +206,9 @@ private:
     void cancelGesture();
     bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
+    bool pitchView_ = false;                // MG-426
+    mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
+    void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
 };
 
 }  // namespace mg::gui

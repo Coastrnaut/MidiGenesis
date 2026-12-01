@@ -68,6 +68,14 @@ See [research.md](research.md), [data-model.md](data-model.md), [contracts/drums
 MG-425 (TransportAuditionOutput bridge): implementation waits until MG-421..425 are on main and merged here; the
 channel-aware audition hook is attached to that bridge if it exposes a channel, otherwise via the new seam below.
 
+## Implementation note (converge)
+
+The planned `ChannelAuditionOutput` seam was not needed: after merging MG-421..MG-425, the strip plays through
+`TransportAuditionOutput` -> MG-520 `KeyAuditioner`, which already builds the audition note on the active track's
+channel (channel 10 for drum tracks). `LanePresentation::auditionChannel` is asserted equal to that channel in
+`test_layered_roll_drums`. The presentation enum is named `LaneMode` (the MG-424 expression lanes already define
+`LaneKind`).
+
 ## Complexity Tracking
 
 None. Post-design re-check: all gates pass.
