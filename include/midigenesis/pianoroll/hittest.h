@@ -28,9 +28,14 @@ struct LayerOrder {
 // ActiveTrackOnly = focus mode (MG-412/MG-413): only the active layer; AllEditable = explicit multi-track editing
 // (MG-414); Inspect (MG-412) = every visible layer for identification, context candidates never editable.
 enum class HitPolicy : std::uint8_t { ActiveTrackOnly, AllEditable, Inspect };
-enum class HitPart : std::uint8_t { None, Body, ResizeEnd };
+// MG-421: ResizeStart (appended) = the start handle of a note at least kStartHandleMinWidthPx wide.
+enum class HitPart : std::uint8_t { None, Body, ResizeEnd, ResizeStart };
 
 inline constexpr int kResizeHandlePx = 4;
+// Notes this wide (or wider) have a start and an end handle of kResizeHandlePx each; narrower notes keep the MG-407
+// rule (an end handle of min(kResizeHandlePx, w / 2) pixels when w >= 2, otherwise body only).
+inline constexpr int kStartHandleMinWidthPx = 2 * kResizeHandlePx;
+static_assert(kStartHandleMinWidthPx == 8);
 
 struct HitCandidate {
     StableId noteId = 0;

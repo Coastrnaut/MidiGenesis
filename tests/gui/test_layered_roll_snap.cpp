@@ -34,7 +34,8 @@ struct Rig {
         (void)editor->setActiveTrack(A);
         view.setViewport(mtf::multiTrackView());  // 8 ticks per pixel, 8 px rows, pitch 72 at the top
     }
-    QPoint at(Tick t, int pitch) const { return QPoint(int(view.viewport().xOfTick(t)) + 2, int(view.viewport().yOfPitch(pitch) + 3)); }
+    // Inside the note body: since MG-421 the first 4 px of a note (>= 8 px wide) are its start handle.
+    QPoint at(Tick t, int pitch) const { return QPoint(int(view.viewport().xOfTick(t)) + 6, int(view.viewport().yOfPitch(pitch) + 3)); }
     const Note* note(StableId id) const {
         for (const auto& n : doc.comp().tracks[0].notes)
             if (n.id == id) return &n;
