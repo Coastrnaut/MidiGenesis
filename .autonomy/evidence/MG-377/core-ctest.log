@@ -1,0 +1,37 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/build/windows-msvc-core
+      Start 306: core.workspace_document_bridge_standalone
+      Start  27: core.workspace_service_standalone
+      Start 314: core.workspace_revision_graph_standalone
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  33: core.workspace_read_model_standalone
+      Start 307: core.workspace_plan_bridge_standalone
+      Start 308: core.workspace_workbench_bridge_standalone
+      Start 309: core.workspace_session_record_standalone
+      Start 310: core.mcp_song_workspace_standalone
+      Start 311: core.workspace_legacy_import_standalone
+      Start 312: core.workspace_library_standalone
+      Start 313: core.workspace_health_standalone
+ 1/16 Test  #27: core.workspace_service_standalone ............   Passed    1.11 sec
+ 2/16 Test #314: core.workspace_revision_graph_standalone .....   Passed    1.11 sec
+ 3/16 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.90 sec
+ 4/16 Test  #26: core.workspace_blob_standalone ...............   Passed    0.83 sec
+ 5/16 Test #306: core.workspace_document_bridge_standalone ....   Passed    1.12 sec
+ 6/16 Test #309: core.workspace_session_record_standalone .....   Passed    0.56 sec
+ 7/16 Test  #24: core.workspace_schema_standalone .............   Passed    0.97 sec
+ 8/16 Test #307: core.workspace_plan_bridge_standalone ........   Passed    0.68 sec
+ 9/16 Test #310: core.mcp_song_workspace_standalone ...........   Passed    0.59 sec
+10/16 Test #312: core.workspace_library_standalone ............   Passed    0.36 sec
+11/16 Test #313: core.workspace_health_standalone .............   Passed    0.29 sec
+12/16 Test #311: core.workspace_legacy_import_standalone ......   Passed    0.78 sec
+13/16 Test  #33: core.workspace_read_model_standalone .........   Passed    1.48 sec
+14/16 Test  #23: core.workspace_identity_standalone ...........   Passed    2.26 sec
+15/16 Test #308: core.workspace_workbench_bridge_standalone ...   Passed    3.42 sec
+      Start  28: core.workspace_writer_standalone
+16/16 Test  #28: core.workspace_writer_standalone .............   Passed    4.09 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =   8.07 sec

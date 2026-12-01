@@ -1,0 +1,73 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/build/windows-msvc
+      Start  27: core.workspace_service_standalone
+      Start 282: test_workspace_sqlite
+      Start 283: test_workspace_writer
+      Start 284: test_workspace_versions
+      Start 288: test_ws_cli
+      Start 290: governance.workspace_sqlite_oracle
+      Start 295: test_document_workspace
+      Start 351: governance.architecture_negative
+      Start 352: governance.architecture
+      Start 353: governance.edit_paths_negative
+      Start 354: governance.edit_paths
+      Start 364: governance.research_register
+      Start 367: governance.research_backlog
+      Start 368: governance.research_backlog_negative
+      Start 369: governance.workspace_adr
+      Start 370: governance.workspace_adr_negative
+ 1/34 Test  #27: core.workspace_service_standalone ............   Passed    0.35 sec
+      Start 371: governance.workspace_schema_oracle
+ 2/34 Test #354: governance.edit_paths ........................   Passed    0.10 sec
+      Start 372: governance.workspace_envelope_oracle
+ 3/34 Test #370: governance.workspace_adr_negative ............   Passed    0.13 sec
+      Start 373: governance.workspace_access
+ 4/34 Test #369: governance.workspace_adr .....................   Passed    0.15 sec
+      Start 374: governance.workspace_access_negative
+ 5/34 Test #374: governance.workspace_access_negative .........   Passed    0.10 sec
+      Start 375: governance.workspace_access_negative_sql
+ 6/34 Test #373: governance.workspace_access ..................   Passed    0.21 sec
+      Start 382: research.round3_mg304
+ 7/34 Test #372: governance.workspace_envelope_oracle .........   Passed    0.28 sec
+      Start 383: research.round3_mg305
+ 8/34 Test #375: governance.workspace_access_negative_sql .....   Passed    0.17 sec
+      Start 384: research.round3_mg306
+ 9/34 Test #371: governance.workspace_schema_oracle ...........   Passed    0.40 sec
+10/34 Test #367: governance.research_backlog ..................   Passed    0.49 sec
+      Start 385: research.round3_mg307
+      Start 386: research.round3_mg308
+11/34 Test #382: research.round3_mg304 ........................   Passed    0.14 sec
+      Start 387: research.round3_negative
+12/34 Test #383: research.round3_mg305 ........................   Passed    0.13 sec
+      Start 407: research.review_gate
+13/34 Test #384: research.round3_mg306 ........................   Passed    0.12 sec
+      Start 408: research.review_gate_negative
+14/34 Test #385: research.round3_mg307 ........................   Passed    0.12 sec
+      Start 571: core.workspace_document_bridge_standalone
+15/34 Test #386: research.round3_mg308 ........................   Passed    0.21 sec
+      Start 572: core.workspace_plan_bridge_standalone
+16/34 Test #407: research.review_gate .........................   Passed    0.23 sec
+      Start 573: core.workspace_workbench_bridge_standalone
+17/34 Test #571: core.workspace_document_bridge_standalone ....   Passed    0.17 sec
+      Start 579: core.workspace_revision_graph_standalone
+18/34 Test #572: core.workspace_plan_bridge_standalone ........   Passed    0.11 sec
+19/34 Test #353: governance.edit_paths_negative ...............   Passed    0.90 sec
+20/34 Test #579: core.workspace_revision_graph_standalone .....   Passed    0.04 sec
+21/34 Test #408: research.review_gate_negative ................   Passed    0.34 sec
+22/34 Test #573: core.workspace_workbench_bridge_standalone ...   Passed    0.18 sec
+23/34 Test #284: test_workspace_versions ......................   Passed    1.22 sec
+24/34 Test #290: governance.workspace_sqlite_oracle ...........   Passed    1.16 sec
+25/34 Test #283: test_workspace_writer ........................   Passed    1.46 sec
+26/34 Test #295: test_document_workspace ......................   Passed    1.40 sec
+27/34 Test #282: test_workspace_sqlite ........................   Passed    1.93 sec
+28/34 Test #288: test_ws_cli ..................................   Passed    2.00 sec
+29/34 Test #368: governance.research_backlog_negative .........   Passed    3.30 sec
+30/34 Test #364: governance.research_register .................   Passed    7.00 sec
+31/34 Test #351: governance.architecture_negative .............   Passed   10.63 sec
+32/34 Test #352: governance.architecture ......................   Passed   16.45 sec
+33/34 Test #387: research.round3_negative .....................   Passed   26.16 sec
+      Start 289: workspace.ws_cli_process
+34/34 Test #289: workspace.ws_cli_process .....................   Passed    2.64 sec
+
+100% tests passed out of 34
+
+Total Test time (real) =  29.75 sec

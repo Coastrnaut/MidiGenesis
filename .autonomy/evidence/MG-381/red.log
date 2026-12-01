@@ -1,0 +1,47 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  live.cpp
+  output_schedule.cpp
+  recording.cpp
+  export_assistant.cpp
+  Generating Code...
+  edit.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_branch_creation_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  workspace_branch_creation_check.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(106,34): error C2039: 'createBranchFromVersion': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(162,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(108,14): error C3536: 'b': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(108,43): warning C4473: 'fprintf' : not enough arguments passed for format string [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(108,43):
+      placeholders and their parameters expect 2 variadic arguments, but 1 were provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(108,43):
+      the missing variadic argument 2 is required by format string '%s'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(120,9): error C3536: 'events': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(122,9): error C3536: 'p': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(159,5): error C2039: 'createBranchFromVersion': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(162,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(159,5): error C3889: call to object of class type '`anonymous-namespace'::checkRefusals::<lambda_9>': no matching call operator found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(159,5):
+      could be 'auto `anonymous-namespace'::checkRefusals::<lambda_9>::operator ()(const _T1 &) const'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(178,5): error C2039: 'createBranchFromVersion': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(162,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(178,5): error C3889: call to object of class type '`anonymous-namespace'::checkRefusals::<lambda_11>': no matching call operator found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_branch_creation_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_branch_creation_check.cpp(178,5):
+      could be 'auto `anonymous-namespace'::checkRefusals::<lambda_11>::operator ()(const _T1 &) const'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...
