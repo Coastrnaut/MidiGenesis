@@ -45,7 +45,7 @@ const Composition& EditAutosave::shown() const {
     return working();
 }
 
-const Composition& EditAutosave::working() const { return pending_ ? *pending_ : bridge_->score(); }
+const Composition& EditAutosave::working() const { return pending_.empty() ? bridge_->score() : *pending_.back().score; }
 
 void EditAutosave::beginPreview(Composition preview) { preview_ = std::move(preview); }
 void EditAutosave::updatePreview(Composition preview) { preview_ = std::move(preview); }
@@ -53,12 +53,9 @@ void EditAutosave::cancelPreview() { preview_.reset(); }
 
 FlushResult EditAutosave::completed(Composition edited, std::string label, std::int64_t nowMs) {
     preview_.reset();
-    if (!pending_) {
-        firstMs_ = nowMs;
-        labels_.clear();
-    }
-    pending_ = std::move(edited);
-    labels_.push_back(std::move(label));
+    if (pending_.empty()) firstMs_ = nowMs;
+    // Owner decision 2026-12-01 ("Separate undo steps"): a new step, never merged into the earlier ones.
+    pending_.push_back(GestureStep{std::make_shared<const Composition>(std::move(edited)), std::move(label)});
     lastMs_ = nowMs;
     armed_ = true;
     tracker_->markPending();
@@ -67,7 +64,7 @@ FlushResult EditAutosave::completed(Composition edited, std::string label, std::
 }
 
 std::optional<std::int64_t> EditAutosave::deadline() const {
-    if (!pending_ || !armed_) return std::nullopt;
+    if (pending_.empty() || !armed_) return std::nullopt;
     return std::min(lastMs_ + options_.debounceMs, firstMs_ + options_.maxDelayMs);
 }
 
@@ -78,52 +75,53 @@ FlushResult EditAutosave::tick(std::int64_t nowMs) {
 }
 
 std::string EditAutosave::pendingLabel() const {
+    std::vector<std::string> labels;
+    labels.reserve(pending_.size());
+    for (const auto& s : pending_) labels.push_back(s.label);
     std::string out;
     std::size_t used = 0;
-    for (const auto& l : labels_) {
+    for (const auto& l : labels) {
         const std::string piece = out.empty() ? l : "; " + l;
         // Keep room for the " (+N more)" suffix (at most 16 bytes).
         if (out.size() + piece.size() > kMaxAutosaveLabelBytes - 16) break;
         out += piece;
         ++used;
     }
-    if (used == 0 && !labels_.empty()) {
-        out = labels_.front().substr(0, kMaxAutosaveLabelBytes - 16);
+    if (used == 0 && !labels.empty()) {
+        out = labels.front().substr(0, kMaxAutosaveLabelBytes - 16);
         used = 1;
     }
-    if (used < labels_.size()) out += " (+" + std::to_string(labels_.size() - used) + " more)";
+    if (used < labels.size()) out += " (+" + std::to_string(labels.size() - used) + " more)";
     if (out.empty()) out = "edit";
     return out;
 }
 
 FlushResult EditAutosave::flush() {
-    if (!pending_) return {};
+    if (pending_.empty()) return {};
     FlushResult out;
     ++writes_;
     tracker_->beginSave();
-    auto r = bridge_->edit(*pending_, pendingLabel());
+    auto r = bridge_->editSequence(pending_);  // one version per step, one transaction
     if (r.ok()) {
-        tracker_->committed(r->token);  // strictly after the store committed: "saved" names this head
-        pending_.reset();
-        labels_.clear();
+        out.commits = std::move(r).take();
+        tracker_->committed(out.commits.back().token);  // strictly after the store committed: "saved" names this head
+        pending_.clear();
         armed_ = false;
         out.outcome = FlushOutcome::Committed;
-        out.commit = std::move(r).take();
+        out.commit = out.commits.back();
         return out;
     }
     const Error e = r.error();
     if (e.code == "ws.bridge.noop") {  // the shown song equals the stored head: nothing to store
         tracker_->discardPending();
-        pending_.reset();
-        labels_.clear();
+        pending_.clear();
         armed_ = false;
         out.outcome = FlushOutcome::NoChange;
         return out;
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
         tracker_->discardPending();
-        pending_.reset();
-        labels_.clear();
+        pending_.clear();
         armed_ = false;
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.outcome = FlushOutcome::Refused;

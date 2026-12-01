@@ -12,6 +12,9 @@
 //   read-only, not permitted, invalid) discard the pending copy and return to the stored head; they are not storage
 //   failures. Time is supplied by the caller in milliseconds (simulated in tests).
 // Not thread-safe: use it on the thread that owns the bridge's store. Part of mg_core: no Qt, no network.
+// Amendment, owner decision 2026-12-01: "Separate undo steps": every person edit is its own undo step, even inside the
+// autosave pause; durable saves still batch. Each completed edit is a separate pending step; a store writes all pending
+// steps in order as separate versions in one transaction (DocumentBridge::editSequence), never one merged version.
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -42,7 +45,8 @@ std::string_view flushOutcomeName(FlushOutcome o);  // nothing | committed | no_
 
 struct FlushResult {
     FlushOutcome outcome = FlushOutcome::Nothing;
-    std::optional<CommitResult> commit;  // Committed only
+    std::optional<CommitResult> commit;  // Committed only: the last version written
+    std::vector<CommitResult> commits;   // Committed only: every version written by this store, oldest first
     std::optional<Error> error;          // Refused / Failed
 };
 
@@ -56,7 +60,8 @@ public:
 
     const Composition& shown() const;    // preview, else pending, else the stored head
     const Composition& working() const;  // pending, else the stored head (never the preview)
-    bool hasPending() const { return pending_.has_value(); }
+    bool hasPending() const { return !pending_.empty(); }
+    std::size_t pendingSteps() const { return pending_.size(); }  // completed edits not stored yet (one version each)
     bool previewing() const { return preview_.has_value(); }
     const AutosaveOptions& options() const { return options_; }
 
@@ -64,8 +69,9 @@ public:
     void updatePreview(Composition preview);  // begins one when none is active
     void cancelPreview();
 
-    // A completed edit: ends any preview, becomes the pending copy, arms the deadline. With debounce 0 it is stored at
-    // once and the result returned; otherwise Nothing is returned and tick() stores it later.
+    // A completed edit: ends any preview, becomes a new pending step (shown on top of the earlier ones), arms the
+    // deadline. With debounce 0 it is stored at once and the result returned; otherwise Nothing is returned and tick()
+    // stores every pending step later (one version each, one transaction).
     FlushResult completed(Composition edited, std::string label, std::int64_t nowMs);
     // Deadline of the pending copy; empty when nothing is pending or after a storage failure (until re-armed).
     std::optional<std::int64_t> deadline() const;
@@ -74,7 +80,7 @@ public:
     FlushResult retry();                   // explicit retry after a storage failure (same as flush)
 
     std::uint64_t writesAttempted() const { return writes_; }  // commit attempts (oracle: no write per preview)
-    std::string pendingLabel() const;                          // the combined, bounded label
+    std::string pendingLabel() const;                          // the pending steps' labels, combined and bounded (display)
 
 private:
     EditAutosave(DocumentBridge& bridge, SaveTracker& tracker, AutosaveOptions options)
@@ -83,9 +89,8 @@ private:
     DocumentBridge* bridge_;
     SaveTracker* tracker_;
     AutosaveOptions options_;
-    std::optional<Composition> pending_;
+    std::vector<GestureStep> pending_;  // oldest first; each stored as its own version
     std::optional<Composition> preview_;
-    std::vector<std::string> labels_;
     std::int64_t firstMs_ = 0, lastMs_ = 0;
     bool armed_ = false;
     std::uint64_t writes_ = 0;
