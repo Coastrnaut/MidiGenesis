@@ -221,7 +221,9 @@ int run() {
         CHECK(bv.ok() && bv.value().tasks.size() == 64);
         std::printf("timing: 64-task handoff view in %lld ms\n", static_cast<long long>(ms));
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 2000);
+#endif
 #endif
     }
     std::printf("agent_handoff_check: OK\n");

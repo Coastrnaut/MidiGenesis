@@ -293,7 +293,9 @@ int main() {
         const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         CHECK(bp.ok() && bp.value().scope.inScope.size() == 2 * 101 * 8);
         std::printf("resolve + payload for 100,000 notes: %.1f ms\n", ms);
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 200.0);
+#endif
     }
 
     std::printf("region_instructions_check: OK\n");

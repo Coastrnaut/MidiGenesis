@@ -227,7 +227,9 @@ int run() {
         CHECK(bv.ok() && bv.value().lines.size() == 64 && bv.value().waiting == 64);
         std::printf("timing: 64-candidate summary in %lld ms\n", static_cast<long long>(ms));
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 2000);
+#endif
 #endif
     }
     std::printf("result_summaries_check: OK\n");
