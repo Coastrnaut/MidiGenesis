@@ -893,7 +893,7 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
             if (!svc.ok()) return std::nullopt;
             return svc->info().id;
         };
-        const Resolution r = resolveWorkspace(idx, id.value(), at, seen);
+        const LibraryResolution r = resolveWorkspace(idx, id.value(), at, seen);
         if (r.kind == ResolveKind::Moved || r.kind == ResolveKind::Missing) {
             if (auto st = saveLibrary(indexPath, idx); !st.ok()) return refuse(c, {"ws.cli.io", st.error().message}, kExitIo);
         }
