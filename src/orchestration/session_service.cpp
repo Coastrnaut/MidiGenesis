@@ -517,12 +517,12 @@ Result<RecoveryReport> SessionService::recoverAfterRestart(const ws::SessionId& 
         if (!target) continue;
         const std::string reason = tv.dispatchIntent ? "restart: a provider request may have been sent before the app stopped"
                                                      : "restart: the app stopped while this task was running";
-        if (auto m = applyMove(t, *ids_, tv, *target, TaskActor::system(), reason, at); !m.ok()) return m.error();
+        if (auto m = applyMove(t, *ids_, tv, *target, TaskActor::systemActor(), reason, at); !m.ok()) return m.error();
         report.moved.emplace_back(tv.record.id, *target);
     }
     if (report.moved.empty()) return report;  // nothing to record; the transaction rolls back
     if (v.record.status == SessionStatus::Active || v.record.status == SessionStatus::Paused) {
-        if (auto s = statusChange(t, *ids_, v, SessionStatus::Interrupted, TaskActor::system(), "restart recovery", at); !s.ok()) return s.error();
+        if (auto s = statusChange(t, *ids_, v, SessionStatus::Interrupted, TaskActor::systemActor(), "restart recovery", at); !s.ok()) return s.error();
         report.sessionInterrupted = true;
     }
     if (auto s = t.commit(); !s.ok()) return s.error();

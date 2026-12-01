@@ -108,11 +108,11 @@ private slots:
 
         // Several moves, then reload equality and exact states (ready is not lost).
         const auto sid = v.record.id;
-        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::system()).ok());
+        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
         QVERIFY(move(svc, sid, "form@song", TaskState::Running, TaskActor::agent("form_specialist")).ok());
         QVERIFY(move(svc, sid, "form@song", TaskState::WaitingApproval, TaskActor::agent("form_specialist")).ok());
         QVERIFY(move(svc, sid, "form@song", TaskState::Succeeded, TaskActor::user(), "approved").ok());
-        QVERIFY(move(svc, sid, "harmony@song", TaskState::Ready, TaskActor::system()).ok());
+        QVERIFY(move(svc, sid, "harmony@song", TaskState::Ready, TaskActor::systemActor()).ok());
         auto after = svc.load(sid).value();
         QCOMPARE(after.task("form@song")->state, TaskState::Succeeded);
         QCOMPARE(after.task("form@song")->record.status, std::string("approved"));
@@ -138,7 +138,7 @@ private slots:
         badRounds.maxRevisionRounds = 11;
         QCOMPARE(svc.create(badRounds, plan3(), TaskActor::user()).error().code, std::string("orch.session.config"));
         QCOMPARE(svc.create(config(), plan3(), TaskActor::agent("coordinator")).error().code, std::string("orch.session.actor"));
-        QVERIFY(svc.create(config(), TaskGraph{}, TaskActor::system()).ok());  // zero tasks allowed
+        QVERIFY(svc.create(config(), TaskGraph{}, TaskActor::systemActor()).ok());  // zero tasks allowed
         auto noBrief = config();
         noBrief.brief.clear();
         auto nb = svc.create(noBrief, plan3(), TaskActor::user());
@@ -154,15 +154,15 @@ private slots:
         const auto sid = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
         auto v = svc.load(sid).value();
         const auto form = v.task("form@song")->record.id;
-        QVERIFY(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::system(), "deps met").ok());
+        QVERIFY(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "deps met").ok());
         // Stale: same expectation again.
-        QCOMPARE(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::system(), "again").error().code, std::string("orch.session.stale"));
-        QCOMPARE(svc.transition(form, TaskState::Ready, 0, TaskState::Running, TaskActor::system(), "count stale").error().code,
+        QCOMPARE(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "again").error().code, std::string("orch.session.stale"));
+        QCOMPARE(svc.transition(form, TaskState::Ready, 0, TaskState::Running, TaskActor::systemActor(), "count stale").error().code,
                  std::string("orch.session.stale"));
         // Illegal pair and actor (MG-357) store nothing.
         QCOMPARE(svc.transition(form, TaskState::Ready, 1, TaskState::Succeeded, TaskActor::user(), "").error().code, std::string("orch.task.transition"));
-        QVERIFY(svc.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::system(), "").ok());
-        QVERIFY(svc.transition(form, TaskState::Running, 2, TaskState::WaitingApproval, TaskActor::system(), "").ok());
+        QVERIFY(svc.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok());
+        QVERIFY(svc.transition(form, TaskState::Running, 2, TaskState::WaitingApproval, TaskActor::systemActor(), "").ok());
         QCOMPARE(svc.transition(form, TaskState::WaitingApproval, 3, TaskState::Succeeded, TaskActor::agent("reviewer"), "").error().code,
                  std::string("orch.task.actor"));
         // Failed commit: nothing visible.
@@ -171,11 +171,11 @@ private slots:
         QVERIFY(!svc.transition(form, TaskState::WaitingApproval, 3, TaskState::Succeeded, TaskActor::user(), "approve").ok());
         QCOMPARE(fingerprint(svc.load(sid).value()), before);
         QVERIFY(svc.transition(form, TaskState::WaitingApproval, 3, TaskState::Succeeded, TaskActor::user(), "approve").ok());
-        QCOMPARE(svc.transition(ws::TaskId(f.ids.nextUuid().value()), TaskState::Queued, 0, TaskState::Ready, TaskActor::system(), "").error().code,
+        QCOMPARE(svc.transition(ws::TaskId(f.ids.nextUuid().value()), TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").error().code,
                  std::string("orch.session.not_found"));
         // Read-only store refuses writes.
         f.store.setReadOnly(true);
-        QVERIFY(!svc.setStage(sid, SessionStage::Foundation, TaskActor::system()).ok());
+        QVERIFY(!svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
         f.store.setReadOnly(false);
     }
 
@@ -184,28 +184,28 @@ private slots:
         SessionService svc(f.store, f.ids);
         const auto sid = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
         // Stage: system one step forward only; user any.
-        QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::system()).ok());
-        QCOMPARE(svc.setStage(sid, SessionStage::Review, TaskActor::system()).error().code, std::string("orch.session.stage"));
-        QCOMPARE(svc.setStage(sid, SessionStage::Plan, TaskActor::system()).error().code, std::string("orch.session.stage"));
+        QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
+        QCOMPARE(svc.setStage(sid, SessionStage::Review, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
+        QCOMPARE(svc.setStage(sid, SessionStage::Plan, TaskActor::systemActor()).error().code, std::string("orch.session.stage"));
         QCOMPARE(svc.setStage(sid, SessionStage::Sections, TaskActor::agent("coordinator")).error().code, std::string("orch.session.actor"));
         QVERIFY(svc.setStage(sid, SessionStage::Review, TaskActor::user()).ok());
         QVERIFY(svc.setStage(sid, SessionStage::Plan, TaskActor::user()).ok());
         QCOMPARE(svc.load(sid).value().stage, SessionStage::Plan);
         // Mode: user only; main branch requires guided (draft target here, so any mode).
-        QCOMPARE(svc.setMode(sid, ws::SessionMode::Autonomous, TaskActor::system()).error().code, std::string("orch.session.actor"));
+        QCOMPARE(svc.setMode(sid, ws::SessionMode::Autonomous, TaskActor::systemActor()).error().code, std::string("orch.session.actor"));
         QVERIFY(svc.setMode(sid, ws::SessionMode::Autonomous, TaskActor::user()).ok());
         QCOMPARE(svc.load(sid).value().record.mode, ws::SessionMode::Autonomous);
         const auto guided = svc.create(config(ws::SessionMode::Guided, "main"), plan3(), TaskActor::user()).value().record.id;
         QCOMPARE(svc.setMode(guided, ws::SessionMode::Autonomous, TaskActor::user()).error().code, std::string("orch.session.branch"));
         // Pause/resume: user only.
-        QCOMPARE(svc.pause(sid, TaskActor::system()).error().code, std::string("orch.session.actor"));
+        QCOMPARE(svc.pause(sid, TaskActor::systemActor()).error().code, std::string("orch.session.actor"));
         QVERIFY(svc.pause(sid, TaskActor::user()).ok());
         QCOMPARE(svc.load(sid).value().record.status, ws::SessionStatus::Paused);
         // Paused: system/agent task moves refused, user moves and cancels allowed.
-        QCOMPARE(move(svc, sid, "form@song", TaskState::Ready, TaskActor::system()).error().code, std::string("orch.session.paused"));
-        QCOMPARE(svc.resume(sid, TaskActor::system()).error().code, std::string("orch.session.actor"));
+        QCOMPARE(move(svc, sid, "form@song", TaskState::Ready, TaskActor::systemActor()).error().code, std::string("orch.session.paused"));
+        QCOMPARE(svc.resume(sid, TaskActor::systemActor()).error().code, std::string("orch.session.actor"));
         QVERIFY(svc.resume(sid, TaskActor::user()).ok());
-        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::system()).ok());
+        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
         // Complete requires every task final.
         QCOMPARE(svc.complete(sid, TaskActor::user()).error().code, std::string("orch.session.incomplete"));
         // Cancel cancels every non-final task in the same write.
@@ -218,7 +218,7 @@ private slots:
         QCOMPARE(svc.cancel(sid, TaskActor::user(), "again").error().code, std::string("orch.session.closed"));
         // A session whose tasks are all final completes.
         const auto empty = svc.create(config(), TaskGraph{}, TaskActor::user()).value().record.id;
-        QVERIFY(svc.complete(empty, TaskActor::system()).ok());
+        QVERIFY(svc.complete(empty, TaskActor::systemActor()).ok());
         QCOMPARE(svc.load(empty).value().record.status, ws::SessionStatus::Completed);
     }
 
@@ -231,13 +231,13 @@ private slots:
             const auto id = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
             sid = id;
             for (const char* k : {"form@song"}) {
-                QVERIFY(move(svc, id, k, TaskState::Ready, TaskActor::system()).ok());
-                QVERIFY(move(svc, id, k, TaskState::Running, TaskActor::system()).ok());
-                QVERIFY(move(svc, id, k, TaskState::Succeeded, TaskActor::system()).ok());
+                QVERIFY(move(svc, id, k, TaskState::Ready, TaskActor::systemActor()).ok());
+                QVERIFY(move(svc, id, k, TaskState::Running, TaskActor::systemActor()).ok());
+                QVERIFY(move(svc, id, k, TaskState::Succeeded, TaskActor::systemActor()).ok());
             }
             for (const char* k : {"harmony@song", "rhythm@s01"}) {
-                QVERIFY(move(svc, id, k, TaskState::Ready, TaskActor::system()).ok());
-                QVERIFY(move(svc, id, k, TaskState::Running, TaskActor::system()).ok());
+                QVERIFY(move(svc, id, k, TaskState::Ready, TaskActor::systemActor()).ok());
+                QVERIFY(move(svc, id, k, TaskState::Running, TaskActor::systemActor()).ok());
             }
             auto v = svc.load(id).value();
             // Dispatch intent only for harmony; refused for a task that is not running.
@@ -268,9 +268,9 @@ private slots:
         QVERIFY(again.value().moved.empty());
         QCOMPARE(fingerprint(reopened.load(sid).value()), before);
         // Only the user resumes; retries of uncertain are user-only (MG-357).
-        QCOMPARE(reopened.resume(sid, TaskActor::system()).error().code, std::string("orch.session.actor"));
+        QCOMPARE(reopened.resume(sid, TaskActor::systemActor()).error().code, std::string("orch.session.actor"));
         QVERIFY(reopened.resume(sid, TaskActor::user()).ok());
-        QCOMPARE(move(reopened, sid, "harmony@song", TaskState::Queued, TaskActor::system()).error().code, std::string("orch.task.actor"));
+        QCOMPARE(move(reopened, sid, "harmony@song", TaskState::Queued, TaskActor::systemActor()).error().code, std::string("orch.task.actor"));
         QVERIFY(move(reopened, sid, "harmony@song", TaskState::Queued, TaskActor::user(), "retry authorized").ok());
     }
 
@@ -279,8 +279,8 @@ private slots:
         Fixture f;
         SessionService svc(f.store, f.ids);
         const auto sid = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
-        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::system()).ok());
-        QVERIFY(move(svc, sid, "form@song", TaskState::Running, TaskActor::system()).ok());
+        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
+        QVERIFY(move(svc, sid, "form@song", TaskState::Running, TaskActor::systemActor()).ok());
         const std::string before = fingerprint(svc.load(sid).value());
         f.store.setReadOnly(true);
         auto report = svc.recoverAfterRestart(sid);
@@ -293,8 +293,8 @@ private slots:
         f.store.setReadOnly(false);
         QVERIFY(svc.recoverAfterRestart(sid).value().stored);
         // Interrupted session: system task moves are refused except cancel.
-        QCOMPARE(move(svc, sid, "harmony@song", TaskState::Ready, TaskActor::system()).error().code, std::string("orch.session.paused"));
-        QVERIFY(move(svc, sid, "harmony@song", TaskState::Cancelled, TaskActor::system()).ok());
+        QCOMPARE(move(svc, sid, "harmony@song", TaskState::Ready, TaskActor::systemActor()).error().code, std::string("orch.session.paused"));
+        QVERIFY(move(svc, sid, "harmony@song", TaskState::Cancelled, TaskActor::systemActor()).ok());
         QCOMPARE(move(svc, sid, "motif@song", TaskState::Cancelled, TaskActor::agent("melody_specialist")).error().code, std::string("orch.session.paused"));
     }
 
@@ -302,7 +302,7 @@ private slots:
         Fixture f;
         SessionService svc(f.store, f.ids);
         const auto sid = svc.create(config(), plan3(), TaskActor::user()).value().record.id;
-        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::system()).ok());
+        QVERIFY(move(svc, sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
         // Tamper: a coarse status that the history does not produce.
         auto txr = f.store.write();
         auto& tx = txr.value();

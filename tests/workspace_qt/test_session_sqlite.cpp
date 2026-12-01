@@ -67,20 +67,20 @@ private slots:
             auto created = svc.create(cfg, planSongDag({{"intro", 1, 4}, {"verse", 5, 12}, {"chorus", 13, 20}}).value(), TaskActor::user());
             QVERIFY2(created.ok(), created.ok() ? "" : created.error().message.c_str());
             sid = created.value().record.id;
-            QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::system()).ok());
+            QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
             for (const char* k : {"form@song", "harmony@song", "motif@song"}) {
-                QVERIFY(move(svc, sid, k, TaskState::Ready, TaskActor::system()).ok());
-                QVERIFY(move(svc, sid, k, TaskState::Running, TaskActor::system()).ok());
-                QVERIFY(move(svc, sid, k, TaskState::WaitingApproval, TaskActor::system()).ok());
+                QVERIFY(move(svc, sid, k, TaskState::Ready, TaskActor::systemActor()).ok());
+                QVERIFY(move(svc, sid, k, TaskState::Running, TaskActor::systemActor()).ok());
+                QVERIFY(move(svc, sid, k, TaskState::WaitingApproval, TaskActor::systemActor()).ok());
                 QVERIFY(move(svc, sid, k, TaskState::Succeeded, TaskActor::user()).ok());
             }
-            QVERIFY(move(svc, sid, "bass@s01", TaskState::Ready, TaskActor::system()).ok());
+            QVERIFY(move(svc, sid, "bass@s01", TaskState::Ready, TaskActor::systemActor()).ok());
             QVERIFY(move(svc, sid, "bass@s01", TaskState::Running, TaskActor::agent("bass_specialist")).ok());
             QVERIFY(move(svc, sid, "bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist")).ok());
-            QVERIFY(move(svc, sid, "rhythm@s01", TaskState::Ready, TaskActor::system()).ok());
-            QVERIFY(move(svc, sid, "rhythm@s01", TaskState::Running, TaskActor::system()).ok());
-            QVERIFY(move(svc, sid, "rhythm@s02", TaskState::Ready, TaskActor::system()).ok());
-            QVERIFY(move(svc, sid, "rhythm@s02", TaskState::Running, TaskActor::system()).ok());
+            QVERIFY(move(svc, sid, "rhythm@s01", TaskState::Ready, TaskActor::systemActor()).ok());
+            QVERIFY(move(svc, sid, "rhythm@s01", TaskState::Running, TaskActor::systemActor()).ok());
+            QVERIFY(move(svc, sid, "rhythm@s02", TaskState::Ready, TaskActor::systemActor()).ok());
+            QVERIFY(move(svc, sid, "rhythm@s02", TaskState::Running, TaskActor::systemActor()).ok());
             auto v = svc.load(sid).value();
             QVERIFY(svc.markDispatchIntent(v.task("rhythm@s02")->record.id, v.task("rhythm@s02")->transitionCount()).ok());
             // MG-360: reassign a queued task (provider, scope, seed) before closing.

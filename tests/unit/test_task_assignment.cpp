@@ -100,7 +100,7 @@ private slots:
         SessionService sessions(f.store, f.ids);
         const std::string before = f.headsAndCount();
         const auto sid = f.session->record.id;
-        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::Ready, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::Ready, TaskActor::systemActor()}}).ok());
         const auto bass = f.task("bass@s03").record.id;
         auto next = svc.current(bass).value().assignment;
         next.providerProfile = kQwen;
@@ -114,7 +114,7 @@ private slots:
         // A ready task (form) keeps its state.
         auto form = svc.current(f.task("form@song").record.id).value().assignment;
         form.seed = 99;
-        QVERIFY(svc.reassign(f.task("form@song").record.id, 1, form, TaskActor::system(), "new take").ok());
+        QVERIFY(svc.reassign(f.task("form@song").record.id, 1, form, TaskActor::systemActor(), "new take").ok());
         auto v = sessions.load(sid).value();
         QCOMPARE(v.task("form@song")->state, TaskState::Ready);
         QCOMPARE(v.task("bass@s03")->state, TaskState::Queued);
@@ -153,20 +153,20 @@ private slots:
             a.seed += 1;
             return svc.reassign(t->record.id, t->assignmentVersion, a, TaskActor::user(), "reassign");
         };
-        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::Ready, TaskActor::system()}, {TaskState::Running, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::Ready, TaskActor::systemActor()}, {TaskState::Running, TaskActor::systemActor()}}).ok());
         QCOMPARE(attempt("form@song").error().code, std::string("orch.assign.state"));
-        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::WaitingApproval, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::WaitingApproval, TaskActor::systemActor()}}).ok());
         QCOMPARE(attempt("form@song").error().code, std::string("orch.assign.state"));
         QVERIFY(moveTo(sessions, sid, "form@song", {{TaskState::Succeeded, TaskActor::user()}}).ok());
         QCOMPARE(attempt("form@song").error().code, std::string("orch.assign.state"));
-        QVERIFY(moveTo(sessions, sid, "harmony@song", {{TaskState::Ready, TaskActor::system()}, {TaskState::Running, TaskActor::system()},
-                                                       {TaskState::Uncertain, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "harmony@song", {{TaskState::Ready, TaskActor::systemActor()}, {TaskState::Running, TaskActor::systemActor()},
+                                                       {TaskState::Uncertain, TaskActor::systemActor()}}).ok());
         QCOMPARE(attempt("harmony@song").error().code, std::string("orch.assign.state"));
-        QVERIFY(moveTo(sessions, sid, "rhythm@s01", {{TaskState::Ready, TaskActor::system()}, {TaskState::Running, TaskActor::system()},
-                                                     {TaskState::Failed, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "rhythm@s01", {{TaskState::Ready, TaskActor::systemActor()}, {TaskState::Running, TaskActor::systemActor()},
+                                                     {TaskState::Failed, TaskActor::systemActor()}}).ok());
         QVERIFY(attempt("rhythm@s01").ok());
-        QVERIFY(moveTo(sessions, sid, "rhythm@s02", {{TaskState::Ready, TaskActor::system()}, {TaskState::Running, TaskActor::system()},
-                                                     {TaskState::Interrupted, TaskActor::system()}}).ok());
+        QVERIFY(moveTo(sessions, sid, "rhythm@s02", {{TaskState::Ready, TaskActor::systemActor()}, {TaskState::Running, TaskActor::systemActor()},
+                                                     {TaskState::Interrupted, TaskActor::systemActor()}}).ok());
         QVERIFY(attempt("rhythm@s02").ok());
         QVERIFY(sessions.cancel(sid, TaskActor::user(), "stop").ok());
         QCOMPARE(attempt("bass@s01").error().code, std::string("orch.session.closed"));
@@ -244,7 +244,7 @@ private slots:
         // The system may not widen the planned region; the user may.
         a = base;
         a.scope.region = TaskRegion::section("wide", 1, 20);
-        expect(a, "orch.assign.scope", TaskActor::system());
+        expect(a, "orch.assign.scope", TaskActor::systemActor());
         QVERIFY(svc.reassign(bass, 1, a, TaskActor::user(), "widen on purpose").ok());
         QCOMPARE(before, std::string("ok"));
     }
