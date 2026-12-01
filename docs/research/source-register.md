@@ -5318,6 +5318,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-389: cleanup offers only assistant candidates that no version, branch, decision, name, checkpoint or kept content references, and removes them only on the person's confirmation of an exact preview.
 - Informs: MG-389
 
+**S804** Git project (living document). *git-bundle: move objects and refs by archive*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-bundle>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-390 research); DESCRIPTION, BUNDLE FORMAT, OBJECT PREREQUISITES and OPTIONS (verify) read.).
+
+- Claim (DESCRIPTION; BUNDLE FORMAT; OBJECT PREREQUISITES; OPTIONS verify): A bundle carries the references it moves together with the objects reachable from them; git bundle verify checks that a bundle is valid and complete before use, and a self-contained bundle can be cloned like a repository.
+- Limitations / opposing findings: Git bundles move commits of text repositories and may depend on prerequisite commits; a MidiGenesis archive is always self-contained and also carries names and removed-version records that Git has no notion of.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: An independent, verified statement of the whole history makes a lost revision or alternative in transit detectable.
+- Alternatives: Rely on the database file alone (no statement of what should arrive); a new manifest schema version (rejected: would invalidate older readers).
+- Test: core.workspace_history_manifest_standalone; test_history_portability
+- Decision: MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.
+- Informs: MG-390
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5490,6 +5501,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-387 | S800 |
 | MG-388 | S801 |
 | MG-389 | S802, S803 |
+| MG-390 | S804 |
 
 ## Excluded candidates (not counted)
 
