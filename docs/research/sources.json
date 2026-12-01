@@ -3250,7 +3250,8 @@
       "alternatives": "Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).",
       "test": "Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.",
       "informs": [
-        "MG-304"
+        "MG-304",
+        "MG-479"
       ]
     },
     {
@@ -12491,6 +12492,31 @@
       "informs": [
         "MG-478"
       ]
+    },
+    {
+      "id": "S864",
+      "category": "hci",
+      "title": "The Power of Defaults",
+      "authors": "Jakob Nielsen, Nielsen Norman Group",
+      "year": "2005",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/the-power-of-defaults/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-479 research)",
+      "claim": "Users tend to keep default settings and rarely customize, so the default experience must be optimized and defaults chosen for usefulness; defaults steer behaviour, poor defaults increase errors, and defaults used to push choices must be used with restraint or they damage credibility.",
+      "locator": "The Top Hit's Attraction; Default Values Beyond Search",
+      "method": "Expert article drawing on an eyetracking/search study and usability practice.",
+      "limitations": "Web and search interfaces from 2005; not about AI providers or music software.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Because people rely on defaults, changing one role's provider in one song must never silently change the default provider, other roles or existing tasks; the change and what stays the same are stated before saving.",
+      "alternatives": "Writing the per-user routing default when a role is configured (rejected: changes every song); applying the new provider to every task immediately (rejected: surprise reassignment).",
+      "test": "tests/core_standalone/role_configuration_check.cpp (routing JSON, other roles and tasks identical after saving); tests/gui/test_role_config_panel.cpp",
+      "decision": "MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.",
+      "informs": [
+        "MG-479"
+      ]
     }
   ],
   "feature_map": {
@@ -14935,6 +14961,12 @@
         "S862",
         "S863",
         "S791"
+      ]
+    },
+    "MG-479": {
+      "sources": [
+        "S864",
+        "S311"
       ]
     }
   },

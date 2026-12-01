@@ -1665,7 +1665,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the toolkit's current guideline titles in the MG-304 matrix and its pattern catalogue as a lookup for UI options in downstream features.
 - Alternatives: Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).
 - Test: Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.
-- Informs: MG-304
+- Informs: MG-304, MG-479
 
 **S312** Microsoft (HAX Toolkit) (2026 (living page; no update date shown)). *HAX Toolkit: Guidelines for Human-AI Interaction overview and toolkit components (Design Patterns, Workbook, Playbook)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/>. Accessed 2026-11-30; verification: official page (Fetched the guidelines overview page (four interaction phases and links to the toolkit components); component pages were identified from its links but their content was not read.).
 
@@ -5071,6 +5071,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-478: move earlier or later swaps a pending task with the nearest pending task in that direction only when no task passed over depends on it or is depended on by it.
 - Informs: MG-478
 
+### Round 3 per-role configuration source (MG-479)
+
+**S864** Jakob Nielsen, Nielsen Norman Group (2005). *The Power of Defaults*. nngroup.com. No DOI; <https://www.nngroup.com/articles/the-power-of-defaults/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-479 research))
+
+- Claim (The Top Hit's Attraction; Default Values Beyond Search): Users tend to keep default settings and rarely customize, so the default experience must be optimized and defaults chosen for usefulness; defaults steer behaviour, poor defaults increase errors, and defaults used to push choices must be used with restraint or they damage credibility.
+- Method: Expert article drawing on an eyetracking/search study and usability practice.
+- Limitations / opposing findings: Web and search interfaces from 2005; not about AI providers or music software.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Because people rely on defaults, changing one role's provider in one song must never silently change the default provider, other roles or existing tasks; the change and what stays the same are stated before saving.
+- Alternatives: Writing the per-user routing default when a role is configured (rejected: changes every song); applying the new provider to every task immediately (rejected: surprise reassignment).
+- Test: tests/core_standalone/role_configuration_check.cpp (routing JSON, other roles and tasks identical after saving); tests/gui/test_role_config_panel.cpp
+- Decision: MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.
+- Informs: MG-479
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5888,6 +5902,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-479 | S864 (reused: S311) |
 | MG-478 | S862, S863 (reused: S791) |
 | MG-477 | S860, S861 |
 | MG-447 | S800 (reused: S327, S641) |
