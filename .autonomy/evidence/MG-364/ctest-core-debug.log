@@ -1,0 +1,12 @@
+﻿source: c903fb08f6ee23ad2b4b1125445ceb951c1d7a26 + working tree (MG-364)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc-core
+    Start 80: core.result_ingestion
+    Start 81: core.candidate_store
+    Start 82: core.dependency_invalidation
+1/3 Test #80: core.result_ingestion ............   Passed    0.18 sec
+2/3 Test #81: core.candidate_store .............   Passed    0.11 sec
+3/3 Test #82: core.dependency_invalidation .....   Passed    0.06 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.27 sec

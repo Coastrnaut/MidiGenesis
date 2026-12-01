@@ -7640,6 +7640,31 @@
       "informs": [
         "MG-362"
       ]
+    },
+    {
+      "id": "S633",
+      "category": "algorithmic",
+      "title": "GNU make manual, 2.3 How make Processes a Makefile",
+      "authors": "Free Software Foundation (GNU make maintainers)",
+      "year": "2026 (living manual)",
+      "venue": "GNU make manual (gnu.org)",
+      "doi": "none",
+      "url": "https://www.gnu.org/software/make/manual/html_node/How-Make-Works.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-364 research)",
+      "claim": "make remakes a target when it does not exist or when one of its prerequisites (for an object file, its source or an included header) is newer than the target; rules that the goal does not depend on are not processed unless requested explicitly.",
+      "locator": "Section 2.3 How make Processes a Makefile",
+      "method": "Official tool documentation (behaviour description).",
+      "limitations": "Describes file timestamps in a build tool, not musical dependencies; make has no notion of partially overlapping regions or of labelling instead of rebuilding.",
+      "provenance_license": "GNU manual (GFDL) paraphrased; nothing copied.",
+      "design_hypothesis": "Declaring each task's upstream inputs (harmony bars, motifs, locks, notes, constraints, plan) and marking stale only the tasks whose declared inputs changed keeps unrelated work intact, as a build only remakes targets whose prerequisites changed.",
+      "alternatives": "Invalidate every pending task on any change (rejected: discards unrelated work); hashing every input of every task (deferred: less explainable than declared reads).",
+      "test": "tests/unit/test_dependency_invalidation.cpp changeMatrix (exact stale/retained pattern per change kind).",
+      "decision": "MG-364: tasks and candidates are stale exactly when an upstream change intersects their declared read set; unaffected work is retained untouched and stale work gets an append-only label naming the dependency and bars or ids.",
+      "informs": [
+        "MG-364"
+      ]
     }
   ],
   "feature_map": {
@@ -9342,6 +9367,11 @@
     "MG-363": {
       "sources": [
         "S372"
+      ]
+    },
+    "MG-364": {
+      "sources": [
+        "S633"
       ]
     }
   },

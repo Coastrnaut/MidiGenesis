@@ -445,6 +445,13 @@ mg_apply_flags(candidate_store_check)
 add_test(NAME core.candidate_store COMMAND candidate_store_check)
 set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
 
+# MG-364: Qt-free dependency invalidation check (every preset incl. core-only).
+add_executable(dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
+target_link_libraries(dependency_invalidation_check PRIVATE mg_core)
+mg_apply_flags(dependency_invalidation_check)
+add_test(NAME core.dependency_invalidation COMMAND dependency_invalidation_check)
+set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})

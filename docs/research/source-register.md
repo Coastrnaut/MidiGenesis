@@ -3403,6 +3403,18 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: MG-362: ingestToolRun applies response isolation to every tool call with the offered tools as allowlist and to every tool result, requires each result to answer exactly one earlier call, and quarantines the whole run on any issue.
 - Informs: MG-362
 
+**S633** Free Software Foundation (GNU make maintainers) (2026 (living manual)). *GNU make manual, 2.3 How make Processes a Makefile*. GNU make manual (gnu.org). No DOI; <https://www.gnu.org/software/make/manual/html_node/How-Make-Works.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-364 research))
+
+- Claim (Section 2.3 How make Processes a Makefile): make remakes a target when it does not exist or when one of its prerequisites (for an object file, its source or an included header) is newer than the target; rules that the goal does not depend on are not processed unless requested explicitly.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes file timestamps in a build tool, not musical dependencies; make has no notion of partially overlapping regions or of labelling instead of rebuilding.
+- Provenance / licence: GNU manual (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Declaring each task's upstream inputs (harmony bars, motifs, locks, notes, constraints, plan) and marking stale only the tasks whose declared inputs changed keeps unrelated work intact, as a build only remakes targets whose prerequisites changed.
+- Alternatives: Invalidate every pending task on any change (rejected: discards unrelated work); hashing every input of every task (deferred: less explainable than declared reads).
+- Test: tests/unit/test_dependency_invalidation.cpp changeMatrix (exact stale/retained pattern per change kind).
+- Decision: MG-364: tasks and candidates are stale exactly when an upstream change intersects their declared read set; unaffected work is retained untouched and stale work gets an append-only label naming the dependency and bars or ids.
+- Informs: MG-364
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -3479,6 +3491,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-441 | S062, S310 |
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
+| MG-364 | S633 |
 
 ## Excluded candidates (not counted)
 
