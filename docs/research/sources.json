@@ -9838,6 +9838,31 @@
       "informs": [
         "MG-383"
       ]
+    },
+    {
+      "id": "S732",
+      "category": "api-spec",
+      "title": "git-merge-file documentation (DESCRIPTION, OPTIONS)",
+      "authors": "Git project",
+      "year": "living document (current at access)",
+      "venue": "git-scm.com reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-merge-file",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-384 research)",
+      "claim": "A three-way file merge applies the changes from a common base to the other version onto the current version; when both sides change the same lines, the conflict is marked in the output and counted in the exit status (0 = clean); options exist to resolve conflicts automatically in favour of one side or by union, and to change the conflict marker style.",
+      "locator": "DESCRIPTION; OPTIONS (--ours, --theirs, --union, --diff3, --zdiff3)",
+      "method": "Reference documentation of a version-control tool.",
+      "limitations": "Line-based text merge; musical items here are merged by stable identity instead of lines; the page does not explicitly describe what the diff3 style shows.",
+      "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Applying only the changes made since the common ancestor, and stopping on items both sides changed, keeps every independent edit and never silently overwrites the person's work.",
+      "alternatives": "Automatic side-wins options such as ours/theirs/union (rejected for conflicts: the plan forbids automatic merge of conflicting material).",
+      "test": "tests/core_standalone/workspace_selective_merge_check.cpp",
+      "decision": "MG-384: per item, incoming-only changes are taken, current-only changes kept, differing changes on both sides are conflicts with base/current/incoming values; the commit is refused while conflicts remain.",
+      "informs": [
+        "MG-384"
+      ]
     }
   ],
   "feature_map": {
@@ -11856,6 +11881,11 @@
     "MG-383": {
       "sources": [
         "S731"
+      ]
+    },
+    "MG-384": {
+      "sources": [
+        "S732"
       ]
     }
   },

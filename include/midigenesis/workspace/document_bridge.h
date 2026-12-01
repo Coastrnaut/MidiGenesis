@@ -51,6 +51,12 @@ public:
                                         const std::optional<BranchId>& origin = std::nullopt,
                                         const std::optional<ProviderRef>& provider = std::nullopt);
 
+    // MG-384: the person's merge commit of a prepared envelope (kind merge; `parents` are the additional parents, the
+    // merged-in versions), prepared against `baseToken`, with a merge decision. `origin` is the branch the merge was
+    // staged for (MG-382 guard). Errors: ws.bridge.branch, ws.bridge.token, ws.bridge.noop, ws.service.*.
+    Result<CommitResult> merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents, std::string label,
+                               const std::optional<BranchId>& origin = std::nullopt);
+
     // MG-379: the undo/redo state is the branch's durable state (WorkspaceService::undoState), read on attach, after
     // every commit of this bridge and on refresh, so it is identical after a restart and shared by every front end.
     bool canUndo() const { return undoState_.canUndo(); }

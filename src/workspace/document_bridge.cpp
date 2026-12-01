@@ -140,6 +140,22 @@ Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, C
     return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider);
 }
 
+Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents,
+                                           std::string label, const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the merge has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(merged);
+    req.kind = ChangeKind::Merge;
+    req.mergeParents = std::move(parents);
+    req.reason = label;
+    req.scope = "merge";
+    req.decision = DecisionInput{DecisionKind::Merge, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
 Result<CommitResult> DocumentBridge::undo() {
     if (!undoState_.undoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
     auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user());

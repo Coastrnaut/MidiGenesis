@@ -4226,6 +4226,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_version_diff_check.cpp
 - Decision: MG-383: notes and tracks are compared by stable ID (a changed start or track is one move); chords by start tick and sections by start bar; locks reported apart from content.
 - Informs: MG-383
+### Round 3 selective merge source (MG-384)
+
+**S732** Git project (living document (current at access)). *git-merge-file documentation (DESCRIPTION, OPTIONS)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-merge-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-384 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--ours, --theirs, --union, --diff3, --zdiff3)): A three-way file merge applies the changes from a common base to the other version onto the current version; when both sides change the same lines, the conflict is marked in the output and counted in the exit status (0 = clean); options exist to resolve conflicts automatically in favour of one side or by union, and to change the conflict marker style.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Line-based text merge; musical items here are merged by stable identity instead of lines; the page does not explicitly describe what the diff3 style shows.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Applying only the changes made since the common ancestor, and stopping on items both sides changed, keeps every independent edit and never silently overwrites the person's work.
+- Alternatives: Automatic side-wins options such as ours/theirs/union (rejected for conflicts: the plan forbids automatic merge of conflicting material).
+- Test: tests/core_standalone/workspace_selective_merge_check.cpp
+- Decision: MG-384: per item, incoming-only changes are taken, current-only changes kept, differing changes on both sides are conflicts with base/current/incoming values; the commit is refused while conflicts remain.
+- Informs: MG-384
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4578,6 +4591,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-396 | S678, S679 |
 | MG-382 | S730 |
 | MG-383 | S731 |
+| MG-384 | S732 |
 
 ## Excluded candidates (not counted)
 

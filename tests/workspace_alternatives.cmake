@@ -26,3 +26,13 @@ target_link_libraries(workspace_agent_provider_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_agent_provider_core_check)
 add_test(NAME core.workspace_agent_provider_standalone COMMAND workspace_agent_provider_core_check)
 set_tests_properties(core.workspace_agent_provider_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_agent_provider_check: OK")
+
+# MG-384: selective merge - three-way rule table per item kind, scope by tracks and region, chords/sections/constraints
+# on request, plan never merged, locks never changed (note, track, chord, region), renumbering of independently created
+# notes, no-ancestor and nothing-to-merge refusals, merge commit with two parents and a clean graph, conflicts and stale
+# targets refused with nothing written, 300 seeded scenarios against an independent oracle.
+add_executable(workspace_selective_merge_core_check core_standalone/workspace_selective_merge_check.cpp)
+target_link_libraries(workspace_selective_merge_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_selective_merge_core_check)
+add_test(NAME core.workspace_selective_merge_standalone COMMAND workspace_selective_merge_core_check)
+set_tests_properties(core.workspace_selective_merge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_selective_merge_check: OK")
