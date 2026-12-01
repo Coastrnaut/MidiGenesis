@@ -669,4 +669,20 @@ QString StudioDocument::backupStatusText() const {
 
 QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }
 
+// ---------------- MG-350 disk failures ----------------
+
+std::optional<ws::DiskFault> StudioDocument::saveFault() const {
+    if (!ws_) return std::nullopt;
+    const ws::SaveView v = ws_->tracker.view();
+    if (v.state != ws::SaveState::Failed || !v.error) return std::nullopt;
+    return ws::classifyStoreFailure(*v.error);
+}
+
+Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenPath) {
+    auto r = ws::writeRecoveryCopy(folder.toStdString(), comp(), ws::utcNow(), workspaceFolder().toStdString());
+    if (!r.ok()) return r.error();
+    if (writtenPath) *writtenPath = qs(r.value());
+    return okStatus();
+}
+
 }  // namespace mg::gui

@@ -309,6 +309,8 @@ them to be non-empty.
 | S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
 | S704 | Database File Format (SQLite): 1.3 The Database Header | official page | 2026-12-01 | MG-349 |
 | S705 | git-fsck documentation | official page | 2026-12-01 | MG-349 |
+| S706 | System Error Codes (0-499) (WinError.h) | official page | 2026-12-01 | MG-350 |
+| S707 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-350 |
 
 ## URL equivalences
 

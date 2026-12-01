@@ -4181,6 +4181,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-349: restore verification decodes every stored version of the backup copy with all content it refers to before anything is copied; one failure refuses the restore (ws.restore.content).
 - Informs: MG-349
 
+**S706** Microsoft (living document (page dated 2025-07-14)). *System Error Codes (0-499) (WinError.h)*. Microsoft Learn, Win32 documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499->. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-350 research)).
+
+- Claim (ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT, ERROR_WRITE_FAULT, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL): Windows reports access denied (5), write protected media (19), device write faults (29), sharing violations when another process uses a file (32), lock violations on a locked region (33), and a full disk (39 handle disk full, 112 not enough space) as distinct system error codes.
+- Limitations / opposing findings: Lists codes and one-line descriptions only; how SQLite maps them to its own result codes is not covered here (the adapter maps SQLite primary result codes).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Many operating-system causes lead to the same user action, so four user-facing kinds (full, permission, locked, I/O) plus corrupt and other give actionable messages.
+- Alternatives: Showing raw error codes (rejected: not actionable); one generic 'save failed' message (rejected: hides what to do).
+- Test: tests/core_standalone/workspace_disk_fault_check.cpp checkClassification; tests/workspace_qt/test_workspace_disk_faults.cpp
+- Decision: MG-350: classifyStoreFailure maps ws.store.disk_full / permission / busy / io / corrupt to plain messages and actions without paths; the save badge tooltip shows them with the retry and recovery-copy actions.
+- Informs: MG-350
+
+**S707** SQLite developers (Hipp et al.) (living document). *File Locking And Concurrency In SQLite Version 3*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lockingv3.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-350 research)).
+
+- Claim (3.0 Locking; 4.0-4.1 Rollback and hot journals; 5.0 Writing to a database file; 6.0 How To Corrupt Your Database Files): SQLite uses shared, reserved, pending and exclusive locks; a writer that cannot obtain the reserved lock because another connection holds it gets SQLITE_BUSY while readers continue; hot journals are rolled back on the next open; databases can be corrupted by unreliable locking or flushes and by deleted hot journals.
+- Limitations / opposing findings: Written for the rollback journal; in WAL mode the write lock is still exclusive between writers but readers do not block the writer.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: A second connection holding the write lock reproduces 'another program holds the song file' for real: the store's busy timeout expires and the save fails as locked without touching stored history.
+- Alternatives: Simulating busy in the statement hook (kept only for the I/O case).
+- Test: tests/workspace_qt/test_workspace_disk_faults.cpp lockedByAnotherConnection
+- Decision: MG-350: locked-file failures are injected with a real second connection holding BEGIN IMMEDIATE; the failed save stays failed until an explicit retry after the lock is released.
+- Informs: MG-350
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4436,6 +4458,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-347 | S700, S701 |
 | MG-348 | S702, S703 |
 | MG-349 | S704, S705 |
+| MG-350 | S706, S707 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

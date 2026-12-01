@@ -576,6 +576,18 @@ void MainWindow::buildMenus() {
         QString why;
         if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
     });
+    // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
+    act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
+        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        const QString suggested = QString::fromStdString(ws::suggestRecoveryFolder(docs.toStdString(), doc_->workspaceFolder().toStdString()));
+        QDir().mkpath(suggested);
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder for the recovery copy"), suggested);
+        if (folder.isEmpty()) return;
+        QString written;
+        const Status st = doc_->saveRecoveryCopy(folder, &written);
+        statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
+                                    : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+    })->setStatusTip(tr("Write the music shown now to a new project file in another folder"));
     updateSaveBadge();
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
@@ -1213,7 +1225,14 @@ void MainWindow::updateSaveBadge() {
     const QString text = QString::fromStdString(b.text);
     saveBadge_->setText(text);
     saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
-    saveBadge_->setToolTip(b.retryOffered ? tr("%1. Choose Edit > Retry save to try again.").arg(text) : text);
+    if (b.retryOffered) {  // MG-350: the reason, what to do, and both actions
+        const auto fault = doc_->saveFault();
+        const QString reason = fault ? QString::fromStdString(fault->message + " " + fault->action) : QString();
+        saveBadge_->setToolTip(tr("%1. %2 Choose Edit > Retry save, or Edit > Save Recovery Copy to keep the music elsewhere.")
+                                   .arg(text, reason));
+    } else {
+        saveBadge_->setToolTip(text);
+    }
     if (retrySave_) retrySave_->setEnabled(b.retryOffered);
 }
 
