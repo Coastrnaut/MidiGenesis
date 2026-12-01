@@ -1,0 +1,21 @@
+********* Start testing of TestFaultCorruption *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultCorruption::initTestCase()
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 8184: a stored row differs in table  (column 4) 3032362d31322d30315432303a35343a30342e3433305a| -> 3032362d31322d30315432303a35346030342e3433305a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 438264: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3433385a| -> 3032362d31322d30315432303a35346030342e3433385a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 442360: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3434355a| -> 3032362d31322d30315432303a35346030342e3434355a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 446456: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3434395a| -> 3032362d31322d30315432303a35346030342e3434395a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 450552: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3435325a| -> 3032362d31322d30315432303a35346030342e3435325a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 454648: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3435355a| -> 3032362d31322d30315432303a35346030342e3435355a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 456704: a stored row differs in table  (column 6) 6365223a342c22746172676574223a6e756c6c7d|10:323032362d31322d -> 6365223a342c22746172676574223a34756c6c7d|10:323032362d31322d
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 458744: a stored row differs in table  (column 6) 3032362d31322d30315432303a35343a30342e3433375a| -> 3032362d31322d30315432303a35346030342e3433375a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 462840: a stored row differs in table  (column 6) 3032362d31322d30315432303a35343a30342e3435355a| -> 3032362d31322d30315432303a35346030342e3435355a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 466936: a stored row differs in table  (column 5) 3032362d31322d30315432303a35343a30342e3435395a| -> 3032362d31322d30315432303a35346030342e3435395a|
+QWARN  : TestFaultCorruption::databasePages() MG-564 SILENT offset 446446: a stored row differs in table  (column 5) 616c73657d5d7d|10:323032362d31322d30315432303a35343a30342e34 -> 616c73657d5d7d|10:323032362d31682d30315432303a35343a30342e34
+FAIL!  : TestFaultCorruption::databasePages() Compared values are not the same
+   Actual   (t.silent): 11
+   Expected (0)       : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_corruption.cpp(323) : failure location
+PASS   : TestFaultCorruption::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 15724ms
+********* Finished testing of TestFaultCorruption *********

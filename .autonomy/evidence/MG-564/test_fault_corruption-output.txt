@@ -1,0 +1,18 @@
+********* Start testing of TestFaultCorruption *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFaultCorruption::initTestCase()
+QINFO  : TestFaultCorruption::databasePages() MG-564 database pages: page size 4096, 114 pages, 669 damaged copies (fixed offsets on every page, 13 header fields, 200 random offsets seed 564): 314 detected, 355 benign, 0 silent
+PASS   : TestFaultCorruption::databasePages()
+QINFO  : TestFaultCorruption::storedBlobs() MG-564 stored blobs: 16 blobs each damaged in its own copy: 16 detected, 0 silent
+PASS   : TestFaultCorruption::storedBlobs()
+QINFO  : TestFaultCorruption::recoveryOptionsForDetectedDamage() MG-564 recovery options: damage detected (integrity: ws.blob.corrupt db4e206add0b4576a5c18d311fb7b9695dea6a1f8467ab7302baea5970674bed); writes refused (ws.health.corrupt), 1 health issues with actions, read-only history readable, verified backup restored as a new folder equal to the backup; damaged original unchanged
+PASS   : TestFaultCorruption::recoveryOptionsForDetectedDamage()
+QINFO  : TestFaultCorruption::backups() MG-564 backups: 1513 damaged copies (database every 509th byte, manifest every 13th byte): 1506 refused with nothing left behind, 7 accepted with content equal to the backup; backup files unchanged
+PASS   : TestFaultCorruption::backups()
+QINFO  : TestFaultCorruption::archives() MG-564 archives: 650 damaged copies (every 1021st byte, last 120 bytes, 60 random seed 565): 630 refused with nothing created, 20 imported equal to the source (damage in fields that carry no content), 0 different
+PASS   : TestFaultCorruption::archives()
+QINFO  : TestFaultCorruption::incompleteJournal() MG-564 incomplete journal: 141 frames, 286 cases (every boundary, every mid-frame, 3 damaged frames): every case recovered to an acknowledged version with its exact history, integrity clean; landing versions: v10x53 v11x46 v12x47 v13x1 v7x46 v8x46 v9x47 
+PASS   : TestFaultCorruption::incompleteJournal()
+PASS   : TestFaultCorruption::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 105351ms
+********* Finished testing of TestFaultCorruption *********

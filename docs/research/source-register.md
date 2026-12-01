@@ -5821,6 +5821,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-563: permission faults are produced for real with the read-only attribute and explicit deny ACEs on the song file and its folder inside a test temporary folder, always undone; each must give a typed refusal with nothing written and never a 'saved' indicator.
 - Informs: MG-563
 
+### Round 3 corruption recovery source (MG-564)
+
+**S921** SQLite project (2025). *Database File Format (section 4, The Write-Ahead Log)*. SQLite documentation. No DOI; <https://www.sqlite.org/fileformat2.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-564 research))
+
+- Claim (4.1 WAL File Format; 4.2 Checksum Algorithm; 4.5 Reader Algorithm): A write-ahead log frame is valid only if its two salt values match the log header and its cumulative checksum, computed over the header and every frame up to it, matches; a frame whose page-count field is non-zero is a commit frame, and readers use a page only from the last valid frame that is or is followed by a commit frame.
+- Method: Official file format specification.
+- Limitations / opposing findings: The page does not spell out the exact scan-stop logic of recovery (left to the WAL-index document); the cumulative checksum implies that frames after the first invalid one cannot validate. Says nothing about application-level records.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reopening a song whose journal was cut short or partly damaged lands exactly on the last fully written commit, which is an acknowledged version, with exactly the history before it.
+- Alternatives: Killing a writer process mid-commit (covered by MG-351 and MG-558..562); trusting recovery without checking the landing version (rejected).
+- Test: tests/workspace_qt/test_fault_corruption.cpp (incompleteJournal: every frame boundary, every mid-frame cut, three damaged frames)
+- Decision: MG-564: interrupted journals are reproduced by copying the song file and its journal while open, then cutting or damaging the journal copy; every case must recover to an acknowledged version with its exact history and a clean integrity check.
+- Informs: MG-564
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6025,6 +6039,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
 | MG-563 | S920 (reused: S550) |
+| MG-564 | S921 (reused: S360, S368) |
 
 ## Excluded candidates (not counted)
 

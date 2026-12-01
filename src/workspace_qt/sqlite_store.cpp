@@ -2025,6 +2025,58 @@ Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     return d;
 }
 
+// MG-564: record well-formedness. integrity_check verifies the b-tree structure and CHECK constraints but not the shape
+// of values: a damaged byte inside a timestamp or a JSON document leaves a structurally valid row. Every timestamp column
+// must keep the exact UTC form and every non-empty JSON column must parse (the record types allow an empty string for
+// "not set"; constant statements, one per column of the schema).
+#define MG_UTC_GLOB "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z"
+struct RecordCheck {
+    const char* what;
+    const char* sql;
+};
+constexpr RecordCheck kRecordChecks[] = {
+    {"schema_migrations.applied_at", "SELECT count(*) FROM schema_migrations WHERE applied_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"workspace.created_at", "SELECT count(*) FROM workspace WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"blobs.created_at", "SELECT count(*) FROM blobs WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"branches.created_at", "SELECT count(*) FROM branches WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"revisions.created_at", "SELECT count(*) FROM revisions WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"sessions.created_at", "SELECT count(*) FROM sessions WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"sessions.updated_at", "SELECT count(*) FROM sessions WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"tasks.created_at", "SELECT count(*) FROM tasks WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"tasks.updated_at", "SELECT count(*) FROM tasks WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"attempts.created_at", "SELECT count(*) FROM attempts WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"attempts.updated_at", "SELECT count(*) FROM attempts WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"candidates.created_at", "SELECT count(*) FROM candidates WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"proposals.created_at", "SELECT count(*) FROM proposals WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"proposals.updated_at", "SELECT count(*) FROM proposals WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"decisions.created_at", "SELECT count(*) FROM decisions WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"events.created_at", "SELECT count(*) FROM events WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"checkpoints.created_at", "SELECT count(*) FROM checkpoints WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"audit.created_at", "SELECT count(*) FROM audit WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"view_preferences.updated_at", "SELECT count(*) FROM view_preferences WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_budgets.created_at", "SELECT count(*) FROM provider_budgets WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_attempts.created_at", "SELECT count(*) FROM provider_attempts WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_attempts.updated_at", "SELECT count(*) FROM provider_attempts WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_audit.created_at", "SELECT count(*) FROM provider_audit WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_audit.linked_at", "SELECT count(*) FROM provider_audit WHERE linked_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"transcript_settings.updated_at", "SELECT count(*) FROM transcript_settings WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_transcripts.created_at", "SELECT count(*) FROM provider_transcripts WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"provider_transcripts.expires_at", "SELECT count(*) FROM provider_transcripts WHERE expires_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"request_journal.dispatched_at", "SELECT count(*) FROM request_journal WHERE dispatched_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"request_journal.created_at", "SELECT count(*) FROM request_journal WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"request_journal.updated_at", "SELECT count(*) FROM request_journal WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"prompt_history.created_at", "SELECT count(*) FROM prompt_history WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"prompt_history.erased_at", "SELECT count(*) FROM prompt_history WHERE erased_at NOT GLOB '" MG_UTC_GLOB "'"},
+    {"sessions.policy", "SELECT count(*) FROM sessions WHERE policy <> '' AND json_valid(policy) = 0"},
+    {"tasks.read_set", "SELECT count(*) FROM tasks WHERE read_set <> '' AND json_valid(read_set) = 0"},
+    {"tasks.write_set", "SELECT count(*) FROM tasks WHERE write_set <> '' AND json_valid(write_set) = 0"},
+    {"candidates.metrics", "SELECT count(*) FROM candidates WHERE metrics <> '' AND json_valid(metrics) = 0"},
+    {"candidates.provenance", "SELECT count(*) FROM candidates WHERE provenance <> '' AND json_valid(provenance) = 0"},
+    {"events.payload", "SELECT count(*) FROM events WHERE payload <> '' AND json_valid(payload) = 0"},
+    {"prompt_history.brief_json", "SELECT count(*) FROM prompt_history WHERE json_valid(brief_json) = 0 AND brief_json <> ''"},
+};
+#undef MG_UTC_GLOB
+
 Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     std::vector<std::string> out;
     auto ic = runSql(*impl_, "PRAGMA integrity_check");
@@ -2040,6 +2092,12 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
                       str(fk.value().value(2)));
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
+    for (const auto& c : kRecordChecks) {
+        auto q = runSql(*impl_, c.sql);
+        if (!q.ok()) return q.error();
+        if (q.value().next() && q.value().value(0).toLongLong() > 0)
+            out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
+    }
     return out;
 }
 
