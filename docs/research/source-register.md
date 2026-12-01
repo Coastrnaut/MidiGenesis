@@ -5711,6 +5711,87 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: core.workspace_history_manifest_standalone; test_history_portability
 - Decision: MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.
 - Informs: MG-390
+### Round 3 agent findings view sources (MG-472)
+
+**S850** Google PAIR (People + AI Research) (n.d.). *People + AI Guidebook: Explainability + Trust*. Google PAIR, People + AI Guidebook (pair.withgoogle.com). No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Manage influence on user decisions (confidence display formats); Help users calibrate their trust): Explanations should help people calibrate trust; confidence should be shown only when it informs decisions, and a categorical display (for example high, medium, low) needs defined cut-offs; systems should admit gaps in their data rather than overstate certainty.
+- Method: Practitioner design guidance from Google's PAIR team.
+- Limitations / opposing findings: Guidance, not a controlled study; no publication date shown on the page; general AI products, not music tools.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing severity only as recorded, as words with fixed cut-offs, and saying 'severity not recorded' otherwise, avoids implying certainty the records do not hold.
+- Alternatives: Numeric severity only (rejected: needs context to read); derive a severity for records without one (rejected: invents a judgement).
+- Test: tests/core_standalone/agent_findings_check.cpp (levels and 'not recorded'); tests/gui/test_agent_findings_panel.cpp (severity words)
+- Decision: MG-472: severity levels high >= 0.67, medium >= 0.34, low otherwise, only from a recorded severity; other findings say 'severity not recorded'.
+- Informs: MG-472
+
+**S851** Microsoft (2026). *Visual Studio Code documentation: Code navigation and editing (Errors & warnings)*. code.visualstudio.com documentation. No DOI; <https://code.visualstudio.com/docs/editing/editingevolved>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Errors & warnings): Errors and warnings from tasks, language services or linters are rendered inline at their location and in the overview ruler, summarized in the status bar, listed in a Problems panel opened by keyboard shortcut, and stepped through with keyboard commands that show the problem in place.
+- Method: Official product documentation.
+- Limitations / opposing findings: Describes a code editor, not a music editor; the page does not state that clicking a Problems entry jumps to it.
+- Provenance / licence: Paraphrased; nothing copied; no UI code or artwork reused.
+- Design hypothesis: A single findings list where every entry carries its exact location and can be activated by keyboard to jump there lets a musician move from a finding to the bars and notes it names without searching.
+- Alternatives: Locations as text only (rejected: no direct navigation); overlays only in the roll (deferred: MG-470 timeline and the shell).
+- Test: tests/core_standalone/agent_findings_check.cpp (navigation target oracle); tests/gui/test_agent_findings_panel.cpp (Enter and double-click emit the target)
+- Decision: MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.
+- Informs: MG-472
+
+### Round 3 agent handoff view source (MG-473)
+
+**S852** Timothy Lebo, Satya Sahoo, Deborah McGuinness (eds.), W3C (2013). *PROV-O: The PROV Ontology*. W3C Recommendation, 30 April 2013. No DOI; <https://www.w3.org/TR/prov-o/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-473 research))
+
+- Claim (Section 3.1 Starting Point Terms; Section 4.1): PROV-O's starting-point terms describe provenance with three classes - Entity, Activity and Agent - and properties such as used, wasGeneratedBy, wasDerivedFrom, wasAssociatedWith and wasInformedBy, so that what an activity consumed, what it produced, who was responsible and which earlier activity informed it can be traced.
+- Method: W3C Recommendation (standard specification).
+- Limitations / opposing findings: An ontology for provenance interchange, not a user interface guideline; MidiGenesis uses its concepts, not its RDF serialization.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing each task as an activity that used a base version, generated candidates, was associated with a role and provider profile and was informed by its prerequisite tasks lets the person trace the actual hand-offs without any conversation text.
+- Alternatives: Show prior conversations as the hand-off (rejected: section 6 requires structured state; transcripts are optional and off by default); a re-planned graph (rejected: must trace the stored graph).
+- Test: tests/core_standalone/agent_handoff_check.cpp (inputs, outputs, stored edges and traces oracle); tests/gui/test_agent_handoff_panel.cpp
+- Decision: MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.
+- Informs: MG-473
+
+### Round 3 task conflict view source (MG-474)
+
+**S853** GitHub (2026). *About merge conflicts (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-474 research))
+
+- Claim (Merge conflicts; Resolving merge conflicts): Merges usually happen automatically, but when competing changes touch the same lines (or one side deletes what the other edits) the tool cannot safely decide which version to keep; the merge stays blocked until a person resolves every conflict by choosing the content that remains.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files and version control, not music; describes one product's workflow.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Listing each collision of specialist proposals with its exact overlap and offering only compare, rebase (replay when nothing overlaps) and reject keeps the person in charge of conflicting music and never combines it silently.
+- Alternatives: Automatic merge of both proposals (rejected: AutoCreator section 5 forbids automatic merging of conflicting notes); last-writer-wins (rejected: silently drops work).
+- Test: tests/core_standalone/task_conflicts_check.cpp (exactly compare/rebase/reject, conflict recorded instead of merged); tests/gui/test_task_conflict_panel.cpp (no merge button)
+- Decision: MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.
+- Informs: MG-474
+
+### Round 3 agent result summaries source (MG-475)
+
+**S854** GitHub (2026). *About pull request reviews (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-475 research))
+
+- Claim (Review decision types; review conversations in the timeline): A review ends in one of three decisions - comment, approve or request changes - and review conversations appear in the pull request timeline so the team can track feedback and decisions.
+- Method: Official product documentation.
+- Limitations / opposing findings: Code review, not music; the page does not describe dismissed reviews or retention details.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Summarizing every specialist output as a small set of outcomes (accepted, rejected, revision requested, withdrawn, waiting) with the recorded reason, while the full artifact stays on record, lets the person review a session at a glance without losing the details.
+- Alternatives: A free-text narrative written by a model (rejected: could invent reasons); listing only accepted outputs (rejected: hides rejected and withdrawn work).
+- Test: tests/core_standalone/result_summaries_check.cpp (outcome and reason oracle, artifacts verified); tests/gui/test_result_summary_panel.cpp
+- Decision: MG-475: every output with its outcome and recorded reason (or 'no reason recorded'), referencing the stored artifact; result summaries quoted only under their heading.
+- Informs: MG-475
+
+### Round 3 stage history source (MG-476)
+
+**S855** Microsoft (2026). *Event Sourcing pattern (Azure Architecture Center)*. Microsoft Learn, Azure Architecture Center (page dated 2026-03-27). No DOI; <https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-476 research))
+
+- Claim (Solution; Pattern advantages; Problems and considerations (Versioning events, Event ordering)): An append-only event store is the system of record; materialized views are read-only projections that can be regenerated by replaying events; events are immutable and never updated (only compensated by new events); adding timestamps and incremental identifiers keeps the order of events for an entity.
+- Method: Vendor architecture guidance.
+- Limitations / opposing findings: Architecture guidance for distributed systems, not user interface research; MidiGenesis applies the projection idea to one session's records.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A stage history built only as a projection of the stored session events and checkpoints is identical after reopening and cannot show completions or times that were never recorded.
+- Alternatives: Infer stage completion from task states (rejected: recomputed history); estimate times (rejected: imaginary history).
+- Test: tests/core_standalone/stage_history_check.cpp (entries equal stored events, reopen byte-identical, no completion from tasks); tests/gui/test_stage_history_panel.cpp
+- Decision: MG-476: stage rows only from recorded stage changes, timeline of session events and branch checkpoints in stored order with recorded UTC times.
+- Informs: MG-476
 
 ### Round 3 features (sources added so far)
 
@@ -5905,6 +5986,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-388 | S871 |
 | MG-389 | S872, S873 |
 | MG-390 | S874 |
+| MG-472 | S850, S851 (reused: S310, S744) |
+| MG-473 | S852 (reused: S813, S814) |
+| MG-474 | S853 (reused: S812) |
+| MG-475 | S854 (reused: S744, S813) |
+| MG-476 | S855 (reused: S744) |
 | MG-467 | S840 (reused: S720, S427) |
 | MG-468 | S841, S842 |
 | MG-469 | S843 (reused: S622, S691) |
