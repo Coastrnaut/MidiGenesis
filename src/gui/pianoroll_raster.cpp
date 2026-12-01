@@ -97,6 +97,7 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front."));
     setAttribute(Qt::WA_OpaquePaintEvent);
     setFocusPolicy(Qt::StrongFocus);  // MG-413: Delete and Escape reach the roll
+    setMouseTracking(true);           // MG-421: hovering a start/end handle shows a resize cursor and a hint
     // MG-415: keyboard-operable pick list for overlapping notes (hidden until a press is ambiguous).
     pickList_ = new QListWidget(this);
     pickList_->setObjectName(QStringLiteral("overlapPickList"));
@@ -118,13 +119,40 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     scene_ = std::move(scene);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
-    gesture_.cancel();
+    cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
     if (scene_) gesture_.syncSelection(*scene_);
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     quantizeText_.clear();
     syncPickList();
     updateAccessibleText();
+    emit sceneChanged();
+}
+
+void LayeredRollWidget::submitExpression(const ExpressionEdit& edit) {
+    if (!sink_) {
+        statusText_ = tr("Editing is not connected.");
+        emit editRefused(QStringLiteral("pianoroll.no_sink"), statusText_);
+        updateAccessibleText();
+        return;
+    }
+    const ExpressionEdit e = edit;  // the sink may refresh the view before returning
+    const Status st = sink_->submitExpression(e, gesture_.scope());
+    if (st.ok()) {
+        statusText_ = QString::fromStdString(e.label());
+        emit editApplied(statusText_);
+    } else {
+        statusText_ = QString::fromStdString(st.error().message);
+        emit editRefused(QString::fromStdString(st.error().code), statusText_);
+    }
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit = edit;
+    handle(r);
 }
 
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
@@ -309,10 +337,26 @@ DrawList LayeredRollWidget::currentDrawList() const {
         t.texts.push_back({4, 2, scopeText_.toStdString()});
         dl.batches.push_back(std::move(t));
     }
+    // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
+    if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
     return dl;
 }
 
+void LayeredRollWidget::setGuideSettings(const GuideSettings& s) {
+    guides_ = s;
+    updateAccessibleText();
+}
+
+QString LayeredRollWidget::guideText() const {
+    if (!song_) return guides_.any() ? tr("Guides: no song.") : tr("Guides off.");
+    Tick at = std::max<Tick>(0, vp_.tickAtX(0));
+    if (scene_ && gesture_.cursor())
+        if (const NoteItem* n = scene_->findNote(gesture_.cursor())) at = n->start;
+    return QString::fromStdString(describeGuides(harmonyRegions(*song_), guides_, at));
+}
+
 void LayeredRollWidget::setEditScope(const EditScope& scope) {
+    cancelGesture();  // MG-421: a scope change ends a drag (pre-press selection restored, selectionChanged emitted)
     gesture_.setScope(scope);
     syncPickList();
     if (scope.empty()) {
@@ -343,6 +387,13 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    d += QLatin1Char(' ') + guideText();  // MG-425
+    // MG-422: clipboard contents and paste mapping.
+    if (!clipboard_.empty())
+        d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
+                                                                     QString::fromStdString(mapping_.describe()));
+    // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
+    if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
     update();
 }
@@ -452,22 +503,163 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
 }
 
 void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
-    if (!scene_ || !gesture_.pressed()) return;
+    if (!scene_) return;
     const QPoint p = floorPoint(e->position());
+    if (!gesture_.pressed()) {
+        updateHover(p);
+        return;
+    }
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
+    gesture_.setConstrain(e->modifiers().testFlag(Qt::ShiftModifier));  // MG-421: Shift during the drag
     gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
+    if (gesture_.dragging()) {
+        statusText_ = QString::fromStdString(describePreview(gesture_.preview()));
+        updateAccessibleText();
+    }
     update();
+}
+
+void LayeredRollWidget::setPasteMapping(const TrackMapping& mapping) {
+    mapping_ = mapping;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::refuseClipboard(const mg::Error& e) {
+    statusText_ = QString::fromStdString(e.message);
+    emit editRefused(QString::fromStdString(e.code), statusText_);
+    updateAccessibleText();
+}
+
+bool LayeredRollWidget::copySelection() {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto clip = copyNotes(*song_, gesture_.selection());
+    if (!clip.ok()) {
+        refuseClipboard(clip.error());
+        return false;
+    }
+    clipboard_ = std::move(clip).take();
+    nextPasteBar_ = clipboard_.lastBar + 1;
+    statusText_ = tr("Copied %1.").arg(QString::fromStdString(clipboard_.describe()));
+    updateAccessibleText();
+    return true;
+}
+
+int LayeredRollWidget::nextPasteBar() const { return nextPasteBar_ >= 0 ? nextPasteBar_ : clipboard_.lastBar + 1; }
+
+bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); }
+
+bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
+    if (!edit.ok()) {
+        refuseClipboard(edit.error());
+        return false;
+    }
+    return submitPaste(edit.value(), bar, std::size_t(clipboard_.lastBar - clipboard_.firstBar + 1));
+}
+
+bool LayeredRollWidget::duplicateSelection() {
+    if (!song_) {
+        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    auto clip = copyNotes(*song_, gesture_.selection());
+    if (!clip.ok()) {
+        refuseClipboard(clip.error());
+        return false;
+    }
+    const int bar = clip.value().lastBar + 1;
+    auto edit = pasteEdit(*song_, clip.value(), bar, TrackMapping{}, gesture_.scope());
+    if (!edit.ok()) {
+        refuseClipboard(edit.error());
+        return false;
+    }
+    return submitPaste(edit.value(), bar, std::size_t(clip.value().lastBar - clip.value().firstBar + 1));
+}
+
+bool LayeredRollWidget::submitPaste(const NoteEdit& edit, int bar, std::size_t barSpan) {
+    // One Create edit through the sink; afterwards the notes the paste created (new IDs in the target tracks) become
+    // the selection, and the next keyboard paste goes after this one.
+    const Composition before = *song_;
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit = edit;
+    handle(r);
+    if (!song_) return false;
+    std::vector<StableId> targets;
+    for (const auto& n : edit.creations) targets.push_back(n.trackId);
+    std::vector<StableId> fresh;
+    for (StableId id : newNotesAfter(before, *song_))
+        for (const auto& t : song_->tracks)
+            if (std::find(targets.begin(), targets.end(), t.id) != targets.end())
+                for (const auto& n : t.notes)
+                    if (n.id == id) fresh.push_back(id);
+    if (fresh.empty()) return false;  // refused (status and editRefused already set by handle)
+    nextPasteBar_ = bar + int(barSpan);
+    const QString label = statusText_;
+    adoptSelection(fresh);
+    statusText_ = label;
+    updateAccessibleText();
+    return true;
+}
+
+void LayeredRollWidget::updateHover(const QPoint& p) {
+    // MG-421: a handle under the pointer (editable note of the edit scope) shows a horizontal resize cursor and says
+    // which edge a drag changes. Nothing else changes.
+    HitPart part = HitPart::None;
+    if (!gesture_.scope().empty()) {
+        const HitPolicy pol = gesture_.scope().mode == EditMode::Focus ? HitPolicy::ActiveTrackOnly : HitPolicy::AllEditable;
+        for (const auto& c : hitTest(*scene_, order_, vp_, p.x(), p.y(), pol).candidates)
+            if (c.editable && gesture_.scope().contains(c.trackId)) {
+                part = c.part;
+                break;
+            }
+    }
+    if (part == HitPart::ResizeStart || part == HitPart::ResizeEnd) {
+        setCursor(Qt::SizeHorCursor);
+        const QString hint = part == HitPart::ResizeStart ? tr("Drag to change the start of the note (the end stays).")
+                                                          : tr("Drag to change the end of the note (the start stays).");
+        if (statusText_ != hint) {
+            hoverHint_ = true;
+            statusText_ = hint;
+            updateAccessibleText();
+        }
+    } else {
+        unsetCursor();
+        if (hoverHint_) {
+            hoverHint_ = false;
+            statusText_ = selectionText();
+            updateAccessibleText();
+        }
+    }
+}
+
+void LayeredRollWidget::cancelGesture() {
+    // MG-421: a cancelled drag writes nothing and restores the selection from before the press.
+    if (gesture_.cancel()) {
+        statusText_ = selectionText();
+        emit selectionChanged();
+    }
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
     const QPoint p = floorPoint(e->position());
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
+    gesture_.setConstrain(e->modifiers().testFlag(Qt::ShiftModifier));
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
     gesture_.setSnapOverride(false);
 }
 
 void LayeredRollWidget::setTool(RollTool tool) {
+    cancelGesture();  // MG-421
     gesture_.setTool(tool);
     modeText_ = scopeModeText_;
     if (tool == RollTool::Draw)
@@ -555,6 +747,19 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
+        // MG-425: K toggles the scale guide, J the chord guide (display only).
+        if (!ctrl && !shift && k == Qt::Key_K) {
+            setGuideSettings({!guides_.scale, guides_.chord});
+            statusText_ = guideText();
+            updateAccessibleText();
+            return;
+        }
+        if (!ctrl && !shift && k == Qt::Key_J) {
+            setGuideSettings({guides_.scale, !guides_.chord});
+            statusText_ = guideText();
+            updateAccessibleText();
+            return;
+        }
     }
     if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         handle(gesture_.deleteSelection());
@@ -563,8 +768,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if (e->key() == Qt::Key_Escape) {
         // MG-419: Escape first cancels a gesture in progress; otherwise it clears the selection.
         if (gesture_.pressed()) {
-            gesture_.cancel();
-            update();
+            cancelGesture();
         } else {
             handle(gesture_.clearSelection());
         }
@@ -580,6 +784,39 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
         return;
+    }
+    // MG-422 copy / paste / duplicate (Ctrl+C, Ctrl+V, Ctrl+Shift+V, Ctrl+D; no Alt).
+    if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::AltModifier)) {
+        const bool shiftHeld = e->modifiers().testFlag(Qt::ShiftModifier);
+        if (e->key() == Qt::Key_C && !shiftHeld) { copySelection(); return; }
+        if (e->key() == Qt::Key_D && !shiftHeld) { duplicateSelection(); return; }
+        if (e->key() == Qt::Key_V) {
+            std::int64_t ax = 0, ay = 0;
+            int bar = nextPasteBar();
+            if (keyboardAnchor(ax, ay) && song_) bar = song_->timeMap.tickToBar(std::max<Tick>(0, vp_.firstTickAtX(ax))).bar;
+            if (shiftHeld) {
+                TrackMapping active;
+                active.mode = MappingMode::ActiveTrack;
+                active.activeTrack = gesture_.activeTrack();
+                pasteAtBar(bar, active);
+            } else {
+                pasteAtBar(bar);
+            }
+            return;
+        }
+    }
+    // MG-421 keyboard edge resizing (checked before the Ctrl selection keys): Alt+Shift+Left/Right move the end edge,
+    // Alt+Ctrl+Left/Right the start edge, by one grid position (one beat without snapping); one edit per press.
+    if (e->modifiers().testFlag(Qt::AltModifier) && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
+        const int steps = e->key() == Qt::Key_Right ? 1 : -1;
+        if (e->modifiers().testFlag(Qt::ShiftModifier) && !e->modifiers().testFlag(Qt::ControlModifier)) {
+            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::End, steps));
+            return;
+        }
+        if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::ShiftModifier)) {
+            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::Start, steps));
+            return;
+        }
     }
     // MG-419 keyboard selection (checked before the nudge keys so Ctrl+arrows never move notes).
     if (e->modifiers().testFlag(Qt::ControlModifier)) {
@@ -624,8 +861,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
 }
 
 void LayeredRollWidget::focusOutEvent(QFocusEvent* e) {
-    gesture_.cancel();  // a drag never survives focus loss
-    update();
+    cancelGesture();  // a drag never survives focus loss (MG-421: the selection from before the press returns)
     QWidget::focusOutEvent(e);
 }
 
