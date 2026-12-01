@@ -324,6 +324,12 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
+    nav_ = new FocusNavigator(this);
+    // Application scope so F6 also works from a floating (undocked) panel window.
+    act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
+    act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })
+        ->setShortcutContext(Qt::ApplicationShortcut);
     // MG-527: reopen every panel from the keyboard (12 had no menu command); show, raise in its tab group, focus inside.
     auto* panels = view->addMenu(tr("&Panels"));
     act(panels, tr("&Tracks"), "actionShowTracks", QKeySequence(), [this] { showPanel("dockTracks"); });
@@ -357,6 +363,10 @@ void MainWindow::buildMenus() {
         keymap_->save(*s);
         s->sync();
     });
+}
+
+bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback
+    return (nav_ && nav_->focusNextPrev(next)) || QMainWindow::focusNextPrevChild(next);
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527

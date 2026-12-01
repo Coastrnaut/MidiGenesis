@@ -56,6 +56,8 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
+| `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
 | `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |
 | `actionShowTracks` | action | View > Panels > Tracks | Edit | Both | View menu > Panels > Tracks | 3 | MG-527: shows, raises and focuses `dockTracks` |
 | `actionShowChords` | action | View > Panels > Chords | Edit | Professional | View menu > Panels > Chords | 3 | MG-527: shows, raises and focuses `dockChords` |

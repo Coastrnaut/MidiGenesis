@@ -100,6 +100,10 @@ class KeyboardShortcutsDialog : public QDialog {
 public:
     explicit KeyboardShortcutsDialog(KeyActionMap* map, QWidget* parent = nullptr);
 
+protected:
+    // MG-528: the key editor would record Shift+Tab (a keyboard trap); Tab and Shift+Tab are reserved and move focus.
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
     KeyActionMap* map_;
     QTableWidget* table_;

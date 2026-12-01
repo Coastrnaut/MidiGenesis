@@ -10,6 +10,17 @@
 
 namespace mg::gui {
 
+// MG-528: visible keyboard focus for the custom canvases: a 2 px outline in the theme highlight colour.
+static void paintFocusOutline(QPainter& p, const QWidget* w) {
+    if (!w->hasFocus()) return;
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.setBrush(Qt::NoBrush);
+    QPen pen(w->palette().color(QPalette::Highlight), 2);
+    pen.setJoinStyle(Qt::MiterJoin);
+    p.setPen(pen);
+    p.drawRect(QRectF(w->rect()).adjusted(1, 1, -1, -1));
+}
+
 // ---------------- MG-109 timeline ----------------
 TimelineWidget::TimelineWidget(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
     setObjectName("timeline");
@@ -49,6 +60,7 @@ void TimelineWidget::paintEvent(QPaintEvent*) {
         }
     if (selB_ > selA_) p.fillRect(QRectF(tickToX(selA_), 0, tickToX(selB_) - tickToX(selA_), height()), QColor(80, 140, 255, 60));
     for (Tick m : markers_) p.drawLine(QPointF(tickToX(m), 0), QPointF(tickToX(m), height()));
+    paintFocusOutline(p, this);
 }
 void TimelineWidget::mousePressEvent(QMouseEvent* e) { anchor_ = beatSnap(xToTick(e->position().x())); setSelection(anchor_, anchor_); }
 void TimelineWidget::mouseMoveEvent(QMouseEvent* e) { if (e->buttons() & Qt::LeftButton) setSelection(anchor_, beatSnap(xToTick(e->position().x()))); }
@@ -107,6 +119,7 @@ void PianoRollWidget::paintEvent(QPaintEvent*) {
             if (n.id == selected_) { p.setPen(palette().text().color()); p.drawRect(r); }
         }
     }
+    paintFocusOutline(p, this);
 }
 void PianoRollWidget::mousePressEvent(QMouseEvent* e) {
     setFocus();

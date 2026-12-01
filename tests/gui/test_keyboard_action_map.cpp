@@ -228,6 +228,10 @@ private slots:
         m->resetAll();
         QCOMPARE(play->shortcut(), QKeySequence(Qt::Key_Space));
         QCOMPARE(stop->shortcut(), QKeySequence(Qt::Key_Period));
+        // MG-528: a reserved key can go back only to the command that owns it by default.
+        QVERIFY(m->clear("actionNextPanel").ok);
+        QVERIFY(!m->assign("actionStop", QKeySequence(Qt::Key_F6)).ok);
+        QVERIFY(m->assign("actionNextPanel", QKeySequence(Qt::Key_F6)).ok);
         // Panel shortcut: rebinding the Generators export inside its panel to a key another panel uses is fine.
         QVERIFY(m->assign("generators.export", QKeySequence(Qt::ALT | Qt::Key_J)).ok);
         QCOMPARE(m->find("generators.export")->key, QKeySequence(Qt::ALT | Qt::Key_J));

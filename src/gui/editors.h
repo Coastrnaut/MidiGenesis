@@ -43,6 +43,8 @@ protected:
     void mouseMoveEvent(QMouseEvent*) override;
     void wheelEvent(QWheelEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
+    void focusInEvent(QFocusEvent* e) override { QWidget::focusInEvent(e); update(); }    // MG-528: repaint focus outline
+    void focusOutEvent(QFocusEvent* e) override { QWidget::focusOutEvent(e); update(); }
 
 private:
     StudioDocument* doc_;
@@ -76,6 +78,8 @@ protected:
     void mouseReleaseEvent(QMouseEvent*) override;
     void mouseDoubleClickEvent(QMouseEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
+    void focusInEvent(QFocusEvent* e) override { QWidget::focusInEvent(e); update(); }    // MG-528: repaint focus outline
+    void focusOutEvent(QFocusEvent* e) override { QWidget::focusOutEvent(e); update(); }
 
 private:
     StudioDocument* doc_;

@@ -22,6 +22,7 @@
 
 #include "composer_workbench.h"
 #include "instrument_preview.h"
+#include "focus_traversal.h"
 #include "keymap.h"
 #include "panels.h"
 #include "provider_studio.h"
@@ -80,6 +81,7 @@ public:
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
+    FocusNavigator* focusNavigator() { return nav_; }  // MG-528 focus regions, Tab order and F6
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
@@ -127,6 +129,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* e) override;
+    bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
     Options opt_;
@@ -153,6 +156,7 @@ private:
 
     ComposerWorkbench* workbench_ = nullptr;
     KeyActionMap* keymap_ = nullptr;  // MG-527
+    FocusNavigator* nav_ = nullptr;   // MG-528
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;

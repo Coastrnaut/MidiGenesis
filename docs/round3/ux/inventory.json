@@ -94,7 +94,9 @@
         "action:actionReducedMotion",
         "action:actionInstrumentPreview",
         "action:actionComposerWorkbench",
-        "action:actionSaveLayout"
+        "action:actionSaveLayout",
+        "action:actionNextPanel",
+        "action:actionPreviousPanel"
       ]
     },
     {
@@ -379,6 +381,30 @@
       "mnemonic": "Y",
       "shortcut": "",
       "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionNextPanel",
+      "menu": "menu:View",
+      "text": "Next panel",
+      "objectName": "actionNextPanel",
+      "mnemonic": "X",
+      "shortcut": "F6",
+      "shortcut_native": "F6",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPreviousPanel",
+      "menu": "menu:View",
+      "text": "Previous panel",
+      "objectName": "actionPreviousPanel",
+      "mnemonic": "V",
+      "shortcut": "Shift+F6",
+      "shortcut_native": "Shift+F6",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -4034,6 +4060,18 @@
       ]
     },
     {
+      "sequence": "F6",
+      "ids": [
+        "action:actionNextPanel"
+      ]
+    },
+    {
+      "sequence": "Shift+F6",
+      "ids": [
+        "action:actionPreviousPanel"
+      ]
+    },
+    {
       "sequence": "Space",
       "ids": [
         "action:actionPlay"
@@ -4120,7 +4158,7 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 36,
+    "actions": 38,
     "docks": 14,
     "controls": 185,
     "dialogs": 18
