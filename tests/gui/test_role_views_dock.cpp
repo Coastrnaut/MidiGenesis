@@ -5,6 +5,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
+#include <QLayout>
 #include <QMenu>
 #include <QMenuBar>
 #include <QTabWidget>
@@ -16,6 +17,8 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "role_views_host.h"
+#include "task_event_strip.h"
+#include "timeline_view.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -56,7 +59,7 @@ private slots:
         QVERIFY(host);
         QVERIFY(w.document()->workspaceService());
         // No session yet: the song-wide views and a statement in words.
-        QCOMPARE(host->viewIds(), (QStringList{"filters", "settings", "coverage"}));
+        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage"}));
         QVERIFY(host->statusText().contains("no sessions yet"));
         auto* filters = w.findChild<QAction*>(QStringLiteral("actionShowRoleFilters"));
         QVERIFY(filters);
@@ -73,8 +76,9 @@ private slots:
         QVERIFY2(created.ok(), created.ok() ? "" : created.error().message.c_str());
         const std::size_t before = song->store().read().value()->events(1000000).value().size();
         host->rebuild();
-        QCOMPARE(host->viewIds(), (QStringList{"filters", "settings", "coverage", "queue", "findings", "handoffs", "conflicts", "results", "stages"}));
-        for (const char* name : {"actionShowRoleQueue", "actionShowRoleSettings", "actionShowReviewCoverage", "actionShowRoleFindings",
+        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage", "queue", "findings", "handoffs",
+                                               "conflicts", "results", "stages"}));
+        for (const char* name : {"actionShowRoleCatalog", "actionShowRoleTaskCards", "actionShowProgressMap", "actionShowRoleQueue", "actionShowRoleSettings", "actionShowReviewCoverage", "actionShowRoleFindings",
                                  "actionShowRoleHandoffs", "actionShowRoleConflicts", "actionShowRoleResults", "actionShowStageHistory"}) {
             auto* a = w.findChild<QAction*>(QString::fromLatin1(name));
             QVERIFY2(a, name);
@@ -110,6 +114,22 @@ private slots:
         for (QAction* a : roles->actions()) QVERIFY(!a->text().contains("agent", Qt::CaseInsensitive));
         for (int i = 0; i < host->tabs()->count(); ++i) QVERIFY(!host->tabs()->tabText(i).contains("agent", Qt::CaseInsensitive));
         QVERIFY(!dock->windowTitle().contains("agent", Qt::CaseInsensitive));
+    }
+
+    void taskStripUnderArrangeTimeline() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, QStringLiteral("studio2"), d.filePath("song.mgworkspace")));
+        auto* page = w.findChild<QWidget*>(QStringLiteral("arrangePage"));
+        QVERIFY(page);
+        auto* strip = page->findChild<TaskEventStrip*>();
+        QVERIFY(strip);
+        auto* timeline = page->findChild<ArrangementTimelineView*>();
+        QVERIFY(timeline);
+        // The strip sits directly under the timeline in the page layout.
+        auto* lay = page->layout();
+        QVERIFY(lay && lay->indexOf(strip) == lay->indexOf(timeline) + 1);
+        QVERIFY(strip->focusPolicy() != Qt::NoFocus);
+        QVERIFY(!strip->accessibleName().contains("agent", Qt::CaseInsensitive));
     }
 
     void classicShellHasNoRolesDock() {

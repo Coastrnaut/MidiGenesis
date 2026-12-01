@@ -13,10 +13,13 @@
 #include "agent_handoff_panel.h"
 #include "document.h"
 #include "midigenesis/workspace/service.h"
+#include "progress_map_panel.h"
 #include "queue_controls_panel.h"
 #include "result_summary_panel.h"
 #include "reviewer_dashboard_panel.h"
+#include "role_catalog_panel.h"
 #include "role_config_panel.h"
+#include "role_task_cards_panel.h"
 #include "stage_history_panel.h"
 #include "task_conflict_panel.h"
 
@@ -71,6 +74,10 @@ void RoleViewsHost::rebuild() {
     sessions_.reset();
     ws::WorkspaceService* song = doc_ ? doc_->workspaceService() : nullptr;
     if (!song) {
+        // The role catalog explains the 20 role contracts even without a song workspace (MG-467).
+        auto* catalog = new RoleCatalogPanel(doc_, tabs_);
+        catalog->setProperty("roleView", QStringLiteral("catalog"));
+        tabs_->addTab(catalog, tr("Catalog"));
         status_->setText(tr("Open or create a song workspace to see the work of the roles; a .mgproj file has no stored sessions."));
         building_ = false;
         return;
@@ -100,7 +107,11 @@ void RoleViewsHost::buildViews() {
         w->setProperty("roleView", QString::fromLatin1(id));
         tabs_->addTab(w, label);
     };
-    // Song-wide views first; they do not depend on the chosen session.
+    // Song-wide views first; they do not depend on the chosen session (the MG-467..469 views keep their own source
+    // and session choice over the same song workspace).
+    add(new RoleCatalogPanel(doc_, tabs_), "catalog", tr("Catalog"));
+    add(new RoleTaskCardsPanel(doc_, tabs_), "cards", tr("Task cards"));
+    add(new ProgressMapPanel(doc_, tabs_), "progress", tr("Progress map"));
     add(new AgentFiltersPanel(*sessions_, &registry_, tabs_), "filters", tr("Filters"));
     add(new RoleConfigPanel(*song, *sessions_, registry_, ai::ConsentPolicy{}, tabs_), "settings", tr("Role settings"));
     add(new ReviewerDashboardPanel(*song, *sessions_, tabs_), "coverage", tr("Review coverage"));
