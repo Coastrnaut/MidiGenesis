@@ -6,6 +6,12 @@
 
 namespace mg::orch {
 
+std::vector<SyncTask> syncTasksFor(const SessionView& session) {
+    std::vector<SyncTask> out;
+    for (const auto& t : session.tasks) out.push_back(SyncTask{t.record.id, readSetFor(t), ingestScopeOf(t.assignment), isFinalTaskState(t.state)});
+    return out;
+}
+
 Result<SyncReport> synchronize(ws::WorkspaceService& service, ws::IdGenerator& ids, const std::vector<SyncTask>& tasks,
                                const ws::Snapshot& previousHead, const ws::Snapshot& head, ws::UtcTime at) {
     SyncReport rep;

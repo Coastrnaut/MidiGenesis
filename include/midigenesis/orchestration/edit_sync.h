@@ -38,6 +38,10 @@ struct SyncReport {
     std::vector<std::string> unchanged;                        // candidates already on the current version
 };
 
+// The sync tasks of a loaded MG-359 session: reads from readSetFor, scope from the current MG-360 assignment
+// (ingestScopeOf), final for succeeded and cancelled tasks.
+std::vector<SyncTask> syncTasksFor(const SessionView& session);
+
 // One pass from `previousHead` to `head`. Errors: ws.*, cand.*, orch.*.
 Result<SyncReport> synchronize(ws::WorkspaceService& service, ws::IdGenerator& ids, const std::vector<SyncTask>& tasks,
                                const ws::Snapshot& previousHead, const ws::Snapshot& head, ws::UtcTime at);

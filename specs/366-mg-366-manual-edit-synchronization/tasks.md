@@ -28,3 +28,7 @@
 
 - [X] T010 Research note docs/round3/research/mg-366-manual-edit-synchronization.md; source S634; research checks
 - [X] T011 Release and core builds; targeted tests; logs; commit
+
+## Phase 6: Convergence
+
+- [X] T012 Build the sync tasks from a durable MG-359 session (syncTasksFor: readSetFor reads, ingestScopeOf scope, final states) in include/midigenesis/orchestration/edit_sync.h with syncTasksFromADurableSession in tests/unit/test_edit_sync.cpp, per Assumptions (tasks supplied by sessions) (partial)
