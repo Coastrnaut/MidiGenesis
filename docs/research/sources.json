@@ -10201,6 +10201,31 @@
       "informs": [
         "MG-536"
       ]
+    },
+    {
+      "id": "S714",
+      "category": "api-spec",
+      "title": "QAccessibleAnnouncementEvent Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessibleannouncementevent.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-537 research).",
+      "claim": "Since Qt 6.8 a QAccessibleAnnouncementEvent, used with QAccessible::updateAccessibility, asks assistive technologies to announce a message; it can be created for an interface or a QObject, and its politeness defaults to Polite and can be set (Polite or Assertive).",
+      "locator": "Detailed Description; Public Functions (constructors, message, politeness, setPoliteness)",
+      "method": "API reference.",
+      "limitations": "The page does not define how each politeness is voiced or which platforms forward the event; Windows behaviour through UI Automation is not verified here (MG-540).",
+      "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Announcing save failures and provider problems assertively, and approval counts politely, on the status bar lets a screen-reader user notice them from any panel without losing their place.",
+      "alternatives": "Modal message boxes (steal focus); only changing a label (no event); NameChanged events (pre-6.8 fallback, kept).",
+      "test": "tests/gui/test_accessible_alerts.cpp",
+      "decision": "MG-537: AlertCenter posts each alert as status bar text and, while a client is active, as an announcement on the status bar (assertive for save, provider and network errors; polite for recovery and approval counts); repeats are suppressed; focus never moves.",
+      "informs": [
+        "MG-537"
+      ]
     }
   ],
   "feature_map": {
@@ -12290,6 +12315,11 @@
     "MG-536": {
       "sources": [
         "S713"
+      ]
+    },
+    "MG-537": {
+      "sources": [
+        "S714"
       ]
     }
   },

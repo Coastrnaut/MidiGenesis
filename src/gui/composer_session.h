@@ -94,6 +94,8 @@ public:
 
     QString statusText() const { return status_; }
     QString providerModeText() const { return providerMode_; }
+    // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
+    QString providerNotice() const { return providerNotice_; }
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
     const orch::CompositionState* state() const { return state_.get(); }
 
@@ -125,6 +127,7 @@ private:
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
+    QString providerNotice_;  // MG-537
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     StartParams params_;
