@@ -271,6 +271,32 @@ private slots:
         QCOMPARE(w.document()->comp().tracks[0].program, 52);
         QCOMPARE(undoDepth(w.document()), undo + 1);
     }
+    void lockedTrackChannelIsRefused() {  // MG-520 follow-up: the channel box refuses locked tracks like the program box
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(piece(), "test");
+        QCoreApplication::processEvents();
+        auto* panel = w.trackPanel();
+        auto* lockedBox = qobject_cast<QSpinBox*>(panel->cellWidget(1, TrackPanel::Channel));
+        auto* openBox = qobject_cast<QSpinBox*>(panel->cellWidget(0, TrackPanel::Channel));
+        QVERIFY(lockedBox && openBox);
+        QVERIFY(!lockedBox->isEnabled());
+        QVERIFY(openBox->isEnabled());
+        QVERIFY(lockedBox->toolTip().contains("locked"));
+        const int undo = undoDepth(w.document());
+        lockedBox->setValue(6);  // programmatic change: refused by the shared edit
+        QCoreApplication::processEvents();
+        QCOMPARE(w.document()->comp().tracks[1].channel, 2);
+        QCOMPARE(undoDepth(w.document()), undo);
+        QVERIFY(panel->lastError().contains("locked"));
+        lockedBox = qobject_cast<QSpinBox*>(panel->cellWidget(1, TrackPanel::Channel));  // rebuilt by the refresh
+        QCOMPARE(lockedBox->value(), 3);
+        openBox = qobject_cast<QSpinBox*>(panel->cellWidget(0, TrackPanel::Channel));
+        openBox->setValue(5);
+        QCoreApplication::processEvents();
+        QCOMPARE(w.document()->comp().tracks[0].channel, 4);
+        QCOMPARE(undoDepth(w.document()), undo + 1);
+    }
 };
 
 QTEST_MAIN(TestKeyAudition)
