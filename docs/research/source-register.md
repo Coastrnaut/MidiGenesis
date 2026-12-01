@@ -5220,6 +5220,31 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).
 - Decision: MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.
 - Informs: MG-450
+### Round 3 plan card sources (MG-451)
+
+**S806** Jeba Rezwana and Mary Lou Maher (2022 (arXiv 2204.07666; ACM Transactions on Computer-Human Interaction)). *Designing Creative AI Partners with COFI: A Framework for Modeling Interaction in Human-AI Co-Creative Systems*. arXiv preprint (cs.HC). No DOI; <https://arxiv.org/abs/2204.07666>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-451 research); full text not read)
+
+- Claim (Abstract): Interaction dynamics such as turn-taking, contribution type and communication shape co-creation; most co-creative systems emphasise AI capability over interaction design, and more communication between user and AI is needed for partnership.
+- Method: Framework paper with an analysis of 92 existing co-creative systems coded with the framework.
+- Limitations / opposing findings: Abstract-level reading; a classification framework, not a controlled study of plan presentation in music software.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing the AI's (or planner's) intended structure in plain words before any contribution is accepted is a concrete communication channel that keeps the musician in control of the next turn.
+- Alternatives: Generate music directly and let the musician infer the plan (rejected: no communication before contribution).
+- Test: tests/gui/test_plan_card_panel.cpp (plan shown with its source before anything is accepted; nothing changes).
+- Decision: MG-451: the plan card describes sections, chords, themes, tracks and duration, states whether the plan is accepted, detached or a preview, and never changes the song.
+- Informs: MG-451
+
+**S807** Google PAIR (2021 (living guidebook)). *People + AI Guidebook: Explainability + Trust*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-451 research))
+
+- Claim (Help users calibrate their trust; Optimize for understanding (describe the system or explain the output); Account for situational stakes): Set expectations about what the system will do, tie explanations to the person's actions, prefer explanations of key parts in understandable terms, and flag limitations where stakes or uncertainty are higher.
+- Method: Practitioner design guidance.
+- Limitations / opposing findings: General guidance across AI products; not specific to music or symbolic plans.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: A plain-language card (with the duration explicitly labelled an estimate and the source stated) plus an exact advanced view lets musicians calibrate trust in a plan before approving it.
+- Alternatives: Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).
+- Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
+- Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
+- Informs: MG-451
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5385,6 +5410,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-448 | S801 (reused: S607, S674, S368) |
 | MG-449 | S802, S803 (reused: S439, S441, S800) |
 | MG-450 | S804, S805 (reused: S534) |
+| MG-451 | S806, S807 (reused: S310) |
 
 ## Excluded candidates (not counted)
 
