@@ -13,18 +13,23 @@ per-track files carrying the same tempo map, WAV format/duration, and every mani
 | Ableton Live | no (only the Ableton USB audio driver is present) | no | pending |
 | Logic Pro | not available on Windows | no | pending (macOS only) |
 | Cubase | no | no | pending |
-| REAPER | yes: 7.86/x64 portable, evaluation licence (owner approved 2026-12-01) | yes, 2026-12-01, automated ReaScript import (41 files) | observed: tracks, notes, key ranges, note starts, programs, controller lanes, tempo/meter and markers agree with the independent reader; findings below |
+| REAPER | yes: 7.86/x64 portable, evaluation licence (owner approved 2026-12-01) | yes, 2026-12-01, automated ReaScript import (41 files, twice) | observed: with SMF export version 2, tracks and names, notes (counts, ranges, starts, ends), programs, controller lanes, tempo/meter and markers all agree with the independent reader |
 
-No result is claimed for a DAW until its import has been observed and recorded. The REAPER result is in
-`.autonomy/evidence/MG-104/reaper-20261201T2020Z/` (README.md, reports/, comparison.json). CTest
-`governance.daw_reaper_reports` re-checks the committed reports against the independent reader without REAPER.
+No result is claimed for a DAW until its import has been observed and recorded. The REAPER results are in
+`.autonomy/evidence/MG-104/reaper-20261201T2140Z/` (SMF export version 2, current) and
+`.autonomy/evidence/MG-104/reaper-20261201T2020Z/` (version 1, first run). Each holds README.md, reports/ and
+comparison.json. CTest `governance.daw_reaper_reports` re-checks the committed reports against the independent reader
+without REAPER, and requires the newest run to be version 2 with no findings.
 
-### REAPER findings (observed, not yet changed in the exporter)
-- Single-track files (stems, `tracks/NN_*.mid`) import as one REAPER track named after the song title on the
-  conductor track, not after the instrument.
-- Same-key overlapping notes on one channel (present in several generated parts) are ambiguous in MIDI. REAPER ends
-  the sounding note when the key is struck again, so those notes' durations change (counts and starts agree).
-- Items end at the last bar with content rather than at End Of Track. All items start at 0, so files stay aligned.
+### REAPER findings and their fix
+- Version 1 findings, now fixed in SMF export version 2 (owner decision 2026-12-01: "Fix both, versioned"; see
+  `docs/round3/migration.md`):
+  - Single-track files (stems, `tracks/NN_*.mid`) imported under the song title. Version 2 names their tempo track
+    after the part.
+  - Same-key overlapping notes were shortened by REAPER. Version 2 ends the earlier note one tick before the restart in
+    the written file, so REAPER and the file agree.
+- Still observed (informational): items end at the last bar with content rather than at End Of Track. All items start
+  at 0, so files stay aligned.
 
 ### Re-running the REAPER check
 1. Make the exports, write a jobs file (`<input .mid>` TAB `<output .json>` per line), then run

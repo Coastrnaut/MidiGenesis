@@ -401,6 +401,7 @@ midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
     f.format = 1;
     f.division = p.song.division;
     f.tracks = {p.song.tracks[0], p.song.tracks[trackIndex + 1]};
+    midi::namePartFile(f);  // SMF export version 2: the stem's part name is the first track name a DAW sees
     return f;
 }
 
@@ -552,7 +553,8 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";
-    meta["version"] = 1;
+    meta["version"] = 2;  // 2: SMF export version 2 (same-key overlaps resolved, stems named after their part)
+    meta["smf_export_version"] = midi::kSmfExportVersion;
     meta["title"] = c.title;
     meta["ppq"] = c.timeMap.ppq();
     meta["bars"] = c.totalBars();

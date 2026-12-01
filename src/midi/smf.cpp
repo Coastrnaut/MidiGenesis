@@ -227,7 +227,44 @@ int majorSf(int pc) {
 }
 }  // namespace
 
-SmfFile compositionToSmf(const Composition& c) {
+namespace {
+// Version 2 overlap rule (see smf.h); notes must be sorted by (start, pitch, id).
+void resolveSameKeyOverlaps(std::vector<Note>& notes) {
+    std::map<int, std::size_t> last;
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        Note& n = notes[i];
+        auto it = last.find(n.pitch);
+        if (it != last.end()) {
+            Note& p = notes[it->second];
+            if (n.start < p.end()) {
+                const Tick pe = std::max<Tick>(p.start + 1, std::min<Tick>(p.end(), n.start - 1));
+                p.duration = pe - p.start;
+                if (n.start <= pe) {
+                    const Tick e = n.end();
+                    n.start = pe + 1;
+                    n.duration = std::max<Tick>(1, e - n.start);
+                }
+            }
+        }
+        last[n.pitch] = i;
+    }
+}
+}  // namespace
+
+SmfExportVersion smfExportVersionFromInt(int v) { return v == 1 ? SmfExportVersion::V1 : SmfExportVersion::V2; }
+
+void namePartFile(SmfFile& f) {
+    if (f.tracks.size() < 2) return;
+    const RawEvent* part = nullptr;
+    for (const auto& e : f.tracks[1].events)
+        if (e.isMeta() && e.metaType == 0x03) { part = &e; break; }
+    if (!part || part->data.empty()) return;
+    for (auto& e : f.tracks[0].events)
+        if (e.isMeta() && e.metaType == 0x03) { e.data = part->data; return; }
+    f.tracks[0].events.insert(f.tracks[0].events.begin(), meta(0, 0x03, part->data));
+}
+
+SmfFile compositionToSmf(const Composition& c, SmfExportVersion version) {
     SmfFile f;
     f.format = 1;
     f.division = c.timeMap.ppq();
@@ -277,6 +314,7 @@ SmfFile compositionToSmf(const Composition& c) {
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
             return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);
         });
+        if (version != SmfExportVersion::V1) resolveSameKeyOverlaps(notes);
         Tick trackEnd = 0;
         for (const auto& n : notes) {
             tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(std::clamp(n.velocity, 1, 127))}));
