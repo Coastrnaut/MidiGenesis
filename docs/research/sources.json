@@ -3225,7 +3225,8 @@
         "MG-310",
         "MG-313",
         "MG-441",
-        "MG-444"
+        "MG-444",
+        "MG-451"
       ]
     },
     {
@@ -11462,6 +11463,56 @@
       "informs": [
         "MG-450"
       ]
+    },
+    {
+      "id": "S806",
+      "category": "hci",
+      "title": "Designing Creative AI Partners with COFI: A Framework for Modeling Interaction in Human-AI Co-Creative Systems",
+      "authors": "Jeba Rezwana and Mary Lou Maher",
+      "year": "2022 (arXiv 2204.07666; ACM Transactions on Computer-Human Interaction)",
+      "venue": "arXiv preprint (cs.HC)",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2204.07666",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-451 research); full text not read",
+      "method": "Framework paper with an analysis of 92 existing co-creative systems coded with the framework.",
+      "locator": "Abstract",
+      "claim": "Interaction dynamics such as turn-taking, contribution type and communication shape co-creation; most co-creative systems emphasise AI capability over interaction design, and more communication between user and AI is needed for partnership.",
+      "limitations": "Abstract-level reading; a classification framework, not a controlled study of plan presentation in music software.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "Showing the AI's (or planner's) intended structure in plain words before any contribution is accepted is a concrete communication channel that keeps the musician in control of the next turn.",
+      "alternatives": "Generate music directly and let the musician infer the plan (rejected: no communication before contribution).",
+      "test": "tests/gui/test_plan_card_panel.cpp (plan shown with its source before anything is accepted; nothing changes).",
+      "decision": "MG-451: the plan card describes sections, chords, themes, tracks and duration, states whether the plan is accepted, detached or a preview, and never changes the song.",
+      "informs": [
+        "MG-451"
+      ]
+    },
+    {
+      "id": "S807",
+      "category": "hci",
+      "title": "People + AI Guidebook: Explainability + Trust",
+      "authors": "Google PAIR",
+      "year": "2021 (living guidebook)",
+      "venue": "pair.withgoogle.com",
+      "doi": "none",
+      "url": "https://pair.withgoogle.com/chapter/explainability-trust/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-451 research)",
+      "method": "Practitioner design guidance.",
+      "locator": "Help users calibrate their trust; Optimize for understanding (describe the system or explain the output); Account for situational stakes",
+      "claim": "Set expectations about what the system will do, tie explanations to the person's actions, prefer explanations of key parts in understandable terms, and flag limitations where stakes or uncertainty are higher.",
+      "limitations": "General guidance across AI products; not specific to music or symbolic plans.",
+      "provenance_license": "Guidance paraphrased; nothing copied.",
+      "design_hypothesis": "A plain-language card (with the duration explicitly labelled an estimate and the source stated) plus an exact advanced view lets musicians calibrate trust in a plan before approving it.",
+      "alternatives": "Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).",
+      "test": "tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).",
+      "decision": "MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.",
+      "informs": [
+        "MG-451"
+      ]
     }
   ],
   "feature_map": {
@@ -13740,6 +13791,13 @@
         "S804",
         "S805",
         "S534"
+      ]
+    },
+    "MG-451": {
+      "sources": [
+        "S806",
+        "S807",
+        "S310"
       ]
     }
   },
