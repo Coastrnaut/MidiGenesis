@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+    Start 455: test_studio_promotion
+1/4 Test #455: test_studio_promotion ...........................   Passed    1.80 sec
+    Start 366: test_candidate_decisions_panel
+    Start 768: core.candidate_branch_promotion_standalone
+    Start 763: core.workspace_candidate_promotion_standalone
+2/4 Test #366: test_candidate_decisions_panel ..................   Passed    0.40 sec
+3/4 Test #768: core.candidate_branch_promotion_standalone ......   Passed    0.25 sec
+4/4 Test #763: core.workspace_candidate_promotion_standalone ...   Passed    0.19 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   2.67 sec

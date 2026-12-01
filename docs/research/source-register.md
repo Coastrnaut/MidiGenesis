@@ -6122,6 +6122,85 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
 - Decision: MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.
 - Informs: MG-570
+### Round 3 candidate decision sources (MG-507..MG-511)
+
+**S900** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.).
+
+- Claim (DESCRIPTION; OPTIONS -f, --force): Creating a branch at a start point only adds a name for that commit: it does not switch to the branch or change HEAD or the working tree, and without --force an existing branch name is never changed.
+- Limitations / opposing findings: Git branches name commits of text repositories; branch names are case-sensitive on most hosts, whereas MidiGenesis refuses names that differ only in ASCII case, and Git records no provenance of why a branch was made.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that never moves the current line of work lets musicians keep alternatives without fear of losing the song as it stands.
+- Alternatives: Copy the candidate content into a new version on the alternative (rejected: loses identity with the candidate); reuse an existing name by moving it (rejected: silent change).
+- Test: core.candidate_branch_promotion_standalone; test_candidate_decisions_panel
+- Decision: MG-507: keeping a selected candidate creates a new alternative whose head is the candidate version and changes nothing else (main token identical before and after); a colliding name is refused, never reused; the origin of the alternative is recorded with the candidate's content identity.
+- Informs: MG-507
+
+**S901** Apple Inc. (2015). *Logic Pro 10.1 Help: Create and save comps*. Logic Pro Help (help.apple.com). No DOI; <https://help.apple.com/logicpro/mac/10.1/en.lproj/lgcpb193382e.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-508 research); whole page read.).
+
+- Claim (Create and save comps (Quick Swipe Comping; Duplicate Comp; Create New Comp)): With Quick Swipe Comping a musician drags across sections of takes to assemble one comp; selecting a section in one take deselects the same section in the others, and comps can be saved and named so earlier comps remain available.
+- Limitations / opposing findings: Audio take folders only; the page does not say how unused takes are retained; MIDI candidate notes have identities and dependencies (tracks, chords) that audio takes do not.
+- Provenance / licence: Apple documentation paraphrased; nothing copied.
+- Design hypothesis: Section-wise selection from alternatives is a familiar studio idiom; showing the assembled result before committing prevents surprises.
+- Alternatives: Note-by-note picking only (slow for whole sections); whole-candidate acceptance only (MG-388; too coarse).
+- Test: core.selective_acceptance_standalone
+- Decision: MG-508: the person accepts candidate material by track and bar range; the exact resulting version is previewed before anything is written and the candidate itself stays unchanged.
+- Informs: MG-508
+
+**S902** Git project (living document). *git-add: add file contents to the index (patch mode)*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-add>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-508 research); OPTIONS --patch, INTERACTIVE MODE (patch) and EDITING PATCHES read.).
+
+- Claim (OPTIONS -p/--patch; INTERACTIVE MODE (patch); EDITING PATCHES): Patch mode lets a person choose individual hunks to stage after reviewing them; only the staged state changes; the manual warns that some hand edits produce a patch that cannot be applied and that partial edits can create confusing staged states.
+- Limitations / opposing findings: Text hunks have no musical dependencies; Git does not refuse semantically inconsistent partial staging, it only warns about edits that cannot apply.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Refusing unsafe partial patches up front is safer than letting a musician discover an inconsistent song later.
+- Alternatives: Apply and warn (Git's approach for hand edits; rejected for musical consistency); silently widen the selection (rejected: changes more than chosen).
+- Test: core.selective_acceptance_standalone
+- Decision: MG-508: a partial acceptance is computed as an exact staged version and refused (with reasons) when it would be unsafe - a note taken without its new track, a move across the selection boundary, notes taken without the changed chord they were written against, conflicts or locked material - instead of being applied with a warning.
+- Informs: MG-508
+
+**S903** Maria Rosala (Nielsen Norman Group) (2020). *User Control and Freedom (Usability Heuristic #3)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/user-control-and-freedom/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-509 research); all sections read.).
+
+- Claim (Support Undo; Ensure Undo Is Discoverable; Allow Users to Easily Cancel an Action): People should be able to back out of unwanted states and recover from mistakes quickly; undo should exist, be discoverable and cover rapid successive actions, and cancel should be available at any point.
+- Limitations / opposing findings: Practitioner guidance from web and app usability work, not a controlled study of music tools.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A reversible rejection encourages musicians to triage candidates quickly without fear of losing one they later want.
+- Alternatives: Delete on reject (rejected: irreversible); hide without a record (rejected: not durable or auditable).
+- Test: core.candidate_rejection_standalone
+- Decision: MG-509: rejecting a candidate only records a decision; the musical material stays, the rejection can be withdrawn (restore) at any time, and removal happens only through the explicit, previewed MG-389 cleanup.
+- Informs: MG-509
+
+**S904** J. Kunze, J. Littman, E. Madden, J. Scancella, C. Adams (2018). *RFC 8493: The BagIt File Packaging Format (V1.0)*. IETF RFC 8493 (Informational). DOI 10.17487/RFC8493; <https://www.rfc-editor.org/rfc/rfc8493>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-510 research); sections 2.1.3, 2.2.1, 2.4 and 3 read.).
+
+- Claim (2.1.3 Payload Manifest; 2.2.1 Tag Manifest; 2.4 Checksum Algorithms; 3 Complete and Valid Bags): A package lists every payload file exactly once in a manifest with a checksum (SHA-256 and SHA-512 must be supported); a package is complete when every listed file exists and valid when every checksum verifies.
+- Limitations / opposing findings: BagIt prescribes a directory layout and tag files that the MidiGenesis export does not adopt; only the manifest-with-digests and completeness ideas are used.
+- Provenance / licence: IETF RFC paraphrased; nothing copied.
+- Design hypothesis: A manifest with per-file digests ties an exported file to the exact version it came from and makes tampering or mix-ups detectable.
+- Alternatives: Embed identities in MIDI meta events only (not verifiable for WAV); no manifest (rejected: no provenance).
+- Test: core.candidate_export_standalone
+- Decision: MG-510: every candidate export writes a manifest naming the workspace, version, branch, candidate and content identities and the SHA-256 of every exported file; verification recomputes the digests.
+- Informs: MG-510
+
+**S905** Microsoft (2025 (page updated 2025-07-01)). *CreateHardLinkW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-510 research); Parameters, Return value and Remarks read.).
+
+- Claim (Parameters (lpFileName); Remarks; supported technologies table): A hard link is a new directory entry (lpFileName names the new file) for an existing file on the same volume; supported on NTFS for files only; not supported by ReFS or some SMB configurations.
+- Limitations / opposing findings: The page does not state the exact error for an existing lpFileName (verified by test on the build host instead); hard links need the same volume and NTFS, so a fallback is needed elsewhere.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Publishing a finished file under a new name without a replace path guarantees an export never overwrites an existing file.
+- Alternatives: Check-then-write (race window); MoveFileEx without replace flag (Win32-only in core).
+- Test: core.candidate_export_standalone
+- Decision: MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.
+- Informs: MG-510
+
+**S906** Ben Shneiderman (2020). *Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy*. arXiv:2002.04087 [cs.HC] (UMD HCIL-2020-01). No DOI; <https://arxiv.org/abs/2002.04087>. Accessed 2026-12-01; verification: abstract (One read-only page fetch on 2026-12-01 (MG-511 research); arXiv abstract page read; the journal version was not retrievable (403).).
+
+- Claim (Abstract): Designs can combine high human control with high automation; the framework argues this yields reliable, safe and trustworthy systems that support people's self-efficacy, creativity and responsibility.
+- Limitations / opposing findings: Conceptual framework, not an empirical study; only the abstract was verified.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Keeping automation high (many candidates) while the person retains every decision supports creative ownership.
+- Alternatives: Automatic promotion of the best-ranked candidate (rejected: removes control).
+- Test: test_comparison_journey_sqlite
+- Decision: MG-511: the comparison journey keeps every candidate, approval and preference under the person's control across restart: assistants only propose, the person promotes or accepts, and nothing is sent on reopen.
+- Informs: MG-511
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6324,6 +6403,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-388 | S871 |
 | MG-389 | S872, S873 |
 | MG-390 | S874 |
+| MG-507 | S900 |
+| MG-508 | S901, S902 |
+| MG-509 | S903 |
+| MG-510 | S904, S905 |
 | MG-472 | S850, S851 (reused: S310, S744) |
 | MG-473 | S852 (reused: S813, S814) |
 | MG-474 | S853 (reused: S812) |
@@ -6347,6 +6430,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-568 | No external source needed (reused: S410, S411, S412, S783, S784, S785) |
 | MG-569 | No external source needed (reused: S410, S411, S412, S413) |
 | MG-570 | S940, S941, S942 |
+| MG-511 | S906 |
 
 ## Excluded candidates (not counted)
 

@@ -1,0 +1,134 @@
+// Reject and retain (MG-509). Contract: specs/509-mg-509-reject-and-retain/contracts/candidate-rejection.md.
+#include "midigenesis/orchestration/candidate_rejection.h"
+
+#include <algorithm>
+#include <map>
+
+#include "midigenesis/core/json.h"
+
+namespace mg::orch {
+namespace {
+
+Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
+    auto evs = rd.eventsFor(candidate.str());  // oldest first
+    if (!evs.ok()) return evs.error();
+    CandidateDisposition d;
+    d.candidate = candidate;
+    for (const auto& e : evs.value()) {
+        const bool rej = e.kind == ws::kCandidateRejectedEvent, re = e.kind == ws::kCandidateReinstatedEvent;
+        if (!rej && !re) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject() || j.value()["schema"].asString() != kRejectionSchema) continue;
+        if (d.candidateHash.empty()) d.candidateHash = j.value()["candidate_hash"].asString();
+        d.history.push_back(RejectionEntry{rej ? "rejected" : "reinstated", e.id, j.value()["actor"].asString(), j.value()["rationale"].asString(), e.createdAt});
+        d.rejected = rej;
+    }
+    return d;
+}
+
+Status checkCaller(ws::WorkspaceService& service, const ws::Actor& caller, const std::string& rationale) {
+    if (service.readOnly()) return Status::fail("ws.service.read_only", "the workspace is read-only");
+    if (caller.kind != ws::ActorKind::User) return Status::fail("ws.service.not_permitted", "only the person decides on candidates");
+    if (rationale.size() > ws::kMaxReasonBytes) return Status::fail("cand.reject.text", "the reason is limited to 2000 bytes");
+    return okStatus();
+}
+
+Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
+                                    const std::string& hash, const std::string& recordHash, bool reject, const std::string& rationale,
+                                    const ws::Actor& caller, ws::UtcTime at) {
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    auto tx = service.store().write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return Result<CandidateDisposition>::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    // The current disposition is re-read inside the single write transaction.
+    auto now = foldFor(*tx.value(), candidate);
+    if (!now.ok()) return now.error();
+    if (reject && now->rejected) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
+    if (!reject && !now->rejected) return Result<CandidateDisposition>::fail("cand.reject.not_rejected", "this candidate is not rejected");
+    Json p = Json::object();
+    p["schema"] = Json(kRejectionSchema);
+    p["candidate"] = Json(candidate.str());
+    p["candidate_hash"] = Json(hash);
+    if (!recordHash.empty()) p["record"] = Json(recordHash);
+    p["actor"] = Json(caller.label());
+    p["rationale"] = Json(rationale);
+    const char* kind = reject ? ws::kCandidateRejectedEvent : ws::kCandidateReinstatedEvent;
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p.dump(), at}); !s.ok()) return s.error();
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    tx.value().reset();  // end the write transaction before reading (file stores allow one open transaction per handle)
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    return foldFor(*rd.value(), candidate);
+}
+
+}  // namespace
+
+Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
+                                             std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
+    if (auto s = checkCaller(service, caller, rationale); !s.ok()) return s.error();
+    auto sel = resolveSelection(service, selection);
+    if (!sel.ok()) return sel.error();
+    return record(service, ids, sel->revision, sel->hash, sel->recordHash, true, rationale, caller, at);
+}
+
+Result<CandidateDisposition> reinstateCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
+                                                std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
+    if (auto s = checkCaller(service, caller, rationale); !s.ok()) return s.error();
+    auto snap = service.snapshotAt(candidate.str());  // the material must still be there to be reinstated
+    if (!snap.ok()) return snap.error();
+    return record(service, ids, candidate, snap->revision.envelopeHash, std::string(), false, rationale, caller, at);
+}
+
+Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service, const ws::RevisionId& candidate) {
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    return foldFor(*rd.value(), candidate);
+}
+
+Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service) {
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto ids = ws::currentlyRejectedCandidates(*rd.value());
+    if (!ids.ok()) return ids.error();
+    std::vector<CandidateDisposition> out;
+    for (const auto& id : ids.value()) {
+        auto d = foldFor(*rd.value(), id);
+        if (!d.ok()) return d.error();
+        out.push_back(std::move(d).take());
+    }
+    std::sort(out.begin(), out.end(), [](const CandidateDisposition& a, const CandidateDisposition& b) {
+        return a.history.back().at.ms > b.history.back().at.ms;
+    });
+    return out;
+}
+
+Result<RejectionOptions> rejectionOptions(ws::WorkspaceService& service, const ws::RevisionId& candidate) {
+    RejectionOptions o;
+    auto d = candidateDisposition(service, candidate);
+    if (!d.ok()) return d.error();
+    o.canReinstate = d->rejected;
+    auto snap = service.snapshotAt(candidate.str());
+    o.materialRetained = snap.ok();
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto list = ws::cleanupCandidates(*rd.value());
+    if (!list.ok()) return list.error();
+    bool listed = false;
+    for (const auto& c : list.value()) {
+        if (c.revision != candidate) continue;
+        listed = true;
+        o.cleanupEligible = c.eligible;
+        o.cleanupReasons = c.reasons;
+    }
+    if (!listed && o.materialRetained) o.cleanupReasons = {"not_a_candidate_head"};
+    if (o.cleanupEligible) {
+        auto plan = ws::previewCleanup(*rd.value(), {candidate});
+        if (plan.ok()) o.cleanupPreview = plan.value();
+    }
+    return o;
+}
+
+}  // namespace mg::orch

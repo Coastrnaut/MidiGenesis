@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+    Start 805: core.comparison_journey_standalone
+    Start 806: test_comparison_journey_sqlite
+1/2 Test #805: core.comparison_journey_standalone ...   Passed    0.36 sec
+2/2 Test #806: test_comparison_journey_sqlite .......***Failed    0.72 sec
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   1.17 sec
+
+The following tests FAILED:
+	806 - test_comparison_journey_sqlite (Failed)
+Errors while running CTest

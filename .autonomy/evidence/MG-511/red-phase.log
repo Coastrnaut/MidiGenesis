@@ -1,0 +1,1 @@
+﻿MG-511 red phase 2026-12-01: fingerprint header, core check and SQLite journey test written, implementation absent; both fail to link (captureJourney, journeyDifferences unresolved). See red-phase-build.log.

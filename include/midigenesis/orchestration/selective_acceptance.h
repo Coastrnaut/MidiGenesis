@@ -1,0 +1,66 @@
+#pragma once
+// Selective acceptance (MG-508). Contract: specs/508-mg-508-selective-acceptance/contracts/selective-acceptance.md.
+// The person takes PART of a compared candidate into a branch: the changes of chosen tracks within a bar range. The
+// preview is the MG-384 three-way merge of the candidate into the target (common ancestor as base) restricted to the
+// selection, plus MG-508 dependency checks that refuse unsafe partial patches: merge conflicts (both changed, locked
+// material, a note whose new track is not selected, plan changes), a taken note that the candidate moved outside the
+// selection (other bars or an unselected track), and notes taken without a chord the candidate changed in the same bars
+// (when chords are not selected). The preview carries the exact resulting version (content hash) and its difference
+// from the target; nothing is written. Acceptance is the person's compare-and-commit of exactly the previewed version
+// (the confirmed preview hash must match): one new version with an approve decision whose rationale names the
+// candidate version, its content hash, the selection and the preview hash. The candidate is NOT recorded as a merge
+// parent (only part of it was taken, so the rest stays mergeable later) and is never changed. Stale targets and locked
+// material are refused by the service. Part of mg_core: no Qt, no network.
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/version_diff.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kPartialAcceptanceSchema = "mg.partial/1";
+
+struct AcceptanceSelection {
+    std::vector<StableId> tracks;  // candidate-side track ids; empty = every track
+    int fromBar = 0, toBar = 0;    // 1-based inclusive bars; 0/0 = whole song
+    bool chords = false;           // also take chord changes starting in the bars
+    bool sections = false;         // also take section changes starting in the bars
+};
+
+enum class DependencyKind { Conflict, MovedOutside, ChordDependency, Nothing };
+std::string_view dependencyKindName(DependencyKind k);  // conflict | moved_outside | chord_dependency | nothing
+
+struct DependencyProblem {
+    DependencyKind kind = DependencyKind::Conflict;
+    std::string identity;  // note id, chord start tick, "plan", ...
+    std::string reason;    // plain sentence
+};
+
+struct SelectivePreview {
+    std::string target;           // branch name
+    ws::StagedPromotion staged;   // merge restricted to the selection (proposed = exact result)
+    AcceptanceSelection selection;
+    std::vector<DependencyProblem> problems;  // empty = safe
+    std::string previewHash;      // envelope content hash of staged.merge.proposed
+    ws::VersionDiff diff;         // target head -> proposed
+    bool safe() const { return problems.empty(); }
+    std::string summary() const;  // plain text for the person (counts, bars, tracks, problems)
+};
+
+// Reads only. Errors: cand.partial.selection (bars out of order or below 1, unknown track), verifyCandidate errors,
+// ws.merge.* except nothing (reported as a problem), ws.service.branch, ws.store.*.
+Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::string_view target, std::string_view candidate,
+                                          std::string_view candidateHash, const AcceptanceSelection& selection);
+
+// The person's acceptance on the bridge's branch (must be the preview's target). Refused: cand.partial.unsafe (problems
+// remain), cand.partial.preview (confirmedHash differs from the preview), ws.bridge.branch, ws.service.{stale,locked,
+// read_only}. Writes one version and one decision in one transaction.
+Result<ws::CommitResult> acceptSelection(ws::DocumentBridge& person, const SelectivePreview& preview, std::string_view confirmedHash,
+                                         std::string label);
+
+}  // namespace mg::orch

@@ -1,0 +1,17 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc-core
+    Start 380: core.candidate_branch_promotion_standalone
+    Start 381: core.selective_acceptance_standalone
+    Start 382: core.candidate_rejection_standalone
+    Start 383: core.candidate_export_standalone
+    Start 411: core.workspace_archive_standalone
+    Start 412: core.workspace_archive_import_standalone
+1/6 Test #380: core.candidate_branch_promotion_standalone ...   Passed    0.78 sec
+2/6 Test #382: core.candidate_rejection_standalone ..........   Passed    0.62 sec
+3/6 Test #381: core.selective_acceptance_standalone .........   Passed    0.69 sec
+4/6 Test #383: core.candidate_export_standalone .............   Passed    0.70 sec
+5/6 Test #411: core.workspace_archive_standalone ............   Passed    0.60 sec
+6/6 Test #412: core.workspace_archive_import_standalone .....   Passed    0.88 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   1.71 sec

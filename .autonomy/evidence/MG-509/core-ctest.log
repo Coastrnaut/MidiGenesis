@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc-core
+    Start 380: core.candidate_branch_promotion_standalone
+    Start 381: core.selective_acceptance_standalone
+    Start 376: core.workspace_storage_budget_standalone
+    Start 109: core.guided_mode
+    Start 382: core.candidate_rejection_standalone
+1/5 Test #380: core.candidate_branch_promotion_standalone ...   Passed    0.90 sec
+2/5 Test #381: core.selective_acceptance_standalone .........   Passed    0.74 sec
+3/5 Test #376: core.workspace_storage_budget_standalone .....   Passed    0.56 sec
+4/5 Test #109: core.guided_mode .............................   Passed    0.42 sec
+5/5 Test #382: core.candidate_rejection_standalone ..........   Passed    0.37 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   1.26 sec

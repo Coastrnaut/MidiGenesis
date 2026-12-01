@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+    Start 366: test_candidate_decisions_panel
+    Start 769: core.selective_acceptance_standalone
+1/2 Test #769: core.selective_acceptance_standalone ...   Passed    0.09 sec
+2/2 Test #366: test_candidate_decisions_panel .........   Passed    0.27 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.54 sec

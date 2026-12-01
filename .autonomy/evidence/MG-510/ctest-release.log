@@ -1,0 +1,37 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+      Start 554: ux.capability_map_negative
+      Start 517: governance.research_register
+      Start 521: governance.research_backlog_negative
+      Start 504: governance.edit_paths_negative
+      Start 553: ux.capability_map
+      Start 484: ux.inventory_negative
+      Start 520: governance.research_backlog
+      Start 366: test_candidate_decisions_panel
+      Start 768: core.candidate_branch_promotion_standalone
+      Start 505: governance.edit_paths
+      Start 769: core.selective_acceptance_standalone
+      Start 770: core.candidate_rejection_standalone
+      Start 146: test_export
+      Start 771: core.candidate_export_standalone
+ 1/16 Test #366: test_candidate_decisions_panel ...............   Passed    0.57 sec
+ 2/16 Test #484: ux.inventory_negative ........................   Passed    0.67 sec
+ 3/16 Test #768: core.candidate_branch_promotion_standalone ...   Passed    0.44 sec
+ 4/16 Test #553: ux.capability_map ............................   Passed    0.69 sec
+ 5/16 Test #769: core.selective_acceptance_standalone .........   Passed    0.27 sec
+ 6/16 Test #770: core.candidate_rejection_standalone ..........   Passed    0.17 sec
+ 7/16 Test #520: governance.research_backlog ..................   Passed    0.65 sec
+ 8/16 Test #505: governance.edit_paths ........................   Passed    0.38 sec
+ 9/16 Test #771: core.candidate_export_standalone .............   Passed    0.41 sec
+10/16 Test #504: governance.edit_paths_negative ...............   Passed    1.16 sec
+11/16 Test #146: test_export ..................................   Passed    2.38 sec
+12/16 Test #521: governance.research_backlog_negative .........   Passed    4.33 sec
+13/16 Test #517: governance.research_register .................   Passed    7.56 sec
+14/16 Test #554: ux.capability_map_negative ...................   Passed   29.37 sec
+      Start 485: ux.inventory_drift
+15/16 Test #485: ux.inventory_drift ...........................   Passed   10.83 sec
+      Start 378: test_export_assistant
+16/16 Test #378: test_export_assistant ........................   Passed    0.53 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =  41.00 sec

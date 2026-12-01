@@ -1,0 +1,8 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  candidate_branch.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\Release\candidate_branch_promotion_core_check.exe

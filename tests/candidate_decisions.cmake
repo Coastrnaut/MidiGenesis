@@ -1,0 +1,59 @@
+# Round 3 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, candidate
+# export. Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including
+# core-only; the studio panel test lives in tests/gui (globbed there).
+
+# MG-507: candidate branch promotion - selection by record or version (verified against the expected content), a
+# non-colliding suggested name, keep as alternative with main's token, history and undo state and every other branch
+# record unchanged (receipt and world oracle), durable verified origin (also after reopening and read-only), no origin
+# for other branches, double promotion reported, nine refusals store nothing.
+add_executable(candidate_branch_promotion_core_check core_standalone/candidate_branch_promotion_check.cpp)
+target_link_libraries(candidate_branch_promotion_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_branch_promotion_core_check)
+add_test(NAME core.candidate_branch_promotion_standalone COMMAND candidate_branch_promotion_core_check)
+set_tests_properties(core.candidate_branch_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_branch_promotion_check: OK")
+
+# MG-508: selective acceptance - track/bar previews equal to an independent oracle and writing nothing, acceptance of
+# exactly the previewed version (hash) as one approval with a partial-origin decision and no merge parent, the rest of
+# the candidate still acceptable, unsafe partial patches refused with nothing written (moved outside the selection, chord
+# dependency, locked note, nothing to take, invalid selections, wrong hash, mismatched confirmation, stale target).
+add_executable(selective_acceptance_core_check core_standalone/selective_acceptance_check.cpp)
+target_link_libraries(selective_acceptance_core_check PRIVATE mg_core)
+mg_apply_flags(selective_acceptance_core_check)
+add_test(NAME core.selective_acceptance_standalone COMMAND selective_acceptance_core_check)
+set_tests_properties(core.selective_acceptance_standalone PROPERTIES PASS_REGULAR_EXPRESSION "selective_acceptance_check: OK")
+
+# MG-509: reject and retain - one rejection record and nothing else changed (revisions, branches, blobs, other records),
+# ordered reject/restore history across reopening, refusals store nothing, a rejected candidate can still be kept,
+# explicit options (restore; exact MG-389 cleanup plan or the reasons it is not offered), MG-389 rejection marks with
+# eligibility unchanged, confirmed cleanup removes exactly the plan and keeps the records, restore after cleanup refused.
+add_executable(candidate_rejection_core_check core_standalone/candidate_rejection_check.cpp)
+target_link_libraries(candidate_rejection_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_rejection_core_check)
+add_test(NAME core.candidate_rejection_standalone COMMAND candidate_rejection_core_check)
+set_tests_properties(core.candidate_rejection_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_rejection_check: OK")
+
+# MG-510: candidate export - MIDI, WAV and bundle of a candidate, an alternative and main into a fresh folder under the
+# test's working directory; workspace unchanged; manifest identities (version, sequence, content and score hash,
+# candidate record, origin) and independently recomputed SHA-256; MIDI re-parse, WAV parse, stored ZIP entries; no
+# overwrite (whole export refused on any taken name, existing bytes unchanged), failure cleanup of only this export's
+# files, free-name suggestion, sanitized names, tamper detection.
+add_executable(candidate_export_core_check core_standalone/candidate_export_check.cpp)
+target_link_libraries(candidate_export_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_export_core_check)
+add_test(NAME core.candidate_export_standalone COMMAND candidate_export_core_check)
+set_tests_properties(core.candidate_export_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_export_check: OK")
+
+# MG-511: comparison journey fingerprint - equal after reopening the service and read-only; each planted change
+# (annotation, preference, rejection fold, view preference, decision/branch/origin) detected by name.
+add_executable(comparison_journey_core_check core_standalone/comparison_journey_check.cpp)
+target_link_libraries(comparison_journey_core_check PRIVATE mg_core)
+mg_apply_flags(comparison_journey_core_check)
+add_test(NAME core.comparison_journey_standalone COMMAND comparison_journey_core_check)
+set_tests_properties(core.comparison_journey_standalone PROPERTIES PASS_REGULAR_EXPRESSION "comparison_journey_check: OK")
+
+# MG-511: the comparison journey gate on a real SQLite song file (compare, listen plan, prefer, revise, rank, decide,
+# export; close, reopen and read-only reopen with an identical fingerprint, raw candidate bytes and export identities).
+if(MIDIGENESIS_BUILD_QT)
+    mg_add_qtest(test_comparison_journey_sqlite workspace_qt/test_comparison_journey_sqlite.cpp)
+    target_link_libraries(test_comparison_journey_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+endif()
