@@ -11328,6 +11328,31 @@
       "informs": [
         "MG-452"
       ]
+    },
+    {
+      "id": "S811",
+      "category": "daw-practice",
+      "title": "Ableton Live 12 Reference Manual: MIDI Tools",
+      "authors": "Ableton AG",
+      "year": "2024 (living manual, version 12)",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-453 research)",
+      "claim": "Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.",
+      "locator": "11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "limitations": "Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.",
+      "provenance_license": "Ableton documentation paraphrased; no text, artwork or UI copied.",
+      "design_hypothesis": "A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.",
+      "alternatives": "Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).",
+      "test": "tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp",
+      "decision": "MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.",
+      "informs": [
+        "MG-453"
+      ]
     }
   ],
   "feature_map": {
@@ -13580,6 +13605,11 @@
     "MG-452": {
       "sources": [
         "S810"
+      ]
+    },
+    "MG-453": {
+      "sources": [
+        "S811"
       ]
     }
   },
