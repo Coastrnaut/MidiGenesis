@@ -1,0 +1,38 @@
+// midigenesis_ws (MG-332): workspace-enabled command line. Logic in ws_cli.cpp; this file only converts the Windows
+// command line to UTF-8, creates the Qt application object the storage driver needs and binds the standard streams. No network, no GUI.
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <string>
+#include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
+#include <QCoreApplication>
+
+#include "midigenesis/core/fs.h"
+#include "ws_cli.h"
+
+#ifdef _WIN32
+int wmain(int argc, wchar_t** argv) {
+    // The Qt Sql driver of the storage adapter is a plugin: plugin loading needs an application object.
+    int qargc = 1;
+    char qname[] = "midigenesis_ws";
+    char* qargv[] = {qname, nullptr};
+    QCoreApplication app(qargc, qargv);
+    _setmode(_fileno(stdout), _O_BINARY);
+    _setmode(_fileno(stdin), _O_BINARY);
+    std::vector<std::string> args;
+    for (int i = 1; i < argc; ++i) args.push_back(mg::pathToUtf8(std::filesystem::path(argv[i])));
+    return mg::wscli::run(args, std::cout, std::cerr, std::cin);
+}
+#else
+int main(int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    std::vector<std::string> args(argv + 1, argv + argc);
+    return mg::wscli::run(args, std::cout, std::cerr, std::cin);
+}
+#endif

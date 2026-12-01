@@ -3202,6 +3202,85 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
 - Informs: MG-420
 
+### Round 3 workspace integration sources (MG-332..MG-336)
+
+**S590** Microsoft (living document (updated 2025)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research)).
+
+- Claim (Parameters, dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_COPY_ALLOWED, MOVEFILE_WRITE_THROUGH)): With the replace-existing flag, renaming onto an existing file name replaces that file (subject to access rights); a move to another volume needs the copy-allowed flag and is then performed as a copy followed by a delete; the write-through flag makes the call wait until the move is on disk.
+- Limitations / opposing findings: Reference page; it does not state crash atomicity of a same-volume rename, so the export only relies on writing a complete temporary sibling before the rename.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: An interrupted export never leaves a truncated target file and never touches the workspace.
+- Alternatives: Direct write to the target (rejected: torn file on failure); copy-allowed cross-volume temporary (rejected: becomes copy plus delete).
+- Test: tests/workspace_qt/test_ws_cli.cpp exportRefusals, exportMgprojRoundtripsScoreHash
+- Decision: MG-332: exports are written to a temporary sibling in the target folder (same volume) and renamed onto the target; an existing target is replaced only with --overwrite, and nothing is written inside the workspace directory.
+- Informs: MG-332
+
+**S591** SQLite project (D. R. Hipp et al.) (living document). *Write-Ahead Logging, section 5 Read-Only Databases*. sqlite.org. No DOI; <https://www.sqlite.org/wal.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research); section 5 read.).
+
+- Claim (Section 5, Read-Only Databases): Since SQLite 3.22.0 a WAL-mode database can be read without write permission when the -shm and -wal files already exist and are readable, or the directory is writable so SQLite can create them, or the immutable parameter is used; the page still recommends switching to a rollback journal before placing a database on read-only media.
+- Limitations / opposing findings: Describes engine behaviour, not Qt's QSQLITE options; companion files may be created next to the database by a read-only connection.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Read-only inspection never changes the database or lock file, also while another session writes.
+- Alternatives: Open writable with the lock (rejected: would block the studio from becoming the writer); copy the database first (rejected: copying a live WAL database is unsafe).
+- Test: tests/workspace_qt/test_ws_cli.cpp readCommandsLeaveFilesUnchanged, readsWorkWhileHeldAndLeaveFilesUnchanged
+- Decision: MG-332: inspect, validate and export open the workspace database read-only without the project lock; the user guide states that SQLite may create the -wal/-shm companion files while the database file and the lock file stay byte-identical.
+- Informs: MG-332
+
+**S592** P. Bryan (ed.), K. Zyp, M. Nottingham (ed.) (IETF) (2013). *RFC 6901 JavaScript Object Notation (JSON) Pointer*. IETF RFC 6901 (Standards Track). No DOI; <https://www.rfc-editor.org/rfc/rfc6901.html>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-333 research); sections 3 and 4 read.).
+
+- Claim (Section 3 Syntax; Section 4 Evaluation): A JSON Pointer is a sequence of reference tokens, each preceded by a slash; a literal tilde in a token is written ~0 and a literal slash ~1 (decoded ~1 first, then ~0); array tokens are zero-based decimal indices without leading zeros.
+- Limitations / opposing findings: Defines the path notation only; it says nothing about which fields a MidiGenesis project may hold.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A standard, unambiguous path lets the musician and tests locate each dropped field in the original file.
+- Alternatives: Dotted paths (rejected: ambiguous for keys containing dots); field names without paths (rejected: not locatable).
+- Test: tests/core_standalone/workspace_legacy_import_check.cpp checkDroppedPaths, checkProjectUnknownFieldsAndCorruption
+- Decision: MG-333: every project field the v1 score model does not read is reported by its JSON Pointer path (with ~0/~1 escaping), so the musician sees exactly what was not imported.
+- Informs: MG-333
+
+**S593** Microsoft (living document (updated 2025)). *Distributed Link Tracking and Object Identifiers*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/distributed-link-tracking-and-object-identifiers>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-334 research)).
+
+- Claim (Introduction; Object Identifiers; Link Tracking Features): References stored as paths break when a file or a containing folder is renamed or moved; the link tracking service follows moved files by an object identifier that rename, backup and restore keep but copy operations do not; shell shortcuts also use a heuristic search starting four directory levels below the last location, which may not succeed and can be slow.
+- Limitations / opposing findings: Describes NTFS link tracking for shortcuts and OLE links, not application libraries; MidiGenesis does not use object identifiers, and copied workspaces keep their identity unlike copied NTFS files.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Identity-based resolution survives moves and renames without ever opening the wrong song.
+- Alternatives: Path-keyed library (rejected: breaks on move); heuristic matching by title and size (rejected: could pick the wrong song).
+- Test: tests/core_standalone/workspace_library_check.cpp checkResolve; tests/workspace_qt/test_ws_cli.cpp libraryRebuildResolveAndInterrupted
+- Decision: MG-334: library entries are keyed by workspace identity, moved workspaces are resolved by identity under the indexed folders (default depth 4), several locations of one identity are reported ambiguous rather than chosen, and a remembered location now holding another identity is rejected.
+- Informs: MG-334
+
+**S594** Microsoft (living document (updated 2025)). *GetDiskFreeSpaceExW function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdiskfreespaceexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research)).
+
+- Claim (Parameters (lpFreeBytesAvailableToCaller, lpTotalNumberOfFreeBytes); Remarks): The function reports the volume's total free bytes and, separately, the free bytes available to the user of the calling thread; with per-user quotas the latter can be smaller; any directory on the volume may be passed.
+- Limitations / opposing findings: Describes the Win32 call; the implementation uses std::filesystem::space, whose 'available' field is the caller's available space on this platform; values can change between check and write.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Refusing saves below a margin of user-available space prevents disk-full failures in the middle of a commit in common cases.
+- Alternatives: Total free bytes (rejected: ignores quotas); no pre-check (rejected: only reacts after a failure).
+- Test: tests/core_standalone/workspace_health_check.cpp; tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites
+- Decision: MG-335: the save margin (default 64 MiB) is compared with the space available to the user, checked before every write; unknown space is reported but does not refuse saving.
+- Informs: MG-335
+
+**S595** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_integrity_check>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research); integrity_check and quick_check sections read.).
+
+- Claim (PRAGMA integrity_check; PRAGMA quick_check): integrity_check scans the database for out-of-order or malformed records, missing pages, missing or extra index entries, UNIQUE/CHECK/NOT NULL violations, freelist problems and unused or doubly used pages, returning 'ok' or one row per problem (default limit 100); it does not find foreign-key violations (foreign_key_check does); quick_check is faster but skips UNIQUE and index-content checks.
+- Limitations / opposing findings: A check reports damage it can see; it cannot prove the absence of all corruption, and it does not repair.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Refusing writes to a database that fails its integrity check avoids making damage worse while keeping intact history readable.
+- Alternatives: quick_check before every save (rejected: skips index checks and costs O(N) per save); no check (rejected: writes into damaged files).
+- Test: tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites (damaged copy)
+- Decision: MG-335: writing commands run the full check (integrity_check, foreign_key_check and blob re-hash) when they open a workspace and refuse to write when it reports problems or cannot run; health reports the problems; nothing is repaired.
+- Informs: MG-335
+
+**S596** Thoughtworks Technology Advisory Board (2017 (Nov 2017 and May 2018 editions)). *Technology Radar: Architectural fitness function*. Thoughtworks Technology Radar (web). No DOI; <https://www.thoughtworks.com/radar/techniques/architectural-fitness-function>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-336 research); the radar entry only, not the cited book.).
+
+- Claim (Technique entry (ring Trial; Nov 2017 and May 2018 editions)): An architectural fitness function, borrowed from evolutionary computing, measures how close a design is to its goals and gives an objective check of architectural characteristics; it can include unit tests, metrics and monitors, and lets architects communicate, verify and maintain those characteristics automatically and continuously.
+- Limitations / opposing findings: A short radar blip that points to the book Building Evolutionary Architectures (not read); the entry is no longer on the current edition, so its assessment may be dated.
+- Provenance / licence: Thoughtworks web page paraphrased; nothing copied.
+- Design hypothesis: Checks that run in every gate keep the one-authority property from eroding as features add front ends.
+- Alternatives: Code review only (rejected: not repeatable); runtime tracing of edits (rejected: requires exercising every path).
+- Test: tests/scripts/test_arch_check.py (MG-336 cases); tests/scripts/test_edit_paths_check.py; governance.architecture; governance.edit_paths
+- Decision: MG-336: the single-authority and boundary properties of the workspace are enforced by automated checks in every gate (architecture rules with ADR 0008 and the edit-path inventory check) instead of review-only conventions.
+- Informs: MG-336
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3489,6 +3568,11 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-439 | S572 |
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
+| MG-332 | S590, S591 |
+| MG-333 | S592 |
+| MG-334 | S593 |
+| MG-335 | S594, S595 |
+| MG-336 | S596 |
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
 | MG-364 | S633 |

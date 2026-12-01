@@ -7,9 +7,12 @@
       "paths": ["src/core", "src/midi", "src/theory", "src/generators", "src/ai", "src/analysis", "src/evolution", "src/export", "src/mgl", "src/orchestration",
                 "include/midigenesis/core", "include/midigenesis/midi", "include/midigenesis/theory", "include/midigenesis/generators", "include/midigenesis/ai",
                 "include/midigenesis/analysis", "include/midigenesis/evolution", "include/midigenesis/export", "include/midigenesis/mgl", "include/midigenesis/orchestration",
-                "src/arrange", "include/midigenesis/arrange"],
+                "src/arrange", "include/midigenesis/arrange",
+                "src/workspace", "src/pianoroll", "src/timeline", "include/midigenesis/workspace", "include/midigenesis/pianoroll", "include/midigenesis/timeline"],
       "targets": ["mg_core"]
     },
+    "storage": {"paths": ["src/workspace_qt", "include/midigenesis/workspace_qt"], "targets": ["mg_workspace_qt"]},
+    "wscli": {"paths": ["src/cli_ws"], "targets": ["mg_ws_cli", "midigenesis_ws", "midigenesis_ws_mcp"]},
     "service": {"paths": ["src/qt", "include/midigenesis/qt"], "targets": ["mg_qtsupport"]},
     "toolservice": {"paths": ["src/mcp", "include/midigenesis/mcp"], "targets": ["midigenesis_mcp"]},
     "studio": {"paths": ["src/gui"], "targets": ["mg_gui", "midigenesis_studio"]},
@@ -22,13 +25,17 @@
     {"id": "orchestration-no-transport", "layer": "core", "forbid": ["midigenesis/qt/(llm|netpolicy|provider)"], "adr": "0003-orchestration-state-in-core"},
     {"id": "service-no-studio", "layer": "service", "forbid": ["midigenesis/(gui|mcp)/", "^QWidget", "^QMainWindow", "^QtWidgets", "^QDialog"], "adr": "0004-provider-transport-in-service-layer"},
     {"id": "toolservice-no-studio", "layer": "toolservice", "forbid": ["midigenesis/gui/", "^QWidget", "^QtWidgets", "^QMainWindow"], "adr": "0005-mcp-tool-service-process"},
-    {"id": "cli-core-only", "layer": "cli", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "midigenesis/(qt|gui|mcp)/"], "adr": "0006-cli-and-studio-composition"}
+    {"id": "cli-core-only", "layer": "cli", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "midigenesis/(qt|gui|mcp)/"], "adr": "0006-cli-and-studio-composition"},
+    {"id": "storage-no-gui-network", "layer": "storage", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt|mcp)/"], "adr": "0008-workspace-single-authority"},
+    {"id": "wscli-no-gui-network", "layer": "wscli", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt)/"], "adr": "0008-workspace-single-authority"}
   ],
   "link_rules": [
     {"id": "core-links-no-qt", "targets": ["mg_core"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0001-qt-free-network-free-core"},
     {"id": "cli-links-core-only", "targets": ["midigenesis"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0006-cli-and-studio-composition"},
     {"id": "toolservice-links-no-studio", "targets": ["midigenesis_mcp"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$", "^Qt6?::Gui$"], "transitive": true, "adr": "0005-mcp-tool-service-process"},
-    {"id": "service-links-no-studio", "targets": ["mg_qtsupport"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"}
+    {"id": "service-links-no-studio", "targets": ["mg_qtsupport"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"},
+    {"id": "storage-links-core-sql-only", "targets": ["mg_workspace_qt"], "forbid": ["^Qt6?::Network$", "^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"},
+    {"id": "wscli-links-no-gui-network", "targets": ["mg_ws_cli", "midigenesis_ws", "midigenesis_ws_mcp"], "forbid": ["^Qt6?::Network$", "^Qt6?::Widgets$", "^Qt6?::Gui$", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0008-workspace-single-authority"}
   ],
   "construct_rules": [
     {"id": "provider-adapter-factory-only", "paths": ["src", "tests/tools"],
@@ -55,6 +62,17 @@
                "src/gui/provider_studio.cpp", "tests/tools/provider_smoke_lib.cpp"],
      "patterns": ["(?:\\.|->)\\s*grant\\s*\\("],
      "skip_preprocessor": true,
-     "adr": "0007-unified-provider-factory"}
+     "adr": "0007-unified-provider-factory"},
+    {"id": "workspace-writes-service-only", "paths": ["src", "include"],
+     "allow": ["src/workspace/service.cpp", "src/workspace/store.cpp", "src/workspace_qt/sqlite_store.cpp"],
+     "patterns": ["(?:\\.|->)\\s*(?:insertWorkspace|insertBranch|setBranchHead|insertRevision|insertCheckpoint)\\s*\\("],
+     "skip_preprocessor": true,
+     "adr": "0008-workspace-single-authority"},
+    {"id": "workspace-open-hosts-only", "paths": ["src", "include"],
+     "allow": ["src/workspace_qt/sqlite_store.cpp", "src/workspace_qt/project_lock.cpp", "include/midigenesis/workspace_qt/project_lock.h",
+               "src/gui/document.cpp", "src/cli_ws/ws_cli.cpp", "src/cli_ws/mcp_main.cpp"],
+     "patterns": ["\\bSqliteWorkspaceStore::open\\s*\\(", "\\bopenWorkspaceDirectory\\s*\\(", "\\bProjectLock::tryAcquire\\s*\\(", "\\btryUpgrade\\s*\\("],
+     "skip_preprocessor": true,
+     "adr": "0008-workspace-single-authority"}
   ]
 }
