@@ -4480,6 +4480,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.
 - Informs: MG-404
 
+**S766** Microsoft (2018). *Positioning Objects on Multiple Display Monitors (Win32 apps)*. Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11). No DOI; <https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.).
+
+- Claim (Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area): A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.
+- Limitations / opposing findings: Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.
+- Alternatives: Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).
+- Test: tests/core_standalone/shell_aux_windows_check.cpp (placement table)
+- Decision: MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.
+- Informs: MG-405
+
+**S767** The Qt Company (2026). *QScreen Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qscreen.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.).
+
+- Claim (Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()): Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.
+- Limitations / opposing findings: On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Using available geometry keeps reopened windows clear of the task bar on every monitor.
+- Alternatives: Full screen geometry (a title strip could land under the task bar).
+- Test: tests/gui/test_aux_windows.cpp (placement on the offscreen screens)
+- Decision: MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.
+- Informs: MG-405
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4848,6 +4870,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-402 | S760, S761 |
 | MG-403 | S762, S763 |
 | MG-404 | S764, S765 |
+| MG-405 | S766, S767 |
 
 ## Excluded candidates (not counted)
 

@@ -101,12 +101,20 @@ mg_apply_flags(shell_view_session_check)
 add_test(NAME core.shell_view_session COMMAND shell_view_session_check)
 set_tests_properties(core.shell_view_session PROPERTIES PASS_REGULAR_EXPRESSION "shell_view_session_check: OK" TIMEOUT 300)
 
+# MG-405: auxiliary windows (registry slots and limits, placement on the current monitors).
+add_executable(shell_aux_windows_check core_standalone/shell_aux_windows_check.cpp)
+target_link_libraries(shell_aux_windows_check PRIVATE mg_core)
+mg_apply_flags(shell_aux_windows_check)
+add_test(NAME core.shell_aux_windows COMMAND shell_aux_windows_check)
+set_tests_properties(core.shell_aux_windows PROPERTIES PASS_REGULAR_EXPRESSION "shell_aux_windows_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
                                     test_context_inspector test_dock_consolidation test_notifications test_command_palette
-                                    test_responsive_layout test_theme_tokens test_session_view_restore)
+                                    test_responsive_layout test_theme_tokens test_session_view_restore
+                                    test_aux_windows)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
         endif()

@@ -335,6 +335,8 @@ them to be non-empty.
 | S763 | QIconEngine Class (Qt 6) | official page | 2026-12-01 | MG-403 |
 | S764 | UPSERT (SQLite SQL language) | official page | 2026-12-01 | MG-404 |
 | S765 | Store and retrieve settings and other app data (Windows apps) | official page | 2026-12-01 | MG-404 |
+| S766 | Positioning Objects on Multiple Display Monitors (Win32 apps) | official page | 2026-12-01 | MG-405 |
+| S767 | QScreen Class (Qt 6) | official page | 2026-12-01 | MG-405 |
 
 ## URL equivalences
 
