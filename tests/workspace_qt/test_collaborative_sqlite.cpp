@@ -50,7 +50,8 @@ private slots:
             auto move = [&](const std::string& k, TaskState to) { return mgtest::moveTask(sessions, sid, k, to, TaskActor::systemActor(), gated); };
             QVERIFY(collab.decidePlan(sid, DecisionChoice::Approve, TaskActor::user(), "").ok());
             std::vector<Milestone> ms = {{"Foundation", {"form@song", "harmony@song", "motif@song"}}, {"Rest", {}}};
-            for (const auto& t : sessions.load(sid).take().tasks)
+            const auto planned = sessions.load(sid).take();
+            for (const auto& t : planned.tasks)
                 if (t.key != "form@song" && t.key != "harmony@song" && t.key != "motif@song") ms[1].tasks.push_back(t.key);
             QVERIFY(collab.defineMilestones(sid, ms, TaskActor::user()).ok());
             for (const char* k : {"form@song", "harmony@song", "motif@song"}) {

@@ -541,6 +541,13 @@ mg_apply_flags(autonomous_mode_check)
 add_test(NAME core.autonomous_mode COMMAND autonomous_mode_check)
 set_tests_properties(core.autonomous_mode PROPERTIES PASS_REGULAR_EXPRESSION "autonomous_mode_check: OK")
 
+# MG-370: Qt-free pause and resume check (every preset incl. core-only).
+add_executable(pause_resume_check core_standalone/pause_resume_check.cpp)
+target_link_libraries(pause_resume_check PRIVATE mg_core)
+mg_apply_flags(pause_resume_check)
+add_test(NAME core.pause_resume COMMAND pause_resume_check)
+set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
+
 # MG-367: Qt-free guided mode check (every preset incl. core-only).
 add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
 target_link_libraries(guided_mode_check PRIVATE mg_core)
@@ -635,6 +642,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-369: autonomous mode on real files across close and reopen.
     mg_add_qtest(test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
     target_link_libraries(test_autonomous_sqlite PRIVATE mg_workspace_qt)
+    # MG-370: pause and resume on real files across close and reopen.
+    mg_add_qtest(test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
+    target_link_libraries(test_pause_resume_sqlite PRIVATE mg_workspace_qt)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)

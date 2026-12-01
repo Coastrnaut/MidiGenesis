@@ -3655,7 +3655,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Alternatives: Auto-apply with undo (rejected: the canonical version would change before the person decided).
 - Test: tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp
 - Decision: MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).
-- Informs: MG-367
+- Informs: MG-367, MG-370
 
 **S681** Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens (2000). *A model for types and levels of human interaction with automation*. IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297. DOI 10.1109/3468.844354; <https://doi.org/10.1109/3468.844354>. Accessed 2026-12-01; verification: bibliographic record (Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.).
 
@@ -3693,6 +3693,19 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Test: tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp
 - Decision: MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.
 - Informs: MG-369
+
+### Round 3 session mode sources (MG-370)
+
+**S684** Hector Garcia-Molina, Kenneth Salem (1987). *Sagas*. Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data, pages 249-259. DOI 10.1145/38713.38742; <https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of a course-hosted copy on 2026-12-01 (MG-370 research); pages 249-250 (abstract, section 1 and the start of section 2) read; DOI confirmed by bibliographic records.).
+
+- Claim (Abstract; section 1 Introduction (pages 249-250)): A long-lived transaction can be written as a sequence of transactions that commit individually and may interleave with others; the system guarantees that either all of them complete or compensating transactions amend a partial execution.
+- Limitations / opposing findings: Only the first two pages were read; compensation design and recovery details later in the paper are not relied on. MidiGenesis never compensates automatically; the person decides.
+- Provenance / licence: Paper paraphrased; nothing copied; the PDF is not stored in the repository.
+- Design hypothesis: Committing per task and resuming forward avoids both lost work and duplicate work after a pause or crash.
+- Alternatives: Abort running steps on pause and redo them later (rejected: loses work and may duplicate charges).
+- Test: tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp
+- Decision: MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.
+- Informs: MG-370
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4022,6 +4035,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-367 | S680, S681 |
 | MG-368 | S682, S681 |
 | MG-369 | S683, S681 |
+| MG-370 | S684, S680 |
 
 ## Excluded candidates (not counted)
 

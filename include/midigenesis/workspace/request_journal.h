@@ -142,6 +142,9 @@ struct ResolveOptions {
     std::optional<std::string> newRequestDigest;      // retry: rebuilt request; default the old digest
     std::optional<std::int64_t> reserveMicros;        // retry: default the old reservation
     std::optional<std::int64_t> budgetLimitMicros;    // retry: refused above the session limit
+    // MG-370/MG-371: the task belongs to an MG-359 session whose lifecycle owns tasks.status (written only with its
+    // replayable history); the resolution then leaves the task row alone and the session moves the task itself.
+    bool keepTaskStatus = false;
 };
 struct ResolveResult {
     Resolution resolution = Resolution::Abandon;
