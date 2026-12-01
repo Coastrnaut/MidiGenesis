@@ -52,3 +52,11 @@ target_link_libraries(pianoroll_ghosts_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_ghosts_check)
 add_test(NAME core.pianoroll_ghosts COMMAND pianoroll_ghosts_check)
 set_tests_properties(core.pianoroll_ghosts PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_ghosts_check: OK" TIMEOUT 300)
+
+# MG-413: focus mode - click/drag/delete cannot modify inactive tracks (randomized gesture driver), one edit per
+# gesture, clamping, cancel, typed validation refusals.
+add_executable(pianoroll_focus_check core_standalone/pianoroll_focus_check.cpp)
+target_link_libraries(pianoroll_focus_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_focus_check)
+add_test(NAME core.pianoroll_focus COMMAND pianoroll_focus_check)
+set_tests_properties(core.pianoroll_focus PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_focus_check: OK" TIMEOUT 300)

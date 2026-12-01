@@ -1,0 +1,82 @@
+#pragma once
+// Layered piano roll: edit scope and note edits (MG-413 focus mode, MG-414 explicit multi-track edit). Qt-free, mg_core.
+// An EditScope names the tracks a gesture may change. Focus mode (default) = the active track only; multi-track mode =
+// the tracks the musician explicitly enabled, minus hidden, non-editable and locked ones (listed with reasons).
+// A NoteEdit is the one edit a completed gesture produces (never one per mouse event). validateEdit/applyEdit check
+// every target note ID, its owning track, the scope (and its token), track and note locks and result ranges before
+// any change; applyEdit is all-or-nothing on the given Composition. The undo snapshot belongs to the caller's
+// transaction path (StudioDocument today; the workspace service of MG-327 through the EditSink seam).
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/pianoroll/hittest.h"
+
+namespace mg::roll {
+
+enum class EditMode : std::uint8_t { Focus, MultiTrack };
+
+struct ScopeExclusion {
+    StableId trackId = 0;
+    std::string reason;  // hidden | not_editable | track_locked | unknown_track | not_enabled (multi) | no_active (focus)
+    bool operator==(const ScopeExclusion&) const = default;
+};
+
+struct EditScope {
+    EditMode mode = EditMode::Focus;
+    std::vector<StableId> tracks;  // ascending; the only tracks an edit may change
+    std::vector<ScopeExclusion> excluded;
+    bool contains(StableId trackId) const;
+    bool empty() const { return tracks.empty(); }
+    // Canonical identity of the scope: "focus:<id>" or "multi:<id>,<id>,..." (ascending); "focus:" when empty.
+    std::string token() const;
+    bool operator==(const EditScope&) const = default;
+};
+
+// Focus mode: the active layer when it is visible, editable and its track is not locked; otherwise an empty scope with
+// the reason (no_active, hidden, not_editable, track_locked, unknown_track).
+EditScope focusScope(const Composition& song, const LayerOrder& order);
+
+inline constexpr std::size_t kMaxEditTargets = 100'000;
+
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity };
+
+struct NoteTarget {
+    StableId noteId = 0;
+    StableId trackId = 0;  // owning track when the gesture started; re-verified on apply
+    bool operator==(const NoteTarget&) const = default;
+};
+
+struct NoteEdit {
+    EditKind kind = EditKind::Move;
+    std::vector<NoteTarget> targets;
+    Tick deltaTick = 0;       // Move
+    int deltaPitch = 0;       // Move
+    Tick deltaDuration = 0;   // Resize
+    int deltaVelocity = 0;    // Velocity
+    std::string scopeToken;   // EditScope::token() the gesture was made in
+    std::size_t trackCount() const;  // distinct target tracks
+    std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
+    bool operator==(const NoteEdit&) const = default;
+};
+
+// Errors (first failing target reported in the message; song never changed):
+// pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.edit_duplicate_target, pianoroll.edit_noop,
+// pianoroll.scope_changed (token differs), pianoroll.out_of_scope, pianoroll.note_missing,
+// pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range.
+Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);
+Status applyEdit(Composition& song, const NoteEdit& edit, const EditScope& scope);
+
+// Seam for the durable workspace path (MG-327): the roll hands each completed gesture's edit to a sink. Today's GUI
+// sink applies it through StudioDocument::apply (one undo step); the workspace service will implement the same
+// interface with its revision transaction.
+class EditSink {
+public:
+    virtual ~EditSink() = default;
+    virtual Status submit(const NoteEdit& edit, const EditScope& scope) = 0;
+};
+
+}  // namespace mg::roll
