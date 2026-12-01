@@ -208,6 +208,16 @@ them to be non-empty.
 | S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
 | S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
 | S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
+| S560 | Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor... | official page | 2026-11-30 | MG-416 |
+| S561 | QKeyEvent Class (Qt 6): isAutoRepeat | official page | 2026-11-30 | MG-416 |
+| S562 | Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MI... | official page | 2026-11-30 | MG-417 |
+| S563 | Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Valu... | official page | 2026-11-30 | MG-417 |
+| S564 | Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigati... | official page | 2026-11-30 | MG-418 |
+| S565 | QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position | official page | 2026-11-30 | MG-418 |
+| S566 | Live 12 Reference Manual: Editing MIDI, 10.5.2 Selecting Notes an... | official page | 2026-11-30 | MG-419 |
+| S567 | Windows Desktop Design Guidelines: List Views (Usage patterns; Mu... | official page | 2026-11-30 | MG-419 |
+| S568 | Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode | official page | 2026-11-30 | MG-420 |
+| S569 | Logic Pro X User Guide: Add notes in the Piano Roll Editor | official page | 2026-11-30 | MG-420 |
 
 ## URL equivalences
 

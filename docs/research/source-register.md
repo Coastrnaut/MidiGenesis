@@ -2979,7 +2979,6 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
 - Informs: MG-331
 
-<<<<<<< HEAD
 ### Round 3 playback sources (MG-517..MG-520)
 
 **S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
@@ -3029,7 +3028,6 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
 - Informs: MG-519
 
-=======
 ### Round 3 piano roll navigation sources (MG-416..MG-420)
 
 Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
@@ -3153,7 +3151,6 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Test: core.pianoroll_create (snapped start, grid-length default, drag length, last-used velocity, override modifier places exactly).
 - Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
 - Informs: MG-420
->>>>>>> worktree-agent-ac7c9ba5d07f9f204
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
