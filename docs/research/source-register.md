@@ -4159,6 +4159,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-399: studio2 merges Models + Provider studio into AI providers (Setup, Provider studio tabs) and Composer session + workbench into AI composer; only parity-proven duplicate controls are hidden.
 - Informs: MG-399
 
+**S724** W3C Web Accessibility Initiative (living document (WCAG 2.2 Understanding)). *Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-400 research)).
+
+- Claim (Definition; Intent; Examples; Status Messages Should Not Take Focus): A status message reports results of an action, waiting state, progress or errors without changing the user's context; it must be programmatically exposed so assistive technology can present it without moving focus; an error shown in a dialog is not a status message because the dialog takes focus.
+- Limitations / opposing findings: Written for web content (ARIA roles); applied here by analogy to Qt accessibility events on desktop; WCAG conformance is not claimed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Routine results as focus-free notices and errors as a banner with an accessible alert event inform people, including screen-reader users, without modal interruptions.
+- Alternatives: Message boxes for results; status bar only.
+- Test: core.shell_notifications; test_notifications (0 modal windows in the routine sequence; alert event; keyboard-reachable details)
+- Decision: MG-400: studio2 notification banner under the project header plus a Notifications dock with history, details and actual job counts; no dialog for routine work.
+- Informs: MG-400
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4398,6 +4409,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-397 | S720, S721 |
 | MG-398 | S722 |
 | MG-399 | S723 |
+| MG-400 | S724 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |

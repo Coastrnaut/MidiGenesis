@@ -1,8 +1,8 @@
 // Qt-free workspace layout check (MG-395): links only mg_core; runs in every preset.
 // Acceptance: all advanced existing functions available; no new project on mode switch.
 // - catalog: 12 classic docks (object names as in the classic studio; MG-399 merged Models, Provider studio, Composer
-//   session and Composer workbench into the shell's AI providers and AI composer docks) plus the shell's 8 docks
-//   (5 arrangement docks, MG-398 Inspector, MG-399 AI providers and AI composer), unique;
+//   session and Composer workbench into the shell's AI providers and AI composer docks) plus the shell's 9 docks
+//   (5 arrangement docks, MG-398 Inspector, MG-399 AI providers and AI composer, MG-400 Notifications), unique;
 // - every default layout names only catalog docks, without duplicates;
 // - Simple layout of each workspace is a subset of its Professional layout;
 // - the union of the Professional layouts is the whole catalog (every panel has a professional home);
@@ -32,9 +32,9 @@ int main() {
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 20);
+    CHECK(all.size() == 21);
     for (const char* m : merged) CHECK(!findPanel(m));  // MG-399: shown only through dockProviders / dockComposer
-    for (const char* s : {"dockInspector", "dockProviders", "dockComposer"}) CHECK(findPanel(s) && findPanel(s)->shellOnly);
+    for (const char* s : {"dockInspector", "dockProviders", "dockComposer", "dockNotifications"}) CHECK(findPanel(s) && findPanel(s)->shellOnly);
     int classicCount = 0;
     for (const char* c : classic) {
         const PanelInfo* p = findPanel(c);
@@ -76,6 +76,7 @@ int main() {
     CHECK(has(Workspace::Edit, "dockChords") && has(Workspace::Edit, "dockSectionEdit"));             // inspector
     CHECK(has(Workspace::Edit, "dockInspector") && has(Workspace::Arrange, "dockInspector"));         // MG-398
     CHECK(has(Workspace::Compose, "dockProviders") && has(Workspace::Compose, "dockComposer"));       // MG-399
+    CHECK(has(Workspace::History, "dockNotifications"));                                             // MG-400
     CHECK(has(Workspace::Analyze, "dockQuality") && has(Workspace::Analyze, "dockEvaluation"));       // analysis
     CHECK(centralPage(Workspace::Edit) == "editPage" && centralPage(Workspace::Arrange) == "arrangePage");  // roll, timeline
     CHECK(showsProfessionalParts(Level::Professional) && !showsProfessionalParts(Level::Simple));
