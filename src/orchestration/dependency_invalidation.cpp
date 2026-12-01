@@ -6,7 +6,7 @@
 #include <tuple>
 
 #include "midigenesis/mgl/transaction.h"
-#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/footprint.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::orch {
@@ -126,6 +126,13 @@ ReadSet defaultReadSet(std::string_view kind, const ReadRegion& region) {
         r.notes = true;
     }
     return r;
+}
+
+ReadSet readSetFor(const SessionTaskView& task) {
+    if (auto j = Json::parse(task.record.readSet); j.ok() && j.value().isObject())
+        if (auto r = readSetFromJson(j.value()); r.ok()) return r.value();
+    const ReadRegion region = task.region.song ? ReadRegion::wholeSong() : ReadRegion::bars(task.region.fromBar, task.region.toBar);
+    return defaultReadSet(taskKindName(task.kind), region);
 }
 
 Json readSetToJson(const ReadSet& r) {

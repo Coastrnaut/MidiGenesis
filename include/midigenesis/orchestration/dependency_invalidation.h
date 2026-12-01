@@ -21,6 +21,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 
@@ -58,6 +59,9 @@ struct ReadSet {
 // Default reads of an MG-358 task kind (form | harmony | motif | bass | rhythm | orchestration | expression | review);
 // an unknown kind reads everything in its region.
 ReadSet defaultReadSet(std::string_view taskKind, const ReadRegion& region);
+// The reads of a durable session task (MG-359): its stored tasks.read_set when that holds mg.task.reads/1, otherwise
+// the default of its MG-358 kind over its region.
+ReadSet readSetFor(const SessionTaskView& task);
 Json readSetToJson(const ReadSet& r);
 Result<ReadSet> readSetFromJson(const Json& j);  // orch.reads.json
 

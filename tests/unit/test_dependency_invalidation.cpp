@@ -114,6 +114,26 @@ private slots:
         QVERIFY(!readSetFromJson(Json::object()).ok());
     }
 
+    void readSetsOfDurableSessionTasks() {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "song").take();
+        SessionConfig cfg;
+        cfg.branch = "main";
+        auto session = SessionService(store).create(cfg, planSongDag({{"verse", 1, 8}, {"chorus", 9, 16}}).take(), TaskActor::user()).take();
+        for (const auto& t : session.tasks) {
+            const ReadSet r = readSetFor(t);
+            const ReadRegion region = t.region.song ? ReadRegion::wholeSong() : ReadRegion::bars(t.region.fromBar, t.region.toBar);
+            QVERIFY2(r == defaultReadSet(taskKindName(t.kind), region), t.key.c_str());
+        }
+        // A stored explicit read set wins over the default.
+        SessionTaskView narrowed = session.tasks.back();
+        ReadSet explicitReads;
+        explicitReads.region = ReadRegion::bars(9, 10);
+        explicitReads.harmony = true;
+        narrowed.record.readSet = readSetToJson(explicitReads).dump();
+        QVERIFY(readSetFor(narrowed) == explicitReads);
+    }
+
     void changeMatrix() {
         const Composition base = song();
         const auto before = env(base);
