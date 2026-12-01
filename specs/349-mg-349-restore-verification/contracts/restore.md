@@ -10,6 +10,7 @@ struct RestoreReport { BackupManifest manifest; std::string targetDirectory; std
                        std::string head; };  // main head of the restored workspace
 // Errors: ws.restore.exists, ws.restore.target, ws.restore.io, the verification errors, ws.store.*.
 Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
+                                                  const std::string& databaseFileName,  // the studio passes kDatabaseFileName
                                                   const StoreOpener& open, std::optional<UtcTime> now = std::nullopt);
 }
 ```
