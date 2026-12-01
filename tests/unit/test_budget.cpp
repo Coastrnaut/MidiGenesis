@@ -91,7 +91,21 @@ private slots:
     void cancelDuringWait();
     void ledgerHoldsNoPromptText();
     void defaultModelPricesAdapterRequests();
+    void inputEstimateCountsToolTurns();
 };
+
+void TestBudget::inputEstimateCountsToolTurns() {
+    // Tool-loop requests resend the assistant's tool calls and the tool results as input: the pessimistic estimate (and
+    // with it every worst-case cost check) must count them (real Claude tool loop, 2026-12-01: the actual input of a
+    // resumed turn exceeded an estimate that ignored its tool result).
+    StructuredRequest plain;
+    plain.turns = {{"user", "read the song", {}, {}}};
+    StructuredRequest loop = plain;
+    loop.turns.push_back({"assistant", "", {{"tu_1", "song_read", mg::Json::parse(R"({"include_score":true})").take()}}, {}});
+    loop.turns.push_back({"user", "", {}, {{"tu_1", std::string(4000, 'x'), false}}});
+    const auto a = estimateInputTokensUpperBound(plain), b = estimateInputTokensUpperBound(loop);
+    QVERIFY2(b - a >= 2000 + 2 * 16, (std::to_string(a) + " -> " + std::to_string(b)).c_str());
+}
 
 void TestBudget::defaultModelPricesAdapterRequests() {
     // Adapters such as Claude take the model from their own configuration: the request carries no model id.
