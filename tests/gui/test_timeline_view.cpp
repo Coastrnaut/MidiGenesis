@@ -8,7 +8,9 @@
 
 #include "document.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/timeline/lanes.h"
 #include "midigenesis/timeline/render.h"
+#include "midigenesis/timeline/selection.h"
 #include "timeline_view.h"
 
 using namespace mg;
@@ -54,10 +56,14 @@ private slots:
         view.resize(760, 200);
         QVERIFY(view.timeline() != nullptr);
         QCOMPARE(view.markers().size(), std::size_t(3));
+        QVERIFY(view.scene() != nullptr);
         TimelineFrame f;
         f.timeline = view.timeline();
         f.markers = &view.markers();
         f.focusedMarker = view.focusedMarker();
+        f.scene = view.scene();
+        f.palette = &roll::TrackPalette::builtin();
+        f.theme = roll::Theme::Light;
         const auto th = timelineTheme(roll::TrackPalette::builtin(), roll::Theme::Light);
         QCOMPARE(QString::fromStdString(view.currentDrawList().digest()),
                  QString::fromStdString(buildTimelineDrawList(f, view.layout(), view.viewport(), th).digest()));
@@ -123,6 +129,78 @@ private slots:
             return okStatus();
         }));
         QVERIFY(!view.focusedMarker().has_value());  // keys moved: cleared, never silently re-pointed
+    }
+
+    void laneSelectionIsShared() {
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        const std::string before = toJson(doc.comp()).dump();
+        mg::tl::SharedSelection sel;
+        auto layers = roll::TrackLayerModel::fromSong(doc.comp()).take();
+        ArrangementTimelineView view(&doc);
+        view.resize(760, 200);
+        view.setSelectionModel(&sel);
+        view.setLayerModel(&layers);
+        QSignalSpy spy(&view, &ArrangementTimelineView::trackActivated);
+        const auto& lay = view.layout();
+        const StableId t1 = doc.comp().tracks[1].id;
+        // click the header of lane 1 -> shared selection and the roll's active layer follow
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(20, mg::tl::laneTop(lay, 1) + 5));
+        QCOMPARE(sel.activeTrack(), t1);
+        QCOMPARE(layers.active(), t1);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(spy.at(0).at(0).toULongLong(), quint64(t1));
+        const QString laneDesc = QString("Track 1, track %1: 12 notes in").arg(t1);
+        QVERIFY2(view.statusText().startsWith(laneDesc), qPrintable(view.statusText()));
+        QVERIFY(view.accessibleDescription().startsWith(laneDesc));
+        // Down moves to lane 2, Up back to lane 1
+        QTest::keyClick(&view, Qt::Key_Down);
+        QCOMPARE(sel.activeTrack(), doc.comp().tracks[2].id);
+        QCOMPARE(layers.active(), doc.comp().tracks[2].id);
+        QTest::keyClick(&view, Qt::Key_Up);
+        QCOMPARE(sel.activeTrack(), t1);
+        // selection from elsewhere highlights the lane (Thick outline on lane 0 in the next paint)
+        const StableId t0 = doc.comp().tracks[0].id;
+        sel.selectTrack(t0);
+        bool highlighted = false;
+        const auto dl = view.currentDrawList();
+        for (const auto& b : dl.batches)
+            if (b.layer == roll::DrawLayer::Selection && dl.styles[b.style].outline == roll::Outline::Thick)
+                for (const auto& r : b.rects) highlighted = highlighted || r.y == mg::tl::laneTop(lay, 0);
+        QVERIFY(highlighted);
+        // a hidden roll layer refuses to become active: shared selection still selects, refusal is reported
+        QVERIFY(layers.setVisible(doc.comp().tracks[2].id, false).ok());
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(300, mg::tl::laneTop(lay, 2) + 5));
+        QCOMPARE(sel.activeTrack(), doc.comp().tracks[2].id);
+        QVERIFY(layers.active() != doc.comp().tracks[2].id);
+        QVERIFY(view.statusText().contains("hidden"));
+        QCOMPARE(QString::fromStdString(toJson(doc.comp()).dump()), QString::fromStdString(before));
+    }
+
+    void laneColoursFollowRollTheme() {
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        auto layers = roll::TrackLayerModel::fromSong(doc.comp()).take();
+        QVERIFY(layers.setColor(doc.comp().tracks[0].id, std::string("#E0E0E0")).ok());  // accepted on dark only
+        ArrangementTimelineView view(&doc);
+        view.resize(760, 200);
+        view.setLayerModel(&layers);
+        for (roll::Theme t : {roll::Theme::Dark, roll::Theme::Light, roll::Theme::HighContrast}) {
+            view.setTheme(t);
+            const auto rt = roll::makeRenderTheme(roll::TrackPalette::builtin(), t, &layers);  // the roll's colours
+            const auto dl = view.currentDrawList();
+            int checked = 0;
+            for (const auto& b : dl.batches) {
+                if (b.layer != roll::DrawLayer::Ghost) continue;
+                for (const auto& r : b.rects) {
+                    const auto lane = mg::tl::laneAt(view.layout(), r.y, view.timeline()->lanes().size());
+                    QVERIFY(lane.has_value());
+                    QCOMPARE(dl.styles[b.style].fill, rt.trackColor(view.timeline()->lanes()[*lane].trackId));
+                    ++checked;
+                }
+            }
+            QVERIFY(checked >= 3);
+        }
     }
 
     void rebuildsOnChangeWithoutEditing() {

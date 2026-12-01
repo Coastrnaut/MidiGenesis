@@ -23,3 +23,11 @@ target_link_libraries(timeline_markers_check PRIVATE mg_core)
 mg_apply_flags(timeline_markers_check)
 add_test(NAME core.timeline_markers COMMAND timeline_markers_check)
 set_tests_properties(core.timeline_markers PROPERTIES PASS_REGULAR_EXPRESSION "timeline_markers_check: OK" TIMEOUT 300)
+
+# MG-434: track lanes - colours/patterns equal the piano roll's for every ID x theme x custom case, exact density
+# oracle, mute/solo/lock cue truth table, shared selection + layer-model synchronizer property test, lane draw list.
+add_executable(timeline_lanes_check core_standalone/timeline_lanes_check.cpp)
+target_link_libraries(timeline_lanes_check PRIVATE mg_core)
+mg_apply_flags(timeline_lanes_check)
+add_test(NAME core.timeline_lanes COMMAND timeline_lanes_check)
+set_tests_properties(core.timeline_lanes PROPERTIES PASS_REGULAR_EXPRESSION "timeline_lanes_check: OK" TIMEOUT 300)

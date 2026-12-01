@@ -11,6 +11,7 @@
 
 #include "document.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/timeline/lanes.h"
 #include "pianoroll_raster.h"
 
 namespace mg::gui {
@@ -29,6 +30,12 @@ ArrangementTimelineView::ArrangementTimelineView(StudioDocument* doc, QWidget* p
     rebuild();
 }
 
+void ArrangementTimelineView::setTheme(mg::roll::Theme t) {
+    rollTheme_ = t;
+    theme_ = mg::tl::timelineTheme(mg::roll::TrackPalette::builtin(), t);
+    update();
+}
+
 void ArrangementTimelineView::setViewport(const mg::roll::Viewport& vp) {
     vp_ = vp;
     update();
@@ -40,12 +47,15 @@ void ArrangementTimelineView::rebuild() {
     const std::string focusedKey = focused_ && *focused_ < markers_.size() ? markers_[*focused_].key : std::string();
     focused_.reset();
     timeline_.reset();
+    scene_.reset();
     markers_.clear();
     modelError_.clear();
     if (doc_) {
         auto t = mg::tl::Timeline::build(doc_->comp());
         if (t.ok()) {
             timeline_ = std::make_unique<mg::tl::Timeline>(std::move(t).take());
+            auto sc = mg::roll::Scene::build(doc_->comp());
+            if (sc.ok()) scene_ = std::make_unique<mg::roll::Scene>(std::move(sc).take());
             auto m = mg::tl::buildMarkers(*timeline_);
             if (m.ok()) markers_ = std::move(m).take();
             else modelError_ = QString::fromStdString(m.error().message);
@@ -56,6 +66,11 @@ void ArrangementTimelineView::rebuild() {
     if (!focusedKey.empty())
         for (std::size_t i = 0; i < markers_.size(); ++i)
             if (markers_[i].key == focusedKey) focused_ = i;
+    if (selection_ && timeline_) selection_->reconcile(*timeline_);
+    if (!laneStatus_.isEmpty()) {  // refresh the lane description from the new snapshot, or drop it
+        const mg::tl::TrackLane* lane = (timeline_ && selection_) ? timeline_->lane(selection_->activeTrack()) : nullptr;
+        laneStatus_ = lane ? QString::fromStdString(mg::tl::laneCues(*lane, mg::tl::anySolo(*timeline_)).description) : QString();
+    }
     updateAccessibility();
     update();
 }
@@ -65,11 +80,21 @@ mg::roll::DrawList ArrangementTimelineView::currentDrawList() const {
     f.timeline = timeline_.get();
     f.markers = &markers_;
     f.focusedMarker = focused_;
+    f.scene = scene_.get();
+    f.palette = &mg::roll::TrackPalette::builtin();
+    f.theme = rollTheme_;
+    f.layers = layers_;
+    if (selection_) {
+        f.activeTrack = selection_->activeTrack();
+        f.selectedTracks = selection_->tracks();
+    }
     return mg::tl::buildTimelineDrawList(f, layout_, vp_, theme_);
 }
 
 QString ArrangementTimelineView::statusText() const {
     if (!modelError_.isEmpty()) return tr("Timeline unavailable: %1").arg(modelError_);
+    if (!laneStatus_.isEmpty()) return syncMessage_.isEmpty() ? laneStatus_ : laneStatus_ + "; " + syncMessage_;
+    if (!syncMessage_.isEmpty()) return syncMessage_;
     if (markers_.empty()) return tr("No sections");
     if (focused_) return QString::fromStdString(markers_[*focused_].description);
     return tr("%n section(s)", nullptr, int(markers_.size()));
@@ -88,6 +113,8 @@ void ArrangementTimelineView::resizeEvent(QResizeEvent* e) {
 
 void ArrangementTimelineView::focusMarker(std::optional<std::size_t> m, bool emitSignal) {
     focused_ = m;
+    laneStatus_.clear();
+    syncMessage_.clear();
     updateAccessibility();
     update();
     if (emitSignal && m) {
@@ -102,6 +129,8 @@ void ArrangementTimelineView::mousePressEvent(QMouseEvent* e) {
     if (e->button() == Qt::LeftButton && pt.y() >= my && pt.y() < my + layout_.markerRowHeight && pt.x() >= layout_.headerWidth) {
         const auto cv = layout_.canvasViewport(vp_);
         if (auto hit = mg::tl::markerAt(markers_, cv, pt.x() - layout_.headerWidth)) focusMarker(hit->section, true);
+    } else if (e->button() == Qt::LeftButton && timeline_) {
+        if (auto lane = mg::tl::laneAt(layout_, pt.y(), timeline_->lanes().size())) selectLane(*lane);
     }
     setFocus(Qt::MouseFocusReason);
     QWidget::mousePressEvent(e);
@@ -114,6 +143,21 @@ void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
             e->accept();
             return;
         }
+    }
+    if ((e->key() == Qt::Key_Down || e->key() == Qt::Key_Up) && timeline_ && !timeline_->lanes().empty()) {
+        // Up/Down move the active lane over all lanes, including lanes below the visible height.
+        const auto& lanes = timeline_->lanes();
+        std::size_t cur = lanes.size();
+        if (selection_)
+            for (std::size_t i = 0; i < lanes.size(); ++i)
+                if (lanes[i].trackId == selection_->activeTrack()) cur = i;
+        std::size_t next = 0;
+        if (cur == lanes.size()) next = e->key() == Qt::Key_Down ? 0 : lanes.size() - 1;
+        else if (e->key() == Qt::Key_Down) next = std::min(cur + 1, lanes.size() - 1);
+        else next = cur == 0 ? 0 : cur - 1;
+        selectLane(next);
+        e->accept();
+        return;
     }
     QWidget::keyPressEvent(e);
 }
@@ -134,6 +178,49 @@ bool ArrangementTimelineView::event(QEvent* e) {
         return true;
     }
     return QWidget::event(e);
+}
+
+ArrangementTimelineView::~ArrangementTimelineView() {
+    if (selection_) selection_->unsubscribe(selectionToken_);
+}
+
+void ArrangementTimelineView::setSelectionModel(mg::tl::SharedSelection* sel) {
+    if (selection_) selection_->unsubscribe(selectionToken_);
+    selection_ = sel;
+    selectionToken_ = 0;
+    if (selection_) {
+        selectionToken_ = selection_->subscribe([this](const mg::tl::SharedSelection&) {
+            updateAccessibility();
+            update();
+        });
+        if (timeline_) selection_->reconcile(*timeline_);
+    }
+    update();
+}
+
+void ArrangementTimelineView::setLayerModel(mg::roll::TrackLayerModel* layers) {
+    layers_ = layers;
+    update();
+}
+
+void ArrangementTimelineView::selectLane(std::size_t lane) {
+    if (!timeline_ || lane >= timeline_->lanes().size()) return;
+    const StableId id = timeline_->lanes()[lane].trackId;
+    syncMessage_.clear();
+    laneStatus_ = QString::fromStdString(mg::tl::laneCues(timeline_->lanes()[lane], mg::tl::anySolo(*timeline_)).description);
+    if (selection_) {
+        selection_->selectTrack(id);
+        if (layers_) {
+            const Status st = mg::tl::syncActiveLayer(*selection_, *layers_);
+            if (!st.ok())
+                syncMessage_ = st.error().code == "pianoroll.layer_hidden"
+                                   ? tr("Track selected; its piano-roll layer is hidden, so the roll's active track is unchanged")
+                                   : tr("Track selected; the piano roll has no layer for it (%1)").arg(QString::fromStdString(st.error().code));
+        }
+    }
+    updateAccessibility();
+    update();
+    emit trackActivated(quint64(id));
 }
 
 void ArrangementTimelineView::updateAccessibility() {

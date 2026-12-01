@@ -13,6 +13,7 @@
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/markers.h"
 #include "midigenesis/timeline/render.h"
+#include "midigenesis/timeline/selection.h"
 
 namespace mg::gui {
 
@@ -22,6 +23,7 @@ class ArrangementTimelineView : public QWidget {
     Q_OBJECT
 public:
     explicit ArrangementTimelineView(StudioDocument* doc, QWidget* parent = nullptr);
+    ~ArrangementTimelineView() override;
 
     const mg::tl::Timeline* timeline() const { return timeline_.get(); }
     const std::vector<mg::tl::SectionMarker>& markers() const { return markers_; }
@@ -33,8 +35,16 @@ public:
     QString statusText() const;                   // description of the focused marker, or a model status
     QSize sizeHint() const override { return {900, 220}; }
 
+    // MG-434: the studio's shared selection (not owned) and the piano roll's layer model (not owned, optional).
+    void setSelectionModel(mg::tl::SharedSelection* sel);
+    void setLayerModel(mg::roll::TrackLayerModel* layers);
+    void setTheme(mg::roll::Theme t);  // follow the piano roll's theme so lane colours match it
+    mg::roll::Theme theme() const { return rollTheme_; }
+    const mg::roll::Scene* scene() const { return scene_.get(); }
+
 signals:
     void sectionActivated(int section, qint64 begin, qint64 end);
+    void trackActivated(quint64 trackId);
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -56,6 +66,15 @@ private:
     mg::roll::Viewport vp_;
     mg::tl::TimelineTheme theme_;
     std::optional<std::size_t> focused_;
+    // MG-434
+    void selectLane(std::size_t lane);
+    std::unique_ptr<mg::roll::Scene> scene_;
+    mg::tl::SharedSelection* selection_ = nullptr;
+    std::size_t selectionToken_ = 0;
+    mg::roll::TrackLayerModel* layers_ = nullptr;
+    QString syncMessage_;
+    QString laneStatus_;
+    mg::roll::Theme rollTheme_ = mg::roll::Theme::Light;
 };
 
 }  // namespace mg::gui
