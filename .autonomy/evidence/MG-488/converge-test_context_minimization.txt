@@ -1,0 +1,15 @@
+********* Start testing of ContextMinimizationTest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : ContextMinimizationTest::initTestCase()
+PASS   : ContextMinimizationTest::onlySelectionShared()
+PASS   : ContextMinimizationTest::locksAreConstraints()
+PASS   : ContextMinimizationTest::privateRegionsNeverShared()
+PASS   : ContextMinimizationTest::metadataTitleAndNamesNeverByDefault()
+PASS   : ContextMinimizationTest::widerContextOnlySummaries()
+PASS   : ContextMinimizationTest::deterministicBoundedAndValidated()
+PASS   : ContextMinimizationTest::redactionSurvivesLongRuns()
+PASS   : ContextMinimizationTest::rawMediaDetected()
+PASS   : ContextMinimizationTest::privacyLayerRefusesRawMedia()
+PASS   : ContextMinimizationTest::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 46ms
+********* Finished testing of ContextMinimizationTest *********

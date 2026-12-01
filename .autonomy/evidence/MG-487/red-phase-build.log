@@ -1,0 +1,394 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\adversarial_worker.exe
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_core.lib
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\sample_extension.exe
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_payload_inspector
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  test_payload_inspector.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42): error C2065: 'PayloadApproval': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,30): error C2672: 'std::make_shared': no matching overloaded function found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2999,44):
+      could be 'std::shared_ptr<_Ty> std::make_shared(const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2990,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(void)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2985,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t,const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2980,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2943,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(_Types ...)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(84,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(88,11): error C2039: 'payloadApproval': is not a member of 'mg::qt::ProviderChainOptions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(58,8):
+      see declaration of 'mg::qt::ProviderChainOptions'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(88,29): error C3536: 'approval': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(90,32): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(90,20): error C2737: 'pv': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(91,9): error C3536: 'pv': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(92,9): error C3861: 'payloadDigest': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9): error C2661: 'QTest::qCompare': no overloaded function takes 5 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(134,13):
+      could be 'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(126,13):
+      or       'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(117,6):
+      or       'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(107,6):
+      or       'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(99,13):
+      or       'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(741,17):
+      or       'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(735,17):
+      or       'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(728,17):
+      or       'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(722,17):
+      or       'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(715,17):
+      or       'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(709,17):
+      or       'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(678,17):
+      or       'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+          'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(94,9):
+      while trying to match the argument list '()'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9): error C2661: 'QTest::qCompare': no overloaded function takes 5 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(134,13):
+      could be 'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(126,13):
+      or       'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(117,6):
+      or       'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(107,6):
+      or       'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(99,13):
+      or       'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(741,17):
+      or       'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(735,17):
+      or       'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(728,17):
+      or       'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(722,17):
+      or       'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(715,17):
+      or       'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(709,17):
+      or       'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(678,17):
+      or       'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+          'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(100,9):
+      while trying to match the argument list '(QByteArray, const char [15], const char [8], const char [97], int)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9): error C2661: 'QTest::qCompare': no overloaded function takes 5 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(134,13):
+      could be 'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(126,13):
+      or       'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(117,6):
+      or       'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(107,6):
+      or       'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(99,13):
+      or       'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(741,17):
+      or       'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(735,17):
+      or       'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(728,17):
+      or       'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(722,17):
+      or       'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(715,17):
+      or       'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(709,17):
+      or       'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(678,17):
+      or       'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+          'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(101,9):
+      while trying to match the argument list '(QString, const char [98], const char [14], const char [97], int)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42): error C2065: 'PayloadApproval': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,30): error C2672: 'std::make_shared': no matching overloaded function found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2999,44):
+      could be 'std::shared_ptr<_Ty> std::make_shared(const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2990,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(void)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2985,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t,const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2980,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2943,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(_Types ...)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(118,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(123,11): error C2039: 'payloadApproval': is not a member of 'mg::qt::ProviderChainOptions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(58,8):
+      see declaration of 'mg::qt::ProviderChainOptions'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(123,29): error C3536: 'approval': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(125,32): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(125,20): error C2737: 'pv': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(126,9): error C3536: 'pv': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9): error C2661: 'QTest::qCompare': no overloaded function takes 5 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(134,13):
+      could be 'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const int &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(126,13):
+      or       'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const QFlags<Enum> &,const T &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(117,6):
+      or       'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const QList<T> &,const T (&)[N],const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(107,6):
+      or       'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const QList<T> &,std::initializer_list<_Elem>,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtest.h(99,13):
+      or       'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const QList<T> &,const QList<T> &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(741,17):
+      or       'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(T1 *,T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(735,17):
+      or       'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const T1 *,const T2 *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(728,17):
+      or       'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(std::nullptr_t,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(722,17):
+      or       'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(T *,std::nullptr_t,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(715,17):
+      or       'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(T *,T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(709,17):
+      or       'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const T *,const T *,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\Qt\6.11.1\msvc2022_64\include\QtTest\qtestcase.h(678,17):
+      or       'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+          'bool QTest::qCompare(const T1 &,const T2 &,const char *,const char *,const char *,int)': expects 6 arguments - 5 provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(131,9):
+      while trying to match the argument list '(QByteArray, const char [15], const char [8], const char [97], int)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42): error C2065: 'PayloadApproval': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,30): error C2672: 'std::make_shared': no matching overloaded function found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2999,44):
+      could be 'std::shared_ptr<_Ty> std::make_shared(const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2990,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(void)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2985,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t,const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2980,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2943,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(_Types ...)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(137,42):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(141,11): error C2039: 'payloadApproval': is not a member of 'mg::qt::ProviderChainOptions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(58,8):
+      see declaration of 'mg::qt::ProviderChainOptions'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(141,29): error C3536: 'approval': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(143,9): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(152,32): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(152,20): error C2737: 'pv': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(153,9): error C3536: 'pv': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,11): error C2039: 'payloadApproval': is not a member of 'mg::qt::ProviderChainOptions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(58,8):
+      see declaration of 'mg::qt::ProviderChainOptions'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46): error C2065: 'PayloadApproval': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,34): error C2672: 'std::make_shared': no matching overloaded function found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2999,44):
+      could be 'std::shared_ptr<_Ty> std::make_shared(const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2990,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(void)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2985,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t,const remove_extent<_Ty>::type &)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2980,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(const size_t)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(2943,44):
+      or       'std::shared_ptr<_Ty> std::make_shared(_Types ...)'
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(162,46):
+          'std::make_shared': invalid template argument for '_Ty', type expected
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(167,9): error C2039: 'payloadBound': is not a member of 'mg::qt::ChainRecord' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(82,8):
+      see declaration of 'mg::qt::ChainRecord'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(175,9): error C2039: 'payloadBound': is not a member of 'mg::qt::ChainRecord' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(82,8):
+      see declaration of 'mg::qt::ChainRecord'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(188,32): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(188,20): error C2737: 'pv': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(189,9): error C3536: 'pv': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(190,9): error C2065: 'PayloadApproval': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(190,25): error C2146: syntax error: missing ';' before identifier 'a' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(190,25): error C2065: 'a': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(191,20): error C2065: 'a': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(192,9): error C3536: 'res': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(194,9): error C2065: 'a': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(197,9): error C2065: 'a': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(212,32): error C2039: 'previewPayload': is not a member of 'mg::qt::ProviderChain' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\include\midigenesis\qt\provider_factory.h(93,7):
+      see declaration of 'mg::qt::ProviderChain'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(212,20): error C2737: 'pv': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(215,9): error C3536: 'pv': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(217,30): error C3861: 'renderPayloadPreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(220,33): error C2059: syntax error: ':' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(220,47): error C2143: syntax error: missing ';' before '{' [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(220,47): error C2065: 'v': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\qt\test_payload_inspector.cpp(227,9): error C3861: 'renderPayloadPreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_payload_inspector.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...

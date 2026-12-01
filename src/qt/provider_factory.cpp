@@ -12,10 +12,12 @@ namespace {
 using namespace mg::ai;
 
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
-// the adapter; a response whose tool calls are malformed is reported as a malformed response.
+// the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
+// is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
+// characters are denied; the content is dropped, usage, model and request id are kept).
 class ValidatingProvider : public ModelProvider {
 public:
-    explicit ValidatingProvider(ModelProvider& inner) : inner_(inner) {}
+    ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -24,8 +26,11 @@ public:
         if (auto f = validateRequest(req, inner_.capabilities())) return failedResponse(inner_, *f);
         StructuredResponse r = inner_.send(req);
         if (r.ok) {
-            if (auto f = validateToolCalls(r.toolCalls)) {
-                StructuredResponse bad = failedResponse(inner_, makeFailure(FailureKind::MalformedResponse, "provider.malformed", f->message));
+            std::optional<ProviderFailure> f;
+            if (auto shape = validateToolCalls(r.toolCalls)) f = makeFailure(FailureKind::MalformedResponse, "provider.malformed", shape->message);
+            else f = isolateResponse(req, r, limits_);
+            if (f) {
+                StructuredResponse bad = failedResponse(inner_, *f);
                 bad.model = r.model;
                 bad.usage = r.usage;
                 bad.requestId = r.requestId;
@@ -37,6 +42,7 @@ public:
 
 private:
     ModelProvider& inner_;
+    IsolationLimits limits_;
 };
 
 std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
@@ -46,6 +52,15 @@ std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
 }
 
 Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+// MG-486: what an entry point does, for the consent rule (which never exempts any action) and diagnostics.
+ProviderAction actionFor(ProviderEntryPoint e) {
+    switch (e) {
+        case ProviderEntryPoint::ProviderStudioCheck:
+        case ProviderEntryPoint::ModelsConnectionTest: return ProviderAction::StatusCheck;
+        default: return ProviderAction::Generate;
+    }
+}
 
 }  // namespace
 
@@ -98,6 +113,10 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
 
 const mg::ai::BudgetLedger& ProviderChain::budgetLedger() const { return budget_->ledger(); }
 
+PayloadPreview ProviderChain::previewPayload(const mg::ai::StructuredRequest& req) const {
+    return claudeCfg_ ? previewClaudePayload(*claudeCfg_, req, policy_) : previewCompatiblePayload(*localCfg_, req, policy_);
+}
+
 qint64 ProviderChain::adapterElapsedMs() const {
     if (auto* c = dynamic_cast<const OpenAiCompatibleProvider*>(adapter_)) return c->last().elapsedMs;
     return lastWallMs_;
@@ -128,11 +147,18 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         limits.maxRateLimitRetries = 0;  // no entry point gains automatic retries from the shared pipeline
     }
     if (auto v = validateLimits(limits); !v) return v.error();
+    const IsolationLimits isolation = o.isolation ? *o.isolation : IsolationLimits{};
+    if (auto v = validateIsolationLimits(isolation); !v) return v.error();
 
     AdapterBuilder builder;
     {
         std::lock_guard lock(m_);
         builder = builder_;
+    }
+    // MG-487: the payload binding is checked by the adapter itself, immediately before transmission.
+    if (o.payloadApproval) {
+        if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
+        else o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
     AdapterSpec spec;
     spec.kind = o.claude ? ProviderKind::Claude : ProviderKind::LocalCompatible;
@@ -142,9 +168,15 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     std::unique_ptr<ModelProvider> adapter = builder ? builder(spec) : realAdapter(spec);
     if (!adapter) return fail("factory.adapter_null", "the adapter builder returned no adapter");
 
-    // MG-171: a provider that requires consent needs a gate or an embedded consent check; loopback local needs none.
+    // MG-171/MG-486: one rule decides whether consent is required: the adapter's capabilities or, independently of the
+    // adapter (a substituted adapter cannot weaken it), mg::ai::consentRequired under the configured consent policy.
+    // Status checks get no exemption. A required consent needs a gate or an embedded consent check.
     const bool embedded = o.claude ? static_cast<bool>(o.claude->consent) : static_cast<bool>(o.local->consent);
-    if (adapter->capabilities().requiresConsent && !o.consentStore && !embedded)
+    const bool remote = o.claude ? true : !endpointIsLoopback(o.local->baseUrl);
+    const mg::ai::ConsentPolicy consentPolicy = o.local ? o.local->consentPolicy : mg::ai::ConsentPolicy{};
+    const bool consentRequired =
+        adapter->capabilities().requiresConsent || mg::ai::consentRequired(spec.kind, remote, consentPolicy, actionFor(o.entry));
+    if (consentRequired && !o.consentStore && !embedded)
         return fail("factory.consent_missing",
                     "this provider needs network consent for its destination and model, and no consent source was supplied; nothing was sent");
 
@@ -173,7 +205,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::move(g), "inner_guard");
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
-    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest), "consent_gate");
+    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
@@ -182,6 +214,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::move(b), "budget");
     }
     const PrivacyPolicy policy = o.privacy ? *o.privacy : defaultPrivacyPolicy();
+    chain->policy_ = policy;
+    chain->claudeCfg_ = o.claude;
+    chain->localCfg_ = o.local;
     push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
     if (o.audit) {
         chain->audit_ = o.audit;
@@ -192,7 +227,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
-    push(std::make_unique<ValidatingProvider>(*cur), "validation");
+    push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;
     chain->layers_.assign(inner.rbegin(), inner.rend());
 
@@ -201,6 +236,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     rec.kind = spec.kind;
     rec.layers = chain->layers_;
     rec.mockAdapter = mockAdapter;
+    rec.consentRequired = consentRequired;
+    rec.payloadBound = static_cast<bool>(o.payloadApproval);
+    rec.consentSource = !consentRequired ? "none" : o.consentStore ? "gate" : "embedded";
     {
         std::lock_guard lock(m_);
         if (observer_) observer_(rec);

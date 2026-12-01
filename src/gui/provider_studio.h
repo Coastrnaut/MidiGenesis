@@ -37,7 +37,16 @@ class ProviderStudio : public QWidget {
     Q_OBJECT
 public:
     enum class Mode { Offline, Mock, Local, Claude };
-    enum class Outcome { Done, Failed, ConsentDeclined, Gated, Mock };
+    enum class Outcome { Done, Failed, ConsentDeclined, Gated, Mock, PayloadDeclined };
+    // MG-487 payload inspector: builds the exact preview for the given sharing choices (no I/O).
+    using PayloadRenderer = std::function<qt::PayloadPreview(bool shareTitle, bool shareTrackNames)>;
+    struct InspectorDecision {
+        bool send = false;  // true only when the musician approved the shown payload
+        bool shareTitle = false;
+        bool shareTrackNames = false;
+    };
+    // Shows the payload (default: the modal PayloadInspectorDialog) and returns the musician's decision.
+    using PayloadInspector = std::function<InspectorDecision(const PayloadRenderer& render, bool shareTitle, bool shareTrackNames)>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
 
     // `models` and `consent` must outlive the panel. `settingsFile` empty = per-user default settings.
@@ -70,6 +79,9 @@ public:
     bool setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost);  // 0 = unlimited; false if out of range
     bool setTranscriptRetention(int days);                                   // 0 (off) .. 365
     void setSharing(bool title, bool trackNames);
+    // MG-487: "Show the payload before sending" (persisted, off by default) and the inspector seam (tests).
+    void setInspectPayload(bool on);
+    void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
@@ -91,6 +103,7 @@ private:
     QString sessionId_;
     qt::StudioProviderPrefs prefs_;
     ConsentPrompter prompter_;
+    PayloadInspector inspector_;  // MG-487
     mg::ai::OverCapApprover approver_;
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     int prompts_ = 0;
@@ -128,6 +141,7 @@ private:
     QSpinBox* retention_ = nullptr;
     QCheckBox* shareTitle_ = nullptr;
     QCheckBox* shareTracks_ = nullptr;
+    QCheckBox* inspectPayload_ = nullptr;  // MG-487
     QPushButton* deleteTranscripts_ = nullptr;
     QLabel* transcriptNote_ = nullptr;
 

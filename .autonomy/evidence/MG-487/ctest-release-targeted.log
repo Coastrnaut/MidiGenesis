@@ -1,0 +1,55 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+      Start 230: test_local_compatible
+      Start 259: test_provider_studio
+      Start 240: test_provider_smoke
+      Start 237: test_provider_local
+      Start 229: test_llm_client
+      Start 258: test_provider_panel
+      Start 219: test_claude_messages
+      Start 248: test_composer_session
+      Start 227: test_hybrid_run
+      Start 257: test_provider_entrypoints
+      Start  81: test_consent_policy
+      Start 221: test_consent
+      Start 234: test_privacy_payload
+      Start 236: test_provider_factory
+      Start 222: test_consent_gate
+      Start 250: test_consent_dialog
+ 1/25 Test  #81: test_consent_policy ..............   Passed    1.31 sec
+ 2/25 Test #227: test_hybrid_run ..................   Passed    1.43 sec
+ 3/25 Test #236: test_provider_factory ............   Passed    1.19 sec
+ 4/25 Test #234: test_privacy_payload .............   Passed    1.23 sec
+ 5/25 Test #222: test_consent_gate ................   Passed    1.14 sec
+ 6/25 Test #219: test_claude_messages .............   Passed    1.54 sec
+ 7/25 Test #221: test_consent .....................   Passed    1.28 sec
+ 8/25 Test #248: test_composer_session ............   Passed    1.49 sec
+      Start 218: test_budget_http
+      Start 232: test_payload_inspector
+      Start 241: test_resilience_http
+      Start 243: test_streaming_claude
+      Start 244: test_structured_claude
+      Start 245: test_studio_prefs
+      Start 246: test_tool_use_claude
+      Start 256: test_payload_inspector_dialog
+ 9/25 Test #250: test_consent_dialog ..............   Passed    0.47 sec
+10/25 Test #257: test_provider_entrypoints ........   Passed    1.80 sec
+11/25 Test #258: test_provider_panel ..............   Passed    2.02 sec
+12/25 Test #232: test_payload_inspector ...........   Passed    0.35 sec
+13/25 Test #244: test_structured_claude ...........   Passed    0.20 sec
+14/25 Test #241: test_resilience_http .............   Passed    0.31 sec
+15/25 Test #245: test_studio_prefs ................   Passed    0.15 sec
+16/25 Test #246: test_tool_use_claude .............   Passed    0.10 sec
+      Start 260: test_streaming_studio
+17/25 Test #218: test_budget_http .................   Passed    0.51 sec
+18/25 Test #256: test_payload_inspector_dialog ....   Passed    0.27 sec
+19/25 Test #243: test_streaming_claude ............   Passed    1.10 sec
+20/25 Test #260: test_streaming_studio ............   Passed    1.06 sec
+21/25 Test #229: test_llm_client ..................   Passed    3.82 sec
+22/25 Test #240: test_provider_smoke ..............   Passed    4.43 sec
+23/25 Test #237: test_provider_local ..............   Passed    5.15 sec
+24/25 Test #259: test_provider_studio .............   Passed    6.09 sec
+25/25 Test #230: test_local_compatible ............   Passed    8.56 sec
+
+100% tests passed out of 25
+
+Total Test time (real) =   8.64 sec

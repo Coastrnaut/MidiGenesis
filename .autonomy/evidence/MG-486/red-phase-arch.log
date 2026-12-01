@@ -1,0 +1,14 @@
+...........F............
+======================================================================
+FAIL: test_consent_grant_outside_user_sites (__main__.ArchCheckTest.test_consent_grant_outside_user_sites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\scripts\test_arch_check.py", line 146, in test_consent_grant_outside_user_sites
+    self.assertEqual(r.returncode, 1, r.stdout)
+AssertionError: 0 != 1 : architecture clean (18 source files, 13 rules, 7 ADRs, 4 linked targets)
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 6.333s
+
+FAILED (failures=1)

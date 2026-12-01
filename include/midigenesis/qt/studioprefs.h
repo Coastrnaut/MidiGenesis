@@ -31,6 +31,7 @@ struct StudioProviderPrefs {
     int transcriptRetentionDays = 0;       // 0 = off (default), 1..365
     bool shareTitle = false;
     bool shareTrackNames = false;
+    bool inspectPayload = false;           // MG-487: show the exact payload and approve it before each studio request
 };
 
 // Blank -> unknown (nullopt). Codes: price.invalid (not a finite number), price.range (< 0 or > 1e6).

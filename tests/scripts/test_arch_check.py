@@ -138,6 +138,23 @@ class ArchCheckTest(unittest.TestCase):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    # MG-486: consent grants are written only where the user answered the consent prompt (never on resume/by agents).
+    def test_consent_grant_outside_user_sites(self):
+        self.write("src/orchestration/resume.cpp", "void r(Store& s){ s.grant(req, ConsentScope::Session); }\n")
+        self.write("src/qt/auto.cpp", "void a(Store* s){ s->grant(req, ConsentScope::Persistent); }\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("consent-grant-user-sites-only", r.stdout)
+        self.assertIn("src/orchestration/resume.cpp:1", r.stdout)
+        self.assertIn("src/qt/auto.cpp:1", r.stdout)
+
+    def test_consent_grant_allowed_at_prompt_sites(self):
+        self.write("src/gui/consentdialog.cpp", "void g(Store& s){ s.grant(req, scope); }\n")
+        self.write("src/gui/mainwindow.cpp", "void g(){ consent_->grant(request, scope); }\n")
+        self.write("src/gui/x.cpp", "// store.grant(r, s) only in comments\nbool granted = true;\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_construct_rule_must_be_listed_in_adr(self):
         adr = self.root / "docs" / "architecture" / "adr" / "0007-unified-provider-factory.md"
         adr.write_text(adr.read_text(encoding="utf-8").replace("- network-objects-transport-only", ""), encoding="utf-8")

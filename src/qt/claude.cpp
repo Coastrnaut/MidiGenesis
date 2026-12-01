@@ -260,6 +260,12 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         wipe(r.requestId);
         return r;
     };
+    // MG-487: exact payload binding, the last check before transmission (no connection on refusal).
+    if (cfg_.payloadGate)
+        if (auto f = cfg_.payloadGate(hr.body, hr.url)) {
+            hr.headers.clear();
+            return scrub(failedResponse(*this, *f));
+        }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
     std::string headerRequestId;

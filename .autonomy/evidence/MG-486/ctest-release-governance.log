@@ -1,0 +1,175 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+      Start 265: ux.inventory_drift
+ 1/56 Test #265: ux.inventory_drift .....................   Passed    2.11 sec
+      Start 298: governance.final_reconcile_negative
+      Start 456: governance.quality_gate_negative
+      Start 284: governance.round2_audit
+      Start 273: governance.baseline_negative
+      Start 455: governance.quality_gate
+      Start 272: governance.distribution
+      Start 306: docs.check
+      Start 305: research.round3_negative
+ 2/56 Test #455: governance.quality_gate ................   Passed    8.23 sec
+      Start 315: ux.capability_map_negative
+ 3/56 Test #315: ux.capability_map_negative .............   Passed    9.32 sec
+      Start 271: governance.sbom
+ 4/56 Test #306: docs.check .............................   Passed   20.36 sec
+      Start 280: governance.threat_model_negative
+ 5/56 Test #305: research.round3_negative ...............   Passed   24.51 sec
+      Start 319: ux.wireframes_negative
+ 6/56 Test #319: ux.wireframes_negative .................   Passed    6.17 sec
+      Start 279: governance.architecture
+ 7/56 Test #272: governance.distribution ................   Passed   32.77 sec
+      Start 282: governance.protocol_negative
+ 8/56 Test #271: governance.sbom ........................   Passed   15.53 sec
+      Start 288: governance.round3_migration_negative
+ 9/56 Test #280: governance.threat_model_negative .......   Passed   13.40 sec
+      Start 287: governance.round3_migration
+10/56 Test #287: governance.round3_migration ............   Passed    5.52 sec
+      Start 458: governance.offline_probe_negative
+11/56 Test #282: governance.protocol_negative ...........   Passed    8.03 sec
+      Start 278: governance.architecture_negative
+12/56 Test #279: governance.architecture ................   Passed   13.34 sec
+      Start 317: ux.glossary_negative
+13/56 Test #288: governance.round3_migration_negative ...   Passed   11.15 sec
+      Start 459: governance.evidence_map_negative
+14/56 Test #458: governance.offline_probe_negative ......   Passed    5.01 sec
+      Start 291: ux.task_analysis_negative
+15/56 Test #291: ux.task_analysis_negative ..............   Passed    2.01 sec
+      Start 323: ux.trust_language_negative
+16/56 Test #459: governance.evidence_map_negative .......   Passed    2.28 sec
+      Start 321: design.tokens_negative
+17/56 Test #278: governance.architecture_negative .......   Passed    5.86 sec
+      Start 307: docs.check_negative
+18/56 Test #273: governance.baseline_negative ...........   Passed   46.75 sec
+      Start 276: governance.active_scope
+19/56 Test #276: governance.active_scope ................   Passed    0.51 sec
+      Start 281: governance.threat_model
+20/56 Test #317: ux.glossary_negative ...................   Passed    3.26 sec
+      Start 293: governance.research_backlog_negative
+21/56 Test #321: design.tokens_negative .................   Passed    2.45 sec
+      Start 299: governance.final_reconcile
+22/56 Test #281: governance.threat_model ................   Passed    2.78 sec
+      Start 457: governance.offline_probe_selftest
+23/56 Test #307: docs.check_negative ....................   Passed    3.40 sec
+      Start 275: governance.active_scope_negative
+24/56 Test #323: ux.trust_language_negative .............   Passed    3.90 sec
+      Start 277: governance.ci_evidence
+25/56 Test #293: governance.research_backlog_negative ...   Passed    3.18 sec
+      Start 264: ux.inventory_negative
+26/56 Test #264: ux.inventory_negative ..................   Passed    0.29 sec
+      Start 274: governance.baseline_integrity
+27/56 Test #274: governance.baseline_integrity ..........   Passed    0.46 sec
+      Start 283: governance.protocol
+28/56 Test #299: governance.final_reconcile .............   Passed    2.43 sec
+      Start 460: governance.evidence_map
+29/56 Test #457: governance.offline_probe_selftest ......   Passed    1.45 sec
+      Start 320: design.tokens
+30/56 Test #275: governance.active_scope_negative .......   Passed    1.48 sec
+      Start 316: ux.glossary
+31/56 Test #277: governance.ci_evidence .................   Passed    1.38 sec
+      Start 314: ux.capability_map
+32/56 Test #320: design.tokens ..........................   Passed    0.23 sec
+      Start 322: ux.trust_language
+33/56 Test #460: governance.evidence_map ................   Passed    0.38 sec
+      Start 290: ux.task_analysis
+34/56 Test #316: ux.glossary ............................   Passed    0.22 sec
+      Start 318: ux.wireframes
+35/56 Test #314: ux.capability_map ......................   Passed    0.23 sec
+      Start 296: governance.workspace_schema_oracle
+36/56 Test #290: ux.task_analysis .......................   Passed    0.17 sec
+      Start 292: governance.research_backlog
+37/56 Test #322: ux.trust_language ......................   Passed    0.24 sec
+      Start 300: research.round3_mg304
+38/56 Test #318: ux.wireframes ..........................   Passed    0.23 sec
+      Start 301: research.round3_mg305
+39/56 Test #283: governance.protocol ....................   Passed    0.82 sec
+      Start 297: governance.workspace_envelope_oracle
+40/56 Test #301: research.round3_mg305 ..................   Passed    0.24 sec
+      Start 285: governance.owner_review
+41/56 Test #300: research.round3_mg304 ..................   Passed    0.30 sec
+      Start 286: governance.baseline_report
+42/56 Test #296: governance.workspace_schema_oracle .....   Passed    0.38 sec
+      Start 304: research.round3_mg308
+43/56 Test #297: governance.workspace_envelope_oracle ...   Passed    0.27 sec
+      Start 303: research.round3_mg307
+44/56 Test #304: research.round3_mg308 ..................   Passed    0.23 sec
+      Start 302: research.round3_mg306
+45/56 Test #285: governance.owner_review ................   Passed    0.27 sec
+      Start 294: governance.workspace_adr
+46/56 Test #292: governance.research_backlog ............   Passed    0.58 sec
+      Start 295: governance.workspace_adr_negative
+47/56 Test #286: governance.baseline_report .............   Passed    0.29 sec
+      Start 289: governance.research_register
+48/56 Test #303: research.round3_mg307 ..................   Passed    0.16 sec
+49/56 Test #302: research.round3_mg306 ..................   Passed    0.21 sec
+50/56 Test #295: governance.workspace_adr_negative ......   Passed    0.18 sec
+51/56 Test #294: governance.workspace_adr ...............   Passed    0.22 sec
+52/56 Test #289: governance.research_register ...........***Failed    6.07 sec
+test_bad_access_date (__main__.ResearchCheckTest.test_bad_access_date) ... ok
+test_bad_category (__main__.ResearchCheckTest.test_bad_category) ... ok
+test_bad_id_format (__main__.ResearchCheckTest.test_bad_id_format) ... ok
+test_bad_verification_level (__main__.ResearchCheckTest.test_bad_verification_level) ... ok
+test_beyond_round3_feature_in_informs_rejected (__main__.ResearchCheckTest.test_beyond_round3_feature_in_informs_rejected) ... ok
+test_clearance_claim_in_source (__main__.ResearchCheckTest.test_clearance_claim_in_source) ... ok
+test_committed_register_passes (__main__.ResearchCheckTest.test_committed_register_passes) ... ok
+test_duplicate_doi (__main__.ResearchCheckTest.test_duplicate_doi) ... ok
+test_duplicate_id (__main__.ResearchCheckTest.test_duplicate_id) ... ok
+test_empty_required_field (__main__.ResearchCheckTest.test_empty_required_field) ... ok
+test_feature_references_missing_source (__main__.ResearchCheckTest.test_feature_references_missing_source) ... ok
+test_feature_without_source_or_rationale (__main__.ResearchCheckTest.test_feature_without_source_or_rationale) ... ok
+test_informs_inconsistent_with_map (__main__.ResearchCheckTest.test_informs_inconsistent_with_map) ... ok
+test_invalid_json_exit_2 (__main__.ResearchCheckTest.test_invalid_json_exit_2) ... ok
+test_malformed_doi (__main__.ResearchCheckTest.test_malformed_doi) ... ok
+test_missing_file_exit_2 (__main__.ResearchCheckTest.test_missing_file_exit_2) ... ok
+test_missing_required_field (__main__.ResearchCheckTest.test_missing_required_field) ... ok
+test_register_markdown_in_sync (__main__.ResearchCheckTest.test_register_markdown_in_sync) ... ok
+test_register_markdown_missing_feature (__main__.ResearchCheckTest.test_register_markdown_missing_feature) ... ok
+test_register_markdown_missing_source (__main__.ResearchCheckTest.test_register_markdown_missing_source) ... ok
+test_register_markdown_unknown_source (__main__.ResearchCheckTest.test_register_markdown_unknown_source) ... ok
+test_round3_feature_in_informs_accepted (__main__.ResearchCheckTest.test_round3_feature_in_informs_accepted) ... FAIL
+test_round3_feature_map_without_informs (__main__.ResearchCheckTest.test_round3_feature_map_without_informs) ... ok
+test_round3_informs_without_feature_map_entry (__main__.ResearchCheckTest.test_round3_informs_without_feature_map_entry) ... ok
+test_too_few_sources (__main__.ResearchCheckTest.test_too_few_sources) ... ok
+test_uncovered_feature (__main__.ResearchCheckTest.test_uncovered_feature) ... ok
+test_unknown_feature_in_informs (__main__.ResearchCheckTest.test_unknown_feature_in_informs) ... ok
+test_unknown_feature_key (__main__.ResearchCheckTest.test_unknown_feature_key) ... ok
+test_unmodified_copy_passes (__main__.ResearchCheckTest.test_unmodified_copy_passes) ... ok
+test_url_with_whitespace (__main__.ResearchCheckTest.test_url_with_whitespace) ... ok
+test_url_without_scheme (__main__.ResearchCheckTest.test_url_without_scheme) ... ok
+test_wrong_schema_version (__main__.ResearchCheckTest.test_wrong_schema_version) ... ok
+
+======================================================================
+FAIL: test_round3_feature_in_informs_accepted (__main__.ResearchCheckTest.test_round3_feature_in_informs_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\scripts\test_research_check.py", line 152, in test_round3_feature_in_informs_accepted
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR S001.informs: MG-304 not listing S001 in feature_map (inconsistent)
+FAIL: 1 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 32 tests in 5.786s
+
+FAILED (failures=1)
+
+53/56 Test #456: governance.quality_gate_negative .......   Passed   79.20 sec
+54/56 Test #284: governance.round2_audit ................   Passed   87.88 sec
+55/56 Test #298: governance.final_reconcile_negative ....   Passed  101.30 sec
+      Start 270: governance.ledger_validator
+56/56 Test #270: governance.ledger_validator ............   Passed    6.88 sec
+
+98% tests passed, 1 tests failed out of 56
+
+Total Test time (real) = 110.37 sec
+
+The following tests FAILED:
+	289 - governance.research_register (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -j 8 -R "^(ux|design| ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

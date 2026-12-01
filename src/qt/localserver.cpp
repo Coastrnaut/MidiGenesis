@@ -50,12 +50,14 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
         out.failure = std::move(f);
         return out;
     };
-    // Same order of checks as chat: policy first (offline makes no connection), then consent for remote endpoints.
+    // Same order of checks as chat: policy first (offline makes no connection), then consent (MG-486 policy).
     const auto decision = evaluateEndpoint(c.baseUrl, c.network);
     if (!decision.allowed)
         return fail(makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, decision.code.toStdString(),
                                 decision.reason.toStdString()));
-    if (mg::ai::localCompatibleCapabilities(!endpointIsLoopback(c.baseUrl)).requiresConsent && (!c.consent || !c.consent()))
+    // MG-486: model listing is a status action and gets no exemption: the same rule as a chat request.
+    if (mg::ai::consentRequired(mg::ai::ProviderKind::LocalCompatible, !endpointIsLoopback(c.baseUrl), c.consentPolicy, mg::ai::ProviderAction::ModelList) &&
+        (!c.consent || !c.consent()))
         return fail(makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination first; nothing was sent"));
     if (cancel.load()) return fail(makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
     QUrl url = decision.url;
