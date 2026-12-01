@@ -32,7 +32,7 @@ QString sourceCell(orch::FindingSource s) {
 AgentFindingsPanel::AgentFindingsPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent)
     : QWidget(parent), song_(&song), sessions_(&sessions) {
     setObjectName("agentFindingsPanel");
-    setAccessibleName(tr("Agent findings"));
+    setAccessibleName(tr("Role findings"));
     auto* root = new QVBoxLayout(this);
     table_ = new QTableWidget(0, 5, this);
     table_->setObjectName("agentFindingsTable");
@@ -58,7 +58,7 @@ AgentFindingsPanel::AgentFindingsPanel(ws::WorkspaceService& song, orch::Session
     root->addWidget(text_, 1);
     status_ = new QLabel(this);
     status_->setObjectName("agentFindingsStatus");
-    status_->setAccessibleDescription(tr("Agent findings status"));
+    status_->setAccessibleDescription(tr("Role findings status"));
     status_->setWordWrap(true);
     root->addWidget(status_);
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row, int, int, int) { showCaveats(row); });

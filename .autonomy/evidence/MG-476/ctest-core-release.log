@@ -1,0 +1,8 @@
+command: ctest --preset windows-msvc-core-release -R ^core.stage_history$ (exit 0)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa230ad7124b2003a/build/windows-msvc-core
+    Start 391: core.stage_history
+1/1 Test #391: core.stage_history ...............   Passed    0.02 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.06 sec

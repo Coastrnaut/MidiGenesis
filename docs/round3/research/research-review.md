@@ -402,6 +402,7 @@ them to be non-empty.
 | S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |
 | S853 | About merge conflicts (GitHub Docs) | official page | 2026-12-01 | MG-474 |
 | S854 | About pull request reviews (GitHub Docs) | official page | 2026-12-01 | MG-475 |
+| S855 | Event Sourcing pattern (Azure Architecture Center) | official page | 2026-12-01 | MG-476 |
 
 ## URL equivalences
 

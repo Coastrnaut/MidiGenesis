@@ -37,3 +37,12 @@ target_link_libraries(result_summaries_check PRIVATE mg_core)
 mg_apply_flags(result_summaries_check)
 add_test(NAME core.result_summaries COMMAND result_summaries_check)
 set_tests_properties(core.result_summaries PROPERTIES PASS_REGULAR_EXPRESSION "result_summaries_check: OK" TIMEOUT 300)
+
+# MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
+# recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
+# records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
+add_executable(stage_history_check core_standalone/stage_history_check.cpp)
+target_link_libraries(stage_history_check PRIVATE mg_core)
+mg_apply_flags(stage_history_check)
+add_test(NAME core.stage_history COMMAND stage_history_check)
+set_tests_properties(core.stage_history PROPERTIES PASS_REGULAR_EXPRESSION "stage_history_check: OK" TIMEOUT 300)
