@@ -20,14 +20,14 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 25; fully mitigated with tests: 23; open (planned work remains): 2.
+- Threats: 32; fully mitigated with tests: 30; open (planned work remains): 2.
 
 - Spoofing (S): 2
 - Tampering (T): 7
-- Repudiation (R): 2
-- Information disclosure (I): 4
-- Denial of service (D): 5
-- Elevation of privilege (E): 5
+- Repudiation (R): 3
+- Information disclosure (I): 7
+- Denial of service (D): 6
+- Elevation of privilege (E): 7
 
 ## Register
 
@@ -58,6 +58,13 @@ when every mitigation is implemented and cites a registered automated test.
 | T23 | T | supply-chain | build reproducibility | build definitions | The build silently fetches code from the network at configure time, or tracked files leak personal paths | low | medium | implemented |
 | T24 | R | prompts | reproducibility of results | generation requests | A generated result cannot be traced to the request, seed and engine that produced it | low | low | implemented |
 | T25 | I | secrets-logs | API keys of the owner's accounts | owner-managed plain-text key file (claude-api.txt, git-ignored) in the repository root | A plain-text key file is committed to git, or keys loaded from it leak into settings, logs, audit records, transcripts, exports or status texts | medium | high | implemented |
+| T26 | I | secrets-logs | provider conversation text kept in a workspace project | optional workspace transcripts (MG-491/MG-492) | Transcript text is stored in plaintext, readable by another Windows account, kept without the person's choice, or deleted together with musical work | medium | high | implemented |
+| T27 | I | filesystem | transcripts and credentials | portable archive, backup and project export | A shared archive, backup or export carries transcript text, transcript settings, keys or personal paths | medium | high | implemented |
+| T28 | E | provider-endpoints | user consent and network use | reopening a workspace project or resuming a task | Reopening, resuming or switching provider sends requests automatically or grants consent on the person's behalf | medium | high | implemented |
+| T29 | D | provider-endpoints | user money | provider requests across restarts and concurrent chains | Requests are charged twice after a crash or overspend a budget through concurrent chains | medium | high | implemented |
+| T30 | E | tool-calls | song state and the main branch | in-app role tools offered to Claude or a local model | A model offered tools changes the song directly, writes the main branch or calls a tool that was not offered | medium | high | implemented |
+| T31 | R | secrets-logs | accountability for provider exchanges in a project | workspace provider audit | Provider exchanges of a project cannot be traced to the result, or the audit holds prompt text or secrets | low | medium | implemented |
+| T32 | I | prompts | unshared parts of the song and project metadata | context sent with a role request | A request carries more than the selected tracks and bars: private tracks or regions, metadata, or raw media | medium | medium | implemented |
 
 ## Mitigations
 
@@ -182,6 +189,36 @@ when every mitigation is implemented and cites a registered automated test.
 - implemented: Git-ignore (claude-api.txt, *.keys.txt, *-api-keys.txt) enforced by the repository hygiene test, which fails when a key file is tracked or a tracked file contains a real-looking Anthropic key not marked fake; a negative control proves both failure modes (tests: `policy.repo_hygiene`, `policy.secret_scan_negative`)
 - implemented: Never logged: every loaded key is registered as a session secret and masked by redactSecrets and the MG-179 redactText whatever its prefix; failover and limit notices name e-mails only and never enter composition metadata (tests: `test_key_accounts::loadedKeysAreRedacted`, `test_key_file::redactSecretsMasksLoadedKeys`, `test_key_file_panel::studioFailsOverOnRejectedKey`, `core.key_accounts`)
 - implemented: No key switching on usage limits: only 401/403 move to the next account with a visible notice; 429, spend limits and 529 stop on the same account; all accounts rejected stops without a silent fallback to another key source (tests: `test_key_file::failoverOn401And403OverHttp`, `test_key_file::noFailoverOnRateLimitSpendLimitOrOverload`, `test_key_file::rateLimitRetriesStayOnTheSameAccount`, `test_key_file::credentialSourcePrecedence`, `test_key_file_panel::studioDoesNotSwitchOnRateLimit`)
+
+### T26: Transcript text is stored in plaintext, readable by another Windows account, kept without the person's choice, or deleted together with musical work
+
+- implemented: Transcripts are off by default; text is accepted only already redacted (re-redaction must change nothing) and only as ciphertext from a cipher bound to the current Windows user; without a working cipher nothing is stored (tests: `test_transcript_dpapi::failingCipherStoresNothing`, `test_transcript_dpapi::dpapiRoundTripAndForeignContexts`, `core.transcript_vault_standalone`)
+- implemented: Listing never decrypts; delete one, all or expired asks first and never touches versions, candidates, history or audit rows (tests: `test_transcript_controls::listAndDeleteWithoutDecrypting`, `test_transcript_controls::deletionKeepsSongCandidateHistoryAndAudit`, `test_transcript_controls::defaultsApplyAndAccessibility`)
+
+### T27: A shared archive, backup or export carries transcript text, transcript settings, keys or personal paths
+
+- implemented: Archives and backups scrub the export-excluded transcript tables unless the person chooses otherwise; a protected archive keeps ciphertext only; archives hold no secrets or paths (tests: `test_workspace_portable_transcripts::defaultArchiveCarriesNoTranscript`, `test_workspace_portable_transcripts::protectedArchiveKeepsCiphertextOnly`, `test_transcript_controls::exportExclusionRule`, `test_workspace_backup::readOnlyOpenerAndTranscriptOptIn`, `test_workspace_archive::noSecretsOrPaths`)
+
+### T28: Reopening, resuming or switching provider sends requests automatically or grants consent on the person's behalf
+
+- implemented: Reopen and recovery send nothing; a resumed tool loop replays saved answers; only the consent dialog grants consent; switching provider needs a successful consent check (tests: `test_consent_gate::resumeNeverReauthorizes`, `test_consent_gate::revocationIsFinalEvenAfterRegrant`, `test_resume_routing_sqlite::toolLoopResumesAfterReopenAtEveryPoint`, `core.resume_routing_standalone`)
+
+### T29: Requests are charged twice after a crash or overspend a budget through concurrent chains
+
+- implemented: Every attempt reserves its worst case in the workspace ledger before sending; interrupted attempts stay charged as uncertain; an unknown outcome is re-sent only after the person acknowledges a possible duplicate charge (tests: `test_provider_budget_sqlite::twoHandlesCannotOverspend`, `test_provider_budget_sqlite::interruptedAttemptsRecoverAsUncertain`, `test_resume_routing_sqlite::linkedChargeSurvivesReopen`, `core.resume_routing_standalone`)
+
+### T30: A model offered tools changes the song directly, writes the main branch or calls a tool that was not offered
+
+- implemented: Each role gets a curated read/analyze/propose set (at most 20 strict tools); propose only stores a candidate on a draft branch; tools not offered never run; a changed main head stops the run (tests: `test_mcp_role_tools::toolLoopStagesProposalOnly`, `test_mcp_role_tools::notOfferedToolNeverRuns`, `test_mcp_role_tools::mainChangedGuardStopsTheRun`, `test_mcp_role_tools::allRoleSetsValidate`)
+- implemented: The workspace service refuses agent commits to main, approvals and lock changes by agents (tests: `core.workspace_service_standalone`, `core.mcp_song_workspace_standalone`)
+
+### T31: Provider exchanges of a project cannot be traced to the result, or the audit holds prompt text or secrets
+
+- implemented: Append-only, hash-only audit rows per exchange linked to the exact stored result; no prompt, answer, key, e-mail or path (tests: `test_provider_audit_sqlite::auditSurvivesRestartAndLinksExactResult`, `test_provider_audit_sqlite::candidateLink`, `core.provider_audit_standalone`)
+
+### T32: A request carries more than the selected tracks and bars: private tracks or regions, metadata, or raw media
+
+- implemented: Scoped context carries only the selection; wider context is summaries only and off by default; private tracks and regions are never shared; raw media is refused before sending (tests: `test_context_minimization::onlySelectionShared`, `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::metadataTitleAndNamesNeverByDefault`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter`)
 
 ## Open risks
 
