@@ -12,8 +12,8 @@
   "os": "Windows 11 Version 26H2 (kernel 10.0.26300)",
   "platform": "offscreen",
   "qt_version": "6.11.1",
-  "source_revision": "bedceb0",
-  "date": "2026-11-30"
+  "source_revision": "34fe5d0a",
+  "date": "2026-12-01"
  },
  "ceilings": {
   "plan_run_ms": 30000,
@@ -45,16 +45,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    1137.8,
-    901.3,
-    977.3,
-    963,
-    983.5,
-    1069,
-    1076.3,
-    1039.5,
-    955.5,
-    938.5
+    337.7,
+    218.1,
+    180.6,
+    852.9,
+    202.4,
+    632,
+    236.1,
+    199.1,
+    234,
+    200.6
    ],
    "errors": [],
    "evidence": "2905 notes composed; transport started without an audio device; project 'song' saved and reloaded",
@@ -62,16 +62,16 @@
    "level": "novice",
    "outcome": "completed",
    "setup_ms": [
-    94.2,
-    89.5,
-    69,
-    75,
-    73.8,
-    80.1,
-    80.5,
-    92.3,
-    89.3,
-    67.5
+    1832,
+    127.7,
+    127.5,
+    160.6,
+    544.3,
+    145.9,
+    114.8,
+    158.1,
+    166.6,
+    170.1
    ],
    "steps": [
     {
@@ -402,17 +402,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 901.3,
-    "median": 980.4,
-    "max": 1137.8,
-    "stdev": 69.7
+    "min": 180.6,
+    "median": 226.1,
+    "max": 852.9,
+    "stdev": 216.3
    },
    "setup_timing": {
     "samples": 10,
-    "min": 67.5,
-    "median": 80.3,
-    "max": 94.2,
-    "stdev": 9.3
+    "min": 114.8,
+    "median": 159.3,
+    "max": 1832,
+    "stdev": 506.8
    },
    "klm": {
     "seconds": 27.0,
@@ -428,16 +428,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    3270.1,
-    4625,
-    3246.2,
-    3140.9,
-    3452.9,
-    3453,
-    6279.1,
-    5711.1,
-    6213.5,
-    4537.8
+    321.4,
+    291,
+    354.6,
+    273.5,
+    294.6,
+    273.3,
+    277.2,
+    758,
+    244.8,
+    274.8
    ],
    "errors": [],
    "evidence": "4093 notes composed; transport started without an audio device; project 'song' saved and reloaded",
@@ -445,16 +445,16 @@
    "level": "experienced",
    "outcome": "completed",
    "setup_ms": [
-    71.3,
-    80.3,
-    99.1,
-    116.9,
-    107.9,
-    107.1,
-    61.3,
-    62.6,
-    59.1,
-    65.1
+    136.8,
+    147.4,
+    149.1,
+    169.6,
+    139.7,
+    141.2,
+    156.6,
+    206.8,
+    1635.9,
+    95.2
    ],
    "steps": [
     {
@@ -639,17 +639,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 3140.9,
-    "median": 3995.4,
-    "max": 6279.1,
-    "stdev": 1208.1
+    "min": 244.8,
+    "median": 284.1,
+    "max": 758,
+    "stdev": 143.4
    },
    "setup_timing": {
     "samples": 10,
-    "min": 59.1,
-    "median": 75.8,
-    "max": 116.9,
-    "stdev": 21.3
+    "min": 95.2,
+    "median": 148.2,
+    "max": 1635.9,
+    "stdev": 446.8
    },
    "klm": {
     "seconds": 19.7,
@@ -665,16 +665,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    527.7,
-    555.2,
-    720.6,
-    614.1,
-    829.5,
-    758.6,
-    663.1,
-    787.9,
-    558.1,
-    702.8
+    726.9,
+    969,
+    948.6,
+    795.3,
+    922.6,
+    971.7,
+    954.2,
+    980.4,
+    1052.6,
+    920
    ],
    "errors": [],
    "evidence": "second track active in the roll; note added; chord B -> Dm; playback started; undo restored B",
@@ -682,16 +682,16 @@
    "level": "novice",
    "outcome": "completed",
    "setup_ms": [
-    154.2,
-    157,
-    185.8,
-    238.2,
-    227.2,
-    232.3,
-    169.7,
-    213.7,
-    216,
-    199.6
+    163.3,
+    205.4,
+    162.6,
+    145.1,
+    118,
+    155.5,
+    151.2,
+    150,
+    165.4,
+    148.4
    ],
    "steps": [
     {
@@ -878,17 +878,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 527.7,
-    "median": 683.0,
-    "max": 829.5,
-    "stdev": 100.0
+    "min": 726.9,
+    "median": 951.4,
+    "max": 1052.6,
+    "stdev": 90.0
    },
    "setup_timing": {
     "samples": 10,
-    "min": 154.2,
-    "median": 206.6,
-    "max": 238.2,
-    "stdev": 29.6
+    "min": 118,
+    "median": 153.3,
+    "max": 205.4,
+    "stdev": 20.7
    },
    "klm": {
     "seconds": 17.22,
@@ -904,16 +904,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    653.5,
-    621.3,
-    628.1,
-    608.6,
-    545.6,
-    735.2,
-    540.1,
-    605.2,
-    564.7,
-    494.3
+    1007.7,
+    927.7,
+    930.7,
+    1113.5,
+    964.1,
+    940.3,
+    895.3,
+    930.9,
+    887.5,
+    938.3
    ],
    "errors": [],
    "evidence": "second track active in the roll; note added; playback started; undo removed the note",
@@ -921,16 +921,16 @@
    "level": "experienced",
    "outcome": "completed",
    "setup_ms": [
-    200.8,
-    170.5,
-    184.4,
-    176.1,
-    188.8,
-    219.8,
-    196.2,
-    194.6,
-    364.3,
-    430.4
+    130,
+    921.9,
+    165.3,
+    150.3,
+    163.7,
+    141.2,
+    154,
+    137.7,
+    145.8,
+    157.8
    ],
    "steps": [
     {
@@ -1059,17 +1059,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 494.3,
-    "median": 606.9,
-    "max": 735.2,
-    "stdev": 64.4
+    "min": 887.5,
+    "median": 934.6,
+    "max": 1113.5,
+    "stdev": 62.0
    },
    "setup_timing": {
     "samples": 10,
-    "min": 170.5,
-    "median": 195.4,
-    "max": 430.4,
-    "stdev": 84.7
+    "min": 130,
+    "median": 152.2,
+    "max": 921.9,
+    "stdev": 232.0
    },
    "klm": {
     "seconds": 8.84,
@@ -1085,16 +1085,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    194.4,
-    168.3,
-    196.1,
-    189.8,
-    194.7,
-    177.4,
-    181.6,
-    177.7,
-    186.5,
-    184.8
+    133.2,
+    129.4,
+    121.4,
+    127,
+    122.6,
+    127,
+    121.2,
+    119.9,
+    110.6,
+    130.2
    ],
    "errors": [],
    "evidence": "4 proposals; the compared revised proposal was approved as one undo step (undo available: yes)",
@@ -1102,16 +1102,16 @@
    "level": "novice",
    "outcome": "completed",
    "setup_ms": [
-    152.1,
-    130,
-    140.8,
-    228.8,
-    150.6,
-    135.7,
-    146.8,
-    137.1,
-    148.3,
-    144
+    150.1,
+    972.6,
+    146,
+    143.1,
+    148.4,
+    152.2,
+    148.1,
+    136.6,
+    150.5,
+    148.7
    ],
    "steps": [
     {
@@ -1161,7 +1161,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBBKK",
      "id": "N2",
@@ -1189,7 +1189,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N3",
@@ -1245,7 +1245,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N5",
@@ -1273,7 +1273,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N6",
@@ -1301,7 +1301,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N7",
@@ -1329,7 +1329,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N8",
@@ -1357,7 +1357,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBBKKK",
      "id": "N9",
@@ -1414,7 +1414,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N11",
@@ -1442,7 +1442,7 @@
       "hidden": false,
       "shortcut": false,
       "via_menu": true,
-      "visible": true
+      "visible": false
      },
      "gestures": "PBB",
      "id": "N12",
@@ -1466,17 +1466,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 168.3,
-    "median": 185.7,
-    "max": 196.1,
-    "stdev": 8.6
+    "min": 110.6,
+    "median": 124.8,
+    "max": 133.2,
+    "stdev": 6.2
    },
    "setup_timing": {
     "samples": 10,
-    "min": 130,
-    "median": 145.4,
-    "max": 228.8,
-    "stdev": 26.6
+    "min": 136.6,
+    "median": 148.6,
+    "max": 972.6,
+    "stdev": 247.7
    },
    "klm": {
     "seconds": 31.9,
@@ -1492,16 +1492,16 @@
   {
    "assists": 1,
    "elapsed_ms": [
-    141.9,
-    117.2,
-    133.3,
-    128.7,
-    130.3,
-    133,
-    121.9,
-    130,
-    130.3,
-    129.2
+    87.9,
+    85.9,
+    92.6,
+    69.2,
+    85.5,
+    93.8,
+    55.8,
+    66.1,
+    90.3,
+    96.6
    ],
    "errors": [],
    "evidence": "4 proposals; the compared selected proposal was approved as one undo step (undo available: yes)",
@@ -1509,16 +1509,16 @@
    "level": "experienced",
    "outcome": "completed",
    "setup_ms": [
-    140.9,
-    125.3,
-    130.3,
-    126.5,
-    131.9,
-    133.8,
-    216.3,
-    132.9,
-    129.9,
-    137.2
+    132.4,
+    133.9,
+    122.7,
+    123.3,
+    116.9,
+    123.2,
+    490.5,
+    81.6,
+    98.4,
+    138.1
    ],
    "steps": [
     {
@@ -1703,17 +1703,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 117.2,
-    "median": 130.2,
-    "max": 141.9,
-    "stdev": 6.3
+    "min": 55.8,
+    "median": 86.9,
+    "max": 96.6,
+    "stdev": 13.0
    },
    "setup_timing": {
     "samples": 10,
-    "min": 125.3,
-    "median": 132.4,
-    "max": 216.3,
-    "stdev": 25.6
+    "min": 81.6,
+    "median": 123.2,
+    "max": 490.5,
+    "stdev": 112.6
    },
    "klm": {
     "seconds": 15.0,
@@ -1729,16 +1729,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    185.8,
-    175.8,
-    189.4,
-    372.5,
-    170.6,
-    299.8,
-    329.1,
-    191.5,
-    396.4,
-    161
+    151.7,
+    148.4,
+    327.6,
+    148.5,
+    143.3,
+    273.8,
+    204.5,
+    145.7,
+    115.7,
+    145.4
    ],
    "errors": [],
    "evidence": "Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`The lead composer's plan is staged: approve or reject it to continue.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed",
@@ -1746,16 +1746,16 @@
    "level": "novice",
    "outcome": "not_possible",
    "setup_ms": [
-    138.6,
-    132,
-    122,
-    133.5,
-    124.8,
-    123.6,
+    130.8,
+    118.8,
+    141.4,
+    85.5,
+    127.2,
+    150.2,
     123.1,
-    120.4,
-    128,
-    122.6
+    128.6,
+    98.1,
+    98
    ],
    "steps": [
     {
@@ -1913,17 +1913,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 161,
-    "median": 190.4,
-    "max": 396.4,
-    "stdev": 87.2
+    "min": 115.7,
+    "median": 148.4,
+    "max": 327.6,
+    "stdev": 64.7
    },
    "setup_timing": {
     "samples": 10,
-    "min": 120.4,
-    "median": 124.2,
-    "max": 138.6,
-    "stdev": 5.7
+    "min": 85.5,
+    "median": 125.2,
+    "max": 150.2,
+    "stdev": 19.4
    },
    "klm": {
     "seconds": 11.3,
@@ -1939,16 +1939,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    170,
-    167,
-    157.9,
-    254.4,
-    172.2,
-    391.3,
-    424.3,
-    319.7,
-    161.5,
-    158.4
+    85.8,
+    103.5,
+    84.2,
+    84.9,
+    83.6,
+    78.9,
+    241.2,
+    75.4,
+    111.5,
+    94.2
    ],
    "errors": [],
    "evidence": "Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`Session completed (offline): 0 change(s) await your approval.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed",
@@ -1956,16 +1956,16 @@
    "level": "experienced",
    "outcome": "not_possible",
    "setup_ms": [
-    155.6,
-    540.2,
-    147,
-    166,
-    158.1,
-    172.5,
-    160.5,
-    140.2,
-    138.3,
-    138.2
+    95.6,
+    110.1,
+    95.3,
+    89,
+    95.7,
+    78.8,
+    88.4,
+    92.3,
+    80.8,
+    110.1
    ],
    "steps": [
     {
@@ -2038,17 +2038,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 157.9,
-    "median": 171.1,
-    "max": 424.3,
-    "stdev": 98.9
+    "min": 75.4,
+    "median": 85.3,
+    "max": 241.2,
+    "stdev": 46.8
    },
    "setup_timing": {
     "samples": 10,
-    "min": 138.2,
-    "median": 156.8,
-    "max": 540.2,
-    "stdev": 116.7
+    "min": 78.8,
+    "median": 93.8,
+    "max": 110.1,
+    "stdev": 9.9
    },
    "klm": {
     "seconds": 5.0,
@@ -2064,16 +2064,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    584.9,
-    127,
-    633.2,
-    124.3,
-    401.9,
-    103.5,
-    123.3,
-    123,
-    124.4,
-    107
+    75.2,
+    56.8,
+    69.6,
+    55.8,
+    56.8,
+    61.2,
+    58.1,
+    62.6,
+    57,
+    52.1
    ],
    "errors": [],
    "evidence": "recovered score equals the journaled score (1035 notes); saved as 'song'",
@@ -2221,10 +2221,10 @@
    },
    "timing": {
     "samples": 10,
-    "min": 103.5,
-    "median": 124.3,
-    "max": 633.2,
-    "stdev": 200.7
+    "min": 52.1,
+    "median": 57.5,
+    "max": 75.2,
+    "stdev": 6.6
    },
    "setup_timing": {
     "samples": 10,
@@ -2247,16 +2247,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    187.1,
-    124.9,
-    122.9,
-    121.1,
-    126.5,
-    122.9,
-    123,
-    207.6,
-    109.4,
-    105.3
+    66.6,
+    68.2,
+    68.5,
+    82.3,
+    77.7,
+    63.4,
+    62.2,
+    61.1,
+    56.9,
+    69.2
    ],
    "errors": [],
    "evidence": "recovered score equals the journaled score (1035 notes); saved as 'song'",
@@ -2374,10 +2374,10 @@
    },
    "timing": {
     "samples": 10,
-    "min": 105.3,
-    "median": 123.0,
-    "max": 207.6,
-    "stdev": 32.1
+    "min": 56.9,
+    "median": 67.4,
+    "max": 82.3,
+    "stdev": 7.3
    },
    "setup_timing": {
     "samples": 10,
@@ -2400,16 +2400,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    68.6,
-    62.9,
-    56.1,
-    57.5,
-    61.9,
-    97.2,
-    65.4,
-    69.4,
-    68.9,
-    60.1
+    34.5,
+    30.4,
+    29.3,
+    47.5,
+    35.5,
+    32.3,
+    31.7,
+    44.2,
+    37.4,
+    30.8
    ],
    "errors": [],
    "evidence": "folder 'Untitled' (from the song title) holds 7 MIDI files",
@@ -2417,16 +2417,16 @@
    "level": "novice",
    "outcome": "completed",
    "setup_ms": [
-    123,
-    123.2,
-    126,
-    126.3,
-    123.4,
-    123.5,
-    174.3,
-    124.7,
-    131.2,
-    122.1
+    83.6,
+    78.2,
+    78.2,
+    81,
+    677,
+    79.1,
+    77.5,
+    103.1,
+    88.9,
+    86.3
    ],
    "steps": [
     {
@@ -2527,17 +2527,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 56.1,
-    "median": 64.2,
-    "max": 97.2,
-    "stdev": 11.1
+    "min": 29.3,
+    "median": 33.4,
+    "max": 47.5,
+    "stdev": 5.8
    },
    "setup_timing": {
     "samples": 10,
-    "min": 122.1,
-    "median": 124.1,
-    "max": 174.3,
-    "stdev": 15.0
+    "min": 77.5,
+    "median": 82.3,
+    "max": 677,
+    "stdev": 178.1
    },
    "klm": {
     "seconds": 6.3,
@@ -2553,16 +2553,16 @@
   {
    "assists": 0,
    "elapsed_ms": [
-    63.1,
-    70.8,
-    70.9,
-    129.9,
-    74.7,
-    59.3,
-    71.3,
-    72,
-    67.8,
-    70.8
+    34.7,
+    92.8,
+    42.2,
+    44.8,
+    36.6,
+    36.4,
+    35.8,
+    34.9,
+    47.6,
+    33.9
    ],
    "errors": [],
    "evidence": "folder 'Untitled' (from the song title) holds 7 MIDI files",
@@ -2570,16 +2570,16 @@
    "level": "experienced",
    "outcome": "completed",
    "setup_ms": [
-    123.2,
-    130.6,
-    128.9,
-    130.6,
-    125.6,
-    125.4,
-    128.2,
-    128.4,
-    132.6,
-    129.1
+    83.4,
+    80.4,
+    394.6,
+    111.5,
+    100.9,
+    103.1,
+    91.1,
+    115.8,
+    97.1,
+    107.8
    ],
    "steps": [
     {
@@ -2653,17 +2653,17 @@
    },
    "timing": {
     "samples": 10,
-    "min": 59.3,
-    "median": 70.8,
-    "max": 129.9,
-    "stdev": 18.8
+    "min": 33.9,
+    "median": 36.5,
+    "max": 92.8,
+    "stdev": 16.9
    },
    "setup_timing": {
     "samples": 10,
-    "min": 123.2,
-    "median": 128.7,
-    "max": 132.6,
-    "stdev": 2.7
+    "min": 80.4,
+    "median": 102.0,
+    "max": 394.6,
+    "stdev": 89.3
    },
    "klm": {
     "seconds": 5.34,

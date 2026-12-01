@@ -118,7 +118,7 @@ int checkCleanAndInterrupted() {
     World v;
     CHECK(v.open());
     SessionService sessions(v.store);
-    mg::orch::SessionConfig cfg;
+    mg::orch::DurableSessionConfig cfg;
     cfg.branch = "main";
     auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
     CHECK(created.ok());
@@ -142,7 +142,7 @@ int checkCrashAndRecover() {
     CHECK(w.checkpoints->setDraft("mgl.source", "MGL 1").ok());
     CHECK(w.checkpoints->tick(10000).ok());  // the timer checkpoint holds the draft
     SessionService sessions(w.store);
-    mg::orch::SessionConfig cfg;
+    mg::orch::DurableSessionConfig cfg;
     cfg.branch = "main";
     auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
     CHECK(created.ok());

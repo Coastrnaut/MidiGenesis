@@ -18,10 +18,10 @@ ws::TaskStatus storeStatusOf(TaskState s) { return ws::taskStatusFromName(worksp
 
 Error fail(const char* code, std::string message) { return Error{code, std::move(message)}; }
 
-constexpr SessionStage kStages[] = {SessionStage::Plan,   SessionStage::Foundation, SessionStage::Sections, SessionStage::Arrangement,
-                                    SessionStage::Review, SessionStage::Approval,   SessionStage::Done};
+constexpr DurableSessionStage kStages[] = {DurableSessionStage::Plan,   DurableSessionStage::Foundation, DurableSessionStage::Sections, DurableSessionStage::Arrangement,
+                                    DurableSessionStage::Review, DurableSessionStage::Approval,   DurableSessionStage::Done};
 
-int stageIndex(SessionStage s) {
+int stageIndex(DurableSessionStage s) {
     for (int i = 0; i < 7; ++i)
         if (kStages[i] == s) return i;
     return 0;
@@ -48,10 +48,10 @@ std::optional<TaskRegion> regionFrom(const Json& j) {
     return r;
 }
 
-std::string policyJson(SessionStage stage, int checkpointSeconds, int maxRevisionRounds, std::uint64_t seed) {
+std::string policyJson(DurableSessionStage stage, int checkpointSeconds, int maxRevisionRounds, std::uint64_t seed) {
     Json j = Json::object();
     j["schema"] = Json(kSessionPolicySchema);
-    j["stage"] = Json(sessionStageName(stage));
+    j["stage"] = Json(durableSessionStageName(stage));
     j["checkpointSeconds"] = Json(checkpointSeconds);
     j["maxRevisionRounds"] = Json(maxRevisionRounds);
     j["seed"] = Json(static_cast<std::int64_t>(seed));
@@ -78,7 +78,7 @@ std::optional<TaskTransition> transitionFrom(const Json& j) {
 
 bool sessionActorOk(const TaskActor& a) { return a.kind != TaskActorKind::Agent; }
 
-Status validateConfig(const SessionConfig& c) {
+Status validateConfig(const DurableSessionConfig& c) {
     if (c.brief.size() > kMaxBriefBytes) return fail("orch.session.config", "the brief is limited to 16 KiB");
     if (c.checkpointSeconds < 1 || c.checkpointSeconds > 3600) return fail("orch.session.config", "checkpoint seconds must be 1..3600");
     if (c.maxRevisionRounds < 0 || c.maxRevisionRounds > 10) return fail("orch.session.config", "revision rounds must be 0..10");
@@ -114,22 +114,22 @@ ws::EventRecord event(ws::IdGenerator& ids, std::string kind, std::string subjec
 
 }  // namespace
 
-std::string_view sessionStageName(SessionStage s) {
+std::string_view durableSessionStageName(DurableSessionStage s) {
     switch (s) {
-        case SessionStage::Plan: return "plan";
-        case SessionStage::Foundation: return "foundation";
-        case SessionStage::Sections: return "sections";
-        case SessionStage::Arrangement: return "arrangement";
-        case SessionStage::Review: return "review";
-        case SessionStage::Approval: return "approval";
-        case SessionStage::Done: return "done";
+        case DurableSessionStage::Plan: return "plan";
+        case DurableSessionStage::Foundation: return "foundation";
+        case DurableSessionStage::Sections: return "sections";
+        case DurableSessionStage::Arrangement: return "arrangement";
+        case DurableSessionStage::Review: return "review";
+        case DurableSessionStage::Approval: return "approval";
+        case DurableSessionStage::Done: return "done";
     }
     return "plan";
 }
 
-std::optional<SessionStage> sessionStageFromName(std::string_view name) {
+std::optional<DurableSessionStage> durableSessionStageFromName(std::string_view name) {
     for (auto s : kStages)
-        if (sessionStageName(s) == name) return s;
+        if (durableSessionStageName(s) == name) return s;
     return std::nullopt;
 }
 
@@ -152,7 +152,7 @@ Result<SessionView> loadSessionFrom(ws::StoreReader& reader, const ws::SessionId
     v.record = *rec.value();
     auto policy = Json::parse(v.record.policy);
     if (!policy.ok() || policy.value()["schema"].asString() != kSessionPolicySchema) return fail("orch.session.corrupt", "session policy is unreadable");
-    auto stage = sessionStageFromName(policy.value()["stage"].asString());
+    auto stage = durableSessionStageFromName(policy.value()["stage"].asString());
     if (!stage) return fail("orch.session.corrupt", "unknown session stage");
     v.stage = *stage;
     v.checkpointSeconds = static_cast<int>(policy.value()["checkpointSeconds"].asInt());
@@ -236,7 +236,7 @@ SessionService::SessionService(ws::WorkspaceStore& store, ws::IdGenerator& ids, 
 
 ws::UtcTime SessionService::now() const { return clock_ ? clock_() : ws::utcNow(); }
 
-Result<SessionView> SessionService::create(const SessionConfig& config, const TaskGraph& plan, const TaskActor& actor) {
+Result<SessionView> SessionService::create(const DurableSessionConfig& config, const TaskGraph& plan, const TaskActor& actor) {
     if (!sessionActorOk(actor)) return fail("orch.session.actor", "only the user or the system may start a session");
     if (auto s = validateConfig(config); !s.ok()) return s.error();
     auto tx = store_->write();
@@ -389,7 +389,7 @@ Status writeSession(ws::StoreTransaction& t, ws::IdGenerator& ids, SessionView& 
 }
 }  // namespace
 
-Status SessionService::setStage(const ws::SessionId& id, SessionStage stage, const TaskActor& actor) {
+Status SessionService::setStage(const ws::SessionId& id, DurableSessionStage stage, const TaskActor& actor) {
     if (!sessionActorOk(actor)) return fail("orch.session.actor", "agents cannot change the session stage");
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
@@ -401,9 +401,9 @@ Status SessionService::setStage(const ws::SessionId& id, SessionStage stage, con
     if (stage == v.stage) return okStatus();
     if (actor.kind == TaskActorKind::System && stageIndex(stage) != stageIndex(v.stage) + 1)
         return fail("orch.session.stage", "the system advances the stage one step at a time");
-    const std::string from(sessionStageName(v.stage));
+    const std::string from(durableSessionStageName(v.stage));
     v.record.policy = policyJson(stage, v.checkpointSeconds, v.maxRevisionRounds, v.seed);
-    if (auto s = writeSession(t, *ids_, v, "session.stage", from, std::string(sessionStageName(stage)), actor, {}, now()); !s.ok()) return s;
+    if (auto s = writeSession(t, *ids_, v, "session.stage", from, std::string(durableSessionStageName(stage)), actor, {}, now()); !s.ok()) return s;
     return t.commit();
 }
 

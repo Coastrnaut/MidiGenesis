@@ -29,18 +29,18 @@ inline constexpr const char* kSessionPolicySchema = "mg.session/1";
 inline constexpr const char* kTaskPlanSchema = "mg.task.plan/1";
 inline constexpr std::size_t kMaxBriefBytes = 16384;
 
-enum class SessionStage { Plan, Foundation, Sections, Arrangement, Review, Approval, Done };
-std::string_view sessionStageName(SessionStage s);  // plan | foundation | sections | arrangement | review | approval | done
-std::optional<SessionStage> sessionStageFromName(std::string_view name);
+enum class DurableSessionStage { Plan, Foundation, Sections, Arrangement, Review, Approval, Done };
+std::string_view durableSessionStageName(DurableSessionStage s);  // plan | foundation | sections | arrangement | review | approval | done
+std::optional<DurableSessionStage> durableSessionStageFromName(std::string_view name);
 
-struct SessionConfig {
+struct DurableSessionConfig {
     ws::SessionMode mode = ws::SessionMode::Guided;
     std::string branch;  // branch name or "brn_" id
     std::string brief;   // the user's musical brief, <= 16 KiB, stored locally as a brief blob
     int checkpointSeconds = 10;  // 1..3600
     int maxRevisionRounds = 2;   // 0..10
     std::uint64_t seed = 1;
-    SessionStage stage = SessionStage::Plan;
+    DurableSessionStage stage = DurableSessionStage::Plan;
 };
 
 struct SessionTaskView {
@@ -60,7 +60,7 @@ struct SessionTaskView {
 
 struct SessionView {
     ws::WorkspaceSessionRecord record;
-    SessionStage stage = SessionStage::Plan;
+    DurableSessionStage stage = DurableSessionStage::Plan;
     int checkpointSeconds = 10;
     int maxRevisionRounds = 2;
     std::uint64_t seed = 1;
@@ -86,7 +86,7 @@ public:
     // One transaction: brief blob, session row, every planned task (queue = topological order, all queued, base
     // revision = branch head), dependencies and a session.created event. Errors: orch.session.config,
     // orch.session.branch, orch.session.actor (agents cannot create sessions), ws.store.*.
-    Result<SessionView> create(const SessionConfig& config, const TaskGraph& plan, const TaskActor& actor);
+    Result<SessionView> create(const DurableSessionConfig& config, const TaskGraph& plan, const TaskActor& actor);
     // Reconstructs from durable records. Errors: orch.session.not_found, orch.session.corrupt, ws.store.*.
     Result<SessionView> load(const ws::SessionId& id);
     Result<std::vector<ws::WorkspaceSessionRecord>> list();
@@ -98,7 +98,7 @@ public:
     // running), orch.session.stale, ws.store.*.
     Status markDispatchIntent(const ws::TaskId& task, std::uint32_t expectedCount);
 
-    Status setStage(const ws::SessionId& id, SessionStage stage, const TaskActor& actor);      // orch.session.stage / actor
+    Status setStage(const ws::SessionId& id, DurableSessionStage stage, const TaskActor& actor);      // orch.session.stage / actor
     Status setMode(const ws::SessionId& id, ws::SessionMode mode, const TaskActor& actor);     // user only; main needs guided
     Status pause(const ws::SessionId& id, const TaskActor& actor);                             // user only, from active
     Status resume(const ws::SessionId& id, const TaskActor& actor);                            // user only, from paused/interrupted

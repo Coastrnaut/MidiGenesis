@@ -82,3 +82,11 @@ target_link_libraries(arrangement_integration_check PRIVATE mg_core)
 mg_apply_flags(arrangement_integration_check)
 add_test(NAME core.arrangement_integration COMMAND arrangement_integration_check)
 set_tests_properties(core.arrangement_integration PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_integration_check: OK" TIMEOUT 600)
+
+# MG-531: accessible arrangement - parity table complete, every track x section cell names exactly the stored overlay
+# items (or none / no workspace), stale marking, full listing, bar-cursor start and clamping; read-only.
+add_executable(accessible_arrangement_check core_standalone/accessible_arrangement_check.cpp)
+target_link_libraries(accessible_arrangement_check PRIVATE mg_core)
+mg_apply_flags(accessible_arrangement_check)
+add_test(NAME core.accessible_arrangement COMMAND accessible_arrangement_check)
+set_tests_properties(core.accessible_arrangement PROPERTIES PASS_REGULAR_EXPRESSION "accessible_arrangement_check: OK" TIMEOUT 300)

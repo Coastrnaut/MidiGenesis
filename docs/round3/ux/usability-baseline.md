@@ -26,26 +26,26 @@ Scripted replay of the MG-303 journeys on the real studio window (offscreen) wit
 | compiler | MSVC 195136260 |
 | qt_version | 6.11.1 |
 | platform | offscreen |
-| source_revision | bedceb0 |
-| date | 2026-11-30 |
+| source_revision | 34fe5d0a |
+| date | 2026-12-01 |
 | runs per plan | 10 |
 
 ## Summary
 
 | Journey | Level | Outcome | Steps | Primary | Clicks | Command keys | Text keys | Dialogs | Assists | Median ms | Min ms | Max ms | Stdev ms | KLM s (model) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| J1 First song | novice | completed | 11 | 6 | 10 | 1 | 19 | 2 | 0 | 980.4 | 901.3 | 1137.8 | 69.7 | 27.0 |
-| J1 First song | experienced | completed | 6 | 5 | 3 | 4 | 19 | 2 | 0 | 3995.4 | 3140.9 | 6279.1 | 1208.1 | 19.7 |
-| J2 Edit | novice | completed | 6 | 5 | 8 | 1 | 2 | 0 | 0 | 683.0 | 527.7 | 829.5 | 100.0 | 17.22 |
-| J2 Edit | experienced | completed | 4 | 4 | 3 | 2 | 0 | 0 | 0 | 606.9 | 494.3 | 735.2 | 64.4 | 8.84 |
-| J3 Revise | novice | completed | 12 | 10 | 13 | 1 | 2 | 0 | 0 | 185.7 | 168.3 | 196.1 | 8.6 | 31.9 |
-| J3 Revise | experienced | completed | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 130.2 | 117.2 | 141.9 | 6.3 | 15.0 |
-| J4 Pause and resume | novice | not_possible | 5 | 4 | 5 | 0 | 0 | 0 | 0 | 190.4 | 161 | 396.4 | 87.2 | 11.3 |
-| J4 Pause and resume | experienced | not_possible | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 171.1 | 157.9 | 424.3 | 98.9 | 5.0 |
-| J5 Recover | novice | completed | 4 | 3 | 4 | 1 | 4 | 2 | 0 | 124.3 | 103.5 | 633.2 | 200.7 | 10.6 |
-| J5 Recover | experienced | completed | 3 | 3 | 2 | 2 | 4 | 2 | 0 | 123.0 | 105.3 | 207.6 | 32.1 | 9.36 |
-| J6 Export | novice | completed | 3 | 2 | 3 | 0 | 0 | 1 | 0 | 64.2 | 56.1 | 97.2 | 11.1 | 6.3 |
-| J6 Export | experienced | completed | 2 | 2 | 1 | 2 | 0 | 1 | 0 | 70.8 | 59.3 | 129.9 | 18.8 | 5.34 |
+| J1 First song | novice | completed | 11 | 6 | 10 | 1 | 19 | 2 | 0 | 226.1 | 180.6 | 852.9 | 216.3 | 27.0 |
+| J1 First song | experienced | completed | 6 | 5 | 3 | 4 | 19 | 2 | 0 | 284.1 | 244.8 | 758 | 143.4 | 19.7 |
+| J2 Edit | novice | completed | 6 | 5 | 8 | 1 | 2 | 0 | 0 | 951.4 | 726.9 | 1052.6 | 90.0 | 17.22 |
+| J2 Edit | experienced | completed | 4 | 4 | 3 | 2 | 0 | 0 | 0 | 934.6 | 887.5 | 1113.5 | 62.0 | 8.84 |
+| J3 Revise | novice | completed | 12 | 10 | 13 | 1 | 2 | 0 | 0 | 124.8 | 110.6 | 133.2 | 6.2 | 31.9 |
+| J3 Revise | experienced | completed | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 86.9 | 55.8 | 96.6 | 13.0 | 15.0 |
+| J4 Pause and resume | novice | not_possible | 5 | 4 | 5 | 0 | 0 | 0 | 0 | 148.4 | 115.7 | 327.6 | 64.7 | 11.3 |
+| J4 Pause and resume | experienced | not_possible | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 85.3 | 75.4 | 241.2 | 46.8 | 5.0 |
+| J5 Recover | novice | completed | 4 | 3 | 4 | 1 | 4 | 2 | 0 | 57.5 | 52.1 | 75.2 | 6.6 | 10.6 |
+| J5 Recover | experienced | completed | 3 | 3 | 2 | 2 | 4 | 2 | 0 | 67.4 | 56.9 | 82.3 | 7.3 | 9.36 |
+| J6 Export | novice | completed | 3 | 2 | 3 | 0 | 0 | 1 | 0 | 33.4 | 29.3 | 47.5 | 5.8 | 6.3 |
+| J6 Export | experienced | completed | 2 | 2 | 1 | 2 | 0 | 1 | 0 | 36.5 | 33.9 | 92.8 | 16.9 | 5.34 |
 
 ## Round 3 targets
 
@@ -75,7 +75,7 @@ MG-303 failure points replayed by the script. *Reproduced* means the scripted ac
 
 ### J1 First song, novice
 
-Outcome: **completed**. Evidence: 2905 notes composed; transport started without an audio device; project 'song' saved and reloaded. Setup median 80.3 ms. KLM operators: K 20, P 10, B 20, H 3, M 6.
+Outcome: **completed**. Evidence: 2905 notes composed; transport started without an audio device; project 'song' saved and reloaded. Setup median 159.3 ms. KLM operators: K 20, P 10, B 20, H 3, M 6.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ Outcome: **completed**. Evidence: 2905 notes composed; transport started without
 
 ### J1 First song, experienced
 
-Outcome: **completed**. Evidence: 4093 notes composed; transport started without an audio device; project 'song' saved and reloaded. Setup median 75.8 ms. KLM operators: K 25, P 3, B 6, H 7, M 5.
+Outcome: **completed**. Evidence: 4093 notes composed; transport started without an audio device; project 'song' saved and reloaded. Setup median 148.2 ms. KLM operators: K 25, P 3, B 6, H 7, M 5.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -106,7 +106,7 @@ Outcome: **completed**. Evidence: 4093 notes composed; transport started without
 
 ### J2 Edit, novice
 
-Outcome: **completed**. Evidence: second track active in the roll; note added; chord B -> Dm; playback started; undo restored B. Setup median 206.6 ms. KLM operators: K 4, P 7, B 16, H 2, M 5.
+Outcome: **completed**. Evidence: second track active in the roll; note added; chord B -> Dm; playback started; undo restored B. Setup median 153.3 ms. KLM operators: K 4, P 7, B 16, H 2, M 5.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ Outcome: **completed**. Evidence: second track active in the roll; note added; c
 
 ### J2 Edit, experienced
 
-Outcome: **completed**. Evidence: second track active in the roll; note added; playback started; undo removed the note. Setup median 195.4 ms. KLM operators: K 3, P 2, B 6, H 1, M 4.
+Outcome: **completed**. Evidence: second track active in the roll; note added; playback started; undo removed the note. Setup median 152.2 ms. KLM operators: K 3, P 2, B 6, H 1, M 4.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -130,26 +130,26 @@ Outcome: **completed**. Evidence: second track active in the roll; note added; p
 
 ### J3 Revise, novice
 
-Outcome: **completed**. Evidence: 4 proposals; the compared revised proposal was approved as one undo step (undo available: yes). Setup median 145.4 ms. KLM operators: K 5, P 13, B 26, H 4, M 10.
+Outcome: **completed**. Evidence: 4 proposals; the compared revised proposal was approved as one undo step (undo available: yes). Setup median 148.6 ms. KLM operators: K 5, P 13, B 26, H 4, M 10.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | N1 | menu | yes | 2 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `menu:View` `action:actionComposerWorkbench` |
-| N2 | typing | no | 1 | 1 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbPlanInput` |
-| N3 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbLoadPlan` |
+| N2 | typing | no | 1 | 1 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbPlanInput` |
+| N3 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbLoadPlan` |
 | N4 | selection | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbTabs` |
-| N5 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbGenerate` |
-| N6 | selection | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbProposals` |
-| N7 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbCompare` |
-| N8 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbAuditionCandidate` |
-| N9 | typing | no | 1 | 0 | 2 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbReviseOp` `control:dockComposerWorkbench/wbReviseChords` |
+| N5 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbGenerate` |
+| N6 | selection | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbProposals` |
+| N7 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbCompare` |
+| N8 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbAuditionCandidate` |
+| N9 | typing | no | 1 | 0 | 2 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbReviseOp` `control:dockComposerWorkbench/wbReviseChords` |
 | N10 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbRevise` |
-| N11 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbCompare` |
-| N12 | button | yes | 1 | 0 | 0 | 0 | yes | yes | no | yes | no | - | `control:dockComposerWorkbench/wbApprove` |
+| N11 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbCompare` |
+| N12 | button | yes | 1 | 0 | 0 | 0 | no | yes | no | yes | no | - | `control:dockComposerWorkbench/wbApprove` |
 
 ### J3 Revise, experienced
 
-Outcome: **completed**. Evidence: 4 proposals; the compared selected proposal was approved as one undo step (undo available: yes). Setup median 132.4 ms. KLM operators: K 0, P 6, B 12, H 0, M 6.
+Outcome: **completed**. Evidence: 4 proposals; the compared selected proposal was approved as one undo step (undo available: yes). Setup median 123.2 ms. KLM operators: K 0, P 6, B 12, H 0, M 6.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -162,7 +162,7 @@ Outcome: **completed**. Evidence: 4 proposals; the compared selected proposal wa
 
 ### J4 Pause and resume, novice
 
-Outcome: **not_possible**. Evidence: Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`The lead composer's plan is staged: approve or reject it to continue.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed. Setup median 124.2 ms. KLM operators: K 0, P 5, B 10, H 0, M 4.
+Outcome: **not_possible**. Evidence: Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`The lead composer's plan is staged: approve or reject it to continue.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed. Setup median 125.2 ms. KLM operators: K 0, P 5, B 10, H 0, M 4.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -174,7 +174,7 @@ Outcome: **not_possible**. Evidence: Cancel was enabled at the decision point an
 
 ### J4 Pause and resume, experienced
 
-Outcome: **not_possible**. Evidence: Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`Session completed (offline): 0 change(s) await your approval.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed. Setup median 156.8 ms. KLM operators: K 0, P 2, B 4, H 0, M 2.
+Outcome: **not_possible**. Evidence: Cancel was enabled at the decision point and left 1 session row(s); starting again ran a new session (`Session completed (offline): 0 change(s) await your approval.`); after closing and reopening the studio the panel shows 0 rows: the session cannot be resumed. Setup median 93.8 ms. KLM operators: K 0, P 2, B 4, H 0, M 2.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -204,7 +204,7 @@ Outcome: **completed**. Evidence: recovered score equals the journaled score (10
 
 ### J6 Export, novice
 
-Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 7 MIDI files. Setup median 124.1 ms. KLM operators: K 0, P 3, B 6, H 0, M 2.
+Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 7 MIDI files. Setup median 82.3 ms. KLM operators: K 0, P 3, B 6, H 0, M 2.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -214,7 +214,7 @@ Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 
 
 ### J6 Export, experienced
 
-Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 7 MIDI files. Setup median 128.7 ms. KLM operators: K 3, P 1, B 2, H 2, M 2.
+Outcome: **completed**. Evidence: folder 'Untitled' (from the song title) holds 7 MIDI files. Setup median 102.0 ms. KLM operators: K 3, P 1, B 2, H 2, M 2.
 
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
