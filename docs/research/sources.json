@@ -6306,6 +6306,31 @@
         "MG-337",
         "MG-338"
       ]
+    },
+    {
+      "id": "S553",
+      "category": "evaluation",
+      "title": "How SQLite Is Tested",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/testing.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-338 research)",
+      "claim": "SQLite's anomaly tests simulate I/O errors with a custom VFS that fails after a set number of operations, moving the failure point later on each iteration until the operation completes (once with a single failure, once with persistent failure), then run integrity_check; crash tests simulate power loss in a child process or with a snapshotting VFS and verify that the database is well-formed and that the transaction either completed or was fully rolled back.",
+      "locator": "Section 3 Anomaly Testing: 3.2 I/O Error Testing; 3.3 Crash Testing",
+      "limitations": "Describes the SQLite project's own harness (custom VFS), which Qt's bundled SQLite does not expose to the application; MidiGenesis applies the sweep at statement level in its adapter and does not simulate unsynced-write reordering.",
+      "provenance_license": "SQLite documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.",
+      "design_hypothesis": "An exhaustive statement-level sweep with an independent oracle detects any multi-table write that escaped the transaction.",
+      "alternatives": "Random fault injection (rejected: not exhaustive); a custom VFS (rejected: not reachable through Qt Sql; would need the vendored SQLite of ADR alternative A).",
+      "test": "tests/scripts/test_workspace_fault_oracle.py (governance.workspace_fault_oracle); tests/workspace_qt/test_workspace_atomic.cpp",
+      "informs": [
+        "MG-338",
+        "MG-339"
+      ]
     }
   ],
   "feature_map": {
@@ -7751,7 +7776,13 @@
     "MG-338": {
       "sources": [
         "S551",
-        "S552"
+        "S552",
+        "S553"
+      ]
+    },
+    "MG-339": {
+      "sources": [
+        "S553"
       ]
     }
   },

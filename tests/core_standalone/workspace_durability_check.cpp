@@ -164,6 +164,19 @@ public:
     mg::Status insertRevision(const RevisionRecord& r) override { return in_->insertRevision(r); }
     mg::Status insertCheckpoint(const CheckpointRecord& c) override { return in_->insertCheckpoint(c); }
     mg::Status appendEvent(const EventRecord& e) override { return in_->appendEvent(e); }
+    mg::Result<std::optional<SessionRecord>> session(const SessionId& id) override { return in_->session(id); }
+    mg::Result<std::optional<TaskRecord>> task(const TaskId& id) override { return in_->task(id); }
+    mg::Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return in_->candidate(id); }
+    mg::Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return in_->proposal(id); }
+    mg::Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return in_->decisions(limit); }
+    mg::Status insertSession(const SessionRecord& s) override { return in_->insertSession(s); }
+    mg::Status insertTask(const TaskRecord& t) override { return in_->insertTask(t); }
+    mg::Status insertCandidate(const CandidateRecord& c) override { return in_->insertCandidate(c); }
+    mg::Status insertProposal(const ProposalRecord& p) override { return in_->insertProposal(p); }
+    mg::Status insertDecision(const DecisionRecord& d) override { return in_->insertDecision(d); }
+    mg::Status setProposalStatus(const ProposalId& id, ProposalStatus e, ProposalStatus n, UtcTime at) override {
+        return in_->setProposalStatus(id, e, n, at);
+    }
     mg::Status commit() override {
         on_();
         return in_->commit();

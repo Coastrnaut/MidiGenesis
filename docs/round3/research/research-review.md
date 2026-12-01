@@ -171,6 +171,7 @@ them to be non-empty.
 | S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
 | S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
 | S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |
+| S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
 
 ## URL equivalences
 

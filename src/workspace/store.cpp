@@ -34,6 +34,56 @@ std::optional<CheckpointReason> checkpointReasonFromName(std::string_view name) 
     return std::nullopt;
 }
 
+
+// ---------------- MG-338 orchestration record names (schema spellings) ----------------
+
+namespace {
+template <class E, std::size_t N>
+std::optional<E> fromTable(const std::pair<E, std::string_view> (&t)[N], std::string_view n) {
+    for (const auto& [e, s] : t)
+        if (s == n) return e;
+    return std::nullopt;
+}
+template <class E, std::size_t N>
+std::string_view toTable(const std::pair<E, std::string_view> (&t)[N], E v) {
+    for (const auto& [e, s] : t)
+        if (e == v) return s;
+    return t[0].second;
+}
+constexpr std::pair<SessionMode, std::string_view> kSessionModes[] = {
+    {SessionMode::Guided, "guided"}, {SessionMode::Collaborative, "collaborative"}, {SessionMode::Autonomous, "autonomous"}};
+constexpr std::pair<SessionStatus, std::string_view> kSessionStatuses[] = {
+    {SessionStatus::Active, "active"}, {SessionStatus::Paused, "paused"}, {SessionStatus::Completed, "completed"},
+    {SessionStatus::Cancelled, "cancelled"}, {SessionStatus::Interrupted, "interrupted"}};
+constexpr std::pair<TaskStatus, std::string_view> kTaskStatuses[] = {
+    {TaskStatus::Queued, "queued"}, {TaskStatus::Running, "running"}, {TaskStatus::WaitingReview, "waiting_review"},
+    {TaskStatus::Approved, "approved"}, {TaskStatus::Rejected, "rejected"}, {TaskStatus::Failed, "failed"},
+    {TaskStatus::Interrupted, "interrupted"}, {TaskStatus::Uncertain, "uncertain"}, {TaskStatus::Cancelled, "cancelled"},
+    {TaskStatus::Skipped, "skipped"}};
+constexpr std::pair<CandidateValidation, std::string_view> kValidations[] = {
+    {CandidateValidation::Valid, "valid"}, {CandidateValidation::Invalid, "invalid"}};
+constexpr std::pair<ProposalStatus, std::string_view> kProposalStatuses[] = {
+    {ProposalStatus::Pending, "pending"}, {ProposalStatus::Approved, "approved"}, {ProposalStatus::Rejected, "rejected"},
+    {ProposalStatus::Stale, "stale"}, {ProposalStatus::Superseded, "superseded"}};
+constexpr std::pair<DecisionKind, std::string_view> kDecisionKinds[] = {
+    {DecisionKind::Approve, "approve"}, {DecisionKind::Reject, "reject"}, {DecisionKind::Revise, "revise"},
+    {DecisionKind::Promote, "promote"}, {DecisionKind::Restore, "restore"}, {DecisionKind::Merge, "merge"},
+    {DecisionKind::Lock, "lock"}, {DecisionKind::DetachPlan, "detach_plan"}};
+}  // namespace
+
+std::string_view sessionModeName(SessionMode v) { return toTable(kSessionModes, v); }
+std::string_view sessionStatusName(SessionStatus v) { return toTable(kSessionStatuses, v); }
+std::string_view taskStatusName(TaskStatus v) { return toTable(kTaskStatuses, v); }
+std::string_view candidateValidationName(CandidateValidation v) { return toTable(kValidations, v); }
+std::string_view proposalStatusName(ProposalStatus v) { return toTable(kProposalStatuses, v); }
+std::string_view decisionKindName(DecisionKind v) { return toTable(kDecisionKinds, v); }
+std::optional<SessionMode> sessionModeFromName(std::string_view n) { return fromTable(kSessionModes, n); }
+std::optional<SessionStatus> sessionStatusFromName(std::string_view n) { return fromTable(kSessionStatuses, n); }
+std::optional<TaskStatus> taskStatusFromName(std::string_view n) { return fromTable(kTaskStatuses, n); }
+std::optional<CandidateValidation> candidateValidationFromName(std::string_view n) { return fromTable(kValidations, n); }
+std::optional<ProposalStatus> proposalStatusFromName(std::string_view n) { return fromTable(kProposalStatuses, n); }
+std::optional<DecisionKind> decisionKindFromName(std::string_view n) { return fromTable(kDecisionKinds, n); }
+
 // ---------------- in-memory reference store ----------------
 
 struct StoredBlob {
@@ -50,6 +100,12 @@ struct MemoryWorkspaceStore::State {
     std::vector<EventRecord> events;
     BlobMap blobs;
     std::uint64_t maxSequence = 0;
+    // MG-338
+    std::map<SessionId, SessionRecord> sessions;
+    std::map<TaskId, TaskRecord> tasks;
+    std::map<CandidateId, CandidateRecord> candidates;
+    std::map<ProposalId, ProposalRecord> proposals;
+    std::vector<DecisionRecord> decisions;  // insertion order
 };
 
 namespace {
@@ -117,6 +173,19 @@ Status fail(const char* code, std::string message) { return Status::fail(code, s
 // Read queries shared by readers and transactions (no virtual inheritance: MSVC C4250 under /WX).
 #define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
 
+template <class M, class K>
+std::optional<typename M::mapped_type> findIn(const M& m, const K& k) {
+    auto it = m.find(k);
+    if (it == m.end()) return std::nullopt;
+    return it->second;
+}
+template <class T>
+std::vector<T> newest(const std::vector<T>& v, std::size_t limit) {
+    std::vector<T> out;
+    for (auto it = v.rbegin(); it != v.rend() && out.size() < limit; ++it) out.push_back(*it);
+    return out;
+}
+
 std::optional<RevisionRecord> findRevision(const State& s, const RevisionId& id) {
     auto it = s.revisions.find(id);
     if (it == s.revisions.end()) return std::nullopt;
@@ -137,6 +206,13 @@ class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    // MG-338
+    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return findIn(st().tasks, id); }
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+
     const BlobStore& blobs() override { return blobs_; }
 
 private:
@@ -154,6 +230,72 @@ public:
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }
     BlobStore& writeBlobs() override { return blobs_; }
+    // MG-338
+    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return findIn(st().sessions, id); }
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return findIn(st().tasks, id); }
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+    // MG-338: the same referential and size rules as schema 0001.
+    Status insertSession(const SessionRecord& s) override {
+        if (done_) return closed();
+        if (s_.sessions.count(s.id)) return fail("ws.store.constraint", "session id exists");
+        if (!hasBranch(s.branch)) return fail("ws.store.constraint", "session branch does not exist");
+        if (s.briefHash && !s_.blobs.count(*s.briefHash)) return fail("ws.store.constraint", "session brief blob missing");
+        if (s.policy.size() > 16384) return fail("ws.store.constraint", "session policy too long");
+        s_.sessions.emplace(s.id, s);
+        return okStatus();
+    }
+    Status insertTask(const TaskRecord& t) override {
+        if (done_) return closed();
+        if (s_.tasks.count(t.id)) return fail("ws.store.constraint", "task id exists");
+        if (!s_.sessions.count(t.session)) return fail("ws.store.constraint", "task session does not exist");
+        if (!s_.revisions.count(t.baseRevision)) return fail("ws.store.constraint", "task base revision does not exist");
+        if (t.role.empty() || t.role.size() > 32 || t.scope.size() > 4000 || t.readSet.size() > 16384 || t.writeSet.size() > 16384 ||
+            t.providerProfile.empty() || t.providerProfile.size() > 64 || t.callBudget < 0 || t.reason.size() > 2000)
+            return fail("ws.store.constraint", "task field out of bounds");
+        s_.tasks.emplace(t.id, t);
+        return okStatus();
+    }
+    Status insertCandidate(const CandidateRecord& c) override {
+        if (done_) return closed();
+        if (s_.candidates.count(c.id)) return fail("ws.store.constraint", "candidate id exists");
+        if (!s_.tasks.count(c.task)) return fail("ws.store.constraint", "candidate task does not exist");
+        if (!s_.revisions.count(c.baseRevision)) return fail("ws.store.constraint", "candidate base revision does not exist");
+        if (!s_.blobs.count(c.resultHash) || (c.patchHash && !s_.blobs.count(*c.patchHash)))
+            return fail("ws.store.constraint", "candidate references a missing blob");
+        if (c.attempt && !attemptExists(*c.attempt)) return fail("ws.store.constraint", "candidate attempt does not exist");
+        if (c.metrics.size() > 65536 || c.provenance.size() > 4000) return fail("ws.store.constraint", "candidate field out of bounds");
+        s_.candidates.emplace(c.id, c);
+        return okStatus();
+    }
+    Status insertProposal(const ProposalRecord& p) override {
+        if (done_) return closed();
+        if (s_.proposals.count(p.id)) return fail("ws.store.constraint", "proposal id exists");
+        if (!s_.candidates.count(p.candidate)) return fail("ws.store.constraint", "proposal candidate does not exist");
+        s_.proposals.emplace(p.id, p);
+        return okStatus();
+    }
+    Status insertDecision(const DecisionRecord& d) override {
+        if (done_) return closed();
+        for (const auto& x : s_.decisions)
+            if (x.id == d.id) return fail("ws.store.constraint", "decision id exists");
+        if (d.proposal && !s_.proposals.count(*d.proposal)) return fail("ws.store.constraint", "decision proposal does not exist");
+        if (!s_.revisions.count(d.baseRevision) || (d.resultRevision && !s_.revisions.count(*d.resultRevision)))
+            return fail("ws.store.constraint", "decision revision does not exist");
+        if (d.actor.empty() || d.actor.size() > 32 || d.rationale.size() > 2000) return fail("ws.store.constraint", "decision field out of bounds");
+        s_.decisions.push_back(d);
+        return okStatus();
+    }
+    Status setProposalStatus(const ProposalId& id, ProposalStatus expected, ProposalStatus next, UtcTime at) override {
+        if (done_) return closed();
+        auto it = s_.proposals.find(id);
+        if (it == s_.proposals.end() || it->second.status != expected)
+            return fail("ws.store.constraint", "proposal is missing or not " + std::string(proposalStatusName(expected)));
+        it->second.status = next;
+        it->second.updatedAt = at;
+        return okStatus();
+    }
 
     Status insertWorkspace(const WorkspaceRecord& w) override {
         if (done_) return closed();
@@ -222,6 +364,12 @@ public:
 private:
     const State& st() const { return s_; }
     static Status closed() { return fail("ws.store.closed", "transaction already finished"); }
+    bool hasBranch(const BranchId& b) const {
+        for (const auto& x : s_.branches)
+            if (x.id == b) return true;
+        return false;
+    }
+    bool attemptExists(const AttemptId&) const { return false; }  // attempts arrive with MG-340
     MemoryWorkspaceStore& owner_;
     std::unique_lock<std::timed_mutex> lock_;
     State s_;

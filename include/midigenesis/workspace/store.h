@@ -75,6 +75,83 @@ struct CheckpointRecord {
     UtcTime createdAt;
 };
 
+// MG-338: orchestration records the decision trail depends on (schema 0001 sessions, tasks, candidates, proposals,
+// decisions). Enum names use the schema spellings.
+enum class SessionMode { Guided, Collaborative, Autonomous };
+enum class SessionStatus { Active, Paused, Completed, Cancelled, Interrupted };
+enum class TaskStatus { Queued, Running, WaitingReview, Approved, Rejected, Failed, Interrupted, Uncertain, Cancelled, Skipped };
+enum class CandidateValidation { Valid, Invalid };
+enum class ProposalStatus { Pending, Approved, Rejected, Stale, Superseded };
+enum class DecisionKind { Approve, Reject, Revise, Promote, Restore, Merge, Lock, DetachPlan };
+std::string_view sessionModeName(SessionMode v);          // guided | collaborative | autonomous
+std::string_view sessionStatusName(SessionStatus v);      // active | paused | completed | cancelled | interrupted
+std::string_view taskStatusName(TaskStatus v);            // queued | running | waiting_review | approved | ... | skipped
+std::string_view candidateValidationName(CandidateValidation v);  // valid | invalid
+std::string_view proposalStatusName(ProposalStatus v);    // pending | approved | rejected | stale | superseded
+std::string_view decisionKindName(DecisionKind v);        // approve | reject | revise | promote | restore | merge | lock | detach_plan
+std::optional<SessionMode> sessionModeFromName(std::string_view n);
+std::optional<SessionStatus> sessionStatusFromName(std::string_view n);
+std::optional<TaskStatus> taskStatusFromName(std::string_view n);
+std::optional<CandidateValidation> candidateValidationFromName(std::string_view n);
+std::optional<ProposalStatus> proposalStatusFromName(std::string_view n);
+std::optional<DecisionKind> decisionKindFromName(std::string_view n);
+
+struct SessionRecord {
+    SessionId id;
+    BranchId branch;
+    SessionMode mode = SessionMode::Guided;
+    std::optional<std::string> briefHash;  // blob of kind brief
+    std::string policy;                    // JSON, <= 16 KiB
+    SessionStatus status = SessionStatus::Active;
+    UtcTime createdAt, updatedAt;
+};
+
+struct TaskRecord {
+    TaskId id;
+    SessionId session;
+    std::string role;             // 1..32 bytes
+    std::string scope;            // <= 4000 bytes
+    RevisionId baseRevision;
+    std::string readSet, writeSet;  // JSON, <= 16 KiB each
+    std::string providerProfile;  // opaque profile id, 1..64 bytes (never a credential)
+    std::int64_t seed = 0;
+    std::int64_t callBudget = 0;  // >= 0
+    TaskStatus status = TaskStatus::Queued;
+    std::string reason;           // <= 2000 bytes
+    UtcTime createdAt, updatedAt;
+};
+
+struct CandidateRecord {
+    CandidateId id;
+    TaskId task;
+    std::optional<AttemptId> attempt;
+    RevisionId baseRevision;
+    std::string resultHash;                // blob (kind candidate)
+    std::optional<std::string> patchHash;  // blob (kind patch)
+    CandidateValidation validation = CandidateValidation::Valid;
+    std::string metrics;     // JSON, <= 64 KiB
+    std::string provenance;  // JSON, <= 4000 bytes
+    UtcTime createdAt;
+};
+
+struct ProposalRecord {
+    ProposalId id;
+    CandidateId candidate;
+    ProposalStatus status = ProposalStatus::Pending;
+    UtcTime createdAt, updatedAt;
+};
+
+struct DecisionRecord {
+    DecisionId id;
+    DecisionKind kind = DecisionKind::Approve;
+    std::optional<ProposalId> proposal;
+    RevisionId baseRevision;
+    std::optional<RevisionId> resultRevision;
+    std::string actor;      // Actor label, 1..32 bytes
+    std::string rationale;  // <= 2000 bytes
+    UtcTime createdAt;
+};
+
 struct EventRecord {
     EventId id;
     std::string kind;                    // 1..64 bytes, e.g. revision.committed
@@ -93,6 +170,12 @@ public:
     virtual Result<std::uint64_t> maxSequence() = 0;  // 0 when no revision exists
     virtual Result<std::vector<EventRecord>> events(std::size_t limit) = 0;  // newest first
     virtual const BlobStore& blobs() = 0;  // verified reads of this snapshot
+    // MG-338
+    virtual Result<std::optional<SessionRecord>> session(const SessionId& id) = 0;
+    virtual Result<std::optional<TaskRecord>> task(const TaskId& id) = 0;
+    virtual Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) = 0;
+    virtual Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) = 0;
+    virtual Result<std::vector<DecisionRecord>> decisions(std::size_t limit) = 0;  // newest first
 };
 
 class StoreTransaction : public StoreReader {
@@ -104,6 +187,14 @@ public:
     virtual Status insertRevision(const RevisionRecord& r) = 0;
     virtual Status insertCheckpoint(const CheckpointRecord& c) = 0;
     virtual Status appendEvent(const EventRecord& e) = 0;
+    // MG-338. Referential checks as in the schema (ws.store.constraint on violation).
+    virtual Status insertSession(const SessionRecord& s) = 0;
+    virtual Status insertTask(const TaskRecord& t) = 0;
+    virtual Status insertCandidate(const CandidateRecord& c) = 0;
+    virtual Status insertProposal(const ProposalRecord& p) = 0;
+    virtual Status insertDecision(const DecisionRecord& d) = 0;
+    // Compare-and-set: ws.store.constraint when the proposal is missing or its status is not `expected`.
+    virtual Status setProposalStatus(const ProposalId& id, ProposalStatus expected, ProposalStatus next, UtcTime at) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

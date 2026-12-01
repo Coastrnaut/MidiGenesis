@@ -186,6 +186,13 @@ mg_apply_flags(workspace_durability_core_check)
 add_test(NAME core.workspace_durability_standalone COMMAND workspace_durability_core_check)
 set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
 
+# MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
+add_executable(workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
+target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_atomic_core_check)
+add_test(NAME core.workspace_atomic_standalone COMMAND workspace_atomic_core_check)
+set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -397,6 +404,18 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
     mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
     target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
+    # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
+    mg_add_qtest(test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
+    target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    add_executable(workspace_fault_fixture tools/workspace_fault_fixture.cpp)
+    target_link_libraries(workspace_fault_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_fault_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_fault_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
+                 $<TARGET_FILE:workspace_fault_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
+        set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)

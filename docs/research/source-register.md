@@ -2603,6 +2603,21 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.
 - Informs: MG-337, MG-338
 
+### Round 3 atomic commit sources (MG-338) (1)
+
+Added 2026-11-30 for the atomic revision commit and its fault-injection matrix; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S553** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *How SQLite Is Tested*. sqlite.org. No DOI; <https://www.sqlite.org/testing.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-338 research)).
+
+- Claim (Section 3 Anomaly Testing: 3.2 I/O Error Testing; 3.3 Crash Testing): SQLite's anomaly tests simulate I/O errors with a custom VFS that fails after a set number of operations, moving the failure point later on each iteration until the operation completes (once with a single failure, once with persistent failure), then run integrity_check; crash tests simulate power loss in a child process or with a snapshotting VFS and verify that the database is well-formed and that the transaction either completed or was fully rolled back.
+- Limitations / opposing findings: Describes the SQLite project's own harness (custom VFS), which Qt's bundled SQLite does not expose to the application; MidiGenesis applies the sweep at statement level in its adapter and does not simulate unsynced-write reordering.
+- Provenance / licence: SQLite documentation paraphrased; nothing copied or committed.
+- Design hypothesis: An exhaustive statement-level sweep with an independent oracle detects any multi-table write that escaped the transaction.
+- Alternatives: Random fault injection (rejected: not exhaustive); a custom VFS (rejected: not reachable through Qt Sql; would need the vendored SQLite of ADR alternative A).
+- Test: tests/scripts/test_workspace_fault_oracle.py (governance.workspace_fault_oracle); tests/workspace_qt/test_workspace_atomic.cpp
+- Decision: MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.
+- Informs: MG-338, MG-339
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2791,7 +2806,8 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-313 | S380, S327, S310, S396, S397, S398 |
 | MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
 | MG-337 | S550, S551, S552 |
-| MG-338 | S551, S552 |
+| MG-338 | S551, S552, S553 |
+| MG-339 | S553 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
