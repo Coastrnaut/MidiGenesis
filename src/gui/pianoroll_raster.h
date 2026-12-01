@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
 
@@ -37,7 +38,9 @@ private:
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
 void paintDrawList(QPainter& painter, const mg::roll::DrawList& list, mg::roll::RenderBackend* tee = nullptr);
 
-// Raster (software) layered roll view: displays a scene; emits no edits (editing arrives with the workspace path).
+// Raster (software) layered roll view. MG-413: forwards pointer and key input to the Qt-free RollGesture and hands each
+// completed gesture's NoteEdit to an EditSink (LayeredRollEditor today; the workspace service later, MG-327). It never
+// changes the song itself and writes nothing while the pointer moves.
 class LayeredRollWidget : public QWidget {
     Q_OBJECT
 public:
@@ -56,9 +59,27 @@ public:
     mg::roll::DrawList currentDrawList() const;  // what the next paint will execute
     QSize sizeHint() const override { return {900, 400}; }
 
+    // MG-413 editing.
+    void setEditSink(mg::roll::EditSink* sink) { sink_ = sink; }
+    void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
+    mg::roll::RollGesture& gesture() { return gesture_; }
+    const mg::roll::RollGesture& gesture() const { return gesture_; }
+    QString modeText() const { return modeText_; }      // e.g. "Focus mode: editing track 6 only; other tracks are context."
+    QString statusText() const { return statusText_; }  // last refusal or applied edit
+
+signals:
+    void editRefused(const QString& code, const QString& message);
+    void editApplied(const QString& label);
+    void selectionChanged();
+
 protected:
     void paintEvent(QPaintEvent*) override;
     void resizeEvent(QResizeEvent*) override;
+    void mousePressEvent(QMouseEvent* e) override;
+    void mouseMoveEvent(QMouseEvent* e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
+    void keyPressEvent(QKeyEvent* e) override;
+    void focusOutEvent(QFocusEvent* e) override;
 
 private:
     std::shared_ptr<const mg::roll::Scene> scene_;
@@ -66,6 +87,10 @@ private:
     mg::roll::LayerOrder order_;
     mg::roll::Viewport vp_;
     mg::roll::RenderTheme theme_;
+    mg::roll::RollGesture gesture_;
+    mg::roll::EditSink* sink_ = nullptr;
+    QString modeText_, statusText_;
+    void handle(const mg::roll::GestureResult& r);
 };
 
 }  // namespace mg::gui

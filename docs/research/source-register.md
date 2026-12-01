@@ -2290,7 +2290,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
-- Informs: MG-409, MG-411, MG-412
+- Informs: MG-409, MG-411, MG-412, MG-413
 
 **S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
 
@@ -2326,7 +2326,31 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).
 - Test: core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.
 - Decision: Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.
-- Informs: MG-412
+- Informs: MG-412, MG-413
+
+**S502** The Qt Company (2026 (Qt 6 documentation, current)). *QUndoCommand Class (Qt 6): command compression (id, mergeWith) and pushing commands*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qundocommand.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class reference on 2026-11-30 (MG-413).).
+
+- Claim (Detailed Description (command compression, macros, stack ownership); Member Function Documentation: id(), mergeWith(), isObsolete()): Undo commands represent single user actions pushed onto an undo stack that owns them; pushing after an undo discards the undone commands; consecutive commands with the same non-negative id may be merged by mergeWith so that undoing the merged command equals undoing both; several commands can be grouped as a macro; obsolete commands are removed on push.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes Qt's undo framework mechanics, not a usability finding; MidiGenesis uses its own snapshot undo (StudioDocument/UndoHistory) and later the workspace revision path.
+- Provenance / licence: Cited and paraphrased only; no documentation text or code copied.
+- Design hypothesis: An edit should be recorded once per completed user action; continuous pointer movement belongs to transient view state, not to the undo history, so no merging of per-move commands is needed.
+- Alternatives: Write on every mouse move and merge undo commands (rejected: document writes per pointer event, violates the Round 3 rule).
+- Test: core.pianoroll_focus (50 moves -> one edit result); test_layered_roll_focus (one document change and one undo step per drag; exact undo).
+- Decision: The gesture controller keeps drag state transient and emits one NoteEdit on release; the sink applies it as one undoable document step labelled with the action and counts.
+- Informs: MG-413
+
+**S504** Page Laubheimer (Nielsen Norman Group) (2019). *Modes in User Interfaces: When They Help and When They Hurt Users*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/modes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-413).).
+
+- Claim (Sections Definition; Common Mode Errors and Usability Problems; Discoverability Problems and Modes; Summary (recommendations on mode indicators, labels, constructive messages, quasimodes)): A mode makes the same input produce different results depending on system state; mode slips happen when users lose track of the active mode; recommendations include at least two visible indicators of the active mode, clear naming and labels, avoiding modes where errors are costly, constructive messages when input seems intended for another mode, sparing use of confirmations, and quasimodes (held keys) as a way to avoid slips at some cost in discoverability.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; recommendations are general.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Focus and multi-track editing are modes; showing the mode and scope in text and visuals, and explaining refused input, reduces edits applied to the wrong tracks.
+- Alternatives: Silent refusal of input on context notes; implicit multi-track editing by selection.
+- Test: test_layered_roll_focus: status/accessible text names the mode and active track; context click yields a message naming the owning track. MG-414: scope summary shown before bulk edits.
+- Decision: The roll states the mode and target tracks as text in addition to the visual foreground/ghost cue; refused gestures explain why and how to proceed; multi-track editing requires an explicit switch and a shown scope.
+- Informs: MG-413
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -2525,6 +2549,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-410 | S427, S388, S390, S391 |
 | MG-411 | S501, S426 |
 | MG-412 | S500, S426 |
+| MG-413 | S502, S504, S426, S500 |
 
 ## Excluded candidates (not counted)
 

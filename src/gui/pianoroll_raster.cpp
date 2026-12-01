@@ -1,6 +1,10 @@
 // Layered piano roll raster backend (MG-407): executes the Qt-free draw list with QPainter.
 #include "pianoroll_raster.h"
 
+#include <QKeyEvent>
+#include <QStringList>
+#include <algorithm>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPen>
 
@@ -86,6 +90,8 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setAccessibleName(tr("Layered piano roll"));
     setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front."));
     setAttribute(Qt::WA_OpaquePaintEvent);
+    setFocusPolicy(Qt::StrongFocus);  // MG-413: Delete and Escape reach the roll
+    setEditScope(mg::roll::EditScope{});
     vp_.width = width();
     vp_.height = height();
 }
@@ -94,6 +100,8 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     scene_ = std::move(scene);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
+    gesture_.cancel();
+    if (scene_) gesture_.syncSelection(*scene_);
     update();
 }
 
@@ -129,7 +137,112 @@ DrawList LayeredRollWidget::currentDrawList() const {
         static const Scene empty = Scene::build(Composition{}).value();
         return buildDrawList(empty, {}, vp_, theme_, timeMap_);
     }
-    return buildDrawList(*scene_, order_, vp_, theme_, timeMap_);
+    DrawList dl = buildDrawList(*scene_, order_, vp_, theme_, timeMap_, gesture_.selectedIds());
+    // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
+    const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());
+    if (!preview.empty()) {
+        DrawBatch b;
+        b.layer = DrawLayer::Overlay;
+        b.kind = CmdKind::Rects;
+        dl.styles.push_back({{0, 0, 0, 0}, theme_.selection, FillPattern::Solid, Outline::Dashed});
+        b.style = std::uint32_t(dl.styles.size() - 1);
+        for (const auto& r : preview) {
+            if (r.x >= dl.width || r.y >= dl.height || r.x + r.w <= 0 || r.y + r.h <= 0) continue;
+            const std::int64_t x0 = std::max<std::int64_t>(r.x, -kClipGuardPx), y0 = std::max<std::int64_t>(r.y, -kClipGuardPx);
+            const std::int64_t x1 = std::min<std::int64_t>(r.x + r.w, dl.width + kClipGuardPx);
+            const std::int64_t y1 = std::min<std::int64_t>(r.y + r.h, dl.height + kClipGuardPx);
+            b.rects.push_back({std::int32_t(x0), std::int32_t(y0), std::int32_t(x1 - x0), std::int32_t(y1 - y0), 0});
+        }
+        if (!b.rects.empty()) {
+            // Overlay goes before the Label batches so labels stay readable.
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+            dl.batches.insert(it, std::move(b));
+        }
+    }
+    return dl;
+}
+
+void LayeredRollWidget::setEditScope(const EditScope& scope) {
+    gesture_.setScope(scope);
+    if (scope.empty()) {
+        const QString why = scope.excluded.empty() ? QStringLiteral("no_active") : QString::fromStdString(scope.excluded.front().reason);
+        modeText_ = tr("Nothing can be edited (%1).").arg(why);
+    } else if (scope.mode == EditMode::Focus) {
+        modeText_ = tr("Focus mode: editing track %1 only; other tracks are context.").arg(scope.tracks.front());
+    } else {
+        QStringList ids;
+        for (StableId t : scope.tracks) ids << QString::number(t);
+        modeText_ = tr("Multi-track mode: editing tracks %1.").arg(ids.join(QStringLiteral(", ")));
+    }
+    setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_);
+    update();
+}
+
+void LayeredRollWidget::handle(const GestureResult& r) {
+    switch (r.kind) {
+        case GestureResult::Kind::None: break;
+        case GestureResult::Kind::SelectionChanged: emit selectionChanged(); break;
+        case GestureResult::Kind::Refused:
+            statusText_ = QString::fromStdString(r.message);
+            emit editRefused(QString::fromStdString(r.code), statusText_);
+            break;
+        case GestureResult::Kind::Edit: {
+            if (!sink_) {
+                statusText_ = tr("Editing is not connected.");
+                emit editRefused(QStringLiteral("pianoroll.no_sink"), statusText_);
+                break;
+            }
+            const Status st = sink_->submit(r.edit, gesture_.scope());
+            if (st.ok()) {
+                statusText_ = QString::fromStdString(r.edit.label());
+                emit editApplied(statusText_);
+            } else {
+                statusText_ = QString::fromStdString(st.error().message);
+                emit editRefused(QString::fromStdString(st.error().code), statusText_);
+            }
+            break;
+        }
+    }
+    update();
+}
+
+void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
+    if (e->button() != Qt::LeftButton || !scene_) return;
+    setFocus(Qt::MouseFocusReason);
+    const QPoint p = e->position().toPoint();
+    handle(gesture_.press(*scene_, order_, vp_, p.x(), p.y(), e->modifiers().testFlag(Qt::ControlModifier)));
+}
+
+void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
+    if (!scene_ || !gesture_.pressed()) return;
+    const QPoint p = e->position().toPoint();
+    gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
+    update();
+}
+
+void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
+    if (e->button() != Qt::LeftButton || !scene_) return;
+    const QPoint p = e->position().toPoint();
+    handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
+}
+
+void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
+    if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
+        handle(gesture_.deleteSelection());
+        return;
+    }
+    if (e->key() == Qt::Key_Escape) {
+        gesture_.cancel();
+        update();
+        return;
+    }
+    QWidget::keyPressEvent(e);
+}
+
+void LayeredRollWidget::focusOutEvent(QFocusEvent* e) {
+    gesture_.cancel();  // a drag never survives focus loss
+    update();
+    QWidget::focusOutEvent(e);
 }
 
 void LayeredRollWidget::paintEvent(QPaintEvent*) {

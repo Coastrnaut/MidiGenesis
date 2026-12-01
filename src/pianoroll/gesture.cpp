@@ -1,0 +1,203 @@
+// Layered piano roll gesture controller (MG-413). Qt-free.
+#include "midigenesis/pianoroll/gesture.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <limits>
+
+namespace mg::roll {
+
+namespace {
+
+std::string id(StableId v) { return std::to_string(v); }
+
+GestureResult refuse(const char* code, std::string message) {
+    GestureResult r;
+    r.kind = GestureResult::Kind::Refused;
+    r.code = code;
+    r.message = std::move(message);
+    return r;
+}
+
+GestureResult changed(bool c) {
+    GestureResult r;
+    r.kind = c ? GestureResult::Kind::SelectionChanged : GestureResult::Kind::None;
+    return r;
+}
+
+}  // namespace
+
+void RollGesture::setScope(EditScope scope) {
+    scope_ = std::move(scope);
+    cancel();
+    std::erase_if(selection_, [&](const NoteTarget& t) { return !scope_.contains(t.trackId); });
+}
+
+std::vector<StableId> RollGesture::selectedIds() const {
+    std::vector<StableId> ids;
+    for (const auto& t : selection_) ids.push_back(t.noteId);
+    return ids;
+}
+
+void RollGesture::syncSelection(const Scene& scene) {
+    std::erase_if(selection_, [&](const NoteTarget& t) {
+        const NoteItem* n = scene.findNote(t.noteId);
+        return !n || n->trackId != t.trackId || !scope_.contains(t.trackId);
+    });
+}
+
+void RollGesture::select(NoteTarget t, bool additive) {
+    auto it = std::lower_bound(selection_.begin(), selection_.end(), t.noteId,
+                               [](const NoteTarget& a, StableId b) { return a.noteId < b; });
+    const bool present = it != selection_.end() && it->noteId == t.noteId;
+    if (additive) {
+        if (present) selection_.erase(it);
+        else selection_.insert(it, t);
+    } else {
+        selection_ = {t};
+    }
+}
+
+GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, const Viewport& vp, std::int64_t x,
+                                 std::int64_t y, bool additive) {
+    cancel();
+    if (scope_.empty()) {
+        std::string why = scope_.excluded.empty() ? std::string("no_active") : scope_.excluded.front().reason;
+        if (!scope_.excluded.empty() && scope_.excluded.front().trackId)
+            why += " (track " + id(scope_.excluded.front().trackId) + ")";
+        return refuse("pianoroll.no_edit_scope", "Nothing can be edited here: " + why + ".");
+    }
+    const HitPolicy policy = scope_.mode == EditMode::Focus ? HitPolicy::ActiveTrackOnly : HitPolicy::AllEditable;
+    const HitResult h = hitTest(scene, order, vp, x, y, policy);
+    std::vector<HitCandidate> inScope, editable;
+    for (const auto& c : h.candidates)
+        if (scope_.contains(c.trackId)) {
+            inScope.push_back(c);
+            if (c.editable) editable.push_back(c);
+        }
+    if (editable.empty()) {
+        if (!inScope.empty())
+            return refuse("pianoroll.note_locked", "Note " + id(inScope.front().noteId) + " is locked and cannot be changed.");
+        const HitResult ins = hitTest(scene, order, vp, x, y, HitPolicy::Inspect);
+        for (const auto& c : ins.candidates) {
+            if (scope_.contains(c.trackId)) continue;
+            const std::string how = scope_.mode == EditMode::Focus
+                                        ? "Make track " + id(c.trackId) + " active to edit it."
+                                        : "Track " + id(c.trackId) + " is not in the edit scope.";
+            return refuse("pianoroll.ghost_not_editable",
+                          "Note " + id(c.noteId) + " belongs to track " + id(c.trackId) + " (context). " + how);
+        }
+        // Empty space: a plain click clears the selection.
+        if (additive || selection_.empty()) return changed(false);
+        selection_.clear();
+        return changed(true);
+    }
+    const HitCandidate& target = editable.front();
+    const std::vector<NoteTarget> before = selection_;
+    if (additive) {
+        select({target.noteId, target.trackId}, true);
+        return changed(selection_ != before);
+    }
+    const bool inSel = std::any_of(selection_.begin(), selection_.end(), [&](const NoteTarget& t) { return t.noteId == target.noteId; });
+    if (!inSel) select({target.noteId, target.trackId}, false);
+    state_ = State::Pressed;
+    pressKind_ = target.part == HitPart::ResizeEnd ? EditKind::Resize : EditKind::Move;
+    pressNote_ = target.noteId;
+    pressX_ = x;
+    pressY_ = y;
+    return changed(selection_ != before);
+}
+
+void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y) {
+    if (state_ == State::Idle) return;
+    if (state_ == State::Pressed && std::abs(x - pressX_) <= kDragThresholdPx && std::abs(y - pressY_) <= kDragThresholdPx) return;
+    state_ = State::Dragging;
+    Tick dt = vp.firstTickAtX(x) - vp.firstTickAtX(pressX_);
+    int dp = vp.pitchAtY(y) - vp.pitchAtY(pressY_);
+    Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0, minDur = std::numeric_limits<Tick>::max();
+    int minPitch = kMaxPitch, maxPitch = kMinPitch;
+    preview_.notes.clear();
+    for (const auto& t : selection_) {
+        const NoteItem* n = scene.findNote(t.noteId);
+        if (!n) continue;
+        preview_.notes.push_back(n->noteId);
+        minStart = std::min(minStart, n->start);
+        maxEnd = std::max(maxEnd, n->end());
+        minDur = std::min(minDur, n->duration);
+        minPitch = std::min(minPitch, n->pitch);
+        maxPitch = std::max(maxPitch, n->pitch);
+    }
+    preview_.active = !preview_.notes.empty();
+    preview_.kind = pressKind_;
+    preview_.deltaTick = preview_.deltaDuration = 0;
+    preview_.deltaPitch = 0;
+    if (!preview_.active) return;
+    if (pressKind_ == EditKind::Move) {
+        preview_.deltaTick = std::clamp<Tick>(dt, -minStart, kMaxTick - maxEnd);
+        preview_.deltaPitch = std::clamp(dp, kMinPitch - minPitch, kMaxPitch - maxPitch);
+    } else {
+        preview_.deltaDuration = std::clamp<Tick>(dt, 1 - minDur, kMaxTick - maxEnd);
+    }
+}
+
+NoteEdit RollGesture::makeEdit(EditKind kind) const {
+    NoteEdit e;
+    e.kind = kind;
+    e.targets = selection_;
+    e.scopeToken = scope_.token();
+    if (kind == EditKind::Move) {
+        e.deltaTick = preview_.deltaTick;
+        e.deltaPitch = preview_.deltaPitch;
+    } else if (kind == EditKind::Resize) {
+        e.deltaDuration = preview_.deltaDuration;
+    }
+    return e;
+}
+
+GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y) {
+    if (state_ == State::Idle) return {};
+    move(scene, vp, x, y);
+    GestureResult r;
+    const bool nonzero = preview_.active && (preview_.deltaTick != 0 || preview_.deltaPitch != 0 || preview_.deltaDuration != 0);
+    if (state_ == State::Dragging && nonzero) {
+        r.kind = GestureResult::Kind::Edit;
+        r.edit = makeEdit(pressKind_);
+    }
+    cancel();
+    return r;
+}
+
+void RollGesture::cancel() {
+    state_ = State::Idle;
+    preview_ = DragPreview{};
+    pressNote_ = 0;
+}
+
+GestureResult RollGesture::deleteSelection() {
+    cancel();
+    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit = makeEdit(EditKind::Delete);
+    return r;
+}
+
+std::vector<PixelRect> previewRects(const Scene& scene, const Viewport& vp, const DragPreview& p) {
+    std::vector<PixelRect> out;
+    if (!p.active) return out;
+    for (StableId nid : p.notes) {
+        const NoteItem* n = scene.findNote(nid);
+        if (!n) continue;
+        NoteItem m = *n;
+        if (p.kind == EditKind::Move) {
+            m.start += p.deltaTick;
+            m.pitch += p.deltaPitch;
+        } else if (p.kind == EditKind::Resize) {
+            m.duration += p.deltaDuration;
+        }
+        out.push_back(vp.noteRect(m));
+    }
+    return out;
+}
+
+}  // namespace mg::roll
