@@ -295,6 +295,8 @@ them to be non-empty.
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
 | S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
+| S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |
+| S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
 
 ## URL equivalences
 

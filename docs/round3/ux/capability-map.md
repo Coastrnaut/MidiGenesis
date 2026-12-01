@@ -45,6 +45,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
 | `actionExportAssistant` | action | File > Guided export... | Global | Both | File menu > Guided export; AI-first Export step | 1 | MG-524: guided export reusing the production export; every file listed first; replace only after confirmation |
+| `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
+| `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
+| `actionBackupStatus` | action | File > Backup Status... | Global | Both | File menu > Backup Status; backup status label tooltip | 1 | MG-348: last success, sticky failure, next scheduled backup, space |
+| `backupStatusLabel` | control | Status bar (backup status) | Global | Both | Always visible with a song workspace; Tab focus reads "Backup status: ..." | 0 | MG-348: backup ok / backup failed / no backup yet |
 | `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |
 | `exportSongMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > Full song MIDI | 1 | MG-524 |
 | `exportTrackMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > One MIDI file per track | 1 | MG-524 |

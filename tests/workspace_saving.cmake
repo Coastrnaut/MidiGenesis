@@ -63,6 +63,17 @@ if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# MG-348: backup scheduling - policy bounds, rotation with an independent no-version-lost oracle (unique history kept,
+# named / manual / unreadable never removed), simulated 10-day schedule, sticky failure, over-quota visible.
+add_executable(workspace_backup_schedule_core_check core_standalone/workspace_backup_schedule_check.cpp)
+target_link_libraries(workspace_backup_schedule_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_backup_schedule_core_check)
+add_test(NAME core.workspace_backup_schedule_standalone COMMAND workspace_backup_schedule_core_check)
+set_tests_properties(core.workspace_backup_schedule_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_schedule_check: OK")
+if(TARGET test_studio_backup)
+    set_tests_properties(test_studio_backup PROPERTIES RUN_SERIAL TRUE)
+endif()
+
 # MG-347: backup creation - manifest codec, snapshot summary, staged publish with verification, no overwrite, failures
 # publish nothing (Qt-free, scripted snapshot); real SQLite: VACUUM INTO snapshot while the write-ahead journal holds
 # committed versions, manifest equals the one recomputed from the copy, restored copy equals every live version,

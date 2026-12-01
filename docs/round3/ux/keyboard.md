@@ -21,6 +21,9 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExportBundle` | File > Export bundle... | window | none | Alt+F, B |
 | `actionExportProductionMidi` | File > Export production MIDI... | window | none | Alt+F, M |
 | `actionExportAssistant` | File > Guided export... | window | none | Alt+F, G |
+| `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
+| `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
+| `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
