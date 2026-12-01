@@ -69,6 +69,7 @@ Json summaryJson(const SnapshotSummary& s) {
     counts["sessions"] = Json(static_cast<std::uint64_t>(s.sessions));
     counts["tasks"] = Json(static_cast<std::uint64_t>(s.tasks));
     j["counts"] = counts;
+    if (s.history) j["history"] = historyManifestToJson(*s.history);  // MG-390
     return j;
 }
 
@@ -100,6 +101,11 @@ std::optional<SnapshotSummary> summaryFrom(const Json& j) {
     s.decisions = static_cast<std::size_t>(c["decisions"].asInt());
     s.sessions = static_cast<std::size_t>(c["sessions"].asInt());
     s.tasks = static_cast<std::size_t>(c["tasks"].asInt());
+    if (j.contains("history")) {  // MG-390; absent in manifests written before it
+        auto h = historyManifestFromJson(j["history"]);
+        if (!h.ok()) return std::nullopt;
+        s.history = std::move(h).take();
+    }
     return s;
 }
 
@@ -141,6 +147,8 @@ Result<SnapshotSummary> checkCopy(const std::string& file, const StoreOpener& op
     if (!rd.ok()) return rd.error();
     auto summary = summarizeSnapshot(*rd.value());
     if (!summary.ok()) return summary.error();
+    // MG-390: the listed objects are part of the recomputed history; their bytes are re-hashed by the store's integrity
+    // report above, and a restore decodes every version (MG-349), so no separate object pass runs here.
     // Every branch head must be a stored version of the copy (a readable head).
     for (const auto& b : summary->branches) {
         if (b.head.empty()) continue;
@@ -256,6 +264,9 @@ Result<SnapshotSummary> summarizeSnapshot(StoreReader& reader) {
     s.decisions = inv->decisions;
     s.sessions = inv->sessions;
     s.tasks = inv->tasks;
+    auto history = buildHistoryManifest(reader);  // MG-390
+    if (!history.ok()) return history.error();
+    s.history = std::move(history).take();
     return s;
 }
 
@@ -364,7 +375,10 @@ Result<BackupManifest> verifyBackupFolder(const std::string& directory, const St
         return R::fail("ws.backup.hash", "the backup copy does not match its recorded hash");
     auto summary = checkCopy(dbFile, open);
     if (!summary.ok()) return summary.error();
-    if (!(summary.value() == m->snapshot)) return R::fail("ws.backup.mismatch", "the backup manifest does not describe its copy");
+    // MG-390: manifests written before the history description existed are compared without it.
+    SnapshotSummary recomputed = summary.value();
+    if (!m->snapshot.history) recomputed.history.reset();
+    if (!(recomputed == m->snapshot)) return R::fail("ws.backup.mismatch", "the backup manifest does not describe its copy");
     auto after = sha256File(dbFile);
     if (!after.ok() || after.value() != hash.value()) return R::fail("ws.backup.mismatch", "the backup copy changed while it was verified");
     return m;

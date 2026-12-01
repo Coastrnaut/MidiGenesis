@@ -12173,6 +12173,226 @@
       ]
     },
     {
+      "id": "S820",
+      "category": "hci",
+      "title": "QSpinBox Class (Qt Widgets, Qt 6 documentation)",
+      "authors": "The Qt Company",
+      "year": "2026 (living documentation, Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qspinbox.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-457 research)",
+      "claim": "A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.",
+      "locator": "Detailed Description",
+      "method": "Official API documentation.",
+      "limitations": "Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.",
+      "alternatives": "Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).",
+      "test": "tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).",
+      "decision": "MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.",
+      "informs": [
+        "MG-457"
+      ]
+    },
+    {
+      "id": "S821",
+      "category": "hci",
+      "title": "User Control and Freedom (Usability Heuristic #3)",
+      "authors": "Maria Rosala (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "nngroup.com article (published 2020-11-29)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-control-and-freedom/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-459 research)",
+      "claim": "Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.",
+      "locator": "Article body (clear exits; cancellation; undo and redo; do not trap users)",
+      "method": "Practitioner guidance (usability heuristic with examples).",
+      "limitations": "General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.",
+      "alternatives": "Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).",
+      "test": "tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).",
+      "decision": "MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.",
+      "informs": [
+        "MG-459"
+      ]
+    },
+    {
+      "id": "S822",
+      "category": "hci",
+      "title": "Guidelines for progress controls - Windows apps",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-07-08)",
+      "venue": "Microsoft Learn (Windows App SDK design guidance)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-460 research)",
+      "claim": "A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.",
+      "locator": "Types of progress; Is this the right control?; No progress indication necessary",
+      "method": "Official platform design guidance.",
+      "limitations": "Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.",
+      "alternatives": "A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).",
+      "test": "tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).",
+      "decision": "MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.",
+      "informs": [
+        "MG-460"
+      ]
+    },
+    {
+      "id": "S823",
+      "category": "hci",
+      "title": "Confirmation Dialogs Can Prevent User Errors (If Not Overused)",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "2018 (last reviewed 2026-08-07)",
+      "venue": "nngroup.com article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/confirmation-dialog/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-461 research)",
+      "claim": "Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.",
+      "locator": "Article body (when to confirm; be specific; button labels; defaults; recovery)",
+      "method": "Practitioner guidance from usability research experience.",
+      "limitations": "General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.",
+      "alternatives": "Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).",
+      "test": "tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).",
+      "decision": "MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.",
+      "informs": [
+        "MG-461"
+      ]
+    },
+    {
+      "id": "S870",
+      "category": "api-spec",
+      "title": "git-log: show commit logs",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-log",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-387 research); Commit Limiting, Commit Ordering and History Simplification read.",
+      "claim": "Commit-limiting options (author, date windows, message patterns) further limit the output when combined; output is reverse chronological by default; path limiting shows a commit when it changed the path relative to its parent (TREESAME), and --first-parent follows only first parents.",
+      "locator": "Commit Limiting (--author, --since/--until, --first-parent); Commit Ordering; History Simplification (TREESAME)",
+      "limitations": "Git filters a text repository by regular expressions and dates and can tie on timestamps; it has no notion of musical instruments, sections or decisions, so those categories are an analogy to path limiting.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-387: history search combines filters by AND, lists newest first by the unique workspace version sequence (not by time, which can tie), and decides whether a version touched an instrument or section from its change against its first parent.",
+      "design_hypothesis": "Filters that only narrow, a unique order key and first-parent touch facts make search results predictable and identical between an index and a full scan.",
+      "alternatives": "OR across filter kinds (rejected: widens unexpectedly); order by time (rejected: ties make paging unstable); touch facts against every merge parent (rejected: a merge would match everything merged in).",
+      "test": "core.workspace_history_search_standalone (planted filters, 200 seeded histories against the reference scan, paging)",
+      "informs": [
+        "MG-387"
+      ]
+    },
+    {
+      "id": "S871",
+      "category": "api-spec",
+      "title": "Pro Git, section 5.3 Distributed Git - Maintaining a Project",
+      "authors": "Scott Chacon and Ben Straub (Git project)",
+      "year": "2014, living edition",
+      "venue": "Pro Git, 2nd edition (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/book/en/v2/Distributed-Git-Maintaining-a-Project",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-388 research); Working in Topic Branches, Determining What Is Introduced, Integrating Contributed Work read.",
+      "claim": "Contributed work is tried in a temporary topic branch so it can be adjusted or abandoned without disturbing the main line; before integrating, the maintainer reviews only what the topic introduces by comparing it with its common ancestor (triple-dot diff), and merges into the stable line only after review.",
+      "locator": "Working in Topic Branches; Determining What Is Introduced; Integrating Contributed Work (Merging Workflows)",
+      "limitations": "Describes text patches and human maintainers in Git projects; it does not address musical content, locks or assistant provenance.",
+      "provenance_license": "Book text (CC BY-NC-SA 3.0) paraphrased; nothing copied.",
+      "decision": "MG-388: an assistant's candidate stays on its own draft branch; the person promotes it either to a named alternative (a new branch head at the very candidate version) or as a staged three-way patch against the target from the common ancestor; the target changes only on the person's acceptance, with the candidate as merge parent.",
+      "design_hypothesis": "Keeping candidates on their own branch and integrating only reviewed, ancestor-based patches keeps the main line untouched until the person accepts and keeps the candidate's identity in the history.",
+      "alternatives": "Apply candidates directly to main (rejected: no review step); two-way overwrite with the candidate score (rejected: would revert later main edits); copy the candidate into a new version (rejected: loses its identity).",
+      "test": "core.workspace_candidate_promotion_standalone; test_studio_promotion",
+      "informs": [
+        "MG-388"
+      ]
+    },
+    {
+      "id": "S872",
+      "category": "api-spec",
+      "title": "SQLite: VACUUM",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "SQLite documentation (sqlite.org)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_vacuum.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-389 research); Description, VACUUM with an INTO clause and How VACUUM works read.",
+      "claim": "Deleting content usually does not shrink the database file: freed pages are kept for reuse unless auto_vacuum is enabled; VACUUM rebuilds the database into minimal space, and VACUUM INTO writes a vacuumed copy to a new file without changing the original.",
+      "locator": "Section 2 Description; Section 2.1 VACUUM with an INTO clause; Section 3 How VACUUM works",
+      "limitations": "Engine documentation; says nothing about which data an application may delete.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-389: the storage report states freed bytes as the removed content items, not as a smaller file; no automatic VACUUM after cleanup (backups already use VACUUM INTO).",
+      "design_hypothesis": "Reporting removed content rather than file size keeps the space figures honest.",
+      "alternatives": "Run VACUUM after every cleanup (rejected: long exclusive rebuild of the live file); claim the file shrank (rejected: false).",
+      "test": "core.workspace_storage_budget_standalone; test_studio_storage",
+      "informs": [
+        "MG-389"
+      ]
+    },
+    {
+      "id": "S873",
+      "category": "api-spec",
+      "title": "git-gc: cleanup unnecessary files and optimize the local repository",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-gc",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-389 research); DESCRIPTION, NOTES and CONFIGURATION (gc.pruneExpire) read.",
+      "claim": "Housekeeping compresses revisions and removes only unreachable objects; anything referenced from branches, tags, the index, remote-tracking branches or reflogs is kept, and a grace period (default two weeks) protects recently created unreachable objects.",
+      "locator": "DESCRIPTION; NOTES; CONFIGURATION gc.pruneExpire",
+      "limitations": "Git prunes unreachable objects automatically after a grace period; MidiGenesis deliberately never deletes automatically (section 5), so only the reachability rule is adopted.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-389: cleanup offers only assistant candidates that no version, branch, decision, name, checkpoint or kept content references, and removes them only on the person's confirmation of an exact preview.",
+      "design_hypothesis": "Removing only unreferenced candidates, explicitly, cannot lose accepted history.",
+      "alternatives": "Automatic expiry after a grace period (rejected: no silent deletion of unique history); hiding candidates instead of removing them (rejected: frees no space).",
+      "test": "core.workspace_storage_budget_standalone (ineligibility reasons, exact preview)",
+      "informs": [
+        "MG-389"
+      ]
+    },
+    {
+      "id": "S874",
+      "category": "api-spec",
+      "title": "git-bundle: move objects and refs by archive",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-bundle",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-390 research); DESCRIPTION, BUNDLE FORMAT, OBJECT PREREQUISITES and OPTIONS (verify) read.",
+      "claim": "A bundle carries the references it moves together with the objects reachable from them; git bundle verify checks that a bundle is valid and complete before use, and a self-contained bundle can be cloned like a repository.",
+      "locator": "DESCRIPTION; BUNDLE FORMAT; OBJECT PREREQUISITES; OPTIONS verify",
+      "limitations": "Git bundles move commits of text repositories and may depend on prerequisite commits; a MidiGenesis archive is always self-contained and also carries names and removed-version records that Git has no notion of.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.",
+      "design_hypothesis": "An independent, verified statement of the whole history makes a lost revision or alternative in transit detectable.",
+      "alternatives": "Rely on the database file alone (no statement of what should arrive); a new manifest schema version (rejected: would invalidate older readers).",
+      "test": "core.workspace_history_manifest_standalone; test_history_portability",
+      "informs": [
+        "MG-390"
+      ]
+    },
+    {
       "id": "S860",
       "category": "hci",
       "title": "Search User Interfaces, Chapter 8: Integrating Navigation with Search",
@@ -14661,6 +14881,47 @@
         "S310",
         "S806",
         "S807"
+      ]
+    },
+    "MG-457": {
+      "sources": [
+        "S820"
+      ]
+    },
+    "MG-459": {
+      "sources": [
+        "S821"
+      ]
+    },
+    "MG-460": {
+      "sources": [
+        "S822"
+      ]
+    },
+    "MG-461": {
+      "sources": [
+        "S823"
+      ]
+    },
+    "MG-387": {
+      "sources": [
+        "S870"
+      ]
+    },
+    "MG-388": {
+      "sources": [
+        "S871"
+      ]
+    },
+    "MG-389": {
+      "sources": [
+        "S872",
+        "S873"
+      ]
+    },
+    "MG-390": {
+      "sources": [
+        "S874"
       ]
     },
     "MG-477": {

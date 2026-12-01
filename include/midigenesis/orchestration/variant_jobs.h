@@ -1,0 +1,191 @@
+#pragma once
+// Variant jobs (MG-457). Contract: specs/457-mg-457-candidate-generation-ui/contracts/variant-jobs.md.
+// The person asks for N alternatives (1..8) of one session task with a base seed (variant i uses seed base + i), the
+// tracks to vary inside the task scope, an engine and limits (provider requests, tokens, elapsed seconds). The job
+// record is stored on the task before anything runs (autocreator.md section 5: commit intent before work). Each variant
+// gets a start record before it runs and exactly one result record: stored (an MG-363 candidate of the task, after the
+// MG-362 scope and lock checks; never main), refused (check code), failed (error code) or not run (the limit or cancel
+// that stopped the job). Limits are cumulative over every run of the job (stored usage is summed; a restart never resets
+// them); unknown token usage counts at the variant's worst-case estimate. Loading rebuilds jobs from the records only
+// and never runs anything; a start without a result is interrupted and runs again only by the person's explicit
+// continue (for a provider-backed job only with the acknowledgement that the earlier request may have been charged).
+// Work is split (next / generator / finish) so a host can run the generator off its UI thread while store access stays
+// on the thread that owns the store. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kVariantJobEvent = "variant.job";
+inline constexpr const char* kVariantStartEvent = "variant.start";
+inline constexpr const char* kVariantResultEvent = "variant.result";
+inline constexpr const char* kVariantJobSchema = "mg.variant.job/1";
+inline constexpr const char* kVariantStartSchema = "mg.variant.start/1";
+inline constexpr const char* kVariantResultSchema = "mg.variant.result/1";
+inline constexpr const char* kNativeVariantEngine = "native";
+inline constexpr int kMaxVariants = 8;
+inline constexpr std::size_t kMaxVariantTracks = 8;
+inline constexpr std::uint64_t kMaxVariantSeed = (1ull << 53) - 1;
+inline constexpr std::int64_t kMaxVariantRequests = 10000;
+inline constexpr std::int64_t kMaxVariantTokens = 1'000'000'000'000;
+inline constexpr std::int64_t kMaxVariantSeconds = 604800;
+inline constexpr std::int64_t kMaxTokensPerVariant = 1'000'000'000;
+
+struct VariantLimits {
+    std::int64_t maxRequests = 0;  // 0..10,000; provider-backed engines only (0 = no provider request)
+    std::int64_t maxTokens = 0;    // 0..10^12, 0 = no limit
+    std::int64_t maxSeconds = 0;   // 0..604,800, 0 = no limit
+    bool operator==(const VariantLimits&) const = default;
+};
+
+struct VariantJobSpec {
+    ws::TaskId task;
+    int count = 3;                    // 1..8
+    std::uint64_t baseSeed = 1;       // 0..2^53-1
+    std::vector<std::string> tracks;  // 1..8 track names
+    std::string engine = kNativeVariantEngine;  // "native" or a provider engine label (1..32, [a-z0-9_.:-])
+    std::string providerProfile = "offline";    // "offline" for native, else an MG-483 profile id
+    std::string model = "native";               // label <= 128 bytes
+    bool mock = false;
+    std::int64_t tokensPerVariant = 0;  // worst-case tokens of one provider variant (0..10^9)
+    VariantLimits limits;
+    bool providerBacked() const { return engine != kNativeVariantEngine; }
+    bool operator==(const VariantJobSpec&) const = default;
+};
+// Field rules without the store. Errors: orch.variant.count, orch.variant.seed, orch.variant.tracks, orch.variant.engine,
+// orch.variant.profile, orch.variant.limits.
+Status validateVariantSpec(const VariantJobSpec& spec);
+
+enum class VariantOutcome { Stored, Refused, Failed, NotRun };
+std::string_view variantOutcomeName(VariantOutcome o);  // stored | refused | failed | not_run
+enum class VariantRowState { NotRunYet, Interrupted, Stored, Refused, Failed, NotRun };
+std::string_view variantRowStateName(VariantRowState s);  // not_run_yet | interrupted | stored | refused | failed | not_run
+enum class VariantJobState { Requested, Interrupted, Complete, Stopped };
+std::string_view variantJobStateName(VariantJobState s);  // requested | interrupted | complete | stopped
+
+struct VariantResult {
+    int index = 0;
+    std::uint64_t seed = 0;
+    VariantOutcome outcome = VariantOutcome::Failed;
+    std::string candidate;  // MG-363 record hash (stored only)
+    bool created = false;   // stored: false when an identical candidate already existed
+    std::optional<int> sameAs;  // stored: an earlier index of this job with the same candidate
+    std::string code;           // refused / failed code, or not-run reason (limit.requests | limit.tokens | limit.time | cancelled)
+    std::int64_t requests = 0;
+    std::optional<std::int64_t> tokens;  // reported; nullopt = unknown
+    std::int64_t countedTokens = 0;      // counted against the limit
+    std::int64_t elapsedMs = 0;
+    bool operator==(const VariantResult&) const = default;
+};
+
+struct VariantRow {
+    int index = 0;
+    std::uint64_t seed = 0;
+    VariantRowState state = VariantRowState::NotRunYet;
+    std::optional<VariantResult> result;
+};
+
+struct VariantUsage {
+    std::int64_t requests = 0;
+    std::int64_t countedTokens = 0;
+    std::int64_t elapsedMs = 0;
+    int unknownTokenVariants = 0;
+};
+
+struct VariantJobView {
+    ws::EventId id;
+    VariantJobSpec spec;
+    std::string actor;
+    ws::UtcTime at;
+    std::vector<VariantRow> rows;  // index order, size = spec.count
+    VariantUsage usage;
+    VariantJobState state = VariantJobState::Requested;
+    std::string stopCode;  // the not-run reason when stopped
+    int stored() const;
+    int remaining() const;  // rows without a result (not run yet or interrupted)
+};
+
+// Every limit with its value and the actual use; unknown token usage is named, never shown as zero.
+std::string variantLimitsText(const VariantJobSpec& spec);
+std::string variantLimitsText(const VariantJobView& job);
+
+struct VariantWork {
+    ws::EventId job;
+    int index = 0;
+    std::uint64_t seed = 0;
+    bool rerun = false;  // the variant had been started before (interrupted)
+    ws::Snapshot base;   // the task's assigned base revision, hash-verified
+    IngestScope scope;   // the task's ingestion scope
+    std::vector<std::string> tracks;
+    std::string role;
+    std::int64_t remainingRequests = 0;  // provider-backed only
+    std::int64_t remainingTokens = -1;   // -1 = no token limit
+};
+
+struct VariantProduct {
+    Json roleResult;  // mg.role.result/1
+    std::int64_t requests = 0;
+    std::optional<std::int64_t> tokens;  // nullopt = unknown
+};
+// Pure computation over `work` (no store access); may run on any thread.
+using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork& work)>;
+// Offline engine: MG-113 selective regeneration of the work's tracks over the task bars with the variant seed on a copy
+// of the base score; the exact difference as a role result. 0 requests, 0 tokens (known).
+VariantGenerator nativeVariantGenerator();
+
+struct VariantRunOptions {
+    bool acknowledgeCharged = false;  // provider-backed: rerun interrupted variants although they may have been charged
+    std::function<bool()> cancelled;  // checked before each variant
+};
+
+class VariantJobService {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    // The services must share one store and outlive this object.
+    VariantJobService(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    // Errors: ws.service.read_only, orch.variant.task_final, orch.session.closed, orch.session.paused, orch.session.*.
+    Status checkAllowed(const ws::TaskId& task);
+    // The person's request: checks, then one variant.job event; nothing runs. Errors: orch.variant.not_permitted,
+    // validateVariantSpec errors, orch.variant.tracks (unknown, locked or outside the task scope), checkAllowed errors.
+    Result<VariantJobView> request(const VariantJobSpec& spec, const TaskActor& actor);
+    // The next variant to run (a start record is written first) or nullopt when nothing is left or a limit/cancel
+    // stopped the job (not_run results are written for every remaining row). Errors: orch.variant.not_permitted,
+    // orch.variant.unknown_job, orch.variant.record, checkAllowed errors, ws.*.
+    Result<std::optional<VariantWork>> next(const ws::EventId& job, const TaskActor& actor, const VariantRunOptions& options = {});
+    // Checks and stores the outcome of one variant. A storage failure records nothing (the row stays interrupted).
+    Result<VariantResult> finish(const VariantWork& work, const Result<VariantProduct>& product, std::int64_t elapsedMs);
+    // next / generator / finish on the calling thread until nothing is left.
+    Result<VariantJobView> run(const ws::EventId& job, const VariantGenerator& generator, const TaskActor& actor,
+                               const VariantRunOptions& options = {});
+    // The person's cancel: not_run(cancelled) for every row without a result. Errors: orch.variant.not_permitted, ...
+    Status cancelRemaining(const ws::EventId& job, const TaskActor& actor);
+    // From records only; never runs anything. Errors: orch.variant.unknown_job, orch.variant.record, ws.store.*.
+    Result<VariantJobView> load(const ws::EventId& job);
+    Result<std::vector<VariantJobView>> list(const ws::TaskId& task);  // oldest first
+
+private:
+    ws::UtcTime now() const;
+    Result<ws::TaskId> taskOfJob(const ws::EventId& job);
+    Status append(const ws::TaskId& task, const char* kind, const Json& payload);
+    Status writeNotRun(const VariantJobView& job, const std::string& code);
+    ws::WorkspaceService* song_;
+    SessionService* sessions_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+}  // namespace mg::orch

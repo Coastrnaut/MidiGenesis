@@ -405,10 +405,19 @@ them to be non-empty.
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S820 | QSpinBox Class (Qt Widgets, Qt 6 documentation) | official page | 2026-12-01 | MG-457 |
+| S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
+| S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
+| S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
 | S860 | Search User Interfaces, Chapter 8: Integrating Navigation with Se... | full text | 2026-12-01 | MG-477 |
 | S861 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-477 |
 | S862 | DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow ... | official page | 2026-12-01 | MG-478 |
 | S863 | Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs... | official page | 2026-12-01 | MG-478 |
+| S870 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
+| S871 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
+| S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
+| S873 | git-gc: cleanup unnecessary files and optimize the local repository | official page | 2026-12-01 | MG-389 |
+| S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
 
 ## URL equivalences
 
