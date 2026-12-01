@@ -5551,6 +5551,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
 - Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
 - Informs: MG-451
+### Round 3 candidate browser source (MG-497)
+
+**S880** Kathryn Whitenton, Nielsen Norman Group (2014). *Filters vs. Facets: Definitions*. Nielsen Norman Group article. No DOI; <https://www.nngroup.com/articles/filters-vs-facets/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-497 research))
+
+- Claim (Filters vs. Facets (main section)): A filter removes items that do not meet a criterion; faceted navigation is a set of filters, one for each aspect of the content, which also shows people what they can narrow by; facets need metadata on every item and add interaction cost.
+- Method: Practitioner usability article (expert analysis with examples).
+- Limitations / opposing findings: Web content sites; no study data; does not address zero results or combined-filter semantics.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Five independent facets (task, branch, section, provider, status) drawn from the stored candidate records let the musician narrow many candidates by the aspect they care about, and showing only values that exist avoids dead-end choices.
+- Alternatives: Free-text search (rejected: not exact, accuracy unprovable); a single status tab strip (rejected: one aspect only).
+- Test: tests/core_standalone/candidate_browser_check.cpp (independent filter oracle for every facet value and combinations); tests/gui/test_candidate_browser_panel.cpp
+- Decision: MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.
+- Informs: MG-497
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5735,6 +5749,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-449 | S802, S803 (reused: S439, S441, S800) |
 | MG-450 | S804, S805 (reused: S534) |
 | MG-451 | S806, S807 (reused: S310) |
+| MG-497 | S880 (reused: S812) |
 
 ## Excluded candidates (not counted)
 
