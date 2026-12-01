@@ -269,10 +269,12 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
                 break;
             }
         }
-        auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock}, base,
-                                             in, ws::utcNow());
-        if (!stored.ok()) return stored.error();
-        jr.candidateRecordHash = stored.value().recordHash;
+        if (!with.empty() || options.storeJobCandidates) {
+            auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock},
+                                                 base, in, ws::utcNow());
+            if (!stored.ok()) return stored.error();
+            jr.candidateRecordHash = stored.value().recordHash;
+        }
         if (!with.empty()) {
             jr.outcome = JobOutcome::Conflict;
             jr.overlapCells = cells;

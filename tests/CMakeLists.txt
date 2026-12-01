@@ -281,6 +281,13 @@ target_link_libraries(durable_critique_core_check PRIVATE mg_core)
 mg_apply_flags(durable_critique_core_check)
 add_test(NAME core.durable_critique_standalone COMMAND durable_critique_core_check)
 set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+# MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
+# with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
+add_executable(full_song_core_check core_standalone/full_song_check.cpp)
+target_link_libraries(full_song_core_check PRIVATE mg_core)
+mg_apply_flags(full_song_core_check)
+add_test(NAME core.full_song_standalone COMMAND full_song_core_check)
+set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
