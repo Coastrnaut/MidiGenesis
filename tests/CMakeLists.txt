@@ -788,6 +788,12 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(provider_smoke)
     target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
 
+    # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
+    # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
+    add_executable(real_validation tools/real_validation.cpp)
+    target_link_libraries(real_validation PRIVATE mg_provider_smoke mg_workspace_qt mg_mcp)
+    mg_apply_flags(real_validation)
+
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)
@@ -796,10 +802,34 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
+    # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
+    # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
+    if(NOT TARGET Qt6::GuiPrivate)
+        set(QT_NO_PRIVATE_MODULE_WARNING ON)  # test-only use; the Qt version is pinned per build
+        find_package(Qt6 QUIET COMPONENTS GuiPrivate)
+    endif()
+    if(NOT TARGET Qt6::GuiPrivate)
+        message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
+    endif()
+    target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
+
+    # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (scripts/owner). CTest
+    # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
+    add_executable(midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
+    target_link_libraries(midi_roundtrip_probe PRIVATE mg_qtsupport mg_core Qt6::Core)
+    mg_apply_flags(midi_roundtrip_probe)
+    add_test(NAME midi.roundtrip_probe_self_check COMMAND midi_roundtrip_probe --self-check)
+    add_test(NAME midi.roundtrip_probe_self_check_drop COMMAND midi_roundtrip_probe --self-check-drop)
+    add_test(NAME midi.roundtrip_probe_list COMMAND midi_roundtrip_probe --list)
+    set_tests_properties(midi.roundtrip_probe_self_check midi.roundtrip_probe_self_check_drop midi.roundtrip_probe_list PROPERTIES
+        PASS_REGULAR_EXPRESSION "midi_roundtrip_probe: done"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
     set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
@@ -835,6 +865,12 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-538: starts studio windows and installs a Qt translator (application-wide).
     set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-387: the history search test starts the studio window (Edit > Search history).
+    set_tests_properties(test_studio_history_search PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-388: the promotion test starts the studio window (Edit > Promote candidate).
+    set_tests_properties(test_studio_promotion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-389: the storage test starts the studio window (Tools > Storage and cleanup).
+    set_tests_properties(test_studio_storage PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-539: activates studio windows and drives the first-song journey with key events only.
     set_tests_properties(test_first_run_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-540: builds both shells and compares the review document's expected announcements with the live studio.
@@ -988,6 +1024,10 @@ if(Python3_FOUND)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
+    # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
+    add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
+    set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)
+    add_test(NAME governance.owner_scripts_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py" --self-test)
     add_test(NAME governance.baseline_report COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" report --check-stale)
     # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
     # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
@@ -1190,6 +1230,12 @@ add_test(NAME export.musicxml_xsd
             "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK")
+# MG-142: the same exports validated by a second, independent validator (.NET System.Xml.Schema; offline).
+add_test(NAME export.musicxml_xsd_dotnet
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0" -DENGINE=dotnet
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_dotnet"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
+set_tests_properties(export.musicxml_xsd_dotnet PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK \\(dotnet\\)")
 # MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
 if(Python3_EXECUTABLE)
   foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")

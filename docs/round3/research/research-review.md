@@ -409,6 +409,11 @@ them to be non-empty.
 | S821 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-459 |
 | S822 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-460 |
 | S823 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-461 |
+| S870 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
+| S871 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
+| S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
+| S873 | git-gc: cleanup unnecessary files and optimize the local repository | official page | 2026-12-01 | MG-389 |
+| S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
 | S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
 | S841 | Cards: UI-Component Definition | official page | 2026-12-01 | MG-468 |
 | S842 | HAX Toolkit Guideline 11: Make clear why the system did what i... | official page | 2026-12-01 | MG-468 |

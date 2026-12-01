@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
 
+#include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::tl {
@@ -154,6 +155,23 @@ public:
         QString text;      // "Version <sequence>: <reason> (<named versions>)"
     };
     QList<HistoryEntry> historyEntries(int limit = 200) const;  // active branch, newest first
+
+    // ---- MG-388 candidate promotion ----
+    struct CandidateEntry {
+        QString revision;  // "rev_..."
+        QString hash;      // content hash shown to the person (promotion is refused if it changed)
+        QString text;      // "Version <n> by <role> via <profile> (<model>) on <branch>: <label>"
+    };
+    QList<CandidateEntry> candidateEntries() const;  // assistants' saved candidates, newest first
+    // Keeps a candidate as a new named alternative (one save; nothing else changes). Refusals: ws.promote.*,
+    // ws.service.{name,read_only}, ws.version.*, doc.ws.no_workspace.
+    bool promoteToAlternative(const QString& revision, const QString& hash, const QString& alternative, const QString& versionName,
+                              QString* error = nullptr);
+    // Stages a candidate as a patch against the active branch; writes nothing. Refusals: ws.promote.*, ws.merge.*.
+    std::optional<ws::StagedPromotion> stagePromotion(const QString& revision, const QString& hash, QString* error = nullptr);
+    // The person's acceptance of a clean staged promotion on the active branch (pending edit stored first).
+    // Refusals: ws.merge.conflicts, ws.bridge.*, ws.service.{stale,locked,read_only}.
+    bool acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error = nullptr);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
