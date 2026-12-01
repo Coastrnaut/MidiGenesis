@@ -6,7 +6,8 @@
     "core": {
       "paths": ["src/core", "src/midi", "src/theory", "src/generators", "src/ai", "src/analysis", "src/evolution", "src/export", "src/mgl", "src/orchestration",
                 "include/midigenesis/core", "include/midigenesis/midi", "include/midigenesis/theory", "include/midigenesis/generators", "include/midigenesis/ai",
-                "include/midigenesis/analysis", "include/midigenesis/evolution", "include/midigenesis/export", "include/midigenesis/mgl", "include/midigenesis/orchestration"],
+                "include/midigenesis/analysis", "include/midigenesis/evolution", "include/midigenesis/export", "include/midigenesis/mgl", "include/midigenesis/orchestration",
+                "src/arrange", "include/midigenesis/arrange"],
       "targets": ["mg_core"]
     },
     "service": {"paths": ["src/qt", "include/midigenesis/qt"], "targets": ["mg_qtsupport"]},

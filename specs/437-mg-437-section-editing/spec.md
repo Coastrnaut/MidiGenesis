@@ -74,7 +74,7 @@ The musician lengthens the verse by two bars (empty bars at its end) or shortens
 
 - A move target inside the moved section, a section index out of range, a zero or negative size, or a split point at the section start or end is refused with a typed error.
 - Sections that overlap each other cannot be edited (refused, "sections overlap"), because ownership of bars would be ambiguous.
-- Bars of different length (meter change) anywhere from the first affected bar to the end of the song: the edit is refused ("meter varies"), because shifting by whole bars would no longer be exact. A meter change at the start of the song is fine.
+- Bars of different length (meter change) anywhere from the first affected bar to the end of the song: the edit is refused ("meter varies") when notes or harmony follow, because shifting by whole bars would no longer be exact. A markers-only edit (both policies "stay in place") is exact in bars and is allowed. Meter changes before the first affected bar are fine.
 - Tempo changes are part of the song's time map, not of a section; they stay at their absolute positions and the preview says so when the affected range contains one.
 - Key changes follow the harmony policy (they are bar-anchored harmony).
 - A chord that starts in a section belongs to that section; a chord crossing a shrink point is shortened, and one whose onset is removed is deleted.
@@ -95,6 +95,9 @@ The musician lengthens the verse by two bars (empty bars at its end) or shortens
 - **FR-007**: Notes and chords outside the affected range, and every attribute of moved material other than its time position, MUST stay exactly as they were.
 - **FR-008**: The operations MUST be deterministic and MUST NOT require a GUI, the network or an audio device.
 - **FR-009**: A keyboard-operable studio panel MUST offer section choice, operation, target or size, both policies, Preview and Commit, with an accessible name for every control and the preview summary as readable text. The panel is not docked in this feature.
+
+- **FR-010**: A preview on a song of about 10,000 notes MUST complete in under one second on the reference machine, so preview is usable interactively.
+- **FR-011**: Section editing MUST involve no provider, network, transcript or personal data; the only data touched is the song itself.
 
 ### Key Entities
 

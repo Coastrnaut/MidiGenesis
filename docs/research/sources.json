@@ -6865,6 +6865,31 @@
       "informs": [
         "MG-436"
       ]
+    },
+    {
+      "id": "S570",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual: Arrangement View (6.11 Using the ...Time Commands; 6.1 Lock Envelopes)",
+      "authors": "Ableton AG",
+      "year": "living document",
+      "venue": "ableton.com Live 12 manual",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/arrangement-view/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-437 research); section 6.11 and the Lock Envelopes switch in 6.1 were read",
+      "locator": "Section 6.11 'Using the ...Time Commands' (Cut Time, Paste Time, Duplicate Time, Delete Time, Insert Silence); section 6.1 Lock Envelopes switch",
+      "claim": "Unlike Cut/Copy/Paste, the time commands act on all tracks: Duplicate Time inserts a copy of the selected span and lengthens the arrangement, Delete Time and Cut Time remove the span and close the gap so later material moves earlier, Paste Time and Insert Silence insert time; time signature markers inside the span are affected too. A separate Lock Envelopes switch keeps automation at its song position while clips are moved.",
+      "method": "Vendor product documentation.",
+      "limitations": "One commercial DAW's documented behaviour, not usability evidence; Live moves time signature markers and allows fragmentary bars, which MidiGenesis does not support; locked tracks are not discussed.",
+      "provenance_license": "Ableton manual paraphrased; nothing copied.",
+      "design_hypothesis": "Section edits should behave like whole-song time commands (all tracks move together, later material shifts), with an explicit option to leave material at its song position, analogous to Lock Envelopes.",
+      "alternatives": "Per-track section moves (rejected: desynchronises parts); marker-only edits as the only behaviour (kept as the explicit StayInPlace policy); moving meter changes with the span (deferred: refuse instead, section.meter_varies).",
+      "test": "tests/core_standalone/section_edit_check.cpp checkMove, checkDuplicate, checkResizeSplit (per-item oracle), checkStaleAndStructure (meter refusal, tempo notice).",
+      "decision": "MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.",
+      "informs": [
+        "MG-437"
+      ]
     }
   ],
   "feature_map": {
@@ -8417,6 +8442,11 @@
         "S511",
         "S512",
         "S514"
+      ]
+    },
+    "MG-437": {
+      "sources": [
+        "S570"
       ]
     }
   },

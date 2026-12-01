@@ -5,20 +5,21 @@
 ## Summary
 
 Section edits (move, duplicate, resize, split) are pure functions over a copy of the `Composition`, computed in the
-Qt-free timeline module next to the MG-432..MG-436 read model. A preview returns the resulting song, a summary and a
+Qt-free `arrange` module (new mg_core module `src/arrange`; the MG-432 timeline module stays a pure read model, enforced
+by `core.timeline_readonly`). A preview returns the resulting song, a summary and a
 base fingerprint; commit recomputes the same deterministic function on the current song, refuses a fingerprint
 mismatch as stale, and the studio applies it through `StudioDocument::apply` as one undo step (the MG-327 workspace
 bridge seam: the bridge will call the same `commitSectionEdit` inside one durable revision transaction and compare the
 durable revision instead of the fingerprint). The timeline read model is rebuilt from the document after the commit; it
 never stores a second score.
 
-- **Core** (Qt-free, built in mg_core with the timeline module): `include/midigenesis/timeline/section_edit.h`,
-  `src/timeline/section_edit.cpp`:
+- **Core** (Qt-free, new MG_CORE_MODULES entry `arrange`): `include/midigenesis/arrange/section_edit.h`,
+  `src/arrange/section_edit.cpp`:
   - `enum class SectionOp { Move, Duplicate, Resize, Split }`, `enum class ContentPolicy { FollowSection, StayInPlace }`
   - `struct SectionEditRequest { SectionOp op; int section; int value; ContentPolicy notes, harmony; }`
   - `struct SectionEditSummary` (counts, notices, section lines before/after) and `struct SectionEditPreview`
     (`baseFingerprint`, `result`, `summary`, `text()`)
-  - `std::string songFingerprint(const Composition&)` (SHA-256 of the canonical JSON)
+  - `tl::songFingerprint` (existing MG-432 SHA-256 of the canonical JSON) is reused
   - `Result<SectionEditPreview> previewSectionEdit(const Composition&, const SectionEditRequest&)`
   - `Status commitSectionEdit(Composition&, const SectionEditRequest&, const std::string& expectedFingerprint)`
   - `std::string sectionEditLabel(const Composition&, const SectionEditRequest&)` (undo label)
@@ -31,10 +32,10 @@ never stores a second score.
 ## Technical Context
 
 **Language/Version**: C++20 /W4 /WX (MSVC), Qt 6 Widgets for the panel only
-**Primary Dependencies**: existing `mg::Composition`, `TimeMap`, `sha256Hex`, `toJson`; timeline module (MG-432)
+**Primary Dependencies**: existing `mg::Composition`, `TimeMap`, `sha256Hex`, `toJson`; timeline `songFingerprint` (MG-432)
 **Storage**: none new. The committed song persists through the existing document save, undo history and recovery
 journal; previews are transient.
-**Testing**: QtTest-free unit test `tests/unit/test_section_edit.cpp`, core standalone check
+**Testing**: QtTest-free unit test `tests/core_standalone/section_edit_check.cpp`, core standalone check
 `tests/core_standalone/section_edit_check.cpp`, GUI test `tests/gui/test_section_edit_panel.cpp` (RUN_SERIAL)
 **Target Platform**: Windows x64
 **Performance Goals**: an edit over a 7-track, 5-minute song (about 10^4 notes) previews in well under 100 ms; one
@@ -45,7 +46,7 @@ key changes).
 
 ## Algorithm (bar mapping)
 
-Sections are addressed in bar order (non-overlapping, else `section.overlap`). Each operation is expressed as a bar
+Sections are addressed by their index in `Composition::sections` (as in the timeline read model) and must not overlap (else `section.overlap`); the result lists them in start-bar order. Each operation is expressed as a bar
 mapping over uniform-length bars (length `L` ticks) from the first affected bar `a` to the end of the song:
 
 - Move section `[s,e)` before boundary `B` (start of section `value`, or end of the last section when
@@ -76,10 +77,10 @@ a bar `> a` must keep `L` (`section.meter_varies`). Tempo changes after tick(`a`
 
 ```text
 specs/437-mg-437-section-editing/ (plan.md, research.md, data-model.md, contracts/section-edit.md, quickstart.md, tasks.md)
-include/midigenesis/timeline/section_edit.h, src/timeline/section_edit.cpp (new)
+include/midigenesis/arrange/section_edit.h, src/arrange/section_edit.cpp (new)
 src/gui/section_edit_panel.{h,cpp} (new, not docked)
-tests/unit/test_section_edit.cpp, tests/core_standalone/section_edit_check.cpp, tests/gui/test_section_edit_panel.cpp
-tests/CMakeLists.txt, CMake source lists of the timeline module and the GUI
+tests/core_standalone/section_edit_check.cpp, tests/core_standalone/section_edit_check.cpp, tests/gui/test_section_edit_panel.cpp
+tests/CMakeLists.txt, src/CMakeLists.txt (add `arrange` to MG_CORE_MODULES), tests/arrangement.cmake
 docs/round3/research/mg-437-section-editing.md, docs/research/sources.json, docs/research/source-register.md,
 docs/round3/research/research-review.md (S570)
 .autonomy/evidence/MG-437/
