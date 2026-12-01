@@ -134,6 +134,7 @@
       "title": "Help",
       "mnemonic": "H",
       "actions": [
+        "action:actionKeyboardReference",
         "action:actionAbout"
       ]
     }
@@ -848,6 +849,18 @@
       "shows_dock": "dock:dockLibrary"
     },
     {
+      "id": "action:actionKeyboardReference",
+      "menu": "menu:Help",
+      "text": "Keyboard reference",
+      "objectName": "actionKeyboardReference",
+      "mnemonic": "K",
+      "shortcut": "F1",
+      "shortcut_native": "F1",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionAbout",
       "menu": "menu:Help",
       "text": "About",
@@ -1480,6 +1493,22 @@
         "control:ExtensionsDialog/extensionDisable",
         "control:ExtensionsDialog/extensionRescan",
         "control:ExtensionsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:KeyboardReferenceDialog",
+      "kind": "live",
+      "class": "mg::gui::KeyboardReferenceDialog",
+      "title": "Keyboard reference",
+      "modal": false,
+      "entries": [
+        "action:actionKeyboardReference"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+        "control:KeyboardReferenceDialog/keyboardReferenceTable",
+        "control:KeyboardReferenceDialog/QPushButton:Close"
       ]
     },
     {
@@ -5074,6 +5103,51 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Search commands and keys",
+      "spoken_name": "Search commands and keys",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceTable",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Keyboard reference",
+      "spoken_name": "Keyboard reference",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/QPushButton:Close",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -5250,6 +5324,12 @@
       ]
     },
     {
+      "sequence": "F1",
+      "ids": [
+        "action:actionKeyboardReference"
+      ]
+    },
+    {
       "sequence": "F6",
       "ids": [
         "action:actionNextPanel"
@@ -5359,7 +5439,8 @@
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
-      "control:MidiDevicesDialog/QPushButton:Close"
+      "control:MidiDevicesDialog/QPushButton:Close",
+      "control:KeyboardReferenceDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
     "duplicate_mnemonics": [],
@@ -5387,9 +5468,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 60,
+    "actions": 61,
     "docks": 16,
-    "controls": 216,
-    "dialogs": 28
+    "controls": 219,
+    "dialogs": 29
   }
 }

@@ -328,6 +328,7 @@ them to be non-empty.
 | S712 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-535 |
 | S713 | SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIM... | official page | 2026-12-01 | MG-536 |
 | S714 | QAccessibleAnnouncementEvent Class (Qt 6) | official page | 2026-12-01 | MG-537 |
+| S715 | Keyboard (Windows UX guidelines for Win32 apps) | official page | 2026-12-01 | MG-538 |
 
 ## URL equivalences
 

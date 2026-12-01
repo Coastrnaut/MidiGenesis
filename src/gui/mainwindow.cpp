@@ -2,6 +2,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -701,6 +702,15 @@ void MainWindow::buildMenus() {
     act(panels, tr("&Jobs"), "actionShowJobs", QKeySequence(), [this] { showPanel("dockJobs"); });
     act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });
     auto* help = menuBar()->addMenu(tr("&Help"));
+    // MG-538: searchable keyboard reference from the live key map (F1, the Windows help key); non-modal.
+    act(help, tr("&Keyboard reference"), "actionKeyboardReference", QKeySequence(Qt::Key_F1), [this] {
+        if (!keyRef_) keyRef_ = new KeyboardReferenceDialog(keymap_, this);
+        keyRef_->refresh();
+        keyRef_->show();
+        keyRef_->raise();
+        keyRef_->activateWindow();
+        keyRef_->search()->setFocus(Qt::ShortcutFocusReason);
+    });
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
@@ -719,7 +729,9 @@ void MainWindow::buildMenus() {
         std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         keymap_->save(*s);
         s->sync();
+        applyShortcutHints(*keymap_);  // MG-538: tooltips name the current key
     });
+    applyShortcutHints(*keymap_);  // MG-538
 }
 
 bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback

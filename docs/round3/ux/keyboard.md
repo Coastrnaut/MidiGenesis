@@ -74,6 +74,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionShowProviderStudio` | View > Panels > Provider studio | window | none | Alt+V, P, P |
 | `actionShowJobs` | View > Panels > Jobs | window | none | Alt+V, P, J |
 | `actionShowLibrary` | View > Panels > Library | window | none | Alt+V, P, L |
+| `actionKeyboardReference` | Help > Keyboard reference | window | F1 | F1 or Alt+H, K |
 | `actionAbout` | Help > About | window | none | Alt+H, A |
 | `generators.preview` | Generators panel: Preview | panel:dockGenerators | Alt+P | Alt+P |
 | `generators.keepA` | Generators panel: Keep as A | panel:dockGenerators | Alt+K | Alt+K |
@@ -147,6 +148,13 @@ context and not editable, outside the view). Drum tracks add the General MIDI dr
 note cursor, the selection count, the active track and how many notes are in view (at most 512 items; the cursor note
 is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
 CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
+
+## Keyboard reference in the studio (MG-538)
+
+Help > Keyboard reference (F1) opens a searchable list of every command above with its current key (your own keys
+included) and menu path, plus the piano-roll and focus keys. Keys are shown with the names Qt uses for the current
+language. Type words to filter; a line says how many rows are shown. Each command's tooltip also names its current key
+and follows changes made in Tools > Keyboard shortcuts. CTest `test_shortcut_help`.
 
 ## Alerts without focus changes (MG-537)
 
