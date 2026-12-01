@@ -2362,7 +2362,19 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
 - Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
 - Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
-- Informs: MG-414
+- Informs: MG-414, MG-415
+
+**S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
+
+- Claim (Section Keyboard Interaction: single-select listbox (focus on entry, Down/Up Arrow, Home/End, type-ahead, selection follows focus)): For a single-select listbox, focus enters on the selected option or the first option; Down/Up Arrow move focus to the next/previous option; Home/End (optional, recommended for longer lists) move to the first/last option; type-ahead is recommended; selection may optionally follow focus, which can help in some situations and hurt accessibility in others.
+- Method: Normative-style authoring guidance from the W3C accessibility working group.
+- Limitations / opposing findings: Web (ARIA) guidance applied to a native desktop list as a design target, not a conformance claim; no screen-reader test was performed for this feature.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: A pick list for overlapping notes that follows the familiar listbox keyboard model (arrows, Home/End, Enter to choose, Escape to cancel) is operable without a mouse and predictable for keyboard and assistive-technology users.
+- Alternatives: Context menu (modal popup); selection following focus (would change the note selection while browsing the list).
+- Test: core.pianoroll_overlap (cycling with wrap, first/last, accept/cancel); test_layered_roll_overlap (keyboard-only workflow on the widget, focus return).
+- Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
+- Informs: MG-415
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -2563,6 +2575,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-412 | S500, S426 |
 | MG-413 | S502, S504, S426, S500 |
 | MG-414 | S505, S501, S502, S504, S426 |
+| MG-415 | S503, S505 |
 
 ## Excluded candidates (not counted)
 

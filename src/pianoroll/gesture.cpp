@@ -30,6 +30,7 @@ GestureResult changed(bool c) {
 void RollGesture::setScope(EditScope scope) {
     scope_ = std::move(scope);
     cancel();
+    cancelPick();
     std::erase_if(selection_, [&](const NoteTarget& t) { return !scope_.contains(t.trackId); });
 }
 
@@ -40,6 +41,7 @@ std::vector<StableId> RollGesture::selectedIds() const {
 }
 
 void RollGesture::syncSelection(const Scene& scene) {
+    cancelPick();  // MG-415: a song change closes an open overlap list without applying anything
     std::erase_if(selection_, [&](const NoteTarget& t) {
         const NoteItem* n = scene.findNote(t.noteId);
         return !n || n->trackId != t.trackId || !scope_.contains(t.trackId);
@@ -60,6 +62,15 @@ void RollGesture::select(NoteTarget t, bool additive) {
 
 GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, const Viewport& vp, std::int64_t x,
                                  std::int64_t y, bool additive) {
+    // MG-415: pressing again at the same pixel while the overlap list is open cycles it; elsewhere closes it.
+    if (!picks_.empty() && x == pickX_ && y == pickY_) {
+        cyclePick(1);
+        GestureResult r;
+        r.kind = GestureResult::Kind::Ambiguous;
+        r.picks = picks_;
+        return r;
+    }
+    cancelPick();
     cancel();
     if (scope_.empty()) {
         std::string why = scope_.excluded.empty() ? std::string("no_active") : scope_.excluded.front().reason;
@@ -92,7 +103,30 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         selection_.clear();
         return changed(true);
     }
-    const HitCandidate& target = editable.front();
+    // MG-415: never guess between overlapping editable notes. With two or more candidates the press uses a candidate
+    // that is already selected; if none is (or the press is additive), the musician picks from a list first.
+    auto isSelected = [&](StableId nid) {
+        return std::any_of(selection_.begin(), selection_.end(), [&](const NoteTarget& t) { return t.noteId == nid; });
+    };
+    const HitCandidate* chosen = &editable.front();
+    if (editable.size() >= 2) {
+        auto sel = std::find_if(editable.begin(), editable.end(), [&](const HitCandidate& c) { return isSelected(c.noteId); });
+        if (additive || sel == editable.end()) {
+            for (const auto& c : editable)
+                if (const NoteItem* n = scene.findNote(c.noteId)) picks_.push_back({c.noteId, c.trackId, describeCandidate(*n)});
+            pickIndex_ = 0;
+            pickAdditive_ = additive;
+            pickX_ = x;
+            pickY_ = y;
+            GestureResult r;
+            r.kind = GestureResult::Kind::Ambiguous;
+            r.picks = picks_;
+            r.message = std::to_string(picks_.size()) + " notes overlap here; choose one.";
+            return r;
+        }
+        chosen = &*sel;
+    }
+    const HitCandidate& target = *chosen;
     const std::vector<NoteTarget> before = selection_;
     if (additive) {
         select({target.noteId, target.trackId}, true);
@@ -241,6 +275,60 @@ GestureResult RollGesture::changeVelocity(const Scene& scene, int deltaVelocity)
         r.edit.deltaVelocity = dv;
     }
     return r;
+}
+
+std::string pitchName(int pitch) {
+    static const char* const kNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    const int pc = ((pitch % 12) + 12) % 12;
+    const int octave = (pitch - pc) / 12 - 1;
+    return std::string(kNames[pc]) + std::to_string(octave);
+}
+
+std::string describeCandidate(const NoteItem& n) {
+    std::string s = "Note " + id(n.noteId) + ", track " + id(n.trackId) + ", " + pitchName(n.pitch) + " (" +
+                    std::to_string(n.pitch) + "), ticks " + std::to_string(n.start) + "-" + std::to_string(n.end()) +
+                    ", velocity " + std::to_string(n.velocity);
+    if (n.locked) s += ", locked";
+    return s;
+}
+
+void RollGesture::cyclePick(int step) {
+    if (picks_.empty()) return;
+    const auto n = std::int64_t(picks_.size());
+    pickIndex_ = std::size_t(((std::int64_t(pickIndex_) + step) % n + n) % n);
+}
+
+void RollGesture::pickFirst() { pickIndex_ = 0; }
+
+void RollGesture::pickLast() {
+    if (!picks_.empty()) pickIndex_ = picks_.size() - 1;
+}
+
+GestureResult RollGesture::acceptPick(const Scene& scene) {
+    if (picks_.empty()) return refuse("pianoroll.no_pick", "No overlap list is open.");
+    const PickEntry e = picks_[pickIndex_];
+    const bool additive = pickAdditive_;
+    cancelPick();
+    const NoteItem* n = scene.findNote(e.noteId);
+    if (!n || n->trackId != e.trackId || n->locked || !scope_.contains(e.trackId))
+        return refuse("pianoroll.pick_stale", "Note " + id(e.noteId) + " is no longer available; pick again.");
+    select({e.noteId, e.trackId}, additive);
+    return changed(true);
+}
+
+GestureResult RollGesture::pickNote(const Scene& scene, StableId noteId) {
+    for (std::size_t i = 0; i < picks_.size(); ++i)
+        if (picks_[i].noteId == noteId) {
+            pickIndex_ = i;
+            return acceptPick(scene);
+        }
+    return refuse("pianoroll.no_pick", "Note " + id(noteId) + " is not in the overlap list.");
+}
+
+void RollGesture::cancelPick() {
+    picks_.clear();
+    pickIndex_ = 0;
+    pickAdditive_ = false;
 }
 
 std::vector<PixelRect> previewRects(const Scene& scene, const Viewport& vp, const DragPreview& p) {

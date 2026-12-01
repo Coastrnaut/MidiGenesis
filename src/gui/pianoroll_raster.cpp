@@ -2,6 +2,7 @@
 #include "pianoroll_raster.h"
 
 #include <QKeyEvent>
+#include <QListWidget>
 #include <QStringList>
 #include <algorithm>
 #include <QMouseEvent>
@@ -91,6 +92,18 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front."));
     setAttribute(Qt::WA_OpaquePaintEvent);
     setFocusPolicy(Qt::StrongFocus);  // MG-413: Delete and Escape reach the roll
+    // MG-415: keyboard-operable pick list for overlapping notes (hidden until a press is ambiguous).
+    pickList_ = new QListWidget(this);
+    pickList_->setObjectName(QStringLiteral("overlapPickList"));
+    pickList_->setAccessibleName(tr("Overlapping notes"));
+    pickList_->setAccessibleDescription(tr("Several notes overlap here. Up and Down choose, Enter selects, Escape cancels."));
+    pickList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    pickList_->installEventFilter(this);
+    pickList_->hide();
+    connect(pickList_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        if (!scene_) return;
+        handle(gesture_.pickNote(*scene_, StableId(item->data(Qt::UserRole).toULongLong())));
+    });
     setEditScope(mg::roll::EditScope{});
     vp_.width = width();
     vp_.height = height();
@@ -102,6 +115,7 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     gesture_.cancel();
     if (scene_) gesture_.syncSelection(*scene_);
+    syncPickList();
     update();
 }
 
@@ -159,6 +173,25 @@ DrawList LayeredRollWidget::currentDrawList() const {
             dl.batches.insert(it, std::move(b));
         }
     }
+    // MG-415: outline the candidate highlighted in the overlap list.
+    if (gesture_.picking()) {
+        if (const NoteItem* n = scene_->findNote(gesture_.pickList()[gesture_.pickIndex()].noteId)) {
+            const PixelRect r = vp_.noteRect(*n);
+            DrawBatch b;
+            b.layer = DrawLayer::Overlay;
+            b.kind = CmdKind::Rects;
+            dl.styles.push_back({{0, 0, 0, 0}, theme_.selection, FillPattern::Solid, Outline::Thick});
+            b.style = std::uint32_t(dl.styles.size() - 1);
+            if (r.x < dl.width && r.y < dl.height && r.x + r.w > 0 && r.y + r.h > 0)
+                b.rects.push_back({std::int32_t(std::max<std::int64_t>(r.x, -kClipGuardPx)), std::int32_t(r.y),
+                                   std::int32_t(std::min<std::int64_t>(r.x + r.w, dl.width + kClipGuardPx) - std::max<std::int64_t>(r.x, -kClipGuardPx)),
+                                   std::int32_t(r.h), n->noteId});
+            if (!b.rects.empty()) {
+                auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+                dl.batches.insert(it, std::move(b));
+            }
+        }
+    }
     // MG-414: in multi-track mode the scope is always visible as a banner (text, not colour only).
     if (gesture_.scope().mode == EditMode::MultiTrack && !scopeText_.isEmpty()) {
         DrawBatch t;
@@ -174,6 +207,7 @@ DrawList LayeredRollWidget::currentDrawList() const {
 
 void LayeredRollWidget::setEditScope(const EditScope& scope) {
     gesture_.setScope(scope);
+    syncPickList();
     if (scope.empty()) {
         const QString why = scope.excluded.empty() ? QStringLiteral("no_active") : QString::fromStdString(scope.excluded.front().reason);
         modeText_ = tr("Nothing can be edited (%1).").arg(why);
@@ -199,9 +233,68 @@ void LayeredRollWidget::updateAccessibleText() {
     update();
 }
 
+void LayeredRollWidget::syncPickList() {
+    if (!pickList_) return;
+    if (!gesture_.picking()) {
+        if (!pickList_->isHidden()) {
+            const bool hadFocus = pickList_->hasFocus();
+            pickList_->hide();
+            if (hadFocus) setFocus(Qt::OtherFocusReason);  // focus returns to the roll
+        }
+        return;
+    }
+    const auto& picks = gesture_.pickList();
+    bool same = pickList_->count() == int(picks.size());
+    for (int i = 0; same && i < pickList_->count(); ++i)
+        same = pickList_->item(i)->data(Qt::UserRole).toULongLong() == picks[std::size_t(i)].noteId;
+    if (!same) {
+        pickList_->clear();
+        for (const auto& p : picks) {
+            auto* item = new QListWidgetItem(QString::fromStdString(p.text), pickList_);
+            item->setData(Qt::UserRole, QVariant::fromValue<qulonglong>(p.noteId));
+        }
+        const int w = std::min(width(), std::max(220, pickList_->sizeHintForColumn(0) + 12));
+        const int h = std::min(height(), pickList_->sizeHintForRow(0) * int(picks.size()) + 6);
+        const int x = std::clamp(pickAt_.x(), 0, std::max(0, width() - w));
+        const int y = std::clamp(pickAt_.y() + 8, 0, std::max(0, height() - h));
+        pickList_->setGeometry(x, y, w, h);
+    }
+    pickList_->setCurrentRow(int(gesture_.pickIndex()));
+    if (pickList_->isHidden()) {
+        pickList_->show();
+        pickList_->raise();
+    }
+    pickList_->setFocus(Qt::OtherFocusReason);
+    update();
+}
+
+bool LayeredRollWidget::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == pickList_ && event->type() == QEvent::KeyPress && scene_) {
+        auto* k = static_cast<QKeyEvent*>(event);
+        switch (k->key()) {
+            case Qt::Key_Down:
+            case Qt::Key_Tab: gesture_.cyclePick(1); break;
+            case Qt::Key_Up:
+            case Qt::Key_Backtab: gesture_.cyclePick(-1); break;
+            case Qt::Key_Home: gesture_.pickFirst(); break;
+            case Qt::Key_End: gesture_.pickLast(); break;
+            case Qt::Key_Return:
+            case Qt::Key_Enter: handle(gesture_.acceptPick(*scene_)); return true;
+            case Qt::Key_Escape: gesture_.cancelPick(); syncPickList(); return true;
+            default: return QWidget::eventFilter(watched, event);
+        }
+        syncPickList();
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 void LayeredRollWidget::handle(const GestureResult& r) {
     switch (r.kind) {
         case GestureResult::Kind::None: break;
+        case GestureResult::Kind::Ambiguous:
+            statusText_ = QString::fromStdString(r.message.empty() ? std::string("Several notes overlap here; choose one.") : r.message);
+            break;
         case GestureResult::Kind::SelectionChanged: emit selectionChanged(); break;
         case GestureResult::Kind::Refused:
             statusText_ = QString::fromStdString(r.message);
@@ -227,6 +320,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
             break;
         }
     }
+    syncPickList();
     update();
 }
 
@@ -234,6 +328,7 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
     setFocus(Qt::MouseFocusReason);
     const QPoint p = e->position().toPoint();
+    pickAt_ = p;
     handle(gesture_.press(*scene_, order_, vp_, p.x(), p.y(), e->modifiers().testFlag(Qt::ControlModifier)));
 }
 
