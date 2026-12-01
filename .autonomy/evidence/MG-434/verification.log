@@ -1,0 +1,58 @@
+﻿MG-434 verification 2026-11-30T19:49:47.0280549-05:00; base c9d5209814015f02de7b9ae58651f62024b7157e + MG-434 working tree. Release full build exit 0 (all targets, /W4 /WX); Debug not built by the agent (owner speed rules).
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad5b164d6783183bb/build/windows-msvc
+      Start 468: core.pianoroll_scene
+      Start 469: core.pianoroll_viewport
+      Start 473: core.timeline_hierarchy
+      Start 470: core.pianoroll_layers
+      Start 474: core.timeline_readonly
+      Start 472: core.pianoroll_palette_oracle
+      Start 259: test_timeline_view
+      Start 476: core.timeline_lanes
+      Start 475: core.timeline_markers
+      Start 471: core.pianoroll_palette
+      Start 252: test_layered_roll_raster
+ 1/11 Test #259: test_timeline_view ...............   Passed    0.16 sec
+ 2/11 Test #468: core.pianoroll_scene .............   Passed    1.57 sec
+ 3/11 Test #469: core.pianoroll_viewport ..........   Passed    1.16 sec
+ 4/11 Test #473: core.timeline_hierarchy ..........   Passed    0.99 sec
+ 5/11 Test #470: core.pianoroll_layers ............   Passed    0.72 sec
+ 6/11 Test #476: core.timeline_lanes ..............   Passed    0.16 sec
+ 7/11 Test #475: core.timeline_markers ............   Passed    0.15 sec
+ 8/11 Test #474: core.timeline_readonly ...........   Passed    0.18 sec
+ 9/11 Test #471: core.pianoroll_palette ...........   Passed    0.13 sec
+10/11 Test #472: core.pianoroll_palette_oracle ....   Passed    0.21 sec
+11/11 Test #252: test_layered_roll_raster .........   Passed    0.10 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   2.06 sec
+--- test_timeline_view (QtTest txt, offscreen) ---
+********* Start testing of TestTimelineView *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestTimelineView::initTestCase()
+QWARN  : TestTimelineView::drawListMatchesModel() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestTimelineView::drawListMatchesModel()
+PASS   : TestTimelineView::clickSelectsSection()
+PASS   : TestTimelineView::keyboardMovesBetweenMarkers()
+PASS   : TestTimelineView::focusFollowsSectionKey()
+PASS   : TestTimelineView::laneSelectionIsShared()
+PASS   : TestTimelineView::laneColoursFollowRollTheme()
+PASS   : TestTimelineView::rebuildsOnChangeWithoutEditing()
+PASS   : TestTimelineView::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 3ms
+********* Finished testing of TestTimelineView *********
+--- core-only (windows-msvc-core) ---
+RELEASE EXIT 0
+CORE EXIT 0
+    Start 270: core.timeline_lanes
+1/4 Test #268: core.timeline_readonly ...........   Passed    0.04 sec
+2/4 Test #270: core.timeline_lanes ..............   Passed    0.10 sec
+3/4 Test #269: core.timeline_markers ............   Passed    0.21 sec
+4/4 Test #267: core.timeline_hierarchy ..........   Passed    2.62 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   2.67 sec
+
+[exited with code 0]

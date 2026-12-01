@@ -1,0 +1,25 @@
+﻿MG-435 red phase (stubs src/timeline/range.cpp, SharedSelection range methods, view setScope), base 1dc824907e5e4f2c32aa52b1b8b44a4ab6bfcbf4 + uncommitted tests/stubs, 2026-11-30T19:55:10.6294582-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad5b164d6783183bb/build/windows-msvc
+    Start 259: test_timeline_view
+    Start 477: core.timeline_range
+1/2 Test #259: test_timeline_view ...............***Failed    0.20 sec
+
+2/2 Test #477: core.timeline_range ..............***Failed  Required regular expression not found. Regex=[timeline_range_check: OK
+]  0.09 sec
+CHECK failed: s.value() == oracle(c, c.timeMap.barToTick(4), c.timeMap.barToTick(8), {11}, tl.fingerprint()) (C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\tests\core_standalone\timeline_range_check.cpp:103)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.30 sec
+
+The following tests FAILED:
+	259 - test_timeline_view (Failed)
+	477 - core.timeline_range (Failed)
+ctest : Errors while running CTest
+At line:1 char:1020
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "core\.timeline_ra ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
