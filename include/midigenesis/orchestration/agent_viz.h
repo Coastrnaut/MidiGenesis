@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace mg::orch {
 
@@ -20,6 +21,8 @@ struct VizCue {
 // Cue of a status word (role catalog, task states, progress map, provenance kinds). Unknown words get the "unknown"
 // cue (symbol "?", statusUncertain) with the word itself kept by the caller.
 VizCue vizCue(std::string_view word);
+// Every word of the cue table, table order (tests check that no two words share a symbol).
+std::vector<std::string_view> vizCueWords();
 // "#RRGGBB" of `token` in theme "light" | "dark" | "high-contrast" of the embedded design tokens; nullopt when the
 // theme or token does not exist.
 std::optional<std::string> vizThemeColor(std::string_view theme, std::string_view token);

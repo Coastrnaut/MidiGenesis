@@ -1,0 +1,222 @@
+// MG-468 role task cards: one card per durable task, from stored records only (read-only).
+#include "midigenesis/orchestration/role_task_cards.h"
+
+#include <algorithm>
+#include <cstdio>
+
+#include "midigenesis/orchestration/agent_viz.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/task_dag.h"
+
+namespace mg::orch {
+
+namespace {
+
+std::string money(std::int64_t micros, const std::string& currency) {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "%lld.%06lld", static_cast<long long>(micros / 1000000), static_cast<long long>(micros % 1000000));
+    std::string s = buf;
+    while (!s.empty() && s.back() == '0') s.pop_back();
+    if (!s.empty() && s.back() == '.') s.pop_back();
+    return s + " " + (currency.empty() ? std::string("(currency not recorded)") : currency);
+}
+
+std::string regionText(const TaskRegion& r) {
+    if (r.song) return "whole song";
+    return r.label + ", bars " + std::to_string(r.fromBar) + "-" + std::to_string(r.toBar);
+}
+
+std::string plural(std::size_t n, const char* one) { return std::to_string(n) + " " + one + (n == 1 ? "" : "s"); }
+
+}  // namespace
+
+std::string TaskBudgetView::text() const {
+    std::string s = "calls " + std::to_string(attempts) + " of " + std::to_string(callBudget) + " allowed";
+    if (attempts > 0) s += "; reserved " + money(reservedMicros, currency);
+    if (usageKnownAttempts > 0)
+        s += "; reported usage " + std::to_string(inputTokens) + " in / " + std::to_string(outputTokens) + " out tokens (" +
+             plural(usageKnownAttempts, "attempt") + ")";
+    if (costMicros) s += "; reported cost " + money(*costMicros, currency);
+    if (usageUnknownAttempts > 0) s += "; usage unknown for " + plural(usageUnknownAttempts, "attempt");
+    return s;
+}
+
+std::string TaskLastResult::text() const {
+    if (!present) return "no stored result yet";
+    return "candidate " + candidateRevision + " on " + candidateBranch + ": +" + std::to_string(added) + " -" + std::to_string(removed) +
+           " ~" + std::to_string(modified) + " notes; " + provenance + "; stored " + ws::formatUtc(at);
+}
+
+std::string TaskCard::modelText() const {
+    if (mock) return "mock provider (protocol test, not a real model)";
+    if (!model.empty()) return "model " + model;
+    if (providerProfile == kOfflineProfile) return "no model (offline native algorithms)";
+    return "model not recorded";
+}
+
+std::string TaskCard::title() const {
+    const auto word = taskStateName(state);
+    return std::string(vizCue(word).symbol) + " " + roleTitle + " - " + key + " - " + std::string(word);
+}
+
+std::vector<std::string> TaskCard::lines() const {
+    std::vector<std::string> v;
+    v.push_back(title());
+    v.push_back("Assignment: " + roleTitle + " (" + role + "), " + kind + " task " + task.str() + ", assignment version " +
+                std::to_string(assignmentVersion));
+    v.push_back("Scope: " + region + "; tracks: " + (tracks.empty() ? std::string("all tracks of the region") : [&] {
+                    std::string t;
+                    for (std::size_t i = 0; i < tracks.size(); ++i) t += (i ? ", " : "") + tracks[i];
+                    return t;
+                }()));
+    v.push_back("Provider: " + providerText + "; " + modelText());
+    std::string status = "Status: " + std::string(taskStateName(state)) + " after " + plural(transitions, "recorded move");
+    if (dispatchIntent) status += "; a request may have been sent";
+    if (!lastReason.empty()) status += "; last reason: " + lastReason;
+    v.push_back(status);
+    v.push_back("Budget: " + budget.text());
+    v.push_back("Last result: " + lastResult.text());
+    return v;
+}
+
+std::string TaskCard::text() const {
+    std::string s;
+    for (const auto& l : lines()) s += l + "\n";
+    return s;
+}
+
+TaskCard buildTaskCard(const SessionTaskView& t, const std::vector<TaskAttemptView>& attempts, const std::vector<StoredCandidate>& candidates) {
+    TaskCard c;
+    c.task = t.record.id;
+    c.key = t.key;
+    c.kind = std::string(taskKindName(t.kind));
+    c.role = t.assignment.role.empty() ? t.record.role : t.assignment.role;
+    const auto* profile = findRoleProfile(c.role);
+    c.roleTitle = profile ? profile->title : c.role + " (unknown role)";
+    c.assignmentVersion = t.assignmentVersion;
+    c.regionScope = t.assignment.role.empty() ? t.region : t.assignment.scope.region;
+    c.region = regionText(c.regionScope);
+    c.tracks = t.assignment.scope.tracks;
+    c.providerProfile = t.assignment.role.empty() ? t.record.providerProfile : t.assignment.providerProfile;
+    c.providerText = c.providerProfile == kOfflineProfile ? "offline (native algorithms)" : "provider profile " + c.providerProfile;
+    c.state = t.state;
+    c.dispatchIntent = t.dispatchIntent;
+    c.transitions = t.transitionCount();
+    if (!t.history.empty()) c.lastReason = t.history.back().reason;
+    // Budget from the task row and the stored attempts.
+    c.budget.callBudget = t.record.callBudget;
+    c.budget.attempts = attempts.size();
+    for (const auto& a : attempts) {
+        c.budget.reservedMicros += a.attempt.reservedBudgetMicros;
+        bool known = a.attempt.usage.known;
+        std::int64_t in = a.attempt.usage.inputTokens.value_or(0), out = a.attempt.usage.outputTokens.value_or(0);
+        std::optional<std::int64_t> cost = a.attempt.usage.costMicros;
+        if (a.provider) {
+            if (a.provider->usageKnown) {
+                known = true;
+                in = a.provider->inputTokens.value_or(0);
+                out = a.provider->outputTokens.value_or(0);
+            }
+            if (a.provider->costMicros) cost = a.provider->costMicros;
+            if (!a.provider->model.empty()) c.model = a.provider->model;  // latest attempt wins (oldest first)
+        }
+        if (known) {
+            ++c.budget.usageKnownAttempts;
+            c.budget.inputTokens += in;
+            c.budget.outputTokens += out;
+        } else {
+            ++c.budget.usageUnknownAttempts;
+        }
+        if (cost) c.budget.costMicros = c.budget.costMicros.value_or(0) + *cost;
+    }
+    // Every stored candidate (storage order, oldest first); the newest is the last result.
+    for (const auto& sc : candidates) {
+        const auto& r = sc.record;
+        TaskLastResult res;
+        res.present = true;
+        res.recordHash = sc.recordHash;
+        res.candidateRevision = r.candidateRevision.str();
+        res.candidateBranch = r.candidateBranch;
+        res.added = r.evaluation.added;
+        res.removed = r.evaluation.removed;
+        res.modified = r.evaluation.modified;
+        res.at = r.createdAt;
+        res.mock = r.provenance.mock;
+        res.providerProfile = r.provenance.providerProfile;
+        res.model = r.provenance.model;
+        if (r.provenance.mock)
+            res.provenance = "mock provider (protocol test, not a real model)";
+        else if (r.provenance.providerProfile == kOfflineProfile)
+            res.provenance = "offline algorithmic (no model)";
+        else if (!r.provenance.model.empty())
+            res.provenance = "model " + r.provenance.model + " via " + r.provenance.providerProfile;
+        else
+            res.provenance = "provider " + r.provenance.providerProfile + ", model not recorded";
+        c.results.push_back(std::move(res));
+    }
+    if (!c.results.empty()) {
+        c.lastResult = c.results.back();
+        if (c.lastResult.mock) c.mock = true;
+        if (c.model.empty() && !c.lastResult.mock) c.model = c.lastResult.model;
+    }
+    return c;
+}
+
+std::vector<const TaskCard*> TaskCardSet::forRole(std::string_view role) const {
+    std::vector<const TaskCard*> v;
+    for (const auto& c : cards)
+        if (c.role == role) v.push_back(&c);
+    return v;
+}
+
+std::string TaskCardSet::text() const {
+    std::string s = "Task cards of session " + session.str() + " (" + plural(cards.size(), "task") + ")\n";
+    for (const auto& c : cards) s += c.text() + "\n";
+    return s;
+}
+
+Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session) {
+    TaskCardSet set;
+    set.session = session;
+    SessionView view;
+    std::map<std::string, std::vector<TaskAttemptView>> attemptsByTask;
+    std::map<std::string, std::string> currencyOf;
+    {
+        auto rd = service.store().read();
+        if (!rd.ok()) return rd.error();
+        auto& r = *rd.value();
+        auto v = loadSessionFrom(r, session);
+        if (!v.ok()) return v.error();
+        view = std::move(v).value();
+        auto attempts = r.attemptsForSession(session);
+        if (!attempts.ok()) return attempts.error();
+        for (const auto& a : attempts.value()) {
+            TaskAttemptView av;
+            av.attempt = a;
+            auto j = r.journalEntry(a.id);
+            if (!j.ok()) return j.error();
+            if (j.value() && j.value()->providerAttempt) {
+                auto p = r.providerAttempt(*j.value()->providerAttempt);
+                if (!p.ok()) return p.error();
+                av.provider = p.value();
+                if (av.provider) {
+                    auto b = r.providerBudget(av.provider->sessionBudget);
+                    if (b.ok() && b.value()) currencyOf[a.task.str()] = b.value()->limits.currency;
+                }
+            }
+            attemptsByTask[a.task.str()].push_back(std::move(av));
+        }
+    }  // reader released before the candidate reads (an adapter allows one open transaction)
+    for (const auto& t : view.tasks) {
+        auto cands = listCandidates(service, t.record.id);
+        if (!cands.ok()) return cands.error();
+        const auto it = attemptsByTask.find(t.record.id.str());
+        static const std::vector<TaskAttemptView> none;
+        TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, cands.value());
+        if (auto cur = currencyOf.find(t.record.id.str()); cur != currencyOf.end()) card.budget.currency = cur->second;
+        set.cards.push_back(std::move(card));
+    }
+    return set;
+}
+
+}  // namespace mg::orch

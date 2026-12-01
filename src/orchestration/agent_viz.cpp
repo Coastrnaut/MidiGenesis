@@ -16,13 +16,24 @@ struct CueRow {
     std::string_view word, symbol, token, icon;
 };
 // UTF-8 symbols: each status word of one view has its own symbol; the word is always shown beside it.
-constexpr std::array<CueRow, 6> kCues = {{
+// No two words share a symbol, so a symbol alone never names two statuses.
+constexpr std::array<CueRow, 15> kCues = {{
     // MG-467 role catalog
     {"available", "\xE2\x97\x8B", "statusOffline", ""},           // U+25CB white circle
-    {"assigned", "\xE2\x96\xB6", "statusSaving", "task"},         // U+25B6 play triangle
+    {"assigned", "\xE2\x97\x86", "statusSaving", "task"},         // U+25C6 black diamond
     {"skipped", "\xE2\x8A\x98", "statusLocked", ""},              // U+2298 circled slash
     {"completed", "\xE2\x9C\x93", "statusAccepted", "accepted"},  // U+2713 check mark
     {"contract only", "\xE2\x97\x87", "textDisabled", ""},        // U+25C7 white diamond
+    // MG-468 task states (MG-357 names)
+    {"queued", "\xE2\x97\x8C", "statusOffline", ""},                   // U+25CC dotted circle
+    {"ready", "\xE2\x96\xB7", "statusSaving", ""},                     // U+25B7 white right triangle
+    {"running", "\xE2\x96\xB6", "statusSaving", "task"},               // U+25B6 black right triangle
+    {"waiting_approval", "\xE2\x97\x90", "statusProposal", "proposal"},  // U+25D0 circle, left half black
+    {"succeeded", "\xE2\x9C\x94", "statusAccepted", "accepted"},       // U+2714 heavy check mark
+    {"failed", "\xE2\x9C\x97", "statusFailed", "save-failed"},         // U+2717 ballot x
+    {"cancelled", "\xE2\x88\x85", "statusLocked", ""},                 // U+2205 empty set
+    {"interrupted", "\xE2\x80\x96", "statusNotSaved", ""},             // U+2016 double vertical line
+    {"uncertain", "\xE2\x81\x87", "statusUncertain", "uncertain"},     // U+2047 double question mark
     {"unknown", "?", "statusUncertain", "uncertain"},
 }};
 }  // namespace
@@ -32,6 +43,12 @@ VizCue vizCue(std::string_view word) {
         if (r.word == word) return {r.word, r.symbol, r.token, r.icon};
     const auto& u = kCues.back();
     return {u.word, u.symbol, u.token, u.icon};
+}
+
+std::vector<std::string_view> vizCueWords() {
+    std::vector<std::string_view> v;
+    for (const auto& r : kCues) v.push_back(r.word);
+    return v;
 }
 
 std::optional<std::string> vizThemeColor(std::string_view theme, std::string_view token) {
