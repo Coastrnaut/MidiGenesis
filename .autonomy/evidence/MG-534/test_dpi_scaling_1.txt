@@ -1,0 +1,21 @@
+********* Start testing of TestDpiScaling *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestDpiScaling::initTestCase()
+QINFO  : TestDpiScaling::scaleIsApplied() [scale 100%] device pixel ratio 1
+PASS   : TestDpiScaling::scaleIsApplied()
+QWARN  : TestDpiScaling::noClippedControls(font x1) This plugin does not support propagateSizeHints()
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] font x1: 407 controls judged, 0 clipped, window 1280x800 logical
+PASS   : TestDpiScaling::noClippedControls(font x1)
+QWARN  : TestDpiScaling::noClippedControls(font x1.5) This plugin does not support propagateSizeHints()
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] font x1.5: 407 controls judged, 0 clipped, window 1280x800 logical
+PASS   : TestDpiScaling::noClippedControls(font x1.5)
+PASS   : TestDpiScaling::plantedClipIsReported()
+QINFO  : TestDpiScaling::legacyRollHitTest() [scale 100%] legacy roll: 3 notes hit and drawn at their positions
+PASS   : TestDpiScaling::legacyRollHitTest()
+QINFO  : TestDpiScaling::keyStripHitTest() [scale 100%] key strip: 3 keys hit
+PASS   : TestDpiScaling::keyStripHitTest()
+QINFO  : TestDpiScaling::timelineHitTest() [scale 100%] timeline: 3 markers and 3 lanes hit; clip drawn at its rectangle
+PASS   : TestDpiScaling::timelineHitTest()
+PASS   : TestDpiScaling::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 285ms
+********* Finished testing of TestDpiScaling *********

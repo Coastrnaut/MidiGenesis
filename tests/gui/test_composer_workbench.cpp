@@ -21,6 +21,7 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTreeWidget>
+#include <QScrollArea>
 #include <QtTest>
 
 #include <algorithm>
@@ -85,7 +86,7 @@ void TestComposerWorkbench::dockAndAccessibility() {
     QVERIFY(w.composerWorkbench() != nullptr);
     auto* dock = w.findChild<QDockWidget*>("dockComposerWorkbench");
     QVERIFY(dock != nullptr);
-    QCOMPARE(dock->widget(), static_cast<QWidget*>(w.composerWorkbench()));
+    QCOMPARE(qobject_cast<QScrollArea*>(dock->widget())->widget(), static_cast<QWidget*>(w.composerWorkbench()));  // MG-534: panels sit in a scroll area
     QVERIFY(!dock->accessibleName().isEmpty());
     QVERIFY(w.findChild<QAction*>("actionComposerWorkbench") != nullptr);
     // the pre-existing docks are still there (no regression of the studio layout)

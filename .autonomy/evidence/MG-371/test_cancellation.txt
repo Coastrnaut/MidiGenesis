@@ -1,0 +1,13 @@
+********* Start testing of TestCancellation *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCancellation::initTestCase()
+PASS   : TestCancellation::signalReachesEveryProviderOnce()
+PASS   : TestCancellation::cancelMidStream()
+PASS   : TestCancellation::cancelDuringWait()
+PASS   : TestCancellation::completedWorkKeptInFlightFlaggedNoRetries()
+PASS   : TestCancellation::lateResultKeptButNotApplied()
+PASS   : TestCancellation::pausedSessionCanBeCancelled()
+PASS   : TestCancellation::systemCancelLeavesNeverSentRequestsToThePerson()
+PASS   : TestCancellation::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 107ms
+********* Finished testing of TestCancellation *********

@@ -7,13 +7,13 @@ class SessionService {
 public:
   using Clock = std::function<ws::UtcTime()>;
   SessionService(ws::WorkspaceStore& store, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
-  Result<SessionView> create(const SessionConfig& config, const TaskGraph& plan, const TaskActor& actor);
+  Result<SessionView> create(const DurableSessionConfig& config, const TaskGraph& plan, const TaskActor& actor);
   Result<SessionView> load(const ws::SessionId& id);
   Result<std::vector<ws::SessionRecord>> list();
   Result<TaskTransition> transition(const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount, TaskState to,
                                     const TaskActor& actor, std::string reason);
   Status markDispatchIntent(const ws::TaskId& task, std::uint32_t expectedCount);
-  Status setStage(const ws::SessionId&, SessionStage, const TaskActor&);
+  Status setStage(const ws::SessionId&, DurableSessionStage, const TaskActor&);
   Status setMode(const ws::SessionId&, ws::SessionMode, const TaskActor&);
   Status pause(const ws::SessionId&, const TaskActor&);
   Status resume(const ws::SessionId&, const TaskActor&);

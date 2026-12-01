@@ -153,6 +153,11 @@ struct ResolveOptions {
     std::optional<std::string> newRequestDigest;      // retry: rebuilt request; default the old digest
     std::optional<std::int64_t> reserveMicros;        // retry: default the old reservation
     std::optional<std::int64_t> budgetLimitMicros;    // retry: refused above the session limit
+    // MG-370/MG-371: the caller (pause, cancel) moves the task itself through its MG-359 session; the resolution then
+    // makes no task move at all (the attempt.resolved event records "task_lifecycle":"kept_by_caller"). Without it, an
+    // orchestration task is moved by the journal through the MG-357 lifecycle (retry: retry_uncertain / retry / resume;
+    // abandon: cancel), never by writing tasks.status alone.
+    bool keepTaskStatus = false;
 };
 struct ResolveResult {
     Resolution resolution = Resolution::Abandon;

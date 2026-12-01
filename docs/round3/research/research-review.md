@@ -283,6 +283,14 @@ them to be non-empty.
 | S647 | QGuiApplication Class (Qt 6): session management, commitDataRequest | official page | 2026-12-01 | MG-345 |
 | S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
 | S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
+| S650 | git-merge-base: find as good common ancestors as possible for a m... | official page | 2026-11-30 | MG-377 |
+| S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
+| S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
+| S653 | PROV-DM: The PROV Data Model (W3C Recommendation) | official page | 2026-11-30 | MG-378 |
+| S654 | GNU Emacs Manual, section Undo | official page | 2026-11-30 | MG-379 |
+| S655 | git-tag: create, list, delete or verify tags | official page | 2026-11-30 | MG-380 |
+| S656 | git-branch: list, create, or delete branches | official page | 2026-11-30 | MG-381 |
+| S657 | git-check-ref-format: ensures that a reference name is well formed | official page | 2026-11-30 | MG-380 |
 | S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
 | S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
 | S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
@@ -303,6 +311,18 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S680 | Principles of Mixed-Initiative User Interfaces | full text | 2026-12-01 | MG-367, MG-370, MG-371 |
+| S681 | A model for types and levels of human interaction with automation | bibliographic record | 2026-12-01 | MG-367, MG-368, MG-369 |
+| S682 | About protected branches | official page | 2026-12-01 | MG-368 |
+| S683 | Building effective agents | official page | 2026-12-01 | MG-369 |
+| S684 | Sagas | full text | 2026-12-01 | MG-370 |
+| S685 | Cancellation in Managed Threads | official page | 2026-12-01 | MG-371 |
+| S686 | std::stop_token | official page | 2026-12-01 | MG-371 |
+| S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
+| S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard intera... | official page | 2026-12-01 | MG-531 |
+| S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
+| S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
+| S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
 | S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 | S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |

@@ -1,0 +1,57 @@
+********* Start testing of TestDpiScaling *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestDpiScaling::initTestCase()
+QINFO  : TestDpiScaling::scaleIsApplied() [scale 100%] device pixel ratio 1
+PASS   : TestDpiScaling::scaleIsApplied()
+QWARN  : TestDpiScaling::noClippedControls(font x1) This plugin does not support propagateSizeHints()
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockComposerWorkbench area 2 minimum 479 x 606
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockProviderStudio area 2 minimum 223 x 853
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock trackMixerDock area 8 minimum 129 x 234
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock instrumentBrowserDock area 8 minimum 268 x 236
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock instrumentPreviewDock area 8 minimum 316 x 460
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockEvaluation area 8 minimum 342 x 269
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockComposerSession area 2 minimum 453 x 588
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockGenerators area 2 minimum 641 x 444
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockMgl area 2 minimum 629 x 319
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockModels area 2 minimum 339 x 1027
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockVariations area 8 minimum 98 x 131
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockQuality area 8 minimum 88 x 123
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockTracks area 1 minimum 70 x 86
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockChords area 2 minimum 70 x 86
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockJobs area 8 minimum 88 x 104
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] dock dockLibrary area 2 minimum 98 x 159
+QWARN  : TestDpiScaling::noClippedControls(font x1) [scale 100%] clipped: MainWindow: 1280x800 < 727x1675 (default layout larger than 1280x800)
+QINFO  : TestDpiScaling::noClippedControls(font x1) [scale 100%] font x1: 407 controls judged, 1 clipped, window 1280x1675 logical
+FAIL!  : TestDpiScaling::noClippedControls(font x1) 'all.isEmpty()' returned FALSE. (MainWindow: 1280x800 < 727x1675 (default layout larger than 1280x800))
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\tests\gui\test_dpi_scaling.cpp(144) : failure location
+QWARN  : TestDpiScaling::noClippedControls(font x1.5) This plugin does not support propagateSizeHints()
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockComposerWorkbench area 2 minimum 582 x 701
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockProviderStudio area 2 minimum 277 x 1089
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock trackMixerDock area 8 minimum 182 x 287
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock instrumentBrowserDock area 8 minimum 305 x 279
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock instrumentPreviewDock area 8 minimum 457 x 563
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockEvaluation area 8 minimum 342 x 300
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockComposerSession area 2 minimum 523 x 686
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockGenerators area 2 minimum 835 x 502
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockMgl area 2 minimum 671 x 349
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockModels area 2 minimum 465 x 1274
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockVariations area 8 minimum 106 x 146
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockQuality area 8 minimum 88 x 138
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockTracks area 1 minimum 70 x 93
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockChords area 2 minimum 70 x 93
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockJobs area 8 minimum 88 x 111
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] dock dockLibrary area 2 minimum 114 x 181
+QWARN  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] clipped: MainWindow: 1280x800 < 921x2060 (default layout larger than 1280x800)
+QINFO  : TestDpiScaling::noClippedControls(font x1.5) [scale 100%] font x1.5: 407 controls judged, 1 clipped, window 1280x2060 logical
+FAIL!  : TestDpiScaling::noClippedControls(font x1.5) 'all.isEmpty()' returned FALSE. (MainWindow: 1280x800 < 921x2060 (default layout larger than 1280x800))
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\tests\gui\test_dpi_scaling.cpp(144) : failure location
+PASS   : TestDpiScaling::plantedClipIsReported()
+QINFO  : TestDpiScaling::legacyRollHitTest() [scale 100%] legacy roll: 3 notes hit and drawn at their positions
+PASS   : TestDpiScaling::legacyRollHitTest()
+QINFO  : TestDpiScaling::keyStripHitTest() [scale 100%] key strip: 3 keys hit
+PASS   : TestDpiScaling::keyStripHitTest()
+QINFO  : TestDpiScaling::timelineHitTest() [scale 100%] timeline: 3 markers and 3 lanes hit; clip drawn at its rectangle
+PASS   : TestDpiScaling::timelineHitTest()
+PASS   : TestDpiScaling::cleanupTestCase()
+Totals: 7 passed, 2 failed, 0 skipped, 0 blacklisted, 348ms
+********* Finished testing of TestDpiScaling *********

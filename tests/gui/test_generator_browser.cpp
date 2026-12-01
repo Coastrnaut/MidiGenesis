@@ -16,6 +16,7 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTextBrowser>
+#include <QScrollArea>
 #include <QtTest>
 
 #include "generator_browser.h"
@@ -317,7 +318,7 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
     auto* dock = w.findChild<QDockWidget*>("dockGenerators");
     QVERIFY(dock != nullptr);
     QVERIFY(w.generatorBrowser() != nullptr);
-    QCOMPARE(dock->widget(), static_cast<QWidget*>(w.generatorBrowser()));
+    QCOMPARE(qobject_cast<QScrollArea*>(dock->widget())->widget(), static_cast<QWidget*>(w.generatorBrowser()));  // MG-534: panels sit in a scroll area
     QVERIFY(!dock->accessibleName().isEmpty());
 }
 

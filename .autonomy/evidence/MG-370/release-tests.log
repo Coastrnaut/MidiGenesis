@@ -1,0 +1,51 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4ca20fcdc8c3a488/build/windows-msvc
+      Start 258: test_session_service
+      Start 339: test_composer_session
+      Start 317: test_session_sqlite
+      Start 376: test_session_workspace
+      Start 330: test_guided_sqlite
+      Start 327: test_collaborative_sqlite
+      Start 116: test_collaborative_mode
+      Start  94: core.collaborative_mode
+      Start 124: test_critic_guided
+      Start 140: test_guided_mode
+      Start  97: core.guided_mode
+      Start 106: test_autonomous_mode
+      Start 328: test_autonomous_sqlite
+      Start  95: core.autonomous_mode
+      Start 634: core.workspace_session_record_standalone
+      Start  39: core.workspace_receipt_standalone
+ 1/23 Test #258: test_session_service .......................   Passed    0.86 sec
+ 2/23 Test #317: test_session_sqlite ........................   Passed    0.75 sec
+ 3/23 Test #327: test_collaborative_sqlite ..................   Passed    0.58 sec
+ 4/23 Test #330: test_guided_sqlite .........................   Passed    0.61 sec
+ 5/23 Test #116: test_collaborative_mode ....................   Passed    0.54 sec
+ 6/23 Test #124: test_critic_guided .........................   Passed    0.42 sec
+ 7/23 Test #140: test_guided_mode ...........................   Passed    0.37 sec
+ 8/23 Test #106: test_autonomous_mode .......................   Passed    0.28 sec
+ 9/23 Test #328: test_autonomous_sqlite .....................   Passed    0.24 sec
+      Start  40: core.workspace_intent_standalone
+      Start  41: core.workspace_inflight_standalone
+      Start  42: core.workspace_budget_link_standalone
+      Start  96: core.pause_resume
+      Start 239: test_pause_resume
+      Start 324: test_budget_link_sqlite
+      Start 329: test_pause_resume_sqlite
+10/23 Test  #94: core.collaborative_mode ....................   Passed    0.78 sec
+11/23 Test  #97: core.guided_mode ...........................   Passed    0.62 sec
+12/23 Test  #95: core.autonomous_mode .......................   Passed    0.48 sec
+13/23 Test #634: core.workspace_session_record_standalone ...   Passed    0.41 sec
+14/23 Test #376: test_session_workspace .....................   Passed    0.99 sec
+15/23 Test #239: test_pause_resume ..........................   Passed    0.06 sec
+16/23 Test  #39: core.workspace_receipt_standalone ..........   Passed    0.35 sec
+17/23 Test  #40: core.workspace_intent_standalone ...........   Passed    0.28 sec
+18/23 Test  #41: core.workspace_inflight_standalone .........   Passed    0.22 sec
+19/23 Test  #42: core.workspace_budget_link_standalone ......   Passed    0.15 sec
+20/23 Test  #96: core.pause_resume ..........................   Passed    0.10 sec
+21/23 Test #324: test_budget_link_sqlite ....................   Passed    0.11 sec
+22/23 Test #329: test_pause_resume_sqlite ...................   Passed    0.10 sec
+23/23 Test #339: test_composer_session ......................   Passed    1.24 sec
+
+100% tests passed out of 23
+
+Total Test time (real) =   1.43 sec

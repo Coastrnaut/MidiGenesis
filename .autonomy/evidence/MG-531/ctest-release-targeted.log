@@ -1,0 +1,123 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/build/windows-msvc
+      Start 332: test_audio_integration
+ 1/59 Test #332: test_audio_integration ..............   Passed    3.05 sec
+      Start  87: core.midi_output_standalone
+      Start  88: core.export_assistant_standalone
+      Start  89: core.streaming_standalone
+      Start 304: test_streaming_preview
+      Start  90: core.audio_integration
+      Start 344: test_generator_browser
+      Start 364: test_mgl_editor
+      Start 630: core.timeline_hierarchy
+      Start 382: test_timeline_view
+      Start 631: core.timeline_readonly
+      Start 632: core.timeline_markers
+      Start 633: core.timeline_lanes
+      Start 636: core.noncolor_cues
+      Start 655: core.accessible_arrangement
+      Start 116: test_composer_workbench_core
+      Start 634: core.timeline_range
+ 2/59 Test #382: test_timeline_view ..................   Passed    0.60 sec
+ 3/59 Test #344: test_generator_browser ..............   Passed    0.74 sec
+ 4/59 Test #304: test_streaming_preview ..............   Passed    0.79 sec
+ 5/59 Test #116: test_composer_workbench_core ........   Passed    0.20 sec
+      Start 635: core.timeline_navigation
+      Start 196: test_mgl_editor_support
+      Start 309: test_transport_cache
+      Start 370: test_noncolor_cues
+ 6/59 Test  #87: core.midi_output_standalone .........   Passed    1.25 sec
+ 7/59 Test  #89: core.streaming_standalone ...........   Passed    1.20 sec
+ 8/59 Test  #88: core.export_assistant_standalone ....   Passed    1.22 sec
+ 9/59 Test #631: core.timeline_readonly ..............   Passed    0.96 sec
+10/59 Test #632: core.timeline_markers ...............   Passed    0.95 sec
+11/59 Test #633: core.timeline_lanes .................   Passed    0.93 sec
+12/59 Test #636: core.noncolor_cues ..................   Passed    0.75 sec
+13/59 Test #630: core.timeline_hierarchy .............   Passed    1.05 sec
+14/59 Test #655: core.accessible_arrangement .........   Passed    0.65 sec
+      Start 310: test_transport_service
+      Start 306: test_studio_prefs
+      Start 329: test_agent_overlay_panel
+      Start 652: core.agent_overlay
+      Start 653: core.timeline_compare
+      Start  42: core.transport_standalone
+      Start  83: core.meters_standalone
+      Start  84: core.render_cache_standalone
+      Start  85: core.midi_live_standalone
+15/59 Test #634: core.timeline_range .................   Passed    1.01 sec
+16/59 Test #196: test_mgl_editor_support .............   Passed    0.62 sec
+17/59 Test #364: test_mgl_editor .....................   Passed    1.56 sec
+18/59 Test #309: test_transport_cache ................   Passed    0.58 sec
+19/59 Test #306: test_studio_prefs ...................   Passed    0.43 sec
+20/59 Test #310: test_transport_service ..............   Passed    0.48 sec
+21/59 Test #329: test_agent_overlay_panel ............   Passed    0.39 sec
+      Start  86: core.midi_recording_standalone
+      Start 103: test_arrangement_templates
+      Start 289: test_meter_service
+      Start 330: test_arrangement_integration
+      Start 331: test_arrangement_template_panel
+      Start 376: test_region_lock_panel
+      Start 377: test_section_edit_panel
+22/59 Test #652: core.agent_overlay ..................   Passed    0.80 sec
+23/59 Test #653: core.timeline_compare ...............   Passed    0.75 sec
+24/59 Test #635: core.timeline_navigation ............   Passed    1.34 sec
+25/59 Test  #42: core.transport_standalone ...........   Passed    0.70 sec
+26/59 Test  #83: core.meters_standalone ..............   Passed    0.67 sec
+27/59 Test  #84: core.render_cache_standalone ........   Passed    0.63 sec
+      Start 381: test_timeline_compare_panel
+28/59 Test  #85: core.midi_live_standalone ...........   Passed    0.66 sec
+29/59 Test  #86: core.midi_recording_standalone ......   Passed    0.53 sec
+30/59 Test  #90: core.audio_integration ..............   Passed    2.17 sec
+31/59 Test #330: test_arrangement_integration ........   Passed    0.30 sec
+32/59 Test #331: test_arrangement_template_panel .....   Passed    0.26 sec
+33/59 Test #289: test_meter_service ..................   Passed    0.39 sec
+34/59 Test #376: test_region_lock_panel ..............   Passed    0.24 sec
+35/59 Test #377: test_section_edit_panel .............   Passed    0.29 sec
+36/59 Test #381: test_timeline_compare_panel .........   Passed    0.26 sec
+37/59 Test #103: test_arrangement_templates ..........   Passed    0.81 sec
+38/59 Test #370: test_noncolor_cues ..................   Passed    2.55 sec
+      Start 343: test_focus_traversal
+39/59 Test #343: test_focus_traversal ................   Passed    2.77 sec
+      Start 350: test_keyboard_action_map
+40/59 Test #350: test_keyboard_action_map ............   Passed    1.57 sec
+      Start 328: test_accessible_naming
+41/59 Test #328: test_accessible_naming ..............   Passed    0.80 sec
+      Start 368: test_midi_recording
+42/59 Test #368: test_midi_recording .................   Passed    1.48 sec
+      Start 347: test_instrument_preview
+43/59 Test #347: test_instrument_preview .............   Passed    1.14 sec
+      Start 334: test_composer_workbench
+44/59 Test #334: test_composer_workbench .............   Passed    1.83 sec
+      Start 390: test_dpi_scaling_200
+45/59 Test #390: test_dpi_scaling_200 ................   Passed    1.03 sec
+      Start 372: test_playback_accessibility
+46/59 Test #372: test_playback_accessibility .........   Passed    1.32 sec
+      Start 348: test_key_audition
+47/59 Test #348: test_key_audition ...................   Passed    1.20 sec
+      Start 338: test_dpi_scaling
+48/59 Test #338: test_dpi_scaling ....................   Passed    0.66 sec
+      Start 341: test_export_assistant
+49/59 Test #341: test_export_assistant ...............   Passed    1.10 sec
+      Start 389: test_dpi_scaling_150
+50/59 Test #389: test_dpi_scaling_150 ................   Passed    0.70 sec
+      Start 388: test_dpi_scaling_125
+51/59 Test #388: test_dpi_scaling_125 ................   Passed    0.66 sec
+      Start 367: test_midi_output
+52/59 Test #367: test_midi_output ....................   Passed    1.25 sec
+      Start 336: test_contrast_audit
+53/59 Test #336: test_contrast_audit .................   Passed    0.42 sec
+      Start 327: test_accessible_arrangement
+54/59 Test #327: test_accessible_arrangement .........   Passed    0.19 sec
+      Start 346: test_instrument_browser_panel
+55/59 Test #346: test_instrument_browser_panel .......   Passed    0.55 sec
+      Start 351: test_layered_roll_audition_bridge
+56/59 Test #351: test_layered_roll_audition_bridge ...   Passed    0.63 sec
+      Start 366: test_midi_input
+57/59 Test #366: test_midi_input .....................   Passed    1.86 sec
+      Start 380: test_studio
+58/59 Test #380: test_studio .........................   Passed    5.48 sec
+      Start 384: test_track_mixer
+59/59 Test #384: test_track_mixer ....................   Passed    0.89 sec
+
+100% tests passed out of 59
+
+Total Test time (real) =  34.49 sec

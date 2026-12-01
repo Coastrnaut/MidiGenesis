@@ -29,6 +29,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | checkpoint | Draft bundle and session record saved with a checkpoint | src/workspace/plan_bridge.cpp | saveDraft | checkpoint | user |
 | branch | Branch creation (shared command branch.create) | src/workspace/commands.cpp | branch.create | createBranch | bound by host |
 | branch | Recovery branch for an imported journal | src/workspace/legacy_import.cpp | kRecoveredBranchName | createBranch | user |
+| branch | Alternative from a named version (MG-381) | src/workspace/service.cpp | createBranchFromVersion | createBranch | user |
 | workspace | New workspace (midigenesis_ws create and import) | src/cli_ws/ws_cli.cpp | WorkspaceService::create | create | user |
 | any | Serialized execution of the above on the writer thread | src/workspace/writer_queue.cpp | WriterQueue::enqueue | commit | as submitted |
 

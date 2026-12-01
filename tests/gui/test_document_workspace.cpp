@@ -85,7 +85,14 @@ void TestDocumentWorkspace::editsAreVersionsAndReopen() {
     StudioDocument reopened;
     QVERIFY(reopened.attachWorkspace(dir.path()).ok());
     QCOMPARE(canon(reopened.comp()), expected);
-    QVERIFY(!reopened.canUndo());  // the undo list is per session
+    // MG-379: undo is durable - the reopened document undoes the last committed gesture ("raise more").
+    QVERIFY(reopened.canUndo() && !reopened.canRedo());
+    const QString beforeUndo = reopened.revisionToken();
+    reopened.undo();
+    QVERIFY(reopened.revisionToken() != beforeUndo && reopened.canRedo());
+    QVERIFY(canon(reopened.comp()) != expected);
+    reopened.redo();
+    QCOMPARE(canon(reopened.comp()), expected);
 }
 
 void TestDocumentWorkspace::approvalSharesStaleAndLockChecks() {

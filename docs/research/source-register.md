@@ -887,7 +887,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: New event types may be added.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: SSE parser ignores unknown events, accumulates input_json deltas parsed at block stop, treats error events as failure without applying partial output; cancellation aborts socket; fuzz + recorded-stream fixtures.
-- Informs: MG-168, MG-175, MG-177
+- Informs: MG-168, MG-175, MG-177, MG-371
 
 **S071** Anthropic (living document). *Errors; Rate limits*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/errors ; https://platform.claude.com/docs/en/api/rate-limits).
 
@@ -1376,7 +1376,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: Informative guidance, not normative; web-oriented.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Token pairs of kind 'ui' (borders, focus ring, track colour on canvas, status glyphs) are checked at 3:1; disabled text is excluded and labelled as such.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S390** Masataka Okabe, Kei Ito (2002 (modified 2008)). *Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people*. J*FLY data depository (University of Cologne mirror). No DOI; <https://jfly.uni-koeln.de/color/>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
 
@@ -1392,7 +1392,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
 - Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
 - Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
-- Informs: MG-312, MG-410
+- Informs: MG-312, MG-410, MG-532
 
 **S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
 
@@ -1424,7 +1424,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: WinUI guidance; Qt mapping of these system colours depends on the Qt version and style.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S396** Tim Neusesser, Evan Sunwall (Nielsen Norman Group) (2023). *Error-Message Guidelines*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/error-message-guidelines/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
 
@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512, MG-517, MG-519
+- Informs: MG-512, MG-517, MG-519, MG-526
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -1903,7 +1903,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Map each WCAG target to Qt Widgets via platform accessibility (UI Automation) and Windows density-independent pixels: 24 px targets at 100% scaling scale with DPI.
 - Alternatives: Apply WCAG literally to the desktop app (CSS and web page terms do not map).
 - Test: Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).
-- Informs: MG-308
+- Informs: MG-308, MG-531
 
 **S337** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility for QWidget Applications*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible-qwidget.html>. Accessed 2026-11-30; verification: official page (Fetched the page (Qt 6.12 documentation) and read the sections on QAccessibleInterface, convenience classes, roles/states/text, events, child elements, actions and plugins/factories.).
 
@@ -2430,7 +2430,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Does not cover high-DPI device pixel ratios (see the High DPI page).
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.
-- Informs: MG-407, MG-408
+- Informs: MG-407, MG-408, MG-534
 
 **S429** The Qt Company (2024 (Qt 6.8 documentation)). *QRhiWidget Class (Qt 6.8)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qrhiwidget.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
 
@@ -2454,7 +2454,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: No dedicated guidance on artifacts at fractional scales beyond the rounding policy.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
-- Informs: MG-408
+- Informs: MG-408, MG-534
 
 **S426** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
 
@@ -2470,7 +2470,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410, MG-434
+- Informs: MG-410, MG-434, MG-532
 
 ### Round 3 timeline sources (MG-432..MG-436)
 
@@ -3644,6 +3644,82 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+**S650** Git project (living document). *git-merge-base: find as good common ancestors as possible for a merge*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-merge-base>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); DESCRIPTION, OPERATION MODES and DISCUSSION read.).
+
+- Claim (DESCRIPTION; OPERATION MODES (--is-ancestor); DISCUSSION (criss-cross example)): A merge base is a best common ancestor of two commits: a common ancestor is better than another when the other is its ancestor, and a pair can have several best common ancestors after criss-cross merges, in which case the plain command does not specify which one it prints; --is-ancestor tests whether one commit is an ancestor of another.
+- Limitations / opposing findings: Describes Git's text-file history, not structured music versions; it does not prescribe how to choose among several best common ancestors.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A unique, deterministic common ancestor is enough for version diff fixtures and avoids unspecified choices.
+- Alternatives: Return every best common ancestor now (deferred: no consumer yet); pick by creation time (rejected: clocks may be equal or skewed).
+- Test: core.workspace_revision_graph_standalone checkNavigation (hand-computed oracle)
+- Decision: MG-377: the revision graph answers isAncestor (a version is its own ancestor) and a deterministic nearest common ancestor (the common ancestor with the highest sequence); richer merge-base rules for criss-cross histories are left to MG-384/MG-385.
+- Informs: MG-377
+
+**S651** SQLite project (D. R. Hipp et al.) (living document). *Atomic Commit In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/atomiccommit.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); sections 1-4 and 9 read.).
+
+- Claim (Sections 1 (Introduction), 2 (Hardware Assumptions), 3 (Single File Commit), 4 (Rollback), 9 (Things That Can Go Wrong)): SQLite makes the changes of one transaction appear all or nothing even when the operating system crashes or power fails during the commit, under stated assumptions about sector writes, working flush calls, file deletion and locking; broken locking, flushes that do not reach the disk and removed hot journals can defeat it.
+- Limitations / opposing findings: The article describes the rollback-journal mode; the workspace uses WAL mode, whose mechanism differs. Guarantees depend on hardware and file system honesty and are not tested here.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: One transaction per commit gives atomic head updates without a second recovery mechanism.
+- Alternatives: Write the head in a separate step with a repair pass on open (rejected: a window where the head names a missing version).
+- Test: core.workspace_revision_graph_standalone checkAtomicHead; test_workspace_versions graphGuardAndReopen
+- Decision: MG-377: a new version, its parent links, the branch head change and its event stay in one write transaction, so the head moves atomically; storage additionally refuses head moves that are not forward. Power-loss behaviour is not claimed beyond the engine's documented assumptions.
+- Informs: MG-377
+
+**S652** S. Chacon and B. Straub (2014 (2nd edition, online)). *Pro Git, section 10.2 Git Internals - Git Objects*. git-scm.com book. No DOI; <https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); Git Objects, Tree Objects, Commit Objects and Object Storage read.).
+
+- Claim (Section 10.2: Git Objects (introduction), Commit Objects, Object Storage): Git is a content-addressable store: an object's name is the hash of a type header plus its content, so equal content has the same name and changed content a new one; commit objects name a top-level tree and their parent commits, forming the history graph.
+- Limitations / opposing findings: Immutability and deduplication follow from the design but are not stated in these words; Git uses SHA-1 while the workspace uses SHA-256 over canonical bytes.
+- Provenance / licence: Pro Git is CC BY-NC-SA 3.0; paraphrased, nothing copied.
+- Design hypothesis: Content addressing makes silent alteration of a stored version detectable and lets alternatives share unchanged material.
+- Alternatives: Store a mutable current score plus a change log (rejected: rewrites possible, no content identity).
+- Test: core.workspace_revision_graph_standalone checkDamagedRecordSets (content); core.workspace_branch_creation_standalone (shared blobs)
+- Decision: MG-377: revision nodes are immutable records named by the content hash of their canonical envelope with ordered parent links; the graph check recomputes every component hash and compares it with the record. MG-381: a new branch only adds a head that names an existing version, so all content blobs stay shared.
+- Informs: MG-377, MG-381
+
+**S653** L. Moreau and P. Missier (eds.), W3C Provenance Working Group (2013 (Recommendation of 30 April 2013)). *PROV-DM: The PROV Data Model (W3C Recommendation)*. W3C Technical Report. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-378 research); sections 2.1 and 5.1-5.3 read (the first two thirds of the page).).
+
+- Claim (Sections 2.1.1-2.1.3 (overview); 5.1.3 Generation; 5.2.1 Derivation; 5.3.1 Agent types; 5.3.2 Attribution; 5.3.3 Association; 5.3.4 Delegation): Provenance is modelled with entities, activities that generate or use them, and agents that bear responsibility; generation, derivation (an update yielding a new entity), attribution of an entity to an agent and association of an agent with an activity are distinct relations, and agents may be persons, organizations or software agents, possibly acting on behalf of another agent.
+- Limitations / opposing findings: A general provenance vocabulary, not a music or version-control standard; MidiGenesis does not emit PROV serializations, it borrows the distinctions. The last third of the page was not read.
+- Provenance / licence: W3C document (W3C document licence) paraphrased; nothing copied.
+- Design hypothesis: Separating attribution (who), activity (operation) and derivation (base and result) lets every accepted change be traced without a raw provider transcript.
+- Alternatives: Free-text author strings only (rejected: not machine-checkable); store the provider transcript as provenance (rejected: transcripts are optional, off by default and private).
+- Test: core.workspace_revision_metadata_standalone
+- Decision: MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.
+- Informs: MG-378
+
+**S654** Free Software Foundation (living document). *GNU Emacs Manual, section Undo*. gnu.org (GNU Emacs Manual). No DOI; <https://www.gnu.org/software/emacs/manual/html_node/emacs/Undo.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-379 research); the Undo node only.).
+
+- Claim (Undo node: undo, undo-only, undo-redo, undo-limit / undo-strong-limit / undo-outer-limit): Emacs records undo as changes in the buffer's history: undo commands themselves become undoable once another command breaks the sequence, undo-only continues undoing without redoing, undo-redo undoes previous undos, and the record is bounded by byte limits.
+- Limitations / opposing findings: A text editor's in-memory undo of one buffer, not a persistent multi-user song history; its limits discard old records, which the workspace history never does.
+- Provenance / licence: GNU Emacs Manual (GNU FDL) paraphrased; nothing copied.
+- Design hypothesis: Append-only undo keeps every state recoverable while explicit undo/redo stacks preserve the expected redo behaviour.
+- Alternatives: Emacs-style undo of undos without a redo stack (rejected: unfamiliar to musicians used to DAW undo/redo); moving the branch head back (rejected: rewrites history).
+- Test: core.workspace_persistent_undo_standalone; test_workspace_versions undoAfterReopen
+- Decision: MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.
+- Informs: MG-379
+
+**S655** Git project (living document). *git-tag: create, list, delete or verify tags*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-tag>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); DESCRIPTION and DISCUSSION (On Re-tagging) read.).
+
+- Claim (DESCRIPTION; DISCUSSION - On Re-tagging): A tag is a reference that names a specific object, usually a commit; lightweight tags are plain names while annotated tags store tagger, date and message; the manual advises against moving a tag others may have seen and recommends a new name instead.
+- Limitations / opposing findings: Git tags are shared references in distributed repositories; a local song workspace has a single owner, so the re-tagging social problem is weaker.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Names that always resolve to the same verified content are trustworthy reference points for restore and comparison.
+- Alternatives: Mutable labels that follow the branch head (rejected: a name could silently change meaning); names stored only in view preferences (rejected: not part of history, lost in exports).
+- Test: core.workspace_named_versions_standalone
+- Decision: MG-380: a named version is a bookmark naming one immutable revision together with its content hash; a name is never silently moved to other content - renaming or re-pointing is an explicit remove-then-name recorded in history.
+- Informs: MG-380
+
+**S657** Git project (living document). *git-check-ref-format: ensures that a reference name is well formed*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-check-ref-format>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); the numbered rules in DESCRIPTION read.).
+
+- Claim (DESCRIPTION, rules 1-10): Reference names follow explicit rules: no ASCII control characters, no space, tilde, caret, colon, question mark, asterisk, open bracket or backslash, no consecutive dots or slashes, no leading or trailing slash, no trailing dot and no '@{' sequence.
+- Limitations / opposing findings: The rules protect Git's revision syntax and file-system storage of refs; musicians' version names need readable Unicode and spaces, so only the control-character and length aspects carry over.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A small, explicit validity rule avoids confusable or invisible names without forcing technical naming on musicians.
+- Alternatives: Git ref rules verbatim (rejected: forbid spaces and readable names); no rule (rejected: control characters and invisible duplicates).
+- Test: core.workspace_named_versions_standalone (name validation)
+- Decision: MG-380: version names are 1..128 bytes of valid UTF-8 without control characters, trimmed of surrounding spaces and unique ignoring ASCII case; spaces and non-ASCII letters are allowed because names are labels, never file names or query syntax.
+- Informs: MG-380
 ### Round 3 MIDI device, recording, export and playback accessibility sources (MG-521..MG-525)
 
 **S600** Microsoft (2024). *midiInOpen function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
@@ -4113,6 +4189,164 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
 - Informs: MG-396
 
+**S656** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-381 research); DESCRIPTION and OPTIONS (-f, --track) read.).
+
+- Claim (DESCRIPTION (second synopsis form); OPTIONS -f/--force): Creating a branch makes a new branch head that points at the current commit or at a given start point (a branch, a commit or a tag) without switching to it; an existing branch is only reset with an explicit force option.
+- Limitations / opposing findings: Git branches are references in a repository of text files; the page does not state explicitly that other branches are untouched (it follows from adding only a new reference).
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that only adds a pointer cannot damage the source and costs no content storage.
+- Alternatives: Copy the version's content into new blobs (rejected: duplicates storage, no shared identity); allow forced reset of an existing branch (rejected: would move a head sideways).
+- Test: core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision
+- Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
+- Informs: MG-381
+### Round 3 session mode sources (MG-367)
+
+**S680** Eric Horvitz (1999). *Principles of Mixed-Initiative User Interfaces*. Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA. DOI 10.1145/302979.303030; <https://erichorvitz.com/chi99horvitz.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).).
+
+- Claim (Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results): Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.
+- Limitations / opposing findings: Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.
+- Provenance / licence: Author's copy paraphrased; nothing copied.
+- Design hypothesis: Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.
+- Alternatives: Auto-apply with undo (rejected: the canonical version would change before the person decided).
+- Test: tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp
+- Decision: MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).
+- Informs: MG-367, MG-370, MG-371
+
+**S681** Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens (2000). *A model for types and levels of human interaction with automation*. IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297. DOI 10.1109/3468.844354; <https://doi.org/10.1109/3468.844354>. Accessed 2026-12-01; verification: bibliographic record (Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.).
+
+- Claim (Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic): Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.
+- Limitations / opposing findings: Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.
+- Provenance / licence: Bibliographic facts only; nothing copied.
+- Design hypothesis: Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.
+- Alternatives: One global automation switch (rejected: it cannot express collaborative staging on a protected draft).
+- Test: tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests
+- Decision: MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.
+- Informs: MG-367, MG-368, MG-369
+
+### Round 3 session mode sources (MG-368)
+
+**S682** GitHub (living document). *About protected branches*. GitHub Docs. No DOI; <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-368 research); sections on required reviews and push restrictions read.).
+
+- Claim (Sections 'Require pull request reviews before merging' and 'Restrict who can push to matching branches'): A protected branch can require a number of approving reviews before a merge, a reviewer's request for changes blocks the merge until resolved, and pushes can be restricted to named people.
+- Limitations / opposing findings: Describes source-code collaboration on a hosted service, not music editing; MidiGenesis applies only the protection pattern (draft work, explicit approved merge).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Treating main like a protected branch with required approval keeps every canonical change attributable to the person.
+- Alternatives: Auto-merge after the last milestone (rejected: the merge is a separate decision in autocreator.md section 6).
+- Test: tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp
+- Decision: MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.
+- Informs: MG-368
+
+### Round 3 session mode sources (MG-369)
+
+**S683** Erik Schluntz, Barry Zhang (Anthropic) (2024). *Building effective agents*. Anthropic Engineering, 19 December 2024. No DOI; <https://www.anthropic.com/engineering/building-effective-agents>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-369 research); section 'Agents' read.).
+
+- Claim (Section 'Agents' (under 'Building blocks, workflows, and agents')): Agents commonly include stopping conditions such as a maximum number of iterations to keep control, may pause at checkpoints for human feedback, cost more and can compound errors when autonomous, and should be tested in sandboxed environments with guardrails.
+- Limitations / opposing findings: General guidance for LLM agents, not music software; no numeric limits are recommended.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Explicit stopping conditions plus a sandboxed draft keep an autonomous run bounded and reviewable.
+- Alternatives: Unbounded runs with after-the-fact review (rejected: no unauthorized spending).
+- Test: tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp
+- Decision: MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.
+- Informs: MG-369
+
+### Round 3 session mode sources (MG-370)
+
+**S684** Hector Garcia-Molina, Kenneth Salem (1987). *Sagas*. Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data, pages 249-259. DOI 10.1145/38713.38742; <https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of a course-hosted copy on 2026-12-01 (MG-370 research); pages 249-250 (abstract, section 1 and the start of section 2) read; DOI confirmed by bibliographic records.).
+
+- Claim (Abstract; section 1 Introduction (pages 249-250)): A long-lived transaction can be written as a sequence of transactions that commit individually and may interleave with others; the system guarantees that either all of them complete or compensating transactions amend a partial execution.
+- Limitations / opposing findings: Only the first two pages were read; compensation design and recovery details later in the paper are not relied on. MidiGenesis never compensates automatically; the person decides.
+- Provenance / licence: Paper paraphrased; nothing copied; the PDF is not stored in the repository.
+- Design hypothesis: Committing per task and resuming forward avoids both lost work and duplicate work after a pause or crash.
+- Alternatives: Abort running steps on pause and redo them later (rejected: loses work and may duplicate charges).
+- Test: tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp
+- Decision: MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.
+- Informs: MG-370
+
+### Round 3 session mode sources (MG-371)
+
+**S685** Microsoft (2026). *Cancellation in Managed Threads*. Microsoft Learn, .NET documentation (updated 2026). No DOI; <https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); introduction and the listening sections read.).
+
+- Claim (Introduction; 'Operation Cancellation Versus Object Cancellation'; 'Listening by Polling'; 'Listening by Registering a Callback'; 'Listening by Using a Wait Handle'): A token source issues one cancellation request to every copy of its token; listeners respond by polling, by registered callbacks (which should be fast and are used to unblock operations such as web requests) or by waiting on a handle; a cancelled token cannot be reset.
+- Limitations / opposing findings: .NET API documentation; MidiGenesis uses the equivalent C++20 standard facilities (S686), not .NET.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Cooperative cancellation with three listening styles stops every worker promptly without forcing unsafe termination.
+- Alternatives: A bare atomic flag (rejected: waits do not wake and providers are not told).
+- Test: tests/unit/test_cancellation.cpp
+- Decision: MG-371: one cancellation signal per session run reaches providers by callback, stream consumers by polling between events and waiting workers by an interruptible wait.
+- Informs: MG-371
+
+**S686** cppreference.com contributors (living document). *std::stop_token*. cppreference.com, C++ reference (thread support library). No DOI; <https://en.cppreference.com/w/cpp/thread/stop_token>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); page overview, member functions and notes read.).
+
+- Claim (Page overview; member functions stop_requested and stop_possible; notes on std::stop_callback and condition_variable_any interruptible waits): C++20 provides std::stop_token as a thread-safe view of a stop state owned by std::stop_source; std::stop_callback runs a function when a stop is requested; the token interrupts condition_variable_any waits.
+- Limitations / opposing findings: A reference site, not the ISO standard text; behaviour relied on is limited to the documented basics, exercised by tests on MSVC.
+- Provenance / licence: Reference paraphrased; nothing copied.
+- Design hypothesis: Standard primitives give a thread-safe, prompt signal without custom synchronization code.
+- Alternatives: A custom mutex and flag class (rejected: more code, same semantics).
+- Test: tests/unit/test_cancellation.cpp (wait ends within 1 s of cancel)
+- Decision: MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.
+- Informs: MG-371
+
+### Round 3 accessible arrangement sources (MG-531)
+
+**S690** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.).
+
+- Claim (Success Criterion text with Note 1 (path-dependent exception); Intent section): All functionality should be operable through a keyboard interface without requiring specific timings for individual keystrokes; the keyboard should be able to perform the same or comparable actions as the pointer, except where the function depends on the path of the pointer's movement rather than its end points.
+- Limitations / opposing findings: Web guidance applied to a desktop application as a design target (WCAG2ICT, S336, informs the transfer); passing the automated parity test is not a conformance claim and not a usability result.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Comparing the end state reached by pointer and by keys on two views of the same song proves the 'same actions' acceptance better than a list of keys.
+- Alternatives: A key reference only (rejected: does not show equivalence); a separate accessible list view instead of keys in the timeline (rejected: two places to keep consistent).
+- Test: tests/gui/test_accessible_arrangement.cpp (pointer vs key end states); tests/core_standalone/accessible_arrangement_check.cpp (parity table)
+- Decision: MG-531: every pointer gesture of the arrangement timeline (marker, lane header, Ctrl+click, bar click, Shift+click, overview, wheel, Ctrl+wheel, tooltip) has keys that reach the same end state; none of the gestures is path-dependent, so none is exempt.
+- Informs: MG-531
+
+**S691** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024). *WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard interaction)*. W3C WAI, ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/grid/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-531 research); data grid keyboard interaction read.).
+
+- Claim (Data Grids For Presenting Tabular Information: Keyboard Interaction For Data Grids; Keyboard Interaction - Setting Focus and Navigating Inside Cells): In a grid, arrow keys move focus one cell in their direction and stop at the edges, Home/End and Page Up/Down move further, Shift plus an arrow extends the selection by one cell, and the grid is a single stop in the tab sequence.
+- Limitations / opposing findings: A web pattern for ARIA grids, not a Windows desktop standard; MidiGenesis uses it as a convention for a custom-painted Qt widget and does not expose an ARIA grid role.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Following a widely used grid convention lets keyboard users predict the timeline keys without a manual.
+- Alternatives: One focusable widget per cell (rejected: per-item widgets are excluded for the timeline and do not scale to large songs).
+- Test: tests/gui/test_accessible_arrangement.cpp (edges clamp, Tab leaves the view, panel keyboard selection equals click)
+- Decision: MG-531: in the arrangement timeline Left/Right move between sections and Up/Down between lanes (both stop at the edges), Shift+Left/Right extend the bar range by one bar, Ctrl+arrows add lanes or move a bar cursor, Enter/Space activate, and Tab leaves the widget; the agent overlay grid uses the native table keys.
+- Informs: MG-531
+
+### Round 3 contrast validation sources (MG-533)
+
+**S692** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-533 research); Success Criterion, Intent and the inactive-components and rounding notes read.).
+
+- Claim (Success Criterion text; Intent (ratios as thresholds, not rounded); Inactive User Interface Components; Logos): Text needs a contrast ratio of at least 4.5:1 (large text 3:1); incidental text such as text in inactive components is exempt; the ratios are thresholds and computed values must not be rounded up (4.499:1 does not meet 4.5:1).
+- Limitations / opposing findings: Web guidance applied to a desktop application as design targets; the audit covers palette roles, not every pixel a style draws; native system dialogs and Windows contrast themes are outside the measurement.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Auditing the colours the studio window actually holds catches roles the token checker cannot see (roles the studio left at toolkit defaults).
+- Alternatives: Token-file check only (rejected: the studio did not apply the tokens to every role); a one-off manual measurement (rejected: drifts).
+- Test: tests/gui/test_contrast_audit.cpp (live audit per theme, document drift, planted failure, no conformance claim)
+- Decision: MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.
+- Informs: MG-533
+
+### Round 3 DPI scaling sources (MG-534)
+
+**S693** Microsoft (2026). *High DPI Desktop Application Development on Windows*. Microsoft Learn, Win32 apps documentation (updated 2026-09-10). No DOI; <https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.).
+
+- Claim (Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes): Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.
+- Limitations / opposing findings: Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.
+- Alternatives: Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).
+- Test: tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)
+- Decision: MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.
+- Informs: MG-534
+
+**S694** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.).
+
+- Claim (Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)): Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.
+- Limitations / opposing findings: Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A larger application font exposes the same fixed-size controls the Windows text-scale setting would.
+- Alternatives: Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).
+- Test: tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)
+- Decision: MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).
+- Informs: MG-534
+
 ### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
 
 **S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
@@ -4527,16 +4761,21 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-377 | S650, S651, S652 |
+| MG-381 | S652, S656 |
+| MG-378 | S653 |
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-379 | S654 |
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-380 | S655, S657 |
 | MG-521 | S600, S601, S602, S151 |
 | MG-522 | S605, S601 |
 | MG-523 | S603, S604, S602, S151 |
@@ -4552,6 +4791,16 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-394 | S674, S675 |
 | MG-395 | S676, S677 |
 | MG-396 | S678, S679 |
+| MG-367 | S680, S681 |
+| MG-368 | S682, S681 |
+| MG-369 | S683, S681 |
+| MG-370 | S684, S680 |
+| MG-371 | S685, S686, S070, S680 |
+| MG-531 | S690, S691, S336 |
+| MG-526 | S480 |
+| MG-532 | S391, S427 |
+| MG-533 | S692, S389, S395 |
+| MG-534 | S693, S694, S428, S424 |
 
 ## Excluded candidates (not counted)
 

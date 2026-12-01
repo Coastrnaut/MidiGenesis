@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/build/windows-msvc-core
+    Start 319: core.workspace_document_bridge_standalone
+    Start 327: core.workspace_revision_graph_standalone
+    Start 243: cli.mgl_revision_missing_project
+    Start 329: core.workspace_persistent_undo_standalone
+    Start 328: core.workspace_revision_metadata_standalone
+1/5 Test #243: cli.mgl_revision_missing_project ..............   Passed    0.04 sec
+2/5 Test #328: core.workspace_revision_metadata_standalone ...   Passed    0.11 sec
+3/5 Test #327: core.workspace_revision_graph_standalone ......   Passed    0.20 sec
+4/5 Test #319: core.workspace_document_bridge_standalone .....   Passed    0.33 sec
+5/5 Test #329: core.workspace_persistent_undo_standalone .....   Passed   14.08 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  14.13 sec

@@ -13,6 +13,7 @@
 //   --screenshots  PNGs rendered by QWidget::grab() of the live widgets (window in three themes, each dock in the
 //                  light theme) plus manifest.json labelling each image "actual" with method and platform.
 // Exit codes: 0 ok, 1 enumeration error, 2 usage, 3 path leak in output. No network object may exist (exit 1).
+#include <QScrollArea>
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSlider>
@@ -399,11 +400,14 @@ int main(int argc, char** argv) {
             j["tab_group"] = QJsonArray::fromStringList(group);
             j["visible"] = openState[d->objectName()];
             j["raised"] = d->isVisible() && !d->visibleRegion().isEmpty();
-            j["panel_type"] = d->widget() ? QString::fromLatin1(d->widget()->metaObject()->className()) : QString();
+            // MG-534: panels sit in a frameless scroll area inside their dock; the panel is the scroll area's widget.
+            QWidget* panel = d->widget();
+            if (auto* sa = qobject_cast<QScrollArea*>(panel); sa && sa->widget()) panel = sa->widget();
+            j["panel_type"] = panel ? QString::fromLatin1(panel->metaObject()->className()) : QString();
             j["closable"] = d->features().testFlag(QDockWidget::DockWidgetClosable);
             j["floatable"] = d->features().testFlag(QDockWidget::DockWidgetFloatable);
             dockArr.append(j);
-            if (d->widget()) dockC.visit(d->objectName(), d->widget(), d->widget());
+            if (panel) dockC.visit(d->objectName(), panel, panel);
         }
         root["docks"] = dockArr;
         QJsonArray allControls = centralC.controls;
