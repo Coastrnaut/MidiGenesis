@@ -1,0 +1,128 @@
+{
+ "schema": "mg.workspace.scale.v1",
+ "metadata": {
+  "cpu": "Example CPU (fixture)",
+  "os": "Windows 11 (fixture)",
+  "compiler": "MSVC 194000000",
+  "qt": "6.11.1",
+  "sqlite": "3.50.0",
+  "build_config": "Release",
+  "timestamp_utc": "2026-12-01T08:00:00Z",
+  "load_before": 0.1,
+  "load_after": 0.1,
+  "loaded_host": false
+ },
+ "sizes": [
+  {
+   "versions": 1000,
+   "counts": {
+    "revisions": 1001,
+    "sessions": 20,
+    "tasks": 1000,
+    "candidates": 1000,
+    "proposals": 100,
+    "decisions": 100
+   },
+   "pruning": {
+    "before": {
+     "revisions": 1001,
+     "sessions": 20,
+     "tasks": 1000,
+     "candidates": 1000,
+     "proposals": 100,
+     "decisions": 100
+    },
+    "after": {
+     "revisions": 1001,
+     "sessions": 20,
+     "tasks": 1000,
+     "candidates": 1000,
+     "proposals": 100,
+     "decisions": 100
+    },
+    "identical": true,
+    "versions_verified": 1001
+   },
+   "wal_after_truncate_bytes": 0,
+   "fold_busy": false,
+   "peak_working_set_bytes": 60000000,
+   "wal_samples": [
+    {
+     "after_versions": 1000,
+     "wal_bytes": 4096
+    }
+   ],
+   "lookups": [
+    {
+     "name": "history_page_100",
+     "samples": 100,
+     "p50_ms": 1.0,
+     "p95_ms": 2.0,
+     "max_ms": 3.0
+    }
+   ]
+  },
+  {
+   "versions": 5000,
+   "counts": {
+    "revisions": 5001,
+    "sessions": 100,
+    "tasks": 5000,
+    "candidates": 5000,
+    "proposals": 500,
+    "decisions": 500
+   },
+   "pruning": {
+    "before": {
+     "revisions": 5001,
+     "sessions": 100,
+     "tasks": 5000,
+     "candidates": 5000,
+     "proposals": 500,
+     "decisions": 500
+    },
+    "after": {
+     "revisions": 5001,
+     "sessions": 100,
+     "tasks": 5000,
+     "candidates": 5000,
+     "proposals": 500,
+     "decisions": 500
+    },
+    "identical": true,
+    "versions_verified": 5001
+   },
+   "wal_after_truncate_bytes": 0,
+   "fold_busy": false,
+   "peak_working_set_bytes": 66000000,
+   "wal_samples": [
+    {
+     "after_versions": 5000,
+     "wal_bytes": 4096
+    }
+   ],
+   "lookups": [
+    {
+     "name": "history_page_100",
+     "samples": 100,
+     "p50_ms": 1.0,
+     "p95_ms": 2.0,
+     "max_ms": 3.0
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "name": "revision_by_id",
+   "kind": "lookup",
+   "sql": "SELECT ...",
+   "lines": [
+    "SCAN proposals"
+   ],
+   "indexed": false
+  }
+ ],
+ "memory_ratio": 1.1,
+ "memory_ratio_ok": true
+}

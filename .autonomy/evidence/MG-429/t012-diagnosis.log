@@ -1,0 +1,48 @@
+﻿# MG-429 T012 diagnosis after the fix 2026-12-01T02:51:35.3761752-05:00: roll_render_bench --frames 1 --diagnose <temp dir> (per-variant first-frame comparison; PNGs kept in a local temp folder, not committed)
+diagnose text default              format 6: 123 coloured, 0 grey partial pixels
+diagnose text default              format 4: 123 coloured, 0 grey partial pixels
+diagnose text NoSubpixelAntialias  format 6: 123 coloured, 0 grey partial pixels
+diagnose text NoSubpixelAntialias  format 4: 123 coloured, 0 grey partial pixels
+diagnose text NoAntialias          format 6: 0 coloured, 0 grey partial pixels
+diagnose text NoAntialias          format 4: 0 coloured, 0 grey partial pixels
+roll_render_bench: platform windows
+host: Intel(R) Core(TM) i9-14900K, 32 hardware threads
+probe: OpenGL 3.0, renderer Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits), vendor VMware, Inc.; remote session yes
+auto decision: Software rendering (remote session)
+diagnose  10000 full                 : 2.9676% > 48, 4.8700% any difference
+diagnose  10000 background-grid-only : 0.0000% > 48, 0.0000% any difference
+diagnose  10000 no-texts             : 0.0024% > 48, 0.0025% any difference
+diagnose  10000 no-lines             : 2.9775% > 48, 4.8700% any difference
+diagnose  10000 no-outlines          : 3.1076% > 48, 4.8678% any difference
+diagnose  10000 fills-only           : 0.0000% > 48, 0.0000% any difference
+prep     10000 notes: n=1 median 0.271 ms, p95 0.271 ms, max 0.271 ms, mean 0.271 ms
+raster   10000 notes: n=1 median 4.798 ms, p95 4.798 ms, max 4.798 ms, mean 4.798 ms
+gl       10000 notes: n=1 median 292.152 ms, p95 292.152 ms, max 292.152 ms, mean 292.152 ms
+gl-vs-raster image: 2.9676% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (20.66% of the frame are text boxes): 0.0004% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0018% of pixels differ by more than 48 in luminance (whole frame)
+diagnose  50000 full                 : 12.0229% > 48, 24.5300% any difference
+diagnose  50000 background-grid-only : 0.0000% > 48, 0.0000% any difference
+diagnose  50000 no-texts             : 0.0039% > 48, 0.0039% any difference
+diagnose  50000 no-lines             : 12.0806% > 48, 24.5300% any difference
+diagnose  50000 no-outlines          : 12.6183% > 48, 24.5276% any difference
+diagnose  50000 fills-only           : 0.0000% > 48, 0.0000% any difference
+prep     50000 notes: n=1 median 0.945 ms, p95 0.945 ms, max 0.945 ms, mean 0.945 ms
+raster   50000 notes: n=1 median 24.036 ms, p95 24.036 ms, max 24.036 ms, mean 24.036 ms
+gl       50000 notes: n=1 median 39.462 ms, p95 39.462 ms, max 39.462 ms, mean 39.462 ms
+gl-vs-raster image: 12.0229% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (66.33% of the frame are text boxes): 0.0016% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0026% of pixels differ by more than 48 in luminance (whole frame)
+diagnose 100000 full                 : 11.9610% > 48, 30.0572% any difference
+diagnose 100000 background-grid-only : 0.0000% > 48, 0.0000% any difference
+diagnose 100000 no-texts             : 0.0010% > 48, 0.0014% any difference
+diagnose 100000 no-lines             : 11.9908% > 48, 30.0572% any difference
+diagnose 100000 no-outlines          : 12.3811% > 48, 30.0608% any difference
+diagnose 100000 fills-only           : 0.0000% > 48, 0.0000% any difference
+prep    100000 notes: n=1 median 1.281 ms, p95 1.281 ms, max 1.281 ms, mean 1.281 ms
+raster  100000 notes: n=1 median 31.454 ms, p95 31.454 ms, max 31.454 ms, mean 31.454 ms
+gl      100000 notes: n=1 median 63.357 ms, p95 63.357 ms, max 63.357 ms, mean 63.357 ms
+gl-vs-raster image: 11.9610% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (61.09% of the frame are text boxes): 0.0011% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0004% of pixels differ by more than 48 in luminance (whole frame)
+roll_render_bench: done

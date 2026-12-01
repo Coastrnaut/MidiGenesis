@@ -1,0 +1,6 @@
+﻿# MG-542 red phase 2026-12-01T02:59:19.4239427-05:00 (source c97225d1 + uncommitted MG-542 checker/fixtures)
+## studio_baseline tool before implementation
+Test-Path build/windows-msvc/Release/studio_baseline.exe = False
+## checker on the report the smoke test would produce (absent)
+ERROR studio_baseline_smoke.json: unreadable (FileNotFoundError)
+exit 2 (expected 2: no report yet -> perf.studio_baseline_smoke red)

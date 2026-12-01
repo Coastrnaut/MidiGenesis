@@ -1,0 +1,23 @@
+﻿# MG-543 verification 2026-12-01T03:27:10.1927283-05:00, source 16877c89 + MG-543 working tree
+release build exit 0
+      Start 347: test_layered_roll_audition_bridge
+71/71 Test #347: test_layered_roll_audition_bridge .......   Passed    0.27 sec
+
+100% tests passed out of 71
+
+Total Test time (real) =  30.65 sec
+## Qt-free core (windows-msvc-core, Debug): build exit 0; ctest -R stress|pianoroll: 100% of 30 passed
+## core.stress_fixtures output in the Debug core build:
+
+case song160: seed 543001, 7000 notes, 160 bars, created in 13.5 ms (debug build)
+case notes100k: seed 543100, 100000 notes, 160 bars, created in 276.8 ms (debug build)
+case notes100k SMF: 800311 bytes, round trip 1116.6 ms, unmatched note-offs 0, dangling note-ons 0
+case notes1m: seed 543999, 1000000 notes, 160 bars, created in 5899.7 ms (debug build)
+stress_fixtures_check: OK
+
+
+
+100% tests passed out of 3
+
+Total Test time (real) =   8.46 sec
+## convergence (T011/T012): ctest -R stress_fixture_tool (Release) 100% of 2 passed incl. --overwrite replacement
