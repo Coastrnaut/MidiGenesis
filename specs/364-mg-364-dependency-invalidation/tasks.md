@@ -33,3 +33,7 @@
 ## Dependencies
 
 T001 -> T002 -> US1 -> US2 -> US3 -> polish.
+
+## Phase 6: Convergence
+
+- [X] T013 Derive a durable session task's reads (readSetFor: stored mg.task.reads/1 or the default of its kind and region) in include/midigenesis/orchestration/dependency_invalidation.h with readSetsOfDurableSessionTasks in tests/unit/test_dependency_invalidation.cpp, per Assumptions (read sets stored in tasks.read_set) (partial)
