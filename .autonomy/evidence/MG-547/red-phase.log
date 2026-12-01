@@ -1,0 +1,3 @@
+﻿# MG-547 red phase 2026-12-01T09:00:43.0679922-05:00: tests written (core.jobs_standalone, test_async_jobs), mg::jobs not implemented yet; source be863078 + working tree
+build of jobs_core_check and test_async_jobs: exit 1
+tests\core_standalone\jobs_check.cpp(18,1): error C1083: Cannot open include file: 'midigenesis/core/jobs.h': No such file or directory (red as expected; test_async_jobs also includes it via panels.h)

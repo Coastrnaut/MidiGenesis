@@ -189,6 +189,13 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-547: Qt-free bounded job scheduler and thread roles (bounds, refusal, priority, cancellation latency, shutdown).
+add_executable(jobs_core_check core_standalone/jobs_check.cpp)
+target_link_libraries(jobs_core_check PRIVATE mg_core)
+mg_apply_flags(jobs_core_check)
+add_test(NAME core.jobs_standalone COMMAND jobs_core_check)
+set_tests_properties(core.jobs_standalone PROPERTIES PASS_REGULAR_EXPRESSION "jobs_check: OK" RUN_SERIAL TRUE TIMEOUT 120)
+
 # MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
 add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
 target_link_libraries(provider_budget_core_check PRIVATE mg_core)

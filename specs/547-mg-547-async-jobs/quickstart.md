@@ -3,7 +3,7 @@
 ```powershell
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release -j 16
-ctest --preset windows-msvc-release -R "core.jobs|gui.async_jobs|provider.*ui_thread" -j 16
+ctest --preset windows-msvc-release -R "core.jobs|test_async_jobs|test_studio_autosave" -j 16
 cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16
 ctest --preset windows-msvc-core-debug -R core.jobs
 ```
