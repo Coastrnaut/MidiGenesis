@@ -1,0 +1,1253 @@
+{
+ "schema": "mg.performance.gate.v1",
+ "run": "fixture",
+ "hosts": {},
+ "loads": {
+  "studio": [
+   0.1,
+   0.1
+  ],
+  "frame": [
+   0.1,
+   0.1
+  ],
+  "interaction": [
+   0.1,
+   0.1
+  ],
+  "scale": [
+   0.1,
+   0.1
+  ],
+  "memory": [
+   0.1,
+   0.1
+  ],
+  "startup": [
+   0.1,
+   0.1
+  ]
+ },
+ "reference_host": "none designated",
+ "metrics": [
+  {
+   "id": "studio.paint.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 19.3688,
+   "report": "studio",
+   "value": 19.3688,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "studio.edit.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 229.4105,
+   "report": "studio",
+   "value": 229.4105,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "studio.save.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 5.5023,
+   "report": "studio",
+   "value": 5.5023,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "studio.open.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 72.4378,
+   "report": "studio",
+   "value": 72.4378,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "studio.generate.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 13.161,
+   "report": "studio",
+   "value": 13.161,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "studio.playback.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 10.2604,
+   "report": "studio",
+   "value": 10.2604,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.song160.scroll.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 0.4995,
+   "report": "frame",
+   "value": 0.4995,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "met on this host",
+    "33": "met on this host"
+   }
+  },
+  {
+   "id": "frame.song160.scroll.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1.9561,
+   "report": "frame",
+   "value": 1.9561,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.song160.zoom.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 2.5003,
+   "report": "frame",
+   "value": 2.5003,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "met on this host",
+    "33": "met on this host"
+   }
+  },
+  {
+   "id": "frame.song160.zoom.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 16.9215,
+   "report": "frame",
+   "value": 16.9215,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.song160.overlay.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 0.9103,
+   "report": "frame",
+   "value": 0.9103,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "met on this host",
+    "33": "met on this host"
+   }
+  },
+  {
+   "id": "frame.song160.overlay.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 3.8057,
+   "report": "frame",
+   "value": 3.8057,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes100k.scroll.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 3.9963,
+   "report": "frame",
+   "value": 3.9963,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "met on this host",
+    "33": "met on this host"
+   }
+  },
+  {
+   "id": "frame.notes100k.scroll.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 28.9226,
+   "report": "frame",
+   "value": 28.9226,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes100k.zoom.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 33.8244,
+   "report": "frame",
+   "value": 33.8244,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "missed on this host",
+    "33": "missed on this host"
+   }
+  },
+  {
+   "id": "frame.notes100k.zoom.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 524.3729,
+   "report": "frame",
+   "value": 524.3729,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes100k.overlay.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 7.7996,
+   "report": "frame",
+   "value": 7.7996,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "met on this host",
+    "33": "met on this host"
+   }
+  },
+  {
+   "id": "frame.notes100k.overlay.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 32.5575,
+   "report": "frame",
+   "value": 32.5575,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes1m.scroll.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 36.4114,
+   "report": "frame",
+   "value": 36.4114,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "missed on this host",
+    "33": "missed on this host"
+   }
+  },
+  {
+   "id": "frame.notes1m.scroll.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 281.8145,
+   "report": "frame",
+   "value": 281.8145,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes1m.zoom.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 456.064,
+   "report": "frame",
+   "value": 456.064,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "missed on this host",
+    "33": "missed on this host"
+   }
+  },
+  {
+   "id": "frame.notes1m.zoom.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 3686.5723,
+   "report": "frame",
+   "value": 3686.5723,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "frame.notes1m.overlay.raster.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 257.5007,
+   "report": "frame",
+   "value": 257.5007,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "16.7": "missed on this host",
+    "33": "missed on this host"
+   }
+  },
+  {
+   "id": "frame.notes1m.overlay.accelerated.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 872.1716,
+   "report": "frame",
+   "value": 872.1716,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "interaction.song160.click_select.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 0.5124,
+   "report": "interaction",
+   "value": 0.5124,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.song160.drag_preview.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 0.5887,
+   "report": "interaction",
+   "value": 0.5887,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.song160.commit.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1.923,
+   "report": "interaction",
+   "value": 1.923,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.song160.store_ui_block.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 0.9884,
+   "report": "interaction",
+   "value": 0.9884,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes100k.click_select.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 7.8373,
+   "report": "interaction",
+   "value": 7.8373,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes100k.drag_preview.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 10.207,
+   "report": "interaction",
+   "value": 10.207,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes100k.commit.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 76.4227,
+   "report": "interaction",
+   "value": 76.4227,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes100k.store_ui_block.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 15.0548,
+   "report": "interaction",
+   "value": 15.0548,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes1m.click_select.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 71.4622,
+   "report": "interaction",
+   "value": 71.4622,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes1m.drag_preview.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 75.8995,
+   "report": "interaction",
+   "value": 75.8995,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "interaction.notes1m.commit.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 688.8747,
+   "report": "interaction",
+   "value": 688.8747,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "missed on this host"
+   }
+  },
+  {
+   "id": "interaction.notes1m.store_ui_block.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 72.0765,
+   "report": "interaction",
+   "value": 72.0765,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false,
+   "targets": {
+    "100": "met on this host"
+   }
+  },
+  {
+   "id": "scale.v1000.open",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1.3077,
+   "report": "scale",
+   "value": 1.3077,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "scale.v1000.peak_working_set",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 18989056,
+   "report": "scale",
+   "value": 18989056,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "scale.v5000.open",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1.3513,
+   "report": "scale",
+   "value": 1.3513,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "scale.v5000.peak_working_set",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 21209088,
+   "report": "scale",
+   "value": 21209088,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.song160.retained_growth",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 1368064,
+   "report": "memory",
+   "value": 1368064,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.song160.capped_history",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 15672400,
+   "report": "memory",
+   "value": 15672400,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.notes100k.retained_growth",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 1032192,
+   "report": "memory",
+   "value": 1032192,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.notes100k.capped_history",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 21604944,
+   "report": "memory",
+   "value": 21604944,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.notes1m.retained_growth",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 9261056,
+   "report": "memory",
+   "value": 9261056,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "memory.notes1m.capped_history",
+   "unit": "bytes",
+   "kind": "memory",
+   "baseline": 216004944,
+   "report": "memory",
+   "value": 216004944,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.song160.open.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 127.247,
+   "report": "startup",
+   "value": 127.247,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.song160.open_after_unclean.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 226.159,
+   "report": "startup",
+   "value": 226.159,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.song160.import_mgproj.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 68.344,
+   "report": "startup",
+   "value": 68.344,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.song160.import_smf.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 10.852,
+   "report": "startup",
+   "value": 10.852,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.song160.import_archive.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1798.761,
+   "report": "startup",
+   "value": 1798.761,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes100k.open.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1248.72,
+   "report": "startup",
+   "value": 1248.72,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes100k.open_after_unclean.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1923.058,
+   "report": "startup",
+   "value": 1923.058,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes100k.import_mgproj.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1749.792,
+   "report": "startup",
+   "value": 1749.792,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes100k.import_smf.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 167.155,
+   "report": "startup",
+   "value": 167.155,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes100k.import_archive.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 9149.559,
+   "report": "startup",
+   "value": 9149.559,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes1m.open.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 14804.03,
+   "report": "startup",
+   "value": 14804.03,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes1m.open_after_unclean.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 71714.228,
+   "report": "startup",
+   "value": 71714.228,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes1m.import_smf.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 1297.737,
+   "report": "startup",
+   "value": 1297.737,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  },
+  {
+   "id": "startup.notes1m.import_archive.p95",
+   "unit": "ms",
+   "kind": "time",
+   "baseline": 38088.405,
+   "report": "startup",
+   "value": 38088.405,
+   "host": {
+    "cpu": "Fixture CPU 8C",
+    "logical_processors": 8,
+    "physical_memory_bytes": 17179869184,
+    "os": "Windows fixture",
+    "qt": "6.11.1",
+    "build_config": "Release"
+   },
+   "loaded_host": false,
+   "comparison": "different host",
+   "regressed": false
+  }
+ ],
+ "regressions": [],
+ "missing": [],
+ "not_gated": [],
+ "blockers": [
+  "fixture blocker"
+ ],
+ "complete": true
+}

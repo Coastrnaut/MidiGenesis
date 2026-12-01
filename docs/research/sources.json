@@ -10982,7 +10982,8 @@
       "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
       "informs": [
         "MG-542",
-        "MG-550"
+        "MG-550",
+        "MG-551"
       ]
     },
     {
@@ -11084,7 +11085,8 @@
       "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
       "informs": [
         "MG-544",
-        "MG-545"
+        "MG-545",
+        "MG-551"
       ]
     },
     {
@@ -11110,7 +11112,8 @@
       "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
       "informs": [
         "MG-545",
-        "MG-550"
+        "MG-550",
+        "MG-551"
       ]
     },
     {
@@ -14464,6 +14467,13 @@
     },
     "MG-550": {
       "sources": [
+        "S756",
+        "S751"
+      ]
+    },
+    "MG-551": {
+      "sources": [
+        "S755",
         "S756",
         "S751"
       ]

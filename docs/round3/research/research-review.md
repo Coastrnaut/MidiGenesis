@@ -365,12 +365,12 @@ them to be non-empty.
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
 | S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542, MG-548 |
-| S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542, MG-550 |
+| S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542, MG-550, MG-551 |
 | S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
 | S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
 | S754 | Measure performance with the RAIL model | official page | 2026-12-01 | MG-544, MG-545 |
-| S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545 |
-| S756 | Response Times: The 3 Important Limits | official page | 2026-12-01 | MG-545, MG-550 |
+| S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545, MG-551 |
+| S756 | Response Times: The 3 Important Limits | official page | 2026-12-01 | MG-545, MG-550, MG-551 |
 | S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
