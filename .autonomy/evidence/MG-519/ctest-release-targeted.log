@@ -1,0 +1,93 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 105: test_export
+      Start 394: cli.generate
+      Start  57: cli.midi_export
+      Start 269: test_streaming_claude
+      Start   5: mcp.export_musicxml_xsd
+      Start 398: export.musicxml_xsd
+      Start  72: core.render_cache_standalone
+      Start  30: core.transport_standalone
+      Start  68: core.instrument_source_standalone
+      Start  69: core.instrument_browser_standalone
+      Start  71: core.meters_standalone
+      Start  22: core.composer_workbench_standalone
+      Start 255: test_meter_service
+      Start 115: test_instrument_idioms
+      Start 272: test_studio_prefs
+      Start  93: test_composer_workbench_core
+ 1/44 Test #272: test_studio_prefs ....................   Passed    0.08 sec
+ 2/44 Test #115: test_instrument_idioms ...............   Passed    0.12 sec
+ 3/44 Test #255: test_meter_service ...................   Passed    0.17 sec
+      Start 275: test_transport_service
+      Start 145: test_meters
+      Start 237: test_transport_state
+ 4/44 Test #394: cli.generate .........................   Passed    0.95 sec
+ 5/44 Test  #57: cli.midi_export ......................   Passed    0.92 sec
+ 6/44 Test  #72: core.render_cache_standalone .........   Passed    0.83 sec
+ 7/44 Test  #30: core.transport_standalone ............   Passed    0.79 sec
+ 8/44 Test  #68: core.instrument_source_standalone ....   Passed    0.75 sec
+ 9/44 Test  #69: core.instrument_browser_standalone ...   Passed    0.70 sec
+10/44 Test  #71: core.meters_standalone ...............   Passed    0.65 sec
+11/44 Test  #22: core.composer_workbench_standalone ...   Passed    0.47 sec
+12/44 Test  #93: test_composer_workbench_core .........   Passed    0.15 sec
+13/44 Test #145: test_meters ..........................   Passed    0.06 sec
+      Start 405: cli.export
+      Start 301: test_streaming_studio
+      Start 258: test_playback_library
+      Start 274: test_transport_cache
+      Start  60: cli.midi_export_reserved_lane
+      Start  82: test_audio_listening
+      Start 128: test_mcp_export
+      Start 146: test_metric_audio
+      Start 114: test_instrument_browser
+      Start  49: cli.preview_export
+14/44 Test #275: test_transport_service ...............   Passed    0.45 sec
+15/44 Test #237: test_transport_state .................   Passed    0.37 sec
+16/44 Test #105: test_export ..........................   Passed    1.34 sec
+17/44 Test #269: test_streaming_claude ................   Passed    1.25 sec
+18/44 Test #274: test_transport_cache .................   Passed    0.22 sec
+19/44 Test  #82: test_audio_listening .................   Passed    0.18 sec
+      Start 392: oracle.export_bundle
+      Start 116: test_instrument_source
+      Start 218: test_render_cache
+      Start  61: cli.midi_export_bad_profile
+      Start  62: cli.midi_export_bad_map
+      Start  58: cli.midi_export_usage
+20/44 Test  #60: cli.midi_export_reserved_lane ........   Passed    0.30 sec
+21/44 Test   #5: mcp.export_musicxml_xsd ..............   Passed    1.32 sec
+22/44 Test #114: test_instrument_browser ..............   Passed    0.13 sec
+23/44 Test #146: test_metric_audio ....................   Passed    0.18 sec
+24/44 Test #116: test_instrument_source ...............   Passed    0.07 sec
+25/44 Test #128: test_mcp_export ......................   Passed    0.23 sec
+      Start  59: cli.midi_export_missing_input
+      Start  73: core.streaming_standalone
+      Start  91: test_chunked_render
+      Start 270: test_streaming_preview
+26/44 Test  #49: cli.preview_export ...................   Passed    0.23 sec
+27/44 Test #392: oracle.export_bundle .................   Passed    0.22 sec
+28/44 Test #218: test_render_cache ....................   Passed    0.15 sec
+29/44 Test  #58: cli.midi_export_usage ................   Passed    0.12 sec
+30/44 Test  #59: cli.midi_export_missing_input ........   Passed    0.12 sec
+31/44 Test  #61: cli.midi_export_bad_profile ..........   Passed    0.13 sec
+32/44 Test  #62: cli.midi_export_bad_map ..............   Passed    0.13 sec
+33/44 Test  #73: core.streaming_standalone ............   Passed    0.10 sec
+34/44 Test #258: test_playback_library ................   Passed    0.58 sec
+35/44 Test #270: test_streaming_preview ...............   Passed    0.43 sec
+36/44 Test #301: test_streaming_studio ................   Passed    1.12 sec
+37/44 Test #398: export.musicxml_xsd ..................   Passed    2.25 sec
+38/44 Test  #91: test_chunked_render ..................   Passed    1.16 sec
+39/44 Test #405: cli.export ...........................   Passed    1.85 sec
+      Start 302: test_studio
+40/44 Test #302: test_studio ..........................   Passed    2.54 sec
+      Start 304: test_track_mixer
+41/44 Test #304: test_track_mixer .....................   Passed    0.49 sec
+      Start 283: test_composer_workbench
+42/44 Test #283: test_composer_workbench ..............   Passed    0.64 sec
+      Start 289: test_instrument_preview
+43/44 Test #289: test_instrument_preview ..............   Passed    0.51 sec
+      Start 288: test_instrument_browser_panel
+44/44 Test #288: test_instrument_browser_panel ........   Passed    0.25 sec
+
+100% tests passed out of 44
+
+Total Test time (real) =   7.55 sec

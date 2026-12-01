@@ -67,6 +67,11 @@ private slots:
         QVERIFY(!setTrackChannel(c, drums, 3).ok());
         QVERIFY(setTrackProgram(c, c.tracks[2].id, 5).ok());
         QVERIFY(!setTrackProgram(c, c.tracks[2].id, 128).ok());
+        c.tracks[2].locked = true;  // MG-520 (MG-515 follow-up): locks protect the instrument too
+        auto locked = setTrackProgram(c, c.tracks[2].id, 9);
+        QVERIFY(!locked.ok());
+        QCOMPARE(locked.error().code, std::string("edit.locked"));
+        QCOMPARE(c.tracks[2].program, 5);
     }
     void fourBarRegenerationPreservesEverythingElse() {
         auto c = song();

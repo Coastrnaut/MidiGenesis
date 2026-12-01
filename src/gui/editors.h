@@ -66,6 +66,7 @@ public:
     Tick snap() const { return snap_; }
     double pxPerTick() const { return pxPerTick_; }
     int noteHeight() const { return noteH_; }
+    int topPitch() const { return topPitch_; }  // MG-520: the keyboard strip follows the roll rows
     QPointF notePos(Tick t, int pitch) const;   // top-left of a note cell
     StableId selected() const { return selected_; }
     void select(StableId id) { selected_ = id; update(); }
@@ -120,6 +121,7 @@ class TrackPanel : public QTableWidget {
 public:
     explicit TrackPanel(StudioDocument* doc, QWidget* parent = nullptr);
     void refresh();
+    QString lastError() const { return lastError_; }  // MG-520: e.g. a refused program change on a locked track
     // MG-529: palette theme for the track colour swatch and the spoken colour words (follows MainWindow::applyTheme).
     void setColorTheme(roll::Theme t);
     roll::Theme colorTheme() const { return colorTheme_; }
@@ -131,6 +133,7 @@ signals:
 private:
     StudioDocument* doc_;
     bool updating_ = false;
+    QString lastError_;
     roll::Theme colorTheme_ = roll::Theme::Light;
 };
 

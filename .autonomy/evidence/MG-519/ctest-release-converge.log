@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+    Start  91: test_chunked_render
+    Start 270: test_streaming_preview
+1/2 Test #270: test_streaming_preview ...........   Passed    0.44 sec
+2/2 Test  #91: test_chunked_render ..............   Passed    1.18 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.28 sec
