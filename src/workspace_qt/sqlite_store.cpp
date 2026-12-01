@@ -1522,6 +1522,48 @@ public:
         return statusOf(runSql(impl_, "INSERT INTO task_dependencies (task_id, depends_on) VALUES (?, ?)",
                                {text(d.task.str()), text(d.dependsOn.str())}));
     }
+    // MG-389 explicit cleanup. Foreign keys (ON DELETE RESTRICT; branch references deferred to commit) refuse any delete
+    // of a row that is still referenced; the statements only remove what the service already proved unreferenced.
+    Status deleteBranch(const BranchId& id) override {
+        if (done_) return closed();
+        auto q = runSql(impl_, "DELETE FROM branches WHERE id = ?", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown branch " + id.str());
+        return okStatus();
+    }
+    Status deleteRevision(const RevisionId& id) override {
+        if (done_) return closed();
+        auto child = runSql(impl_, "SELECT 1 FROM revision_parents WHERE parent_id = ? LIMIT 1", {text(id.str())});
+        if (!child.ok()) return child.error();
+        if (child.value().next()) return Status::fail("ws.store.constraint", "another version has " + id.str() + " as parent");
+        // Only the version's own branch may point at it; that pointer is cleared (the branch is removed next in the same
+        // transaction). ON DELETE RESTRICT is enforced at once even for deferred keys, hence the order.
+        auto other = runSql(impl_,
+                            "SELECT 1 FROM branches b JOIN revisions r ON r.id = ? WHERE (b.head_revision = r.id OR b.forked_from = r.id) "
+                            "AND b.id <> r.branch_id LIMIT 1",
+                            {text(id.str())});
+        if (!other.ok()) return other.error();
+        if (other.value().next()) return Status::fail("ws.store.constraint", "another branch points at version " + id.str());
+        auto own = runSql(impl_,
+                          "UPDATE branches SET head_revision = CASE WHEN head_revision = ? THEN NULL ELSE head_revision END, "
+                          "forked_from = CASE WHEN forked_from = ? THEN NULL ELSE forked_from END "
+                          "WHERE id = (SELECT branch_id FROM revisions WHERE id = ?)",
+                          {text(id.str()), text(id.str()), text(id.str())});
+        if (!own.ok()) return own.error();
+        auto p = runSql(impl_, "DELETE FROM revision_parents WHERE revision_id = ?", {text(id.str())});
+        if (!p.ok()) return p.error();
+        auto q = runSql(impl_, "DELETE FROM revisions WHERE id = ?", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown version " + id.str());
+        return okStatus();
+    }
+    Status deleteBlob(const std::string& hash) override {
+        if (done_) return closed();
+        auto q = runSql(impl_, "DELETE FROM blobs WHERE hash = ?", {text(hash)});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown content " + hash);
+        return okStatus();
+    }
     // MG-450: bound parameters only; CHECKs and foreign keys are enforced by migration 0008.
     Result<std::int64_t> insertPrompt(const PromptRecord& r) override {
         if (done_) return closed().error();

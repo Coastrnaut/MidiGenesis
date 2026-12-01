@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/history_manifest.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -48,6 +49,9 @@ struct SnapshotSummary {
     std::size_t blobCount = 0;
     std::string blobDigest;              // SHA-256 hex over the sorted blob hashes joined by "\n"
     std::size_t events = 0, candidates = 0, proposals = 0, decisions = 0, sessions = 0, tasks = 0;
+    // MG-390: the whole version history (graph, heads, names, removed sequences, referenced objects); absent in manifests
+    // written before MG-390, which verify as before.
+    std::optional<HistoryManifest> history;
     bool operator==(const SnapshotSummary&) const = default;
 };
 
