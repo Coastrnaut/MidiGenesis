@@ -41,6 +41,7 @@ std::vector<StableId> RollGesture::selectedIds() const {
 }
 
 void RollGesture::syncSelection(const Scene& scene) {
+    if (state_ == State::Pressed || state_ == State::Dragging) cancel();  // MG-421: a song change ends a drag
     cancelPick();  // MG-415: a song change closes an open overlap list without applying anything
     std::erase_if(selection_, [&](const NoteTarget& t) {
         const NoteItem* n = scene.findNote(t.noteId);
@@ -160,9 +161,12 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
     }
     if (const NoteItem* tn = scene.findNote(target.noteId)) setDefaultVelocity(tn->velocity);  // MG-420
     const bool inSel = std::any_of(selection_.begin(), selection_.end(), [&](const NoteTarget& t) { return t.noteId == target.noteId; });
+    preSelection_ = before;  // MG-421: restored if this press or drag is cancelled
     if (!inSel) select({target.noteId, target.trackId}, false);
     state_ = State::Pressed;
-    pressKind_ = target.part == HitPart::ResizeEnd ? EditKind::Resize : EditKind::Move;
+    pressKind_ = target.part == HitPart::ResizeEnd     ? EditKind::Resize
+                 : target.part == HitPart::ResizeStart ? EditKind::ResizeStart
+                                                       : EditKind::Move;
     pressNote_ = target.noteId;
     pressX_ = x;
     pressY_ = y;
@@ -210,13 +214,34 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
     preview_.kind = pressKind_;
     preview_.deltaTick = preview_.deltaDuration = 0;
     preview_.deltaPitch = 0;
+    preview_.axis = Axis::None;
     if (!preview_.active) return;
-    // MG-417: snap the pressed note's start (Move) or end (Resize) from the total displacement (never accumulated).
+    // MG-417: snap the pressed note's start (Move, ResizeStart) or end (Resize) from the total displacement (never
+    // accumulated).
     const NoteItem* anchor = snapping() ? scene.findNote(pressNote_) : nullptr;
     if (pressKind_ == EditKind::Move) {
-        if (anchor) dt = snapTick(anchor->start + dt, snap_.division, *snapMap_) - anchor->start;
+        // MG-421: with the constraint held only the axis with the larger pixel displacement changes (ties: time).
+        if (constrain_) {
+            if (std::abs(x - pressX_) >= std::abs(y - pressY_)) {
+                dp = 0;
+                preview_.axis = Axis::Time;
+            } else {
+                dt = 0;
+                preview_.axis = Axis::Pitch;
+            }
+        }
+        if (anchor && preview_.axis != Axis::Pitch) dt = snapTick(anchor->start + dt, snap_.division, *snapMap_) - anchor->start;
         preview_.deltaTick = std::clamp<Tick>(dt, -minStart, kMaxTick - maxEnd);
         preview_.deltaPitch = std::clamp(dp, kMinPitch - minPitch, kMaxPitch - maxPitch);
+    } else if (pressKind_ == EditKind::ResizeStart) {
+        // MG-421 start handle: the end stays; the pressed note's start lands on the grid (at most the last grid
+        // position before its end) and every selected note keeps at least one tick.
+        if (anchor) {
+            Tick start = snapTick(anchor->start + dt, snap_.division, *snapMap_);
+            start = std::min(start, gridFloor(anchor->end() - 1, snap_.division, *snapMap_));
+            dt = start - anchor->start;
+        }
+        preview_.deltaTick = std::clamp<Tick>(dt, -minStart, minDur - 1);
     } else {
         if (anchor) {
             Tick end = snapTick(anchor->end() + dt, snap_.division, *snapMap_);
@@ -235,6 +260,8 @@ NoteEdit RollGesture::makeEdit(EditKind kind) const {
     if (kind == EditKind::Move) {
         e.deltaTick = preview_.deltaTick;
         e.deltaPitch = preview_.deltaPitch;
+    } else if (kind == EditKind::ResizeStart) {
+        e.deltaTick = preview_.deltaTick;
     } else if (kind == EditKind::Resize) {
         e.deltaDuration = preview_.deltaDuration;
     }
@@ -253,7 +280,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
             r.edit.creations = {{draw_.trackId, draw_.start, draw_.duration, draw_.pitch, draw_.velocity}};
             defaultVelocity_ = draw_.velocity;
         }
-        cancel();
+        reset();
         return r;
     }
     if (state_ == State::Marquee) {
@@ -271,7 +298,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
             selection_ = std::move(next);
             r = changed(c);
         }
-        cancel();
+        reset();
         return r;
     }
     move(scene, vp, x, y);
@@ -281,15 +308,28 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
         r.kind = GestureResult::Kind::Edit;
         r.edit = makeEdit(pressKind_);
     }
-    cancel();
+    reset();
     return r;
 }
 
-void RollGesture::cancel() {
+void RollGesture::reset() {
     draw_ = DrawPreview{};
     state_ = State::Idle;
     preview_ = DragPreview{};
     pressNote_ = 0;
+    preSelection_.clear();
+    constrain_ = false;
+}
+
+bool RollGesture::cancel() {
+    // MG-421: a cancelled note press or drag leaves the selection as it was before the press.
+    bool restored = false;
+    if ((state_ == State::Pressed || state_ == State::Dragging) && selection_ != preSelection_) {
+        selection_ = preSelection_;
+        restored = true;
+    }
+    reset();
+    return restored;
 }
 
 GestureResult RollGesture::deleteSelection() {
@@ -550,6 +590,71 @@ void RollGesture::cancelPick() {
     pickAdditive_ = false;
 }
 
+GestureResult RollGesture::resizeEdge(const Scene& scene, Edge edge, int steps) {
+    cancel();
+    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    const NoteItem* anchor = nullptr;  // earliest start; ties: lowest ID (the selection is ID-ordered)
+    Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0, minDur = std::numeric_limits<Tick>::max();
+    StableId shortest = 0;
+    for (const auto& t : selection_)
+        if (const NoteItem* n = scene.findNote(t.noteId)) {
+            if (!anchor || n->start < anchor->start) anchor = n;
+            minStart = std::min(minStart, n->start);
+            maxEnd = std::max(maxEnd, n->end());
+            if (n->duration < minDur) {
+                minDur = n->duration;
+                shortest = n->noteId;
+            }
+        }
+    if (!anchor || steps == 0) return {};
+    Tick delta = 0;
+    const Tick from = edge == Edge::Start ? anchor->start : anchor->end();
+    if (snapping()) {
+        Tick pos = from;
+        for (int i = 0; i < std::abs(steps); ++i)
+            pos = steps > 0 ? gridNext(pos, snap_.division, *snapMap_) : (pos <= 0 ? 0 : gridFloor(pos - 1, snap_.division, *snapMap_));
+        delta = pos - from;
+    } else {
+        delta = Tick(steps) * beatTicks(snapMap_);
+    }
+    const auto tooShort = [&] {
+        return refuse("pianoroll.edit_nonpositive_length",
+                      "Note " + id(shortest) + " would be shorter than one tick; nothing was changed.");
+    };
+    GestureResult r;
+    if (edge == Edge::Start) {
+        delta = std::max(delta, -minStart);
+        if (minDur - delta < 1) return tooShort();
+        if (delta == 0) return {};
+        r.kind = GestureResult::Kind::Edit;
+        r.edit = makeEdit(EditKind::ResizeStart);
+        r.edit.deltaTick = delta;
+    } else {
+        delta = std::min(delta, kMaxTick - maxEnd);
+        if (minDur + delta < 1) return tooShort();
+        if (delta == 0) return {};
+        r.kind = GestureResult::Kind::Edit;
+        r.edit = makeEdit(EditKind::Resize);
+        r.edit.deltaDuration = delta;
+    }
+    return r;
+}
+
+namespace {
+std::string signedNumber(std::int64_t v) { return (v >= 0 ? "+" : "") + std::to_string(v); }
+}  // namespace
+
+std::string describePreview(const DragPreview& p) {
+    if (!p.active) return {};
+    const std::string count = std::to_string(p.notes.size()) + (p.notes.size() == 1 ? " note" : " notes");
+    if (p.kind == EditKind::Resize) return "Resize end of " + count + ": " + signedNumber(p.deltaDuration) + " ticks";
+    if (p.kind == EditKind::ResizeStart) return "Resize start of " + count + ": " + signedNumber(p.deltaTick) + " ticks";
+    std::string s = "Move " + count + ": " + signedNumber(p.deltaTick) + " ticks, " + signedNumber(p.deltaPitch) + " semitones";
+    if (p.axis == Axis::Time) s += ", time only";
+    else if (p.axis == Axis::Pitch) s += ", pitch only";
+    return s;
+}
+
 std::vector<PixelRect> previewRects(const Scene& scene, const Viewport& vp, const DragPreview& p) {
     std::vector<PixelRect> out;
     if (!p.active) return out;
@@ -562,6 +667,9 @@ std::vector<PixelRect> previewRects(const Scene& scene, const Viewport& vp, cons
             m.pitch += p.deltaPitch;
         } else if (p.kind == EditKind::Resize) {
             m.duration += p.deltaDuration;
+        } else if (p.kind == EditKind::ResizeStart) {
+            m.start += p.deltaTick;
+            m.duration -= p.deltaTick;
         }
         out.push_back(vp.noteRect(m));
     }

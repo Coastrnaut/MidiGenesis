@@ -124,6 +124,49 @@ mg_apply_flags(pianoroll_create_check)
 add_test(NAME core.pianoroll_create COMMAND pianoroll_create_check)
 set_tests_properties(core.pianoroll_create PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_create_check: OK" TIMEOUT 300)
 
+# MG-421: move and resize - ResizeStart edit and the non-positive length refusal, start/end handles against a pixel
+# oracle, Shift axis constraint, start-handle end-fixed property, randomized cancellation (song bytes and selection
+# restored, no edit), randomized locks and lock races (no locked note changed, no length below one tick), keyboard edges.
+add_executable(pianoroll_move_check core_standalone/pianoroll_move_check.cpp)
+target_link_libraries(pianoroll_move_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_move_check)
+add_test(NAME core.pianoroll_move COMMAND pianoroll_move_check)
+set_tests_properties(core.pianoroll_move PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_move_check: OK" TIMEOUT 300)
+
+# MG-422: copy, paste, duplicate - clipboard snapshot, bar placement across meter changes, explicit track mappings and
+# refusals, lock at apply, randomized paste/duplicate operations through the core UndoHistory (relative timing,
+# attributes, new distinct IDs, mapped tracks only, byte-exact undo).
+add_executable(pianoroll_clipboard_check core_standalone/pianoroll_clipboard_check.cpp)
+target_link_libraries(pianoroll_clipboard_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_clipboard_check)
+add_test(NAME core.pianoroll_clipboard COMMAND pianoroll_clipboard_check)
+set_tests_properties(core.pianoroll_clipboard PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_clipboard_check: OK" TIMEOUT 300)
+
+# MG-423: velocity lane - VelocityValues edit (range, pairing, locks, identity, undo), lane mapping, bars against a
+# brute-force oracle, randomized group/per-note drags and ramps against an independent oracle, audition sequences.
+add_executable(pianoroll_velocity_check core_standalone/pianoroll_velocity_check.cpp)
+target_link_libraries(pianoroll_velocity_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_velocity_check)
+add_test(NAME core.pianoroll_velocity COMMAND pianoroll_velocity_check)
+set_tests_properties(core.pianoroll_velocity PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_velocity_check: OK" TIMEOUT 300)
+
+# MG-424: expression lanes - controller policy over all numbers vs the production export policy, line drawing, edit
+# validation, randomized edits against an oracle with canonical order, untouched lanes/notes/tracks, byte-exact undo
+# and the written-and-reread export order (controllers before note-ons), articulation edits vs export counts.
+add_executable(pianoroll_expression_check core_standalone/pianoroll_expression_check.cpp)
+target_link_libraries(pianoroll_expression_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_expression_check)
+add_test(NAME core.pianoroll_expression COMMAND pianoroll_expression_check)
+set_tests_properties(core.pianoroll_expression PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_expression_check: OK" TIMEOUT 300)
+
+# MG-425: scale and chord guides - fixed harmony examples, randomized songs with key changes and progressions on random
+# viewports against an independent per-column reference, colour-independent cues and labels, disable option (identical
+# draw list) and unchanged note rectangles.
+add_executable(pianoroll_guides_check core_standalone/pianoroll_guides_check.cpp)
+target_link_libraries(pianoroll_guides_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_guides_check)
+add_test(NAME core.pianoroll_guides COMMAND pianoroll_guides_check)
+set_tests_properties(core.pianoroll_guides PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_guides_check: OK" TIMEOUT 300)
 # MG-426: drum lanes - GM1 percussion names (committed oracle table + independent Python oracle), channel-only
 # classification over random tracks (invalid channels, drums-role notices, audition channel), lane rows equal to the
 # keyboard rows, no pitch-name labels, label threshold, scene channel/role.
