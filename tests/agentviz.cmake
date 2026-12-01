@@ -21,3 +21,10 @@ target_link_libraries(agentviz_progress_map_check PRIVATE mg_core)
 mg_apply_flags(agentviz_progress_map_check)
 add_test(NAME core.agentviz_progress_map COMMAND agentviz_progress_map_check)
 set_tests_properties(core.agentviz_progress_map PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_progress_map_check: OK" TIMEOUT 300)
+
+# MG-470: timeline task events (every-pixel hit oracle, exact region scopes, unknown tracks refused, zero writes).
+add_executable(agentviz_timeline_events_check core_standalone/agentviz_timeline_events_check.cpp)
+target_link_libraries(agentviz_timeline_events_check PRIVATE mg_core)
+mg_apply_flags(agentviz_timeline_events_check)
+add_test(NAME core.agentviz_timeline_events COMMAND agentviz_timeline_events_check)
+set_tests_properties(core.agentviz_timeline_events PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_timeline_events_check: OK" TIMEOUT 300)

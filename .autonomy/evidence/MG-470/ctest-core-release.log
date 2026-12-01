@@ -1,0 +1,27 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc-core
+      Start 371: core.agentviz_role_catalog
+      Start 372: core.agentviz_task_cards
+      Start 373: core.agentviz_progress_map
+      Start 345: core.timeline_hierarchy
+      Start 346: core.timeline_readonly
+      Start 347: core.timeline_markers
+      Start 348: core.timeline_lanes
+      Start 349: core.timeline_range
+      Start 350: core.timeline_navigation
+      Start 374: core.agentviz_timeline_events
+      Start 383: core.timeline_compare
+ 1/11 Test #371: core.agentviz_role_catalog .......   Passed    1.38 sec
+ 2/11 Test #372: core.agentviz_task_cards .........   Passed    1.14 sec
+ 3/11 Test #373: core.agentviz_progress_map .......   Passed    1.09 sec
+ 4/11 Test #346: core.timeline_readonly ...........   Passed    0.95 sec
+ 5/11 Test #347: core.timeline_markers ............   Passed    0.92 sec
+ 6/11 Test #345: core.timeline_hierarchy ..........   Passed    1.01 sec
+ 7/11 Test #348: core.timeline_lanes ..............   Passed    0.82 sec
+ 8/11 Test #349: core.timeline_range ..............   Passed    0.67 sec
+ 9/11 Test #374: core.agentviz_timeline_events ....   Passed    0.11 sec
+10/11 Test #383: core.timeline_compare ............   Passed    0.05 sec
+11/11 Test #350: core.timeline_navigation .........   Passed    0.45 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   1.71 sec

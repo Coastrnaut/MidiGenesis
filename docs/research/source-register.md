@@ -5063,6 +5063,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-469: progress map cells show one stored status word with a symbol and exact task counts per status, never a percentage, bar or time estimate.
 - Informs: MG-469
 
+**S844** W3C Web Accessibility Initiative (2023). *Understanding Success Criterion 2.5.8: Target Size (Minimum) (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-470 research); In Brief, Intent, Size requirement and Exceptions (Spacing) read.).
+
+- Claim (In Brief; Intent; Size requirement; Exceptions - Spacing): Pointer targets should be at least 24 by 24 CSS pixels, or undersized targets need enough spacing that a 24-pixel circle around each does not touch another target, so that people with limited dexterity do not activate a neighbouring control by mistake.
+- Limitations / opposing findings: Web content criterion applied to a desktop canvas by analogy (design target, not a conformance claim); task bars narrower than 24 px at far zoom remain reachable by keyboard.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Proposal markers are fixed 24 px targets drawn on top of task bars and hit-tested exactly as drawn, so a marker can be clicked without hitting the bar beneath; every event is also reachable with Left/Right and Enter.
+- Alternatives: Markers as thin lines at the region start (hard to hit at any zoom).
+- Test: tests/core_standalone/agentviz_timeline_events_check.cpp (marker width >= 24 px, every-pixel hit oracle); tests/gui/test_task_event_strip.cpp (keyboard)
+- Decision: MG-470: proposal markers are 24 px wide targets on top of the task bars; hit testing uses the drawn rectangles; Left/Right/Enter reach every event.
+- Informs: MG-470
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5837,6 +5848,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-467 | S840 (reused: S720, S427) |
 | MG-468 | S841, S842 |
 | MG-469 | S843 (reused: S622, S691) |
+| MG-470 | S844 (reused: S510) |
 
 ## Excluded candidates (not counted)
 
