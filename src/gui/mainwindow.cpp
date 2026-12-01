@@ -635,6 +635,7 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
@@ -685,6 +686,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
     d->show();

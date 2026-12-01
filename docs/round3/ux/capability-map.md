@@ -33,6 +33,13 @@ The Models dock and the Provider studio both offer: request and token limits, ke
 and switch, and provider status. The Provider studio is the target home; the Models dock rows are marked
 `alias of`. No capability is removed; consolidation is a later implementation decision with its own tests.
 
+MG-399 decision (Studio 2.0 shell only; classic unchanged): the Models and Provider studio widgets are tabs of one AI
+providers dock (`dockProviders`), Composer session and Composer workbench tabs of one AI composer dock (`dockComposer`).
+Source review showed that only the account list/switch and key-file path/load pairs change the same state; those four
+Models controls are hidden in that shell (parity tests in `test_dock_consolidation`). The request limit, token limit and
+status pairs store or show different things (per-session provider request limit vs session budget; output tokens per
+request vs session token budget; gate status vs mode summary) and both stay visible.
+
 ## Capability table
 
 | Object | Kind | Current location | Workspace | Level | Discovery path | Steps | Notes |
@@ -119,15 +126,15 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
 | `approvedSoundFonts` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | MG-514: approved SoundFonts with recorded license and approver |
 | `dockChords` | dock | Right dock 'Chords' | Edit | Professional | Edit workspace > right inspector > Chords; View menu > Chords | 2 |  |
-| `dockComposerSession` | dock | Right dock 'Composer session' | Compose | Both | Compose workspace > Session panel (AI-first progress view) | 1 |  |
-| `dockComposerWorkbench` | dock | Right dock 'Composer workbench' | Compose | Both | Compose workspace (default panel); View menu > Composer workbench | 1 |  |
+| `dockComposerSession` | dock | Right dock 'Composer session' | Compose | Both | Compose workspace > Session panel (AI-first progress view) | 1 | Studio 2.0: AI composer > Session tab (MG-399) |
+| `dockComposerWorkbench` | dock | Right dock 'Composer workbench' | Compose | Both | Compose workspace (default panel); View menu > Composer workbench | 1 | Studio 2.0: AI composer > Workbench tab (MG-399) |
 | `dockEvaluation` | dock | Bottom dock 'Evaluation' | Analyze | Professional | Analyze workspace > Evaluation tab; View menu > Evaluation | 2 |  |
 | `dockGenerators` | dock | Right dock 'Generators' | Compose | Professional | Compose workspace > Generators; View menu > Generators; command search | 2 | Preserves the full strategy catalog |
 | `dockJobs` | dock | Bottom dock 'Jobs' | Global | Both | Header task status > open task list; View menu > Tasks | 1 | Shows actual task counts and states |
 | `dockLibrary` | dock | Right dock 'Library' | History | Both | History workspace > Library; File menu > Library | 2 | Rebuildable index, not a second master |
 | `dockMgl` | dock | Right dock 'MGL plan' | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 | Unsaved editor text is distinct from the stored plan |
-| `dockModels` | dock | Right dock 'Models' | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 | Never opened automatically; opening it sends nothing |
-| `dockProviderStudio` | dock | Right dock 'Provider studio' | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 | Consent, budgets, retention; never contacts a provider by itself |
+| `dockModels` | dock | Right dock 'Models' | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 | Never opened automatically; opening it sends nothing; Studio 2.0: AI providers > Setup tab (MG-399) |
+| `dockProviderStudio` | dock | Right dock 'Provider studio' | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 | Consent, budgets, retention; never contacts a provider by itself; Studio 2.0: AI providers > Provider studio tab (MG-399) |
 | `dockQuality` | dock | Bottom dock 'Quality' | Analyze | Both | Analyze workspace (default panel); AI-first Review step | 1 | Symbolic metrics, reported separately from taste and listening |
 | `dockTracks` | dock | Left dock 'Tracks' | Edit | Both | Edit and Arrange workspaces, left region (always visible in Professional); AI-first track summary | 1 | Track visibility independent of mute/solo/lock (AutoCreator section 4) |
 | `dockVariations` | dock | Bottom dock 'Variations' | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
@@ -151,7 +158,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `backendStatus` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `barEstimate` | control | Composition wizard | Compose | Both | Compose workspace > Create song > length estimate | 1 |  |
 | `chordEditor` | control | Chords dock content | Edit | Professional | Edit workspace right inspector > Chords; View menu > Chords | 2 |  |
-| `claudeAccounts` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioAccounts`; consolidate in the Provider studio (flag for MG-302/303) |
+| `claudeAccounts` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioAccounts`; consolidate in the Provider studio (flag for MG-302/303); hidden in the Studio 2.0 AI providers dock (MG-399 parity test) |
 | `claudeWorkspaceId` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `composerSessionPanel` | control | Composer session dock content | Compose | Both | Compose workspace > Session panel | 1 |  |
 | `composerWorkbench` | control | Composer workbench dock content | Compose | Both | Compose workspace > Workbench | 1 |  |
@@ -210,7 +217,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `instrumentStopPreview` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 |
 | `instrumentTrack` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 target track |
 | `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
-| `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
+| `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303); hidden in the Studio 2.0 AI providers dock (MG-399 parity test) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `layeredPianoRoll` | control | Studio 2.0 shell, Edit workspace > Layered roll (MG-393); not in the classic window | Edit | Both | Edit tab (default editor); replaces `pianoRoll` after parity | 1 | MG-407 raster roll; classic window unchanged |
 | `overlapPickList` | control | Not yet placed (layered roll overlay, MG-415) | Edit | Both | Opens inside the layered roll when a press hits overlapping notes; keyboard Up/Down/Enter/Escape | 1 | Hosted with `layeredPianoRoll`; not in the main window yet |
@@ -315,7 +322,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
-| `loadKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioLoadKeyFile`; consolidate in the Provider studio (flag for MG-302/303) |
+| `loadKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioLoadKeyFile`; consolidate in the Provider studio (flag for MG-302/303); hidden in the Studio 2.0 AI providers dock (MG-399 parity test) |
 | `localLlmModel` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `localProfileHost` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `localProfilePort` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
@@ -430,7 +437,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `studioStatus` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioSwitchAccount` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioTranscriptNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
-| `switchAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioSwitchAccount`; consolidate in the Provider studio (flag for MG-302/303) |
+| `switchAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioSwitchAccount`; consolidate in the Provider studio (flag for MG-302/303); hidden in the Studio 2.0 AI providers dock (MG-399 parity test) |
 | `testLlmConnection` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Only explicit user action contacts the local endpoint |
 | `timeline` | control | Central splitter, top | Arrange | Professional | Arrange workspace centre (default); level switch to Professional (Ctrl+Shift+L) | 1 | Arrangement timeline above the piano roll |
 | `trackMixer` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 panel root |
@@ -575,6 +582,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `inspectorLockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
 | `inspectorUnlockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
 | `inspectorStatus` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | Result or refusal reason of the last edit |
+| `dockProviders` | dock | Studio 2.0 shell, right (Compose, Professional level) | Global | Both | View menu > Panels > Models or Provider studio; header provider status | 2 | MG-399 AI providers: Setup (Models) and Provider studio tabs; never contacts a provider by itself |
+| `providersTabs` | control | Studio 2.0 AI providers dock | Global | Both | View menu > Panels > Models or Provider studio | 2 | MG-399 tabs Setup and Provider studio (the existing widgets) |
+| `dockComposer` | dock | Studio 2.0 shell, right (Compose, Professional level) | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 AI composer: Session and Workbench tabs |
+| `composerTabs` | control | Studio 2.0 AI composer dock | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 tabs Session and Workbench (the existing widgets) |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

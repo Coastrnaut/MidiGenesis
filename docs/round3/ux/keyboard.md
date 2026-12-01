@@ -125,4 +125,6 @@ Save layout stores the panel arrangement of the current workspace and level, Vie
 The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
 to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.
 The project header above the tabs (MG-397) is read-only text except Retry save, which appears only while saving has
-failed and runs Edit > Retry save.
+failed and runs Edit > Retry save. In this shell View > Panels > Models and Provider studio open the AI providers
+dock on the matching tab, and Composer session / View > Composer workbench open the AI composer dock (MG-399); the
+keys and access paths are unchanged.
