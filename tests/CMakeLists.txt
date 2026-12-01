@@ -189,6 +189,27 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-547: Qt-free bounded job scheduler and thread roles (bounds, refusal, priority, cancellation latency, shutdown).
+add_executable(jobs_core_check core_standalone/jobs_check.cpp)
+target_link_libraries(jobs_core_check PRIVATE mg_core)
+mg_apply_flags(jobs_core_check)
+add_test(NAME core.jobs_standalone COMMAND jobs_core_check)
+set_tests_properties(core.jobs_standalone PROPERTIES PASS_REGULAR_EXPRESSION "jobs_check: OK" RUN_SERIAL TRUE TIMEOUT 120)
+
+# MG-548: Qt-free memory budget (caps, song-copy estimate, legacy undo history byte cap).
+add_executable(memory_budget_core_check core_standalone/memory_budget_check.cpp)
+target_link_libraries(memory_budget_core_check PRIVATE mg_core)
+mg_apply_flags(memory_budget_core_check)
+add_test(NAME core.memory_budget_standalone COMMAND memory_budget_core_check)
+set_tests_properties(core.memory_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: OK")
+
+# MG-550: Qt-free open-phase model (order, texts, fractions, cancellable phases).
+add_executable(workspace_open_progress_check core_standalone/workspace_open_progress_check.cpp)
+target_link_libraries(workspace_open_progress_check PRIVATE mg_core)
+mg_apply_flags(workspace_open_progress_check)
+add_test(NAME core.workspace_open_progress COMMAND workspace_open_progress_check)
+set_tests_properties(core.workspace_open_progress PROPERTIES PASS_REGULAR_EXPRESSION "workspace_open_progress_check: OK")
+
 # MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
 add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
 target_link_libraries(provider_budget_core_check PRIVATE mg_core)

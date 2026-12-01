@@ -1,0 +1,1178 @@
+{
+  "schema": "mg.performance.gate.manifest.v1",
+  "description": "MG-551 gated metrics. Baselines are the values of the reports recorded on the baseline host by MG-542..MG-550; they are not targets. Allowance: time x1.5 + 5 ms, memory x1.25 + 16 MiB.",
+  "baseline_host": {
+    "cpu": "Intel(R) Core(TM) i9-14900K",
+    "logical_processors": 32,
+    "physical_memory_bytes": 68422488064,
+    "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+    "qt": "6.11.1"
+  },
+  "reference_host": "none designated (owner-pending)",
+  "reports": {
+    "studio": {
+      "file": "studio.json",
+      "baseline_file": ".autonomy/evidence/MG-542/baseline-run2.json",
+      "feature": "MG-542",
+      "bench": "studio_baseline",
+      "args": [
+        "baseline",
+        "--out",
+        "{out}",
+        "--revision",
+        "{revision}"
+      ],
+      "platform": "offscreen",
+      "timeout_s": 600,
+      "baseline_settings": {
+        "platform": "windows"
+      },
+      "quick_args": [
+        "baseline",
+        "--out",
+        "{out}",
+        "--revision",
+        "{revision}",
+        "--reps",
+        "10"
+      ]
+    },
+    "frame": {
+      "file": "frame-budget.json",
+      "baseline_file": ".autonomy/evidence/MG-544/frame-budget.json",
+      "feature": "MG-544",
+      "bench": "frame_budget_bench",
+      "args": [
+        "--out",
+        "{out}"
+      ],
+      "platform": "windows",
+      "timeout_s": 1200,
+      "platform_reason": "the accelerated path needs a real OpenGL context; the measured widget is kept off the desktop (WA_DontShowOnScreen)",
+      "baseline_settings": {
+        "platform": "windows",
+        "gl_renderer": "Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits)",
+        "software_gl": true,
+        "remote_session": true
+      },
+      "quick_args": [
+        "--out",
+        "{out}",
+        "--frames",
+        "60",
+        "--frames-1m",
+        "8",
+        "--runs",
+        "1"
+      ]
+    },
+    "interaction": {
+      "file": "latency.json",
+      "baseline_file": ".autonomy/evidence/MG-545/fix-after.json",
+      "feature": "MG-545",
+      "bench": "interaction_latency_bench",
+      "args": [
+        "--out",
+        "{out}"
+      ],
+      "platform": "offscreen",
+      "timeout_s": 900,
+      "baseline_settings": {
+        "platform": "windows",
+        "autosave_debounce_ms": 500,
+        "store_off_ui_thread": true
+      },
+      "quick_args": [
+        "--out",
+        "{out}",
+        "--runs",
+        "1",
+        "--clicks",
+        "50",
+        "--drags",
+        "5"
+      ]
+    },
+    "scale": {
+      "file": "scale.json",
+      "baseline_file": ".autonomy/evidence/MG-546/scale.json",
+      "feature": "MG-546",
+      "bench": "workspace_scale_bench",
+      "args": [
+        "--out",
+        "{out}",
+        "--sizes",
+        "1000,5000",
+        "--samples",
+        "100"
+      ],
+      "platform": "offscreen",
+      "timeout_s": 600,
+      "baseline_settings": {},
+      "quick_args": [
+        "--out",
+        "{out}",
+        "--sizes",
+        "200,400",
+        "--samples",
+        "20"
+      ]
+    },
+    "memory": {
+      "file": "memory.json",
+      "baseline_file": ".autonomy/evidence/MG-548/memory.json",
+      "feature": "MG-548",
+      "bench": "memory_budget_bench",
+      "args": [
+        "--out",
+        "{out}"
+      ],
+      "platform": "offscreen",
+      "timeout_s": 900,
+      "baseline_settings": {},
+      "quick_args": [
+        "--out",
+        "{out}",
+        "--versions",
+        "20",
+        "--versions-1m",
+        "10"
+      ]
+    },
+    "startup": {
+      "file": "startup.json",
+      "baseline_file": ".autonomy/evidence/MG-550/startup.json",
+      "feature": "MG-550",
+      "bench": "startup_resume_bench",
+      "args": [
+        "--out",
+        "{out}"
+      ],
+      "platform": "offscreen",
+      "timeout_s": 1800,
+      "baseline_settings": {
+        "storage": "temporary folder on the system drive (not a network share)"
+      },
+      "quick_args": [
+        "--out",
+        "{out}",
+        "--runs",
+        "2"
+      ]
+    }
+  },
+  "metrics": [
+    {
+      "id": "studio.paint.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "paint"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 19.3688
+    },
+    {
+      "id": "studio.edit.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "edit"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 229.4105
+    },
+    {
+      "id": "studio.save.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "save"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 5.5023
+    },
+    {
+      "id": "studio.open.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "open"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 72.4378
+    },
+    {
+      "id": "studio.generate.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "generate"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 13.161
+    },
+    {
+      "id": "studio.playback.p95",
+      "report": "studio",
+      "selector": {
+        "rows": "journeys",
+        "match": {
+          "name": "playback"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.2604
+    },
+    {
+      "id": "frame.song160.scroll.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "scroll",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.4995,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.scroll.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "scroll",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.9561,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.song160.zoom.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "zoom",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 2.5003,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.zoom.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "zoom",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 16.9215,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.song160.overlay.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "overlay",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.9103,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.overlay.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "gesture": "overlay",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3.8057,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes100k.scroll.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "scroll",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3.9963,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.scroll.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "scroll",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 28.9226,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes100k.zoom.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "zoom",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 33.8244,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.zoom.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "zoom",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 524.3729,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes100k.overlay.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "overlay",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 7.7996,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.overlay.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "gesture": "overlay",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 32.5575,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes1m.scroll.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "scroll",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 36.4114,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.scroll.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "scroll",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 281.8145,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes1m.zoom.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "zoom",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 456.064,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.zoom.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "zoom",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3686.5723,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "frame.notes1m.overlay.raster.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "overlay",
+          "path": "raster"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 257.5007,
+      "target_ms": [
+        16.7,
+        33
+      ],
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.overlay.accelerated.p95",
+      "report": "frame",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "gesture": "overlay",
+          "path": "accelerated"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 872.1716,
+      "render_path": "accelerated"
+    },
+    {
+      "id": "interaction.song160.click_select.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "interaction": "click_select"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.5124,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.song160.drag_preview.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "interaction": "drag_preview"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.5887,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.song160.commit.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "interaction": "commit"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.923,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.song160.store_ui_block.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "interaction": "store_ui_block"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.9884,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes100k.click_select.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "interaction": "click_select"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 7.8373,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes100k.drag_preview.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "interaction": "drag_preview"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.207,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes100k.commit.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "interaction": "commit"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 76.4227,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes100k.store_ui_block.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "interaction": "store_ui_block"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 15.0548,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes1m.click_select.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "interaction": "click_select"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 71.4622,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes1m.drag_preview.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "interaction": "drag_preview"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 75.8995,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes1m.commit.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "interaction": "commit"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 688.8747,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "interaction.notes1m.store_ui_block.p95",
+      "report": "interaction",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "interaction": "store_ui_block"
+        },
+        "field": "p95_median_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 72.0765,
+      "target_ms": [
+        100
+      ]
+    },
+    {
+      "id": "scale.v1000.open",
+      "report": "scale",
+      "selector": {
+        "rows": "sizes",
+        "match": {
+          "versions": 1000
+        },
+        "field": "open_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.3077
+    },
+    {
+      "id": "scale.v1000.peak_working_set",
+      "report": "scale",
+      "selector": {
+        "rows": "sizes",
+        "match": {
+          "versions": 1000
+        },
+        "field": "peak_working_set_bytes"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 18989056
+    },
+    {
+      "id": "scale.v5000.open",
+      "report": "scale",
+      "selector": {
+        "rows": "sizes",
+        "match": {
+          "versions": 5000
+        },
+        "field": "open_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.3513
+    },
+    {
+      "id": "scale.v5000.peak_working_set",
+      "report": "scale",
+      "selector": {
+        "rows": "sizes",
+        "match": {
+          "versions": 5000
+        },
+        "field": "peak_working_set_bytes"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 21209088
+    },
+    {
+      "id": "memory.song160.retained_growth",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "kind": "workspace_versions"
+        },
+        "field": "retained_growth_bytes"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 1368064
+    },
+    {
+      "id": "memory.song160.capped_history",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "kind": "legacy_history_capped"
+        },
+        "field": "history_bytes_max"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 15672400
+    },
+    {
+      "id": "memory.notes100k.retained_growth",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "kind": "workspace_versions"
+        },
+        "field": "retained_growth_bytes"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 1032192
+    },
+    {
+      "id": "memory.notes100k.capped_history",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "kind": "legacy_history_capped"
+        },
+        "field": "history_bytes_max"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 21604944
+    },
+    {
+      "id": "memory.notes1m.retained_growth",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "kind": "workspace_versions"
+        },
+        "field": "retained_growth_bytes"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 9261056
+    },
+    {
+      "id": "memory.notes1m.capped_history",
+      "report": "memory",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "kind": "legacy_history_capped"
+        },
+        "field": "history_bytes_max"
+      },
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 216004944
+    },
+    {
+      "id": "startup.song160.open.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "operation": "open"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 127.247
+    },
+    {
+      "id": "startup.song160.open_after_unclean.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "operation": "open_after_unclean"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 226.159
+    },
+    {
+      "id": "startup.song160.import_mgproj.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "operation": "import_mgproj"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 68.344
+    },
+    {
+      "id": "startup.song160.import_smf.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "operation": "import_smf"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.852
+    },
+    {
+      "id": "startup.song160.import_archive.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "song160",
+          "operation": "import_archive"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1798.761
+    },
+    {
+      "id": "startup.notes100k.open.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "operation": "open"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1248.72
+    },
+    {
+      "id": "startup.notes100k.open_after_unclean.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "operation": "open_after_unclean"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1923.058
+    },
+    {
+      "id": "startup.notes100k.import_mgproj.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "operation": "import_mgproj"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1749.792
+    },
+    {
+      "id": "startup.notes100k.import_smf.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "operation": "import_smf"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 167.155
+    },
+    {
+      "id": "startup.notes100k.import_archive.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes100k",
+          "operation": "import_archive"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 9149.559
+    },
+    {
+      "id": "startup.notes1m.open.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "operation": "open"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 14804.03
+    },
+    {
+      "id": "startup.notes1m.open_after_unclean.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "operation": "open_after_unclean"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 71714.228
+    },
+    {
+      "id": "startup.notes1m.import_smf.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "operation": "import_smf"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1297.737
+    },
+    {
+      "id": "startup.notes1m.import_archive.p95",
+      "report": "startup",
+      "selector": {
+        "rows": "rows",
+        "match": {
+          "case": "notes1m",
+          "operation": "import_archive"
+        },
+        "field": "p95_ms"
+      },
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 38088.405
+    }
+  ],
+  "not_gated": [
+    "MG-543 stress fixtures: the generator's measure mode is a fixture timing log without a report schema; its fixtures are the inputs of the benchmarks gated here.",
+    "MG-547 async jobs and MG-549 render fallback: Qt-free and GUI CTest checks (core.jobs_standalone, test_async_jobs, core.pianoroll_render_fallback, test_render_fallback) run in the Release suite with their own pass rules; their printed timings are not compared with baselines."
+  ],
+  "blockers": [
+    "No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.",
+    "The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop and RemoteFX validation are owner-pending (MG-429, MG-549).",
+    "The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen baseline is recorded (the first offscreen gate run can serve as one).",
+    "Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.",
+    "notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).",
+    "notes100k whole-song zoom misses 33 ms on the raster path (MG-544).",
+    "Archive import takes seconds to tens of seconds on every size (MG-550).",
+    "The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large."
+  ]
+}

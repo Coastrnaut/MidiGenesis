@@ -5168,7 +5168,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.",
       "informs": [
-        "MG-407"
+        "MG-407",
+        "MG-549"
       ]
     },
     {
@@ -10963,7 +10964,8 @@
       "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
       "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
       "informs": [
-        "MG-542"
+        "MG-542",
+        "MG-548"
       ]
     },
     {
@@ -10988,7 +10990,9 @@
       "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
       "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
       "informs": [
-        "MG-542"
+        "MG-542",
+        "MG-550",
+        "MG-551"
       ]
     },
     {
@@ -11090,7 +11094,8 @@
       "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
       "informs": [
         "MG-544",
-        "MG-545"
+        "MG-545",
+        "MG-551"
       ]
     },
     {
@@ -11115,7 +11120,9 @@
       "test": "perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report",
       "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
       "informs": [
-        "MG-545"
+        "MG-545",
+        "MG-550",
+        "MG-551"
       ]
     },
     {
@@ -12169,6 +12176,131 @@
       "decision": "MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.",
       "informs": [
         "MG-456"
+      ]
+    },
+    {
+      "id": "S815",
+      "category": "api-spec",
+      "title": "QThreadPool Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qthreadpool.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.",
+      "claim": "start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.",
+      "locator": "QThreadPool::start, tryStart, maxThreadCount, tryTake",
+      "method": "Framework API documentation.",
+      "limitations": "Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.",
+      "alternatives": "QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).",
+      "test": "core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs",
+      "decision": "MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S816",
+      "category": "api-spec",
+      "title": "Threads and QObjects (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/threads-qobject.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.",
+      "claim": "Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.",
+      "locator": "QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads",
+      "method": "Framework API documentation.",
+      "limitations": "States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).",
+      "alternatives": "Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).",
+      "test": "test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest",
+      "decision": "MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S817",
+      "category": "api-spec",
+      "title": "TerminateThread function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.",
+      "claim": "Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.",
+      "locator": "TerminateThread, Remarks",
+      "method": "Platform API documentation.",
+      "limitations": "Windows-specific; argues against forced termination but gives no guidance on cooperative designs.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.",
+      "alternatives": "Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).",
+      "test": "core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains",
+      "decision": "MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.",
+      "informs": [
+        "MG-547"
+      ]
+    },
+    {
+      "id": "S818",
+      "category": "api-spec",
+      "title": "Memory Limits for Windows and Windows Server Releases",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025)",
+      "venue": "Microsoft Learn, Win32 memory management",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.",
+      "claim": "A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).",
+      "locator": "Memory and Address Space Limits table; Physical Memory Limits: Windows 11",
+      "method": "Platform documentation.",
+      "limitations": "Gives ceilings, not the RAM of a given machine; the practical bound is installed RAM plus paging file (commit limit), which varies per host.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Address space is never the constraint for the studio; installed memory is, so caps are byte budgets the owner can set (16 MB to 64 GB) rather than fixed step counts.",
+      "alternatives": "Caps as a fraction of installed RAM (changes behaviour between machines without the owner choosing); no caps (200 copies of a 1M-note song can exceed typical RAM).",
+      "test": "core.memory_budget_standalone (validation range); test_memory_budget",
+      "decision": "MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.",
+      "informs": [
+        "MG-548"
+      ]
+    },
+    {
+      "id": "S819",
+      "category": "api-spec",
+      "title": "Detecting the Remote Desktop Services environment",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025)",
+      "venue": "Microsoft Learn, Win32 Remote Desktop Services",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.",
+      "claim": "Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\\System\\CurrentControlSet\\Control\\Terminal Server\\GlassSessionId.",
+      "locator": "IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example",
+      "method": "Platform documentation with sample code.",
+      "limitations": "Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.",
+      "alternatives": "WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).",
+      "test": "test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending",
+      "decision": "MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.",
+      "informs": [
+        "MG-549"
       ]
     },
     {
@@ -15147,6 +15279,38 @@
     "MG-501": {
       "sources": [
         "S884"
+      ]
+    },
+    "MG-547": {
+      "sources": [
+        "S815",
+        "S816",
+        "S817"
+      ]
+    },
+    "MG-548": {
+      "sources": [
+        "S750",
+        "S818"
+      ]
+    },
+    "MG-549": {
+      "sources": [
+        "S421",
+        "S819"
+      ]
+    },
+    "MG-550": {
+      "sources": [
+        "S751",
+        "S756"
+      ]
+    },
+    "MG-551": {
+      "sources": [
+        "S751",
+        "S755",
+        "S756"
       ]
     }
   },

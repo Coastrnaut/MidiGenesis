@@ -3,7 +3,10 @@
 #include <algorithm>
 #include <string>
 
+#include "midigenesis/core/score.h"
+
 // Manual edit autosave (MG-342). Contract: specs/342-mg-342-manual-edit-autosave/contracts/autosave.md.
+// MG-547: asynchronous store on the workspace writer thread (fix of the MG-545 drag-release measurement).
 namespace mg::ws {
 
 Status validateAutosaveOptions(const AutosaveOptions& o) {
@@ -45,7 +48,13 @@ const Composition& EditAutosave::shown() const {
     return working();
 }
 
-const Composition& EditAutosave::working() const { return pending_ ? *pending_ : bridge_->score(); }
+const Composition& EditAutosave::working() const {
+    if (pending_) return *pending_;
+    if (inFlight_) return *inFlight_;
+    // MG-547: the stored copy keeps being shown (same object, same content) while it is the bridge's head.
+    if (settled_ && settledToken_ == bridge_->head().token) return *settled_;
+    return bridge_->score();
+}
 
 void EditAutosave::beginPreview(Composition preview) { preview_ = std::move(preview); }
 void EditAutosave::updatePreview(Composition preview) { preview_ = std::move(preview); }
@@ -57,12 +66,12 @@ FlushResult EditAutosave::completed(Composition edited, std::string label, std::
         firstMs_ = nowMs;
         labels_.clear();
     }
-    pending_ = std::move(edited);
+    pending_ = std::make_shared<const Composition>(std::move(edited));
     labels_.push_back(std::move(label));
     lastMs_ = nowMs;
     armed_ = true;
     tracker_->markPending();
-    if (options_.debounceMs == 0) return flush();
+    if (options_.debounceMs == 0 && !async_) return flush();
     return {};
 }
 
@@ -77,28 +86,42 @@ FlushResult EditAutosave::tick(std::int64_t nowMs) {
     return flush();
 }
 
-std::string EditAutosave::pendingLabel() const {
+namespace {
+std::string combinedLabel(const std::vector<std::string>& labels) {
     std::string out;
     std::size_t used = 0;
-    for (const auto& l : labels_) {
+    for (const auto& l : labels) {
         const std::string piece = out.empty() ? l : "; " + l;
         // Keep room for the " (+N more)" suffix (at most 16 bytes).
         if (out.size() + piece.size() > kMaxAutosaveLabelBytes - 16) break;
         out += piece;
         ++used;
     }
-    if (used == 0 && !labels_.empty()) {
-        out = labels_.front().substr(0, kMaxAutosaveLabelBytes - 16);
+    if (used == 0 && !labels.empty()) {
+        out = labels.front().substr(0, kMaxAutosaveLabelBytes - 16);
         used = 1;
     }
-    if (used < labels_.size()) out += " (+" + std::to_string(labels_.size() - used) + " more)";
+    if (used < labels.size()) out += " (+" + std::to_string(labels.size() - used) + " more)";
     if (out.empty()) out = "edit";
     return out;
+}
+}  // namespace
+
+std::string EditAutosave::pendingLabel() const { return combinedLabel(labels_); }
+
+void EditAutosave::settle(std::shared_ptr<const Composition> stored) {
+    settled_ = std::move(stored);
+    settledToken_ = bridge_->head().token;
 }
 
 FlushResult EditAutosave::flush() {
     if (!pending_) return {};
     FlushResult out;
+    if (inFlight_) {  // MG-547: the owner waits for the writer's answer first
+        out.outcome = FlushOutcome::Failed;
+        out.error = Error{"ws.autosave.busy", "an earlier change is still being stored"};
+        return out;
+    }
     ++writes_;
     tracker_->beginSave();
     auto r = bridge_->edit(*pending_, pendingLabel());
@@ -107,6 +130,8 @@ FlushResult EditAutosave::flush() {
         pending_.reset();
         labels_.clear();
         armed_ = false;
+        settled_.reset();
+        out.shownReplaced = true;  // the shown object is now the head's score: observers re-read it
         out.outcome = FlushOutcome::Committed;
         out.commit = std::move(r).take();
         return out;
@@ -117,6 +142,7 @@ FlushResult EditAutosave::flush() {
         pending_.reset();
         labels_.clear();
         armed_ = false;
+        out.shownReplaced = true;
         out.outcome = FlushOutcome::NoChange;
         return out;
     }
@@ -126,6 +152,7 @@ FlushResult EditAutosave::flush() {
         labels_.clear();
         armed_ = false;
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
+        out.shownReplaced = true;
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
@@ -138,6 +165,100 @@ FlushResult EditAutosave::flush() {
 }
 
 FlushResult EditAutosave::retry() { return flush(); }
+
+std::optional<AsyncStoreJob> EditAutosave::takeDue(std::int64_t nowMs, bool force) {
+    if (inFlight_ || !pending_) return std::nullopt;
+    if (!force) {
+        auto d = deadline();
+        if (!d || nowMs < *d) return std::nullopt;
+    }
+    inFlight_ = std::move(pending_);
+    pending_.reset();
+    inFlightLabels_ = std::move(labels_);
+    labels_.clear();
+    armed_ = false;
+    ++writes_;
+    tracker_->beginSave();
+    AsyncStoreJob job;
+    job.ticket = ++ticket_;
+    job.branch = bridge_->branchId().str();
+    job.baseToken = bridge_->token();
+    job.edited = inFlight_;
+    job.label = combinedLabel(inFlightLabels_);
+    return job;
+}
+
+FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r) {
+    FlushResult out;
+    if (!inFlight_ || ticket != ticket_) return out;  // not the store in flight: nothing changes
+    std::shared_ptr<const Composition> stored = std::move(inFlight_);
+    inFlight_.reset();
+    if (r.ok()) {
+        StoredEdit s = std::move(r).take();
+        const RevisionToken token = s.head.token;
+        if (auto st = bridge_->adoptHead(std::move(s.head), std::move(s.undo)); !st.ok()) {
+            (void)bridge_->refresh();  // stored, but the head could not be installed: read it
+            settled_.reset();
+            out.shownReplaced = !pending_;
+        } else if (s.sameAsEdited) {
+            settle(std::move(stored));  // the same object stays shown
+        } else {
+            settled_.reset();
+            out.shownReplaced = !pending_;  // the stored head differs from what was shown (pending edits stay shown)
+        }
+        tracker_->committed(token);  // strictly after the writer committed
+        if (pending_) {
+            tracker_->markPending();  // newer edits are not stored yet: never "saved" for them
+            armed_ = true;
+        }
+        inFlightLabels_.clear();
+        out.outcome = FlushOutcome::Committed;
+        out.commit = s.commit;
+        return out;
+    }
+    const Error e = r.error();
+    if (e.code == "ws.bridge.noop" || isRefusal(e)) {
+        // The copy (and every edit built on it) cannot be stored: show the stored head again.
+        tracker_->discardPending();
+        pending_.reset();
+        labels_.clear();
+        inFlightLabels_.clear();
+        armed_ = false;
+        settled_.reset();
+        if (e.code == "ws.service.stale") (void)bridge_->refresh();
+        out.shownReplaced = true;
+        out.outcome = e.code == "ws.bridge.noop" ? FlushOutcome::NoChange : FlushOutcome::Refused;
+        if (out.outcome == FlushOutcome::Refused) out.error = e;
+        return out;
+    }
+    // Storage failure: sticky; the newest copy (which contains the in-flight one) stays pending and is not re-armed.
+    if (!pending_) pending_ = std::move(stored);
+    std::vector<std::string> labels = std::move(inFlightLabels_);
+    inFlightLabels_.clear();
+    labels.insert(labels.end(), labels_.begin(), labels_.end());
+    labels_ = std::move(labels);
+    armed_ = false;
+    tracker_->failed(e);
+    out.outcome = FlushOutcome::Failed;
+    out.error = e;
+    return out;
+}
+
+Result<StoredEdit> storeEdit(WorkspaceService& service, const AsyncStoreJob& job) {
+    if (!job.edited) return Error{"ws.autosave.job", "the store job has no song"};
+    auto bridge = DocumentBridge::attach(service, job.branch);
+    if (!bridge.ok()) return bridge.error();
+    if (bridge.value().token() != job.baseToken)
+        return Error{"ws.service.stale", "the song changed since this edit was made; it was not stored"};
+    auto r = bridge.value().edit(*job.edited, job.label);
+    if (!r.ok()) return r.error();
+    StoredEdit out;
+    out.commit = std::move(r).take();
+    out.head = bridge.value().head();
+    out.undo = bridge.value().undoState();
+    out.sameAsEdited = toJson(out.head.envelope.score).dump() == toJson(*job.edited).dump();
+    return out;
+}
 
 std::string_view badgeStateName(BadgeState s) {
     switch (s) {
