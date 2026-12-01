@@ -2,6 +2,8 @@
 // specs/322-mg-322-workspace-service-api/contracts/service-api.md.
 #include "midigenesis/workspace/service.h"
 
+#include "midigenesis/core/region_locks.h"
+
 #include <algorithm>
 #include <set>
 
@@ -90,6 +92,7 @@ std::set<std::string> lockKeys(const orch::LockSummary& l) {
     for (auto n : l.notes) out.insert("note:" + std::to_string(n));
     for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
     for (const auto& s : l.sections) out.insert("section:" + s);
+    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
     return out;
 }
 
@@ -302,9 +305,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             if (!after.count(k)) exempt.push_back(k);
     }
     if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
-        std::string list;
-        for (const auto& x : v) list += (list.empty() ? "" : ", ") + x;
-        return R::fail("ws.service.locked", "change alters locked material: " + list);
+        // MG-443: region locks are named with the person's reason.
+        return R::fail("ws.service.locked", "change alters locked material: " + describeLockViolations(base->score, v));
     }
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");

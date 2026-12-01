@@ -8,6 +8,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/theory/theory.h"
 
@@ -208,6 +209,7 @@ LockSummary lockSummaryOf(const Composition& c) {
         if (c.chords[i].locked) l.chords.push_back(i);
     for (const auto& sec : c.sections)
         if (sec.locked) l.sections.push_back(sec.label);
+    l.regions = regionLockSummaryKeys(c);  // MG-443
     return l;
 }
 
@@ -222,6 +224,11 @@ Json lockSummaryToJson(const LockSummary& l) {
     locks["notes"] = ln;
     locks["chords"] = lc;
     locks["sections"] = ls;
+    if (!l.regions.empty()) {  // MG-443: only when present, so existing summaries and hashes are unchanged
+        Json lr = Json::array();
+        for (const auto& x : l.regions) lr.push(x);
+        locks["regions"] = lr;
+    }
     return locks;
 }
 
@@ -359,6 +366,7 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
         auto it = std::find_if(after.sections.begin(), after.sections.end(), [&](const Section& x) { return x.label == sec.label; });
         if (it == after.sections.end() || !(*it == sec)) out.push_back(k);
     }
+    for (auto& v : regionLockViolations(before, after, exempt)) out.push_back(std::move(v));  // MG-443
     return out;
 }
 

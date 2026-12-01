@@ -982,7 +982,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.
 - Provenance / licence: MIDI Association document; obtain only by owner download, never commit.
 - Decision: Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.
-- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513
+- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513, MG-446
 
 **S086** MIDI Association (living page). *General MIDI specifications page*. midi.org. No DOI; <https://midi.org/general-midi>. Accessed 2026-11-30; verification: official page (https://midi.org/general-midi).
 
@@ -1595,7 +1595,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).
 - Test: tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.
 - Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
-- Informs: MG-512, MG-513
+- Informs: MG-512, MG-513, MG-442
 
 **S482** FluidSynth project (living document). *FluidSynth API reference: MIDI Channel Messages*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__midi__messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)).
 
@@ -1654,7 +1654,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
-- Informs: MG-304, MG-310, MG-313, MG-441
+- Informs: MG-304, MG-310, MG-313, MG-441, MG-444
 
 **S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
 
@@ -1764,7 +1764,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Named alternatives share the project's content store; bounded per-branch automatic backups are listed newest first; restore/revert asks for confirmation and creates a new revision; the main line can never be removed (MG-377..MG-391).
 - Alternatives: Unbounded backups (storage growth); destructive revert without confirmation; deletable main line.
 - Test: MG-380/MG-386/MG-389 tests: named versions share blobs; automatic backups are bounded and listed newest first; restore asks for confirmation and creates a new revision; deleting the main branch is refused.
-- Informs: MG-306
+- Informs: MG-306, MG-442
 
 **S323** Bitwig GmbH (2026 (latest guide; images tagged v2.4)). *Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode*. Bitwig Studio User Guide (online, latest). No DOI; <https://www.bitwig.com/userguide/latest/working_with_note_events/>. Accessed 2026-11-30; verification: official page (Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.).
 
@@ -2480,7 +2480,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.
-- Informs: MG-432, MG-433, MG-434, MG-435, MG-436
+- Informs: MG-432, MG-433, MG-434, MG-435, MG-436, MG-445
 
 **S511** Andy Cockburn; Amy Karlson; Benjamin B. Bederson (2009). *A review of overview+detail, zooming, and focus+context interfaces*. ACM Computing Surveys 41(1), 1-31. DOI 10.1145/1456650.1456652; <https://doi.org/10.1145/1456650.1456652>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.)
 
@@ -3574,6 +3574,75 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Test: core.pianoroll_guides (every guide batch patterned or outlined; every visible region labelled); test_layered_roll_guides.
 - Decision: Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label ("Key: C major", chord symbol); the accessible description states the key and chord at the reference position.
 - Informs: MG-425
+### Round 3 arrangement template sources (MG-442)
+
+**S620** Apple Inc. (2018 (Logic Pro X 10.4 guide, archived help page)). *Logic Pro X User Guide (10.4): Edit arrangement markers*. help.apple.com, Logic Pro X User Guide. No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpf7c0a3d7.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-442 research); the current support.apple.com version of the same article returned only the guide's table of contents and is not relied on.).
+
+- Claim (Edit arrangement markers: move, copy, replace and delete arrangement markers; note on locked tracks): Moving or copying an arrangement marker moves or copies everything in that section of the project - all regions, markers on every track and automation points; dropping a marker onto another swaps the two sections with their content; deleting or moving a marker closes the gap; locked tracks should be unlocked before editing arrangement markers.
+- Limitations / opposing findings: Describes an older Logic Pro version's product behaviour, not an evaluation of usability; MidiGenesis re-arranges into a new alternative instead of editing the project in place.
+- Provenance / licence: Apple documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: Musicians expect section-level rearrangement to carry every track's material, and a lock to stop it rather than be silently bypassed.
+- Alternatives: Notes-only rearrangement (rejected: harmony and controllers desynchronise); skipping locked tracks silently (rejected: hidden partial result).
+- Test: tests/core_standalone/arrangement_templates_check.cpp (placement oracle; lock refusals)
+- Decision: MG-442: a template section receives all material owned by its source section (notes, controller events, chords, key context on every track); adaptation fails closed and lists the locks it would break instead of skipping locked tracks.
+- Informs: MG-442, MG-443
+
+
+### Round 3 region lock sources (MG-443)
+
+**S621** Fender Musical Instruments Corporation (2026 (living manual)). *Fender Studio Pro manual: Lock Tracks or Events*. fenderstudiopromanual.fender.com. No DOI; <https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/Lock_Track_Lock_Event.htm>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-443 research).).
+
+- Claim (Track Lock; Event Lock (Time Lock, Edit Lock); how locks are shown; what remains allowed on a locked track): A locked track blocks adding, deleting, recording and pasting events and arranger moves, while mute, solo, reorder, colour and rename stay allowed; event locks separately block moving in time (time lock) and changing contents (edit lock); locks are shown with small icons; locking is recorded in undo history.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; MidiGenesis protects time ranges rather than whole events and uses one strict lock per region.
+- Provenance / licence: Fender documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: Musicians expect a lock to block content changes but not playback or mixing, and to see it with a non-colour cue.
+- Alternatives: Separate time and edit locks per region (deferred); hiding or muting locked material (rejected: locks are about protection, not visibility).
+- Test: tests/core_standalone/region_locks_check.cpp (boundary matrix); tests/gui/test_region_lock_panel.cpp
+- Decision: MG-443: a region lock refuses any change to protected material (add, delete, move, resize, alter) inside an exact range, leaves visibility and mixing untouched, is shown with a lock glyph and text (not colour alone), and adding or removing it is one undo step by the person.
+- Informs: MG-443
+
+
+### Round 3 agent overlay sources (MG-444)
+
+**S622** Katie Sherwin, Nielsen Norman Group (2014). *Progress Indicators Make a Slow System Less Insufferable*. nngroup.com. No DOI; <https://www.nngroup.com/articles/progress-indicators/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-444 research).).
+
+- Claim (Wait-Animation Progress Indicators (looped vs percent-done); Conclusion): Percent-done indicators suit long waits, and a count of processed items (for example 3 of 50) helps users judge progress when step durations vary; inaccurate time estimates damage credibility, and indicators that race ahead then stall frustrate users.
+- Limitations / opposing findings: About waiting for system operations, not about AI task status; guidance, not experimental evidence.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Exact counts and stored states keep the overlay credible where an estimated percentage would mislead.
+- Alternatives: Per-task percentage or estimated remaining time (rejected: no measured basis; violates the acceptance gate).
+- Test: tests/core_standalone/agent_overlay_check.cpp (no '%' in any text; counts equal hand-computed values)
+- Decision: MG-444: the agent overlay shows stored status words and exact counts (proposals, candidates, notes added/removed/changed) and never a percentage, progress bar or time estimate, because agent work has no measured duration.
+- Informs: MG-444
+
+
+### Round 3 timeline comparison sources (MG-445)
+
+**S623** Michael Gleicher (University of Wisconsin-Madison Graphics Group) (2025). *Considerations for Visualizing Comparison*. pages.graphics.cs.wisc.edu (Visualization Snacks). No DOI; <https://pages.graphics.cs.wisc.edu/VisSnacks/papers/comparison>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-445 research); the 2011 journal article (DOI 10.1177/1473871611416549) returned HTTP 403 and is not relied on.).
+
+- Claim (Discussion of the three comparative design categories): Comparison designs fall into juxtaposition (separate views with their own coordinate systems), superposition (items overlaid in one shared coordinate system) and explicit encoding (the relationship computed and shown directly); the author notes the categories are loosely defined and the underlying concepts matter more than the labels.
+- Limitations / opposing findings: A summary page, not the peer-reviewed article; no task-performance data for timeline comparison.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Combining juxtaposition with explicit encoding lets the musician see where and what changed without editing either version.
+- Alternatives: Text-only diff (rejected: no spatial overview); overlay only (rejected: dense tracks occlude each other).
+- Test: tests/gui/test_timeline_compare_panel.cpp (synchronized viewports, overlay); tests/core_standalone/timeline_compare_check.cpp
+- Decision: MG-445: offer side by side (juxtaposition on one shared tick axis with synchronized scroll and zoom), overlay (the after timeline with differences drawn in the same coordinates) and an explicit text list of differences in both modes.
+- Informs: MG-445
+
+
+### Round 3 arrangement integration sources (MG-446)
+
+**S624** Luc Moreau, Paolo Missier (eds.), W3C Provenance Working Group (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30 April 2013. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-446 research); sections 2.1.1-2.1.3 read.).
+
+- Claim (Section 2.1 (overview): 2.1.1 entity, activity, generation; 2.1.2 derivation; 2.1.3 agent, attribution, association): Provenance is described with entities (things), activities (that act on entities over time) and agents (bearing responsibility); generation links an entity to the activity that produced it, derivation links an entity to a pre-existing entity, and attribution ascribes an entity to an agent.
+- Limitations / opposing findings: A data model, not a requirement for version control; MidiGenesis stores author, reason, parents and fork points in its own schema and does not export PROV.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Checking who made which version from which version proves provenance better than branch names alone.
+- Alternatives: Branch-name checks only (rejected: names do not prove authorship or derivation).
+- Test: tests/core_standalone/arrangement_integration_check.cpp (provenance after restart); tests/gui/test_arrangement_integration.cpp
+- Decision: MG-446: branch provenance is checked after restart as generation (each version's commit), attribution (author: the person or agent:<role>) and derivation (the alternative's fork point and the candidate's parent).
+- Informs: MG-446
+
 
 ### Round 3 saving and recovery sources (MG-342..MG-346)
 
@@ -3936,6 +4005,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-442 | S620, S322, S481 |
+| MG-443 | S621, S620 |
+| MG-444 | S622, S310 |
+| MG-445 | S623, S510 |
+| MG-446 | S624, S085 |
 
 ## Excluded candidates (not counted)
 

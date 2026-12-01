@@ -17,6 +17,7 @@ std::set<std::string> lockKeys(const orch::LockSummary& l) {
     for (auto n : l.notes) out.insert("note:" + std::to_string(n));
     for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
     for (const auto& s : l.sections) out.insert("section:" + s);
+    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
     return out;
 }
 

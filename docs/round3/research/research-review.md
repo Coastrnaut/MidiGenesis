@@ -254,6 +254,11 @@ them to be non-empty.
 | S617 | Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Cl... | official page | 2026-11-30 | MG-424 |
 | S618 | Live 12 Reference Manual: Editing MIDI, 10.6 Folding and Scales (... | official page | 2026-11-30 | MG-425 |
 | S619 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-425 |
+| S620 | Logic Pro X User Guide (10.4): Edit arrangement markers | official page | 2026-11-30 | MG-442, MG-443 |
+| S621 | Fender Studio Pro manual: Lock Tracks or Events | official page | 2026-11-30 | MG-443 |
+| S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
+| S623 | Considerations for Visualizing Comparison | official page | 2026-11-30 | MG-445 |
+| S624 | PROV-DM: The PROV Data Model | official page | 2026-11-30 | MG-446 |
 | S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342, MG-343 |
 | S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
 | S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
