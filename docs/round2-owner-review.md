@@ -35,7 +35,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
 | MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
-| MG-526 | actual speaker/DAW validation as available | pending | not started |
+| MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
 | MG-540 | owner Narrator walkthrough | pending | not started |
 | MG-541 | owner accessibility walkthrough | pending | not started |
 | MG-567 | clean machine transfer if available | pending | not started |
@@ -195,6 +195,7 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-512 (Transport state): divergence: Playback moved ahead of MG-497..511 (candidate comparison); independent of it; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-521 (MIDI input): divergence: MIDI devices moved ahead of the remaining playback items with a recorded divergence; independent files; real devices owner-pending.
 - MG-527 (Keyboard action map): divergence: Keyboard/accessibility applied to the current studio ahead of MG-512..526 completion; carried into the new shell; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
+- MG-531 (Accessible arrangement): divergence: Accessible arrangement and keyboard/a11y items done ahead of MG-530 (piano-roll accessibility, in progress in another worktree); disjoint files.
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 149 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 150 recorded decision(s).
