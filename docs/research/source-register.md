@@ -5172,6 +5172,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
 - Informs: MG-453
 
+### Round 3 approval inbox source (MG-454)
+
+**S812** GitHub, Inc. (2026 (living documentation)). *Reviewing proposed changes in a pull request (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-454 research))
+
+- Claim (About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review): Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.
+- Method: Vendor documentation of a code review workflow; no usability study.
+- Limitations / opposing findings: Software code review, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.
+- Alternatives: Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).
+- Test: tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp
+- Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
+- Informs: MG-454
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5335,6 +5349,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-452 | S810 (reused: S310, S680) |
 | MG-453 | S811 (reused: S560) |
+| MG-454 | S812 (reused: S310) |
 
 ## Excluded candidates (not counted)
 

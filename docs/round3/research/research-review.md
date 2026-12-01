@@ -373,6 +373,7 @@ them to be non-empty.
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
 | S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
+| S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 
 ## URL equivalences
 
