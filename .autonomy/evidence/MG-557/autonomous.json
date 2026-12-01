@@ -1,0 +1,924 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.13326653306613223,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-557",
+            "gaps": [
+                {
+                    "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
+                    "owner": "MG-369",
+                    "step": "session_promote_control"
+                }
+            ],
+            "goal": "Autonomous run with a request limit and cancellation (MOCK agent), then the person's promotion of the draft",
+            "id": "autonomous",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 238.5905,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed_with_gaps",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
+                            "id": "session_promote_control",
+                            "method": "gap",
+                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
+                            "outcome": "gap",
+                            "owner": "MG-369",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "merge_from_draft",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "draft-auto",
+                            "id": "choose_draft",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 change(s) will be taken; no conflicts.",
+                            "id": "prepare_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit > Merge from branch",
+                            "id": "commit_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 13,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 12,
+                        "steps": 16,
+                        "typed_chars": 1
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 234.3614,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed_with_gaps",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
+                            "id": "session_promote_control",
+                            "method": "gap",
+                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
+                            "outcome": "gap",
+                            "owner": "MG-369",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "merge_from_draft",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "draft-auto",
+                            "id": "choose_draft",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 change(s) will be taken; no conflicts.",
+                            "id": "prepare_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit > Merge from branch",
+                            "id": "commit_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 13,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 12,
+                        "steps": 16,
+                        "typed_chars": 1
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 234.8323,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed_with_gaps",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
+                            "id": "session_promote_control",
+                            "method": "gap",
+                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
+                            "outcome": "gap",
+                            "owner": "MG-369",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "merge_from_draft",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "draft-auto",
+                            "id": "choose_draft",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 change(s) will be taken; no conflicts.",
+                            "id": "prepare_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit > Merge from branch",
+                            "id": "commit_merge",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 13,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 12,
+                        "steps": 16,
+                        "typed_chars": 1
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 45,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 3,
+                "interactions": {
+                    "clicks": 13,
+                    "dialogs": 2,
+                    "key_chords": 13,
+                    "keystrokes": 26,
+                    "primary": 12,
+                    "steps": 16,
+                    "typed_chars": 1
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 238.5905,
+                    "median": 234.8323,
+                    "min": 234.3614
+                }
+            },
+            "title": "Autonomous draft"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "aa42cac6+working-tree"
+}

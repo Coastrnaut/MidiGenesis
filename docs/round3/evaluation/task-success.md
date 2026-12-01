@@ -128,12 +128,47 @@ its head and the session's staged results read from the workspace database were 
 reopening. **Main remains protected** - met: main's head and version count were identical at all eight checks, from the
 plan approval to the approval of the second milestone after the reopen.
 
+## MG-557 autonomous journey (record `.autonomy/evidence/MG-557/autonomous.json`)
+
+An autonomous song session on draft branch `draft-auto` with the mode fixture song and plan. **The agent side is a
+scripted MOCK and nothing is sent**: before each simulated provider request it asks the product's autonomy admission
+and, only when admitted, writes the request intent the dispatcher journals before sending; it stages bass results on the
+draft. Release, same host, 3 runs; busy fraction 0.13 before the timed runs.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| autonomous | 16 | 12 | 13 | 13 | 1 | 2 | 1.0 | 0 | 0 | 3 | 235 (234-239) |
+
+Steps: View > Composer workbench; Run policy tab (Ctrl+Tab), Autonomous, request limit 4 typed, Apply ("applies to 16
+tasks when they start"); Run controls tab, Start; MOCK agent: four requests admitted (form, harmony, motif, bass s01;
+one bass result staged on the draft), the fifth refused at the limit; Cancel, confirmation Yes ("4 done, 12
+cancelled"); MOCK request after the cancellation refused; gap: the session's own Promote; Edit > Merge from branch,
+source `draft-auto`, Prepare ("1 change will be taken; no conflicts"), Merge.
+
+Acceptance (every run): **no main overwrite** - met: main unchanged after applying the policy, the run and the
+cancellation; the person's merge added exactly one main version whose parent is the previous main head, with content
+equal to the draft. **No unapproved provider calls** - met: 0 request intents before the run, 4 (= the limit) after it,
+still 4 after the cancellation; the request at the limit and the request after cancelling were refused; no provider was
+configured and no network object existed.
+
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 | Journey | Step | Missing | Owner |
 |---|---|---|---|
-| compare | candidate_comparison_panels | candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) | MG-511 |
+| compare, professional | candidate_comparison_panels | candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501); MG-511 merged as a comparison journey test without placing them in the shell | MG-511 |
 | new_user | create_song_workspace | a command that creates a song workspace from a first launch (the MG-448 quick-start wizard "New song" is not wired into the shell) | MG-448 |
+| autonomous | session_promote_control | the autonomous session's own Promote (the person's promotion decision recorded on the session); the person merges the draft with Edit > Merge from branch instead | MG-369 |
+
+## Summary of all journeys (scripted automation; not a usability result)
+
+| Feature | Journey | Acceptance conditions | Result in 3/3 recorded runs |
+|---|---|---|---|
+| MG-552 | first_song, edit, arrangement, compare, restore, resume | journeys complete; counts stable | completed (compare with 1 gap) |
+| MG-553 | new_user, new_user_workspace | no credentials required; durable workspace before composing | met / met on the workspace launch, gap on the default launch |
+| MG-554 | professional | all edits one revision chain; no inactive-track change | met / met |
+| MG-555 | guided | main changes only when authorized; all decisions saved | met / met |
+| MG-556 | collaborative | draft persists; main protected | met / met |
+| MG-557 | autonomous | no main overwrite; no unapproved provider calls | met / met |
 
 ## Findings while scripting
 

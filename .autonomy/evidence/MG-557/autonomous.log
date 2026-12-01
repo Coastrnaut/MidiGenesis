@@ -1,0 +1,5 @@
+journey autonomous run 0: completed_with_gaps
+journey autonomous run 1: completed_with_gaps
+journey autonomous run 2: completed_with_gaps
+task_success_harness: OK journeys=1 runs=3 stable=yes (scripted automation of the UI; not a usability result)
+harness exit 0
