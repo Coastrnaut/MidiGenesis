@@ -10356,6 +10356,156 @@
       ]
     },
     {
+      "id": "S710",
+      "category": "accessibility",
+      "title": "ListItem Control Type (UI Automation)",
+      "authors": "Microsoft",
+      "year": "2025",
+      "venue": "Microsoft Learn, Win32 UI Automation documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-supportlistitemcontroltype",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-530 research).",
+      "claim": "A list item's Name comes from its text label; IsOffscreen must say whether the item is scrolled into view; a selectable list item implements the SelectionItem pattern; focus-changed, name-changed and structure-changed events are required; a container hosting list items should navigate between the items with the arrow keys.",
+      "locator": "Relevant Properties; Required Control Patterns; Required Events; Remarks",
+      "method": "Platform specification for UI Automation providers.",
+      "limitations": "Written for UI Automation providers in general; Qt maps its own interfaces to these properties, which this feature checks through Qt's interface only, not with a UI Automation client or screen reader.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Exposing each note in view as a list item whose name carries pitch, position, length, velocity, track and state, with offscreen marking and focus and name-change events, lets a screen-reader user identify and follow the note being edited.",
+      "alternatives": "One long description of the whole roll (no per-note navigation); a separate mirrored list widget (two focus targets and selections).",
+      "test": "tests/gui/test_layered_roll_accessibility.cpp; core.pianoroll_accessible_notes",
+      "decision": "MG-530: the layered roll has role List and one ListItem per note in view; names from describeNote; the cursor note outside the view stays listed and is marked offscreen; Focus, SelectionWithin, NameChanged and ValueChanged events; keyboard focus never moves.",
+      "informs": [
+        "MG-530"
+      ]
+    },
+    {
+      "id": "S711",
+      "category": "api-spec",
+      "title": "QAccessibleInterface Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessibleinterface.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-530 research).",
+      "claim": "A child may be a sub-element of an object rather than a separate widget; child() returns nullptr for an invalid child; indexOfChild() returns -1 for a non-child; childAt() and rect() use screen coordinates and are reliable only for visible objects; isValid() reports whether the data the interface needs is still valid; every object provides a Name.",
+      "locator": "Detailed Description: Relationships and Navigation, Properties; Member Function Documentation",
+      "method": "API reference.",
+      "limitations": "The page does not describe how virtual child interfaces are owned; cache ownership comes from the QAccessible class page (S609).",
+      "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Virtual child interfaces keyed by note ID that turn invalid when their note leaves the view give stable identity without a widget per note.",
+      "alternatives": "A QWidget per note (unbounded objects, rejected by the roll architecture); fresh interfaces per query (unstable identity).",
+      "test": "tests/gui/test_layered_roll_accessibility.cpp (itemsFollowTheView, notesInViewAreItems)",
+      "decision": "MG-530: RollNoteAccessible children registered in Qt's cache by note ID, invalid once their note leaves the list, deleted and never re-bound; rect clipped to the roll in screen coordinates; childAt hit-tests the drawn rectangles.",
+      "informs": [
+        "MG-530"
+      ]
+    },
+    {
+      "id": "S712",
+      "category": "accessibility",
+      "title": "Text scaling (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2022",
+      "venue": "Microsoft Learn, Windows apps design: input and text",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/input/text-scaling",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-535 research); redirected to the develop/input/text-scaling path of the same article.",
+      "claim": "Windows lets a person resize text only, from 100 % to 225 %; WinUI supports it by default, but apps with custom controls, hard-coded heights or older frameworks must update, and Win32 support is limited to menus, icons and toolbars; guidance: use auto-sizing instead of absolute sizes, enable text wrapping, prefer clipping to ellipses and offer the full text in a tooltip when text is clipped, and handle TextScaleFactorChanged for native support.",
+      "locator": "Overview; Support; UX guidance (Use auto-sizing, Use text wrapping, Specify text trimming behavior, Use a tooltip, Support text scaling natively)",
+      "method": "Platform design guidance.",
+      "limitations": "Written for WinUI and XAML; it names the UISettings event but not the registry value this feature reads; no claim about how Qt applications are affected beyond the Win32 statement.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Scaling the Qt application font by the Windows text size, with wrapping and font-relative minimum heights for the prompt and a full-text tooltip for single-line notices, keeps the prompt, notices and save status legible up to 225 %.",
+      "alternatives": "Rely on DPI scaling (enlarges everything; MG-534); per-panel zoom; no support (text stays at 100 %).",
+      "test": "tests/gui/test_text_scale.cpp",
+      "decision": "MG-535: View > Text size with Follow Windows (default) and 100..225 %; the preference is stored at once per user; the prompt wraps with at least 3 lines; the status bar exposes the full notice as tooltip and accessible description.",
+      "informs": [
+        "MG-535"
+      ]
+    },
+    {
+      "id": "S713",
+      "category": "api-spec",
+      "title": "SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIMATION",
+      "authors": "Microsoft",
+      "year": "living page",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-536 research); the Accessibility parameters table was read; the last 1.6 KB of the page were not read.",
+      "claim": "SPI_GETCLIENTAREAANIMATION (0x1042) determines whether animations are enabled; pvParam receives a BOOL that is TRUE when animations are enabled; the page notes that flashing, blinking, flickering and moving content can cause seizures in people with photosensitive epilepsy and that this flag tells whether such animations were disabled in the client area; not supported on Windows Server 2003 and XP/2000.",
+      "locator": "Parameters, uiAction, Accessibility parameters table (SPI_GETCLIENTAREAANIMATION)",
+      "method": "API reference.",
+      "limitations": "The page does not say how often the value changes or how to be told of a change while running (only that setters can broadcast WM_SETTINGCHANGE); this feature reads it at window start only.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Starting with reduced motion when Windows animations are off, and storing the person's own choice at once, removes non-essential motion for people who already asked Windows for it, without an extra step.",
+      "alternatives": "Qt QAccessibilityHints motion preference (Qt 6.12+, not in the 6.11 kit); ignore the system setting (previous behaviour).",
+      "test": "tests/gui/test_reduced_motion.cpp",
+      "decision": "MG-536: without a stored choice the studio follows SPI_GETCLIENTAREAANIMATION; View > Reduce motion turns off the 6 widget effects and dock animation and is stored at once; View > Follow playhead is a separate stored choice.",
+      "informs": [
+        "MG-536"
+      ]
+    },
+    {
+      "id": "S714",
+      "category": "api-spec",
+      "title": "QAccessibleAnnouncementEvent Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessibleannouncementevent.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-537 research).",
+      "claim": "Since Qt 6.8 a QAccessibleAnnouncementEvent, used with QAccessible::updateAccessibility, asks assistive technologies to announce a message; it can be created for an interface or a QObject, and its politeness defaults to Polite and can be set (Polite or Assertive).",
+      "locator": "Detailed Description; Public Functions (constructors, message, politeness, setPoliteness)",
+      "method": "API reference.",
+      "limitations": "The page does not define how each politeness is voiced or which platforms forward the event; Windows behaviour through UI Automation is not verified here (MG-540).",
+      "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Announcing save failures and provider problems assertively, and approval counts politely, on the status bar lets a screen-reader user notice them from any panel without losing their place.",
+      "alternatives": "Modal message boxes (steal focus); only changing a label (no event); NameChanged events (pre-6.8 fallback, kept).",
+      "test": "tests/gui/test_accessible_alerts.cpp",
+      "decision": "MG-537: AlertCenter posts each alert as status bar text and, while a client is active, as an announcement on the status bar (assertive for save, provider and network errors; polite for recovery and approval counts); repeats are suppressed; focus never moves.",
+      "informs": [
+        "MG-537"
+      ]
+    },
+    {
+      "id": "S715",
+      "category": "hci",
+      "title": "Keyboard (Windows UX guidelines for Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2020",
+      "venue": "Microsoft Learn, Win32 UX guide (written for Windows 7)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-538 research).",
+      "claim": "Shortcut keys are meant to be memorized and are documented only in menus, tooltips and Help; all shortcut keys should be documented in menu bar items, toolbar tooltips and a single Help article listing them; programs with many shortcut keys should let people customize them; F1 displays Help and Shift+F1 context-sensitive Help; shortcut keys are not localized while access keys are.",
+      "locator": "Design concepts: Shortcut keys; Guidelines: Shortcut keys (Document all shortcut keys); Choosing shortcut keys",
+      "method": "Platform design guideline (Windows 7 era; the page says much of it still applies in principle).",
+      "limitations": "Written for Windows 7 and not updated for current Windows design; it speaks of keys, not of how their names are translated for display, which this feature takes from Qt (S493).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "One live, searchable reference opened with F1 plus the current key in each command's tooltip lets people find and keep track of keys, including after they customize them.",
+      "alternatives": "Only the repository's keyboard.md (outside the program); a static printed sheet (goes stale after remapping).",
+      "test": "tests/gui/test_shortcut_help.cpp",
+      "decision": "MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.",
+      "informs": [
+        "MG-538"
+      ]
+    },
+    {
       "id": "S720",
       "category": "hci",
       "title": "Visibility of System Status (Usability Heuristic #1)",
@@ -10503,6 +10653,533 @@
       "decision": "MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.",
       "informs": [
         "MG-401"
+      ]
+    },
+    {
+      "id": "S730",
+      "category": "api-spec",
+      "title": "git-switch documentation (DESCRIPTION, OPTIONS --merge and --discard-changes)",
+      "authors": "Git project",
+      "year": "living document (current at access)",
+      "venue": "git-scm.com reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-switch",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-382 research)",
+      "claim": "Switching updates the working tree and index to the target branch so that new commits go to that branch's tip; the switch is aborted when it would lose local changes; explicit options either carry local changes over with a merge (conflicts kept for resolution) or discard them.",
+      "locator": "DESCRIPTION; OPTIONS (--merge, --conflict, --discard-changes)",
+      "method": "Reference documentation of a version-control tool.",
+      "limitations": "Describes file-based source control, not musical versions; the carry-over option is a merge, which this feature deliberately does not offer.",
+      "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Saving the person's pending edit to its own branch before switching (or refusing the switch when that fails) prevents work from silently landing on the target branch.",
+      "alternatives": "Carrying unsaved edits to the target (a merge, MG-384 territory); discarding them (rejected: data loss).",
+      "test": "tests/core_standalone/workspace_branch_switch_check.cpp; tests/gui/test_studio_branch_switch.cpp",
+      "decision": "MG-382: a switch writes no history record; the pending edit is stored on the leaving branch first and a failed save refuses the switch; pending work of another branch is refused by one origin guard.",
+      "informs": [
+        "MG-382"
+      ]
+    },
+    {
+      "id": "S731",
+      "category": "api-spec",
+      "title": "git-diff documentation (OPTIONS -M/--find-renames similarity index)",
+      "authors": "Git project",
+      "year": "living document (current at access)",
+      "venue": "git-scm.com reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-diff",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-383 research)",
+      "claim": "Rename detection pairs a deleted and an added file as a rename when their content is similar enough; the similarity threshold is configurable with a default of 50 percent, and 100 percent limits detection to exact renames.",
+      "locator": "OPTIONS: -M[<n>], --find-renames[=<n>]",
+      "method": "Reference documentation of a version-control tool.",
+      "limitations": "Applies to text files without identities; says nothing about musical material; the page does not call the method heuristic but defines it by a similarity threshold.",
+      "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Because song notes and tracks already carry stable IDs, a move can be reported exactly by identity instead of being inferred from similarity, avoiding ambiguous matches between repeated notes.",
+      "alternatives": "Similarity-based matching of notes (rejected: ambiguous); position-only matching (used only for chords and sections, which have no IDs).",
+      "test": "tests/core_standalone/workspace_version_diff_check.cpp",
+      "decision": "MG-383: notes and tracks are compared by stable ID (a changed start or track is one move); chords by start tick and sections by start bar; locks reported apart from content.",
+      "informs": [
+        "MG-383"
+      ]
+    },
+    {
+      "id": "S732",
+      "category": "api-spec",
+      "title": "git-merge-file documentation (DESCRIPTION, OPTIONS)",
+      "authors": "Git project",
+      "year": "living document (current at access)",
+      "venue": "git-scm.com reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-merge-file",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-384 research)",
+      "claim": "A three-way file merge applies the changes from a common base to the other version onto the current version; when both sides change the same lines, the conflict is marked in the output and counted in the exit status (0 = clean); options exist to resolve conflicts automatically in favour of one side or by union, and to change the conflict marker style.",
+      "locator": "DESCRIPTION; OPTIONS (--ours, --theirs, --union, --diff3, --zdiff3)",
+      "method": "Reference documentation of a version-control tool.",
+      "limitations": "Line-based text merge; musical items here are merged by stable identity instead of lines; the page does not explicitly describe what the diff3 style shows.",
+      "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Applying only the changes made since the common ancestor, and stopping on items both sides changed, keeps every independent edit and never silently overwrites the person's work.",
+      "alternatives": "Automatic side-wins options such as ours/theirs/union (rejected for conflicts: the plan forbids automatic merge of conflicting material).",
+      "test": "tests/core_standalone/workspace_selective_merge_check.cpp",
+      "decision": "MG-384: per item, incoming-only changes are taken, current-only changes kept, differing changes on both sides are conflicts with base/current/incoming values; the commit is refused while conflicts remain.",
+      "informs": [
+        "MG-384"
+      ]
+    },
+    {
+      "id": "S733",
+      "category": "hci",
+      "title": "Visual Studio Code documentation: Merge conflicts (3-way merge editor)",
+      "authors": "Microsoft",
+      "year": "living document (current at access)",
+      "venue": "code.visualstudio.com documentation",
+      "doi": "none",
+      "url": "https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-385 research)",
+      "claim": "The 3-way merge editor shows the incoming and current versions side by side with the result below; the common ancestor (base) can be shown through an alternative layout; per conflict the user accepts one side or combines both, may edit the result by hand, and an unresolved-conflict count guides the user to what remains.",
+      "locator": "Use the 3-way merge editor; Accept changes in the merge editor; Manual edits in the merge editor; Alternative layouts",
+      "method": "Product documentation of a widely used editor (describes features, not measured usability).",
+      "limitations": "Text files and a pointer-driven editor; no evidence that the layout suits musical material; no user study.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed; no UI code or artwork reused.",
+      "design_hypothesis": "Showing base, current and incoming for every conflict, with explicit per-conflict choices (keep current, take incoming, take base, manual) and a remaining-conflict count, lets the person decide without automatic overwrites.",
+      "alternatives": "Two-way view without the base (rejected: the reason for a conflict is invisible); automatic resolution (rejected by the plan).",
+      "test": "tests/core_standalone/workspace_merge_conflicts_check.cpp; tests/gui/test_studio_merge.cpp",
+      "decision": "MG-385: every conflict row carries base/current/incoming text and allowed choices; keep current is the default; rows are deterministic; no rows without a common ancestor.",
+      "informs": [
+        "MG-385"
+      ]
+    },
+    {
+      "id": "S734",
+      "category": "api-spec",
+      "title": "git-revert documentation (DESCRIPTION, EXAMPLES)",
+      "authors": "Git project",
+      "year": "living document (current at access)",
+      "venue": "git-scm.com reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-revert",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-386 research)",
+      "claim": "Reverting records new commits that reverse earlier changes so the original history stays intact; the page contrasts this with resetting or restoring, which discard uncommitted work or move the branch instead of adding to it.",
+      "locator": "DESCRIPTION; EXAMPLES",
+      "method": "Reference documentation of a version-control tool.",
+      "limitations": "Reverts individual commits rather than restoring a whole earlier state; file-based.",
+      "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Restoring an earlier state as a new version (never moving the head back or deleting versions) keeps every intervening version restorable and makes the restore itself undoable.",
+      "alternatives": "Moving the branch head back (rejected: rewrites history and loses intervening work from the branch).",
+      "test": "tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp",
+      "decision": "MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.",
+      "informs": [
+        "MG-386"
+      ]
+    },
+    {
+      "id": "S740",
+      "category": "api-spec",
+      "title": "Claude API errors (HTTP errors; Retries)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "Claude Platform documentation (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/api/errors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research)",
+      "claim": "The API lists 400 (also used when a self-set spend limit is reached), 401, 402 billing, 403, 404, 413, 429 rate limit (a tier spend-cap 429 has no retry-after and keeps failing until access resumes), 500 api_error (retry only when x-should-retry is not false), 504 timeout_error and 529 overloaded; the official SDK retries connection errors, timeouts, 408, 409, 429 and >= 500 up to two times by default, following retry-after or 0.5-8 s exponential backoff, and does not retry an error inside a stream.",
+      "locator": "HTTP errors; Retries",
+      "method": "Official API reference (behaviour description).",
+      "limitations": "Describes Anthropic's service and SDK defaults at the access date; billing of failed or timed-out requests is not stated, so MidiGenesis treats anything possibly sent as possibly billed. Local OpenAI-compatible servers may differ.",
+      "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Keeping the SDK's bound of three attempts for clearly transient server errors while pausing 429/spend/529 and asking the person about timeouts avoids hidden duplicate charges and limit evasion without losing resilience to brief server faults.",
+      "alternatives": "Adopt the SDK default retry set including 429 and timeouts (rejected: repeats possibly billed or limit-bound requests without consent); never retry anything (rejected: brief 5xx faults would need manual work every time).",
+      "test": "tests/core_standalone/retry_policy_check.cpp classification matrix; tests/core_standalone/retry_policy_scenario.h (503/500/429/529/spend/timeout runs).",
+      "decision": "MG-372: 500/502/503 (unless x-should-retry false) and 408 are transient with at most three attempts per chain; 429, spend limits and 529 pause (MG-493); client timeouts, 504 and cut streams are ambiguous and need the person's explicit retry.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S741",
+      "category": "protocol",
+      "title": "RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods",
+      "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+      "year": "2022",
+      "venue": "IETF RFC 9110 (Internet Standard; DOI 10.17487/RFC9110 is registered under S084)",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only page fetch of the RFC text on 2026-12-01 (MG-372 research)",
+      "claim": "A client should not automatically retry a request with a non-idempotent method unless it knows the request semantics are actually idempotent or can detect that the original request was never applied; proxies must not automatically retry non-idempotent requests, and a client should not automatically retry a failed automatic retry.",
+      "locator": "Section 9.2.2 Idempotent Methods",
+      "method": "Standards-track specification.",
+      "limitations": "Protocol-level guidance; a provider's billing and processing of a POST after a timeout is not defined by HTTP.",
+      "provenance_license": "IETF Trust text paraphrased; nothing copied.",
+      "design_hypothesis": "A model request is a non-idempotent POST that may have been processed; treating every outcome that is not provably unsent or explicitly refused by the server as ambiguous prevents duplicate charges.",
+      "alternatives": "Treat timeouts as safe to retry (rejected: the original may have been applied and billed).",
+      "test": "tests/core_standalone/retry_policy_scenario.h: a timeout after the dispatch mark sends once and creates a pending decision; a billable retry needs an acknowledgement.",
+      "decision": "MG-372: only failures proven unsent (host name lookup failed) or explicitly unprocessed by the server (408, 5xx answers) are retried automatically; everything else after dispatch goes to the person.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S742",
+      "category": "orchestration",
+      "title": "Timeouts, retries, and backoff with jitter (Amazon Builders' Library)",
+      "authors": "Marc Brooker (Amazon Web Services)",
+      "year": "2019",
+      "venue": "Amazon Builders' Library (builder.aws.com)",
+      "doi": "none",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research); the old aws.amazon.com URL redirects here",
+      "claim": "Retries are selfish: under overload they add load and delay recovery; when every layer of a stack retries, attempts multiply (five layers with three tries each can multiply load 243 times), so retrying at a single point and capping attempts is recommended; APIs with side effects are only safe to retry when idempotent.",
+      "locator": "Retries and backoff; Jitter (sections on retry amplification and idempotency)",
+      "method": "Practitioner engineering article from a large-scale service operator.",
+      "limitations": "Server-side distributed-systems context; the 243x figure is an illustration, not a measurement of MidiGenesis.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Retrying only at the durable policy layer, with a per-chain cap and the shared budget, keeps the number of requests visible and bounded.",
+      "alternatives": "Token bucket or circuit breaker per provider (deferred: the per-chain cap plus budget already bound spend).",
+      "test": "tests/core_standalone/retry_policy_scenario.h: persistent 500 makes exactly three sends; explicit retries stop at the hard maximum of six.",
+      "decision": "MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S743",
+      "category": "format-spec",
+      "title": "File Locking And Concurrency In SQLite Version 3",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "2026 (living documentation)",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lockingv3.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-373 research)",
+      "claim": "Only one connection can hold the RESERVED lock (the intent to write) at a time while readers continue; before changes reach the file the writer needs the PENDING and then the EXCLUSIVE lock, which excludes every other lock until commit; a second writer gets SQLITE_BUSY.",
+      "locator": "Sections 3.0 Locking and 5.0 Writing to a database file",
+      "method": "Official engine documentation (behaviour description).",
+      "limitations": "Describes the rollback-journal mode; WAL mode locking is documented separately (readers and one writer proceed concurrently, still one writer at a time). Says nothing about application-level ordering.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "design_hypothesis": "Letting workers only compute and recording every result from one writer after they joined, in plan order, avoids writer contention and makes the stored order independent of thread scheduling.",
+      "alternatives": "Each worker commits its own candidate (rejected: busy contention and an order that depends on timing).",
+      "test": "tests/core_standalone/parallel_roles_check.cpp checkMergeAndDeterminism (30 runs over 1/2/8 workers, equal digests, plan-order reports).",
+      "decision": "MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.",
+      "informs": [
+        "MG-373"
+      ]
+    },
+    {
+      "id": "S744",
+      "category": "orchestration",
+      "title": "Event Sourcing",
+      "authors": "Martin Fowler",
+      "year": "2005",
+      "venue": "martinfowler.com (Further Enterprise Application Architecture development)",
+      "doi": "none",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-374 research)",
+      "claim": "Event sourcing captures every change to application state as an event stored in sequence, so the state can be rebuilt by replaying the events (complete rebuild, temporal query, replay); replay must not resend messages to external systems, and answers of external queries must be recorded because they may differ on replay.",
+      "locator": "How it Works; External Updates; External Queries",
+      "method": "Practitioner pattern description.",
+      "limitations": "A pattern essay, not a measured study; MidiGenesis applies it to one loop's records, not to the whole workspace.",
+      "provenance_license": "Essay paraphrased; nothing copied.",
+      "design_hypothesis": "Persisting every evaluated critique round with its exact transaction and replaying the kept transactions on the base lets an interrupted loop continue exactly where it stopped, without re-running provider work or storing a candidate twice.",
+      "alternatives": "Keep the loop in memory and save only the final proposal (rejected: a crash loses the rounds); store full snapshots per round only (rejected: no verified replay of what changed).",
+      "test": "tests/core_standalone/durable_critique_check.cpp checkInterruptedEqualsUninterrupted and checkNoDuplicateAfterCrash.",
+      "decision": "MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.",
+      "informs": [
+        "MG-374"
+      ]
+    },
+    {
+      "id": "S745",
+      "category": "orchestration",
+      "title": "Writing effective tools for agents - with agents",
+      "authors": "Anthropic (engineering blog)",
+      "year": "2025",
+      "venue": "anthropic.com engineering",
+      "doi": "none",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-375 research)",
+      "claim": "Tools should be evaluated programmatically on realistic multi-step tasks with verifiable outcomes, tracking accuracy, runtime, number of tool calls, token consumption and tool errors; too many or overlapping tools can distract agents, so fewer consolidated tools and token-efficient responses are recommended.",
+      "locator": "How to write tools: Running an evaluation; Principles: Choosing the right tools for agents; Optimizing tool responses for token efficiency",
+      "method": "Practitioner guidance from a model provider (engineering article).",
+      "limitations": "Vendor guidance without published experimental data for music tasks; MidiGenesis measures only scripted mocks here, so no claim about real model accuracy follows.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A harness that runs the same full-song study as plan-only and curated tool-use variants and reports symbolic metrics, repair turns, calls, tool calls, tokens and cost makes the benefit of tool use measurable before it is assumed.",
+      "alternatives": "Enable tools by default (rejected: unmeasured token cost and selection risk); offer the full registry (rejected: owner amendment caps a role at 20 curated tools).",
+      "test": "tests/core_standalone/full_song_check.cpp checkMockVariants (plan-only vs tool-use comparison).",
+      "decision": "MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.",
+      "informs": [
+        "MG-375"
+      ]
+    },
+    {
+      "id": "S750",
+      "category": "api-spec",
+      "title": "PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2024-02-22)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.",
+      "claim": "PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.",
+      "locator": "Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage",
+      "method": "Platform API reference.",
+      "limitations": "Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.",
+      "alternatives": "In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).",
+      "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
+      "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S751",
+      "category": "api-spec",
+      "title": "GetSystemTimes function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-08-15)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.",
+      "claim": "GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.",
+      "locator": "Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks",
+      "method": "Platform API reference.",
+      "limitations": "System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.",
+      "alternatives": "PDH processor counters (more setup, same information); no load record (hides noise).",
+      "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
+      "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S752",
+      "category": "format-spec",
+      "title": "Standard MIDI File (SMF) Format Description (fdd000119)",
+      "authors": "Library of Congress, Sustainability of Digital Formats",
+      "year": "living document (page updated 2025-06-10; description updated 2024-03-01)",
+      "venue": "Library of Congress, Digital Formats",
+      "doi": "none",
+      "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.",
+      "claim": "The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.",
+      "locator": "Identification and description; Relationship to other formats (MIDI_SD)",
+      "method": "Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).",
+      "limitations": "Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.",
+      "alternatives": "Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).",
+      "test": "core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write",
+      "decision": "MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S753",
+      "category": "algorithmic",
+      "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation",
+      "authors": "Melissa E. O'Neill",
+      "year": "2014",
+      "venue": "Harvey Mudd College technical report HMC-CS-2014-0905",
+      "doi": "none",
+      "url": "https://www.pcg-random.org/paper.html",
+      "access_date": "2026-12-01",
+      "verification_level": "publisher page",
+      "verified_via": "One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.",
+      "claim": "PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.",
+      "locator": "Paper page: description and errata note",
+      "method": "Technical report proposing a generator family with empirical statistical testing.",
+      "limitations": "Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.",
+      "alternatives": "PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.",
+      "test": "core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)",
+      "decision": "MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S754",
+      "category": "hci",
+      "title": "Measure performance with the RAIL model",
+      "authors": "Google, web.dev",
+      "year": "living document (no date shown on the page)",
+      "venue": "web.dev articles",
+      "doi": "none",
+      "url": "https://web.dev/articles/rail",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.",
+      "claim": "At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).",
+      "locator": "Animation (frame budget) and Response sections",
+      "method": "Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.",
+      "limitations": "Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.",
+      "alternatives": "Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).",
+      "test": "perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report",
+      "decision": "MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S755",
+      "category": "api-spec",
+      "title": "Acquiring high-resolution time stamps",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-12-13)",
+      "venue": "Microsoft Learn, Win32 system information",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.",
+      "claim": "QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.",
+      "locator": "Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability",
+      "method": "Platform documentation.",
+      "limitations": "Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.",
+      "alternatives": "GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).",
+      "test": "perf.frame_budget_smoke; recorded report",
+      "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S756",
+      "category": "hci",
+      "title": "Response Times: The 3 Important Limits",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1993 (excerpt from Usability Engineering; page updated 2014)",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.",
+      "claim": "About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.",
+      "locator": "The three response-time limits (0.1 s, 1 s, 10 s)",
+      "method": "Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.",
+      "limitations": "Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.",
+      "alternatives": "50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).",
+      "test": "perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report",
+      "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S757",
+      "category": "api-spec",
+      "title": "QCoreApplication Class (Qt 6): sendEvent and postEvent",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.",
+      "claim": "sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.",
+      "locator": "QCoreApplication::sendEvent; QCoreApplication::postEvent",
+      "method": "Framework API documentation.",
+      "limitations": "Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.",
+      "alternatives": "OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).",
+      "test": "perf.interaction_latency_smoke; recorded report (effect checks)",
+      "decision": "MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S758",
+      "category": "api-spec",
+      "title": "EXPLAIN QUERY PLAN",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/eqp.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.",
+      "claim": "EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.",
+      "locator": "Sections on table and index scans, temporary sorting B-trees; introductory caveat",
+      "method": "Engine documentation.",
+      "limitations": "Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.",
+      "alternatives": "Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).",
+      "test": "perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes",
+      "decision": "MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.",
+      "informs": [
+        "MG-546"
+      ]
+    },
+    {
+      "id": "S759",
+      "category": "api-spec",
+      "title": "The SQLite Query Optimizer Overview",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/optoverview.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.",
+      "claim": "Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.",
+      "locator": "Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)",
+      "method": "Engine documentation.",
+      "limitations": "Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.",
+      "alternatives": "Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).",
+      "test": "test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)",
+      "decision": "MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).",
+      "informs": [
+        "MG-546"
       ]
     },
     {
@@ -12683,6 +13360,111 @@
       "sources": [
         "S708",
         "S709"
+      ]
+    },
+    "MG-530": {
+      "sources": [
+        "S710",
+        "S711"
+      ]
+    },
+    "MG-535": {
+      "sources": [
+        "S712"
+      ]
+    },
+    "MG-536": {
+      "sources": [
+        "S713"
+      ]
+    },
+    "MG-537": {
+      "sources": [
+        "S714"
+      ]
+    },
+    "MG-538": {
+      "sources": [
+        "S715"
+      ]
+    },
+    "MG-372": {
+      "sources": [
+        "S740",
+        "S741",
+        "S742"
+      ]
+    },
+    "MG-373": {
+      "sources": [
+        "S743"
+      ]
+    },
+    "MG-374": {
+      "sources": [
+        "S744"
+      ]
+    },
+    "MG-375": {
+      "sources": [
+        "S745"
+      ]
+    },
+    "MG-382": {
+      "sources": [
+        "S730"
+      ]
+    },
+    "MG-383": {
+      "sources": [
+        "S731"
+      ]
+    },
+    "MG-384": {
+      "sources": [
+        "S732"
+      ]
+    },
+    "MG-385": {
+      "sources": [
+        "S733"
+      ]
+    },
+    "MG-386": {
+      "sources": [
+        "S734"
+      ]
+    },
+    "MG-542": {
+      "sources": [
+        "S750",
+        "S751"
+      ]
+    },
+    "MG-543": {
+      "sources": [
+        "S752",
+        "S753"
+      ]
+    },
+    "MG-544": {
+      "sources": [
+        "S754",
+        "S755"
+      ]
+    },
+    "MG-545": {
+      "sources": [
+        "S754",
+        "S755",
+        "S756",
+        "S757"
+      ]
+    },
+    "MG-546": {
+      "sources": [
+        "S758",
+        "S759"
       ]
     },
     "MG-352": {

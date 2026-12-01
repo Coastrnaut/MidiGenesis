@@ -1,0 +1,8 @@
+﻿# MG-544 verification 2026-12-01T04:37:33.5011562-05:00, source 740e2d94 + MG-544 working tree (the working tree also held the uncommitted MG-545 and MG-546 changes; files are disjoint except tests/performance.cmake and the source register, which are committed per feature)
+## Release build (cmake --build --preset windows-msvc-release -j 16)
+All targets built; the only error was LNK1104 on interaction_latency_bench.exe (MG-545 tool) because its native measurement run was executing at the time.
+## Targeted Release ctest (workspace|schema|perf.|pianoroll|layered_roll|stress|research.|policy.repo_hygiene, -j 16)
+132 tests: perf.frame_budget_checker, perf.frame_budget_smoke and all roll/raster/accel tests passed; the 4 failures were MG-546 schema expectations (fixed in the MG-546 change) and perf.workspace_scale_record (MG-546 evidence not yet recorded).
+perf.frame_budget_record: passed after the native run (frame_budget_check: OK rows=18).
+## Qt-free core (windows-msvc-core, Debug, -j 16): build exit 0; ctest stress|pianoroll|workspace|perf.|research.: 84/86 passed, the 2 failures are the MG-545/MG-546 record tests whose evidence did not exist yet.
+frame_budget_check: OK rows=18

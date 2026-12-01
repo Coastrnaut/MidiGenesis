@@ -1,0 +1,11 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc-core\src\Debug\mg_core.lib
+  retry_policy_check.cpp
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc-core\tests\Debug\retry_policy_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc-core\src\Debug\mg_core.lib
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc-core\tests\Debug\workspace_inflight_core_check.exe

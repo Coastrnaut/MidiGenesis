@@ -1,0 +1,128 @@
+#pragma once
+// Durable critique-revision loop (MG-374, owner amendment 2026-12-01). Contract:
+// specs/374-mg-374-critique-revision-loop/contracts/durable-critique.md; records: data-model.md of the same feature.
+// Runs the MG-219 bounded critique -> revise rounds one round at a time and persists every evaluated round - kept or
+// rolled back - as an append-only workspace event (target finding with its cited measured values and exact bars,
+// load and target deviation before/after, the exact MG-202 transaction as a patch blob, decision and reason), every
+// kept round's cumulative version as one candidate on its own draft branch (MG-329 saveCandidate; never main), and one
+// stop record. The loop is event sourced: resuming replays the kept transactions on the base and continues at the
+// first round without a record with the same seeds, so an interrupted loop ends exactly like an uninterrupted one; a
+// kept round whose candidate was stored before a crash finds that candidate again instead of storing it twice.
+// Findings cite measured values that are recomputed before they are saved; values are symbolic measurements, never
+// judgements of quality or taste. The critique and revision roles may consult three read-only evaluation tools bound to
+// the loop's own versions (metric vector, metric localization, version comparison). Part of mg_core: no Qt, no network.
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/orchestration/critique_iteration.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kCritiqueRoundEvent = "critique.round";
+inline constexpr const char* kCritiqueStoppedEvent = "critique.stopped";
+inline constexpr const char* kCritiqueRoundSchema = "mg.critique.round/1";
+inline constexpr const char* kCritiqueStoppedSchema = "mg.critique.stopped/1";
+inline constexpr const char* kMeasurementBasis =
+    "Symbolic measurements of registered metrics; not a judgement of musical quality or taste.";
+
+struct CritiqueCitation {
+    std::string tool;    // "critic" (MG-216 finding) or a tool name (evaluate_diagnose)
+    std::string metric;
+    std::string kind;    // bar | track | phrase
+    std::string track;   // track name for track slices, else ""
+    int bar = 1;         // first bar, 1-based
+    int bars = 1;
+    double value = 0, typical = 0, deviation = 0;
+    bool operator==(const CritiqueCitation&) const = default;
+};
+
+struct CritiqueRoundRecord {
+    std::string loop;
+    int round = 0;
+    std::uint64_t seed = 0;
+    std::string baseToken;
+    bool kept = false;
+    std::string reason;
+    std::string findingId;
+    CritiqueCitation citation;
+    double loadBefore = 0, loadAfter = 0;
+    std::size_t findingsBefore = 0, findingsAfter = 0;
+    double deviationBefore = 0, deviationAfter = 0;  // target delta
+    std::map<std::string, double> objectiveDelta;    // after - before per MG-219 objective
+    int notesAdded = 0, notesRemoved = 0, notesModified = 0;
+    std::string patchHash;      // blob (kind patch): canonical JSON of the MG-202 transaction
+    std::string revisionAfter;  // mgl::revisionOf of the version after the round (kept) or before (rolled back)
+    std::optional<std::string> candidateBranch, candidateRevision, candidateHash;  // kept rounds only
+    bool operator==(const CritiqueRoundRecord&) const = default;
+};
+
+struct CritiqueStopRecord {
+    std::string loop;
+    std::string stop;    // max_rounds | no_findings | no_candidate | stagnation | budget | time | cancelled
+    std::string detail;
+    int rounds = 0, kept = 0;
+    double finalLoad = 0;
+    std::size_t finalFindings = 0;
+    std::string baseToken;
+    bool operator==(const CritiqueStopRecord&) const = default;
+};
+
+struct CritiqueLoopState {
+    std::vector<CritiqueRoundRecord> rounds;  // round order
+    std::optional<CritiqueStopRecord> stop;
+};
+
+struct CritiqueLoopConfig {
+    std::string loop;    // [a-z0-9][a-z0-9_-]{0,47}
+    ws::TaskId task;
+    ws::Snapshot base;   // the version the loop revises (its branch is never written)
+    std::optional<mgl::Document> plan;  // plan for MG-202 transactions; default: the base envelope's plan
+    IterationOptions options;           // maxRounds, margin, patience, critic, revision, seed (offline)
+};
+
+class DurableCritiqueLoop {
+public:
+    explicit DurableCritiqueLoop(ws::WorkspaceService& service);
+    // Runs at most `maxNewRounds` new rounds (resuming after the last record). Errors: orch.critique.loop,
+    // orch.critique.options, orch.critique.base (the loop was recorded with another base), orch.critique.stale (the
+    // base branch head moved), orch.critique.replay (stored records do not reproduce), ws.service.read_only, ws.*.
+    Result<CritiqueLoopState> run(const CritiqueLoopConfig& config, int maxNewRounds = kMaxIterationRounds,
+                                  const std::atomic<bool>* cancel = nullptr);
+    Result<CritiqueLoopState> state(const ws::TaskId& task, const std::string& loop);
+
+private:
+    ws::WorkspaceService* service_;
+};
+
+// Recomputes the MG-216 critique of `score` and requires a finding equal on metric, kind, track, bar, bars, value,
+// typical and deviation. Error orch.critique.citation names the first mismatching field.
+Status verifyFindingCitation(const Composition& score, const CritiqueCitation& citation,
+                             const std::vector<IntentConstraint>& constraints = {}, const CriticOptions& options = {});
+// Recomputes the MG-272 localization of the cited metric and requires a slice of that kind and bar range (and track)
+// with equal value and deviation. Error orch.critique.citation.
+Status verifyToolCitation(const Composition& score, const CritiqueCitation& citation);
+
+// The loop's versions the evaluation tools read; both must outlive the tools.
+struct CritiqueToolContext {
+    const Composition* current = nullptr;
+    const Composition* previous = nullptr;  // optional; evaluate_compare refuses without it
+};
+// evaluate_metrics {family?}, evaluate_diagnose {metric, max_flagged?}, evaluate_compare {metric?}: strict, read-only,
+// JSON results with "aesthetic_judgement": false and the measurement basis.
+std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& context);
+
+Json critiqueRoundToJson(const CritiqueRoundRecord& r);
+Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j);  // orch.critique.record
+Json critiqueStopToJson(const CritiqueStopRecord& s);
+Result<CritiqueStopRecord> critiqueStopFromJson(const Json& j);  // orch.critique.record
+
+}  // namespace mg::orch

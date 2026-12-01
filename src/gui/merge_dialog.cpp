@@ -1,0 +1,166 @@
+#include "merge_dialog.h"
+
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QVBoxLayout>
+
+#include "document.h"
+
+namespace mg::gui {
+
+namespace {
+QString q(const std::string& s) { return QString::fromStdString(s); }
+QString choiceText(ws::ConflictChoice c) {
+    switch (c) {
+        case ws::ConflictChoice::KeepCurrent: return QObject::tr("Keep current");
+        case ws::ConflictChoice::TakeIncoming: return QObject::tr("Take incoming");
+        case ws::ConflictChoice::TakeBase: return QObject::tr("Take base");
+        case ws::ConflictChoice::Manual: return QObject::tr("Manual value");
+    }
+    return {};
+}
+}  // namespace
+
+MergeDialog::MergeDialog(StudioDocument* doc, StableId activeTrack, QWidget* parent) : QDialog(parent), doc_(doc), activeTrack_(activeTrack) {
+    setWindowTitle(tr("Merge into branch %1").arg(doc_->activeBranch()));
+    setObjectName("mergeDialog");
+    setAccessibleName(tr("Merge into the active branch"));
+    auto* lay = new QVBoxLayout(this);
+    auto* form = new QFormLayout;
+    source_ = new QComboBox(this);
+    source_->setObjectName("mergeSource");
+    source_->setAccessibleName(tr("Merge from"));
+    for (const auto& name : doc_->branchNames())
+        if (name != doc_->activeBranch()) source_->addItem(name);
+    for (const auto& name : doc_->versionNames()) source_->addItem(name);
+    form->addRow(tr("Merge &from:"), source_);
+    scope_ = new QComboBox(this);
+    scope_->setObjectName("mergeScope");
+    scope_->setAccessibleName(tr("What to merge"));
+    scope_->addItem(tr("Whole song (notes and tracks)"));
+    scope_->addItem(tr("Active track only"));
+    scope_->addItem(tr("Bar range (all tracks, with chords and sections)"));
+    form->addRow(tr("&Scope:"), scope_);
+    fromBar_ = new QSpinBox(this);
+    fromBar_->setRange(1, 9999);
+    fromBar_->setAccessibleName(tr("First bar"));
+    toBar_ = new QSpinBox(this);
+    toBar_->setRange(1, 9999);
+    toBar_->setValue(8);
+    toBar_->setAccessibleName(tr("Last bar"));
+    form->addRow(tr("From &bar:"), fromBar_);
+    form->addRow(tr("&To bar:"), toBar_);
+    lay->addLayout(form);
+    prepare_ = new QPushButton(tr("&Prepare merge"), this);
+    prepare_->setObjectName("mergePrepare");
+    prepare_->setAccessibleName(tr("Prepare merge (nothing is written)"));
+    lay->addWidget(prepare_);
+    table_ = new QTableWidget(0, 6, this);
+    table_->setObjectName("mergeConflicts");
+    table_->setAccessibleName(tr("Conflicts: base, current and incoming values"));
+    table_->setHorizontalHeaderLabels({tr("Item"), tr("Why"), tr("Base"), tr("Current"), tr("Incoming"), tr("Choice")});
+    table_->horizontalHeader()->setStretchLastSection(true);
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    lay->addWidget(table_);
+    status_ = new QLabel(this);
+    status_->setObjectName("mergeStatus");
+    status_->setWordWrap(true);
+    status_->setFocusPolicy(Qt::TabFocus);
+    lay->addWidget(status_);
+    auto* box = new QDialogButtonBox(this);
+    merge_ = box->addButton(tr("&Merge"), QDialogButtonBox::AcceptRole);
+    merge_->setObjectName("mergeCommit");
+    merge_->setEnabled(false);
+    box->addButton(QDialogButtonBox::Cancel);
+    lay->addWidget(box);
+    connect(prepare_, &QPushButton::clicked, this, [this] { (void)prepare(); });
+    connect(merge_, &QPushButton::clicked, this, [this] {
+        if (mergeNow()) accept();
+    });
+    connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    status_->setText(tr("Choose what to merge, then Prepare. Nothing is written until you press Merge."));
+}
+
+ws::MergeScope MergeDialog::currentScope() const {
+    ws::MergeScope s;
+    if (scope_->currentIndex() == 1 && activeTrack_ != 0) s.tracks = {activeTrack_};
+    if (scope_->currentIndex() == 2) {
+        const auto& tm = doc_->comp().timeMap;
+        const int from = std::min(fromBar_->value(), toBar_->value()) - 1;
+        const int to = std::max(fromBar_->value(), toBar_->value());
+        s.begin = tm.barToTick(from);
+        s.end = tm.barToTick(to);
+        s.chords = s.sections = true;
+    }
+    return s;
+}
+
+bool MergeDialog::prepare() {
+    QString why;
+    staged_.reset();
+    rows_.clear();
+    table_->setRowCount(0);
+    merge_->setEnabled(false);
+    auto staged = doc_->stageMerge(source_->currentText(), currentScope(), &why);
+    if (!staged) {
+        status_->setText(tr("Not prepared (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    staged_ = std::move(staged);
+    rows_ = ws::conflictRows(*staged_);
+    table_->setRowCount(static_cast<int>(rows_.size()));
+    for (int r = 0; r < static_cast<int>(rows_.size()); ++r) {
+        const auto& row = rows_[static_cast<std::size_t>(r)];
+        table_->setItem(r, 0, new QTableWidgetItem(q(row.title)));
+        table_->setItem(r, 1, new QTableWidgetItem(q(row.reasonText)));
+        table_->setItem(r, 2, new QTableWidgetItem(q(row.baseText)));
+        table_->setItem(r, 3, new QTableWidgetItem(q(row.currentText)));
+        table_->setItem(r, 4, new QTableWidgetItem(q(row.incomingText)));
+        auto* choice = new QComboBox(table_);
+        choice->setAccessibleName(tr("Choice for %1").arg(q(row.title)));
+        for (auto c : row.options)
+            if (c != ws::ConflictChoice::Manual) choice->addItem(choiceText(c), static_cast<int>(c));
+        table_->setCellWidget(r, 5, choice);
+    }
+    merge_->setEnabled(true);
+    status_->setText(rows_.empty() ? tr("%1 change(s) will be taken; no conflicts.").arg(staged_->applied.size())
+                                   : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
+                                         .arg(staged_->applied.size())
+                                         .arg(rows_.size()));
+    return true;
+}
+
+bool MergeDialog::setChoice(int row, ws::ConflictChoice choice) {
+    auto* box = qobject_cast<QComboBox*>(table_->cellWidget(row, 5));
+    if (!box) return false;
+    const int i = box->findData(static_cast<int>(choice));
+    if (i < 0) return false;
+    box->setCurrentIndex(i);
+    return true;
+}
+
+bool MergeDialog::mergeNow() {
+    if (!staged_) return false;
+    std::vector<ws::ConflictResolution> res;
+    for (int r = 0; r < static_cast<int>(rows_.size()); ++r) {
+        auto* box = qobject_cast<QComboBox*>(table_->cellWidget(r, 5));
+        res.push_back({rows_[static_cast<std::size_t>(r)].key, static_cast<ws::ConflictChoice>(box ? box->currentData().toInt() : 0), std::nullopt});
+    }
+    QString why;
+    if (!doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(source_->currentText()), &why)) {
+        status_->setText(tr("Not merged (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    status_->setText(tr("Merged into %1.").arg(doc_->activeBranch()));
+    return true;
+}
+
+QString MergeDialog::statusText() const { return status_->text(); }
+
+}  // namespace mg::gui

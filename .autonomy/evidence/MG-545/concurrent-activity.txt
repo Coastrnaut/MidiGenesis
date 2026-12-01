@@ -1,0 +1,5 @@
+﻿# These notes concern the stopped run (latency-stopped-run.log), not the recorded latency.json run.
+# note 2026-12-01T04:17:19.0373678-05:00: from about this time the same agent compiled workspace_scale_bench (one target) while the notes1m part of this run was in progress; other agents' builds were also running (see load).
+# note 2026-12-01T04:27:45.3681081-05:00: the same agent started the full Release build (-j 16) of the working tree while the notes1m part of this run was still in progress.
+# note 2026-12-01T04:34:39.0951823-05:00: the same agent started the Qt-free core Debug build (-j 16) while the notes1m part was still in progress.
+

@@ -1,0 +1,5 @@
+Red phase (MG-383): core.workspace_version_diff_standalone against the stub diff (build ok, test failed).
+1/1 Test #666: core.workspace_version_diff_standalone ...***Failed  Required regular expression not found. Regex=[workspace_version_diff_check: OK
+666 - core.workspace_version_diff_standalone (Failed)
+CHECK failed: diffEnvelopes(env(a), env(a)).summary() == "No differences." (tests\core_standalone\workspace_version_diff_check.cpp:69)
+The following tests FAILED:

@@ -1,0 +1,24 @@
+﻿CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (2.6s)
+-- Generating done (64.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  parallel_roles.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target parallel_roles_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  parallel_roles_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\parallel_roles_core_check.exe

@@ -1,0 +1,14 @@
+﻿# MG-545 native run 2026-12-01T04:08:11.6715878-05:00: interaction_latency_bench --out latency.json (3 runs, 200 clicks, 20 drags x 25 moves, windows platform), source 740e2d94 + MG-545 working tree. A first run failed its own effect checks on dense songs (presses on overlapping notes open the overlap pick list; an undo after a refused drag undid the seed); points are now unambiguous body presses and undo only follows a successful commit.
+interaction_latency_bench: platform windows, Intel(R) Core(TM) i9-14900K
+song160   hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+song160   click_select  p95 runs 0.478 1.558 1.077 ms; median p95 1.077 ms; 100 ms met; effects verified 600
+song160   drag_preview  p95 runs 0.846 1.305 1.073 ms; median p95 1.073 ms; 100 ms met; effects verified 1500
+song160   commit        p95 runs 82.434 110.345 69.264 ms; median p95 82.434 ms; 100 ms met; effects verified 60
+song160   durable_flush p95 runs 0.000 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 60
+notes100k hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+notes100k click_select  p95 runs 9.646 8.380 8.610 ms; median p95 8.610 ms; 100 ms met; effects verified 600
+notes100k drag_preview  p95 runs 14.511 8.362 8.587 ms; median p95 8.587 ms; 100 ms met; effects verified 1500
+notes100k commit        p95 runs 1717.121 1128.036 1103.598 ms; median p95 1128.036 ms; 100 ms MISSED; effects verified 60
+notes100k durable_flush p95 runs 0.001 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 60
+exit -1
+## stopped 2026-12-01T04:38:46.1281095-05:00: the notes1m part (20 drags x 3 runs, each commit and undo storing a full 1M-note version) had run for about 70 minutes without finishing; the run was stopped and repeated with 3 drags per run for notes1m.

@@ -47,6 +47,9 @@ class QTimer;
 namespace mg::gui {
 
 class StudioShell;
+class TextScaleController;
+class AlertCenter;
+class KeyboardReferenceDialog;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -152,11 +155,23 @@ public:
     QString theme() const { return theme_; }
     void setReducedMotion(bool on);
     bool reducedMotion() const { return reducedMotion_; }
+    // MG-536: View > Follow playhead (shell shared playhead and layered rolls); stored at once.
+    void setFollowPlayhead(bool on);
+    bool followPlayhead() const { return followPlayhead_; }
 
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
+    TextScaleController* textScale() const { return textScale_; }  // MG-535
+    AlertCenter* alertCenter() const { return alerts_; }  // MG-537
+    KeyboardReferenceDialog* keyboardReference() const { return keyRef_; }  // MG-538 (null until first opened)
+
+    QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
+    // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
+    bool switchBranchInteractive(const QString& chosen = {});
+    // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
+    bool restoreVersionInteractive(const QString& chosen = {});
     QAction* retrySaveAction() { return retrySave_; }
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
@@ -236,6 +251,7 @@ private:
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
     class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    class QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
     void updateSaveBadge();
     class QLabel* backupLabel_ = nullptr;  // MG-348: backup status (last success, sticky failure, next due, space)
@@ -268,6 +284,12 @@ private:
     friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
     bool reducedMotion_ = false;
+    bool followPlayhead_ = true;  // MG-536
+    void applyReducedMotion(bool on);
+    void applyFollowPlayhead(bool on);
+    TextScaleController* textScale_ = nullptr;
+    AlertCenter* alerts_ = nullptr;
+    KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
     qt::ExtensionHost extHost_;

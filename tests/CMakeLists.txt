@@ -260,6 +260,41 @@ target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
 add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-372: Qt-free retry policy check (failure classes, bounded linked attempt chains, explicit ambiguous retry, MG-493
+# pauses, persisted accounting on the memory store; mock providers only), every preset.
+add_executable(retry_policy_core_check core_standalone/retry_policy_check.cpp)
+target_link_libraries(retry_policy_core_check PRIVATE mg_core)
+mg_apply_flags(retry_policy_core_check)
+add_test(NAME core.retry_policy_standalone COMMAND retry_policy_core_check)
+set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
+# MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
+# workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
+add_executable(parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
+target_link_libraries(parallel_roles_core_check PRIVATE mg_core)
+mg_apply_flags(parallel_roles_core_check)
+add_test(NAME core.parallel_roles_standalone COMMAND parallel_roles_core_check)
+set_tests_properties(core.parallel_roles_standalone PROPERTIES PASS_REGULAR_EXPRESSION "parallel_roles_check: OK")
+# MG-374: Qt-free durable critique-revision loop check (persisted rounds and stop, resume equals uninterrupted, no
+# duplicate candidates, verified citations, evaluation tools under the shared budget; offline roles and mocks), every preset.
+add_executable(durable_critique_core_check core_standalone/durable_critique_check.cpp)
+target_link_libraries(durable_critique_core_check PRIVATE mg_core)
+mg_apply_flags(durable_critique_core_check)
+add_test(NAME core.durable_critique_standalone COMMAND durable_critique_core_check)
+set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+# MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
+# with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
+add_executable(full_song_core_check core_standalone/full_song_check.cpp)
+target_link_libraries(full_song_core_check PRIVATE mg_core)
+mg_apply_flags(full_song_core_check)
+add_test(NAME core.full_song_standalone COMMAND full_song_core_check)
+set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
+# and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
+add_executable(session_gate_core_check core_standalone/session_gate_check.cpp)
+target_link_libraries(session_gate_core_check PRIVATE mg_core)
+mg_apply_flags(session_gate_core_check)
+add_test(NAME core.session_gate_standalone COMMAND session_gate_core_check)
+set_tests_properties(core.session_gate_standalone PROPERTIES PASS_REGULAR_EXPRESSION "session_gate_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
@@ -671,6 +706,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
     mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
     target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
+    mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
+    target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
+    # MG-376: session integration gate on real files (three modes, real close and reopen, read-only second instance).
+    mg_add_qtest(test_session_gate_sqlite workspace_qt/test_session_gate_sqlite.cpp)
+    target_link_libraries(test_session_gate_sqlite PRIVATE mg_workspace_qt)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
@@ -772,6 +813,14 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-535: starts the studio window and changes the application font (text size).
+    set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-536: starts studio windows and changes application-wide widget effects.
+    set_tests_properties(test_reduced_motion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-537: starts studio windows (real workspace, offline composer session) and installs an accessibility handler.
+    set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-538: starts studio windows and installs a Qt translator (application-wide).
+    set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
@@ -1438,6 +1487,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 # Round 3 persistent versions (MG-377..MG-381): revision graph, metadata, persistent undo, named versions, branches.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
+# Round 3 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
@@ -1446,3 +1497,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
 # Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
+
+# Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
+include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
