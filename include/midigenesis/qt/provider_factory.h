@@ -30,6 +30,7 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/payload.h"
 
 namespace mg::qt {
 
@@ -76,6 +77,9 @@ struct ProviderChainOptions {
     mg::ai::SessionAudit* audit = nullptr;
     bool auditTranscript = false;
     InnerGuard innerGuard;
+    // MG-487: when set, every transmission needs an approval armed from this chain's previewPayload(); the adapter
+    // checks the exact body digest and URL immediately before sending (payload.not_approved / payload.mismatch).
+    std::shared_ptr<PayloadApproval> payloadApproval;
 };
 
 // What the observer sees for every built chain: no URL, credential, prompt or e-mail.
@@ -88,6 +92,7 @@ struct ChainRecord {
     // requires consent, and what enforces it: "gate" (consent store), "embedded" (configuration check) or "none".
     bool consentRequired = false;
     std::string consentSource = "none";
+    bool payloadBound = false;  // MG-487: built with a payload approval
 };
 
 class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
@@ -112,6 +117,9 @@ public:
     const mg::ai::SessionAudit& audit() const { return *audit_; }
     // Last OpenAI-compatible exchange as measured by the adapter; otherwise the wall time of the last send.
     qint64 adapterElapsedMs() const;
+    // MG-487: the exact wire payload this chain would transmit for `req` (same configuration, same privacy policy, same
+    // body builder); no I/O, no credential read.
+    PayloadPreview previewPayload(const mg::ai::StructuredRequest& req) const;
 
 private:
     friend class ProviderFactory;
@@ -128,6 +136,9 @@ private:
     mg::ai::BudgetedProvider* budget_ = nullptr;
     mg::ai::ModelProvider* top_ = nullptr;
     qint64 lastWallMs_ = 0;
+    std::optional<ClaudeConfig> claudeCfg_;  // MG-487: the adapter configuration, for previews
+    std::optional<LlmEndpointConfig> localCfg_;
+    mg::ai::PrivacyPolicy policy_;
 };
 
 class ProviderFactory {

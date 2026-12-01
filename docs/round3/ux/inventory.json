@@ -685,6 +685,7 @@
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
+        "control:dockProviderStudio/providerStudioInspectPayload",
         "control:dockProviderStudio/studioDeleteTranscripts"
       ]
     },
@@ -891,6 +892,20 @@
         "control:ExtensionsDialog/extensionRescan",
         "control:ExtensionsDialog/QPushButton:Close"
       ]
+    },
+    {
+      "id": "dialog:PayloadInspectorDialog",
+      "kind": "source-scan",
+      "class": "PayloadInspectorDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "dock:dockProviderStudio"
+      ],
+      "files": [
+        "src/gui/provider_studio.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:QFileDialog:Export evaluation",
@@ -2688,6 +2703,20 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/providerStudioInspectPayload",
+      "owner": "dock:dockProviderStudio",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Show the payload before sending",
+      "tool_tip": "",
+      "accessible_name": "Show the exact payload and approve it before each request",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioDeleteTranscripts",
       "owner": "dock:dockProviderStudio",
       "type": "QPushButton",
@@ -3854,6 +3883,7 @@
     ],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
+      "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:FluidSynth library",
@@ -3869,7 +3899,7 @@
     "menus": 7,
     "actions": 23,
     "docks": 14,
-    "controls": 180,
-    "dialogs": 17
+    "controls": 181,
+    "dialogs": 18
   }
 }

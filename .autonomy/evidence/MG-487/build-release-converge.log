@@ -1,0 +1,16 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\adversarial_worker.exe
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\mock_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\sample_extension.exe
+  1>Automatic MOC and UIC for target test_payload_inspector
+  test_payload_inspector.cpp
+  test_payload_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\test_payload_inspector.exe

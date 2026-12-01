@@ -44,6 +44,7 @@ struct LlmEndpointConfig {
     // MG-486: the explicit consent policy. Loopback endpoints need consent only under LoopbackConsent::Require; the
     // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
     mg::ai::ConsentPolicy consentPolicy;
+    PayloadGate payloadGate;  // MG-487
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated

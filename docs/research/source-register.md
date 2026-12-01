@@ -1940,6 +1940,30 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-486
 
 
+**S436** National Institute of Standards and Technology (2015). *Secure Hash Standard (SHS), FIPS PUB 180-4*. Federal Information Processing Standards Publication 180-4 (csrc.nist.gov). DOI 10.6028/NIST.FIPS.180-4; <https://csrc.nist.gov/pubs/fips/180-4/upd1/final>. Accessed 2026-11-30; verification: official page (One read-only page fetch of the publication page on 2026-11-30 (MG-487 research); the abstract was read, not the full PDF).
+
+- Claim (Publication page, Abstract): The standard specifies hash algorithms that generate message digests; a digest lets a recipient detect whether a message changed after the digest was computed.
+- Limitations / opposing findings: A digest detects change; it does not authenticate who produced the message and is not a signature. MidiGenesis binds a preview to a request inside one process, where no adversary can recompute the digest without also controlling the process.
+- Provenance / licence: US government publication; paraphrased.
+- Design hypothesis: Hashing the exact bytes after redaction guarantees that what the musician previewed is what is sent, including any later change of sharing toggles, model or destination.
+- Alternatives: Re-render and compare text (rejected: a canonicalisation mismatch could hide changes); compare the request object instead of the body (rejected: builder differences would escape the check).
+- Test: tests/qt/test_payload_inspector.cpp approvedPayloadIsSentByteForByte, changedPayloadIsRefused.
+- Decision: MG-487: the payload inspector binds the approved preview to the SHA-256 digest of the exact wire body (and its destination); the adapter recomputes the digest of the body it is about to transmit and refuses with zero requests on any mismatch.
+- Informs: MG-487
+
+
+**S437** OWASP Gen AI Security Project (2025). *LLM02:2025 Sensitive Information Disclosure*. OWASP Top 10 for LLM Applications 2025 (genai.owasp.org). No DOI; <https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-487/MG-488 research)).
+
+- Claim (Prevention and Mitigation Strategies: Sanitization; Access Controls; User Education and Transparency): Mitigations include data sanitization and minimization (redaction and pattern matching before processing, least-privilege access to data, limiting model access to external data) and user transparency (clear terms, opt-out, retention policies).
+- Limitations / opposing findings: Generic guidance for LLM applications; focuses partly on training data, which MidiGenesis does not do; no measured effectiveness.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Seeing the actual minimized payload and controlling what is shared reduces accidental disclosure of unreleased music and personal data.
+- Alternatives: Rely on redaction alone without preview (rejected: users cannot see what leaves); send the whole project for better answers (rejected: not minimal).
+- Test: tests/qt/test_payload_inspector.cpp noSecretsVisible; tests/unit/test_context_minimization.cpp.
+- Decision: MG-487: show the musician the redacted wire payload, destination, retention disclosure and sharing toggles before sending; MG-488: share only the selected music, constraints and summaries, with wider context opt-in.
+- Informs: MG-487
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2130,6 +2154,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
 | MG-486 | S435 |
+| MG-487 | S436, S437 |
 
 ## Excluded candidates (not counted)
 

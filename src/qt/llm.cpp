@@ -287,6 +287,12 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         return r;
     };
     hr.body = buildChatCompletionsBody(req, model, cfg_.temperature, cfg_.topP);  // MG-179: shared with the payload preview
+    // MG-487: exact payload binding, the last check before transmission (no connection on refusal).
+    if (cfg_.payloadGate)
+        if (auto f = cfg_.payloadGate(hr.body, hr.url)) {
+            hr.headers.clear();
+            return scrub(failedResponse(*this, *f));
+        }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
     last_.elapsedMs = res.elapsedMs;

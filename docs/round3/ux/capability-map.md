@@ -162,6 +162,13 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `modelManager` | control | Models dock content | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 |  |
 | `networkMode` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `payloadCancel` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Default button; nothing is sent |
+| `payloadInspector` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | MG-487: exact minimized payload, digest-bound approval |
+| `payloadInspectorSummary` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 |  |
+| `payloadInspectorText` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Credentials masked; read-only |
+| `payloadSend` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Sends only the shown payload |
+| `payloadShareTitle` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
+| `payloadShareTrackNames` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
 | `pianoRoll` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default); AI-first Review opens it read-only | 1 | Becomes the layered multi-track roll in later features |
 | `planWithLocalLlm` | control | Composition wizard | Compose | Both | Compose workspace > Create song > Plan with local model option | 2 | Disabled with a reason when no approved local endpoint |
 | `previewApplyProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
@@ -180,6 +187,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `providerStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioStatus`; consolidate in the Provider studio (flag for MG-302/303) |
 | `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
+| `providerStudioInspectPayload` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-487: off by default |
 | `providerTimeout` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `qualityDashboard` | control | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 |  |
 | `removeApiKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
