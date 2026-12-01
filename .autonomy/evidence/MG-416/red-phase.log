@@ -1,0 +1,27 @@
+# MG-416 red phase 2026-11-30 at c9b8f55 plus uncommitted MG-416 tests and stubbed src/pianoroll/keyboard.cpp; failures expected
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac7c9ba5d07f9f204/build/windows-msvc
+    Start 519: core.pianoroll_keyboard
+    Start 520: core.pianoroll_keyboard_oracle
+1/2 Test #519: core.pianoroll_keyboard ..........***Failed  Required regular expression not found. Regex=[pianoroll_keyboard_check: OK
+]  0.05 sec
+CHECK failed: middleCOctave(MiddleC::C3) == 3 && middleCOctave(MiddleC::C4) == 4 && middleCOctave(MiddleC::C5) == 5 (C:\GIT\MidiGenesis\.claude\worktrees\agent-ac7c9ba5d07f9f204\tests\core_standalone\pianoroll_keyboard_check.cpp:44)
+
+2/2 Test #520: core.pianoroll_keyboard_oracle ...***Failed  Required regular expression not found. Regex=[keyboard oracle: 768 values compared, 0 mismatches
+]  0.12 sec
+ERROR malformed line: '0 C3  0'
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.38 sec
+
+The following tests FAILED:
+	519 - core.pianoroll_keyboard (Failed)
+	520 - core.pianoroll_keyboard_oracle (Failed)
+ctest : Errors while running CTest
+At line:1 char:481
++ ... ct -Last 5; ctest --preset windows-msvc-release -R "core\.pianoroll_k ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

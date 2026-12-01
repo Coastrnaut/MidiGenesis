@@ -129,6 +129,7 @@ void LayeredRollWidget::setViewport(const Viewport& vp) {
     vp_.width = width();
     vp_.height = height();
     update();
+    emit viewportChanged();
 }
 
 void LayeredRollWidget::setTheme(const RenderTheme& theme) {
@@ -394,6 +395,7 @@ void LayeredRollWidget::paintEvent(QPaintEvent*) {
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {
     vp_.width = width();
     vp_.height = height();
+    emit viewportChanged();
 }
 
 }  // namespace mg::gui

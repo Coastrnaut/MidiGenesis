@@ -74,6 +74,8 @@ public:
     QListWidget* pickListWidget() const { return pickList_; }
 
 signals:
+    // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
+    void viewportChanged();
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
