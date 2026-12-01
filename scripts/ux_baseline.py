@@ -215,6 +215,11 @@ def render(base):
     L.append("- *KLM* is a keystroke-level-model **prediction** of expert, error-free human time (S430, S431), not a "
              "measurement. It adds operator times for the recorded gestures and one mental operator before each "
              "primary step; system waits are not included. S430 reports about 21% prediction error for single tasks.")
+    L.append("- Harness adjustments (not counted as user input): the offscreen platform does not hand activation back "
+             "to the studio window when a modal dialog closes, so the harness reactivates it before a shortcut, as a "
+             "desktop window manager would. In J2 N4 a synthetic double-click selected the chord cell but did not open "
+             "its editor, so the measured path is click the cell and type the new symbol (the first key opens the "
+             "editor), which the table also supports for people. File dialogs open in the run's output folder.")
     L.append("")
     L.append("## Environment")
     L.append("")
