@@ -366,6 +366,11 @@ them to be non-empty.
 | S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
+| S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
+| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353, MG-354 |
+| S772 | Naming Files, Paths, and Namespaces | official page | 2026-12-01 | MG-354 |
+| S773 | A better zip bomb | abstract | 2026-12-01 | MG-354 |
+| S774 | Recommendation for Password-Based Key Derivation: Part 1: Storage... | abstract | 2026-12-01 | MG-355 |
 | S780 | Keyboard accessibility - Windows apps | official page | 2026-12-01 | MG-539 |
 | S781 | Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2) | official page | 2026-12-01 | MG-539, MG-541 |
 | S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |

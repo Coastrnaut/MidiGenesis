@@ -1,0 +1,328 @@
+// Single-file archive container (MG-353): a stored-only ZIP subset. See include/midigenesis/workspace/archive_container.h.
+#include "midigenesis/workspace/archive_container.h"
+
+#include <algorithm>
+#include <array>
+#include <filesystem>
+#include <fstream>
+#include <system_error>
+
+#include "midigenesis/core/fs.h"
+
+namespace mg::ws {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+constexpr std::uint32_t kLocalSig = 0x04034b50u;
+constexpr std::uint32_t kCentralSig = 0x02014b50u;
+constexpr std::uint32_t kEndSig = 0x06054b50u;
+constexpr std::uint16_t kUtf8Flag = 0x0800u;
+constexpr std::uint16_t kDosDate = 0x0021u;  // 1980-01-01, fixed for reproducible bytes
+constexpr std::size_t kChunk = 1u << 20;
+constexpr std::uint64_t kMaxContainerBytes = 0xFFFFFFFFull;
+constexpr std::uint64_t kMaxCentralBytes = 4u << 20;
+
+const std::array<std::uint32_t, 256>& crcTable() {
+    static const std::array<std::uint32_t, 256> table = [] {
+        std::array<std::uint32_t, 256> t{};
+        for (std::uint32_t i = 0; i < 256; ++i) {
+            std::uint32_t c = i;
+            for (int k = 0; k < 8; ++k) c = (c & 1u) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            t[i] = c;
+        }
+        return t;
+    }();
+    return table;
+}
+
+void put16(std::string& out, std::uint16_t v) {
+    out.push_back(static_cast<char>(v & 0xff));
+    out.push_back(static_cast<char>((v >> 8) & 0xff));
+}
+void put32(std::string& out, std::uint32_t v) {
+    for (int i = 0; i < 4; ++i) out.push_back(static_cast<char>((v >> (8 * i)) & 0xff));
+}
+std::uint16_t get16(const unsigned char* p) { return static_cast<std::uint16_t>(p[0] | (p[1] << 8)); }
+std::uint32_t get32(const unsigned char* p) {
+    return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) | (static_cast<std::uint32_t>(p[2]) << 16) |
+           (static_cast<std::uint32_t>(p[3]) << 24);
+}
+
+struct Prepared {
+    std::string name;
+    std::uint32_t crc = 0;
+    std::uint64_t size = 0;
+    std::uint64_t offset = 0;
+};
+
+Status failStatus(const char* code, const std::string& message) { return Status::fail(code, message); }
+
+bool readAt(std::ifstream& in, std::uint64_t offset, unsigned char* buf, std::size_t n) {
+    in.clear();
+    in.seekg(static_cast<std::streamoff>(offset));
+    in.read(reinterpret_cast<char*>(buf), static_cast<std::streamsize>(n));
+    return static_cast<std::size_t>(in.gcount()) == n;
+}
+
+}  // namespace
+
+std::uint32_t crc32Update(std::uint32_t crc, const unsigned char* data, std::size_t size) {
+    const auto& t = crcTable();
+    std::uint32_t c = crc ^ 0xFFFFFFFFu;
+    for (std::size_t i = 0; i < size; ++i) c = t[(c ^ data[i]) & 0xffu] ^ (c >> 8);
+    return c ^ 0xFFFFFFFFu;
+}
+
+Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries) {
+    const fs::path out = pathFromUtf8(target);
+    std::error_code ec;
+    if (fs::exists(out, ec) || fs::is_symlink(out, ec)) return failStatus("ws.archive.exists", "the archive file already exists; nothing is overwritten");
+    // Pass 1: sizes and CRC-32 of every entry.
+    std::vector<Prepared> prepared;
+    std::vector<char> buf(kChunk);
+    std::uint64_t total = 22;
+    for (const auto& e : entries) {
+        Prepared p;
+        p.name = e.name;
+        if (e.name.empty() || e.name.size() > 0xFFFF) return failStatus("ws.archive.io", "an entry name is empty or too long");
+        if (e.filePath.empty()) {
+            p.crc = crc32Update(0, reinterpret_cast<const unsigned char*>(e.bytes.data()), e.bytes.size());
+            p.size = e.bytes.size();
+        } else {
+            std::ifstream in(pathFromUtf8(e.filePath), std::ios::binary);
+            if (!in) return failStatus("ws.archive.io", "an archive source file cannot be read");
+            while (in) {
+                in.read(buf.data(), static_cast<std::streamsize>(buf.size()));
+                const auto n = static_cast<std::size_t>(in.gcount());
+                p.crc = crc32Update(p.crc, reinterpret_cast<const unsigned char*>(buf.data()), n);
+                p.size += n;
+            }
+            if (in.bad()) return failStatus("ws.archive.io", "an archive source file could not be read completely");
+        }
+        total += 30 + 46 + 2 * static_cast<std::uint64_t>(p.name.size()) + p.size;
+        prepared.push_back(std::move(p));
+    }
+    if (total > kMaxContainerBytes) return failStatus("ws.archive.too_large", "the archive would exceed 4 GiB");
+    std::ofstream o(out, std::ios::binary | std::ios::trunc);
+    if (!o) return failStatus("ws.archive.io", "the archive file cannot be created");
+    std::uint64_t pos = 0;
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        auto& p = prepared[i];
+        p.offset = pos;
+        std::string h;
+        put32(h, kLocalSig);
+        put16(h, 10);
+        put16(h, kUtf8Flag);
+        put16(h, 0);
+        put16(h, 0);
+        put16(h, kDosDate);
+        put32(h, p.crc);
+        put32(h, static_cast<std::uint32_t>(p.size));
+        put32(h, static_cast<std::uint32_t>(p.size));
+        put16(h, static_cast<std::uint16_t>(p.name.size()));
+        put16(h, 0);
+        h += p.name;
+        o.write(h.data(), static_cast<std::streamsize>(h.size()));
+        pos += h.size();
+        // Pass 2: the data, re-checked against pass 1 (a source changing in between is refused).
+        std::uint32_t crc = 0;
+        std::uint64_t n = 0;
+        if (entries[i].filePath.empty()) {
+            o.write(entries[i].bytes.data(), static_cast<std::streamsize>(entries[i].bytes.size()));
+            crc = p.crc;
+            n = p.size;
+        } else {
+            std::ifstream in(pathFromUtf8(entries[i].filePath), std::ios::binary);
+            while (in) {
+                in.read(buf.data(), static_cast<std::streamsize>(buf.size()));
+                const auto got = static_cast<std::size_t>(in.gcount());
+                crc = crc32Update(crc, reinterpret_cast<const unsigned char*>(buf.data()), got);
+                n += got;
+                o.write(buf.data(), static_cast<std::streamsize>(got));
+            }
+        }
+        if (crc != p.crc || n != p.size) {
+            o.close();
+            fs::remove(out, ec);
+            return failStatus("ws.archive.io", "an archive source file changed while it was written");
+        }
+        pos += n;
+    }
+    const std::uint64_t cdOffset = pos;
+    std::string cd;
+    for (const auto& p : prepared) {
+        put32(cd, kCentralSig);
+        put16(cd, 20);  // made by: MS-DOS host, version 2.0
+        put16(cd, 10);
+        put16(cd, kUtf8Flag);
+        put16(cd, 0);
+        put16(cd, 0);
+        put16(cd, kDosDate);
+        put32(cd, p.crc);
+        put32(cd, static_cast<std::uint32_t>(p.size));
+        put32(cd, static_cast<std::uint32_t>(p.size));
+        put16(cd, static_cast<std::uint16_t>(p.name.size()));
+        put16(cd, 0);
+        put16(cd, 0);
+        put16(cd, 0);
+        put16(cd, 0);
+        put32(cd, 0);
+        put32(cd, static_cast<std::uint32_t>(p.offset));
+        cd += p.name;
+    }
+    put32(cd, kEndSig);
+    put16(cd, 0);
+    put16(cd, 0);
+    put16(cd, static_cast<std::uint16_t>(prepared.size()));
+    put16(cd, static_cast<std::uint16_t>(prepared.size()));
+    put32(cd, static_cast<std::uint32_t>(cd.size() - 0));  // patched below
+    put32(cd, static_cast<std::uint32_t>(cdOffset));
+    put16(cd, 0);
+    // Central directory size excludes the end record (22 bytes).
+    const std::uint32_t cdSize = static_cast<std::uint32_t>(cd.size() - 22);
+    for (int i = 0; i < 4; ++i) cd[cd.size() - 22 + 12 + i] = static_cast<char>((cdSize >> (8 * i)) & 0xff);
+    o.write(cd.data(), static_cast<std::streamsize>(cd.size()));
+    o.flush();
+    if (!o) {
+        o.close();
+        fs::remove(out, ec);
+        return failStatus("ws.archive.io", "the archive file could not be written completely");
+    }
+    return okStatus();
+}
+
+Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& path, const ContainerLimits& limits) {
+    using R = Result<std::vector<ContainerEntry>>;
+    const auto bad = [](const std::string& m) { return R::fail("ws.archive.format", m); };
+    std::error_code ec;
+    const fs::path p = pathFromUtf8(path);
+    if (fs::is_symlink(p, ec) || !fs::is_regular_file(p, ec)) return bad("the archive is not a regular file");
+    const std::uint64_t size = fs::file_size(p, ec);
+    if (ec) return bad("the archive cannot be read");
+    if (size > limits.maxArchiveBytes || size > kMaxContainerBytes) return R::fail("ws.archive.limit", "the archive is larger than the import limit");
+    if (size < 22) return bad("the archive is too short");
+    std::ifstream in(p, std::ios::binary);
+    if (!in) return bad("the archive cannot be opened");
+    // End of central directory: at the very end, or followed only by its declared comment.
+    const std::uint64_t tailLen = std::min<std::uint64_t>(size, 22 + 0xFFFF);
+    std::vector<unsigned char> tail(static_cast<std::size_t>(tailLen));
+    if (!readAt(in, size - tailLen, tail.data(), tail.size())) return bad("the archive cannot be read");
+    std::size_t eocd = std::string::npos;
+    for (std::size_t i = tail.size() - 22 + 1; i-- > 0;) {
+        if (get32(&tail[i]) == kEndSig && i + 22 + get16(&tail[i + 20]) == tail.size()) {
+            eocd = i;
+            break;
+        }
+    }
+    if (eocd == std::string::npos) return bad("the archive has no valid end record");
+    const unsigned char* e = &tail[eocd];
+    if (get16(e + 4) != 0 || get16(e + 6) != 0 || get16(e + 8) != get16(e + 10)) return bad("multi-part archives are not supported");
+    const std::size_t count = get16(e + 10);
+    const std::uint64_t cdSize = get32(e + 12), cdOffset = get32(e + 16);
+    const std::uint64_t eocdOffset = size - tailLen + eocd;
+    if (count == 0) return bad("the archive is empty");
+    if (count > limits.maxEntries) return R::fail("ws.archive.limit", "the archive has too many entries");
+    if (cdSize > kMaxCentralBytes || cdOffset + cdSize != eocdOffset) return bad("the archive directory is inconsistent");
+    std::vector<unsigned char> cd(static_cast<std::size_t>(cdSize));
+    if (!readAt(in, cdOffset, cd.data(), cd.size())) return bad("the archive directory cannot be read");
+    std::vector<ContainerEntry> out;
+    std::size_t at = 0;
+    for (std::size_t i = 0; i < count; ++i) {
+        if (at + 46 > cd.size() || get32(&cd[at]) != kCentralSig) return bad("the archive directory is malformed");
+        const unsigned char* c = &cd[at];
+        ContainerEntry en;
+        en.versionMadeBy = get16(c + 4);
+        en.versionNeeded = get16(c + 6);
+        en.flags = get16(c + 8);
+        en.method = get16(c + 10);
+        en.crc32 = get32(c + 16);
+        en.compressedSize = get32(c + 20);
+        en.uncompressedSize = get32(c + 24);
+        const std::size_t nameLen = get16(c + 28), extraLen = get16(c + 30), commentLen = get16(c + 32);
+        if (get16(c + 34) != 0) return bad("multi-part archives are not supported");
+        en.externalAttributes = get32(c + 38);
+        en.localHeaderOffset = get32(c + 42);
+        if (at + 46 + nameLen + extraLen + commentLen > cd.size()) return bad("the archive directory is malformed");
+        if (nameLen > limits.maxNameBytes) return R::fail("ws.archive.limit", "an entry name is too long");
+        en.name.assign(reinterpret_cast<const char*>(c + 46), nameLen);
+        at += 46 + nameLen + extraLen + commentLen;
+        // Local header: must agree with the central record.
+        unsigned char lh[30];
+        if (en.localHeaderOffset + 30 > cdOffset || !readAt(in, en.localHeaderOffset, lh, 30) || get32(lh) != kLocalSig)
+            return bad("an entry's local header is missing");
+        const std::size_t lName = get16(lh + 26), lExtra = get16(lh + 28);
+        std::string localName(lName, '\0');
+        if (lName && !readAt(in, en.localHeaderOffset + 30, reinterpret_cast<unsigned char*>(localName.data()), lName))
+            return bad("an entry's local header is truncated");
+        en.dataOffset = en.localHeaderOffset + 30 + lName + lExtra;
+        en.localMatchesCentral = localName == en.name && get16(lh + 6) == en.flags && get16(lh + 8) == en.method &&
+                                 get32(lh + 14) == en.crc32 && get32(lh + 18) == en.compressedSize &&
+                                 get32(lh + 22) == en.uncompressedSize;
+        if (en.dataOffset + en.compressedSize > cdOffset) return bad("an entry's data runs past the archive directory");
+        out.push_back(std::move(en));
+    }
+    if (at != cd.size()) return bad("the archive directory has trailing bytes");
+    // Entries must not overlap (overlapping entries let a small file expand into many large ones).
+    std::vector<const ContainerEntry*> byOffset;
+    for (const auto& x : out) byOffset.push_back(&x);
+    std::sort(byOffset.begin(), byOffset.end(), [](auto a, auto b) { return a->localHeaderOffset < b->localHeaderOffset; });
+    for (std::size_t i = 1; i < byOffset.size(); ++i)
+        if (byOffset[i - 1]->dataOffset + byOffset[i - 1]->compressedSize > byOffset[i]->localHeaderOffset)
+            return bad("archive entries overlap");
+    return out;
+}
+
+Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target) {
+    if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize)
+        return failStatus("ws.archive.method", "only stored archive entries are supported");
+    const fs::path t = pathFromUtf8(target);
+    std::error_code ec;
+    if (fs::exists(t, ec) || fs::is_symlink(t, ec)) return failStatus("ws.archive.exists", "an extracted file already exists; nothing is overwritten");
+    std::ifstream in(pathFromUtf8(path), std::ios::binary);
+    if (!in) return failStatus("ws.archive.io", "the archive cannot be opened");
+    in.seekg(static_cast<std::streamoff>(entry.dataOffset));
+    std::ofstream o(t, std::ios::binary | std::ios::trunc);
+    if (!o) return failStatus("ws.archive.io", "an extracted file cannot be created");
+    std::vector<char> buf(kChunk);
+    std::uint64_t left = entry.uncompressedSize;
+    std::uint32_t crc = 0;
+    while (left > 0) {
+        const auto want = static_cast<std::size_t>(std::min<std::uint64_t>(left, buf.size()));
+        in.read(buf.data(), static_cast<std::streamsize>(want));
+        const auto got = static_cast<std::size_t>(in.gcount());
+        if (got != want) {
+            o.close();
+            fs::remove(t, ec);
+            return failStatus("ws.archive.io", "an archive entry is truncated");
+        }
+        crc = crc32Update(crc, reinterpret_cast<const unsigned char*>(buf.data()), got);
+        o.write(buf.data(), static_cast<std::streamsize>(got));
+        left -= got;
+    }
+    o.flush();
+    const bool written = static_cast<bool>(o);
+    o.close();
+    if (!written || crc != entry.crc32) {
+        fs::remove(t, ec);
+        return failStatus(written ? "ws.archive.crc" : "ws.archive.io",
+                          written ? "an archive entry does not match its checksum" : "an extracted file could not be written");
+    }
+    return okStatus();
+}
+
+Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit) {
+    using R = Result<std::string>;
+    if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize) return R::fail("ws.archive.method", "only stored archive entries are supported");
+    if (entry.uncompressedSize > limit) return R::fail("ws.archive.limit", "an archive entry is larger than allowed");
+    std::ifstream in(pathFromUtf8(path), std::ios::binary);
+    std::string data(static_cast<std::size_t>(entry.uncompressedSize), '\0');
+    if (!in || !readAt(in, entry.dataOffset, reinterpret_cast<unsigned char*>(data.data()), data.size()))
+        return R::fail("ws.archive.io", "an archive entry cannot be read");
+    if (crc32Update(0, reinterpret_cast<const unsigned char*>(data.data()), data.size()) != entry.crc32)
+        return R::fail("ws.archive.crc", "an archive entry does not match its checksum");
+    return data;
+}
+
+}  // namespace mg::ws
