@@ -2392,6 +2392,78 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-488
 
 
+**S439** OWASP Gen AI Security Project (2025). *LLM01:2025 Prompt Injection*. OWASP Top 10 for LLM Applications 2025 (genai.owasp.org). No DOI; <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-489 research)).
+
+- Claim (Prevention and Mitigation Strategies 1-7): Mitigations include constraining model behaviour, defining and validating output formats with deterministic code, input and output filtering, least privilege (privileged functions handled in code, not by the model), human approval for high-risk actions, segregating and labelling untrusted content, and adversarial testing; no method is fully foolproof.
+- Limitations / opposing findings: Generic guidance without measured effectiveness; string filters are bypassable, so MidiGenesis treats them as one layer behind schema validation, tool allowlists, locks and user approval.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Denying malformed, oversized, unexpected-tool and injection-marked responses before they reach musical code keeps a compromised or confused model from acting beyond proposing music for user review.
+- Alternatives: Trust strict tool use and structured outputs alone (rejected: local models do not enforce schemas); an LLM-based injection classifier (rejected: needs another model call and is itself fallible).
+- Test: tests/unit/test_response_isolation.cpp injectionDenied, unexpectedToolDenied.
+- Decision: MG-489: all model text and tool arguments are untrusted data; deterministic bounded schema plus semantic validation; tools allowed only when offered in the request; injection markers in tool arguments and structured output are denied; nothing a model returns can change approvals, locks or provider settings.
+- Informs: MG-489
+
+
+**S440** OWASP Gen AI Security Project (2025). *LLM05:2025 Improper Output Handling*. OWASP Top 10 for LLM Applications 2025 (genai.owasp.org). No DOI; <https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-489 research)).
+
+- Claim (Prevention and Mitigation Strategies (zero-trust approach, validation, encoding, monitoring)): Model output should be treated with zero trust, like input from any user: validated and sanitized before it reaches backend functions, encoded for its context, and monitored for anomalous patterns.
+- Limitations / opposing findings: Web-oriented examples (XSS, SQL); MidiGenesis has no web or SQL sink for model text, so encoding items map to escaping in UI display and the musical validators.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: A single validating layer that every outbound path shares makes output handling uniform across Claude, local Qwen and future providers.
+- Alternatives: Validate in each consumer (rejected: easy to forget a path).
+- Test: tests/unit/test_response_isolation.cpp oversizedDenied, controlCharactersDenied; tests/qt/test_response_isolation_chain.cpp.
+- Decision: MG-489: the outermost chain layer validates every response (size, shape, tool allowlist, schema, control and bidirectional-override characters) and returns a typed failure instead of the content; denials are audited by code only.
+- Informs: MG-489
+
+
+**S441** Anthropic (living document). *Mitigate jailbreaks and prompt injections*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-488/MG-489 research)).
+
+- Claim (Sections 'Jailbreaks and direct prompt injection', 'Indirect prompt injection'): Distinguishes direct from indirect prompt injection; recommends delivering untrusted content in tool results or JSON-encoded, stating in the system prompt that such content is data, limiting access to sensitive data and actions (least privilege), screening tool outputs, and red-teaming with injected content.
+- Limitations / opposing findings: Vendor guidance written for Claude; the screening pattern needs an extra model call, which MidiGenesis does not make; local models may behave differently.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Least privilege plus JSON-encoded context limits what a successful injection could reach or cause.
+- Alternatives: Model-based screening call before each use (rejected: extra cost and latency, not deterministic).
+- Test: tests/unit/test_context_minimization.cpp; tests/unit/test_response_isolation.cpp.
+- Decision: MG-488: user-authored names and summaries are shared JSON-encoded and only when opted in; secrets and file access are never available to the model. MG-489: model output is screened deterministically and treated as data, never as instructions.
+- Informs: MG-488, MG-489
+
+
+**S442** Anthropic (living document). *Define tools*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-489 research)).
+
+- Claim (Sections 'Specifying client tools', 'Controlling Claude's output', 'Model responses with tools'): Client tools are declared in the request's tools parameter with a name (letters, digits, underscore, hyphen, 1-128 characters), description and JSON Schema input_schema; responses carry tool_use blocks with id, name and input; strict tool use can guarantee schema-valid inputs; the application should treat accompanying assistant text like any generated text and not rely on its formatting.
+- Limitations / opposing findings: Describes the Claude API only; OpenAI-compatible local servers may not enforce schemas, which is why MidiGenesis validates every tool call itself.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: The offered tool list is the allowlist; a call outside it is either a model error or an injection and must never run.
+- Alternatives: Accept any registered MidiGenesis tool even if not offered (rejected: widens privilege beyond the task).
+- Test: tests/unit/test_response_isolation.cpp unexpectedToolDenied, toolSchemaViolationDenied.
+- Decision: MG-489: a tool call is accepted only when its name was offered in the same request and its input validates against that tool's schema; anything else is denied before musical code sees it.
+- Informs: MG-489
+
+
+**S443** T. Bray (Ed.), IETF (2017). *The JavaScript Object Notation (JSON) Data Interchange Format (RFC 8259)*. IETF RFC 8259 / STD 90. DOI 10.17487/RFC8259; <https://www.rfc-editor.org/rfc/rfc8259>. Accessed 2026-11-30; verification: full text (One read-only page fetch on 2026-11-30 (MG-489 research); sections 4, 8.1 and 9 were read).
+
+- Claim (Sections 4 (Objects), 8.1 (Character Encoding), 9 (Parsers)): Implementations may limit the size of texts, nesting depth, number range and string length (section 9); duplicate object names make behaviour unpredictable (section 4); JSON exchanged between systems must be UTF-8 (section 8.1).
+- Limitations / opposing findings: Defines the format, not security policy; the concrete limits are MidiGenesis design choices.
+- Provenance / licence: IETF RFC; paraphrased.
+- Design hypothesis: Bounded parsing prevents oversized or deeply nested model output from exhausting memory or confusing downstream code.
+- Alternatives: Unbounded parsing (rejected: denial of service by an oversized answer).
+- Test: tests/unit/test_response_isolation.cpp oversizedDenied, depthDenied.
+- Decision: MG-489: response isolation enforces explicit limits on text size, tool-argument size, nesting depth, string length and array length, and rejects invalid UTF-8.
+- Informs: MG-489
+
+
+**S444** A. Wright, H. Andrews, B. Hutton (Eds.) (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON (draft 2020-12)*. json-schema.org (draft-bhutton-json-schema-validation-01). No DOI; <https://json-schema.org/draft/2020-12/json-schema-validation>. Accessed 2026-11-30; verification: full text (One read-only page fetch on 2026-11-30 (MG-489 research)).
+
+- Claim (Sections 6.1-6.5): Defines bounding keywords such as maxLength (6.3.1), maxItems (6.4.1), maxProperties (6.5.1) and maximum (6.2.2), plus enum (6.1.2) and required (6.5.3); additionalProperties lives in the core specification.
+- Limitations / opposing findings: MidiGenesis implements a documented subset of the vocabulary (MG-173 validator); unsupported keywords are refused by the provider schema check rather than ignored.
+- Provenance / licence: Specification text paraphrased; nothing copied.
+- Design hypothesis: Schema bounds plus global isolation limits make every accepted value finite and of the expected shape.
+- Alternatives: Trust provider-side strict mode (rejected: not available on every provider).
+- Test: tests/unit/test_response_isolation.cpp toolSchemaViolationDenied, structuredOutputValidated.
+- Decision: MG-489: tool inputs and structured outputs are validated against the offered schema with the existing bounded validator, after the isolation size and depth limits.
+- Informs: MG-489
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2591,7 +2663,8 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-314 | S430, S431, S432, S433, S434 |
 | MG-486 | S435 |
 | MG-487 | S436, S437 |
-| MG-488 | S438, S437 |
+| MG-488 | S438, S437, S441 |
+| MG-489 | S439, S440, S441, S442, S443, S444 |
 
 ## Excluded candidates (not counted)
 
