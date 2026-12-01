@@ -82,7 +82,7 @@ LibraryIndex rebuildLibrary(const std::vector<WorkspaceSighting>& sightings, con
 
 enum class ResolveKind { Found, Moved, Ambiguous, Missing, Unknown };
 std::string_view resolveKindName(ResolveKind k);  // found | moved | ambiguous | missing | unknown
-struct Resolution {
+struct LibraryResolution {
     ResolveKind kind = ResolveKind::Unknown;
     std::string path;                     // found or moved
     std::vector<std::string> candidates;  // ambiguous
@@ -92,7 +92,7 @@ struct Resolution {
 // Identity of the workspace at a location, or nullopt (none, unreadable).
 using IdAtPath = std::function<std::optional<WorkspaceId>(const std::string& path)>;
 // Moved updates the entry (location, state ok). Never returns a location holding another identity.
-Resolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, const IdAtPath& idAtPath,
+LibraryResolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, const IdAtPath& idAtPath,
                             const std::vector<WorkspaceSighting>& sightings);
 
 void recordOpened(LibraryIndex& idx, const WorkspaceSighting& s, UtcTime when);
