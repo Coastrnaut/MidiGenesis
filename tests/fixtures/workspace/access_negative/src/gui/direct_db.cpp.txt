@@ -1,0 +1,6 @@
+// MG-322 negative fixture (never compiled): a GUI source writing the workspace database directly.
+// scripts/workspace_access_check.py --root tests/fixtures/workspace/access_negative must fail on it.
+void saveNoteDirectly() {
+    QSqlQuery q(QSqlDatabase::database("workspace"));
+    q.exec("UPDATE revisions SET reason = 'x'");
+}
