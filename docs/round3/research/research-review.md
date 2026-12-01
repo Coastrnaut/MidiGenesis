@@ -303,6 +303,8 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
+| S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
 
 ## URL equivalences
 

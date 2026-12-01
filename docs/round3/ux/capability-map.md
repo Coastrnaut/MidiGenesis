@@ -548,6 +548,14 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `transportKey` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Key at the playhead (read-only) |
 | `transportMeter` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Meter at the playhead (read-only) |
 | `transportState` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Playing, Paused or Stopped; notes stale audio |
+| `projectHeader` | control | Studio 2.0 shell header, row above the workspace tabs | Global | Both | Always visible in every workspace | 0 | MG-397 song, branch, revision, save state, drafts, providers; derived, stores nothing |
+| `headerSong` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Song title (elided at 40 characters; full title in tooltip and spoken name) |
+| `headerBranch` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Branch with "accepted" or "draft" as text |
+| `headerRevision` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Last committed revision; never an unsaved state |
+| `headerSaveState` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Saved - revision N / Not saved / Saving... / Save failed / Read-only; Saved only after a commit |
+| `headerRetrySave` | control | Studio 2.0 project header | Global | Both | Shown only while saving has failed; also Edit > Retry save | 1 | Same command as Edit > Retry save |
+| `headerDrafts` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | MG-343 draft checkpoints (time or failure); never a version |
+| `headerProviders` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Offline or provider kinds in use and provider jobs running; contacts nothing |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

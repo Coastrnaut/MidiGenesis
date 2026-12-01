@@ -9595,6 +9595,56 @@
       "informs": [
         "MG-396"
       ]
+    },
+    {
+      "id": "S720",
+      "category": "hci",
+      "title": "Visibility of System Status (Usability Heuristic #1)",
+      "authors": "Aurora Harley, Nielsen Norman Group",
+      "year": "2018",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/visibility-system-status/",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-397 research)",
+      "claim": "Keeping people informed of the system's current state lets them choose their next step and know whether an action took effect; feedback should be immediate; hiding or silently changing state erodes trust, and changes caused by external events or time should be explained.",
+      "locator": "Sections Knowledge Is Power; Appropriate Feedback; Communication Creates Trust",
+      "method": "Practitioner article with examples; not an empirical study.",
+      "limitations": "Heuristic guidance with consumer web examples; no measurement for desktop music software.",
+      "provenance_license": "Paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An always-visible header naming the saved revision, the save state and the providers in use lets the musician know whether work is safe without opening a panel.",
+      "alternatives": "Status bar only; a dialog after each save; no indicator.",
+      "test": "core.shell_header; test_project_header",
+      "decision": "MG-397: the Studio 2.0 header shows song, branch (accepted or draft), revision, save state, draft checkpoints and provider status as text, refreshed on every change.",
+      "informs": [
+        "MG-397"
+      ]
+    },
+    {
+      "id": "S721",
+      "category": "hci",
+      "title": "Status Bars (Design basics), Windows app design guidelines",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2020-10-20; written for Windows 7)",
+      "venue": "Microsoft Learn, Win32 UX guide",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-397 research)",
+      "claim": "Status bars are easily overlooked and must not carry crucial information; critical status that needs action belongs in the primary window; status text should be concise sentence fragments, in-progress labels use a gerund with an ellipsis, colour or emphasis should not be the cue, and unlabeled icons need tooltips.",
+      "locator": "Design concepts; Guidelines: Presentation, Icons; Text",
+      "method": "Platform design guideline.",
+      "limitations": "Written for Windows 7; the page says presentation examples are dated; guidance, not evidence of usability.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "A save failure is crucial, so it appears in the window header with a retry action rather than only in the status bar; labels stay short text with tooltips.",
+      "alternatives": "Keep only the MG-342 status-bar badge; icon-only badges.",
+      "test": "core.shell_header (labels, Saving..., tooltips); test_project_header (retry action visible only on failure)",
+      "decision": "MG-397: short text labels with complete tooltips and spoken names, \"Saving...\" while writing, Retry save in the header when saving failed; the classic status-bar badge stays.",
+      "informs": [
+        "MG-397"
+      ]
     }
   ],
   "feature_map": {
@@ -11574,6 +11624,12 @@
       "sources": [
         "S678",
         "S679"
+      ]
+    },
+    "MG-397": {
+      "sources": [
+        "S720",
+        "S721"
       ]
     }
   },

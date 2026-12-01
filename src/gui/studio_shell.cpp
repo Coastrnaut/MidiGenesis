@@ -1,4 +1,5 @@
 #include "studio_shell.h"
+#include "project_header_bar.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -136,7 +137,15 @@ void StudioShell::buildHeader() {
     header_ = new QWidget(central_);
     header_->setObjectName(QStringLiteral("shellHeader"));
     header_->setAccessibleName(tr("Studio header"));
-    auto* row = new QHBoxLayout(header_);
+    auto* column = new QVBoxLayout(header_);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    // MG-397: song, branch, revision, save state, drafts and providers above the workspace tabs.
+    projectHeader_ = new ProjectHeaderBar(w_, header_);
+    column->addWidget(projectHeader_);
+    auto* rowHost = new QWidget(header_);
+    column->addWidget(rowHost);
+    auto* row = new QHBoxLayout(rowHost);
     row->setContentsMargins(6, 4, 6, 0);
     tabs_ = new QTabBar(header_);
     tabs_->setObjectName(QStringLiteral("workspaceTabs"));

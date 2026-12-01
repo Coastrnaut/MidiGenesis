@@ -4,6 +4,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <set>
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/consent.h"
@@ -191,6 +192,12 @@ public:
     // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
     void openTranscriptControls();
 
+    // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
+    int providerJobsActive() const;
+
+signals:
+    void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
+
 protected:
     void closeEvent(QCloseEvent* e) override;
     bool focusNextPrevChild(bool next) override;  // MG-528
@@ -261,6 +268,9 @@ private:
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     void indexInLibrary(const QString& path, const QString& status);
     int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
+    // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
+    int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
+    std::set<int> providerJobs_;
     QStringList enabledExtensionIds();
     void build();
     void buildMenus();

@@ -812,6 +812,27 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     return id;
 }
 
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+    const int id = startComposeJob(name, std::move(fn));
+    providerJobs_.insert(id);
+    connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
+        if (jid != id) return;
+        providerJobs_.erase(id);
+        emit providerJobsChanged();
+    });
+    emit providerJobsChanged();
+    return id;
+}
+
+int MainWindow::providerJobsActive() const {
+    int n = 0;
+    for (int id : providerJobs_) {
+        const QString s = jobs_->state(id);
+        if (s == QLatin1String("queued") || s == QLatin1String("running")) ++n;
+    }
+    return n;
+}
+
 int MainWindow::composeAsync(const gen::ComposeRequest& req) {
     return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req](JobContext) -> Result<Composition> {
         auto c = gen::composeSong(req);
@@ -867,7 +888,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -936,7 +957,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;

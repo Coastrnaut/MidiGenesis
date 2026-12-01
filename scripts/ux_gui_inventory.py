@@ -34,6 +34,7 @@ HELPERS = [
     ("studio_shell.cpp", "shellDock", 3, "dock"),      # MG-395 Studio 2.0 shell arrangement docks
     ("global_transport_bar.cpp", "button", 1, "control"),        # MG-396 transport buttons
     ("global_transport_bar.cpp", "readoutLabel", 1, "control"),  # MG-396 transport readouts
+    ("project_header_bar.cpp", "makeLabel", 1, "control"),       # MG-397 project header labels
 ]
 # Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
 KNOWN_DYNAMIC = {
@@ -53,6 +54,7 @@ KNOWN_DYNAMIC = {
     ("provider_studio.cpp", "w->setObjectName(objectName);"),
     ("studio_shell.cpp", "a->setObjectName(QString::fromLatin1(name));"),  # MG-393 shellAction() helper body
     ("studio_shell.cpp", "d->setObjectName(QString::fromLatin1(name));"),  # MG-395 shellDock() helper body
+    ("project_header_bar.cpp", "l->setObjectName(QString::fromLatin1(objectName));"),  # MG-397 makeLabel() helper body
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
 }

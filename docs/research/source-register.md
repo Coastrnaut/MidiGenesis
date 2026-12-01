@@ -4113,6 +4113,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
 - Informs: MG-396
 
+### Round 3 Studio 2.0 shell header, inspector, docks, notifications and palette sources (MG-397..MG-401)
+
+**S720** Aurora Harley, Nielsen Norman Group (2018). *Visibility of System Status (Usability Heuristic #1)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/visibility-system-status/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Sections Knowledge Is Power; Appropriate Feedback; Communication Creates Trust): Keeping people informed of the system's current state lets them choose their next step and know whether an action took effect; feedback should be immediate; hiding or silently changing state erodes trust, and changes caused by external events or time should be explained.
+- Limitations / opposing findings: Heuristic guidance with consumer web examples; no measurement for desktop music software.
+- Provenance / licence: Paraphrased; nothing copied or committed.
+- Design hypothesis: An always-visible header naming the saved revision, the save state and the providers in use lets the musician know whether work is safe without opening a panel.
+- Alternatives: Status bar only; a dialog after each save; no indicator.
+- Test: core.shell_header; test_project_header
+- Decision: MG-397: the Studio 2.0 header shows song, branch (accepted or draft), revision, save state, draft checkpoints and provider status as text, refreshed on every change.
+- Informs: MG-397
+
+**S721** Microsoft (living document (page dated 2020-10-20; written for Windows 7)). *Status Bars (Design basics), Windows app design guidelines*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Design concepts; Guidelines: Presentation, Icons; Text): Status bars are easily overlooked and must not carry crucial information; critical status that needs action belongs in the primary window; status text should be concise sentence fragments, in-progress labels use a gerund with an ellipsis, colour or emphasis should not be the cue, and unlabeled icons need tooltips.
+- Limitations / opposing findings: Written for Windows 7; the page says presentation examples are dated; guidance, not evidence of usability.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: A save failure is crucial, so it appears in the window header with a retry action rather than only in the status bar; labels stay short text with tooltips.
+- Alternatives: Keep only the MG-342 status-bar badge; icon-only badges.
+- Test: core.shell_header (labels, Saving..., tooltips); test_project_header (retry action visible only on failure)
+- Decision: MG-397: short text labels with complete tooltips and spoken names, "Saving..." while writing, Retry save in the header when saving failed; the classic status-bar badge stays.
+- Informs: MG-397
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4349,6 +4373,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-397 | S720, S721 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
