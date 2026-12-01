@@ -47,3 +47,11 @@ target_link_libraries(timeline_navigation_check PRIVATE mg_core)
 mg_apply_flags(timeline_navigation_check)
 add_test(NAME core.timeline_navigation COMMAND timeline_navigation_check)
 set_tests_properties(core.timeline_navigation PROPERTIES PASS_REGULAR_EXPRESSION "timeline_navigation_check: OK" TIMEOUT 300)
+
+# MG-532: noncolour cues - catalogue of lock, proposal and layer states per surface with 0 colour-only pairs in all
+# themes, planted duplicate detected, timeline clip/marker outlines from the catalogue, cue board geometry.
+add_executable(noncolor_cues_check core_standalone/noncolor_cues_check.cpp)
+target_link_libraries(noncolor_cues_check PRIVATE mg_core)
+mg_apply_flags(noncolor_cues_check)
+add_test(NAME core.noncolor_cues COMMAND noncolor_cues_check)
+set_tests_properties(core.noncolor_cues PROPERTIES PASS_REGULAR_EXPRESSION "noncolor_cues_check: OK" TIMEOUT 120)

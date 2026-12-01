@@ -1,6 +1,8 @@
 // MG-444 agent overlay panel.
 #include "agent_overlay_panel.h"
 
+#include "midigenesis/arrange/accessible_arrangement.h"
+
 #include "accessible_naming.h"
 
 #include <QHBoxLayout>
@@ -88,6 +90,8 @@ void AgentOverlayPanel::rebuildGrid() {
         rowTrack_.push_back(-2);
     for (int s = 0; s < int(c.sections.size()); ++s) colSection_.push_back(s);
     colSection_.push_back(-1);
+    auto built = tl::Timeline::build(c);
+    const tl::Timeline* timeline = built.ok() ? &built.value() : nullptr;
     const QSignalBlocker b(grid_);
     grid_->clear();
     grid_->setRowCount(int(rowTrack_.size()));
@@ -101,9 +105,12 @@ void AgentOverlayPanel::rebuildGrid() {
         for (int col = 0; col < grid_->columnCount(); ++col) {
             const auto* cell = overlay_.cellAt(rowTrack_[std::size_t(r)], colSection_[std::size_t(col)]);
             auto* it = new QTableWidgetItem(cell ? q(overlay_.cellText(*cell)) : QString());
-            it->setData(Qt::AccessibleTextRole, cell ? q(overlay_.cellText(*cell)) : tr("no AI work"));
+            it->setData(Qt::AccessibleTextRole, spokenCell(rowTrack_[std::size_t(r)], colSection_[std::size_t(col)], timeline));
             grid_->setItem(r, col, it);
         }
+    // MG-531: the whole arrangement as text, read with the grid's description.
+    listing_ = timeline ? arrangementListingText(*timeline) : QString();
+    grid_->setAccessibleDescription(listing_);
     unscoped_->clear();
     for (auto i : overlay_.unscoped) {
         const auto& it = overlay_.items[i];
@@ -112,6 +119,26 @@ void AgentOverlayPanel::rebuildGrid() {
                                     it.note.empty() ? QString() : QStringLiteral(" (") + q(it.note) + QStringLiteral(")")));
     }
     detail_->clear();
+}
+
+QString AgentOverlayPanel::arrangementListingText(const tl::Timeline& timeline) const {
+    const bool workspace = doc_->workspaceService() != nullptr;
+    return q(arrange::arrangementListing(doc_->comp(), timeline, workspace ? &overlay_ : nullptr));
+}
+
+// MG-531: a cell is spoken with its track, section and bars and the recorded work (stored status words only).
+QString AgentOverlayPanel::spokenCell(int track, int section, const tl::Timeline* timeline) const {
+    const Composition& c = doc_->comp();
+    const bool workspace = doc_->workspaceService() != nullptr;
+    const auto* cell = overlay_.cellAt(track, section);
+    if (track >= 0 && section >= 0 && timeline)
+        return q(arrange::cellStatusText(c, *timeline, c.tracks[std::size_t(track)].id, std::size_t(section), workspace ? &overlay_ : nullptr));
+    const QString row = track >= 0 ? q(c.tracks[std::size_t(track)].name) : track == -1 ? tr("Harmony") : tr("New tracks");
+    const QString col = section >= 0 ? q(c.sections[std::size_t(section)].label) : tr("outside sections");
+    const QString work = !workspace ? QString::fromLatin1(arrange::kNoOverlayText)
+                         : cell     ? q(overlay_.cellText(*cell))
+                                    : QString::fromLatin1(arrange::kNoWorkText);
+    return tr("%1, %2: %3").arg(row, col, work);
 }
 
 int AgentOverlayPanel::rowCount() const { return grid_->rowCount(); }

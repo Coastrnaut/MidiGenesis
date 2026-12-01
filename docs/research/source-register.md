@@ -1376,7 +1376,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: Informative guidance, not normative; web-oriented.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Token pairs of kind 'ui' (borders, focus ring, track colour on canvas, status glyphs) are checked at 3:1; disabled text is excluded and labelled as such.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S390** Masataka Okabe, Kei Ito (2002 (modified 2008)). *Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people*. J*FLY data depository (University of Cologne mirror). No DOI; <https://jfly.uni-koeln.de/color/>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
 
@@ -1392,7 +1392,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
 - Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
 - Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
-- Informs: MG-312, MG-410
+- Informs: MG-312, MG-410, MG-532
 
 **S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
 
@@ -1424,7 +1424,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: WinUI guidance; Qt mapping of these system colours depends on the Qt version and style.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S396** Tim Neusesser, Evan Sunwall (Nielsen Norman Group) (2023). *Error-Message Guidelines*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/error-message-guidelines/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
 
@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512, MG-517, MG-519
+- Informs: MG-512, MG-517, MG-519, MG-526
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -1903,7 +1903,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Map each WCAG target to Qt Widgets via platform accessibility (UI Automation) and Windows density-independent pixels: 24 px targets at 100% scaling scale with DPI.
 - Alternatives: Apply WCAG literally to the desktop app (CSS and web page terms do not map).
 - Test: Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).
-- Informs: MG-308
+- Informs: MG-308, MG-531
 
 **S337** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility for QWidget Applications*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible-qwidget.html>. Accessed 2026-11-30; verification: official page (Fetched the page (Qt 6.12 documentation) and read the sections on QAccessibleInterface, convenience classes, roles/states/text, events, child elements, actions and plugins/factories.).
 
@@ -2430,7 +2430,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Does not cover high-DPI device pixel ratios (see the High DPI page).
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.
-- Informs: MG-407, MG-408
+- Informs: MG-407, MG-408, MG-534
 
 **S429** The Qt Company (2024 (Qt 6.8 documentation)). *QRhiWidget Class (Qt 6.8)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qrhiwidget.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
 
@@ -2454,7 +2454,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: No dedicated guidance on artifacts at fractional scales beyond the rounding policy.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
-- Informs: MG-408
+- Informs: MG-408, MG-534
 
 **S426** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
 
@@ -2470,7 +2470,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410, MG-434
+- Informs: MG-410, MG-434, MG-532
 
 ### Round 3 timeline sources (MG-432..MG-436)
 
@@ -4286,6 +4286,67 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.
 - Informs: MG-371
 
+### Round 3 accessible arrangement sources (MG-531)
+
+**S690** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.).
+
+- Claim (Success Criterion text with Note 1 (path-dependent exception); Intent section): All functionality should be operable through a keyboard interface without requiring specific timings for individual keystrokes; the keyboard should be able to perform the same or comparable actions as the pointer, except where the function depends on the path of the pointer's movement rather than its end points.
+- Limitations / opposing findings: Web guidance applied to a desktop application as a design target (WCAG2ICT, S336, informs the transfer); passing the automated parity test is not a conformance claim and not a usability result.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Comparing the end state reached by pointer and by keys on two views of the same song proves the 'same actions' acceptance better than a list of keys.
+- Alternatives: A key reference only (rejected: does not show equivalence); a separate accessible list view instead of keys in the timeline (rejected: two places to keep consistent).
+- Test: tests/gui/test_accessible_arrangement.cpp (pointer vs key end states); tests/core_standalone/accessible_arrangement_check.cpp (parity table)
+- Decision: MG-531: every pointer gesture of the arrangement timeline (marker, lane header, Ctrl+click, bar click, Shift+click, overview, wheel, Ctrl+wheel, tooltip) has keys that reach the same end state; none of the gestures is path-dependent, so none is exempt.
+- Informs: MG-531
+
+**S691** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024). *WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard interaction)*. W3C WAI, ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/grid/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-531 research); data grid keyboard interaction read.).
+
+- Claim (Data Grids For Presenting Tabular Information: Keyboard Interaction For Data Grids; Keyboard Interaction - Setting Focus and Navigating Inside Cells): In a grid, arrow keys move focus one cell in their direction and stop at the edges, Home/End and Page Up/Down move further, Shift plus an arrow extends the selection by one cell, and the grid is a single stop in the tab sequence.
+- Limitations / opposing findings: A web pattern for ARIA grids, not a Windows desktop standard; MidiGenesis uses it as a convention for a custom-painted Qt widget and does not expose an ARIA grid role.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Following a widely used grid convention lets keyboard users predict the timeline keys without a manual.
+- Alternatives: One focusable widget per cell (rejected: per-item widgets are excluded for the timeline and do not scale to large songs).
+- Test: tests/gui/test_accessible_arrangement.cpp (edges clamp, Tab leaves the view, panel keyboard selection equals click)
+- Decision: MG-531: in the arrangement timeline Left/Right move between sections and Up/Down between lanes (both stop at the edges), Shift+Left/Right extend the bar range by one bar, Ctrl+arrows add lanes or move a bar cursor, Enter/Space activate, and Tab leaves the widget; the agent overlay grid uses the native table keys.
+- Informs: MG-531
+
+### Round 3 contrast validation sources (MG-533)
+
+**S692** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-533 research); Success Criterion, Intent and the inactive-components and rounding notes read.).
+
+- Claim (Success Criterion text; Intent (ratios as thresholds, not rounded); Inactive User Interface Components; Logos): Text needs a contrast ratio of at least 4.5:1 (large text 3:1); incidental text such as text in inactive components is exempt; the ratios are thresholds and computed values must not be rounded up (4.499:1 does not meet 4.5:1).
+- Limitations / opposing findings: Web guidance applied to a desktop application as design targets; the audit covers palette roles, not every pixel a style draws; native system dialogs and Windows contrast themes are outside the measurement.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Auditing the colours the studio window actually holds catches roles the token checker cannot see (roles the studio left at toolkit defaults).
+- Alternatives: Token-file check only (rejected: the studio did not apply the tokens to every role); a one-off manual measurement (rejected: drifts).
+- Test: tests/gui/test_contrast_audit.cpp (live audit per theme, document drift, planted failure, no conformance claim)
+- Decision: MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.
+- Informs: MG-533
+
+### Round 3 DPI scaling sources (MG-534)
+
+**S693** Microsoft (2026). *High DPI Desktop Application Development on Windows*. Microsoft Learn, Win32 apps documentation (updated 2026-09-10). No DOI; <https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.).
+
+- Claim (Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes): Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.
+- Limitations / opposing findings: Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.
+- Alternatives: Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).
+- Test: tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)
+- Decision: MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.
+- Informs: MG-534
+
+**S694** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.).
+
+- Claim (Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)): Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.
+- Limitations / opposing findings: Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A larger application font exposes the same fixed-size controls the Windows text-scale setting would.
+- Alternatives: Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).
+- Test: tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)
+- Decision: MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).
+- Informs: MG-534
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4641,6 +4702,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-369 | S683, S681 |
 | MG-370 | S684, S680 |
 | MG-371 | S685, S686, S070, S680 |
+| MG-531 | S690, S691, S336 |
+| MG-526 | S480 |
+| MG-532 | S391, S427 |
+| MG-533 | S692, S389, S395 |
+| MG-534 | S693, S694, S428, S424 |
 
 ## Excluded candidates (not counted)
 

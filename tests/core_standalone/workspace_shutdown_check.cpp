@@ -120,7 +120,7 @@ int checkCloseDuringGeneration() {
     Fixture f;
     CHECK(f.init());
     SessionService sessions(f.store);
-    mg::orch::SessionConfig cfg;
+    mg::orch::DurableSessionConfig cfg;
     cfg.branch = "main";
     auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
     CHECK(created.ok());
