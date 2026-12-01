@@ -4719,6 +4719,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.
 - Informs: MG-540
 
+**S785** The Qt Company (living document (Qt 6.12 documentation)). *QEvent Class (Qt 6): QEvent::ShortcutOverride*. Qt documentation, Qt Core. No DOI; <https://doc.qt.io/qt-6/qevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-541 research)).
+
+- Claim (enum QEvent::Type, ShortcutOverride): Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.
+- Limitations / opposing findings: Describes the mechanism only; it does not say which keys a widget should claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.
+- Alternatives: Moving Play/Pause off Space; per-widget key handlers.
+- Test: test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)
+- Decision: MG-541: application-wide ButtonSpaceGuard installed by the studio window.
+- Informs: MG-541
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5021,7 +5032,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Feature | Sources or rationale |
 | MG-539 | S780, S781, S782 |
 | MG-540 | S783, S784 |
-| MG-541 | S781 |
+| MG-541 | S781, S785 |
 |---|---|
 | MG-302 | S300, S301, S302 |
 | MG-303 | S303 |

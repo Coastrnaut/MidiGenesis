@@ -3,6 +3,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "button_space_guard.h"
 #include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
@@ -795,6 +796,7 @@ void MainWindow::buildMenus() {
     if (shell_) shell_->installMenus();  // MG-393: shell commands are part of the keyboard action map
     // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
     keymap_ = new KeyActionMap(this);
+    new ButtonSpaceGuard(this);  // MG-541: Space presses the focused button instead of running Play/Pause
     {
         std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         const QStringList skipped = keymap_->load(*s);
