@@ -25,3 +25,15 @@ target_link_libraries(compare_sync_check PRIVATE mg_core)
 mg_apply_flags(compare_sync_check)
 add_test(NAME core.compare_sync COMMAND compare_sync_check)
 set_tests_properties(core.compare_sync PROPERTIES PASS_REGULAR_EXPRESSION "compare_sync_check: OK" TIMEOUT 300)
+
+# MG-500: A/B playback plan - candidate settings aligned to the original per shared track (each replacement reported),
+# the same preview mix on both, content keys, same-tick switch mapping across tempo maps with clamping.
+add_executable(ab_audition_check core_standalone/ab_audition_check.cpp)
+target_link_libraries(ab_audition_check PRIVATE mg_core)
+mg_apply_flags(ab_audition_check)
+add_test(NAME core.ab_audition COMMAND ab_audition_check)
+set_tests_properties(core.ab_audition PROPERTIES PASS_REGULAR_EXPRESSION "ab_audition_check: OK" TIMEOUT 300)
+# The A/B Qt test drives a transport (tests/gui glob adds the target): serial like the other transport suites.
+if(TEST test_ab_audition)
+  set_tests_properties(test_ab_audition PROPERTIES RUN_SERIAL TRUE)
+endif()

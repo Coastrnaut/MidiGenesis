@@ -5593,6 +5593,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.
 - Informs: MG-499
 
+### Round 3 A/B playback source (MG-500)
+
+**S883** International Telecommunication Union, Radiocommunication Sector (ITU-R) (2023). *Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level*. ITU-R Recommendation BS.1770-5 (11/2023). No DOI; <https://www.itu.int/rec/R-REC-BS.1770>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-500 research); recommendation record page only, the PDF was not read)
+
+- Claim (Recommendation record page: title, in-force version and approval date): The recommendation, in force as version BS.1770-5 (approved November 2023), specifies algorithms to measure audio programme loudness and true-peak audio level.
+- Method: International standard (measurement algorithms); only the record page was read.
+- Limitations / opposing findings: The record page gives title and version only; the algorithms themselves were not read or implemented; it addresses broadcast programme measurement, not comparison design.
+- Provenance / licence: Record page paraphrased; nothing copied; no PDF downloaded.
+- Design hypothesis: Because loudness measurement exists to equalize perceived level, normalizing each A/B side would erase level differences caused by a candidate's notes; giving both sides identical gains (same volume, pan and trims) keeps the comparison fair without hiding real differences.
+- Alternatives: Per-side loudness normalization (rejected for now: hides note-driven level changes; could be added later with explicit labelling).
+- Test: tests/core_standalone/ab_audition_check.cpp (identical gains and mix on both sides); tests/gui/test_ab_audition.cpp
+- Decision: MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.
+- Informs: MG-500
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5780,6 +5794,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-497 | S880 (reused: S812) |
 | MG-498 | S881 (reused: S427) |
 | MG-499 | S882 (reused: S427) |
+| MG-500 | S883 (reused: S038, S151, S480, S604) |
 
 ## Excluded candidates (not counted)
 

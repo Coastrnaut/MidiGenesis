@@ -1,0 +1,19 @@
+# MG-500 red phase: stub prepareAbPair/planAbSwitch (uncommitted stub on fda1e9c6; controller and panel present), ctest --preset windows-msvc-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 354: test_ab_audition
+1/2 Test #354: test_ab_audition .................***Failed    0.20 sec
+
+    Start 770: core.ab_audition
+2/2 Test #770: core.ab_audition .................***Failed  Required regular expression not found. Regex=[ab_audition_check: OK
+]  0.03 sec
+CHECK failed: p.b.tracks[0].program == 33 && p.b.tracks[0].channel == 1 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\tests\core_standalone\ab_audition_check.cpp:66)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.39 sec
+
+The following tests FAILED:
+	354 - test_ab_audition (Failed)
+	770 - core.ab_audition (Failed)
+Errors while running CTest

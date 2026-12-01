@@ -408,6 +408,7 @@ them to be non-empty.
 | S880 | Filters vs. Facets: Definitions | official page | 2026-12-01 | MG-497 |
 | S881 | git-diff Documentation (--color-moved) | official page | 2026-12-01 | MG-498 |
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
+| S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
 
 ## URL equivalences
 
