@@ -158,3 +158,12 @@ target_link_libraries(pianoroll_expression_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_expression_check)
 add_test(NAME core.pianoroll_expression COMMAND pianoroll_expression_check)
 set_tests_properties(core.pianoroll_expression PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_expression_check: OK" TIMEOUT 300)
+
+# MG-425: scale and chord guides - fixed harmony examples, randomized songs with key changes and progressions on random
+# viewports against an independent per-column reference, colour-independent cues and labels, disable option (identical
+# draw list) and unchanged note rectangles.
+add_executable(pianoroll_guides_check core_standalone/pianoroll_guides_check.cpp)
+target_link_libraries(pianoroll_guides_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_guides_check)
+add_test(NAME core.pianoroll_guides COMMAND pianoroll_guides_check)
+set_tests_properties(core.pianoroll_guides PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_guides_check: OK" TIMEOUT 300)

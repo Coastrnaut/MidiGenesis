@@ -15,6 +15,7 @@
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/expression.h"
 #include "midigenesis/pianoroll/gesture.h"
+#include "midigenesis/pianoroll/guides.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
@@ -58,6 +59,11 @@ public:
     void submitEdit(const mg::roll::NoteEdit& edit);
     // MG-424: expression lane edits through the same sink (one undo step), song and time map for the lanes.
     void submitExpression(const mg::roll::ExpressionEdit& edit);
+    // MG-425 scale and chord guides (view state; the roll starts with both off). K toggles the scale guide, J the
+    // chord guide. Guides never change notes; with both off the draw list is unchanged.
+    void setGuideSettings(const mg::roll::GuideSettings& s);
+    const mg::roll::GuideSettings& guideSettings() const { return guides_; }
+    QString guideText() const;  // describeGuides at the note cursor (or the view's left edge)
     const mg::Composition* song() const { return song_; }
     const mg::TimeMap* timeMap() const { return timeMap_; }
     void setLayerOrder(const mg::roll::LayerOrder& order);
@@ -181,6 +187,7 @@ private:
     // and focus loss cancel a drag and restore the selection from before the press (no edit).
     void updateHover(const QPoint& p);
     const mg::Composition* song_ = nullptr;
+    mg::roll::GuideSettings guides_{false, false};
     mg::roll::NoteClipboard clipboard_;
     mg::roll::TrackMapping mapping_;
     int nextPasteBar_ = -1;
