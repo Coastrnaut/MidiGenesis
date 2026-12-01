@@ -1844,7 +1844,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.
 - Alternatives: Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).
 - Test: MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.
-- Informs: MG-308
+- Informs: MG-308, MG-492
 
 **S338** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility (overview)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible.html>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.).
 
@@ -1986,7 +1986,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316, MG-491
+- Informs: MG-316, MG-491, MG-492
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2837,6 +2837,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-485 | S530, S531, S376 |
 | MG-490 | S532 |
 | MG-491 | S533, S534, S454 |
+| MG-492 | S454, S337 |
 
 ## Excluded candidates (not counted)
 

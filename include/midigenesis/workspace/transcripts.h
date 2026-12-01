@@ -66,6 +66,56 @@ private:
     Clock clock_;
 };
 
+// ---------------- MG-492 transcript controls ----------------
+
+// What an interface may do with transcripts: settings, metadata and deletion. There is deliberately no way to
+// decrypt through this port.
+class TranscriptPort {
+public:
+    virtual ~TranscriptPort() = default;
+    virtual Result<TranscriptSettings> settings() = 0;
+    virtual Status configure(bool enabled, int retentionDays) = 0;
+    virtual Result<std::vector<TranscriptInfo>> list() = 0;
+    virtual Status remove(std::int64_t seq) = 0;
+    virtual Result<int> removeAll() = 0;
+    virtual Result<int> purgeExpired(UtcTime now) = 0;
+};
+
+// Runs on the caller's thread over a caller-owned store (tests, single-threaded hosts).
+class DirectTranscriptPort final : public TranscriptPort {
+public:
+    explicit DirectTranscriptPort(WorkspaceStore& store) : vault_(store) {}
+    Result<TranscriptSettings> settings() override { return vault_.settings(); }
+    Status configure(bool enabled, int days) override { return vault_.configure(enabled, days); }
+    Result<std::vector<TranscriptInfo>> list() override { return vault_.list(); }
+    Status remove(std::int64_t seq) override { return vault_.remove(seq); }
+    Result<int> removeAll() override { return vault_.removeAll(); }
+    Result<int> purgeExpired(UtcTime now) override { return vault_.purgeExpired(now); }
+
+private:
+    TranscriptVault vault_;
+};
+
+class WriterQueue;
+// Runs every call as a job of the workspace writer queue (the studio path) and waits for it. Not callable from a job.
+class QueuedTranscriptPort final : public TranscriptPort {
+public:
+    explicit QueuedTranscriptPort(WriterQueue& queue) : queue_(queue) {}
+    Result<TranscriptSettings> settings() override;
+    Status configure(bool enabled, int retentionDays) override;
+    Result<std::vector<TranscriptInfo>> list() override;
+    Status remove(std::int64_t seq) override;
+    Result<int> removeAll() override;
+    Result<int> purgeExpired(UtcTime now) override;
+
+private:
+    WriterQueue& queue_;
+};
+
+// Tables a project export (MG-353 archive) must never include: transcripts and their settings.
+const std::vector<std::string_view>& workspaceExportExclusions();
+std::string_view exportExclusionReason();
+
 // Adds `days` days to a UTC time (exact milliseconds).
 UtcTime addDays(UtcTime t, int days);
 

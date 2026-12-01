@@ -490,3 +490,15 @@ The project can keep the redacted request and answer text of an exchange, but **
   another account or machine. Older copies can remain in backups, exports, or journal pages that have not been
   checkpointed yet. Automated tests stand in for a second user with a different entropy and foreign or damaged blobs.
   A real second-account check is owner-only. The MG-179 transcript files above are a separate, older mechanism.
+
+### Transcript controls (MG-492)
+
+**Tools > Transcripts** opens the controls for the open workspace project. While the studio has no workspace project
+open, the action says so. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
+days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
+number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
+there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
+Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
+dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
+copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.

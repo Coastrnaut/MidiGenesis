@@ -3774,7 +3774,8 @@
       "alternatives": "Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).",
       "test": "MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.",
       "informs": [
-        "MG-308"
+        "MG-308",
+        "MG-492"
       ]
     },
     {
@@ -5785,7 +5786,8 @@
       "decision": "Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.",
       "informs": [
         "MG-316",
-        "MG-491"
+        "MG-491",
+        "MG-492"
       ]
     },
     {
@@ -7806,6 +7808,12 @@
         "S533",
         "S534",
         "S454"
+      ]
+    },
+    "MG-492": {
+      "sources": [
+        "S454",
+        "S337"
       ]
     }
   },

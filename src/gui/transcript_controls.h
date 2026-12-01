@@ -1,0 +1,62 @@
+#pragma once
+// MG-492 transcript controls: shows and changes whether the project keeps encrypted transcripts (default off) and for
+// how long (1..365 days), lists stored transcripts as metadata only (never decrypting them), and deletes selected,
+// all or expired transcripts after confirmation. Explains that transcripts are encrypted for this Windows account
+// (normally only on this computer), are never included in project exports, that copies in earlier backups or exports
+// can remain, and that deletion never touches the music, its history, candidates or the audit of each exchange.
+// All changes go through mg::ws::TranscriptPort (the workspace writer path); this dialog has no database access.
+#include <QDialog>
+#include <functional>
+
+#include "midigenesis/workspace/transcripts.h"
+
+class QCheckBox;
+class QLabel;
+class QPushButton;
+class QSpinBox;
+class QTableWidget;
+
+namespace mg::gui {
+
+class TranscriptControlsDialog : public QDialog {
+    Q_OBJECT
+public:
+    using Confirmer = std::function<bool(const QString& question)>;
+    explicit TranscriptControlsDialog(mg::ws::TranscriptPort& port, QWidget* parent = nullptr);
+
+    // Replaces the confirmation prompt (default: a modal question whose default button is "No").
+    void setConfirmer(Confirmer c) { confirm_ = std::move(c); }
+    void setClock(std::function<mg::ws::UtcTime()> clock) { clock_ = std::move(clock); }
+    // Read-only projects (second instance): state is shown, changes are disabled with the reason.
+    void setReadOnly(bool readOnly, const QString& reason);
+    void refresh();
+
+    // Actions (also bound to the buttons).
+    void applySettings();
+    void deleteSelected();
+    void deleteAll();
+    void deleteExpired();
+
+    QString infoText() const;
+    QString statusText() const;
+    int rowCount() const;
+
+private:
+    void setStatus(const QString& text);
+    void updateEnabled();
+    mg::ws::TranscriptPort& port_;
+    Confirmer confirm_;
+    std::function<mg::ws::UtcTime()> clock_;
+    bool readOnly_ = false;
+    QCheckBox* keep_ = nullptr;
+    QSpinBox* retention_ = nullptr;
+    QPushButton* apply_ = nullptr;
+    QTableWidget* table_ = nullptr;
+    QPushButton* deleteOne_ = nullptr;
+    QPushButton* deleteAll_ = nullptr;
+    QPushButton* purge_ = nullptr;
+    QLabel* info_ = nullptr;
+    QLabel* status_ = nullptr;
+};
+
+}  // namespace mg::gui
