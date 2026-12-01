@@ -5807,6 +5807,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
 - Informs: MG-501
 
+### Round 3 task success harness sources (MG-552)
+
+**S930** Jeff Sauro (MeasuringU) (2011). *10 Things To Know About Task Times*. MeasuringU articles. No DOI; <https://measuringu.com/task-times/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.)
+
+- Claim (Items on reporting task time, failed attempts, averages and relative comparison): Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.
+- Method: Practitioner summary of usability measurement practice with links to supporting studies.
+- Limitations / opposing findings: Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.
+- Alternatives: Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).
+- Test: scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record
+- Decision: MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.
+- Informs: MG-552
+
+**S931** Jakob Nielsen and Raluca Budiu (Nielsen Norman Group) (2001 (reviewed 2021)). *Success Rate: The Simplest Usability Metric*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/success-rate-the-simplest-usability-metric/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the definition, partial-success levels and limitations were read.)
+
+- Claim (Definition of success rate; partial credit; limitations): Task success is a binary measure reported as the share of users who completed a task; partial success should be reported as separate ordinal levels rather than averaged numbers; the metric is coarse and says nothing about why users fail.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: The rates come from people attempting tasks in studies; scripted automation shows only that a path exists and what it costs, so the same word must not suggest a human rate.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.
+- Alternatives: Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).
+- Test: scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json
+- Decision: MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.
+- Informs: MG-552
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6010,6 +6036,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
+| MG-552 | S930, S931 (reused: S430, S431, S432) |
 
 ## Excluded candidates (not counted)
 

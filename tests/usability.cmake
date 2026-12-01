@@ -1,0 +1,40 @@
+# Round 3 usability and fault-injection testing (MG-552..). Included from tests/CMakeLists.txt.
+# The task success harness is scripted automation of the real studio; its numbers are not a usability result.
+
+find_package(Python3 3.10 COMPONENTS Interpreter)
+
+# MG-552: report checker self-test (valid fixture accepted; missing label, human-result claim, wrong statistics,
+# unstable counts, gap without owner, timing without host load, personal path, wrong run outcome, missing journey and a
+# Debug record rejected) and the recorded Release report of this host.
+if(Python3_EXECUTABLE)
+    add_test(NAME usability.task_success_checker
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                     --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/usability")
+    set_tests_properties(usability.task_success_checker PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: selftest OK cases=12" TIMEOUT 120)
+    add_test(NAME usability.task_success_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-552/task-success.json" --record
+                     --require first_song,edit,arrangement,compare,restore,resume)
+    set_tests_properties(usability.task_success_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=6 runs=3" TIMEOUT 120)
+endif()
+
+# MG-552: the harness itself (links the studio GUI library) and a counts-only smoke of every journey (one run).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
+    add_executable(task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp)
+    target_link_libraries(task_success_harness PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
+    target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(task_success_harness)
+    target_link_options(task_success_harness PRIVATE /MAP)  # resolves the crash report offsets printed by main.cpp
+    if(Python3_EXECUTABLE)
+        add_test(NAME usability.task_success_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:task_success_harness>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/task_success_smoke_$<CONFIG>.json"
+                         "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
+                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
+        set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+endif()

@@ -1,0 +1,73 @@
+# Task success harness: scripted journeys on Studio 2.0
+
+**Label: scripted automation of the UI; not a usability result.** Nothing here was observed with people. The numbers
+describe how many interactions the studio as built needs for each journey under synthetic input, how often a step
+failed, and how long the scripted run took on one loaded development host. They are not human task times, success
+rates, satisfaction or learnability.
+
+Tool: `task_success_harness` (tests/tools/task_harness), checker `scripts/task_success_check.py`, contract
+[specs/552-mg-552-task-success-harness/contracts/task-success-report.md](../../../specs/552-mg-552-task-success-harness/contracts/task-success-report.md),
+research notes [task-success-harness.md](../research/task-success-harness.md) (S930, S931; S430, S431, S432 reused).
+
+## Method
+
+Each run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder (real
+SQLite) with temporary settings, an empty credential store, no audio device and no network. Preconditions are prepared
+untimed by direct calls (a stored song, extra versions, a plan). The timed part delivers QTest mouse and key events to
+the real controls and answers modal dialogs inside their own event loop. Oracles read the committed workspace state,
+including a second read-only reader of the workspace database. Counts follow MG-303/MG-314: clicks, key chords,
+keystrokes (Shift counted), typed characters, dialogs answered, primary actions. A run is `completed`,
+`completed_with_gaps` (a step whose control is not in the shell yet is recorded, never faked) or `failed`.
+
+## MG-552 base journeys (record `.autonomy/evidence/MG-552/task-success.json`)
+
+Release, Qt 6.11.1, Intel Core i9-14900K (32 logical processors), 3 runs per journey. Host busy fraction before the
+timed runs: 0.96 (other checkouts were building), so the times carry heavy load. Interaction counts were identical in
+every run.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| first_song | 3 | 2 | 3 | 0 | 15 | 0 | 1.0 | 0 | 0 | 0 | 725 (634-1088) |
+| edit | 4 | 2 | 2 | 5 | 0 | 0 | 1.0 | 0 | 0 | 0 | 675 (587-1013) |
+| arrangement | 5 | 5 | 6 | 4 | 0 | 0 | 1.0 | 0 | 0 | 0 | 643 (626-655) |
+| compare | 7 | 5 | 7 | 0 | 0 | 0 | 1.0 | 0 | 0 | 3 | 129 (129-134) |
+| restore | 4 | 4 | 8 | 4 | 0 | 3 | 1.0 | 0 | 3 | 0 | 155 (150-208) |
+| resume | 2 | 2 | 0 | 1 | 0 | 0 | 1.0 | 0 | 0 | 0 | 252 (240-433) |
+
+Journey details: the edit journey clicks a visible note of the active track and presses Up; on this song no note of
+the active track is in view after Ctrl+2, so the script first clicks the roll (a press on a context note selects
+nothing) and presses X to fit the song (and would press Alt+Down to the next track while none is pressable). Restore
+picks the first song version from the list; the oldest entry is the empty version the new workspace starts with.
+
+Reading: the edit time includes the 500 ms autosave pause before the oracle sees the stored version; first_song
+includes offline composing. Restore counts three expected refusals over three runs (the cancelled restore list changes
+nothing). The resume reopen is counted as one primary launch step without pointer input.
+
+## Gaps (controls not reachable in the Studio 2.0 shell on this build)
+
+| Journey | Step | Missing | Owner |
+|---|---|---|---|
+| compare | candidate_comparison_panels | candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) | MG-511 |
+
+## Findings while scripting
+
+- **F1 (fixed in MG-552): Edit workspace crash after a stored edit.** In a song workspace the document shows a pending
+  edit until the autosave stores it, then shows the stored score, another object with the same content and no
+  `changed()` signal. The layered roll kept pointers into the pending song and painted from freed memory: switching to
+  the Edit workspace after a stored edit crashed in `TimeMap::ticksPerBar` (grid painting). `LayeredRollEditor` now
+  rebinds the view when the shown song object changes on a save-state change; regression test
+  `tests/gui/test_roll_commit_rebind.cpp` (fails without the fix: the view still points into the freed pending song).
+  The fix is outside the planned file list; it was needed because the edit journey could not run, and it is a
+  use-after-free in normal editing (any stored edit followed by a repaint of the roll).
+- **F2 (open, reported): the composer workbench cannot load a plan with a lock into a song workspace.** Loading the
+  fixture plan (harmony `LOCK BAR 2`) through `ComposerWorkbench::loadPlanText` is refused with `ws.service.locked`
+  ("lock changes need kind lock_change") because the change is committed as an ordinary edit. The compare journey's
+  untimed precondition uses the same plan without the lock. Owner: workbench and workspace bridge (MG-329 area).
+
+## Limitations
+
+- Synthetic input has no visual search, reading or decision time and skips the operating system's input queue.
+- The script knows where each control is; discoverability is not measured here (see MG-314 for the classic studio).
+- Times come from a shared host under load; they are comparable only with later runs of the same harness on the same
+  host and load, and the load is recorded with each report.
+- Offline only; no provider is configured, and no network object may exist (checked in every run).
