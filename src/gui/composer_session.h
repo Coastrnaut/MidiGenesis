@@ -1,22 +1,35 @@
 #pragma once
-// Composer session panel (MG-221): the studio front end of the MG-218 coordinator. Starts a session from a brief (lead
+// Composer session (MG-221, MG-330): the studio front end of the MG-218 coordinator. Starts a session from a brief (lead
 // composer plan first) or from the current MGL plan, runs it off the GUI thread, shows the plan and role order, findings
 // with bars and tracks, every proposal with its merge decision, footprint and pending id, the run log and budget usage,
 // and lets the user approve or reject each staged change. Approval and rejection go through the MG-202 composition state
-// (the coordinator never approves); an approved change replaces the studio composition as one undo step. Cancel stops
-// the session before the next role. Offline by default: a provider is used only when the user ticks "Use the selected
-// provider" and, for providers that require consent, only after an MG-171 consent grant; without consent the session
-// runs offline and says so. Every control has an accessible name. All composition logic stays in mg_core.
+// (the coordinator never approves); an approved change replaces the studio composition through StudioDocument::approve
+// with the revision token the session was prepared against (MG-327). Cancel stops the session before the next role.
+// Offline by default: a provider is used only when the user ticks "Use the selected provider" and, for providers that
+// require consent, only after an MG-171 consent grant; without consent the session runs offline and says so.
+//
+// MG-330: the authoritative session state lives in ComposerSessionService, owned by the studio window, not in any panel.
+// Panels are views over one service: destroying and recreating a panel (closing it, switching workspace views) loses
+// no task, proposal, finding or status and does not stop a run. In a song workspace every staged proposal's candidate is
+// saved as an agent candidate version (MG-329 saveCandidate) and the session record (mg.composer.session/1) is kept in
+// the workspace checkpoint drafts after each run and decision; reopening the workspace restores the record (unfinished
+// work shown as interrupted, nothing sent anywhere) and restored proposals stay approvable through their stored
+// candidates with the same base-token, lock and hash checks. Every control has an accessible name. All composition
+// logic stays in mg_core.
 #include <QFutureWatcher>
+#include <QObject>
 #include <QWidget>
 #include <functional>
+#include <map>
 #include <memory>
+#include <optional>
 
 #include "document.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/workspace/session_record.h"
 
 class QCheckBox;
 class QComboBox;
@@ -28,7 +41,7 @@ class QTableWidget;
 
 namespace mg::gui {
 
-class ComposerSessionPanel : public QWidget {
+class ComposerSessionService : public QObject {
     Q_OBJECT
 public:
     // What the studio offers when the user asks for provider use. `provider` null = unavailable (reason in `unavailable`).
@@ -40,8 +53,23 @@ public:
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
 
-    explicit ComposerSessionPanel(StudioDocument* doc, QWidget* parent = nullptr);
-    ~ComposerSessionPanel() override;
+    struct StartParams {
+        QString genre;  // empty = the lead composer chooses
+        int durationSeconds = 60;
+        int seed = 1;
+        int maxSteps = 16;
+        int providerCalls = 4;
+        bool useProvider = false;
+    };
+
+    // One row of the proposals view: live (coordinator) or restored (session record).
+    struct ProposalRow {
+        QString id, role, stage, decision, status, pending, footprint, summary;
+        bool approvable = false;
+    };
+
+    explicit ComposerSessionService(StudioDocument* doc, QObject* parent = nullptr);
+    ~ComposerSessionService() override;
 
     void setPlanSupplier(std::function<QString()> f) { planSupplier_ = std::move(f); }
     void setProviderSupplier(ProviderSupplier f) { providerSupplier_ = std::move(f); }
@@ -49,19 +77,102 @@ public:
         consentStore_ = store;
         consentPrompter_ = std::move(prompter);
     }
+    // MG-330: asked before a new session replaces a restored session that still has open proposals (argument: their
+    // count). Without a prompter the replacement is refused. Stored candidates are never deleted either way.
+    using ReplacePrompter = std::function<bool(int openProposals)>;
+    void setReplacePrompter(ReplacePrompter f) { replacePrompter_ = std::move(f); }
+    bool hasReplacePrompter() const { return static_cast<bool>(replacePrompter_); }
+
+    bool startFromBrief(const StartParams& p);
+    bool startFromPlan(const StartParams& p);
+    void cancel();
+    bool approveRow(int row);
+    bool rejectRow(int row);
+    bool isRunning() const;
+    // Blocks until the current run finished (tests and shutdown).
+    void waitForRun();
+
+    QString statusText() const { return status_; }
+    QString providerModeText() const { return providerMode_; }
+    const orch::Coordinator* coordinator() const { return coordinator_.get(); }
+    const orch::CompositionState* state() const { return state_.get(); }
+
+    // MG-330 durable session.
+    std::vector<ProposalRow> proposalRows() const;
+    const std::optional<ws::SessionRecord>& restoredRecord() const { return restored_; }
+    bool hasSession() const { return coordinator_ != nullptr || restored_.has_value(); }
+    // Reads the session record from the attached workspace (no network, no provider). Returns true when a session was
+    // restored. A damaged record is ignored with a status note.
+    bool restoreFromWorkspace();
+    // Saves the record (and candidates of staged proposals) to the attached workspace; no-op in legacy mode.
+    Status persist();
+
+signals:
+    void updated();  // after every run, approval, rejection, cancellation or restore
+
+private:
+    StudioDocument* doc_;
+    std::function<QString()> planSupplier_;
+    ProviderSupplier providerSupplier_;
+    qt::ConsentStore* consentStore_ = nullptr;
+    ConsentPrompter consentPrompter_;
+    ReplacePrompter replacePrompter_;
+
+    std::unique_ptr<orch::CompositionState> state_;
+    std::unique_ptr<orch::Coordinator> coordinator_;
+    std::shared_ptr<ai::ModelProvider> provider_;      // the provider chain in use (null = offline)
+    std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
+    std::shared_ptr<ai::ModelProvider> innerProvider_;
+    QFutureWatcher<void>* watcher_;
+    QString status_, providerMode_ = "offline";
+    QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
+    QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
+    StartParams params_;
+    QString origin_;   // brief | plan
+    std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
+    std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
+
+    bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
+    void chooseProvider(orch::SessionConfig& cfg);
+    void runAsync();
+    void afterDecision();
+    void finishRefresh();
+    void setStatus(const QString& s) { status_ = s; }
+    ws::SessionRecord buildRecord() const;
+    bool approveRestored(int row);
+    bool mayReplaceRestored();
+};
+
+class ComposerSessionPanel : public QWidget {
+    Q_OBJECT
+public:
+    using ProviderAccess = ComposerSessionService::ProviderAccess;
+    using ProviderSupplier = ComposerSessionService::ProviderSupplier;
+    using ConsentPrompter = ComposerSessionService::ConsentPrompter;
+
+    // A panel with its own session service (legacy construction; the service lives as long as the panel).
+    explicit ComposerSessionPanel(StudioDocument* doc, QWidget* parent = nullptr);
+    // MG-330: a view over a service owned elsewhere (the studio window); destroying the panel keeps the session.
+    explicit ComposerSessionPanel(ComposerSessionService* service, QWidget* parent = nullptr);
+    ~ComposerSessionPanel() override;
+
+    ComposerSessionService* service() const { return svc_; }
+    void setPlanSupplier(std::function<QString()> f) { svc_->setPlanSupplier(std::move(f)); }
+    void setProviderSupplier(ProviderSupplier f) { svc_->setProviderSupplier(std::move(f)); }
+    void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) { svc_->setConsent(store, std::move(prompter)); }
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).
     bool startFromBrief();
     bool startFromPlan();
-    void cancel();
-    bool approveRow(int row);  // proposals table row
-    bool rejectRow(int row);
-    bool isRunning() const;
+    void cancel() { svc_->cancel(); }
+    bool approveRow(int row) { return svc_->approveRow(row); }
+    bool rejectRow(int row) { return svc_->rejectRow(row); }
+    bool isRunning() const { return svc_->isRunning(); }
 
-    QString statusText() const;
-    QString providerModeText() const;  // "offline" or the provider label in use
-    const orch::Coordinator* coordinator() const { return coordinator_.get(); }
-    const orch::CompositionState* state() const { return state_.get(); }
+    QString statusText() const { return svc_->statusText(); }
+    QString providerModeText() const { return svc_->providerModeText(); }
+    const orch::Coordinator* coordinator() const { return svc_->coordinator(); }
+    const orch::CompositionState* state() const { return svc_->state(); }
 
     // Controls (tests and accessibility checks)
     QComboBox* genreBox() const { return genre_; }
@@ -85,21 +196,8 @@ signals:
     void sessionUpdated();  // after every run, approval, rejection or cancellation
 
 private:
-    StudioDocument* doc_;
-    std::function<QString()> planSupplier_;
-    ProviderSupplier providerSupplier_;
-    qt::ConsentStore* consentStore_ = nullptr;
-    ConsentPrompter consentPrompter_;
-
-    std::unique_ptr<orch::CompositionState> state_;
-    std::unique_ptr<orch::Coordinator> coordinator_;
-    std::shared_ptr<ai::ModelProvider> provider_;          // the provider chain in use (null = offline)
-    std::shared_ptr<qt::ConsentGatedProvider> gated_;      // consent gate around provider_ when required
-    std::shared_ptr<ai::ModelProvider> innerProvider_;
-    QFutureWatcher<void>* watcher_;
-    QString status_, providerMode_ = "offline";
-    QString note_;  // outcome of the last approve/reject, prefixed to the status after the refresh
-    QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
+    ComposerSessionService* svc_;
+    bool ownsService_ = false;
 
     QComboBox* genre_;
     QSpinBox *duration_, *seed_, *steps_, *calls_;
@@ -109,12 +207,9 @@ private:
     QPlainTextEdit* log_;
     QLabel *budget_, *plan_, *statusLabel_;
 
-    bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
-    void chooseProvider(orch::SessionConfig& cfg);
-    void runAsync();
-    void afterDecision();
+    void build();
+    ComposerSessionService::StartParams params() const;
     void refreshViews();
-    void setStatus(const QString& s);
 };
 
 }  // namespace mg::gui

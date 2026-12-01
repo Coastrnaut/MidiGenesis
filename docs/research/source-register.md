@@ -2854,6 +2854,28 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.
 - Informs: MG-328
 
+**S524** The Qt Company (living document (Qt 6)). *Model/View Programming (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/model-view-programming.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-330 research).).
+
+- Claim (Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'): Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.
+- Limitations / opposing findings: Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.
+- Alternatives: Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).
+- Test: tests/gui/test_session_workspace.cpp panelRecreationKeepsSession
+- Decision: MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.
+- Informs: MG-330
+
+**S525** Model Context Protocol project (Linux Foundation) (2026 (revision 2026-07-28)). *Model Context Protocol specification 2026-07-28: Server Tools*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-331 research).).
+
+- Claim ('User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'): Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.
+- Limitations / opposing findings: Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.
+- Provenance / licence: Specification paraphrased; nothing copied or committed.
+- Design hypothesis: An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.
+- Alternatives: Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).
+- Test: tests/core_standalone/mcp_song_workspace_check.cpp
+- Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
+- Informs: MG-331
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3077,6 +3099,8 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-327 | S520, S521, S523 |
 | MG-329 | S523 |
 | MG-328 | S522 |
+| MG-330 | S524 |
+| MG-331 | S525 |
 
 ## Excluded candidates (not counted)
 
