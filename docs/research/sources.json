@@ -4558,7 +4558,8 @@
       "decision": "Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.",
       "informs": [
         "MG-312",
-        "MG-410"
+        "MG-410",
+        "MG-532"
       ]
     },
     {
@@ -5291,7 +5292,8 @@
       "decision": "Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.",
       "informs": [
         "MG-410",
-        "MG-434"
+        "MG-434",
+        "MG-532"
       ]
     },
     {
@@ -10800,6 +10802,12 @@
     "MG-526": {
       "sources": [
         "S480"
+      ]
+    },
+    "MG-532": {
+      "sources": [
+        "S391",
+        "S427"
       ]
     }
   },

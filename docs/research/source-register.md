@@ -1392,7 +1392,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
 - Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
 - Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
-- Informs: MG-312, MG-410
+- Informs: MG-312, MG-410, MG-532
 
 **S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
 
@@ -2470,7 +2470,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410, MG-434
+- Informs: MG-410, MG-434, MG-532
 
 ### Round 3 timeline sources (MG-432..MG-436)
 
@@ -4112,6 +4112,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-525 | S608, S609 |
 | MG-531 | S690, S691, S336 |
 | MG-526 | S480 |
+| MG-532 | S391, S427 |
 
 ## Excluded candidates (not counted)
 
