@@ -86,6 +86,16 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
+MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
+    if (!midiDevicesDialog_) {
+        midiDevicesDialog_ = new MidiDevicesDialog(midiInput_, [this] {
+            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            return s->value("midi/inputDevice").toString();
+        }, this);
+    }
+    return midiDevicesDialog_;
+}
+
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
@@ -215,6 +225,18 @@ void MainWindow::build() {
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    {
+        // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
+        midiInput_ = new qt::MidiInputService(opt_.midiInputPortFactory ? opt_.midiInputPortFactory() : qt::makeWinMmInputPort(), this);
+        connect(midiInput_, &qt::MidiInputService::stateChanged, this, [this] {
+            using S = qt::MidiInputService::State;
+            if (midiInput_->state() == S::Connected || midiInput_->state() == S::Off) {
+                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                s->setValue("midi/inputDevice", midiInput_->deviceName());
+            }
+            statusBar()->showMessage(midiInput_->statusText());
+        });
+    }
     {
         // MG-520: key audition through the active track's instrument and the selected instrument source.
         keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
@@ -367,6 +389,14 @@ void MainWindow::buildMenus() {
     auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    transport->addSeparator();
+    act(transport, tr("MIDI &devices..."), "actionMidiDevices", QKeySequence(), [this] {  // MG-521
+        auto* d = midiDevicesDialog();
+        d->refresh();
+        d->show();
+        d->raise();
+        d->activateWindow();
+    });
     auto* view = menuBar()->addMenu(tr("&View"));
     // MG-527: every View command has a distinct access key.
     act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });

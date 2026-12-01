@@ -63,7 +63,8 @@
       "mnemonic": "N",
       "actions": [
         "action:actionPlay",
-        "action:actionStop"
+        "action:actionStop",
+        "action:actionMidiDevices"
       ]
     },
     {
@@ -313,6 +314,18 @@
       "mnemonic": "S",
       "shortcut": ".",
       "shortcut_native": ".",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMidiDevices",
+      "menu": "menu:Transport",
+      "text": "MIDI devices...",
+      "objectName": "actionMidiDevices",
+      "mnemonic": "D",
+      "shortcut": "",
+      "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1224,6 +1237,22 @@
         "control:KeyboardShortcutsDialog/keymapClear",
         "control:KeyboardShortcutsDialog/keymapReset",
         "control:KeyboardShortcutsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:MidiDevicesDialog",
+      "kind": "live",
+      "class": "mg::gui::MidiDevicesDialog",
+      "title": "MIDI devices",
+      "modal": false,
+      "entries": [
+        "action:actionMidiDevices"
+      ],
+      "files": [],
+      "controls": [
+        "control:MidiDevicesDialog/midiInputDevice",
+        "control:MidiDevicesDialog/midiRefresh",
+        "control:MidiDevicesDialog/QPushButton:Close"
       ]
     },
     {
@@ -4510,6 +4539,51 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiInputDevice",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "MIDI input device",
+      "spoken_name": "MIDI input device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiRefresh",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Refresh list",
+      "tool_tip": "",
+      "accessible_name": "Refresh MIDI devices",
+      "spoken_name": "Refresh MIDI devices",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/QPushButton:Close",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -4696,6 +4770,7 @@
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
+      "action:actionMidiDevices",
       "action:actionThemeLight",
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
@@ -4750,7 +4825,8 @@
       "control:CompositionWizard/QPushButton:Cancel",
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
-      "control:KeyboardShortcutsDialog/QPushButton:Close"
+      "control:KeyboardShortcutsDialog/QPushButton:Close",
+      "control:MidiDevicesDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
     "duplicate_mnemonics": [],
@@ -4774,9 +4850,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 41,
+    "actions": 42,
     "docks": 16,
-    "controls": 202,
-    "dialogs": 22
+    "controls": 205,
+    "dialogs": 23
   }
 }

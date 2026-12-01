@@ -2981,7 +2981,8 @@
       "informs": [
         "MG-295",
         "MG-515",
-        "MG-520"
+        "MG-520",
+        "MG-521"
       ]
     },
     {
@@ -7236,6 +7237,78 @@
       "informs": [
         "MG-519"
       ]
+    },
+    {
+      "id": "S600",
+      "category": "api-spec",
+      "title": "midiInOpen function (mmeapi.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "midiInOpen opens one input device by an index from 0 to midiInGetNumDevs minus one. With CALLBACK_FUNCTION the driver calls a procedure with MIM_OPEN, MIM_CLOSE, MIM_DATA, MIM_ERROR and related messages. Opening a device that is already in use fails with MMSYSERR_ALLOCATED, and an index out of range fails with MMSYSERR_BADDEVICEID.",
+      "locator": "Parameters (fdwOpen: CALLBACK_FUNCTION); Return value; Remarks",
+      "limitations": "Device indices are not stable identities: they can change when devices are added or removed, so the adapter matches by name. The page does not say which thread the callback runs on or what it may call.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521: the WinMM adapter opens by index after re-resolving the remembered device name. Busy and out-of-range errors become user-facing reasons (midi.device_busy, midi.device_missing). The callback only copies the message and posts it to the service thread.",
+      "design_hypothesis": "Re-resolving by name before every open avoids opening the wrong device after hot-plug.",
+      "alternatives": "Remembering the index only (rejected: indices shift).",
+      "test": "tests/gui/test_midi_input.cpp deviceSelectionAndErrors",
+      "informs": [
+        "MG-521"
+      ]
+    },
+    {
+      "id": "S601",
+      "category": "api-spec",
+      "title": "MIM_DATA message (Mmsystem.h)",
+      "authors": "Microsoft",
+      "year": "2021",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/multimedia/mim-data",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "dwParam1 packs the status byte in the lowest byte and the two data bytes above it. dwParam2 is the time the driver received the message, in milliseconds from zero at midiInStart. Input from a port has running status expanded, so every message carries its status byte. System-exclusive data does not arrive as MIM_DATA.",
+      "locator": "Parameters (dwMidiMessage, dwTimestamp); Remarks",
+      "limitations": "Millisecond resolution only. The page says nothing about clock drift relative to other clocks.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521/522: the decoder reads status and data bytes from the packed value. Recording uses the driver timestamp (ms since start) as the take clock, so capture timing does not depend on the UI thread. System-exclusive data is ignored.",
+      "design_hypothesis": "Driver timestamps keep the timing of a take independent of event-loop delays.",
+      "alternatives": "Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).",
+      "test": "tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp",
+      "informs": [
+        "MG-521"
+      ]
+    },
+    {
+      "id": "S602",
+      "category": "api-spec",
+      "title": "Windows MIDI Services overview",
+      "authors": "Microsoft",
+      "year": "living page",
+      "venue": "microsoft.github.io/MIDI",
+      "doi": "none",
+      "url": "https://microsoft.github.io/MIDI/overview",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+      "claim": "Windows MIDI Services reroutes the existing WinMM and WinRT MIDI 1.0 APIs through the new MIDI service instead of straight to device drivers. As a result, WinMM applications no longer lock ports, can share them with other clients, and can reach ports created from MIDI 2.0 endpoints at the MIDI 1.0 level. New capabilities such as scheduled messages and virtual devices need the new SDK.",
+      "locator": "Changes from the past; Backwards compatibility; SDK Reference for Software Developers",
+      "limitations": "The SDK is not part of the installed Windows 10.0.26100 SDK; only the older WinRT Windows.Devices.Midi headers are present. Port-sharing behaviour depends on the service being installed on the machine.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.",
+      "design_hypothesis": "WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.",
+      "alternatives": "Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).",
+      "test": "docs/round3/research/mg-521-midi-input.md (API decision)",
+      "informs": [
+        "MG-521"
+      ]
     }
   ],
   "feature_map": {
@@ -8869,6 +8942,14 @@
     "MG-520": {
       "sources": [
         "S300",
+        "S151"
+      ]
+    },
+    "MG-521": {
+      "sources": [
+        "S600",
+        "S601",
+        "S602",
         "S151"
       ]
     }
