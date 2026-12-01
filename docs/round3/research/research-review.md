@@ -440,6 +440,11 @@ them to be non-empty.
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
 | S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
 | S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
+| S890 | Evaluation of measurement data - Guide to the expression of uncer... | full text | 2026-12-01 | MG-502 |
+| S891 | Web Annotation Data Model | official page | 2026-12-01 | MG-503 |
+| S892 | Deep reinforcement learning from human preferences | abstract | 2026-12-01 | MG-504 |
+| S893 | AI Chains: Transparent and Controllable Human-AI Interaction by C... | abstract | 2026-12-01 | MG-505 |
+| S894 | The Use of MMR, Diversity-Based Reranking for Reordering Document... | full text | 2026-12-01 | MG-506 |
 
 ## URL equivalences
 
