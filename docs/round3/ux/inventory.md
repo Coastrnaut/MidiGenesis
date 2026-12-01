@@ -160,7 +160,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QMessageBox:Delete transcripts` | source-scan | yes | function:TranscriptControlsDialog::TranscriptControlsDialog | src/gui/transcript_controls.cpp | 0 |
 | `dialog:QMessageBox:Export portable archive` | live | yes | action:actionExportArchive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Import portable archive` | source-scan | yes | action:actionImportArchive | src/gui/mainwindow.cpp | 0 |
-| `dialog:QMessageBox:Promote candidate` | source-scan | yes | function:MainWindow::promoteCandidateInteractive | src/gui/mainwindow.cpp | 0 |
+| `dialog:QMessageBox:Promote candidate` | source-scan | yes | function:MainWindow::promoteCandidateInteractive, function:SideBySideRollPanel::requestPromotion | src/gui/mainwindow.cpp, src/gui/side_by_side_panel.cpp | 0 |
 | `dialog:QMessageBox:Recover` | source-scan | yes | startup | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Remove candidates` | source-scan | yes | function:StorageDialog::removeNow | src/gui/storage_dialog.cpp | 0 |
 | `dialog:QMessageBox:Replace the brief?` | source-scan | yes | function:TemplatePanel::TemplatePanel | src/gui/template_panel.cpp | 0 |
