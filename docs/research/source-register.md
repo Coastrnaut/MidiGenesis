@@ -5450,6 +5450,107 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
 - Informs: MG-456
 
+### Round 3 composer brief sources (MG-447)
+
+**S800** Anthropic (2026 (living documentation)). *Prompting best practices: Structure prompts with XML tags (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-447 research); the older use-xml-tags URL now serves this page)
+
+- Claim (General techniques: Structure prompts with XML tags): Prompts that mix instructions, context, examples and variable inputs are parsed more reliably when each kind of content is wrapped in its own clearly named section, which reduces misinterpretation.
+- Method: Official vendor documentation (prompt construction guidance).
+- Limitations / opposing findings: Vendor guidance about one provider's models, not a user study; says nothing about musician interfaces or local models.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the musician's free text separate from structured musical fields (genre, tempo, meter, duration, instruments, constraints) in one versioned record lets later payload builders label each part instead of concatenating them, and lets explicit fields override what the text says.
+- Alternatives: One free-text box only (rejected: fields cannot be validated or shown separately); concatenating fields into the prompt text (rejected: the stored brief could no longer be edited field by field).
+- Test: tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).
+- Decision: MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.
+- Informs: MG-447
+### Round 3 quick-start flow sources (MG-448)
+
+**S801** Microsoft (2024 (page dated 2024-08-28)). *Naming Files, Paths, and Namespaces (Win32 apps)*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-448 research))
+
+- Claim (File and Directory Names: Naming Conventions; Paths: Fully Qualified vs. Relative Paths; Maximum Path Length Limitation): File and folder names must not contain the reserved characters < > : " / \ | ? * or characters 1-31, must not use the device names CON, PRN, AUX, NUL, COM1-COM9 and LPT1-LPT9 (also with an extension), should not end with a space or period; a path is relative unless it starts with a UNC prefix, a drive letter with a backslash or a single backslash (C:tmp.txt is relative); the classic MAX_PATH limit is 260 characters unless long paths are enabled.
+- Method: Official platform documentation (file-system naming rules).
+- Limitations / opposing findings: Describes Windows naming rules, not user expectations; long-path support depends on system configuration.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Proposing a valid folder name from the song title and refusing relative, reserved or over-long targets before anything is created avoids file-system failures after the musician pressed Create song.
+- Alternatives: Let folder creation fail and show the system error (rejected: late, unclear, may leave partial folders); allow long paths only (rejected: depends on machine policy).
+- Test: tests/core_standalone/composer_quickstart_check.cpp (folder-name and location tables).
+- Decision: MG-448: proposeFolderName replaces reserved characters, trims trailing spaces and periods, suffixes device names; checkLocation refuses relative paths (including C:x and dot components), reserved components and paths over 240 bytes.
+- Informs: MG-448
+### Round 3 prompt template sources (MG-449)
+
+**S802** Nicholas Boucher and Ross Anderson (2021 (arXiv 2111.00169; accepted at the 32nd USENIX Security Symposium, 2023)). *Trojan Source: Invisible Vulnerabilities*. arXiv preprint (cs.CR). No DOI; <https://arxiv.org/abs/2111.00169>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-449 research); full text not read)
+
+- Claim (Abstract): Subtleties of text encoding can make the logical order of characters differ from the order in which they are displayed, so text looks different to a human reviewer than to the program that processes it.
+- Method: Security research paper (attack description and evaluation across compilers and editors).
+- Limitations / opposing findings: Studies source code and compilers, not prompts or music software; only the abstract was read.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Prompt templates must not contain characters whose effect on what a provider receives differs from what the musician sees; refusing them keeps the preview identical to the sent text.
+- Alternatives: Allow and display such characters (rejected for short prompt text with no legitimate need); strip them silently (rejected: changes the template without telling anyone).
+- Test: tests/core_standalone/composer_templates_check.cpp (hidden-character table on bodies, names and choices; typed values).
+- Decision: MG-449: templates and typed values containing bidirectional controls, zero-width or other invisible characters are refused.
+- Informs: MG-449
+
+**S803** Unicode Consortium (2024 (2024-01-29)). *UTS #55: Unicode Source Code Handling (Version 2, Revision 5)*. Unicode Technical Standard #55. No DOI; <https://www.unicode.org/reports/tr55/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-449 research; first 100,000 characters read))
+
+- Claim (1.2.3 and 1.3.2 (bidirectional reordering and spoofing); 4.1 and 4.2 (display of default-ignorable and directional formatting characters); 5.2): Directional formatting characters can make text appear in an order different from its logical structure, enabling spoofing; default-ignorable characters are invisible yet change processing; editors should offer to reveal them while keeping their effect, and tools can convert text to an unambiguous plain form.
+- Method: Standards document (recommendations for editors and tools).
+- Limitations / opposing findings: Written for programming-language source code; it does not recommend forbidding these characters in general, only careful display and tooling.
+- Provenance / licence: Standard paraphrased; nothing copied.
+- Design hypothesis: For short, shipped prompt templates the simplest unambiguous form is to refuse default-ignorable, tag, private-use and directional formatting characters, so every character of a template is visible in its preview.
+- Alternatives: Reveal them with visible markers in the preview (more complex, still confusing in a brief).
+- Test: tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).
+- Decision: MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.
+- Informs: MG-449
+### Round 3 prompt history sources (MG-450)
+
+**S804** Information Commissioner's Office (ICO) (2026 (living guidance)). *Right to erasure (UK GDPR guidance)*. ico.org.uk, UK GDPR guidance and resources, individual rights. No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (When does the right to erasure apply?; Do we have to erase personal data from backup systems?): Erasure requests extend to live systems and backups, but data in backups may remain until overwritten on the normal schedule provided it is put beyond use, and people must be told clearly what happens to their data in backups.
+- Method: Regulator guidance (data-protection practice); used as a design reference, not as legal advice.
+- Limitations / opposing findings: Concerns organisations processing personal data under UK law; MidiGenesis is a local application and this is a design reference only, not a compliance claim.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: Deleting a prompt should erase its words from the live song workspace immediately and tell the musician plainly that earlier backups, exported archives and saved checkpoint drafts may still hold copies, instead of silently rewriting verified backups.
+- Alternatives: Rewrite backups and archives (rejected: breaks verified snapshots and the no-history-rewrite rule); delete without a notice (rejected: misleading).
+- Test: tests/core_standalone/composer_history_check.cpp (erase notice mentions backups; record cleared); tests/workspace_qt/test_prompt_history_sqlite.cpp (erased words absent from the database file).
+- Decision: MG-450: erasePrompt clears the entry's texts in the workspace (overwritten, secure_delete on), keeps a dated marker and returns a notice about copies in backups, archives and earlier drafts.
+- Informs: MG-450
+
+**S805** SQLite (2026 (living documentation)). *SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators*. sqlite.org, SQL language documentation. No DOI; <https://www.sqlite.org/lang_expr.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (Section 5: The LIKE, GLOB, REGEXP, MATCH, and extract operators): By default SQLite's LIKE folds case only for ASCII characters (non-ASCII comparisons are case-sensitive unless the ICU extension is loaded); % matches any sequence, _ one character, and an ESCAPE character makes them literal.
+- Method: Official engine documentation.
+- Limitations / opposing findings: Describes the SQL operator; MidiGenesis searches in the core so both stores behave identically.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A substring search with ASCII-only case folding, implemented once in the Qt-free core, gives the memory and SQLite stores identical results and avoids wildcard-escaping mistakes.
+- Alternatives: SQL LIKE in the SQLite store (rejected: wildcard escaping and divergence from the memory store); a full-text index (unnecessary at 5,000 entries).
+- Test: tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).
+- Decision: MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.
+- Informs: MG-450
+### Round 3 plan card sources (MG-451)
+
+**S806** Jeba Rezwana and Mary Lou Maher (2022 (arXiv 2204.07666; ACM Transactions on Computer-Human Interaction)). *Designing Creative AI Partners with COFI: A Framework for Modeling Interaction in Human-AI Co-Creative Systems*. arXiv preprint (cs.HC). No DOI; <https://arxiv.org/abs/2204.07666>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-451 research); full text not read)
+
+- Claim (Abstract): Interaction dynamics such as turn-taking, contribution type and communication shape co-creation; most co-creative systems emphasise AI capability over interaction design, and more communication between user and AI is needed for partnership.
+- Method: Framework paper with an analysis of 92 existing co-creative systems coded with the framework.
+- Limitations / opposing findings: Abstract-level reading; a classification framework, not a controlled study of plan presentation in music software.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing the AI's (or planner's) intended structure in plain words before any contribution is accepted is a concrete communication channel that keeps the musician in control of the next turn.
+- Alternatives: Generate music directly and let the musician infer the plan (rejected: no communication before contribution).
+- Test: tests/gui/test_plan_card_panel.cpp (plan shown with its source before anything is accepted; nothing changes).
+- Decision: MG-451: the plan card describes sections, chords, themes, tracks and duration, states whether the plan is accepted, detached or a preview, and never changes the song.
+- Informs: MG-451
+
+**S807** Google PAIR (2021 (living guidebook)). *People + AI Guidebook: Explainability + Trust*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-451 research))
+
+- Claim (Help users calibrate their trust; Optimize for understanding (describe the system or explain the output); Account for situational stakes): Set expectations about what the system will do, tie explanations to the person's actions, prefer explanations of key parts in understandable terms, and flag limitations where stakes or uncertainty are higher.
+- Method: Practitioner design guidance.
+- Limitations / opposing findings: General guidance across AI products; not specific to music or symbolic plans.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: A plain-language card (with the duration explicitly labelled an estimate and the source stated) plus an exact advanced view lets musicians calibrate trust in a plan before approving it.
+- Alternatives: Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).
+- Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
+- Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
+- Informs: MG-451
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5629,6 +5730,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-447 | S800 (reused: S327, S641) |
+| MG-448 | S801 (reused: S607, S674, S368) |
+| MG-449 | S802, S803 (reused: S439, S441, S800) |
+| MG-450 | S804, S805 (reused: S534) |
+| MG-451 | S806, S807 (reused: S310) |
 
 ## Excluded candidates (not counted)
 

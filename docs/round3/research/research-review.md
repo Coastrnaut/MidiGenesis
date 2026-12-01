@@ -392,6 +392,14 @@ them to be non-empty.
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
 | S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S800 | Prompting best practices: Structure prompts with XML tags (Claude... | official page | 2026-12-01 | MG-447, MG-449 |
+| S801 | Naming Files, Paths, and Namespaces (Win32 apps) | official page | 2026-12-01 | MG-448 |
+| S802 | Trojan Source: Invisible Vulnerabilities | abstract | 2026-12-01 | MG-449 |
+| S803 | UTS #55: Unicode Source Code Handling (Version 2, Revision 5) | official page | 2026-12-01 | MG-449 |
+| S804 | Right to erasure (UK GDPR guidance) | official page | 2026-12-01 | MG-450 |
+| S805 | SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extr... | official page | 2026-12-01 | MG-450 |
+| S806 | Designing Creative AI Partners with COFI: A Framework for Modelin... | abstract | 2026-12-01 | MG-451 |
+| S807 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-451 |
 | S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
 | S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
