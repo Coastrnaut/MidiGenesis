@@ -182,5 +182,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-294 (Instrument preview): divergence: Built and gated independently of MG-293 (composer workbench, in progress): the sampled FluidSynth backend touches playback/export and its own preview dock, not the workbench.
 - MG-296 (VisualCore/projectM interchange): divergence: Built and gated independently of MG-295 (MIDI production, in progress): the visual feed and projectM host do not depend on articulation/controller-lane export.
 - MG-300 (Documentation and sample compositions): divergence: MG-299 was reopened only to re-gate its 2026-11-30 owner-decision amendment (licence docs); MG-300 documentation does not depend on that amendment.
+- MG-317 (Workspace ADR): divergence: Moved ahead of MG-314..316 per autocreator.md section 7 (P0 storage contracts before research gate and UI); disjoint files; research inputs MG-304..308 already merged.
+- MG-407 (Render architecture): divergence: Piano-roll model/render contracts moved ahead of the studio-shell phase (MG-392..406): pure Qt-free model plus a raster backend not yet wired into the shell; disjoint files.
+- MG-482 (Unified provider factory): divergence: Moved ahead of MG-357..481 per autocreator.md section 7 (provider pipeline prerequisite before orchestration/GUI); disjoint files.
+- MG-495 (Provider privacy review): divergence: Documentation-only provider privacy review moved ahead of MG-485..494; no code paths changed; findings handed to MG-486/487/576.
+- MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 135 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 140 recorded decision(s).

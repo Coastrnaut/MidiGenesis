@@ -1,0 +1,64 @@
+#pragma once
+// Layered piano roll raster backend (MG-407). Executes the Qt-free mg::roll::DrawList with QPainter.
+//
+// One paint routine, many targets: paintDrawList() depends only on QPainter, so the raster widget below, offscreen
+// QImage/QPicture targets and an optional accelerated widget all draw the same list (Qt 2D painting example, S422).
+// Accelerated hook (NOT implemented, no GPU claim): a QOpenGLWidget subclass whose paintGL() opens a QPainter on
+// itself and calls paintDrawList() with the same list (S421). The scene owns no GPU resources, so a context loss
+// needs no scene rebuild; the raster widget remains the always-available fallback (remote desktop, no driver).
+// The legacy single-track PianoRollWidget (editors.cpp) is unchanged; the scene can represent its view.
+#include <QWidget>
+#include <memory>
+
+#include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/drawlist.h"
+
+class QPainter;
+
+namespace mg::gui {
+
+class QPainterRollBackend : public mg::roll::RenderBackend {
+public:
+    // `tee`, when given, receives every call too (used by tests to compare with the recording oracle).
+    explicit QPainterRollBackend(QPainter& painter, mg::roll::RenderBackend* tee = nullptr);
+    void begin(int width, int height) override;
+    void rects(mg::roll::DrawLayer layer, const mg::roll::DrawStyle& style, std::span<const mg::roll::RectCmd> cmds) override;
+    void lines(mg::roll::DrawLayer layer, const mg::roll::DrawStyle& style, std::span<const mg::roll::LineCmd> cmds) override;
+    void texts(mg::roll::DrawLayer layer, const mg::roll::DrawStyle& style, std::span<const mg::roll::TextCmd> cmds) override;
+    void end() override;
+
+private:
+    QPainter& p_;
+    mg::roll::RenderBackend* tee_;
+};
+
+// Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
+void paintDrawList(QPainter& painter, const mg::roll::DrawList& list, mg::roll::RenderBackend* tee = nullptr);
+
+// Raster (software) layered roll view: displays a scene; emits no edits (editing arrives with the workspace path).
+class LayeredRollWidget : public QWidget {
+    Q_OBJECT
+public:
+    explicit LayeredRollWidget(QWidget* parent = nullptr);
+    void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr);
+    void setLayerOrder(const mg::roll::LayerOrder& order);
+    void setViewport(const mg::roll::Viewport& vp);
+    void setTheme(const mg::roll::RenderTheme& theme);
+    const mg::roll::LayerOrder& layerOrder() const { return order_; }
+    const mg::roll::Viewport& viewport() const { return vp_; }
+    mg::roll::DrawList currentDrawList() const;  // what the next paint will execute
+    QSize sizeHint() const override { return {900, 400}; }
+
+protected:
+    void paintEvent(QPaintEvent*) override;
+    void resizeEvent(QResizeEvent*) override;
+
+private:
+    std::shared_ptr<const mg::roll::Scene> scene_;
+    const mg::TimeMap* timeMap_ = nullptr;
+    mg::roll::LayerOrder order_;
+    mg::roll::Viewport vp_;
+    mg::roll::RenderTheme theme_;
+};
+
+}  // namespace mg::gui

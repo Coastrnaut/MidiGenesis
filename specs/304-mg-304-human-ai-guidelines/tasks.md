@@ -38,8 +38,8 @@
 ## Phase 6: Polish and verification
 
 - [X] T012 Register CTest research.round3_mg304 and research.round3_negative in tests/CMakeLists.txt with PASS_REGULAR_EXPRESSION
-- [ ] T013 Run cmake --preset windows-msvc, Debug and Release builds, ctest -R "research" (Release), core-only configure/build/targeted ctest; save logs to .autonomy/evidence/MG-304/
-- [ ] T014 Write .autonomy/evidence/MG-304/notes.txt (what ran, sources, honesty notes) and commit scoped to MG-304
+- [x] T013 Run cmake --preset windows-msvc, Debug and Release builds, ctest -R "research" (Release), core-only configure/build/targeted ctest; save logs to .autonomy/evidence/MG-304/
+- [x] T014 Write .autonomy/evidence/MG-304/notes.txt (what ran, sources, honesty notes) and commit scoped to MG-304
 
 ## Optional real validation (not automated, not claimed)
 
@@ -49,3 +49,5 @@
 
 T001 -> T002,T003 -> T004 -> T005,T006 -> T007..T011 -> T012 -> T013 -> T014. T009 and T010 parallel.
 MVP: Phases 1-3.
+
+- Lead verification 2026-11-30: closing run/commit tasks confirmed done (feature commit present; logs under .autonomy/evidence/MG-304/); Debug build skipped per owner speed rules, compiled by the lead gate.
