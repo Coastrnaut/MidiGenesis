@@ -47,6 +47,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionTranscriptControls` | action | Tools > Transcripts | Global | Professional | Tools menu > Transcripts; command search | 2 | MG-492: opens the transcript controls for the open workspace project |
 | `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
 | `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
+| `actionKeyboardReference` | action | Help > Keyboard reference (F1) | Global | Both | F1 or Help menu > Keyboard reference | 1 | MG-538: searchable reference from the live key map; native, translated key names |
+| `keyboardReferenceDialog` | control | Keyboard reference dialog | Global | Both | F1 | 1 | MG-538 non-modal |
+| `keyboardReferenceSearch` | control | Keyboard reference dialog | Global | Both | F1 > Search | 1 | MG-538 all words, case-insensitive |
+| `keyboardReferenceTable` | control | Keyboard reference dialog | Global | Both | F1 (table) | 1 | MG-538 Section, Command, Keys, Menu path |
+| `keyboardReferenceCount` | control | Keyboard reference dialog | Global | Both | F1 (count line) | 0 | MG-538 rows shown of total |
 | `actionCompose` | action | Generate > Compose (Ctrl+G) | Compose | Both | Compose workspace > Create song, or Ctrl+G | 1 | Opens the composition wizard dialog |
 | `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
@@ -80,10 +85,20 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
 | `actionSaveRecoveryCopy` | action | Edit > Save Recovery Copy... | Global | Both | Edit menu; save status badge tooltip after a save failure | 1 | MG-350: the music shown now as a new project file outside the song folder; never overwrites |
 | `actionRetrySave` | action | Edit > Retry save (enabled only after a failed save) | Global | Both | Edit menu or the save status badge tooltip after a save failure | 1 | MG-342: explicit retry; no automatic retry loop |
-| `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
+| `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 | MG-536: follows "Show animations in Windows" until the person chooses; all widget effects and dock animation; stored at once |
+| `actionFollowPlayhead` | action | View > Follow playhead | Global | Both | View menu > Follow playhead | 2 | MG-536: shared playhead and layered rolls page along during playback; stored at once |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `menuTextSize` | control | View > Text size (MG-535) | Global | Both | View menu > Text size | 2 | Follows the Windows text size by default; per-user preference |
+| `actionTextSizeFollowSystem` | control | View > Text size > Follow Windows text size | Global | Both | View menu > Text size > Follow Windows | 2 | MG-535 default; stored at once |
+| `actionTextSize100` | control | View > Text size > 100 % | Global | Both | View menu > Text size > 100 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize125` | control | View > Text size > 125 % | Global | Both | View menu > Text size > 125 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize150` | control | View > Text size > 150 % | Global | Both | View menu > Text size > 150 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize175` | control | View > Text size > 175 % | Global | Both | View menu > Text size > 175 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize200` | control | View > Text size > 200 % | Global | Both | View menu > Text size > 200 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize225` | control | View > Text size > 225 % | Global | Both | View menu > Text size > 225 % | 2 | MG-535 fixed studio text size |
+| `wizardPrompt` | control | Composition wizard > Prompt | Compose | Both | File > New song (wizard) > Prompt | 1 | MG-535: wraps, at least 3 lines at every text size |
 | `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
 | `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
 | `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |
@@ -225,7 +240,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
 | `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303); hidden in the Studio 2.0 AI providers dock (MG-399 parity test) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
-| `layeredPianoRoll` | control | Studio 2.0 shell, Edit workspace > Layered roll (MG-393); not in the classic window | Edit | Both | Edit tab (default editor); replaces `pianoRoll` after parity | 1 | MG-407 raster roll; classic window unchanged |
+| `layeredPianoRoll` | control | Studio 2.0 shell, Edit workspace > Layered roll (MG-393); not in the classic window | Edit | Both | Edit tab (default editor); replaces `pianoRoll` after parity | 1 | MG-407 raster roll; classic window unchanged. MG-530: accessible list with one item per note in view (pitch, bar and beat, length, velocity, track, states); every note operation by key, Alt+Up/Down switch track |
 | `overlapPickList` | control | Not yet placed (layered roll overlay, MG-415) | Edit | Both | Opens inside the layered roll when a press hits overlapping notes; keyboard Up/Down/Enter/Escape | 1 | Hosted with `layeredPianoRoll`; not in the main window yet |
 | `layeredRollGlSurface` | control | Not yet placed (optional OpenGL surface of the layered roll, MG-429) | Edit | Both | Internal drawing surface behind the layered roll; chosen by the render setting (Off/Auto/On), never receives input | 0 | Off by default; software fallback is the full implementation |
 | `pianoKeyboardMenu` | control | Not yet placed (layered roll keyboard context menu, MG-416) | Edit | Both | Right-click or Shift+F10 on the layered roll keyboard (Edit view); middle-C label setting | 2 | Hosted with `layeredPianoRoll`; not in the main window yet |
