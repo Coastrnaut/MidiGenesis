@@ -81,3 +81,11 @@ target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_storage_budget_core_check)
 add_test(NAME core.workspace_storage_budget_standalone COMMAND workspace_storage_budget_core_check)
 set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
+
+# MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
+# object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.
+add_executable(workspace_history_manifest_core_check core_standalone/workspace_history_manifest_check.cpp)
+target_link_libraries(workspace_history_manifest_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_manifest_core_check)
+add_test(NAME core.workspace_history_manifest_standalone COMMAND workspace_history_manifest_core_check)
+set_tests_properties(core.workspace_history_manifest_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_manifest_check: OK")

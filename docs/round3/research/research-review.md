@@ -386,6 +386,7 @@ them to be non-empty.
 | S801 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
 | S802 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
 | S803 | git-gc: cleanup unnecessary files and optimize the local reposito... | official page | 2026-12-01 | MG-389 |
+| S804 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
 
 ## URL equivalences
 

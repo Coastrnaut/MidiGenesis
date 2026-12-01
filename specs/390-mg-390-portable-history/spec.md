@@ -31,8 +31,8 @@ blocker.
   and assistant candidate records named by their stored records) and a digest over all of it.
 - Q: What counts as a secret here? → A: Credentials, keys, account e-mail, personal paths and provider transcripts. The
   description holds identifiers, content hashes, names the person typed and author labels only; transcripts stay excluded
-  by default (MG-355). A test plants a key-shaped fake string in a transcript and checks it reaches neither the manifest
-  nor the imported workspace.
+  by default (MG-355). A test stores a transcript with a private marker text (a key-shaped fake string is refused by the
+  transcript vault before storage) and checks the marker reaches neither the archive nor the imported workspace.
 - Q: How is "roundtrip preserves every revision and alternative" demonstrated? → A: Export an archive of a workspace with
   versions on main, alternatives, a promoted candidate, a merge, a named version and a recorded cleanup; import it as a
   new workspace; the imported workspace's history description equals the source's exactly, every version decodes with
@@ -75,8 +75,9 @@ The archive and its manifest carry no keys, credentials or transcripts by defaul
 
 **Acceptance Scenarios**:
 
-1. **Given** a stored transcript containing a key-shaped fake string, **When** the song is archived with the default
-   policy, **Then** neither the manifest nor the imported workspace contains it or any transcript.
+1. **Given** a stored transcript containing private marker text (key-shaped text is refused before storage), **When**
+   the song is archived with the default policy, **Then** neither the archive nor the imported workspace contains it or
+   any transcript.
 
 ### Edge Cases
 
@@ -126,7 +127,8 @@ The database remains authoritative; the description is derived and verified, nev
 - **SC-001**: For the planted workspace, the imported history description equals the source's (100%) and every version
   decodes with equal content identity.
 - **SC-002**: An altered description is refused; an older manifest still verifies.
-- **SC-003**: The planted key-shaped string appears nowhere in the archive manifest or the imported workspace.
+- **SC-003**: The planted transcript marker and the refused key-shaped string appear nowhere in the archive or the
+  imported workspace.
 - **SC-004**: Building the description twice gives identical text.
 
 ## Assumptions

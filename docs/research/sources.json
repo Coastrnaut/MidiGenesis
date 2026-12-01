@@ -11681,6 +11681,30 @@
       "informs": [
         "MG-389"
       ]
+    },
+    {
+      "id": "S804",
+      "category": "api-spec",
+      "title": "git-bundle: move objects and refs by archive",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-bundle",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-390 research); DESCRIPTION, BUNDLE FORMAT, OBJECT PREREQUISITES and OPTIONS (verify) read.",
+      "claim": "A bundle carries the references it moves together with the objects reachable from them; git bundle verify checks that a bundle is valid and complete before use, and a self-contained bundle can be cloned like a repository.",
+      "locator": "DESCRIPTION; BUNDLE FORMAT; OBJECT PREREQUISITES; OPTIONS verify",
+      "limitations": "Git bundles move commits of text repositories and may depend on prerequisite commits; a MidiGenesis archive is always self-contained and also carries names and removed-version records that Git has no notion of.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.",
+      "design_hypothesis": "An independent, verified statement of the whole history makes a lost revision or alternative in transit detectable.",
+      "alternatives": "Rely on the database file alone (no statement of what should arrive); a new manifest schema version (rejected: would invalidate older readers).",
+      "test": "core.workspace_history_manifest_standalone; test_history_portability",
+      "informs": [
+        "MG-390"
+      ]
     }
   ],
   "feature_map": {
@@ -13994,6 +14018,11 @@
       "sources": [
         "S802",
         "S803"
+      ]
+    },
+    "MG-390": {
+      "sources": [
+        "S804"
       ]
     }
   },

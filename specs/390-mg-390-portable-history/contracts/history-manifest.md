@@ -12,4 +12,5 @@ Status verifyHistoryObjects(StoreReader&, const HistoryManifest&);     // ws.bac
 ```
 
 `SnapshotSummary::history` (optional). `summarizeSnapshot` fills it; `verifyBackupFolder` compares it when the manifest
-has one and checks the listed objects. Archives (MG-353) embed it unchanged.
+has one; object bytes are covered by the integrity report and the restore decode; `verifyHistoryObjects` checks the
+listed objects explicitly (used after import). Archives (MG-353) embed it unchanged.

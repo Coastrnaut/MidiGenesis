@@ -16,7 +16,8 @@ hashes: every version's parts plus MG-363 candidate records and patches named by
 `SnapshotSummary` (backup.h) gets `std::optional<HistoryManifest> history`; `summarizeSnapshot` fills it, the summary
 JSON writes `"history"` when present and reads it when present. `verifyBackupFolder` compares the recomputed summary
 with the manifest's, ignoring the history only when the manifest has none (backups written before MG-390 stay valid);
-it also checks the listed objects. Because the MG-353 archive embeds and verifies the MG-347 backup manifest, every
+the listed objects' bytes are re-hashed by the store's integrity report and every version is decoded on restore
+(MG-349), and `verifyHistoryObjects` checks them explicitly after an import. Because the MG-353 archive embeds and verifies the MG-347 backup manifest, every
 archive now carries and verifies the history; MG-354 import restores the database and the test compares histories.
 
 ## Technical Context
