@@ -870,6 +870,8 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        // MG-568: like View > Panels, bring a folded area back first (else the automatic fit folds the dock away again).
+        if (shell_) shell_->unfoldForPanel(QStringLiteral("dockComposerWorkbench"));
         if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });

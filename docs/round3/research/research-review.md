@@ -452,6 +452,9 @@ them to be non-empty.
 | S892 | Deep reinforcement learning from human preferences | abstract | 2026-12-01 | MG-504 |
 | S893 | AI Chains: Transparent and Controllable Human-AI Interaction by C... | abstract | 2026-12-01 | MG-505 |
 | S894 | The Use of MMR, Diversity-Based Reranking for Reordering Document... | full text | 2026-12-01 | MG-506 |
+| S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
+| S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
+| S942 | gh run view | official page | 2026-12-01 | MG-570 |
 
 ## URL equivalences
 

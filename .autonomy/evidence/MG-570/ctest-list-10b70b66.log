@@ -1,0 +1,4 @@
+windows-msvc-release: 837 tests at 10b70b669f5f
+windows-msvc-core-debug: 389 tests at 10b70b669f5f
+windows-msvc-core-release: 388 tests at 10b70b669f5f
+written .autonomy/evidence/MG-570/ctest-list-10b70b66.txt

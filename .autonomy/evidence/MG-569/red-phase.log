@@ -1,0 +1,7 @@
+== MG-569 red phase on 04673b17 + MG-568 (uncommitted): checker before the checklist exists (2026-12-01T20:54:03Z)
+$ python -I scripts/owner_walkthrough_check.py
+ERROR docs/round3/evaluation/owner-walkthrough.md: unreadable ([Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a8137c48468a0858c\\docs\\round3\\evaluation\\owner-walkthrough.md')
+exit 2
+$ python -I scripts/owner_walkthrough_check.py --self-test
+ERROR unreadable input ([Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a8137c48468a0858c\\docs\\round3\\evaluation\\owner-walkthrough.md')
+exit 2

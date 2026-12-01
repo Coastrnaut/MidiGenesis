@@ -6085,6 +6085,43 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
 - Informs: MG-506
 
+### Round 3 regression and CI evidence sources (MG-570)
+
+**S940** Kitware (2026). *ctest(1) command-line reference*. CMake documentation (latest). No DOI; <https://cmake.org/cmake/help/latest/manual/ctest.1.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-570 research))
+
+- Claim (Run Tests: -N, --show-only[=<format>]; --output-on-failure): The -N/--show-only option disables execution and lists the tests that would be run (human or json-v1 format); --output-on-failure prints a failing test's output.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Describes the latest CMake; the local CMake 4.4 behaviour was checked by running it; the listing reflects configure-time registration only.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: The registered test set of a preset at a commit is obtained without building; comparing it with the names in the gate log detects tests that never ran.
+- Alternatives: Count only the summary total (misses a swapped or dropped test); parse CMakeLists (misses globbed and conditional tests).
+- Test: scripts/gate_evidence_check.py --self-test (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/
+- Decision: MG-570: verify compares each gate test log with the ctest -N list of the same preset produced at the gated commit and refuses missing, extra or other-revision lists.
+- Informs: MG-570
+
+**S941** Kitware (2026). *SKIP_RETURN_CODE test property*. CMake documentation (latest). No DOI; <https://cmake.org/cmake/help/latest/prop_test/SKIP_RETURN_CODE.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-570 research))
+
+- Claim (SKIP_RETURN_CODE (test property)): A test exiting with its SKIP_RETURN_CODE is marked Not Run instead of failed; timeouts and system-level failures still fail.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Other skip mechanisms (SKIP_REGULAR_EXPRESSION, DISABLED) are separate properties; summary wording depends on the CTest version.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.
+- Alternatives: Trust the percentage line (rejected: skips are not failures there).
+- Test: scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)
+- Decision: MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.
+- Informs: MG-570
+
+**S942** GitHub (2026). *gh run view*. GitHub CLI manual. No DOI; <https://cli.github.com/manual/gh_run_view>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-570 research))
+
+- Claim (gh run view: options and JSON fields): gh run view shows a workflow run summary; --json exposes fields including databaseId, headSha, status, conclusion, jobs, url and workflowName; --log, --log-failed and --job select logs.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Needs an authenticated gh; fields and job step names follow the workflow file; it reports what ran, it does not re-run anything.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.
+- Alternatives: REST calls with a token in the script (credential handling); web scraping.
+- Test: scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
+- Decision: MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.
+- Informs: MG-570
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6307,6 +6344,9 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
+| MG-568 | No external source needed (reused: S410, S411, S412, S783, S784, S785) |
+| MG-569 | No external source needed (reused: S410, S411, S412, S413) |
+| MG-570 | S940, S941, S942 |
 
 ## Excluded candidates (not counted)
 
