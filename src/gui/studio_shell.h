@@ -1,0 +1,154 @@
+#pragma once
+// Studio 2.0 shell (MG-393..MG-396), behind the migration flag `--shell=studio2` (MainWindow::Options::shell); the
+// classic studio stays the default until the shell integration gate (autocreator.md section 7).
+//
+// The shell is a view layer over the window's existing objects: the one StudioDocument, the one TransportService, the
+// existing docks and menu actions. It adds a header (workspace tabs; MG-396 transport bar; MG-395 level toggle) and a
+// stack of five workspace pages. It owns no music: every page reads the song through the shared presentation model
+// (MG-392) and every edit goes through the document (legacy) or the song workspace (attached, MG-327).
+#include <QObject>
+#include <QPointer>
+#include <QString>
+#include <memory>
+#include <vector>
+
+#include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/shell/commands.h"
+#include "midigenesis/shell/presentation.h"
+#include "midigenesis/timeline/navigation.h"
+#include "midigenesis/timeline/selection.h"
+
+class QLabel;
+class QListWidget;
+class QPushButton;
+class QSettings;
+class QSplitter;
+class QStackedWidget;
+class QTabBar;
+class QTabWidget;
+class QToolButton;
+class QWidget;
+
+namespace mg::gui {
+
+class MainWindow;
+class LayeredRollWidget;
+class LayeredRollEditor;
+class ArrangementTimelineView;
+class PianoKeyboardWidget;
+class TransportAuditionOutput;
+class SimpleComposePage;
+class GlobalTransportBar;
+class VelocityLaneWidget;
+class ExpressionLaneWidget;
+
+class StudioShell : public QObject {
+    Q_OBJECT
+public:
+    // Builds the header and the workspace pages around the window's central editors. Call at the end of
+    // MainWindow::build() (docks and transport exist), before the menus.
+    explicit StudioShell(MainWindow* window);
+    ~StudioShell() override;
+    // Adds the shell commands to the window's menus (View > Workspaces). Call from buildMenus() before the keyboard
+    // action map is created so the map lists them.
+    void installMenus();
+    // Applies the saved workspace (per-user setting) once the window is complete.
+    void restoreState();
+
+    // ---- MG-393 workspace switcher ----
+    QTabBar* workspaceTabs() const { return tabs_; }
+    QStackedWidget* pages() const { return pages_; }
+    QWidget* page(mg::shell::Workspace w) const;
+    mg::shell::Workspace workspace() const;
+    // One interaction: dispatches actionWorkspace<Name> (same path as the tab, the menu and Ctrl+1..Ctrl+5).
+    bool switchTo(mg::shell::Workspace w, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    QString workspaceStatus() const;  // e.g. "Workspace: Edit (2 of 5)"
+
+    // ---- MG-395 presentation level and layouts ----
+    mg::shell::Level level() const;
+    // Makes `l` current (dispatches actionToggleLevel when it differs); true when `l` is current afterwards.
+    bool setLevel(mg::shell::Level l, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    QToolButton* levelToggle() const { return levelToggle_; }
+    ArrangementTimelineView* editTimeline() const;  // arrangement above the layered roll (Professional)
+    VelocityLaneWidget* velocityLane() const { return velocity_; }
+    ExpressionLaneWidget* expressionLane() const { return expression_; }
+    // Stores the current dock arrangement for the current workspace and level (View > Save layout).
+    void saveCurrentLayout();
+    // Forgets the saved arrangement of the current workspace and level and applies the default (View > Reset layout).
+    void resetLayout();
+
+    // MG-396: the global transport bar in the header.
+    GlobalTransportBar* transportBar() const { return transportBar_; }
+
+    // MG-394: the Simple mode page of the Compose workspace.
+    SimpleComposePage* composePage() const { return composePage_; }
+
+    // Hosted editors (one instance each; views over the document, never owners).
+    LayeredRollWidget* layeredRoll() const;
+    LayeredRollEditor* rollEditor() const { return rollEditor_.get(); }
+    PianoKeyboardWidget* rollKeyboard() const;
+    ArrangementTimelineView* arrangeTimeline() const;
+    QTabWidget* editViews() const { return editViews_; }
+    mg::tl::SharedSelection& selection() { return selection_; }
+    mg::tl::SharedPlayhead& playhead() { return playhead_; }
+    QLabel* analyzeSummary() const { return analyzeSummary_; }
+    QLabel* historyRevision() const { return historyRevision_; }
+    QListWidget* historyList() const { return historyList_; }
+
+signals:
+    void workspaceChanged(int workspace);
+
+private:
+    MainWindow* w_;
+    QSplitter* central_ = nullptr;
+    QWidget* header_ = nullptr;
+    QTabBar* tabs_ = nullptr;
+    QStackedWidget* pages_ = nullptr;
+    std::vector<QWidget*> pageWidgets_;
+    std::vector<mg::shell::PresentationModel::ViewId> views_;
+    // Shared view state of the hosted editors; declared before the editors so it outlives them.
+    mg::tl::SharedSelection selection_;
+    mg::tl::SharedPlayhead playhead_;
+    SimpleComposePage* composePage_ = nullptr;  // MG-394
+    GlobalTransportBar* transportBar_ = nullptr;  // MG-396
+    // MG-395
+    QToolButton* levelToggle_ = nullptr;
+    QPointer<ArrangementTimelineView> editTimeline_;
+    VelocityLaneWidget* velocity_ = nullptr;
+    ExpressionLaneWidget* expression_ = nullptr;
+    mg::roll::TrackLayerModel layers_;  // track manager colours (view preferences), mirrored into the roll editor
+    int appliedWorkspace_ = -1, appliedLevel_ = -1;
+    void buildShellDocks();
+    void applyLayout(bool force = false);
+    // Edit
+    QTabWidget* editViews_ = nullptr;
+    QPointer<LayeredRollWidget> roll_;
+    QPointer<PianoKeyboardWidget> keys_;
+    std::unique_ptr<TransportAuditionOutput> audition_;
+    std::unique_ptr<LayeredRollEditor> rollEditor_;
+    // Arrange
+    QPointer<ArrangementTimelineView> arrangeTimeline_;
+    // Analyze / History
+    QLabel* analyzeSummary_ = nullptr;
+    QLabel* historyRevision_ = nullptr;
+    QListWidget* historyList_ = nullptr;
+    QPushButton* historyUndo_ = nullptr;
+    QPushButton* historyRedo_ = nullptr;
+    bool syncingTabs_ = false;
+    bool restored_ = false;  // the saved workspace was applied; from then on every switch is saved
+
+    std::unique_ptr<QSettings> settings() const;
+    void buildHeader();
+    void buildPages();
+    QWidget* buildEditPage(QWidget* legacyEditors);
+    QWidget* buildArrangePage();
+    QWidget* buildAnalyzePage();
+    QWidget* buildHistoryPage();
+    void registerCommands();
+    void onViewState();
+    void onSongPublished();
+    void refreshAnalyze();
+    void refreshHistory();
+};
+
+}  // namespace mg::gui

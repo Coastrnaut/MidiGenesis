@@ -3991,6 +3991,128 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.
 - Informs: MG-430
 
+### Round 3 studio shell sources (MG-392..MG-396)
+
+**S670** Martin Fowler (2004). *Presentation Model*. martinfowler.com, Development of Further Patterns of Enterprise Application Architecture (author's site). No DOI; <https://martinfowler.com/eaaDev/PresentationModel.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-392).)
+
+- Claim (Whole article: How it Works; When to Use It): A presentation model pulls the state and behaviour of a view (control contents, enablement, selection) into a model class so the view becomes a simple projection; views synchronise with it in coarse-grained updates while the domain model keeps the underlying data; drawbacks are repetitive synchronisation code and coupling.
+- Method: Practitioner design-pattern description (architecture essay).
+- Limitations / opposing findings: Pattern description, not an empirical study; written for form-based enterprise UIs; does not address multiple workspaces or revision tokens.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A Qt-free presentation model that holds view state and a reference to the one song owner lets every workspace show the same revision and makes that property testable without widgets.
+- Alternatives: Each workspace observing the document directly; a full immutable copy of the song per publish.
+- Test: core.shell_presentation (five-view revision oracle); test_shell_presentation.
+- Decision: mg::shell::PresentationModel keeps the revision token, a non-owning song reference, the read state of each workspace view and the workspace/level view state; it never copies music.
+- Informs: MG-392
+
+**S671** The Qt Company (2026 (Qt 6 documentation, current)). *QAction Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qaction.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-392).)
+
+- Claim (Detailed Description): One QAction represents a command that can be inserted in menus, toolbars and keyboard shortcuts so it behaves the same whichever interface triggers it; the action keeps its text, shortcut and checked state in sync wherever it appears.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes widget-level actions only; says nothing about revision checks, read-only songs or command logs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Routing every entry point of a command through one dispatcher keyed by the action's object name keeps behaviour and refusals identical from menu, shortcut, button and command search.
+- Alternatives: Separate slots per widget (current state for most actions).
+- Test: core.shell_presentation (refusal table x five sources); test_shell_presentation (undo via menu and button identical).
+- Decision: mg::shell::CommandDispatcher registers commands by the existing action object names; Undo and Redo dispatch through it from the menu actions.
+- Informs: MG-392
+
+**S672** Evan Sunwall (Nielsen Norman Group) (2024 (reviewed 2026)). *Tabs, Used Right*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/tabs-used-right/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-393).)
+
+- Claim (Guidelines on when to use tabs, indicating the selected tab, labels and single-row layout): Tabs suit a small number of clearly grouped views that users do not need to compare at once; the selected tab should be shown with more than one cue; labels should be one or two plain words; tabs should stay in one row directly above the panel they control.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Web and app guidance, not a study of DAW workspaces; no task data for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Five one-word workspace tabs in one row under the header, with the current tab marked by selection, bold text and its accessible state, make switching a single interaction.
+- Alternatives: A drop-down workspace selector; separate windows per workspace.
+- Test: test_workspace_switcher (one click or one key switches; accessible names; persisted selection).
+- Decision: The shell shows Compose, Edit, Arrange, Analyze and History as a single-row tab bar with one-word labels and Ctrl+1..Ctrl+5 keys.
+- Informs: MG-393
+
+**S673** The Qt Company (2026 (Qt 6 documentation, current)). *QTabBar Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qtabbar.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-393).)
+
+- Claim (Detailed Description; currentChanged; setTabData; setAccessibleTabName): QTabBar emits currentChanged with the new index whenever the current tab changes, stores per-tab data, supports an accessible name per tab and mnemonic keyboard navigation.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: API behaviour only; the page does not state whether the bar owns page widgets (it does not hold pages, unlike QTabWidget).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A bare tab bar bound to the shared view state (not a tab widget that owns pages) keeps the workspace selection in one place and lets page widgets stay owned by the shell.
+- Alternatives: QTabWidget owning the workspace pages.
+- Test: test_workspace_switcher (tab data equals workspace id; accessible tab names).
+- Decision: The switcher is a QTabBar whose tab data is the workspace id; currentChanged sets the shared model's workspace; pages live in a separate stacked widget.
+- Informs: MG-393
+
+**S674** Raluca Budiu (Nielsen Norman Group) (2017). *Wizards: Definition and Design Recommendations*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/wizards/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Recommendations: when to use wizards, showing steps, naming the next step): Wizards help novices with infrequent processes but add clicks for repeated use, block other work when modal and make resumption hard; show the steps with the current one highlighted and label the next action by name rather than a generic Next.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: General guidance without a step-count limit; not specific to music software; no measurement for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A non-modal Simple-mode page that names the single next action (Create song, Listen, Open in Edit) keeps the first song within three primary actions without blocking the rest of the studio.
+- Alternatives: The modal composition wizard (Generate > Compose) as the only route.
+- Test: ux.studio2_first_song (MG-314 harness: primary actions <= 3); test_simple_mode (next action per state).
+- Decision: Simple mode is an inline page with prompt, settings, actual job state and a next-action button labelled by its action; the modal wizard stays available for advanced options.
+- Informs: MG-394
+
+**S675** Kate Kaplan (Nielsen Norman Group) (2021). *Designing Empty States in Complex Applications: 3 Guidelines*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/empty-state-interface-design/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Guidelines 1-3: communicate system status, increase learnability, provide direct pathways): Empty states should say what state the system is in, teach briefly in context how to fill the area, and offer direct pathways (buttons or links) to start the key task.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Guidance, not an experiment; examples are business applications, not music tools.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: An empty song opens on a Compose page that states that the song is empty, shows one sentence of guidance and offers the prompt and Create song directly.
+- Alternatives: An empty piano roll with no guidance.
+- Test: test_simple_mode (empty-song state text and next action).
+- Decision: When the song has no notes the Simple Compose page shows its state, a short instruction and the prompt with Create song as the primary action.
+- Informs: MG-394
+
+**S676** The Qt Company (2026 (Qt 6 documentation, current)). *QDockWidget Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qdockwidget.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-395).)
+
+- Claim (Detailed Description; features; toggleViewAction): Dock widgets can be docked in a main window's areas or floated, their features control moving, floating and closing, and toggleViewAction returns a checkable action to show or close the dock.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: The fetched page does not describe saveState/restoreState; layout persistence relies on the QMainWindow documentation (S383).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Keeping every existing panel as the same dock object and only changing its visibility per workspace and level keeps every function reachable and lets the musician rearrange panels.
+- Alternatives: Rebuilding panels per workspace (duplicated state).
+- Test: test_professional_mode (every dock reachable; layouts saved per workspace and level; no new document on switch).
+- Decision: Professional mode shows track manager, arrangement, roll, inspector and analysis docks per workspace; layouts are saved per workspace and level; View > Panels still opens any dock.
+- Informs: MG-395
+
+**S677** Amy Schade (Nielsen Norman Group) (2016). *Customization vs. Personalization in the User Experience*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/customization-personalization/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-395).)
+
+- Claim (Customization: user control, interaction cost; build on a good base design): Customization lets users configure layout and content themselves, which gives control but costs effort; many users do not customise, so customization should build on a well-designed default rather than repair a weak one.
+- Method: Practitioner usability guidance drawn from NN/g research.
+- Limitations / opposing findings: General guidance; no data about professional music users; no statement on defaults for DAWs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A complete default professional layout per workspace, with optional saved changes and a reset, serves musicians who never rearrange panels as well as those who do.
+- Alternatives: An empty layout the user must assemble; a single fixed layout.
+- Test: test_professional_mode (default layout per workspace; saved layout restored; reset restores the default).
+- Decision: Each workspace has a default professional layout; Save layout stores the current arrangement for the current workspace and level; Reset layout returns to the default.
+- Informs: MG-395
+
+**S678** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and 3.6 Arrangement and Session*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/live-manual/12/live-concepts/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the manual chapter on 2026-12-01 (MG-396); sections 3.1 and 3.6 read.)
+
+- Claim (3.1 The Control Bar; 3.6 Arrangement and Session): A single control bar holds the transport, tempo and view selector; switching between the two main views during playback changes only the interface, not what is playing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; no study of usability; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: One transport in the global header, shared by all workspaces, keeps playback running and the position, loop, tempo, key and meter visible across workspace switches.
+- Alternatives: A transport per workspace page; transport only in a menu.
+- Test: test_global_transport (switching workspaces keeps play state and position; one transport object).
+- Decision: The shell header holds one transport bar (play/pause, stop, return to start, loop, position, tempo, key, meter) bound to the single TransportService; workspace switches never stop or reset it.
+- Informs: MG-396
+
+**S679** W3C Web Accessibility Initiative (2023 (WCAG 2.2 Understanding document, current)). *Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2)*. W3C WAI Understanding WCAG 2.2 (official). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the Understanding page on 2026-12-01 (MG-396).)
+
+- Claim (Success Criterion 1.4.2 Audio Control (Level A): intent): Audio that plays automatically for more than three seconds must be pausable or stoppable, or have its own volume control, so that it does not interfere with screen-reader speech.
+- Method: Standards body guidance (accessibility success criterion).
+- Limitations / opposing findings: Web content guidance applied to a desktop application by analogy; it does not prescribe transport design.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Playback never starts by itself on workspace switch or reopen, and Stop and Play/Pause stay reachable by key and button in every workspace.
+- Alternatives: Auto-play after generation (rejected).
+- Test: test_global_transport (no playback after switching or composing; Space and period work in every workspace).
+- Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
+- Informs: MG-396
+
 ### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
 
 **S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
@@ -4379,6 +4501,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-428 | S664, S665 |
 | MG-429 | S666, S667 |
 | MG-430 | S668, S669 |
+| MG-392 | S670, S671 |
+| MG-393 | S672, S673 |
+| MG-394 | S674, S675 |
+| MG-395 | S676, S677 |
+| MG-396 | S678, S679 |
 
 ## Excluded candidates (not counted)
 
