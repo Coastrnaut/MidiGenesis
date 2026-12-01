@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <memory>
 
+#include "system_prefs.h"
+
 namespace mg::gui {
 
 namespace {
@@ -31,13 +33,8 @@ int clampTextScale(int percent) {
 }
 
 int systemTextScalePercent() {
-#ifdef Q_OS_WIN
-    QSettings reg(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Accessibility"), QSettings::NativeFormat);
-    bool ok = false;
-    const int v = reg.value(QStringLiteral("TextScaleFactor"), 100).toInt(&ok);
-    if (ok && v >= kMinTextScale && v <= kMaxTextScale) return v;
-#endif
-    return 100;
+    // The host reading, or 100 % when the test suite pins system preferences (system_prefs.h).
+    return resolveTextScale(systemPrefsMode(), hostTextScalePercent());
 }
 
 TextScaleController::TextScaleController(const QString& settingsFile, QObject* parent)
