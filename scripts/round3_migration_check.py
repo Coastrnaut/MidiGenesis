@@ -144,6 +144,24 @@ def audit_plans(plans: list, r: Report) -> dict:
 
 # Lead bookkeeping fields that never alter a verdict or its evidence (e.g. a recorded divergence note).
 ANNOTATION_FIELDS = {"divergence", "next_action", "updated_utc"}
+# Owner-authorized re-freezes of round-1 records whose original gate revision predates this repository's history
+# (so regated() cannot prove descent). Each entry names the decision and the evidence; the record must still be a
+# passing, re-recorded gate with every check exit 0 and its evidence files present (see docs/round3/migration.md).
+OWNER_REFREEZES = {"MG-104": {"decision": "owner 2026-12-01 \"Re-freeze and update\" (REAPER 7.86 import)",
+                              "evidence": ".autonomy/evidence/MG-104/reaper-20261201T2020Z/README.md"}}
+
+
+def refrozen(fid: str, c: dict) -> bool:
+    """An owner-authorized re-freeze: the record was re-recorded from a gate (checks all exit 0, evidence present) and
+    cites the named owner evidence in its real-validation sub-gate."""
+    checks, ev = c.get("checks") or [], c.get("evidence") or []
+    if not checks or not ev or any(x.get("exit_code") != 0 for x in checks):
+        return False
+    if any(not (ROOT / e).is_file() for e in ev):
+        return False
+    want = OWNER_REFREEZES[fid]["evidence"]
+    rv = c.get("real_validation") or {}
+    return (ROOT / want).is_file() and any(e.get("path") == want for e in rv.get("evidence", []))
 
 
 def regated(b: dict, c: dict) -> bool:
@@ -204,6 +222,9 @@ def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
         elif bs == cs == "pass" and regated(b, c):
             r.allowed.append(f"{fid} re-gated pass: newer gate at {str(c.get('source_revision'))[:10]} descends from "
                              f"{str(b.get('source_revision'))[:10]}, all checks exit 0 (changed: {', '.join(changed)})")
+        elif fid in OWNER_REFREEZES and bs == cs == "pass" and refrozen(fid, c):
+            r.allowed.append(f"{fid} owner-authorized re-freeze: {OWNER_REFREEZES[fid]['decision']} "
+                             f"(changed: {', '.join(changed)})")
         else:
             r.problems.append(f"{fid} {', '.join(changed)}: changed without a state change backed by new evidence "
                               f"(tampered)")
