@@ -1,0 +1,34 @@
+﻿b0acdb1ea84c62d7b3720951dde24dcfa9d40bc9
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 439: test_revision_request_panel
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/Release/test_revision_request_panel.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/Release/test_revision_request_panel.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe.exe
+ctest : Unable to find executable: 
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_revision_request_panel.exe
+At line:1 char:874
++ ... phase.log"; ctest --preset windows-msvc-release -R "core.revision_req ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to find ...quest_panel.exe:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+1/2 Test #439: test_revision_request_panel ......***Not Run   0.00 sec
+    Start 845: core.revision_request
+2/2 Test #845: core.revision_request ............***Failed  Required regular expression not found. Regex=[revision_request_check: OK
+]  0.04 sec
+CHECK failed: saveRevisionRequest(song, ids, off, TaskActor::agent("bass_specialist"), ws::UtcTime{1}).error().code == "orch.revision.not_permitted" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\tests\core_standalone\revision_request_check.cpp:71)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.17 sec
+
+The following tests FAILED:
+	439 - test_revision_request_panel (Not Run)
+	845 - core.revision_request (Failed)
+Errors while running CTest

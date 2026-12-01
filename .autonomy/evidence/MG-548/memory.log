@@ -1,0 +1,20 @@
+﻿# MG-548 native run 2026-12-01T10:16:56.5201516-05:00: memory_budget_bench --out memory.json (60 versions / 30 edits, notes1m 40 versions / 12 edits; retained growth floor to floor), Release, offscreen platform; source cdaf4a60 + working tree. Earlier runs with slope criteria: memory-first-run.log, memory-second-run.log (sawtooth series; see the research note)
+memory_budget_bench: Intel(R) Core(TM) i9-14900K
+song160   song_copy  notes 7000 estimate 505552 B measured 507904 B factor 1.005
+song160   scene      measured 851968 B
+song160   workspace  60 versions: retained growth 1368064 B (limit 1523712 B = a tenth of one copy per version), peak 11755520 B, second-half slope 188762 B/version
+song160   legacy uncapped 30 edits: history 15672400 B, private growth 20635648 B
+song160   legacy capped   30 edits: history 15672400 B, private growth 21209088 B (cap 16777216 B, violations 0)
+song160   render     321.0 s of audio = 113248800 B (21168000 B/min); 16 MB cache refused 1
+notes100k song_copy  notes 100000 estimate 7201552 B measured 4698112 B factor 0.652
+notes100k scene      measured 4337664 B
+notes100k workspace  60 versions: retained growth 1032192 B (limit 14094336 B = a tenth of one copy per version), peak 95748096 B, second-half slope 815927 B/version
+notes100k legacy uncapped 30 edits: history 223248400 B, private growth 248209408 B
+notes100k legacy capped   30 edits: history 21604656 B, private growth 4689920 B (cap 25206664 B, violations 0)
+notes1m   song_copy  notes 1000000 estimate 72001552 B measured 72155136 B factor 1.002
+notes1m   scene      measured 85446656 B
+notes1m   workspace  40 versions: retained growth 9261056 B (limit 144310272 B = a tenth of one copy per version), peak 568569856 B, second-half slope -439187 B/version
+notes1m   legacy uncapped 12 edits: history 936020464 B, private growth 793726976 B
+notes1m   legacy capped   12 edits: history 216004656 B, private growth 72155136 B (cap 252006664 B, violations 0)
+memory_budget_bench: report written (16 rows, load before 0.50 after 0.24)
+exit 0

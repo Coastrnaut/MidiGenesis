@@ -1,0 +1,3 @@
+﻿# MG-550 red phase 2026-12-01T11:30:50.5602882-05:00: tests and bench written (core.workspace_open_progress, test_open_progress, startup_resume_bench), open phases not implemented; source ff188bad + working tree
+build of the three targets: exit 1
+tests\core_standalone\workspace_open_progress_check.cpp(6,1): error C1083: Cannot open include file: 'midigenesis/workspace/open_progress.h': No such file or directory 

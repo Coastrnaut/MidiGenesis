@@ -1,0 +1,45 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+      Start 460: test_task_event_strip
+      Start 540: docs.check
+      Start 541: docs.check_negative
+      Start 437: test_role_catalog_panel
+      Start 424: test_progress_map_panel
+      Start 758: core.agentviz_progress_map
+      Start 756: core.agentviz_role_catalog
+      Start 813: docs.artwork
+      Start 438: test_role_task_cards_panel
+      Start 757: core.agentviz_task_cards
+      Start 465: test_timeline_view
+      Start 759: core.agentviz_timeline_events
+      Start 464: test_timeline_compare_panel
+      Start 730: core.timeline_hierarchy
+      Start 731: core.timeline_readonly
+      Start 732: core.timeline_markers
+ 1/20 Test #437: test_role_catalog_panel ..........   Passed    1.03 sec
+ 2/20 Test #460: test_task_event_strip ............   Passed    1.08 sec
+ 3/20 Test #424: test_progress_map_panel ..........   Passed    0.97 sec
+ 4/20 Test #438: test_role_task_cards_panel .......   Passed    0.41 sec
+ 5/20 Test #465: test_timeline_view ...............   Passed    0.28 sec
+ 6/20 Test #464: test_timeline_compare_panel ......   Passed    0.21 sec
+      Start 733: core.timeline_lanes
+      Start 734: core.timeline_range
+      Start 735: core.timeline_navigation
+      Start 768: core.timeline_compare
+ 7/20 Test #758: core.agentviz_progress_map .......   Passed    1.73 sec
+ 8/20 Test #756: core.agentviz_role_catalog .......   Passed    1.48 sec
+ 9/20 Test #813: docs.artwork .....................   Passed    1.27 sec
+10/20 Test #757: core.agentviz_task_cards .........   Passed    1.17 sec
+11/20 Test #759: core.agentviz_timeline_events ....   Passed    1.07 sec
+12/20 Test #732: core.timeline_markers ............   Passed    0.86 sec
+13/20 Test #731: core.timeline_readonly ...........   Passed    0.89 sec
+14/20 Test #733: core.timeline_lanes ..............   Passed    0.79 sec
+15/20 Test #730: core.timeline_hierarchy ..........   Passed    0.95 sec
+16/20 Test #734: core.timeline_range ..............   Passed    0.63 sec
+17/20 Test #541: docs.check_negative ..............   Passed    1.90 sec
+18/20 Test #768: core.timeline_compare ............   Passed    0.04 sec
+19/20 Test #735: core.timeline_navigation .........   Passed    0.49 sec
+20/20 Test #540: docs.check .......................   Passed    8.18 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =   8.26 sec

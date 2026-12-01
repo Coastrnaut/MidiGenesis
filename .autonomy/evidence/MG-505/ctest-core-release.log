@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc-core
+    Start 439: core.compare_metrics
+    Start 440: core.candidate_annotations
+    Start 441: core.preference_feedback
+    Start 386: core.inline_correction
+    Start 442: core.revision_request
+1/5 Test #440: core.candidate_annotations .......   Passed    0.18 sec
+2/5 Test #439: core.compare_metrics .............   Passed    0.23 sec
+3/5 Test #441: core.preference_feedback .........   Passed    0.13 sec
+4/5 Test #386: core.inline_correction ...........   Passed    0.08 sec
+5/5 Test #442: core.revision_request ............   Passed    0.05 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.32 sec

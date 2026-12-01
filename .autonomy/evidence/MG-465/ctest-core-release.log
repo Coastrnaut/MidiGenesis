@@ -1,0 +1,46 @@
+MG-465 Qt-free core Release tests
+source revision: 3a8eaa0490dacd6ef6281afa4b358ec1b949fa16 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T18:13:41Z
+$ ctest --preset windows-msvc-core-release -j 16 --output-on-failure -R core.composer_access|core.shell_
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc-core
+      Start 400: core.shell_presentation
+      Start 401: core.shell_switcher
+      Start 402: core.shell_simple
+      Start 403: core.shell_first_run
+      Start 404: core.shell_layout
+      Start 405: core.shell_transport
+      Start 406: core.shell_header
+      Start 407: core.shell_inspector
+      Start 408: core.shell_consolidation
+      Start 409: core.shell_notifications
+      Start 410: core.shell_palette
+      Start 411: core.shell_responsive
+      Start 412: core.shell_icons
+      Start 413: core.shell_theme
+      Start 415: core.shell_view_session
+      Start 416: core.shell_aux_windows
+ 1/18 Test #400: core.shell_presentation ..........   Passed    2.93 sec
+ 2/18 Test #401: core.shell_switcher ..............   Passed    2.67 sec
+ 3/18 Test #402: core.shell_simple ................   Passed    2.58 sec
+ 4/18 Test #403: core.shell_first_run .............   Passed    2.50 sec
+ 5/18 Test #404: core.shell_layout ................   Passed    2.42 sec
+ 6/18 Test #405: core.shell_transport .............   Passed    2.26 sec
+ 7/18 Test #406: core.shell_header ................   Passed    2.19 sec
+ 8/18 Test #407: core.shell_inspector .............   Passed    2.10 sec
+ 9/18 Test #408: core.shell_consolidation .........   Passed    2.02 sec
+10/18 Test #409: core.shell_notifications .........   Passed    1.81 sec
+11/18 Test #410: core.shell_palette ...............   Passed    1.58 sec
+12/18 Test #411: core.shell_responsive ............   Passed    1.33 sec
+13/18 Test #412: core.shell_icons .................   Passed    0.97 sec
+14/18 Test #413: core.shell_theme .................   Passed    0.85 sec
+15/18 Test #415: core.shell_view_session ..........   Passed    0.56 sec
+      Start 417: core.shell_integration
+      Start 426: core.composer_access
+16/18 Test #416: core.shell_aux_windows ...........   Passed    0.25 sec
+17/18 Test #417: core.shell_integration ...........   Passed    0.09 sec
+18/18 Test #426: core.composer_access .............   Passed    0.04 sec
+
+100% tests passed out of 18
+
+Total Test time (real) =   3.31 sec
+exit 0

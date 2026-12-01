@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 425: test_role_catalog_panel
+    Start 738: core.agentviz_role_catalog
+1/2 Test #425: test_role_catalog_panel ..........   Passed    0.45 sec
+2/2 Test #738: core.agentviz_role_catalog .......   Passed    0.24 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.62 sec

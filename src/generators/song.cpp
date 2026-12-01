@@ -1,5 +1,6 @@
 // MG-060 genre presets and deterministic song engine.
 #include "midigenesis/generators/song.h"
+#include "midigenesis/core/jobs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -92,6 +93,7 @@ bool minorish(const std::string& s) {
 }  // namespace
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
+    jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
     auto presetR = findPreset(req.preset);
     if (!presetR) return presetR.error();

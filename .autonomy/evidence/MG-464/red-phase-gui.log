@@ -1,0 +1,46 @@
+MG-464 red phase: test_mgl_advanced_panel does not compile against the unchanged MGL editor (no confirmationPending)
+source revision: 365f6ba621e16a3ffe75dc680ea05997aa86f957 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T16:55:31Z
+$ cmake --build --preset windows-msvc-release --target test_mgl_advanced_panel -j 16
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\src\Release\mg_mcp.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_mgl_advanced_panel.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(92,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(103,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(111,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(115,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(120,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\tests\gui\test_mgl_advanced_panel.cpp(125,5): error C2039: 'confirmationPending': is not a member of 'mg::gui::MglEditorPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\build\windows-msvc\tests\test_mgl_advanced_panel.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a417727c7a80cfd3a\src\gui\mgl_editor.h(39,7):
+      see declaration of 'mg::gui::MglEditorPanel'
+  
+exit 1

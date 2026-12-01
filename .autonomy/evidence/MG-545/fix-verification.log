@@ -1,0 +1,16 @@
+# MG-547 prerequisite: drag-release fix verification (2026-12-01, worktree branch, on top of main 53634440)
+Release build (cmake --build --preset windows-msvc-release -j 16): exit 0, /W4 /WX clean
+ctest --preset windows-msvc-release -j 16 (full Release suite): 768/769 passed; 1 failed: test_keyboard_action_map
+  (accessKeyAndShortcutDriveCommands: 'w.reducedMotion()' returned FALSE after toggling View > Reduce motion - the
+  initial value follows the Windows client-area animation setting of this host (motion_prefs.cpp,
+  SPI_GETCLIENTAREAANIMATION); the test uses no song workspace and does not touch the changed code; reported, not fixed)
+Targeted after the last change: autosave|document_workspace|studio_shutdown|accessible_alerts|branch_switch|pianoroll|
+  interaction_latency|layered_roll|notifications|project_header|studio_restore|studio_merge|studio_checkpoint|
+  studio_recovery: 68/68 passed (includes test_studio_autosave offThreadStoreIsHonest, core.workspace_autosave_standalone
+  checkAsyncStore, perf.interaction_latency_smoke)
+Checker: interaction_latency_check --selftest: OK cases=18; fix-after.json --record: OK rows=18; latency.json --record:
+  OK rows=15 (MG-545 record unchanged); fix-red-phase.json --smoke: OK rows=12
+Qt-free core: cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16: exit 0;
+  ctest -R workspace_autosave|document_bridge|pianoroll|workspace_branch|workspace_shutdown|workspace_writer: 34/34 passed
+Measurements: fix-red-phase.log/json (stores on the UI thread, --sync-store 1), fix-after.log/json (default studio
+  configuration); summary in docs/round3/research/interaction-latency.md "Drag-release fix".
