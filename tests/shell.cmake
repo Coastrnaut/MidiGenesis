@@ -1,0 +1,18 @@
+# Round 3 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and are marked serial here.
+
+# MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).
+add_executable(shell_presentation_check core_standalone/shell_presentation_check.cpp)
+target_link_libraries(shell_presentation_check PRIVATE mg_core)
+mg_apply_flags(shell_presentation_check)
+add_test(NAME core.shell_presentation COMMAND shell_presentation_check)
+set_tests_properties(core.shell_presentation PROPERTIES PASS_REGULAR_EXPRESSION "shell_presentation_check: OK" TIMEOUT 300)
+
+if(MIDIGENESIS_BUILD_QT)
+    # Suites that start the studio window (and its single transport) run serially.
+    foreach(_mg_shell_test IN ITEMS test_shell_presentation)
+        if(TEST ${_mg_shell_test})
+            set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+        endif()
+    endforeach()
+endif()
