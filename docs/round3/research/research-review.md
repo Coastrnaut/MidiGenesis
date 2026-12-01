@@ -463,6 +463,12 @@ them to be non-empty.
 | S911 | Crash-Only Software | abstract | 2026-12-01 | MG-558, MG-559, MG-560 |
 | S912 | Torturing Databases for Fun and Profit | abstract | 2026-12-01 | MG-558, MG-561, MG-562 |
 | S913 | ARIES: A Transaction Recovery Method Supporting Fine-Granularity ... | bibliographic record | 2026-12-01 | MG-561 |
+| S920 | How AccessCheck Works | official page | 2026-12-01 | MG-563 |
+| S921 | Database File Format (section 4, The Write-Ahead Log) | official page | 2026-12-01 | MG-564 |
+| S922 | Finding and Reproducing Heisenbugs in Concurrent Programs | full text | 2026-12-01 | MG-565 |
+| S923 | A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs | abstract | 2026-12-01 | MG-565 |
+| S924 | Regulation (EU) 2016/679 (General Data Protection Regulation), Ar... | full text | 2026-12-01 | MG-566 |
+| S925 | Single File Database | official page | 2026-12-01 | MG-567 |
 | S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
 | S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
 | S942 | gh run view | official page | 2026-12-01 | MG-570 |
