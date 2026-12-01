@@ -36,6 +36,9 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/restore.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
@@ -544,6 +547,16 @@ void MainWindow::buildMenus() {
         auto r = doc_->backupNow(ws::BackupReason::Named, label.trimmed());
         statusBar()->showMessage(r.ok() ? tr("Named backup created and verified.") : tr("Backup failed: %1").arg(doc_->backupStatusText()));
     })->setStatusTip(tr("Keep a named backup that is never removed automatically"));
+    // MG-349: restore a verified backup into a NEW song workspace folder (the open song is never touched).
+    act(file, tr("&Restore Backup as New Workspace..."), "actionRestoreBackup", QKeySequence(), [this] {
+        const QString start = doc_->attached() ? QDir(doc_->workspaceFolder()).filePath(QStringLiteral("backups")) : QString();
+        const QString backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
+        if (backup.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
+    })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
     act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
         const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
         QMessageBox::information(this, tr("Backup status"), text);
@@ -1147,6 +1160,16 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
         return r ? okStatus() : Status(r.error());
     }, &err);
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+}
+
+QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
+    auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (!r.ok())
+        return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Restored %1 checked versions into a new song workspace folder. Open it as a song workspace to continue there; "
+              "the open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().versionsChecked));
 }
 
 // MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.

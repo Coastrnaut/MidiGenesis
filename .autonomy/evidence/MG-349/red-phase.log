@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d39b3f4f9744adb/build/windows-msvc-core
+    Start 358: core.workspace_restore_standalone
+1/1 Test #358: core.workspace_restore_standalone ...***Failed  Required regular expression not found. Regex=[workspace_restore_check: OK
+]  0.07 sec
+CHECK failed: !exists.ok() && exists.error().code == "ws.restore.exists" && noPath(exists.error()) (C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d39b3f4f9744adb\tests\core_standalone\workspace_restore_check.cpp:92)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.11 sec
+
+The following tests FAILED:
+	358 - core.workspace_restore_standalone (Failed)
+Errors while running CTest

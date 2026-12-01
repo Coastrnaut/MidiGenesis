@@ -4159,6 +4159,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-348: a scheduled backup is due 24 hours after the newest scheduled backup (1..168 h), caught up at the next tick after a missed day; when over the quota and nothing may be removed, the status says so and nothing is deleted.
 - Informs: MG-348
 
+**S704** SQLite developers (Hipp et al.) (living document). *Database File Format (SQLite): 1.3 The Database Header*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/fileformat2.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-349 research)).
+
+- Claim (1.3 The Database Header; 1.3.1 Magic Header String; 1.3.14 User Version Number; 1.3.15 Application ID): Every SQLite database starts with the 16-byte header string 'SQLite format 3' followed by a NUL byte; the header records the page size, a file change counter, the user version number (set by PRAGMA user_version and unused by SQLite itself) and an application id (set by PRAGMA application_id) that identifies the owning application.
+- Limitations / opposing findings: Describes the file layout only; it says nothing about whether a file with a valid header holds consistent application data.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: Checking the identity and schema version recorded with a backup before opening it, plus the adapter's application-id and newer-schema refusal, stops a backup from another application or a newer MidiGenesis from being restored.
+- Alternatives: Opening the file and relying on queries to fail (rejected: later failures would be harder to explain and could happen after copying).
+- Test: tests/core_standalone/workspace_restore_check.cpp and tests/workspace_qt/test_workspace_restore.cpp (newer schema refused with ws.restore.schema before anything is opened or copied)
+- Decision: MG-349: verifyBackupForRestore refuses a manifest whose schema version is outside 1..kSchemaVersion; the SQLite adapter keeps refusing other applications' files (application id) and newer schemas.
+- Informs: MG-349
+
+**S705** Git project (living document). *git-fsck documentation*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-fsck>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-349 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--connectivity-only, --full); DISCUSSION): git fsck verifies object hashes and that objects referenced from reachable objects exist, reporting hash mismatches and missing objects; a connectivity-only check skips reading blobs and therefore cannot detect blob corruption; fsck cannot repair corrupt objects and points to backups or other copies.
+- Limitations / opposing findings: Git's object model differs from the workspace's revision envelopes; the page is a design analogy for content-addressed history, not a requirement.
+- Provenance / licence: Git documentation (GPL-2.0 project documentation) paraphrased; nothing copied or committed.
+- Design hypothesis: Hash checks of each stored blob do not prove that every version's referenced content exists; reading every version completely (envelope plus every referenced blob) does.
+- Alternatives: Engine integrity check and blob re-hash only (rejected: an envelope reference is not a foreign key); sampling versions (rejected: a missing old version would go unnoticed).
+- Test: tests/workspace_qt/test_workspace_restore.cpp damagedBackupsRefused (a score blob removed and the manifest rewritten to match: refused)
+- Decision: MG-349: restore verification decodes every stored version of the backup copy with all content it refers to before anything is copied; one failure refuses the restore (ws.restore.content).
+- Informs: MG-349
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4413,6 +4435,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-346 | S648, S649 |
 | MG-347 | S700, S701 |
 | MG-348 | S702, S703 |
+| MG-349 | S704, S705 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

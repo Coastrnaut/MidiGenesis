@@ -1,0 +1,13 @@
+********* Start testing of TestWorkspaceRestore *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspaceRestore::initTestCase()
+PASS   : TestWorkspaceRestore::restoreIntoNewWorkspace()
+QINFO  : TestWorkspaceRestore::damagedBackupsRefused() MG-349 damaged backup 1 refused: ws.backup.hash
+QINFO  : TestWorkspaceRestore::damagedBackupsRefused() MG-349 damaged backup 2 refused: ws.backup.hash
+QINFO  : TestWorkspaceRestore::damagedBackupsRefused() MG-349 damaged backup 3 refused: ws.backup.mismatch
+QINFO  : TestWorkspaceRestore::damagedBackupsRefused() MG-349 damaged backup 4 refused: ws.backup.integrity
+QINFO  : TestWorkspaceRestore::damagedBackupsRefused() MG-349 damaged backup 5 refused: ws.restore.schema
+PASS   : TestWorkspaceRestore::damagedBackupsRefused()
+PASS   : TestWorkspaceRestore::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 5406ms
+********* Finished testing of TestWorkspaceRestore *********

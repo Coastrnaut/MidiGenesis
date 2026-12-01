@@ -63,6 +63,20 @@ if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# MG-349: restore verification - schema, folder, hash, integrity, summary and every version decoded before anything
+# is opened writable; restore into a new folder only (staging + rename), original and backup unchanged; damaged
+# backups refused with nothing left behind.
+add_executable(workspace_restore_core_check core_standalone/workspace_restore_check.cpp)
+target_link_libraries(workspace_restore_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_restore_core_check)
+add_test(NAME core.workspace_restore_standalone COMMAND workspace_restore_core_check)
+set_tests_properties(core.workspace_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_restore_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_restore workspace_qt/test_workspace_restore.cpp)
+    target_link_libraries(test_workspace_restore PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_restore PROPERTIES RUN_SERIAL TRUE)
+endif()
+
 # MG-348: backup scheduling - policy bounds, rotation with an independent no-version-lost oracle (unique history kept,
 # named / manual / unreadable never removed), simulated 10-day schedule, sticky failure, over-quota visible.
 add_executable(workspace_backup_schedule_core_check core_standalone/workspace_backup_schedule_check.cpp)

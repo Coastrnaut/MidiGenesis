@@ -22,7 +22,7 @@ neither the target nor the staging folder. The studio adds File > Restore Backup
 
 ## Observed result (this host, 2026-12-01)
 
-See .autonomy/evidence/MG-349/.
+See .autonomy/evidence/MG-349/: a 31-version workspace restored into a new folder with identical versions and head while the original and the backup stayed byte-identical; flipped bytes, truncation, an altered manifest, removed content with a matching manifest and a newer schema were all refused with no folder left; damaged version content that passes the engine checks was refused by the version decode (core check).
 
 ## Limits
 

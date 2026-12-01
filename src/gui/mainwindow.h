@@ -155,6 +155,10 @@ public:
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     QAction* retrySaveAction() { return retrySave_; }
+    // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
+    // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
+    // Backup as New Workspace... after its two folder prompts.
+    QString restoreBackup(const QString& backupDir, const QString& target);
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;

@@ -23,6 +23,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExportAssistant` | File > Guided export... | window | none | Alt+F, G |
 | `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
+| `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
 | `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |

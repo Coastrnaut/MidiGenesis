@@ -307,6 +307,8 @@ them to be non-empty.
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 | S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |
 | S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
+| S704 | Database File Format (SQLite): 1.3 The Database Header | official page | 2026-12-01 | MG-349 |
+| S705 | git-fsck documentation | official page | 2026-12-01 | MG-349 |
 
 ## URL equivalences
 
