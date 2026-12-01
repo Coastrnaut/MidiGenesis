@@ -19,6 +19,7 @@
 #include <QPointer>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QSessionManager>
 #include <QMenu>
 #include <QMenuBar>
@@ -647,6 +648,8 @@ void MainWindow::buildMenus() {
         MergeDialog dlg(doc_, roll_ ? static_cast<StableId>(roll_->track()) : StableId{0}, this);
         if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
     });
+    // MG-388: keep an assistant's candidate as a named alternative or stage it into the active branch.
+    act(edit, tr("&Promote candidate..."), "actionPromoteCandidate", QKeySequence(), [this] { (void)promoteCandidateInteractive(); });
     // MG-387: filter every retained version by author, provider, time, instrument, section and decision (reads only).
     act(edit, tr("Search &history..."), "actionSearchHistory", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H), [this] {
         if (!doc_->attached()) {
@@ -1387,6 +1390,80 @@ bool MainWindow::restoreVersionInteractive(const QString& chosen) {
         return false;
     }
     statusBar()->showMessage(tr("Restored as a new version; every earlier version is still in the history."));
+    return true;
+}
+
+bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QString& mode, const QString& alternative) {
+    if (!doc_->attached()) {
+        statusBar()->showMessage(tr("Candidates exist only in a song workspace."));
+        return false;
+    }
+    const auto entries = doc_->candidateEntries();
+    int index = -1;
+    if (!candidate.isEmpty()) {
+        for (int i = 0; i < entries.size(); ++i)
+            if (entries.at(i).revision == candidate) index = i;
+    } else {
+        if (entries.isEmpty()) {
+            statusBar()->showMessage(tr("No assistant candidates are saved in this song."));
+            return false;
+        }
+        QStringList labels;
+        for (const auto& e : entries) labels << e.text;
+        bool okPressed = false;
+        const QString picked = QInputDialog::getItem(this, tr("Promote candidate"), tr("Candidate to promote (main is not changed until you accept):"),
+                                                     labels, 0, false, &okPressed);
+        if (!okPressed || picked.isEmpty()) return false;
+        index = static_cast<int>(labels.indexOf(picked));
+    }
+    if (index < 0) {
+        statusBar()->showMessage(tr("That candidate is not available."));
+        return false;
+    }
+    const auto chosen = entries.at(index);
+    QString how = mode;
+    if (how.isEmpty()) {
+        const QStringList modes{tr("Keep as a named alternative"), tr("Stage into the active branch")};
+        bool okPressed = false;
+        const QString picked = QInputDialog::getItem(this, tr("Promote candidate"), tr("How to promote:"), modes, 0, false, &okPressed);
+        if (!okPressed) return false;
+        how = picked == modes.at(0) ? QStringLiteral("alternative") : QStringLiteral("stage");
+    }
+    QString why;
+    if (how == "alternative") {
+        QString name = alternative;
+        if (name.isEmpty()) {
+            bool okPressed = false;
+            name = QInputDialog::getText(this, tr("Promote candidate"), tr("Name of the new alternative:"), QLineEdit::Normal, QString(), &okPressed);
+            if (!okPressed || name.trimmed().isEmpty()) return false;
+        }
+        if (!doc_->promoteToAlternative(chosen.revision, chosen.hash, name.trimmed(), name.trimmed(), &why)) {
+            statusBar()->showMessage(tr("Not promoted (%1): %2").arg(doc_->lastErrorCode(), why));
+            return false;
+        }
+        statusBar()->showMessage(tr("Kept as alternative \"%1\"; the song itself is unchanged.").arg(name.trimmed()));
+        return true;
+    }
+    auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
+    if (!staged) {
+        statusBar()->showMessage(tr("Cannot stage (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    if (!staged->merge.clean()) {
+        statusBar()->showMessage(tr("The candidate conflicts with the current song in %1 place(s); use Merge from branch to resolve them.")
+                                     .arg(staged->merge.conflicts.size()));
+        return false;
+    }
+    if (mode.isEmpty() &&
+        QMessageBox::question(this, tr("Promote candidate"),
+                              tr("Changes taken from the candidate: %1.\n\nAccept them into branch %2?")
+                                  .arg(staged->merge.applied.size()).arg(doc_->activeBranch())) != QMessageBox::Yes)
+        return false;
+    if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
+        statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    statusBar()->showMessage(tr("Candidate accepted as a new version; the candidate itself is kept unchanged."));
     return true;
 }
 

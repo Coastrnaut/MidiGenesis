@@ -357,6 +357,7 @@ them to be non-empty.
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
 | S800 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
+| S801 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
 
 ## URL equivalences
 
