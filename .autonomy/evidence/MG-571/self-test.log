@@ -1,0 +1,43 @@
+# MG-571 negative self-test (green, after convergence T018)
+# command: python -I tests/scripts/test_release_readiness.py
+test_all_pass_is_go_but_release_hold (__main__.ReleaseReadinessTest.test_all_pass_is_go_but_release_hold) ... ok
+test_blocked_non_owner_feature_is_no_go (__main__.ReleaseReadinessTest.test_blocked_non_owner_feature_is_no_go) ... ok
+test_changed_log_rejected (__main__.ReleaseReadinessTest.test_changed_log_rejected) ... ok
+test_check_without_report (__main__.ReleaseReadinessTest.test_check_without_report) ... ok
+test_ci_qt_version_reported_as_context (__main__.ReleaseReadinessTest.test_ci_qt_version_reported_as_context) ... ok
+test_ci_refused_is_no_go (__main__.ReleaseReadinessTest.test_ci_refused_is_no_go) ... ok
+test_failed_feature_makes_area_no_go (__main__.ReleaseReadinessTest.test_failed_feature_makes_area_no_go) ... ok
+test_missing_ledger_is_input_error (__main__.ReleaseReadinessTest.test_missing_ledger_is_input_error) ... ok
+test_missing_log_rejected (__main__.ReleaseReadinessTest.test_missing_log_rejected) ... ok
+test_missing_packaging_review_is_input_error (__main__.ReleaseReadinessTest.test_missing_packaging_review_is_input_error) ... ok
+test_nine_areas_reported (__main__.ReleaseReadinessTest.test_nine_areas_reported) ... ok
+test_no_ci_verdict_is_pending (__main__.ReleaseReadinessTest.test_no_ci_verdict_is_pending) ... ok
+test_nonzero_exit_rejected (__main__.ReleaseReadinessTest.test_nonzero_exit_rejected) ... ok
+test_older_ci_verdict_not_used (__main__.ReleaseReadinessTest.test_older_ci_verdict_not_used) ... ok
+test_owner_decisions_parsed (__main__.ReleaseReadinessTest.test_owner_decisions_parsed) ... ok
+test_owner_pending_listed_not_passed (__main__.ReleaseReadinessTest.test_owner_pending_listed_not_passed) ... ok
+test_pass_without_checks_rejected (__main__.ReleaseReadinessTest.test_pass_without_checks_rejected) ... ok
+test_pass_without_native_check_rejected (__main__.ReleaseReadinessTest.test_pass_without_native_check_rejected) ... ok
+test_pass_without_revision_rejected (__main__.ReleaseReadinessTest.test_pass_without_revision_rejected) ... ok
+test_pending_feature_makes_area_pending (__main__.ReleaseReadinessTest.test_pending_feature_makes_area_pending) ... ok
+test_performance_blocker_is_no_go (__main__.ReleaseReadinessTest.test_performance_blocker_is_no_go) ... ok
+test_real_pass_changed_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_changed_evidence_rejected) ... ok
+test_real_pass_missing_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_missing_evidence_rejected) ... ok
+test_real_pass_with_mock_kind_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_kind_rejected) ... ok
+test_real_pass_with_mock_marker_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_marker_rejected) ... ok
+test_real_pass_with_real_evidence_accepted (__main__.ReleaseReadinessTest.test_real_pass_with_real_evidence_accepted) ... ok
+test_release_candidate_pass_rejected (__main__.ReleaseReadinessTest.test_release_candidate_pass_rejected) ... ok
+test_report_makes_no_quality_claim (__main__.ReleaseReadinessTest.test_report_makes_no_quality_claim) ... ok
+test_tag_rejected (__main__.ReleaseReadinessTest.test_tag_rejected) ... ok
+test_tool_is_offline_and_never_publishes (__main__.ReleaseReadinessTest.test_tool_is_offline_and_never_publishes) ... ok
+test_unknown_area_id_rejected (__main__.ReleaseReadinessTest.test_unknown_area_id_rejected) ... ok
+test_unreadable_manifest_is_input_error (__main__.ReleaseReadinessTest.test_unreadable_manifest_is_input_error) ... ok
+test_wrapped_owner_decision_bullet (__main__.ReleaseReadinessTest.test_wrapped_owner_decision_bullet) ... ok
+test_write_check_and_stale (__main__.ReleaseReadinessTest.test_write_check_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 18.725s
+
+OK
+
+exit code: 0

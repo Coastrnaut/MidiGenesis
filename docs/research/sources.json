@@ -16489,6 +16489,10 @@
         "S942"
       ]
     },
+    "MG-571": {
+      "sources": [],
+      "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/round3/research/mg-571-release-readiness-gate.md."
+    },
     "MG-507": {
       "sources": [
         "S900"
