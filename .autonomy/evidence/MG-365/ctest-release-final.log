@@ -1,0 +1,24 @@
+﻿source: 76061e65c398071810f39eff62aa4a06035bfe16 + working tree (MG-365, after the supersededRecords/unchanged-rule change)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start  80: core.result_ingestion
+    Start 110: test_dependency_invalidation
+    Start 232: test_result_ingestion
+    Start 294: test_candidate_store_sqlite
+    Start  81: core.candidate_store
+    Start  97: test_candidate_store
+    Start 103: test_conflict_resolution
+    Start  83: core.conflict_resolution
+    Start  82: core.dependency_invalidation
+1/9 Test #110: test_dependency_invalidation .....   Passed    0.74 sec
+2/9 Test #232: test_result_ingestion ............   Passed    0.70 sec
+3/9 Test #294: test_candidate_store_sqlite ......   Passed    0.65 sec
+4/9 Test  #97: test_candidate_store .............   Passed    0.54 sec
+5/9 Test #103: test_conflict_resolution .........   Passed    0.49 sec
+6/9 Test  #80: core.result_ingestion ............   Passed    0.84 sec
+7/9 Test  #81: core.candidate_store .............   Passed    0.59 sec
+8/9 Test  #83: core.conflict_resolution .........   Passed    0.24 sec
+9/9 Test  #82: core.dependency_invalidation .....   Passed    0.07 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   1.01 sec

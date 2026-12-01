@@ -1,0 +1,25 @@
+﻿source: c903fb08f6ee23ad2b4b1125445ceb951c1d7a26 + working tree; src/orchestration/dependency_invalidation.cpp is the red-phase stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start  82: core.dependency_invalidation
+    Start 108: test_dependency_invalidation
+1/2 Test  #82: core.dependency_invalidation .....***Failed  Required regular expression not found. Regex=[dependency_invalidation_check: OK
+]  0.09 sec
+CHECK failed: change.chordBars.count(10) == 1 && change.chordBars.size() == 1 (C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e448ec467df7ff\tests\core_standalone\dependency_invalidation_check.cpp:31)
+
+2/2 Test #108: test_dependency_invalidation .....***Failed    0.05 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.21 sec
+
+The following tests FAILED:
+	 82 - core.dependency_invalidation (Failed)
+	108 - test_dependency_invalidation (Failed)
+ctest : Errors while running CTest
+At line:1 char:784
++ ... phase.log"; ctest --preset windows-msvc-release -j 16 -R "dependency_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

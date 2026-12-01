@@ -1,0 +1,12 @@
+﻿source: bf1649728256684ddf0b5d2aa11f1caf7fbeafc3 + working tree (MG-362)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc-core
+    Start  1: core.standalone
+    Start  2: core.mgl_standalone
+    Start 80: core.result_ingestion
+1/3 Test  #1: core.standalone ..................   Passed    0.55 sec
+2/3 Test #80: core.result_ingestion ............   Passed    0.21 sec
+3/3 Test  #2: core.mgl_standalone ..............   Passed   19.41 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  19.65 sec

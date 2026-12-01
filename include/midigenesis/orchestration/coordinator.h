@@ -24,6 +24,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/footprint.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/role.h"
@@ -82,22 +83,9 @@ struct SessionFinding {
     std::string text;
 };
 
-struct Footprint {
-    bool whole = false;                            // plan revision / revert
-    std::set<std::pair<std::string, int>> cells;   // (track, 1-based bar)
-    std::set<std::string> tracks;                  // whole-track changes (track properties)
-    std::set<int> chordBars;                       // 1-based bars of changed chords
-    std::set<std::string> planPaths;               // changed plan pointers, section and constraint keys
-    bool empty() const { return !whole && cells.empty() && tracks.empty() && chordBars.empty() && planPaths.empty(); }
-    std::vector<std::string> describe() const;     // "*" | "TRACK@bar" | "track:TRACK" | "chord@bar" | "plan:/p"
-};
 // Footprint of a request on `base` from a private dry run; on an invalid request (MGL error, lock violation, no
 // effect) the footprint is empty and `failure` (when given) holds the reason.
 Footprint footprintOf(const Snapshot& base, const ChangeRequest& request, std::string* failure = nullptr);
-// Footprint of everything that differs between two projects.
-Footprint footprintBetween(const mgl::Project& before, const mgl::Project& after);
-// Overlapping cells in describe() form; empty when disjoint.
-std::vector<std::string> overlapCells(const Footprint& a, const Footprint& b);
 
 enum class MergeDecision { Pending, Kept, Conflict, Invalid, OverBudget };
 std::string mergeDecisionName(MergeDecision d);  // pending | kept | conflict | invalid | over_budget
