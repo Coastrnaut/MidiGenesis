@@ -36,6 +36,13 @@ Facts:
   performing distribution, requested by an issue in https://github.com/Coastrnaut/MidiGenesis. No e-mail or postal
   address is given. Counsel review is still advised before public release.
 
+Round 3 amendment (MG-579, 2026-12-01): MG-429 links the LGPL Qt modules OpenGL and OpenGLWidgets into the studio
+when the Qt kit provides them (optional accelerated piano-roll surface; the software raster path stays complete). A
+package built with them is expected to contain `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` (unmodified, dynamically
+linked, same LGPL-3.0 terms and written offer as the other Qt modules). This is not yet verified on a staged package;
+`check_package.py`, `sbom.py`, `distribution_check.py` and the OD-3 attribution coverage must be re-run before any
+release. `opengl32sw.dll` stays excluded. The module list is maintained in `docs/release/packaging.md`.
+
 Change in MG-299: `THIRD_PARTY_NOTICES.md` now has the section "Qt and FFmpeg (LGPL): relinking and corresponding
 source" with each statement the checker requires (dynamic linking, unmodified, replace/relink, versions, source
 locations, the shipped license texts, and the source mechanism). The checker refuses notices that claim a written
