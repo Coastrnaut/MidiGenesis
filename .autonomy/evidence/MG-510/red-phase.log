@@ -1,0 +1,1 @@
+﻿MG-510 red phase 2026-12-01: header and check written, implementation absent; the core check fails to link (4 unresolved: exportCandidate, exportFileNames, suggestFreeExportName, verifyExport). See red-phase-build.log.

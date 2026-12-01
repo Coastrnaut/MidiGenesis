@@ -31,3 +31,14 @@ target_link_libraries(candidate_rejection_core_check PRIVATE mg_core)
 mg_apply_flags(candidate_rejection_core_check)
 add_test(NAME core.candidate_rejection_standalone COMMAND candidate_rejection_core_check)
 set_tests_properties(core.candidate_rejection_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_rejection_check: OK")
+
+# MG-510: candidate export - MIDI, WAV and bundle of a candidate, an alternative and main into a fresh folder under the
+# test's working directory; workspace unchanged; manifest identities (version, sequence, content and score hash,
+# candidate record, origin) and independently recomputed SHA-256; MIDI re-parse, WAV parse, stored ZIP entries; no
+# overwrite (whole export refused on any taken name, existing bytes unchanged), failure cleanup of only this export's
+# files, free-name suggestion, sanitized names, tamper detection.
+add_executable(candidate_export_core_check core_standalone/candidate_export_check.cpp)
+target_link_libraries(candidate_export_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_export_core_check)
+add_test(NAME core.candidate_export_standalone COMMAND candidate_export_core_check)
+set_tests_properties(core.candidate_export_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_export_check: OK")

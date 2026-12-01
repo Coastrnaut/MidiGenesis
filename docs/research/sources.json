@@ -12486,6 +12486,54 @@
       "informs": [
         "MG-509"
       ]
+    },
+    {
+      "id": "S904",
+      "category": "format-spec",
+      "title": "RFC 8493: The BagIt File Packaging Format (V1.0)",
+      "authors": "J. Kunze, J. Littman, E. Madden, J. Scancella, C. Adams",
+      "year": "2018",
+      "venue": "IETF RFC 8493 (Informational)",
+      "doi": "10.17487/RFC8493",
+      "url": "https://www.rfc-editor.org/rfc/rfc8493",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-510 research); sections 2.1.3, 2.2.1, 2.4 and 3 read.",
+      "claim": "A package lists every payload file exactly once in a manifest with a checksum (SHA-256 and SHA-512 must be supported); a package is complete when every listed file exists and valid when every checksum verifies.",
+      "locator": "2.1.3 Payload Manifest; 2.2.1 Tag Manifest; 2.4 Checksum Algorithms; 3 Complete and Valid Bags",
+      "limitations": "BagIt prescribes a directory layout and tag files that the MidiGenesis export does not adopt; only the manifest-with-digests and completeness ideas are used.",
+      "provenance_license": "IETF RFC paraphrased; nothing copied.",
+      "decision": "MG-510: every candidate export writes a manifest naming the workspace, version, branch, candidate and content identities and the SHA-256 of every exported file; verification recomputes the digests.",
+      "design_hypothesis": "A manifest with per-file digests ties an exported file to the exact version it came from and makes tampering or mix-ups detectable.",
+      "alternatives": "Embed identities in MIDI meta events only (not verifiable for WAV); no manifest (rejected: no provenance).",
+      "test": "core.candidate_export_standalone",
+      "informs": [
+        "MG-510"
+      ]
+    },
+    {
+      "id": "S905",
+      "category": "api-spec",
+      "title": "CreateHardLinkW function (winbase.h)",
+      "authors": "Microsoft",
+      "year": "2025 (page updated 2025-07-01)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-510 research); Parameters, Return value and Remarks read.",
+      "claim": "A hard link is a new directory entry (lpFileName names the new file) for an existing file on the same volume; supported on NTFS for files only; not supported by ReFS or some SMB configurations.",
+      "locator": "Parameters (lpFileName); Remarks; supported technologies table",
+      "limitations": "The page does not state the exact error for an existing lpFileName (verified by test on the build host instead); hard links need the same volume and NTFS, so a fallback is needed elsewhere.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.",
+      "design_hypothesis": "Publishing a finished file under a new name without a replace path guarantees an export never overwrites an existing file.",
+      "alternatives": "Check-then-write (race window); MoveFileEx without replace flag (Win32-only in core).",
+      "test": "core.candidate_export_standalone",
+      "informs": [
+        "MG-510"
+      ]
     }
   ],
   "feature_map": {
@@ -14933,6 +14981,12 @@
     "MG-509": {
       "sources": [
         "S903"
+      ]
+    },
+    "MG-510": {
+      "sources": [
+        "S904",
+        "S905"
       ]
     }
   },

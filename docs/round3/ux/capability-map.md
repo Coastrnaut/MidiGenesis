@@ -113,6 +113,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsReason` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-509 reason for rejecting or restoring (optional) |
 | `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+J); music kept, options shown |
 | `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+R); history keeps both decisions |
+| `candidateDecisionsExportMidi` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a Standard MIDI File |
+| `candidateDecisionsExportWav` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a WAV preview (built-in synthesizer) |
+| `candidateDecisionsExportBundle` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export one bundle (MIDI, WAV, manifest) |
+| `candidateDecisionsExportFolder` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 folder to export into (never overwritten) |
+| `candidateDecisionsExportName` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 base name (a free name is suggested) |
+| `candidateDecisionsExport` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export the selected candidate (Alt+X); manifest ties files to the version; song unchanged |
 | `candidateDecisionsRefresh` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 re-read the saved candidates (Alt+U) |
 | `candidateDecisionsDetail` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 details of the last decision (origin, receipt) |
 | `candidateDecisionsStatus` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 status sentence of the last action |

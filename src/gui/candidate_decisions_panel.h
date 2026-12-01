@@ -8,7 +8,9 @@
 // version on the person's active branch (the studio supplies the person's document bridge) and is disabled while the
 // preview is unsafe. MG-509: "Reject" (Alt+J) records the person's rejection with the optional reason and keeps the music;
 // "Restore" (Alt+R) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
-// exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. Each action is a workspace call on the person's behalf; the list is re-read after each one.
+// exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. MG-510: "Export" (Alt+X) writes the
+// selected candidate as MIDI, WAV and/or a bundle with a manifest into the chosen folder under a free base name; the
+// workspace is unchanged and nothing is ever overwritten; the written file names (no folders) are shown. Each action is a workspace call on the person's behalf; the list is re-read after each one.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -52,6 +54,9 @@ public:
     bool rejectSelected();   // MG-509
     bool restoreSelected();  // MG-509
     void setReason(const QString& reason);
+    void setExportFolder(const QString& folder);  // MG-510
+    void setExportFormats(bool midi, bool wav, bool bundle);
+    bool exportSelected();
     bool previewSafe() const { return preview_ && preview_->safe(); }
     QString detailText() const;       // origin / preview / export details of the last action
     QString statusText() const;
@@ -65,6 +70,7 @@ private:
     void onSelectionChanged();
     void updateButtons();
     void fillTracks();
+    void suggestExportName();
     void showOptions(const ws::RevisionId& candidate);
     bool selectedRejected() const;
 
@@ -85,6 +91,12 @@ private:
     QLineEdit* reason_ = nullptr;
     QPushButton* reject_ = nullptr;
     QPushButton* restore_ = nullptr;
+    QCheckBox* exportMidi_ = nullptr;
+    QCheckBox* exportWav_ = nullptr;
+    QCheckBox* exportBundle_ = nullptr;
+    QLineEdit* exportFolder_ = nullptr;
+    QLineEdit* exportName_ = nullptr;
+    QPushButton* export_ = nullptr;
     QPushButton* refresh_ = nullptr;
     QPlainTextEdit* detail_ = nullptr;
     QLabel* status_ = nullptr;

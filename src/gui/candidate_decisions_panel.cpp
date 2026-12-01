@@ -20,6 +20,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/orchestration/candidate_branch.h"
+#include "midigenesis/orchestration/candidate_export.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 
 namespace mg::gui {
@@ -81,6 +82,32 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     sections_->setAccessibleName(tr("Also take section changes in these bars"));
     partForm->addRow(sections_);
     root->addWidget(part);
+    // MG-510: export the selected candidate (new files only).
+    auto* exp = new QGroupBox(tr("Export the selected candidate"), this);
+    auto* expForm = new QFormLayout(exp);
+    auto* formats = new QHBoxLayout();
+    exportMidi_ = new QCheckBox(tr("&MIDI"), exp);
+    exportMidi_->setObjectName("candidateDecisionsExportMidi");
+    exportMidi_->setAccessibleName(tr("Export a Standard MIDI File"));
+    exportMidi_->setChecked(true);
+    exportWav_ = new QCheckBox(tr("&WAV preview"), exp);
+    exportWav_->setObjectName("candidateDecisionsExportWav");
+    exportWav_->setAccessibleName(tr("Export a WAV preview rendered by the built-in synthesizer"));
+    exportBundle_ = new QCheckBox(tr("&Bundle"), exp);
+    exportBundle_->setObjectName("candidateDecisionsExportBundle");
+    exportBundle_->setAccessibleName(tr("Export one bundle with MIDI, WAV and a manifest"));
+    for (auto* c : {exportMidi_, exportWav_, exportBundle_}) formats->addWidget(c);
+    formats->addStretch(1);
+    expForm->addRow(tr("Formats"), formats);
+    exportFolder_ = new QLineEdit(exp);
+    exportFolder_->setObjectName("candidateDecisionsExportFolder");
+    exportFolder_->setAccessibleName(tr("Folder to export into (existing files are never overwritten)"));
+    expForm->addRow(tr("Export &directory"), exportFolder_);
+    exportName_ = new QLineEdit(exp);
+    exportName_->setObjectName("candidateDecisionsExportName");
+    exportName_->setAccessibleName(tr("Base name of the exported files (a free name is suggested)"));
+    expForm->addRow(tr("Export f&ile name"), exportName_);
+    root->addWidget(exp);
     auto* buttons = new QHBoxLayout();
     keep_ = new QPushButton(tr("Keep as alternative (Alt+K)"), this);
     keep_->setObjectName("candidateDecisionsKeep");
@@ -97,10 +124,13 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     restore_ = new QPushButton(tr("Restore (Alt+R)"), this);
     restore_->setObjectName("candidateDecisionsRestore");
     restore_->setAccessibleName(tr("Withdraw the rejection of the selected candidate"));
+    export_ = new QPushButton(tr("Export (Alt+X)"), this);
+    export_->setObjectName("candidateDecisionsExport");
+    export_->setAccessibleName(tr("Export the selected candidate into the folder; the song is not changed"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("candidateDecisionsRefresh");
     refresh_->setAccessibleName(tr("Read the saved candidates again"));
-    for (auto* b : {keep_, previewButton_, accept_, reject_, restore_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {keep_, previewButton_, accept_, reject_, restore_, export_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     detail_ = new QPlainTextEdit(this);
@@ -121,6 +151,7 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
                                                           {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
                                                           {reject_, QKeySequence(Qt::ALT | Qt::Key_J)},
                                                           {restore_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {export_, QKeySequence(Qt::ALT | Qt::Key_X)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -133,6 +164,8 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     connect(accept_, &QPushButton::clicked, this, [this] { acceptPreviewed(); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectSelected(); });
     connect(restore_, &QPushButton::clicked, this, [this] { restoreSelected(); });
+    connect(export_, &QPushButton::clicked, this, [this] { exportSelected(); });
+    connect(exportFolder_, &QLineEdit::editingFinished, this, [this] { suggestExportName(); });
     connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
     // Any change of the selection invalidates the preview (accept only what was previewed).
     auto invalidate = [this] {
@@ -207,7 +240,64 @@ void CandidateDecisionsPanel::onSelectionChanged() {
     }
     preview_.reset();
     fillTracks();
+    suggestExportName();
     updateButtons();
+}
+
+namespace {
+std::vector<orch::ExportFormat> chosenFormats(const QCheckBox* midi, const QCheckBox* wav, const QCheckBox* bundle) {
+    std::vector<orch::ExportFormat> f;
+    if (midi->isChecked()) f.push_back(orch::ExportFormat::Midi);
+    if (wav->isChecked()) f.push_back(orch::ExportFormat::Wav);
+    if (bundle->isChecked()) f.push_back(orch::ExportFormat::Bundle);
+    return f;
+}
+}  // namespace
+
+void CandidateDecisionsPanel::suggestExportName() {
+    const auto* c = selected();
+    if (!c) return;
+    const std::string stem = c->role + " " + c->hash.substr(0, 8);
+    auto formats = chosenFormats(exportMidi_, exportWav_, exportBundle_);
+    if (formats.empty()) formats.push_back(orch::ExportFormat::Midi);
+    const QString folder = exportFolder_->text().trimmed();
+    exportName_->setText(folder.isEmpty() ? q(stem) : q(orch::suggestFreeExportName(folder.toStdString(), stem, formats)));
+}
+
+void CandidateDecisionsPanel::setExportFolder(const QString& folder) {
+    exportFolder_->setText(folder);
+    suggestExportName();
+}
+
+void CandidateDecisionsPanel::setExportFormats(bool midi, bool wav, bool bundle) {
+    exportMidi_->setChecked(midi);
+    exportWav_->setChecked(wav);
+    exportBundle_->setChecked(bundle);
+    suggestExportName();
+}
+
+bool CandidateDecisionsPanel::exportSelected() {
+    const auto* c = selected();
+    if (!c) return false;
+    orch::CandidateExportRequest req;
+    req.version = c->revision.str();
+    req.expectedHash = c->hash;
+    req.directory = exportFolder_->text().trimmed().toStdString();
+    req.baseName = exportName_->text().trimmed().toStdString();
+    req.formats = chosenFormats(exportMidi_, exportWav_, exportBundle_);
+    auto r = orch::exportCandidate(*song_, req, ws::utcNow());
+    if (!r.ok()) {
+        status_->setText(tr("Not exported (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    QStringList names;
+    for (const auto& f : r->files) names << q(f.name);
+    detail_->setPlainText(tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
+                             "unchanged and no existing file was overwritten.")
+                              .arg(q(r->revision.str()), q(r->contentHash), names.join(", ")));
+    status_->setText(tr("Exported %1 file(s).").arg(names.size()));
+    suggestExportName();
+    return true;
 }
 
 void CandidateDecisionsPanel::fillTracks() {
@@ -398,6 +488,7 @@ void CandidateDecisionsPanel::updateButtons() {
     const bool any = selected() != nullptr;
     keep_->setEnabled(any && !song_->readOnly());
     previewButton_->setEnabled(any);
+    export_->setEnabled(any);
     const bool rejected = any && selectedRejected();
     reject_->setEnabled(any && !rejected && !song_->readOnly());
     restore_->setEnabled(rejected && !song_->readOnly());
