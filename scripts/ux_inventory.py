@@ -135,7 +135,8 @@ def build(live, src_root):
                      "actions": ["action:" + a for a in m["actions"]]} for m in live["menus"]]
     actions = []
     for a in live["actions"]:
-        shows = dock_title.get(a["text"], "") if a["menu"] == "View" else ""
+        # View and its submenus (View/Panels, MG-527) hold the commands that reopen docks.
+        shows = dock_title.get(a["text"], "") if a["menu"] == "View" or a["menu"].startswith("View/") else ""
         actions.append({"id": "action:" + a["objectName"], "menu": "menu:" + a["menu"], "text": a["text"],
                         "objectName": a["objectName"], "mnemonic": a.get("mnemonic", ""), "shortcut": a.get("shortcut", ""),
                         "shortcut_native": a.get("shortcut_native", ""), "checkable": a.get("checkable", False),
@@ -216,7 +217,7 @@ def build(live, src_root):
             if mn:
                 by.setdefault(mn.upper(), []).append(i)
         return [{"scope": scope, "mnemonic": k, "ids": v} for k, v in sorted(by.items()) if len(v) > 1]
-    mnemonic_dups = dup_mnemonics("menubar", [(m["id"], m["mnemonic"]) for m in inv["menus"]])
+    mnemonic_dups = dup_mnemonics("menubar", [(m["id"], m["mnemonic"]) for m in inv["menus"] if "/" not in m["title"]])  # menu bar only; submenus below
     for m in inv["menus"]:
         mnemonic_dups += dup_mnemonics(m["id"], [(a["id"], a["mnemonic"]) for a in actions if a["menu"] == m["id"]])
 
@@ -230,7 +231,7 @@ def build(live, src_root):
         "duplicate_shortcuts": [{"sequence": k, "ids": v} for k, v in sorted(seqs.items()) if len(v) > 1],
         "duplicate_mnemonics": mnemonic_dups,
         "local_shortcuts_shadowing_menu_mnemonics": [
-            {"sequence": s["sequence"], "id": s["id"], "menu": m["id"]} for s in local for m in inv["menus"]
+            {"sequence": s["sequence"], "id": s["id"], "menu": m["id"]} for s in local for m in inv["menus"] if "/" not in m["title"]
             if m["mnemonic"] and s["sequence"].upper() == "ALT+" + m["mnemonic"].upper()],
         "modal_dialog_sites": [d["id"] for d in inv["dialogs"] if d["kind"] == "source-scan"],
     }
@@ -396,7 +397,7 @@ def oracle(inv):
     errs = []
     live_actions = [a["objectName"] for a in inv["actions"]]
     live_docks = [d["objectName"] for d in inv["docks"]]
-    live_menus = [m["title"] for m in inv["menus"]]
+    live_menus = [m["title"] for m in inv["menus"] if "/" not in m["title"]]  # submenus are not menu-bar menus
     if sorted(src["actions"]) != sorted(live_actions):
         errs.append(f"ORACLE actions differ: source-only {sorted(set(src['actions']) - set(live_actions))}, "
                     f"live-only {sorted(set(live_actions) - set(src['actions']))}")

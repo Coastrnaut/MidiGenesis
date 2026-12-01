@@ -22,6 +22,7 @@
 
 #include "composer_workbench.h"
 #include "instrument_preview.h"
+#include "keymap.h"
 #include "panels.h"
 #include "provider_studio.h"
 
@@ -78,6 +79,8 @@ public:
     mg::ai::ProviderProfileRegistry providerProfiles() const { return models_->providerProfiles(); }
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
+    KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
+    void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
 
@@ -149,6 +152,7 @@ private:
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;
+    KeyActionMap* keymap_ = nullptr;  // MG-527
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;
