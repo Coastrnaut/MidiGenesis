@@ -8655,7 +8655,33 @@
       "alternatives": "One global automation switch (rejected: it cannot express collaborative staging on a protected draft).",
       "test": "tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests",
       "informs": [
-        "MG-367"
+        "MG-367",
+        "MG-368"
+      ]
+    },
+    {
+      "id": "S682",
+      "category": "api-spec",
+      "title": "About protected branches",
+      "authors": "GitHub",
+      "year": "living document",
+      "venue": "GitHub Docs",
+      "doi": "none",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-368 research); sections on required reviews and push restrictions read.",
+      "method": "Product documentation of a version-control workflow; not a study.",
+      "locator": "Sections 'Require pull request reviews before merging' and 'Restrict who can push to matching branches'",
+      "claim": "A protected branch can require a number of approving reviews before a merge, a reviewer's request for changes blocks the merge until resolved, and pushes can be restricted to named people.",
+      "limitations": "Describes source-code collaboration on a hosted service, not music editing; MidiGenesis applies only the protection pattern (draft work, explicit approved merge).",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "decision": "MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.",
+      "design_hypothesis": "Treating main like a protected branch with required approval keeps every canonical change attributable to the person.",
+      "alternatives": "Auto-merge after the last milestone (rejected: the merge is a separate decision in autocreator.md section 6).",
+      "test": "tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp",
+      "informs": [
+        "MG-368"
       ]
     }
   ],
@@ -10513,6 +10539,12 @@
     "MG-367": {
       "sources": [
         "S680",
+        "S681"
+      ]
+    },
+    "MG-368": {
+      "sources": [
+        "S682",
         "S681"
       ]
     }

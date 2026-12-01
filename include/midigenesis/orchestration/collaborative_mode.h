@@ -1,0 +1,129 @@
+#pragma once
+// Collaborative mode (MG-368). Contract: specs/368-mg-368-collaborative-mode/contracts/collaborative-mode.md.
+// autocreator.md section 6: "Collaborative: approve plan and milestones; safe work on isolated draft branch within
+// policy; review major decisions and merge explicitly." A collaborative MG-359 session always targets a draft (MG-359
+// refuses main). The person approves the plan (MG-367 rule) and defines ordered milestones that partition the planned
+// tasks; a task may start only when every earlier milestone is approved. Inside an open milestone every validated
+// candidate whose base is still the draft head is staged on the draft automatically as the task role's agent_patch
+// version (the workspace re-checks locks and never lets an agent write main); anything else is held for the person.
+// Main changes only by the person's explicit merge after every milestone is approved. Milestones, stagings, holds and
+// decisions are durable events (MG-338 decision records for decisions). Nothing here sends, queues or retries provider
+// work. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kMilestonesSchema = "mg.collab.milestones/1";
+inline constexpr const char* kMilestonesEvent = "collab.milestones";
+inline constexpr const char* kStagedSchema = "mg.collab.staged/1";
+inline constexpr const char* kStagedEvent = "collab.staged";
+inline constexpr std::size_t kMaxMilestones = 32;
+inline constexpr std::size_t kMaxMilestoneNameBytes = 64;
+
+struct Milestone {
+    std::string name;
+    std::vector<std::string> tasks;  // plan keys
+    bool operator==(const Milestone&) const = default;
+};
+enum class MilestoneState { Locked, Open, Review, Approved };
+std::string_view milestoneStateName(MilestoneState s);  // locked | open | review | approved
+
+struct MilestoneView {
+    Milestone milestone;
+    MilestoneState state = MilestoneState::Locked;
+    std::optional<DecisionChoice> lastChoice;
+};
+
+struct StagingRecord {
+    ws::TaskId task;
+    std::string candidate;  // MG-363 record hash
+    ws::RevisionId revision;
+    std::string author;     // agent:<role>
+    bool repeat = false;    // the draft already held the candidate content (repeat after a stop)
+    ws::EventId event;
+    bool operator==(const StagingRecord&) const = default;
+};
+
+enum class StagingOutcome { Staged, Held };
+struct StagingResult {
+    StagingOutcome outcome = StagingOutcome::Held;
+    std::optional<ws::RevisionId> revision;  // staged only
+    std::string cause;                       // held only: base_moved | commit_refused:<code> | policy_hold_all
+};
+
+struct CollaborativeStatus {
+    std::string planDigest;
+    bool planApproved = false;
+    std::uint32_t milestonesVersion = 0;  // 0 = none defined
+    std::vector<MilestoneView> milestones;
+    std::vector<ModeDecision> decisions;
+    std::vector<StagingRecord> staged;
+    std::vector<PendingPatch> held;  // tasks waiting approval with their candidates
+};
+
+// ---- shared by MG-368 and MG-369 ----
+// Every collab.staged event of the session, oldest first.
+Result<std::vector<StagingRecord>> sessionStagings(ws::StoreReader& reader, const ws::SessionId& session);
+// Stages a stored candidate of a running task of `view` on the session's draft when its base is the draft head
+// (agent_patch by agent:<role>, then the MG-357 complete move and a collab.staged event); otherwise holds it (MG-357
+// submit_for_review with reason "held for review: <cause>"). `holdAll` holds without trying. Errors: orch.<area>.candidate,
+// orch.session.paused|closed, cand.*, ws.store.*.
+Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
+                                 const SessionView& view, std::string_view candidateRecordHash, bool holdAll, std::string_view area);
+// The person's merge of the session's draft head into main: one merge version (first parent = the main version the
+// bridge holds, second parent = draft head, content = draft head) with an MG-338 promote decision in the same
+// transaction, then a mode.decision event of subject promotion. Errors: orch.<area>.not_permitted, orch.<area>.candidate
+// (bridge not on main), ws.service.* (stale main, noop), ws.store.*.
+Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
+                                  ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area);
+
+class CollaborativeMode {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    CollaborativeMode(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    Result<CollaborativeStatus> status(const ws::SessionId& session);
+    Result<ModeDecision> decidePlan(const ws::SessionId& session, DecisionChoice choice, const TaskActor& actor, std::string rationale);
+    // Errors: orch.collab.not_permitted, orch.collab.mode, orch.collab.plan_pending, orch.collab.milestones,
+    // orch.collab.milestones_locked, orch.session.closed, ws.store.*.
+    Status defineMilestones(const ws::SessionId& session, const std::vector<Milestone>& milestones, const TaskActor& actor);
+    // Collaborative sessions: starts need the plan approved, milestones defined and every earlier milestone approved
+    // (orch.collab.plan_pending, orch.collab.milestone_pending). Other modes pass.
+    Status checkTransition(const ws::TaskId& task, TaskState to);
+    Result<TaskTransition> transition(const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount, TaskState to,
+                                      const TaskActor& actor, std::string reason);
+    Result<StagingResult> stage(const ws::SessionId& session, std::string_view candidateRecordHash);
+    // A held candidate, decided by the person on the draft (`draftPerson` attached to the session's draft).
+    Result<ModeDecision> decidePatch(const ws::SessionId& session, ws::DocumentBridge& draftPerson, std::string_view candidateRecordHash,
+                                     DecisionChoice choice, const TaskActor& actor, std::string rationale);
+    // Errors: orch.collab.not_permitted, orch.collab.milestones (unknown name), orch.collab.not_ready (a task not final, or
+    // an earlier milestone not approved), orch.session.closed.
+    Result<ModeDecision> decideMilestone(const ws::SessionId& session, std::string_view name, DecisionChoice choice, const TaskActor& actor,
+                                         std::string rationale);
+    // Errors: orch.collab.not_ready (a milestone not approved), promoteDraft errors.
+    Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale);
+
+private:
+    ws::UtcTime now() const;
+    Result<SessionView> collaborative(const ws::SessionId& session);
+    ws::WorkspaceService* song_;
+    SessionService* sessions_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+}  // namespace mg::orch

@@ -3666,7 +3666,20 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Alternatives: One global automation switch (rejected: it cannot express collaborative staging on a protected draft).
 - Test: tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests
 - Decision: MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.
-- Informs: MG-367
+- Informs: MG-367, MG-368
+
+### Round 3 session mode sources (MG-368)
+
+**S682** GitHub (living document). *About protected branches*. GitHub Docs. No DOI; <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-368 research); sections on required reviews and push restrictions read.).
+
+- Claim (Sections 'Require pull request reviews before merging' and 'Restrict who can push to matching branches'): A protected branch can require a number of approving reviews before a merge, a reviewer's request for changes blocks the merge until resolved, and pushes can be restricted to named people.
+- Limitations / opposing findings: Describes source-code collaboration on a hosted service, not music editing; MidiGenesis applies only the protection pattern (draft work, explicit approved merge).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Treating main like a protected branch with required approval keeps every canonical change attributable to the person.
+- Alternatives: Auto-merge after the last milestone (rejected: the merge is a separate decision in autocreator.md section 6).
+- Test: tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp
+- Decision: MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.
+- Informs: MG-368
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3994,6 +4007,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
 | MG-367 | S680, S681 |
+| MG-368 | S682, S681 |
 
 ## Excluded candidates (not counted)
 
