@@ -24,3 +24,11 @@ target_link_libraries(workspace_workbench_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_workbench_bridge_core_check)
 add_test(NAME core.workspace_workbench_bridge_standalone COMMAND workspace_workbench_bridge_core_check)
 set_tests_properties(core.workspace_workbench_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_workbench_bridge_check: OK")
+
+# MG-330: composer session record (mg.composer.session/1 round trip, bounds, refusals, interruption) and the read-only
+# CompositionState::pendingResult used to save staged candidates.
+add_executable(workspace_session_record_core_check core_standalone/workspace_session_record_check.cpp)
+target_link_libraries(workspace_session_record_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_session_record_core_check)
+add_test(NAME core.workspace_session_record_standalone COMMAND workspace_session_record_core_check)
+set_tests_properties(core.workspace_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_session_record_check: OK")

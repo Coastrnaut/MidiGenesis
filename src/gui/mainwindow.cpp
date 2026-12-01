@@ -58,6 +58,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                                                                     QString::fromStdString(st.error().message)));
         if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
             if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+        if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
     }
     // ---- end MG-327 ----
 }
@@ -65,8 +66,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 MainWindow::~MainWindow() {
     // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
     // for its run) while the consent store still exists, not later with the other child widgets.
+    auto* sessionService = session_ ? session_->service() : nullptr;  // MG-330: the service holds the provider chain
     delete session_;
     session_ = nullptr;
+    delete sessionService;
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
@@ -137,7 +140,8 @@ void MainWindow::build() {
     tabifyDockWidget(m, dock(generators_, tr("Generators"), "dockGenerators", Qt::RightDockWidgetArea));
 
     // MG-221: composer session (MG-218 coordinator); offline unless the user ticks provider use and consents (MG-171)
-    session_ = new ComposerSessionPanel(doc_, this);
+    // MG-330: the window owns the composer session service; the panel is a view that may be closed and recreated.
+    session_ = new ComposerSessionPanel(new ComposerSessionService(doc_, this), this);
     session_->setPlanSupplier([this] { return mgl_->planText(); });
     session_->setConsent(consent_.get(), [this](const qt::ConsentRequest& r) {
         if (consentPrompter_) return consentPrompter_(r);

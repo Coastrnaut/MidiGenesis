@@ -1159,8 +1159,8 @@
       "title": "",
       "modal": true,
       "entries": [
-        "dock:dockComposerSession",
         "dock:dockProviderStudio",
+        "function:ComposerSessionService::chooseProvider",
         "function:MainWindow::build",
         "function:MainWindow::ensureConsent",
         "function:requestConsent"
@@ -1406,6 +1406,20 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Start a new composer session",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Start a new composer session",
+      "modal": true,
+      "entries": [
+        "dock:dockComposerSession"
+      ],
+      "files": [
+        "src/gui/composer_session.cpp"
       ],
       "controls": []
     },
@@ -4679,6 +4693,7 @@
       "dialog:QInputDialog:Generate with extension",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes"
     ]
   },
@@ -4687,6 +4702,6 @@
     "actions": 40,
     "docks": 16,
     "controls": 200,
-    "dialogs": 19
+    "dialogs": 20
   }
 }
