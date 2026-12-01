@@ -59,6 +59,8 @@ private:
 struct TrackItems {
     StableId trackId = 0;
     bool trackLocked = false;
+    int channel = 0;                    // MG-426: copied from Track::channel (percussion classification)
+    TrackRole role = TrackRole::Other;  // MG-426: copied from Track::role (channel-mismatch notice only)
     std::vector<NoteItem> items;  // sorted by (start, pitch, noteId): also the draw order (later = on top)
     IntervalIndex index;
     void query(TickRange r, PitchRange p, std::vector<std::uint32_t>& out, std::size_t* examined = nullptr) const {

@@ -244,6 +244,8 @@ them to be non-empty.
 | S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
 | S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
 | S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
+| S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
+| S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
 
 ## URL equivalences
 

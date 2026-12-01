@@ -3456,6 +3456,32 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-361
 
 
+### Round 3 layered piano roll completion sources (MG-426..MG-431)
+
+**S660** The MIDI Association (MIDI Manufacturers Association) (1991 (GM1, RP-003); web page current). *General MIDI Level 1 (GM1) specification page*. midi.org specifications. No DOI; <https://midi.org/general-midi-level-1>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-426 research); the page describes the specification and links the RP-003 PDF, which was not downloaded or read.)
+
+- Claim (General MIDI Level 1 page (overview and specification download link)): General MIDI Level 1 is the MIDI association's baseline specification for interoperable instrument sounds and note mapping across GM devices; the full sound set and percussion key map are in the linked RP-003 document.
+- Method: Standards body web page (overview).
+- Limitations / opposing findings: The overview page itself does not list the percussion key map; the names used here were verified through S661; the RP-003 PDF was not read.
+- Provenance / licence: Cited and paraphrased only; the 47 percussion names are factual identifiers; no document text copied.
+- Design hypothesis: Naming rows with the GM1 percussion map matches what any GM synthesizer plays on the percussion channel, so names and sounds agree.
+- Alternatives: GM2 extended map; vendor kit maps; user-defined maps (later features).
+- Test: core.pianoroll_drums; core.pianoroll_drums_oracle
+- Decision: MG-426: drum lanes use the GM1 percussion key map (notes 35..81) and treat only channel 10 (zero-based 9) as percussion.
+- Informs: MG-426
+
+**S661** Jeffrey Hass (Indiana University Jacobs School of Music) (living document (Introduction to Computer Music, current edition)). *MIDI Chapter Three: Non-code MIDI Extensions (General MIDI)*. cmtext.com, Introduction to Computer Music (Indiana University). No DOI; <https://cmtext.com/MIDI/chapter3_non-code_MIDI_extensions.php>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-426 research); the General MIDI section and its percussion table were read.)
+
+- Claim (Section 9 Non-code MIDI Extensions, General MIDI (GM), percussion table): The General MIDI section lists the percussion key map of 47 sounds on notes 35 (Acoustic Bass Drum) to 81 (Open Triangle), for example 36 Bass Drum 1, 38 Acoustic Snare and 42 Closed Hi Hat, played on channel 10.
+- Method: University course text reproducing the GM1 table (secondary source).
+- Limitations / opposing findings: Secondary reproduction of the standard; spelling of a few names varies between reproductions (e.g. hyphenation of Hi-Hat); the table here is taken as the spelling of record.
+- Provenance / licence: Cited; the 47 names are factual identifiers of the standard, written into an independent oracle table; no prose copied.
+- Design hypothesis: An independent oracle table written from a second source catches typos in the implementation's table.
+- Alternatives: Rely on the implementation table only (rejected: no oracle).
+- Test: core.pianoroll_drums (committed oracle tests/fixtures/pianoroll/gm_percussion_oracle.txt); core.pianoroll_drums_oracle
+- Decision: MG-426: lane labels use these exact 47 names; other notes read 'Note N'.
+- Informs: MG-426
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3716,6 +3742,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-426 | S660, S661 |
 
 ## Excluded candidates (not counted)
 
