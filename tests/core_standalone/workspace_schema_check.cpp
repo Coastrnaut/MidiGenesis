@@ -32,7 +32,8 @@ int checkShippedSchema() {
     // migration is pinned and sets its own user_version.
     // + 6: request journal link to the provider ledger (MG-340/MG-485 integration).
     // + 7: history lookup indexes (MG-546, additive).
-    static_assert(kSchemaVersion == 7);
+    // + 8: prompt history (MG-450, additive table).
+    static_assert(kSchemaVersion == 8);
     CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion));
     CHECK(ms[0].version == 1 && ms[0].name == "initial");
     CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
@@ -41,6 +42,8 @@ int checkShippedSchema() {
     CHECK(ms[4].version == 5 && ms[4].name == "request_journal");
     CHECK(ms[5].version == 6 && ms[5].name == "request_journal_provider_link");
     CHECK(ms[6].version == 7 && ms[6].name == "history_indexes");
+    CHECK(ms[7].version == 8 && ms[7].name == "prompt_history");
+    CHECK(mg::sha256Hex(std::string(ms[6].sql)) == "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d");  // 0007 unchanged
     CHECK(mg::sha256Hex(std::string(ms[5].sql)) == "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286");  // 0006 unchanged
     CHECK(mg::sha256Hex(std::string(ms[4].sql)) == "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19");  // 0005 unchanged
     CHECK(mg::sha256Hex(std::string(ms[2].sql)) == "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9");  // 0003 unchanged
@@ -128,22 +131,24 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 7 && from0->front().version == 1 && from0->back().version == 7);
-    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002..0007
-    CHECK(from1.ok() && from1->size() == 6 && from1->front().version == 2);
+    CHECK(from0.ok() && from0->size() == 8 && from0->front().version == 1 && from0->back().version == 8);
+    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002..0008
+    CHECK(from1.ok() && from1->size() == 7 && from1->front().version == 2);
     auto from2 = planMigrations(2);
-    CHECK(from2.ok() && from2->size() == 5 && from2->front().version == 3);
+    CHECK(from2.ok() && from2->size() == 6 && from2->front().version == 3);
     auto from3 = planMigrations(3);  // MG-491
-    CHECK(from3.ok() && from3->size() == 4 && from3->front().version == 4);
+    CHECK(from3.ok() && from3->size() == 5 && from3->front().version == 4);
     auto from4 = planMigrations(4);  // MG-340
-    CHECK(from4.ok() && from4->size() == 3 && from4->front().version == 5);
+    CHECK(from4.ok() && from4->size() == 4 && from4->front().version == 5);
     auto from5 = planMigrations(5);  // MG-340/MG-485 link
-    CHECK(from5.ok() && from5->size() == 2 && from5->front().version == 6);
+    CHECK(from5.ok() && from5->size() == 3 && from5->front().version == 6);
     auto from6 = planMigrations(6);  // MG-546 history lookup indexes
-    CHECK(from6.ok() && from6->size() == 1 && from6->front().version == 7);
-    auto from7 = planMigrations(7);
-    CHECK(from7.ok() && from7->empty());
-    CHECK(planMigrations(8).error().code == "ws.schema.newer");
+    CHECK(from6.ok() && from6->size() == 2 && from6->front().version == 7);
+    auto from7 = planMigrations(7);  // MG-450 prompt history
+    CHECK(from7.ok() && from7->size() == 1 && from7->front().version == 8);
+    auto from8 = planMigrations(8);
+    CHECK(from8.ok() && from8->empty());
+    CHECK(planMigrations(9).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;

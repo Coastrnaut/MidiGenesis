@@ -5391,6 +5391,227 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 plan editing source (MG-452)
+
+**S810** Page Laubheimer, Nielsen Norman Group (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-452 research))
+
+- Claim (Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions): Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.
+- Method: Practitioner usability guidance from a research consultancy; no new study reported.
+- Limitations / opposing findings: General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.
+- Alternatives: Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).
+- Test: tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)
+- Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
+- Informs: MG-452
+
+### Round 3 region instruction source (MG-453)
+
+**S811** Ableton AG (2024 (living manual, version 12)). *Ableton Live 12 Reference Manual: MIDI Tools*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/midi-tools/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-453 research))
+
+- Claim (11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools): Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.
+- Method: Vendor documentation read for interaction conventions; no product testing.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.
+- Provenance / licence: Ableton documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.
+- Alternatives: Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).
+- Test: tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp
+- Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
+- Informs: MG-453
+
+### Round 3 approval inbox source (MG-454)
+
+**S812** GitHub, Inc. (2026 (living documentation)). *Reviewing proposed changes in a pull request (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-454 research))
+
+- Claim (About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review): Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.
+- Method: Vendor documentation of a code review workflow; no usability study.
+- Limitations / opposing findings: Software code review, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.
+- Alternatives: Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).
+- Test: tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp
+- Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
+- Informs: MG-454
+
+### Round 3 proposal detail source (MG-455)
+
+**S813** Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman (2023). *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS 2023 (arXiv:2305.04388). No DOI; <https://arxiv.org/abs/2305.04388>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research))
+
+- Claim (Abstract): Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.
+- Method: Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).
+- Limitations / opposing findings: Older models and specific biasing setups; read at abstract level only; says nothing about music.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.
+- Alternatives: Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).
+- Test: tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp
+- Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
+- Informs: MG-455
+
+### Round 3 inline correction source (MG-456)
+
+**S814** Luc Moreau, Paolo Missier (editors), W3C (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-456 research))
+
+- Claim (Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)): A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.
+- Method: Standards document (provenance data model).
+- Limitations / opposing findings: A generic provenance model; it prescribes no storage format or music semantics.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.
+- Alternatives: Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).
+- Test: tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp
+- Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
+- Informs: MG-456
+
+### Round 3 composer brief sources (MG-447)
+
+**S800** Anthropic (2026 (living documentation)). *Prompting best practices: Structure prompts with XML tags (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-447 research); the older use-xml-tags URL now serves this page)
+
+- Claim (General techniques: Structure prompts with XML tags): Prompts that mix instructions, context, examples and variable inputs are parsed more reliably when each kind of content is wrapped in its own clearly named section, which reduces misinterpretation.
+- Method: Official vendor documentation (prompt construction guidance).
+- Limitations / opposing findings: Vendor guidance about one provider's models, not a user study; says nothing about musician interfaces or local models.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the musician's free text separate from structured musical fields (genre, tempo, meter, duration, instruments, constraints) in one versioned record lets later payload builders label each part instead of concatenating them, and lets explicit fields override what the text says.
+- Alternatives: One free-text box only (rejected: fields cannot be validated or shown separately); concatenating fields into the prompt text (rejected: the stored brief could no longer be edited field by field).
+- Test: tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).
+- Decision: MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.
+- Informs: MG-447
+### Round 3 quick-start flow sources (MG-448)
+
+**S801** Microsoft (2024 (page dated 2024-08-28)). *Naming Files, Paths, and Namespaces (Win32 apps)*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-448 research))
+
+- Claim (File and Directory Names: Naming Conventions; Paths: Fully Qualified vs. Relative Paths; Maximum Path Length Limitation): File and folder names must not contain the reserved characters < > : " / \ | ? * or characters 1-31, must not use the device names CON, PRN, AUX, NUL, COM1-COM9 and LPT1-LPT9 (also with an extension), should not end with a space or period; a path is relative unless it starts with a UNC prefix, a drive letter with a backslash or a single backslash (C:tmp.txt is relative); the classic MAX_PATH limit is 260 characters unless long paths are enabled.
+- Method: Official platform documentation (file-system naming rules).
+- Limitations / opposing findings: Describes Windows naming rules, not user expectations; long-path support depends on system configuration.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Proposing a valid folder name from the song title and refusing relative, reserved or over-long targets before anything is created avoids file-system failures after the musician pressed Create song.
+- Alternatives: Let folder creation fail and show the system error (rejected: late, unclear, may leave partial folders); allow long paths only (rejected: depends on machine policy).
+- Test: tests/core_standalone/composer_quickstart_check.cpp (folder-name and location tables).
+- Decision: MG-448: proposeFolderName replaces reserved characters, trims trailing spaces and periods, suffixes device names; checkLocation refuses relative paths (including C:x and dot components), reserved components and paths over 240 bytes.
+- Informs: MG-448
+### Round 3 prompt template sources (MG-449)
+
+**S802** Nicholas Boucher and Ross Anderson (2021 (arXiv 2111.00169; accepted at the 32nd USENIX Security Symposium, 2023)). *Trojan Source: Invisible Vulnerabilities*. arXiv preprint (cs.CR). No DOI; <https://arxiv.org/abs/2111.00169>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-449 research); full text not read)
+
+- Claim (Abstract): Subtleties of text encoding can make the logical order of characters differ from the order in which they are displayed, so text looks different to a human reviewer than to the program that processes it.
+- Method: Security research paper (attack description and evaluation across compilers and editors).
+- Limitations / opposing findings: Studies source code and compilers, not prompts or music software; only the abstract was read.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Prompt templates must not contain characters whose effect on what a provider receives differs from what the musician sees; refusing them keeps the preview identical to the sent text.
+- Alternatives: Allow and display such characters (rejected for short prompt text with no legitimate need); strip them silently (rejected: changes the template without telling anyone).
+- Test: tests/core_standalone/composer_templates_check.cpp (hidden-character table on bodies, names and choices; typed values).
+- Decision: MG-449: templates and typed values containing bidirectional controls, zero-width or other invisible characters are refused.
+- Informs: MG-449
+
+**S803** Unicode Consortium (2024 (2024-01-29)). *UTS #55: Unicode Source Code Handling (Version 2, Revision 5)*. Unicode Technical Standard #55. No DOI; <https://www.unicode.org/reports/tr55/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-449 research; first 100,000 characters read))
+
+- Claim (1.2.3 and 1.3.2 (bidirectional reordering and spoofing); 4.1 and 4.2 (display of default-ignorable and directional formatting characters); 5.2): Directional formatting characters can make text appear in an order different from its logical structure, enabling spoofing; default-ignorable characters are invisible yet change processing; editors should offer to reveal them while keeping their effect, and tools can convert text to an unambiguous plain form.
+- Method: Standards document (recommendations for editors and tools).
+- Limitations / opposing findings: Written for programming-language source code; it does not recommend forbidding these characters in general, only careful display and tooling.
+- Provenance / licence: Standard paraphrased; nothing copied.
+- Design hypothesis: For short, shipped prompt templates the simplest unambiguous form is to refuse default-ignorable, tag, private-use and directional formatting characters, so every character of a template is visible in its preview.
+- Alternatives: Reveal them with visible markers in the preview (more complex, still confusing in a brief).
+- Test: tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).
+- Decision: MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.
+- Informs: MG-449
+### Round 3 prompt history sources (MG-450)
+
+**S804** Information Commissioner's Office (ICO) (2026 (living guidance)). *Right to erasure (UK GDPR guidance)*. ico.org.uk, UK GDPR guidance and resources, individual rights. No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (When does the right to erasure apply?; Do we have to erase personal data from backup systems?): Erasure requests extend to live systems and backups, but data in backups may remain until overwritten on the normal schedule provided it is put beyond use, and people must be told clearly what happens to their data in backups.
+- Method: Regulator guidance (data-protection practice); used as a design reference, not as legal advice.
+- Limitations / opposing findings: Concerns organisations processing personal data under UK law; MidiGenesis is a local application and this is a design reference only, not a compliance claim.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: Deleting a prompt should erase its words from the live song workspace immediately and tell the musician plainly that earlier backups, exported archives and saved checkpoint drafts may still hold copies, instead of silently rewriting verified backups.
+- Alternatives: Rewrite backups and archives (rejected: breaks verified snapshots and the no-history-rewrite rule); delete without a notice (rejected: misleading).
+- Test: tests/core_standalone/composer_history_check.cpp (erase notice mentions backups; record cleared); tests/workspace_qt/test_prompt_history_sqlite.cpp (erased words absent from the database file).
+- Decision: MG-450: erasePrompt clears the entry's texts in the workspace (overwritten, secure_delete on), keeps a dated marker and returns a notice about copies in backups, archives and earlier drafts.
+- Informs: MG-450
+
+**S805** SQLite (2026 (living documentation)). *SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators*. sqlite.org, SQL language documentation. No DOI; <https://www.sqlite.org/lang_expr.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (Section 5: The LIKE, GLOB, REGEXP, MATCH, and extract operators): By default SQLite's LIKE folds case only for ASCII characters (non-ASCII comparisons are case-sensitive unless the ICU extension is loaded); % matches any sequence, _ one character, and an ESCAPE character makes them literal.
+- Method: Official engine documentation.
+- Limitations / opposing findings: Describes the SQL operator; MidiGenesis searches in the core so both stores behave identically.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A substring search with ASCII-only case folding, implemented once in the Qt-free core, gives the memory and SQLite stores identical results and avoids wildcard-escaping mistakes.
+- Alternatives: SQL LIKE in the SQLite store (rejected: wildcard escaping and divergence from the memory store); a full-text index (unnecessary at 5,000 entries).
+- Test: tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).
+- Decision: MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.
+- Informs: MG-450
+### Round 3 plan card sources (MG-451)
+
+**S806** Jeba Rezwana and Mary Lou Maher (2022 (arXiv 2204.07666; ACM Transactions on Computer-Human Interaction)). *Designing Creative AI Partners with COFI: A Framework for Modeling Interaction in Human-AI Co-Creative Systems*. arXiv preprint (cs.HC). No DOI; <https://arxiv.org/abs/2204.07666>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-451 research); full text not read)
+
+- Claim (Abstract): Interaction dynamics such as turn-taking, contribution type and communication shape co-creation; most co-creative systems emphasise AI capability over interaction design, and more communication between user and AI is needed for partnership.
+- Method: Framework paper with an analysis of 92 existing co-creative systems coded with the framework.
+- Limitations / opposing findings: Abstract-level reading; a classification framework, not a controlled study of plan presentation in music software.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing the AI's (or planner's) intended structure in plain words before any contribution is accepted is a concrete communication channel that keeps the musician in control of the next turn.
+- Alternatives: Generate music directly and let the musician infer the plan (rejected: no communication before contribution).
+- Test: tests/gui/test_plan_card_panel.cpp (plan shown with its source before anything is accepted; nothing changes).
+- Decision: MG-451: the plan card describes sections, chords, themes, tracks and duration, states whether the plan is accepted, detached or a preview, and never changes the song.
+- Informs: MG-451
+
+**S807** Google PAIR (2021 (living guidebook)). *People + AI Guidebook: Explainability + Trust*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-451 research))
+
+- Claim (Help users calibrate their trust; Optimize for understanding (describe the system or explain the output); Account for situational stakes): Set expectations about what the system will do, tie explanations to the person's actions, prefer explanations of key parts in understandable terms, and flag limitations where stakes or uncertainty are higher.
+- Method: Practitioner design guidance.
+- Limitations / opposing findings: General guidance across AI products; not specific to music or symbolic plans.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: A plain-language card (with the duration explicitly labelled an estimate and the source stated) plus an exact advanced view lets musicians calibrate trust in a plan before approving it.
+- Alternatives: Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).
+- Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
+- Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
+- Informs: MG-451
+### Round 3 AI composer workspace control sources (MG-457..MG-461)
+
+**S820** The Qt Company (2026 (living documentation, Qt 6)). *QSpinBox Class (Qt Widgets, Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qspinbox.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-457 research))
+
+- Claim (Detailed Description): A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.
+- Method: Official API documentation.
+- Limitations / opposing findings: Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.
+- Alternatives: Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).
+- Test: tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).
+- Decision: MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.
+- Informs: MG-457
+
+**S821** Maria Rosala (Nielsen Norman Group) (2020). *User Control and Freedom (Usability Heuristic #3)*. nngroup.com article (published 2020-11-29). No DOI; <https://www.nngroup.com/articles/user-control-and-freedom/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-459 research))
+
+- Claim (Article body (clear exits; cancellation; undo and redo; do not trap users)): Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.
+- Method: Practitioner guidance (usability heuristic with examples).
+- Limitations / opposing findings: General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.
+- Alternatives: Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).
+- Test: tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).
+- Decision: MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.
+- Informs: MG-459
+
+**S822** Microsoft (2026 (page dated 2026-07-08)). *Guidelines for progress controls - Windows apps*. Microsoft Learn (Windows App SDK design guidance). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-460 research))
+
+- Claim (Types of progress; Is this the right control?; No progress indication necessary): A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.
+- Method: Official platform design guidance.
+- Limitations / opposing findings: Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.
+- Alternatives: A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).
+- Test: tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).
+- Decision: MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.
+- Informs: MG-460
+
+**S823** Jakob Nielsen (Nielsen Norman Group) (2018 (last reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-461 research))
+
+- Claim (Article body (when to confirm; be specific; button labels; defaults; recovery)): Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.
+- Method: Practitioner guidance from usability research experience.
+- Limitations / opposing findings: General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.
+- Alternatives: Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).
+- Test: tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).
+- Decision: MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.
+- Informs: MG-461
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5565,6 +5786,21 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-355 | S774, S454 |
 | MG-356 | S459 |
 | MG-406 | S768, S769 |
+| MG-452 | S810 (reused: S310, S680) |
+| MG-453 | S811 (reused: S560) |
+| MG-454 | S812 (reused: S310) |
+| MG-455 | S813 (reused: S310) |
+| MG-456 | S814 (reused: S811) |
+| MG-447 | S800 (reused: S327, S641) |
+| MG-448 | S801 (reused: S607, S674, S368) |
+| MG-449 | S802, S803 (reused: S439, S441, S800) |
+| MG-450 | S804, S805 (reused: S534) |
+| MG-451 | S806, S807 (reused: S310) |
+| MG-457 | S820 (reused: S326, S327, S398, S622) |
+| MG-458 | (reused: S310, S311, S680) |
+| MG-459 | S821 (reused: S310, S398, S622) |
+| MG-460 | S822 (reused: S398, S622) |
+| MG-461 | S823 (reused: S310, S790, S821) |
 | MG-467 | S840 (reused: S720, S427) |
 
 ## Excluded candidates (not counted)
