@@ -1,0 +1,11 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc-core
+    Start 44: core.durable_critique_standalone
+    Start 46: core.session_gate_standalone
+    Start 42: core.retry_policy_standalone
+1/3 Test #42: core.retry_policy_standalone .......   Passed    0.05 sec
+2/3 Test #46: core.session_gate_standalone .......   Passed    1.30 sec
+3/3 Test #44: core.durable_critique_standalone ...   Passed   42.46 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  42.48 sec

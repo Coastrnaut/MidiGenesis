@@ -345,6 +345,12 @@ them to be non-empty.
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S740 | Claude API errors (HTTP errors; Retries) | official page | 2026-12-01 | MG-372 |
+| S741 | RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods | official page | 2026-12-01 | MG-372 |
+| S742 | Timeouts, retries, and backoff with jitter (Amazon Builders' Libr... | official page | 2026-12-01 | MG-372 |
+| S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
+| S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
+| S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
 
 ## URL equivalences
 

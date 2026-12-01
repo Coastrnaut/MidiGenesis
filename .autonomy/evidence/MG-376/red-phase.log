@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start  46: core.session_gate_standalone
+    Start 338: test_session_gate_sqlite
+1/2 Test  #46: core.session_gate_standalone .....***Failed  Required regular expression not found. Regex=[session_gate_check: OK
+]  0.08 sec
+guided mode: failed: fp: orch.gate.unimplemented red phase (line 129)
+
+2/2 Test #338: test_session_gate_sqlite .........***Failed    0.28 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.45 sec
+
+The following tests FAILED:
+	 46 - core.session_gate_standalone (Failed)
+	338 - test_session_gate_sqlite (Failed)
+ctest : Errors while running CTest
+At line:1 char:694
++ ...  -First 15; ctest --preset windows-msvc-release -R session_gate --out ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

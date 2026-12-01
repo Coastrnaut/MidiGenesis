@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 323: test_retry_policy_sqlite
+    Start  34: core.failover_policy_standalone
+    Start  41: core.retry_policy_standalone
+    Start  39: core.workspace_intent_standalone
+    Start  40: core.workspace_inflight_standalone
+    Start 322: test_budget_link_sqlite
+    Start  43: core.workspace_budget_link_standalone
+1/7 Test #323: test_retry_policy_sqlite ................   Passed    0.31 sec
+2/7 Test  #34: core.failover_policy_standalone .........   Passed    0.26 sec
+3/7 Test  #41: core.retry_policy_standalone ............   Passed    0.21 sec
+4/7 Test  #39: core.workspace_intent_standalone ........   Passed    0.16 sec
+5/7 Test  #40: core.workspace_inflight_standalone ......   Passed    0.12 sec
+6/7 Test  #43: core.workspace_budget_link_standalone ...   Passed    0.03 sec
+7/7 Test #322: test_budget_link_sqlite .................   Passed    0.20 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.51 sec

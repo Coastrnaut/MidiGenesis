@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start  41: core.retry_policy_standalone
+    Start 322: test_retry_policy_sqlite
+1/2 Test  #41: core.retry_policy_standalone .....***Failed  Required regular expression not found. Regex=[retry_policy_check: OK
+]  0.19 sec
+CHECK failed: cls(http(s)) == FailureClass::Transient (C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\tests\core_standalone\retry_policy_check.cpp:27)
+
+2/2 Test #322: test_retry_policy_sqlite .........***Failed    0.93 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.25 sec
+
+The following tests FAILED:
+	 41 - core.retry_policy_standalone (Failed)
+	322 - test_retry_policy_sqlite (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "retry_policy" -j  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
