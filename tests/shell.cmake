@@ -36,10 +36,17 @@ mg_apply_flags(shell_transport_check)
 add_test(NAME core.shell_transport COMMAND shell_transport_check)
 set_tests_properties(core.shell_transport PROPERTIES PASS_REGULAR_EXPRESSION "shell_transport_check: OK" TIMEOUT 300)
 
+# MG-397: global project header (contract table, 200 random save-tracker sequences, drafts, providers, elision).
+add_executable(shell_header_check core_standalone/shell_header_check.cpp)
+target_link_libraries(shell_header_check PRIVATE mg_core)
+mg_apply_flags(shell_header_check)
+add_test(NAME core.shell_header COMMAND shell_header_check)
+set_tests_properties(core.shell_header PROPERTIES PASS_REGULAR_EXPRESSION "shell_header_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
-                                    test_global_transport)
+                                    test_global_transport test_project_header)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

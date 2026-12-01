@@ -95,6 +95,11 @@ QString StudioDocument::displayToken() const {
     return ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
 }
 
+QString StudioDocument::committedRevisionToken() const {
+    if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
+    return qs(ws_->bridge->token());
+}
+
 bool StudioDocument::fail(const QString& code, const QString& message, QString* error) {
     lastErrorCode_ = code;
     if (error) *error = message;
@@ -210,6 +215,8 @@ ws::SaveBadge StudioDocument::saveBadge() const {
     b.text = dirty_ ? "Unsaved changes" : "No unsaved changes";
     return b;
 }
+
+ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
 
 bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->tracker.criticalPersistenceAvailable(); }
 

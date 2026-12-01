@@ -123,3 +123,5 @@ workspace). The Professional button in the header is the same command as View > 
 Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.
 The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
 to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.
+The project header above the tabs (MG-397) is read-only text except Retry save, which appears only while saving has
+failed and runs Edit > Retry save.
