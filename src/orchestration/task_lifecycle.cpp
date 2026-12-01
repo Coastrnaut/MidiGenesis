@@ -87,7 +87,7 @@ std::string TaskActor::label() const {
 
 Result<TaskActor> parseTaskActor(std::string_view label) {
     if (label == "user") return TaskActor::user();
-    if (label == "system") return TaskActor::system();
+    if (label == "system") return TaskActor::systemActor();
     constexpr std::string_view prefix = "agent:";
     if (label.substr(0, prefix.size()) == prefix) {
         const std::string_view role = label.substr(prefix.size());

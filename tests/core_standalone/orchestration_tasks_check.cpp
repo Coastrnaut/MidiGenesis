@@ -29,7 +29,7 @@ int main() {
         for (auto to : allTaskStates())
             if (findTaskTransition(from, to)) ++accepted;
     check(accepted == 23, "23 allowed pairs");
-    check(!checkTaskTransition(TaskState::WaitingApproval, TaskState::Succeeded, TaskActor::system()).ok(), "system cannot approve");
+    check(!checkTaskTransition(TaskState::WaitingApproval, TaskState::Succeeded, TaskActor::systemActor()).ok(), "system cannot approve");
     check(checkTaskTransition(TaskState::WaitingApproval, TaskState::Succeeded, TaskActor::user()).ok(), "user approves");
     check(restartTarget(TaskState::Running, true) == TaskState::Uncertain, "restart uncertain");
     check(restartTarget(TaskState::Running, false) == TaskState::Interrupted, "restart interrupted");
@@ -60,8 +60,8 @@ int main() {
         if (created.ok()) {
             const auto sid = created.value().record.id;
             const auto form = created.value().task("form@song")->record.id;
-            check(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::system(), "").ok(), "ready");
-            check(svc.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::system(), "").ok(), "running");
+            check(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").ok(), "ready");
+            check(svc.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok(), "running");
             check(svc.markDispatchIntent(form, 2).ok(), "dispatch intent");
             auto report = svc.recoverAfterRestart(sid);
             check(report.ok() && report.value().moved.size() == 1 && report.value().sessionInterrupted, "recovered");

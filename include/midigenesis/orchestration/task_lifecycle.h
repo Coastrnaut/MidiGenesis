@@ -40,7 +40,7 @@ struct TaskActor {
     std::string role;  // Agent only: one of the 20 built-in role profiles
     std::string label() const;  // "user" | "system" | "agent:<role>"
     static TaskActor user() { return {TaskActorKind::User, {}}; }
-    static TaskActor system() { return {TaskActorKind::System, {}}; }
+    static TaskActor systemActor() { return {TaskActorKind::System, {}}; }
     static TaskActor agent(std::string role) { return {TaskActorKind::Agent, std::move(role)}; }
 };
 // Error orch.task.actor_label: not one of the three forms, or an agent role that is not a built-in role profile.
@@ -75,7 +75,7 @@ Result<TaskTransition> makeTaskTransition(const ws::TaskId& task, std::uint32_t 
                                           const TaskActor& actor, std::string reason);
 
 // Restart rule: Running -> Interrupted, or Uncertain when a dispatch may have been sent; nullopt for every other state.
-// The caller records the move with TaskActor::system(). Never produces a move that dispatches work.
+// The caller records the move with TaskActor::systemActor(). Never produces a move that dispatches work.
 std::optional<TaskState> restartTarget(TaskState s, bool dispatchMayHaveBeenSent);
 
 // Replays a task's history from Queued and returns the final state (Queued for an empty history). Error

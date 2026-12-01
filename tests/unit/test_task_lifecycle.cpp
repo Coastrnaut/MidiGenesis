@@ -62,7 +62,7 @@ private slots:
     void exhaustiveMatrix() {
         QCOMPARE(taskTransitionTable().size(), std::size_t{23});
         int accepted = 0, refused = 0;
-        const TaskActor actors[] = {TaskActor::user(), TaskActor::system(), TaskActor::agent("harmony_specialist")};
+        const TaskActor actors[] = {TaskActor::user(), TaskActor::systemActor(), TaskActor::agent("harmony_specialist")};
         for (auto from : allTaskStates())
             for (auto to : allTaskStates()) {
                 const bool expected = expectedPairs().count({from, to}) > 0;
@@ -81,10 +81,10 @@ private slots:
         for (auto s : allTaskStates()) QCOMPARE(code(checkTaskTransition(s, s, TaskActor::user())), std::string("orch.task.transition"));
         for (auto to : allTaskStates()) {
             QVERIFY(!checkTaskTransition(TaskState::Succeeded, to, TaskActor::user()).ok());
-            QVERIFY(!checkTaskTransition(TaskState::Cancelled, to, TaskActor::system()).ok());
+            QVERIFY(!checkTaskTransition(TaskState::Cancelled, to, TaskActor::systemActor()).ok());
         }
         // Cannot skip the ready state or jump to a result.
-        QCOMPARE(code(checkTaskTransition(TaskState::Queued, TaskState::Running, TaskActor::system())), std::string("orch.task.transition"));
+        QCOMPARE(code(checkTaskTransition(TaskState::Queued, TaskState::Running, TaskActor::systemActor())), std::string("orch.task.transition"));
         QCOMPARE(code(checkTaskTransition(TaskState::Queued, TaskState::Succeeded, TaskActor::user())), std::string("orch.task.transition"));
     }
 
@@ -97,7 +97,7 @@ private slots:
         int count = 0;
         for (const auto& [f, t] : userOnly) {
             QVERIFY(checkTaskTransition(f, t, TaskActor::user()).ok());
-            QCOMPARE(code(checkTaskTransition(f, t, TaskActor::system())), std::string("orch.task.actor"));
+            QCOMPARE(code(checkTaskTransition(f, t, TaskActor::systemActor())), std::string("orch.task.actor"));
             QCOMPARE(code(checkTaskTransition(f, t, TaskActor::agent("reviewer"))), std::string("orch.task.actor"));
             ++count;
         }
@@ -114,7 +114,7 @@ private slots:
             }
         // Only the system marks interrupted/uncertain and reconciles.
         QCOMPARE(code(checkTaskTransition(TaskState::Running, TaskState::Uncertain, TaskActor::agent("lead_composer"))), std::string("orch.task.actor"));
-        QVERIFY(checkTaskTransition(TaskState::Uncertain, TaskState::WaitingApproval, TaskActor::system()).ok());
+        QVERIFY(checkTaskTransition(TaskState::Uncertain, TaskState::WaitingApproval, TaskActor::systemActor()).ok());
         QCOMPARE(code(checkTaskTransition(TaskState::Uncertain, TaskState::WaitingApproval, TaskActor::user())), std::string("orch.task.actor"));
         // Agents may start and report outcomes.
         QVERIFY(checkTaskTransition(TaskState::Ready, TaskState::Running, TaskActor::agent("bass_specialist")).ok());
@@ -123,7 +123,7 @@ private slots:
 
     void actorLabels() {
         QCOMPARE(TaskActor::user().label(), std::string("user"));
-        QCOMPARE(TaskActor::system().label(), std::string("system"));
+        QCOMPARE(TaskActor::systemActor().label(), std::string("system"));
         QCOMPARE(TaskActor::agent("harmony_specialist").label(), std::string("agent:harmony_specialist"));
         for (const char* good : {"user", "system", "agent:coordinator"}) {
             auto a = parseTaskActor(good);
@@ -147,7 +147,7 @@ private slots:
                 if (s == TaskState::Running) {
                     QVERIFY(t.has_value());
                     QCOMPARE(*t, sent ? TaskState::Uncertain : TaskState::Interrupted);
-                    QVERIFY(checkTaskTransition(s, *t, TaskActor::system()).ok());
+                    QVERIFY(checkTaskTransition(s, *t, TaskActor::systemActor()).ok());
                     ++changed;
                 } else {
                     QVERIFY(!t.has_value());
@@ -158,20 +158,20 @@ private slots:
 
     void transitionRecords() {
         const auto id = taskId();
-        auto t = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), "prerequisites met");
+        auto t = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), "prerequisites met");
         QVERIFY(t.ok());
         QCOMPARE(t.value().actor, std::string("system"));
-        QVERIFY(makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), std::string(2000, 'x')).ok());
-        QVERIFY(makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), "tab\tok").ok());
-        auto longReason = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), std::string(2001, 'x'));
+        QVERIFY(makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), std::string(2000, 'x')).ok());
+        QVERIFY(makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), "tab\tok").ok());
+        auto longReason = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), std::string(2001, 'x'));
         QCOMPARE(longReason.error().code, std::string("orch.task.reason"));
-        auto ctrl = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), "line\nbreak");
+        auto ctrl = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), "line\nbreak");
         QCOMPARE(ctrl.error().code, std::string("orch.task.reason"));
-        auto seq0 = makeTaskTransition(id, 0, TaskState::Queued, TaskState::Ready, TaskActor::system(), "");
+        auto seq0 = makeTaskTransition(id, 0, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), "");
         QCOMPARE(seq0.error().code, std::string("orch.task.sequence"));
-        auto nullTask = makeTaskTransition(ws::TaskId{}, 1, TaskState::Queued, TaskState::Ready, TaskActor::system(), "");
+        auto nullTask = makeTaskTransition(ws::TaskId{}, 1, TaskState::Queued, TaskState::Ready, TaskActor::systemActor(), "");
         QCOMPARE(nullTask.error().code, std::string("orch.task.task"));
-        auto illegal = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Running, TaskActor::system(), "");
+        auto illegal = makeTaskTransition(id, 1, TaskState::Queued, TaskState::Running, TaskActor::systemActor(), "");
         QCOMPARE(illegal.error().code, std::string("orch.task.transition"));
         auto actor = makeTaskTransition(id, 1, TaskState::WaitingApproval, TaskState::Succeeded, TaskActor::agent("reviewer"), "");
         QCOMPARE(actor.error().code, std::string("orch.task.actor"));
@@ -185,7 +185,7 @@ private slots:
     void historyReplay() {
         const auto id = taskId();
         std::vector<TaskTransition> h;
-        const std::pair<TaskState, TaskActor> steps[] = {{TaskState::Ready, TaskActor::system()},
+        const std::pair<TaskState, TaskActor> steps[] = {{TaskState::Ready, TaskActor::systemActor()},
                                                          {TaskState::Running, TaskActor::agent("melody_specialist")},
                                                          {TaskState::WaitingApproval, TaskActor::agent("melody_specialist")},
                                                          {TaskState::Succeeded, TaskActor::user()}};

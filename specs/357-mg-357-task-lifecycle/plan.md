@@ -63,7 +63,7 @@ std::optional<TaskState> taskStateFromName(std::string_view name);
 bool isFinalTaskState(TaskState s);
 
 enum class TaskActorKind { User, System, Agent };
-struct TaskActor { TaskActorKind kind; std::string role; std::string label() const; static TaskActor user(); static TaskActor system(); static TaskActor agent(std::string role); };
+struct TaskActor { TaskActorKind kind; std::string role; std::string label() const; static TaskActor user(); static TaskActor systemActor(); static TaskActor agent(std::string role); };
 Result<TaskActor> parseTaskActor(std::string_view label);    // orch.task.actor_label
 
 struct AllowedTransition { TaskState from, to; std::string_view move; bool user, system, agent; };
