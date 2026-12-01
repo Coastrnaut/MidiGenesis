@@ -167,3 +167,62 @@ target_link_libraries(pianoroll_guides_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_guides_check)
 add_test(NAME core.pianoroll_guides COMMAND pianoroll_guides_check)
 set_tests_properties(core.pianoroll_guides PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_guides_check: OK" TIMEOUT 300)
+# MG-426: drum lanes - GM1 percussion names (committed oracle table + independent Python oracle), channel-only
+# classification over random tracks (invalid channels, drums-role notices, audition channel), lane rows equal to the
+# keyboard rows, no pitch-name labels, label threshold, scene channel/role.
+add_executable(pianoroll_drums_check core_standalone/pianoroll_drums_check.cpp)
+target_link_libraries(pianoroll_drums_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_drums_check)
+add_test(NAME core.pianoroll_drums COMMAND pianoroll_drums_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/gm_percussion_oracle.txt")
+set_tests_properties(core.pianoroll_drums PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_drums_check: OK" TIMEOUT 300)
+if(Python3_EXECUTABLE)
+    add_test(NAME core.pianoroll_drums_oracle
+             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_drums_oracle.py" $<TARGET_FILE:pianoroll_drums_check>)
+    set_tests_properties(core.pianoroll_drums_oracle PROPERTIES PASS_REGULAR_EXPRESSION "drums oracle: 384 values compared, 0 mismatches" TIMEOUT 300)
+endif()
+
+# MG-427: proposal overlay - diff by stable note ID against a brute-force oracle (600 random pairs), FR-009 order, lock
+# marks, invalid inputs, content fingerprints (identical rebuild equal, 1,200 single-field mutations differ), overlay
+# styles/culling/hidden layers with drawnNotes and hit tests unchanged, committed text fixture, measured 100k diff time.
+add_executable(pianoroll_proposal_check core_standalone/pianoroll_proposal_check.cpp)
+target_link_libraries(pianoroll_proposal_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_proposal_check)
+add_test(NAME core.pianoroll_proposal COMMAND pianoroll_proposal_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/proposal_text.txt")
+set_tests_properties(core.pianoroll_proposal PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_proposal_check: OK" TIMEOUT 300)
+
+# MG-428: playhead synchronization - exact seconds<->tick conversions against an integer oracle (10,000 positions over
+# random tempo maps), follow controller over 5,000+ simulated updates with manual navigation (never scrolls while
+# suspended/disabled/dragging; playhead visible while following), resume rules, loop band/playhead overlay, texts.
+add_executable(pianoroll_playhead_check core_standalone/pianoroll_playhead_check.cpp)
+target_link_libraries(pianoroll_playhead_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_playhead_check)
+add_test(NAME core.pianoroll_playhead COMMAND pianoroll_playhead_check)
+set_tests_properties(core.pianoroll_playhead PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_playhead_check: OK" TIMEOUT 300)
+
+# MG-429: render path selection - every refusal reason and its precedence over all failure-flag combinations
+# (remote session, no module, no context, old GL, software renderer, earlier context loss), parsing, frame statistics.
+add_executable(pianoroll_backend_check core_standalone/pianoroll_backend_check.cpp)
+target_link_libraries(pianoroll_backend_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_backend_check)
+add_test(NAME core.pianoroll_backend COMMAND pianoroll_backend_check)
+set_tests_properties(core.pianoroll_backend PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_backend_check: OK" TIMEOUT 300)
+
+# MG-430: large-score indexing - deterministic 100k-note fixture, 200 views against a brute-force reference (draw list
+# digest), examined fraction <= 5%, 10,000 hit tests against a full scan, O(1) note/track lookups, bounded grid cache
+# (2,000 view sequences, cached == fresh), timings with the host CPU (sanity bounds only; distributions -> evidence).
+add_executable(pianoroll_stress_check core_standalone/pianoroll_stress_check.cpp)
+target_link_libraries(pianoroll_stress_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_stress_check)
+add_test(NAME core.pianoroll_stress COMMAND pianoroll_stress_check)
+set_tests_properties(core.pianoroll_stress PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_stress_check: OK" TIMEOUT 900)
+
+# MG-429/MG-430 rendering benchmark (evidence tool run natively by hand); CTest runs a smoke pass on the offscreen
+# platform only (no timing claims from CTest).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
+    add_executable(roll_render_bench tools/roll_render_bench.cpp)
+    target_link_libraries(roll_render_bench PRIVATE mg_gui Qt6::Gui)
+    mg_apply_flags(roll_render_bench)
+    add_test(NAME perf.roll_render_bench_smoke COMMAND roll_render_bench --frames 2 --sizes 2000)
+    set_tests_properties(perf.roll_render_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "roll_render_bench: done" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

@@ -8,9 +8,11 @@
 // Not wired into MainWindow. Nothing here changes the song, the selection or any file.
 #include <QWidget>
 
+#include "midigenesis/pianoroll/drums.h"
 #include "midigenesis/pianoroll/keyboard.h"
 
 class QMenu;
+class QPainter;
 class QActionGroup;
 
 namespace mg::gui {
@@ -37,6 +39,12 @@ public:
     QMenu* settingsMenu() const { return menu_; }
     mg::roll::Viewport viewport() const;  // roll's viewport with this widget's height (or a default when detached)
     mg::roll::KeyboardLayout currentLayout() const { return mg::roll::keyboardLayout(viewport(), middleC_); }
+    // MG-426: drum lanes. An attached roll pushes its presentation (active track's channel); drum lanes replace the
+    // piano keys (GM percussion names, flat rows, no black keys); piano keys and pitch view keep the MG-416 layout.
+    void setLanePresentation(const mg::roll::LanePresentation& p);
+    const mg::roll::LanePresentation& lanePresentation() const { return lanes_; }
+    bool drumLanes() const { return lanes_.kind == mg::roll::LaneMode::DrumLanes; }
+    mg::roll::DrumLaneLayout currentLaneLayout() const { return mg::roll::drumLaneLayout(viewport()); }
     QSize sizeHint() const override { return {64, 400}; }
 
 signals:
@@ -59,6 +67,8 @@ private:
     enum class Source : std::uint8_t { None, Pointer, Key };
     LayeredRollWidget* roll_ = nullptr;
     QMetaObject::Connection rollConn_;
+    QMetaObject::Connection laneConn_;
+    mg::roll::LanePresentation lanes_;
     mg::roll::KeyAudition audition_;
     mg::roll::MiddleC middleC_ = mg::roll::MiddleC::C4;
     int focused_ = 60;
@@ -72,6 +82,8 @@ private:
     void setStatus(const QString& s);
     void updateAccessibleText();
     void scrollRollBy(std::int64_t dy);
+    void paintDrumLanes(QPainter& p);
+    QString rowName(int pitch) const;  // drum lane label or piano key label
     void onRollViewportChanged();
 };
 
