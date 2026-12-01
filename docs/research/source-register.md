@@ -2659,6 +2659,21 @@ Added 2026-11-30 for the request intent journal; Round 3 entries also record des
 - Decision: MG-340/MG-341: because the providers cannot be assumed to deduplicate, the client side records intent and a dispatch mark durably, never re-dispatches a dispatched attempt, and treats a crash after the mark as an uncertain (possibly billed) outcome that only an explicit user choice may retry as a new attempt.
 - Informs: MG-340, MG-341
 
+### Round 3 in-flight uncertainty sources (MG-341) (1)
+
+Added 2026-11-30 for the in-flight uncertainty outcomes and explicit retry choice; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S557** Anthropic (living document). *Streaming messages (Claude API documentation)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-341 research)).
+
+- Claim (Event types (flow ending in message_stop); Error events; Content block delta types (Input JSON delta)): A streamed Messages response is a sequence of server-sent events that ends with a message_stop event; the API may send error events such as overloaded_error in the middle of a stream, in which case the SDKs end the stream and raise an error to the reading code; tool-use inputs arrive as partial JSON deltas that are only complete at content_block_stop.
+- Limitations / opposing findings: Living document; describes Claude's API only - local OpenAI-compatible servers (LM Studio) have their own streaming behaviour; does not say whether an interrupted request was billed.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Distinguishing an incomplete response from 'no response known' and 'never sent' gives the musician an honest picture of possible charges.
+- Alternatives: Treat partial responses as failures without charge (rejected: may hide a billed request); keep partial content as a candidate (rejected: unvalidated musical output is never saved as a result).
+- Test: tests/core_standalone/workspace_inflight_check.cpp
+- Decision: MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.
+- Informs: MG-341
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2850,7 +2865,7 @@ Added 2026-11-30 for the request intent journal; Round 3 entries also record des
 | MG-338 | S551, S552, S553 |
 | MG-339 | S553, S554, S555 |
 | MG-340 | S554, S555, S556 |
-| MG-341 | S556 |
+| MG-341 | S556, S557 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

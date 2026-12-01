@@ -60,6 +60,17 @@ Result<Checked> checkDispatched(StoreReader& rd, const AttemptId& id) {
     return Checked{*a.value(), *t.value()};
 }
 
+// MG-341: record how much of the response arrived (only when the attempt has an MG-340 journal entry).
+Status markResponse(StoreTransaction& w, const AttemptId& attempt, ResponseState state, UtcTime t) {
+    auto e = w.journalEntry(attempt);
+    if (!e.ok()) return e.error();
+    if (!e.value()) return okStatus();
+    JournalEntry entry = *e.value();
+    entry.responseState = state;
+    entry.updatedAt = t;
+    return w.updateJournalEntry(entry);
+}
+
 std::string payload(std::initializer_list<std::pair<const char*, Json>> fields) {
     Json j = Json::object();
     j["actor"] = "system";
@@ -143,6 +154,7 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
     if (auto s = w.transitionAttempt(in.attempt, DispatchState::Dispatched, DispatchState::Completed, in.usage, responseHash, t); !s.ok())
         return s.error();
     if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::WaitingReview, chk->task.reason, t); !s.ok()) return s.error();
+    if (auto s = markResponse(w, in.attempt, ResponseState::Complete, t); !s.ok()) return s.error();  // MG-341
     EventRecord ev{evtId.value(), "candidate.received", cand.id.str(),
                    payload({{"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())}, {"proposal", Json(prop.id.str())},
                             {"task", Json(chk->task.id.str())}}),
@@ -165,6 +177,7 @@ Status RequestJournal::recordFailure(const AttemptId& attempt, const std::string
     const UtcTime t = now();
     if (auto s = w.transitionAttempt(attempt, DispatchState::Dispatched, DispatchState::Failed, usage, std::nullopt, t); !s.ok()) return s;
     if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::Failed, "response failed validation: " + code, t); !s.ok()) return s;
+    if (auto s = markResponse(w, attempt, ResponseState::Complete, t); !s.ok()) return s;  // MG-341
     EventRecord ev{evtId.value(), "attempt.failed", attempt.str(),
                    payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s;
@@ -359,6 +372,182 @@ Result<BudgetUsage> RequestJournal::budgetUsage(const SessionId& session) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
     return usageOf(*rd.value(), session);
+}
+
+// ---------------- MG-341 in-flight uncertainty ----------------
+
+std::string_view outcomeName(Outcome o) {
+    switch (o) {
+        case Outcome::NeverSent: return "never_sent";
+        case Outcome::InFlight: return "in_flight";
+        case Outcome::Unknown: return "unknown";
+        case Outcome::ResponseIncomplete: return "response_incomplete";
+        case Outcome::Committed: return "committed";
+        case Outcome::Failed: return "failed";
+        case Outcome::Cancelled: return "cancelled";
+    }
+    return "unknown";
+}
+
+Outcome classifyOutcome(const AttemptRecord& a, const std::optional<JournalEntry>& e, bool hasCandidate) {
+    switch (a.state) {
+        case DispatchState::Intent: return Outcome::NeverSent;
+        case DispatchState::Dispatched: return Outcome::InFlight;
+        case DispatchState::Uncertain: return Outcome::Unknown;
+        case DispatchState::Failed:
+            return e && e->responseState == ResponseState::Incomplete ? Outcome::ResponseIncomplete : Outcome::Failed;
+        case DispatchState::Completed: return hasCandidate ? Outcome::Committed : Outcome::Failed;  // never "saved" without a candidate
+        case DispatchState::Cancelled: return Outcome::Cancelled;
+    }
+    return Outcome::Unknown;
+}
+
+namespace {
+std::vector<Resolution> choicesFor(Outcome o) {
+    if (o == Outcome::NeverSent) return {Resolution::Send, Resolution::Abandon};
+    if (o == Outcome::Unknown || o == Outcome::ResponseIncomplete) return {Resolution::Retry, Resolution::Abandon};
+    return {};
+}
+
+std::string explain(Outcome o, bool billable) {
+    switch (o) {
+        case Outcome::NeverSent: return "This request was never sent. Nothing was charged.";
+        case Outcome::Unknown:
+            return billable ? "The request was sent but no answer was saved. It may already have been charged; retrying may charge again."
+                            : "The request was sent but no answer was saved. No charge applies (non-billable endpoint).";
+        case Outcome::ResponseIncomplete:
+            return billable ? "Only part of the answer arrived. It may have been charged; retrying may charge again."
+                            : "Only part of the answer arrived. No charge applies (non-billable endpoint).";
+        default: return {};
+    }
+}
+
+struct Classified {
+    AttemptRecord attempt;
+    std::optional<JournalEntry> entry;
+    Outcome outcome = Outcome::Unknown;
+};
+
+Result<Classified> classify(StoreReader& rd, const AttemptRecord& a) {
+    auto e = rd.journalEntry(a.id);
+    if (!e.ok()) return e.error();
+    auto c = rd.candidateForAttempt(a.id);
+    if (!c.ok()) return c.error();
+    return Classified{a, e.value(), classifyOutcome(a, e.value(), c.value().has_value())};
+}
+}  // namespace
+
+Status RequestJournal::recordIncomplete(const AttemptId& attempt, const std::string& code, const Usage& usage) {
+    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+    if (!validCode(code)) return Status::fail("ws.journal.invalid", "diagnostic code must be 1..64 characters [a-z0-9._-]");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto chk = checkDispatched(w, attempt);
+    if (!chk.ok()) return chk.error();
+    const UtcTime t = now();
+    if (auto s = w.transitionAttempt(attempt, DispatchState::Dispatched, DispatchState::Failed, usage, std::nullopt, t); !s.ok()) return s;
+    if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::Failed, "incomplete response: " + code, t); !s.ok()) return s;
+    if (auto s = markResponse(w, attempt, ResponseState::Incomplete, t); !s.ok()) return s;
+    EventRecord ev{evtId.value(), "attempt.incomplete", attempt.str(),
+                   payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s;
+    return w.commit();
+}
+
+Result<std::vector<PendingDecision>> RequestJournal::pendingDecisions(std::size_t limit) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto all = rd.value()->attempts(std::nullopt, 100000);
+    if (!all.ok()) return all.error();
+    std::vector<PendingDecision> out;
+    for (const auto& a : all.value()) {
+        if (out.size() >= limit) break;
+        auto c = classify(*rd.value(), a);
+        if (!c.ok()) return c.error();
+        auto choices = choicesFor(c->outcome);
+        if (choices.empty()) continue;
+        if (c->entry && c->entry->resolution) continue;  // already decided by the person
+        const bool billable = c->entry ? c->entry->billable : true;  // unknown provenance is treated as billable
+        out.push_back({a, c->outcome, billable, std::move(choices), explain(c->outcome, billable)});
+    }
+    return out;
+}
+
+Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resolution choice, const Actor& actor, const ResolveOptions& options) {
+    using R = Result<ResolveResult>;
+    if (actor.kind != ActorKind::User) return R::fail("ws.journal.not_permitted", "only the person can decide about an uncertain request");
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto evtId = ids_->next<IdKind::Event>();
+    auto newAttempt = ids_->next<IdKind::Attempt>();
+    auto intentEvt = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    if (!newAttempt.ok()) return newAttempt.error();
+    if (!intentEvt.ok()) return intentEvt.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto a = w.attempt(attempt);
+    if (!a.ok()) return a.error();
+    if (!a.value()) return R::fail("ws.journal.not_found", "no attempt " + attempt.str());
+    auto c = classify(w, *a.value());
+    if (!c.ok()) return c.error();
+    if (!c->entry) return R::fail("ws.journal.not_found", "attempt " + attempt.str() + " has no recorded intent");
+    if (c->entry->resolution) return R::fail("ws.journal.state", "attempt " + attempt.str() + " was already resolved");
+    const auto offered = choicesFor(c->outcome);
+    if (offered.empty())
+        return R::fail("ws.journal.state", "attempt " + attempt.str() + " is " + std::string(outcomeName(c->outcome)) + "; nothing to decide");
+    if (std::find(offered.begin(), offered.end(), choice) == offered.end())
+        return R::fail("ws.journal.choice", std::string(resolutionName(choice)) + " is not offered for a " +
+                                                std::string(outcomeName(c->outcome)) + " request");
+    const UtcTime t = now();
+    ResolveResult result{choice, attempt, std::nullopt, evtId.value()};
+    if (choice == Resolution::Retry) {
+        if (c->entry->billable && !options.acknowledgePossibleDuplicateCharge)
+            return R::fail("ws.journal.confirmation", "retrying may charge again; the person must acknowledge the possible duplicate charge");
+        const std::string digest = options.newRequestDigest.value_or(c->entry->requestDigest);
+        const std::int64_t reserve = options.reserveMicros.value_or(a.value()->reservedBudgetMicros);
+        if (!isDigest(digest) || reserve < 0) return R::fail("ws.journal.invalid", "retry digest or reservation is invalid");
+        auto task = w.task(a.value()->task);
+        if (!task.ok()) return task.error();
+        if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.value()->task.str());
+        auto usage = usageOf(w, task.value()->session);
+        if (!usage.ok()) return usage.error();
+        if (options.budgetLimitMicros && usage->countedMicros + reserve > *options.budgetLimitMicros)
+            return R::fail("ws.journal.budget", "the retry's reservation would exceed the session's budget limit");
+        AttemptRecord na{newAttempt.value(), a.value()->task, DispatchState::Intent, reserve, {}, std::nullopt, t, t};
+        JournalEntry ne{na.id, c->entry->billable, digest, attempt, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
+        if (auto s = w.insertAttempt(na); !s.ok()) return s.error();
+        if (auto s = w.insertJournalEntry(ne); !s.ok()) return s.error();
+        if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Queued, "explicit retry of " + attempt.str(), t); !s.ok()) return s.error();
+        EventRecord iev{intentEvt.value(), "attempt.intent", na.id.str(),
+                        payload({{"billable", Json(ne.billable)}, {"reserved_micros", Json(reserve)}, {"retry_of", Json(attempt.str())},
+                                 {"task", Json(na.task.str())}}),
+                        t};
+        if (auto s = w.appendEvent(iev); !s.ok()) return s.error();
+        result.retryAttempt = na.id;
+    } else if (choice == Resolution::Abandon) {
+        if (a.value()->state == DispatchState::Intent || a.value()->state == DispatchState::Uncertain)
+            if (auto s = w.transitionAttempt(attempt, a.value()->state, DispatchState::Cancelled, a.value()->usage, std::nullopt, t); !s.ok())
+                return s.error();
+        if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Cancelled, "abandoned by the person", t); !s.ok()) return s.error();
+    }
+    JournalEntry entry = *c->entry;
+    entry.resolution = choice;
+    entry.resolvedBy = actor.label();
+    entry.updatedAt = t;
+    if (auto s = w.updateJournalEntry(entry); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "attempt.resolved", attempt.str(),
+                   payload({{"attempt", Json(attempt.str())}, {"by", Json(actor.label())},
+                            {"outcome", Json(std::string(outcomeName(c->outcome)))},
+                            {"resolution", Json(std::string(resolutionName(choice)))},
+                            {"retry_attempt", result.retryAttempt ? Json(result.retryAttempt->str()) : Json()}}),
+                   t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return result;
 }
 
 }  // namespace mg::ws

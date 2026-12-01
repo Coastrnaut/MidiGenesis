@@ -6,13 +6,18 @@
 //   intent-committed       (MG-340) the attempt is still "intent"; reopening sends nothing; it can be sent exactly once
 //   dispatch-marked        (MG-340) recovery marks it uncertain; it can never be dispatched again; nothing was sent
 //   after-send             (MG-340) one request in the log; reopening adds none; it can never be dispatched again
+// MG-341: after a kill, the reopened workspace lists the request with its outcome and the person's choices (Retry /
+// Abandon with a possible-charge explanation, or Send / Abandon for a never-sent one); nothing is resent until the
+// person retries explicitly, and an acknowledged retry sends exactly one new request.
 // Process-kill evidence only: no power cut or drive-cache behaviour is simulated or claimed.
 #include <QFile>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/request_journal.h"
@@ -101,6 +106,69 @@ private slots:
     void killAfterIntentNeverSendsOnRestart() { checkRestart(QStringLiteral("intent-committed"), 0, DispatchState::Intent); }
     void killAfterDispatchMarkNeverRedispatches() { checkRestart(QStringLiteral("dispatch-marked"), 0, DispatchState::Uncertain); }
     void killAfterSendNeverRedispatches() { checkRestart(QStringLiteral("after-send"), 1, DispatchState::Uncertain); }
+
+    void killAfterSendOffersExplicitRetry() {
+        QTemporaryDir dir;
+        const std::string db = path(dir);
+        const mg::Json reported = runAndKill(QString::fromStdString(db), QStringLiteral("after-send"));
+        QVERIFY(reported.isObject());
+        QCOMPARE(requestCount(db), 1);
+        auto store = SqliteWorkspaceStore::open(db);
+        QVERIFY(store.ok());
+        RequestJournal journal(*store.value());
+        QVERIFY(journal.recover().ok());
+        const auto att = AttemptId::parse(reported["attempt"].asString()).value();
+        auto pending = journal.pendingDecisions(100);
+        QVERIFY(pending.ok());
+        const PendingDecision* item = nullptr;
+        for (const auto& p : pending.value())
+            if (p.attempt.id == att) item = &p;
+        QVERIFY(item);
+        QCOMPARE(item->outcome, Outcome::Unknown);
+        QVERIFY(item->billable);
+        QVERIFY((item->choices == std::vector<Resolution>{Resolution::Retry, Resolution::Abandon}));
+        QVERIFY(item->explanation.find("may already have been charged") != std::string::npos);
+        QCOMPARE(requestCount(db), 1);  // listing sends nothing
+        auto send = [&](const DispatchPermit& p) { return appendRequest(db, p); };
+        QCOMPARE(journal.resolve(att, Resolution::Retry, Actor::user()).error().code, std::string("ws.journal.confirmation"));
+        QCOMPARE(journal.resolve(att, Resolution::Retry, Actor::agent("melody"), {true}).error().code, std::string("ws.journal.not_permitted"));
+        QCOMPARE(requestCount(db), 1);
+        auto retry = journal.resolve(att, Resolution::Retry, Actor::user(), {true});
+        QVERIFY(retry.ok() && retry->retryAttempt);
+        QCOMPARE(requestCount(db), 1);  // resolving records the choice; it does not send
+        QVERIFY(journal.dispatch(*retry->retryAttempt, send).ok());
+        QCOMPARE(requestCount(db), 2);  // exactly one new request
+        QCOMPARE(journal.dispatch(att, send).error().code, std::string("ws.journal.state"));
+        QCOMPARE(journal.dispatch(*retry->retryAttempt, send).error().code, std::string("ws.journal.state"));
+        QCOMPARE(requestCount(db), 2);
+        auto entry = store.value()->read().value()->journalEntry(*retry->retryAttempt).value();
+        QVERIFY(entry && entry->retryOf == att);
+    }
+
+    void killAfterIntentOffersSendOrAbandon() {
+        QTemporaryDir dir;
+        const std::string db = path(dir);
+        const mg::Json reported = runAndKill(QString::fromStdString(db), QStringLiteral("intent-committed"));
+        QVERIFY(reported.isObject());
+        auto store = SqliteWorkspaceStore::open(db);
+        QVERIFY(store.ok());
+        RequestJournal journal(*store.value());
+        QVERIFY(journal.recover().ok());
+        const auto att = AttemptId::parse(reported["attempt"].asString()).value();
+        auto pending = journal.pendingDecisions(100).value();
+        auto it = std::find_if(pending.begin(), pending.end(), [&](const PendingDecision& p) { return p.attempt.id == att; });
+        QVERIFY(it != pending.end());
+        QCOMPARE(it->outcome, Outcome::NeverSent);
+        QVERIFY((it->choices == std::vector<Resolution>{Resolution::Send, Resolution::Abandon}));
+        QVERIFY(it->explanation.find("Nothing was charged") != std::string::npos);
+        QVERIFY(journal.resolve(att, Resolution::Abandon, Actor::user()).ok());
+        QCOMPARE(requestCount(db), 0);
+        QCOMPARE(journal.dispatch(att, [&](const DispatchPermit& p) { return appendRequest(db, p); }).error().code,
+                 std::string("ws.journal.state"));
+        QCOMPARE(requestCount(db), 0);
+        const auto session = SessionId::parse(reported["session"].asString()).value();
+        QCOMPARE(journal.budgetUsage(session).value().countedMicros, std::int64_t(0));  // never sent, abandoned: nothing counted
+    }
 
     void killAfterReceiptCommitRestoresExactCandidate() {
         QTemporaryDir dir;
