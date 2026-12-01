@@ -31,6 +31,12 @@ target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
 add_test(NAME core.role_tools COMMAND role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
+add_executable(orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
+target_link_libraries(orchestration_headers_check PRIVATE mg_core)
+mg_apply_flags(orchestration_headers_check)
+add_test(NAME core.orchestration_headers COMMAND orchestration_headers_check)
+set_tests_properties(core.orchestration_headers PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_headers_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
