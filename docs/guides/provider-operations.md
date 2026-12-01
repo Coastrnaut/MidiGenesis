@@ -330,6 +330,22 @@ show the destination ("this computer" for a local server), provider, model, whet
 policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
 even read) and the exact request body, byte-identical to what is then sent.
 
+**Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
+request the inspector shows the payload exactly as it will be sent:
+
+- where it goes ("this computer" or the remote host), the provider, the model and whether the network policy allows
+  it;
+- the retention summary and the redaction counts;
+- the headers, with credentials shown as `[REDACTED]`;
+- the request body after redaction, and its SHA-256 fingerprint.
+
+You can change what you share (title, track names), and the payload is rebuilt as you change it. **Send this
+payload** approves exactly the shown bytes. The approval is checked immediately before transmission and covers one
+request only. If anything differs from what you saw (text, model, sharing setting or destination), nothing is sent
+(`payload.mismatch`). A chain that requires an approval and has none sends nothing either (`payload.not_approved`).
+**Do not send** is the default button. The studio check request carries no song data, so the sharing toggles do not
+change it. Requests that carry music show the effect directly.
+
 **What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
 Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model
 training without your express permission; prompts and outputs are not retained by default except for

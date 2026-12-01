@@ -107,6 +107,10 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
 
 const mg::ai::BudgetLedger& ProviderChain::budgetLedger() const { return budget_->ledger(); }
 
+PayloadPreview ProviderChain::previewPayload(const mg::ai::StructuredRequest& req) const {
+    return claudeCfg_ ? previewClaudePayload(*claudeCfg_, req, policy_) : previewCompatiblePayload(*localCfg_, req, policy_);
+}
+
 qint64 ProviderChain::adapterElapsedMs() const {
     if (auto* c = dynamic_cast<const OpenAiCompatibleProvider*>(adapter_)) return c->last().elapsedMs;
     return lastWallMs_;
@@ -142,6 +146,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     {
         std::lock_guard lock(m_);
         builder = builder_;
+    }
+    // MG-487: the payload binding is checked by the adapter itself, immediately before transmission.
+    if (o.payloadApproval) {
+        if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
+        else o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
     AdapterSpec spec;
     spec.kind = o.claude ? ProviderKind::Claude : ProviderKind::LocalCompatible;
@@ -197,6 +206,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::move(b), "budget");
     }
     const PrivacyPolicy policy = o.privacy ? *o.privacy : defaultPrivacyPolicy();
+    chain->policy_ = policy;
+    chain->claudeCfg_ = o.claude;
+    chain->localCfg_ = o.local;
     push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
     if (o.audit) {
         chain->audit_ = o.audit;
@@ -217,6 +229,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     rec.layers = chain->layers_;
     rec.mockAdapter = mockAdapter;
     rec.consentRequired = consentRequired;
+    rec.payloadBound = static_cast<bool>(o.payloadApproval);
     rec.consentSource = !consentRequired ? "none" : o.consentStore ? "gate" : "embedded";
     {
         std::lock_guard lock(m_);

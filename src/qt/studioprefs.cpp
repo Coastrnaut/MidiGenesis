@@ -72,6 +72,7 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     field([&](StudioProviderPrefs& t) { t.transcriptRetentionDays = s.value("transcriptRetentionDays", 0).toInt(); });
     field([&](StudioProviderPrefs& t) { t.shareTitle = s.value("shareTitle", false).toBool(); });
     field([&](StudioProviderPrefs& t) { t.shareTrackNames = s.value("shareTrackNames", false).toBool(); });
+    field([&](StudioProviderPrefs& t) { t.inspectPayload = s.value("inspectPayload", false).toBool(); });
     s.endGroup();
     return p;
 }
@@ -94,6 +95,7 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p) {
     s.setValue("transcriptRetentionDays", p.transcriptRetentionDays);
     s.setValue("shareTitle", p.shareTitle);
     s.setValue("shareTrackNames", p.shareTrackNames);
+    s.setValue("inspectPayload", p.inspectPayload);
     s.endGroup();
     s.sync();
 }
