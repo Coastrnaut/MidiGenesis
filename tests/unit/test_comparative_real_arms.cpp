@@ -110,7 +110,8 @@ private slots:
         bad.maxRepairs = 9;
         QCOMPARE(validateRealBudget(bad).error().code, std::string("bench.bad_config"));
         QVERIFY(realArmSystemPrompt().find("MGL 1 quick reference") != std::string::npos);
-        QVERIFY(realArmSystemPrompt().find("- bass_octave:") != std::string::npos);
+        QVERIFY(realArmSystemPrompt().find("bass_octave") != std::string::npos);
+        QVERIFY(realArmSystemPrompt().size() < 9000);   // fits the local model's context with room for the answer
     }
     void extractsPlans() {
         QCOMPARE(extractMgl(kPlan), std::string(kPlan));

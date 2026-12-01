@@ -132,7 +132,7 @@ void computeComparisons(BenchReport& r);
 
 // ---------------- real-model arms (owner, 2026-12-01: "Build + Qwen + Claude") ----------------
 // The provider is injected (any ai::ModelProvider; the core never opens a connection). Every real arm runs the same
-// procedure under the same budget: the same system prompt (the MG-163 MGL reference plus the engine catalog), the same
+// procedure under the same budget: the same system prompt (an instruction plus the MG-163 MGL reference), the same
 // user text (the prompt and its hints), the same max_tokens and repair count; the plan the model answers is compiled with
 // the cell's seed by the MGL compiler. Arms differ only in the provider and in whether the two read-only MGL tools are
 // offered. A4 is the claude-direct-mgl plan followed by the A1 critique refinement with the shared proposal budget

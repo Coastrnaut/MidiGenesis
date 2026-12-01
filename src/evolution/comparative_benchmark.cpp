@@ -396,14 +396,13 @@ std::string realArmSystemPrompt() {
         "the MidiGenesis compiler turns the plan into an original multi-track MIDI piece with the cell's seed. Write a complete piece "
         "(typically 32 to 128 bars) with several sections, a harmony and three to six tracks that use registered engines or themes. "
         "Your final answer must be exactly one MGL 1 document as plain text starting with the line `MGL 1`, with no prose and no code "
-        "fences. Do not imitate any artist and do not copy existing music. If tools are offered you may use them before answering.\n\n";
+        "fences. Do not imitate any artist and do not copy existing music. The engines named in the examples are registered; "
+        "the catalog holds " + std::to_string(gen::GeneratorRegistry::builtin().list().size()) +
+        " registered engines in all, and the compiler names the nearest registered id for an unknown one. If tools are offered "
+        "you may use them before answering.\n\n";
+    // The catalog itself is not listed: it would triple the prompt (measured: about 5,700 input tokens with the list), and
+    // the local model's 8,192-token context window then left too little room for the answer.
     s += mgl::modelReference();
-    s += "## Registered engines (ENGINE id: category; roles)\n\n";
-    for (const auto& info : gen::GeneratorRegistry::builtin().list()) {
-        s += "- " + info.id + ": " + info.category + ";";
-        for (std::size_t i = 0; i < info.roles.size(); ++i) s += (i ? ", " : " ") + roleName(info.roles[i]);
-        s += "\n";
-    }
     return s;
 }
 
