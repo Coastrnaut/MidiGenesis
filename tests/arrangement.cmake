@@ -25,3 +25,11 @@ target_link_libraries(harmony_lane_check PRIVATE mg_core)
 mg_apply_flags(harmony_lane_check)
 add_test(NAME core.harmony_lane COMMAND harmony_lane_check)
 set_tests_properties(core.harmony_lane PROPERTIES PASS_REGULAR_EXPRESSION "harmony_lane_check: OK" TIMEOUT 300)
+
+# MG-440: motif lane - occurrences and relations against the applied MG-033 transform (oracle), tagged-note coverage,
+# labelled unknowns (altered, rhythm, out of scale, simultaneous, unstored), read-only and deterministic.
+add_executable(motif_lane_check core_standalone/motif_lane_check.cpp)
+target_link_libraries(motif_lane_check PRIVATE mg_core)
+mg_apply_flags(motif_lane_check)
+add_test(NAME core.motif_lane COMMAND motif_lane_check)
+set_tests_properties(core.motif_lane PROPERTIES PASS_REGULAR_EXPRESSION "motif_lane_check: OK" TIMEOUT 300)

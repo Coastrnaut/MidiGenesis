@@ -219,6 +219,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `harmonyCommit` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 commit as one undo step; not docked yet |
 | `harmonySummary` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 preview summary; not docked yet |
 | `harmonyStatus` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 status; not docked yet |
+| `motifLanePanel` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 Motif lane panel (read-only); not docked yet |
+| `motifLaneFilter` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 motif filter; not docked yet |
+| `motifLaneList` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 motifs and occurrences with relations; not docked yet |
+| `motifLaneDetail` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 selected item details; not docked yet |
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |

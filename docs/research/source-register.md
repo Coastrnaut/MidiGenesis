@@ -2552,6 +2552,18 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.
 - Informs: MG-439
 
+**S573** David Meredith, Kjell Lemström, Geraint A. Wiggins (2002). *Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music*. Journal of New Music Research 31(4), 321-345. DOI 10.1076/jnmr.31.4.321.14162; <https://doi.org/10.1076/jnmr.31.4.321.14162>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-440); no abstract in the record and the full text was not read)
+
+- Claim (Title and bibliographic record only (Crossref)): Bibliographic record of a peer-reviewed article on algorithms that discover repeated patterns in multidimensional (point-set) representations of polyphonic music; no content beyond the title and venue is claimed.
+- Method: Peer-reviewed journal article (record only).
+- Limitations / opposing findings: Only the bibliographic record was verified; no claim is made about the algorithms, their results or their transformation classes. MidiGenesis does not discover patterns: it compares tagged occurrences with stored motif definitions.
+- Provenance / licence: Cited only; no text read or copied; no PDF stored.
+- Design hypothesis: Treating a motif occurrence as the stored pattern under one exact transformation (in a pitch-time representation) gives an exact, explainable relation and an honest 'unknown' when no transformation fits.
+- Alternatives: Approximate similarity scores (rejected: would present guesses as relations); discovering untagged repetitions (non-goal of MG-440).
+- Test: tests/core_standalone/motif_lane_check.cpp checkRelations (oracle = applied MG-033 transform), unknown cases.
+- Decision: MG-440: relations are exact transformations in scale steps (same intervals with octave-free transposition, inversion, retrograde, retrograde inversion, integer augmentation/diminution, prefix fragments); everything else is labelled unknown with a reason.
+- Informs: MG-440
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -3115,6 +3127,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-437 | S570 |
 | MG-438 | S571, S505 |
 | MG-439 | S572 |
+| MG-440 | S573 |
 
 ## Excluded candidates (not counted)
 
