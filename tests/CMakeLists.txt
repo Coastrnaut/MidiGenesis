@@ -961,7 +961,18 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_inventory)
+    # MG-302/MG-431: native on-screen screenshot inventory (shows real windows; run by a person on purpose through
+    # scripts/screenshot_inventory.py capture, never as a CTest). governance.screenshot_inventory checks the committed
+    # manifest (completeness against inventory.json, hashes of the committed PNGs) without a display.
+    add_executable(screenshot_inventory tools/screenshot_inventory.cpp)
+    target_link_libraries(screenshot_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
+    set_target_properties(screenshot_inventory PROPERTIES AUTOMOC ON)
+    mg_apply_flags(screenshot_inventory)
     find_package(Python3 3.10 COMPONENTS Interpreter)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.screenshot_inventory COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" check)
+        set_tests_properties(governance.screenshot_inventory PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "screenshot_inventory: OK")
+    endif()
     if(Python3_EXECUTABLE)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
         add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
