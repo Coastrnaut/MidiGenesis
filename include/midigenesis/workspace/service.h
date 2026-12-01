@@ -1,0 +1,147 @@
+#pragma once
+// Workspace service (MG-322). Contract: specs/322-mg-322-workspace-service-api/contracts/service-api.md; decision:
+// docs/round3/adr/0001-workspace.md ("Commit path"). The single authority over a song's versions: create/open, read
+// snapshots, stage (validate without storing), commit, restore, branches, history and checkpoints. Every mutation -
+// manual edit, lock change, MGL compile, undo/redo/restore, agent patch, merge, approval - goes through one
+// compare-and-commit path: the request names the revision token it was prepared against, and inside the single write
+// transaction the branch head is re-read and a different token is refused as stale (nothing stored). Locks are
+// checked with orch::lockViolations before every mutation; only a person may change locks; an agent may never commit
+// to the main branch or approve. The caller (Actor) is bound by the host, never read from a request payload. The
+// service is not internally synchronized beyond the store (MG-324 adds the writer queue). Part of mg_core: no Qt,
+// no network, no filesystem.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::ws {
+
+inline constexpr std::size_t kMaxReasonBytes = 2000;
+inline constexpr std::size_t kMaxScopeBytes = 2000;
+inline constexpr std::size_t kMaxBranchNameBytes = 128;
+inline constexpr std::size_t kMaxHistoryLimit = 1000;
+inline constexpr std::size_t kMaxMergeParents = 7;  // plus the first parent = 8 (MG-319 ordinal 0..7)
+
+enum class ActorKind { User, Agent, System };
+struct Actor {
+    ActorKind kind = ActorKind::User;
+    std::string role;  // agents only: [a-z0-9_-]{1,24}
+    std::string label() const;  // "user" | "agent:<role>" | "system"
+    static Actor user() { return {ActorKind::User, {}}; }
+    static Actor agent(std::string role) { return {ActorKind::Agent, std::move(role)}; }
+    static Actor system() { return {ActorKind::System, {}}; }
+};
+
+enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore, AgentPatch, Merge, Approval, Constraints };
+// manual_edit | lock_change | mgl_compile | undo | redo | restore | agent_patch | merge | approval | constraints
+std::string_view changeKindName(ChangeKind k);
+std::optional<ChangeKind> changeKindFromName(std::string_view name);
+
+struct ChangeRequest {
+    std::string branch;      // branch name or "brn_" id
+    std::string baseToken;   // RevisionToken::str() of the version the change was prepared against
+    RevisionEnvelope proposed;
+    ChangeKind kind = ChangeKind::ManualEdit;
+    std::string reason;      // <= 2000 bytes
+    std::string scope;       // <= 2000 bytes
+    std::vector<RevisionId> mergeParents;  // Merge only: additional parents, distinct, existing, <= 7
+};
+
+struct StagedChange {
+    BranchRecord branch;
+    RevisionId baseRevision;
+    RevisionToken baseToken;
+    std::string projectedHash;  // envelope content hash of the proposed version
+    bool noop = false;          // proposed content equals the head content
+    ChangeKind kind = ChangeKind::ManualEdit;
+};
+
+struct CommitResult {
+    RevisionId revision;
+    std::uint64_t sequence = 0;
+    RevisionToken token;
+    EventId event;
+};
+
+struct Snapshot {
+    WorkspaceId workspace;
+    BranchRecord branch;
+    RevisionRecord revision;
+    RevisionToken token;
+    RevisionEnvelope envelope;
+};
+
+struct RevisionSummary {
+    RevisionRecord record;
+    RevisionToken token;
+};
+
+struct CheckpointInfo {
+    CheckpointRecord record;
+    std::optional<std::string> draft;
+};
+
+class WorkspaceService {
+public:
+    using Clock = std::function<UtcTime()>;
+
+    // Initializes an empty store: workspace record, "main" branch and an initial empty version (sequence 1).
+    // Errors: ws.service.exists (store already holds a workspace), ws.service.read_only, ws.identity.title, ws.store.*.
+    static Result<WorkspaceService> create(WorkspaceStore& store, std::string title, IdGenerator& ids = processIdGenerator(),
+                                           Clock clock = {});
+    // Errors: ws.service.no_workspace, ws.schema.newer (schema version above this build), ws.store.*.
+    static Result<WorkspaceService> open(WorkspaceStore& store, IdGenerator& ids = processIdGenerator(), Clock clock = {});
+
+    const WorkspaceRecord& info() const { return info_; }
+    bool readOnly() const { return store_->readOnly(); }
+
+    Result<std::vector<BranchRecord>> branches();
+    // Head of a branch (name or id) with verified content. Errors: ws.service.branch, ws.blob.*, ws.envelope.*.
+    Result<Snapshot> snapshot(std::string_view branch);
+    // Verified content of any revision (id text).
+    Result<Snapshot> snapshotAt(std::string_view revision);
+
+    // Every validation a commit runs, on a read snapshot; stores nothing.
+    Result<StagedChange> stage(const ChangeRequest& request, const Actor& caller);
+    // Compare-and-commit. Errors: ws.service.read_only, ws.service.text, ws.service.branch, ws.service.stale,
+    // ws.service.locked, ws.service.not_permitted, ws.service.noop, ws.service.merge, ws.envelope.*, ws.store.*.
+    Result<CommitResult> commit(const ChangeRequest& request, const Actor& caller);
+    // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo).
+    Result<CommitResult> restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
+                                 std::string reason, const Actor& caller);
+
+    // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
+    // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
+    Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
+    // Newest first along first parents; limit 1..1000 (ws.service.limit).
+    Result<std::vector<RevisionSummary>> history(std::string_view branch, std::size_t limit);
+
+    // Records the branch head with an optional unsaved draft (stored as a draft blob, never as the accepted plan).
+    Result<CheckpointRecord> checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
+                                        const Actor& caller);
+    Result<std::optional<CheckpointInfo>> latestCheckpoint(std::string_view branch);
+
+    WorkspaceStore& store() { return *store_; }
+
+private:
+    WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
+        : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
+    struct Prepared;
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    UtcTime now() const;
+
+    WorkspaceStore* store_;
+    IdGenerator* ids_;
+    Clock clock_;
+    WorkspaceRecord info_;
+};
+
+}  // namespace mg::ws

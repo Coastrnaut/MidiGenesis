@@ -1,0 +1,10 @@
+********* Start testing of TestWorkspaceWriter *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspaceWriter::initTestCase()
+QINFO  : TestWorkspaceWriter::concurrentReadersAndWritersOnSqlite() sqlite writer: 45 commits, 994 reader snapshots
+PASS   : TestWorkspaceWriter::concurrentReadersAndWritersOnSqlite()
+PASS   : TestWorkspaceWriter::readModelsPublishedAfterCommitOnSqlite()
+PASS   : TestWorkspaceWriter::writerStoreIsThreadOwned()
+PASS   : TestWorkspaceWriter::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 262ms
+********* Finished testing of TestWorkspaceWriter *********

@@ -149,6 +149,15 @@ them to be non-empty.
 | S463 | Response Times: The 3 Important Limits | official page | 2026-11-30 | MG-316 |
 | S464 | Handling stop reasons (Claude API documentation) | official page | 2026-11-30 | MG-316 |
 | S465 | Qt for Windows - Graphics Acceleration | official page | 2026-11-30 | MG-316 |
+| S470 | QSqlDatabase Class (Qt 6) | official page | 2026-11-30 | MG-323, MG-324 |
+| S471 | SQL Database Drivers (Qt 6), section QSQLITE for SQLite (Version ... | official page | 2026-11-30 | MG-323, MG-325 |
+| S472 | QSqlQuery Class (Qt 6) | official page | 2026-11-30 | MG-323 |
+| S473 | Isolation In SQLite | official page | 2026-11-30 | MG-322, MG-324, MG-326 |
+| S474 | LockFileEx function (fileapi.h) | official page | 2026-11-30 | MG-325 |
+| S475 | CreateFileW function (fileapi.h) | official page | 2026-11-30 | MG-325 |
+| S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
+| S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
+| S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
 
 ## URL equivalences
 

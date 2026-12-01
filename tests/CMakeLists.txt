@@ -156,6 +156,28 @@ mg_apply_flags(workspace_blob_core_check)
 add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
 set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
 
+# MG-322: Qt-free workspace service check (compare-and-commit, locks, permissions, branches, history, checkpoints,
+# shared command contract through cli/gui/mcp bindings), every preset.
+add_executable(workspace_service_core_check core_standalone/workspace_service_check.cpp)
+target_link_libraries(workspace_service_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_service_core_check)
+add_test(NAME core.workspace_service_standalone COMMAND workspace_service_core_check)
+set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
+
+# MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
+add_executable(workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
+target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_writer_core_check)
+add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
+set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
+
+# MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
+add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
+target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_read_model_core_check)
+add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
+set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -357,6 +379,32 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} mock_worker adversarial_worker sample_extension)
     endforeach()
 
+    # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
+    # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
+    mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
+    target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
+    mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
+    target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
+    add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
+    target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_lock_holder)
+    mg_add_qtest(test_workspace_lock workspace_qt/test_workspace_lock.cpp)
+    target_link_libraries(test_workspace_lock PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:workspace_lock_holder>")
+    add_dependencies(test_workspace_lock workspace_lock_holder)
+    set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
+    target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_sqlite_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_sqlite_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle.py"
+                 $<TARGET_FILE:workspace_sqlite_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
+        set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
     # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
     add_library(mg_hybrid_run STATIC tools/hybrid_run_lib.cpp tools/hybrid_run_lib.h)
@@ -527,6 +575,17 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
              $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
+    # MG-322: no direct database access outside the storage adapter; every contract command implemented.
+    add_test(NAME governance.workspace_access COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py")
+    set_tests_properties(governance.workspace_access PROPERTIES PASS_REGULAR_EXPRESSION "workspace_access_check: OK")
+    add_test(NAME governance.workspace_access_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
+             --root "${MG_FIXTURE_DIR}/workspace/access_negative")
+    set_tests_properties(governance.workspace_access_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-323: values spliced into adapter SQL text are reported (both call sites of the fixture).
+    add_test(NAME governance.workspace_access_negative_sql COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
+             --root "${MG_FIXTURE_DIR}/workspace/access_negative_sql")
+    set_tests_properties(governance.workspace_access_negative_sql PROPERTIES
+        PASS_REGULAR_EXPRESSION "spliced.cpp:4 .*\n.*spliced.cpp:6 ")
 
     # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
     # instrumentation); rejects automation or owner walkthroughs presented as participant research.
