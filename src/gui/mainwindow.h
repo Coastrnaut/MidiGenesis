@@ -274,6 +274,7 @@ private:
     int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
     std::set<int> providerJobs_;
     std::function<bool(const QString&)> panelRedirect_;  // MG-399
+    class CommandPalette* palette_ = nullptr;             // MG-401 (created on first use)
     QStringList enabledExtensionIds();
     void build();
     void buildMenus();

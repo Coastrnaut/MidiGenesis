@@ -9,6 +9,9 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. The one exception is F6 or Shift+F6, which can be given back to the pane command that owns it by default. Alt plus any menu-bar access key is refused as well.
 - Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
 - Fixed baseline conflicts: Transport moved from Alt+T, which it shared with Tools, to Alt+N. The Generators export shortcut moved from Alt+E, which hid the Edit menu, to Alt+X. Twelve panels gained View > Panels commands. Quit gained Ctrl+Q, because Windows defines no standard Quit key.
+- Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
+  or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
+  its menu does; Escape closes and returns focus. Unavailable commands are listed with the reason and never run.
 - Not covered here: piano-roll note creation and selection without a pointer (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter.
 
 ## Bindings
@@ -31,6 +34,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
+| `actionCommandPalette` | Tools > Command palette... | window | Ctrl+K | Ctrl+K or Alt+T, P |
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |

@@ -64,11 +64,18 @@ mg_apply_flags(shell_notifications_check)
 add_test(NAME core.shell_notifications COMMAND shell_notifications_check)
 set_tests_properties(core.shell_notifications PROPERTIES PASS_REGULAR_EXPRESSION "shell_notifications_check: OK" TIMEOUT 300)
 
+# MG-401: command palette search (ranking, availability order, aliases, music-term queries).
+add_executable(shell_palette_check core_standalone/shell_palette_check.cpp)
+target_link_libraries(shell_palette_check PRIVATE mg_core)
+mg_apply_flags(shell_palette_check)
+add_test(NAME core.shell_palette COMMAND shell_palette_check)
+set_tests_properties(core.shell_palette PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
-                                    test_context_inspector test_dock_consolidation test_notifications)
+                                    test_context_inspector test_dock_consolidation test_notifications test_command_palette)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

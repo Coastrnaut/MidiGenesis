@@ -4170,6 +4170,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-400: studio2 notification banner under the project header plus a Notifications dock with history, details and actual job counts; no dialog for routine work.
 - Informs: MG-400
 
+**S725** Microsoft (living document (page dated 2025-11-10)). *Windows Terminal Command Palette*. Microsoft Learn, Windows Terminal documentation. No DOI; <https://learn.microsoft.com/en-us/windows/terminal/command-palette>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-401 research)).
+
+- Claim (Invoking the command palette; Nested commands; Hiding a command): The command palette shows the actions that can be run in the application; it opens with a keyboard shortcut (Ctrl+Shift+P by default) that can be rebound; palette entries come from the application's action and key-binding definitions, can be grouped, and an action can stay bound to a key while hidden from the palette.
+- Limitations / opposing findings: Describes one product's palette; no usability measurement; it does not discuss showing unavailable commands.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A palette built from the same action objects as the menus and key bindings lists every runnable command and runs it exactly as its menu would, so there is no second command path.
+- Alternatives: A separate command list maintained by hand; menu-only discovery.
+- Test: core.shell_palette; test_command_palette
+- Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
+- Informs: MG-401
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4410,6 +4421,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-398 | S722 |
 | MG-399 | S723 |
 | MG-400 | S724 |
+| MG-401 | S725 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
