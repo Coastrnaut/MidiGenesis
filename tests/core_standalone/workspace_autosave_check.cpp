@@ -1,7 +1,9 @@
 // Qt-free manual edit autosave check (MG-342): links only mg_core and runs in every preset including core-only.
 // Simulated milliseconds throughout (no real waiting). Oracles are read back from the store through a fresh service
 // snapshot, independent of the autosave object: number of versions, head sequence and head score.
-// Covers: debounce (one edit -> one version at 500 ms, none before), bursts (10 edits -> 1 version, bounded label),
+// Covers: debounce (one edit -> one version at 500 ms, none before), bursts (owner decision 2026-12-01, "Separate undo
+// steps": 10 edits -> 10 versions in order, each its own undo step, stored by one durable write transaction after the
+// pause), compose then edit within the pause (one undo reverts exactly the edit),
 // the maximum delay under continuous editing, option bounds, debounce 0 (MG-327 per-gesture behaviour), previews
 // (500 updates over 10 minutes -> 0 writes, tracker untouched, cancel restores, completion stores once), the badge
 // oracle at every step ("saved" names the stored head), sticky storage failure (pending kept, critical persistence
@@ -47,13 +49,30 @@ mg::Composition moved(mg::Composition c, int by, std::size_t note = 0) {
 
 std::string canonical(const mg::Composition& c) { return mg::toJson(c).dump(); }
 
+// Counts the write transactions the service opens (the durable-write oracle for batching).
+class CountingStore final : public WorkspaceStore {
+public:
+    explicit CountingStore(WorkspaceStore& inner) : inner_(inner) {}
+    mg::Result<std::unique_ptr<StoreReader>> read() override { return inner_.read(); }
+    mg::Result<std::unique_ptr<StoreTransaction>> write() override {
+        ++writes;
+        return inner_.write();
+    }
+    bool readOnly() const override { return inner_.readOnly(); }
+    std::size_t writes = 0;
+
+private:
+    WorkspaceStore& inner_;
+};
+
 struct Fixture {
     MemoryWorkspaceStore store;
+    CountingStore counted{store};
     std::optional<WorkspaceService> svc;
     std::optional<DocumentBridge> bridge;
     SaveTracker tracker;
     bool init() {
-        auto s = WorkspaceService::create(store, "song");
+        auto s = WorkspaceService::create(counted, "song");
         if (!s.ok()) return false;
         svc.emplace(std::move(s).take());
         auto b = DocumentBridge::attach(*svc);
@@ -147,8 +166,21 @@ int checkBurstAndMaxDelay() {
     const std::string finalScore = canonical(a->working());
     CHECK(a->deadline() && *a->deadline() == 900 + 500);
     CHECK(a->pendingLabel().find("nudge 0") != std::string::npos && a->pendingLabel().find("nudge 9") != std::string::npos);
-    CHECK(a->tick(1400).outcome == FlushOutcome::Committed);
-    CHECK(f.versions() == before + 1 && f.headScore() == finalScore && a->writesAttempted() == 1);
+    CHECK(a->pendingSteps() == 10);
+    const std::size_t writesBefore = f.counted.writes;
+    auto burst = a->tick(1400);
+    CHECK(burst.outcome == FlushOutcome::Committed && burst.commits.size() == 10);
+    // Owner decision 2026-12-01 ("Separate undo steps"): every edit is its own version, in order, with its own label;
+    // the durable write is still one batch (one store attempt, one write transaction).
+    CHECK(f.versions() == before + 10 && f.headScore() == finalScore && a->writesAttempted() == 1);
+    CHECK(f.counted.writes == writesBefore + 1);
+    {
+        auto h = f.svc->history("main", 10);
+        CHECK(h.ok() && h->size() == 10);
+        for (std::size_t i = 0; i < 10; ++i) CHECK(h->at(i).record.reason == "nudge " + std::to_string(9 - i));  // newest first
+        for (std::size_t i = 0; i + 1 < 10; ++i) CHECK(h->at(i).record.sequence == h->at(i + 1).record.sequence + 1);
+    }
+    CHECK(f.bridge->undoState().undoDepth >= 10);
 
     // Continuous edits every 300 ms never pause for 500 ms: the maximum delay stores at first + 2000.
     const std::size_t mid = f.versions();
@@ -290,6 +322,72 @@ int checkRefusals() {
     return 0;
 }
 
+// Owner decision 2026-12-01 ("Separate undo steps"): with the default 500 ms pause, a compose followed by an edit 100 ms
+// later are two versions and two undo steps; one undo reverts exactly the edit, the next one the compose. Both versions
+// are stored by one durable write transaction.
+int checkSeparateUndoSteps() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);  // default options: 500 ms pause
+    CHECK(a.ok() && a->options().debounceMs == kDefaultAutosaveDebounceMs);
+    const std::string seeded = f.headScore();
+    const std::size_t before = f.versions();
+    mg::Composition composed = seed();
+    composed.title = "Composed";
+    for (auto& n : composed.tracks.front().notes) n.pitch += 12;
+    CHECK(a->completed(composed, "compose", 0).outcome == FlushOutcome::Nothing);
+    const mg::Composition edited = moved(a->working(), 1, 2);
+    CHECK(a->completed(edited, "move note", 100).outcome == FlushOutcome::Nothing);  // within the pause
+    CHECK(a->pendingSteps() == 2 && canonical(a->shown()) == canonical(edited));
+    CHECK(f.versions() == before);  // nothing stored inside the pause
+    const std::size_t writesBefore = f.counted.writes;
+    auto r = a->tick(600);
+    CHECK(r.outcome == FlushOutcome::Committed && r.commits.size() == 2 && r.commit);
+    CHECK(r.commit->token == r.commits.back().token && r.commits.front().sequence + 1 == r.commits.back().sequence);
+    CHECK(f.counted.writes == writesBefore + 1 && a->writesAttempted() == 1);  // one durable write for both
+    CHECK(f.versions() == before + 2 && f.headScore() == canonical(edited));
+    const SaveBadge b = saveBadge(f.tracker.view());
+    CHECK(b.state == BadgeState::Saved && b.version && *b.version == f.headSequence());
+    {
+        auto h = f.svc->history("main", 2);
+        CHECK(h.ok() && h->size() == 2 && h->at(0).record.reason == "move note" && h->at(1).record.reason == "compose");
+    }
+    CHECK(f.bridge->canUndo() && f.bridge->undo().ok());
+    CHECK(f.headScore() == canonical(composed));  // exactly the edit was reverted; the compose remains
+    CHECK(f.bridge->canUndo() && f.bridge->undo().ok());
+    CHECK(f.headScore() == seeded);  // the second undo reverts the compose
+    CHECK(f.bridge->canRedo() && f.bridge->redo().ok() && f.headScore() == canonical(composed));
+
+    // A step equal to its predecessor stores no version of its own; the others still do.
+    a->completed(moved(a->working(), 2), "a", 1000);
+    a->completed(a->working(), "same", 1050);
+    a->completed(moved(a->working(), 3), "b", 1100);
+    const std::size_t mid = f.versions();
+    auto r2 = a->flush();
+    CHECK(r2.outcome == FlushOutcome::Committed && r2.commits.size() == 2 && f.versions() == mid + 2);
+
+    // A refused step refuses the whole batch (all or nothing, as one stored copy was before): nothing is stored.
+    mg::Composition locked = f.bridge->score();
+    locked.tracks.front().notes[1].locked = true;
+    CHECK(f.bridge->edit(locked, "lock").ok());
+    const std::size_t pre = f.versions();
+    const std::string stored = f.headScore();
+    a->completed(moved(a->working(), 1, 0), "fine", 2000);
+    a->completed(moved(a->working(), 1, 1), "edit locked", 2050);
+    auto rl = a->flush();
+    CHECK(rl.outcome == FlushOutcome::Refused && rl.error && rl.error->code == "ws.service.locked");
+    CHECK(f.versions() == pre && f.headScore() == stored && !a->hasPending());
+
+    // A storage failure keeps every step pending, in order; the retry stores them as separate versions.
+    a->completed(moved(a->working(), 1, 0), "s1", 3000);
+    a->completed(moved(a->working(), 1, 2), "s2", 3050);
+    f.store.failNextCommitForTest();
+    CHECK(a->flush().outcome == FlushOutcome::Failed && a->pendingSteps() == 2 && f.versions() == pre);
+    auto rr = a->retry();
+    CHECK(rr.outcome == FlushOutcome::Committed && rr.commits.size() == 2 && f.versions() == pre + 2);
+    return 0;
+}
+
 int checkFlushBeforeUndo() {
     Fixture f;
     CHECK(f.init());
@@ -315,6 +413,7 @@ int main() {
     if (checkStorageFailure()) return 1;
     if (checkRefusals()) return 1;
     if (checkFlushBeforeUndo()) return 1;
+    if (checkSeparateUndoSteps()) return 1;
     std::puts("workspace_autosave_check: OK");
     return 0;
 }
