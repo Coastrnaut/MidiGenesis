@@ -1,0 +1,56 @@
+# Round 3 persistent versions and alternatives (MG-382..MG-386). Included from tests/CMakeLists.txt. Qt-free checks link
+# only mg_core and run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
+
+# MG-382: branch switch - round trip keeps heads and undo state, switching writes nothing, unknown/archived refused,
+# cross-branch guard on every approval path (even with equal heads), pending work per branch, synchronization only on
+# the session's branch, selection carry against an independent oracle.
+add_executable(workspace_branch_switch_core_check core_standalone/workspace_branch_switch_check.cpp)
+target_link_libraries(workspace_branch_switch_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_branch_switch_core_check)
+add_test(NAME core.workspace_branch_switch_standalone COMMAND workspace_branch_switch_core_check)
+set_tests_properties(core.workspace_branch_switch_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_branch_switch_check: OK")
+
+# MG-383: version diff - planted additions, removals, moves (start and track), field changes and every lock kind
+# reported exactly by identity; chords, sections, constraints, plan and song settings; 500 seeded edit sequences against
+# an independent oracle; resolution by revision id, branch and named version; nothing written; 100k-note timing.
+add_executable(workspace_version_diff_core_check core_standalone/workspace_version_diff_check.cpp)
+target_link_libraries(workspace_version_diff_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_version_diff_core_check)
+add_test(NAME core.workspace_version_diff_standalone COMMAND workspace_version_diff_core_check)
+set_tests_properties(core.workspace_version_diff_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_version_diff_check: OK")
+
+# MG-378 follow-up (scoped with MG-382..MG-386): agent paths pass provider profile and model into the change request, so
+# agent versions and the person's approvals of them name their provider in the revision metadata.
+add_executable(workspace_agent_provider_core_check core_standalone/workspace_agent_provider_check.cpp)
+target_link_libraries(workspace_agent_provider_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_agent_provider_core_check)
+add_test(NAME core.workspace_agent_provider_standalone COMMAND workspace_agent_provider_core_check)
+set_tests_properties(core.workspace_agent_provider_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_agent_provider_check: OK")
+
+# MG-384: selective merge - three-way rule table per item kind, scope by tracks and region, chords/sections/constraints
+# on request, plan never merged, locks never changed (note, track, chord, region), renumbering of independently created
+# notes, no-ancestor and nothing-to-merge refusals, merge commit with two parents and a clean graph, conflicts and stale
+# targets refused with nothing written, 300 seeded scenarios against an independent oracle.
+add_executable(workspace_selective_merge_core_check core_standalone/workspace_selective_merge_check.cpp)
+target_link_libraries(workspace_selective_merge_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_selective_merge_core_check)
+add_test(NAME core.workspace_selective_merge_standalone COMMAND workspace_selective_merge_core_check)
+set_tests_properties(core.workspace_selective_merge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_selective_merge_check: OK")
+
+# MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
+# repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
+# no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.
+add_executable(workspace_merge_conflicts_core_check core_standalone/workspace_merge_conflicts_check.cpp)
+target_link_libraries(workspace_merge_conflicts_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_merge_conflicts_core_check)
+add_test(NAME core.workspace_merge_conflicts_standalone COMMAND workspace_merge_conflicts_core_check)
+set_tests_properties(core.workspace_merge_conflicts_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_merge_conflicts_check: OK")
+
+# MG-386: revision restore - restored content hash equals the target (by id, name and another branch), one version and
+# one restore decision more, metadata target, every earlier version still loadable and verified, undo/redo, preview equal
+# to the version diff, refusals (nothing to restore, unknown, stale, read-only) write nothing.
+add_executable(workspace_revision_restore_core_check core_standalone/workspace_revision_restore_check.cpp)
+target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_revision_restore_core_check)
+add_test(NAME core.workspace_revision_restore_standalone COMMAND workspace_revision_restore_core_check)
+set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
