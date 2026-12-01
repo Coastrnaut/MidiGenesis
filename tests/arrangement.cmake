@@ -74,3 +74,11 @@ target_link_libraries(timeline_compare_check PRIVATE mg_core)
 mg_apply_flags(timeline_compare_check)
 add_test(NAME core.timeline_compare COMMAND timeline_compare_check)
 set_tests_properties(core.timeline_compare PROPERTIES PASS_REGULAR_EXPRESSION "timeline_compare_check: OK" TIMEOUT 300)
+
+# MG-446: arrangement phase integration gate - large fixture (160 bars, 20 tracks, 100,000 notes): plan, rearrange,
+# restart, export (exact duration, conductor track), constraints, branch provenance, locks and read models after restart.
+add_executable(arrangement_integration_check core_standalone/arrangement_integration_check.cpp)
+target_link_libraries(arrangement_integration_check PRIVATE mg_core)
+mg_apply_flags(arrangement_integration_check)
+add_test(NAME core.arrangement_integration COMMAND arrangement_integration_check)
+set_tests_properties(core.arrangement_integration PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_integration_check: OK" TIMEOUT 600)

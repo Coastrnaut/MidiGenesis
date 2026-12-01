@@ -226,6 +226,7 @@ them to be non-empty.
 | S621 | Fender Studio Pro manual: Lock Tracks or Events | official page | 2026-11-30 | MG-443 |
 | S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
 | S623 | Considerations for Visualizing Comparison | official page | 2026-11-30 | MG-445 |
+| S624 | PROV-DM: The PROV Data Model | official page | 2026-11-30 | MG-446 |
 
 ## URL equivalences
 

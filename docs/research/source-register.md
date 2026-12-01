@@ -982,7 +982,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.
 - Provenance / licence: MIDI Association document; obtain only by owner download, never commit.
 - Decision: Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.
-- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513
+- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295, MG-513, MG-446
 
 **S086** MIDI Association (living page). *General MIDI specifications page*. midi.org. No DOI; <https://midi.org/general-midi>. Accessed 2026-11-30; verification: official page (https://midi.org/general-midi).
 
@@ -3258,6 +3258,20 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Informs: MG-445
 
 
+### Round 3 arrangement integration sources (MG-446)
+
+**S624** Luc Moreau, Paolo Missier (eds.), W3C Provenance Working Group (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30 April 2013. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-446 research); sections 2.1.1-2.1.3 read.).
+
+- Claim (Section 2.1 (overview): 2.1.1 entity, activity, generation; 2.1.2 derivation; 2.1.3 agent, attribution, association): Provenance is described with entities (things), activities (that act on entities over time) and agents (bearing responsibility); generation links an entity to the activity that produced it, derivation links an entity to a pre-existing entity, and attribution ascribes an entity to an agent.
+- Limitations / opposing findings: A data model, not a requirement for version control; MidiGenesis stores author, reason, parents and fork points in its own schema and does not export PROV.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Checking who made which version from which version proves provenance better than branch names alone.
+- Alternatives: Branch-name checks only (rejected: names do not prove authorship or derivation).
+- Test: tests/core_standalone/arrangement_integration_check.cpp (provenance after restart); tests/gui/test_arrangement_integration.cpp
+- Decision: MG-446: branch provenance is checked after restart as generation (each version's commit), attribution (author: the person or agent:<role>) and derivation (the alternative's fork point and the candidate's parent).
+- Informs: MG-446
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3511,6 +3525,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-443 | S621, S620 |
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
+| MG-446 | S624, S085 |
 
 ## Excluded candidates (not counted)
 

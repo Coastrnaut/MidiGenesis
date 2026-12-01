@@ -2107,7 +2107,8 @@
         "MG-158",
         "MG-195",
         "MG-295",
-        "MG-513"
+        "MG-513",
+        "MG-446"
       ]
     },
     {
@@ -7694,6 +7695,31 @@
       "informs": [
         "MG-445"
       ]
+    },
+    {
+      "id": "S624",
+      "category": "api-spec",
+      "title": "PROV-DM: The PROV Data Model",
+      "authors": "Luc Moreau, Paolo Missier (eds.), W3C Provenance Working Group",
+      "year": "2013",
+      "venue": "W3C Recommendation, 30 April 2013",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-446 research); sections 2.1.1-2.1.3 read.",
+      "method": "Standards document read for concepts; no implementation of PROV serialization.",
+      "locator": "Section 2.1 (overview): 2.1.1 entity, activity, generation; 2.1.2 derivation; 2.1.3 agent, attribution, association",
+      "claim": "Provenance is described with entities (things), activities (that act on entities over time) and agents (bearing responsibility); generation links an entity to the activity that produced it, derivation links an entity to a pre-existing entity, and attribution ascribes an entity to an agent.",
+      "limitations": "A data model, not a requirement for version control; MidiGenesis stores author, reason, parents and fork points in its own schema and does not export PROV.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-446: branch provenance is checked after restart as generation (each version's commit), attribution (author: the person or agent:<role>) and derivation (the alternative's fork point and the candidate's parent).",
+      "design_hypothesis": "Checking who made which version from which version proves provenance better than branch names alone.",
+      "alternatives": "Branch-name checks only (rejected: names do not prove authorship or derivation).",
+      "test": "tests/core_standalone/arrangement_integration_check.cpp (provenance after restart); tests/gui/test_arrangement_integration.cpp",
+      "informs": [
+        "MG-446"
+      ]
     }
   ],
   "feature_map": {
@@ -9410,6 +9436,12 @@
       "sources": [
         "S623",
         "S510"
+      ]
+    },
+    "MG-446": {
+      "sources": [
+        "S624",
+        "S085"
       ]
     }
   },
