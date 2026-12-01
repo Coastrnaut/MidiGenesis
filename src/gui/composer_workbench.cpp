@@ -22,6 +22,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/qt/transport.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::gui {
 
@@ -247,6 +248,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     }
     proposals_.clear();
     preview_.reset();
+    wsPreview_.reset();
     selected_ = -1;
     proposalList_->clear();
     compareView_->clear();
@@ -318,6 +320,7 @@ bool ComposerWorkbench::generateProposals() {
     auto set = wb::offlineProposals(doc_->comp(), static_cast<std::uint64_t>(seed_->value()));
     proposals_ = std::move(set.proposals);
     preview_.reset();
+    wsPreview_.reset();
     selected_ = -1;
     proposalList_->blockSignals(true);
     proposalList_->clear();
@@ -342,7 +345,10 @@ bool ComposerWorkbench::generateProposals() {
 
 void ComposerWorkbench::selectProposal(int row) {
     if (row < 0 || row >= static_cast<int>(proposals_.size())) row = -1;
-    if (row != selected_) preview_.reset();
+    if (row != selected_) {
+        preview_.reset();
+        wsPreview_.reset();
+    }
     selected_ = row;
     if (proposalList_->currentRow() != row) {
         proposalList_->blockSignals(true);
@@ -373,7 +379,21 @@ bool ComposerWorkbench::compareSelected() {
         refuse("workbench.no_selection", tr("Select a proposal first."));
         return false;
     }
-    preview_ = wb::preview(doc_->comp(), proposals_[static_cast<std::size_t>(selected_)]);
+    const auto& proposal = proposals_[static_cast<std::size_t>(selected_)];
+    wsPreview_.reset();
+    if (auto* svc = doc_->workspaceService()) {
+        // MG-329: the candidate is computed by the unchanged MG-293 core, hashed and saved as an agent candidate on its
+        // own draft branch before it is shown; approval later commits exactly that stored candidate.
+        auto r = ws::previewOnWorkspace(*svc, doc_->bridge()->head(), proposal);
+        if (r.ok()) {
+            wsPreview_ = std::move(r).take();
+            preview_ = wsPreview_->preview;
+        } else {
+            preview_ = wb::preview(doc_->comp(), proposal);  // shows the refusal diagnostics
+        }
+    } else {
+        preview_ = wb::preview(doc_->comp(), proposal);
+    }
     showPreview();
     refreshButtons();
     if (!preview_->ok) {
@@ -421,6 +441,11 @@ void ComposerWorkbench::showPreview() {
     s << tr("current ") + criticText(pv.currentCritic);
     s << tr("candidate ") + criticText(pv.candidateCritic);
     s << tr("Locked tracks, notes and chords are identical in the candidate.");
+    if (wsPreview_) {  // MG-329: the exact candidate approval will install
+        s << tr("Preview hash: %1").arg(qs(wsPreview_->previewHash));
+        s << (wsPreview_->saved ? tr("Saved as candidate %1 (not part of the song until you approve).").arg(qs(wsPreview_->candidateBranch))
+                                : tr("Not saved: %1. Approval is not possible.").arg(qs(wsPreview_->saveError)));
+    }
     compareView_->setPlainText(s.join('\n'));
 }
 
@@ -434,7 +459,8 @@ bool ComposerWorkbench::reviseSelected(const wb::OpRevision& r) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
-    preview_.reset();  // any revision invalidates the comparison
+    preview_.reset();
+    wsPreview_.reset();  // any revision invalidates the comparison
     compareView_->clear();
     refreshOps();
     refreshButtons();
@@ -483,6 +509,24 @@ bool ComposerWorkbench::approveSelected() {
     const Composition cand = next.value();
     const QString label = tr("Approve %1: %2").arg(qs(p.role), qs(p.title));
     QString err;
+    if (doc_->attached()) {  // MG-329: commit exactly the stored, hash-verified candidate as the person's approval
+        if (!wsPreview_) {
+            refuse("workbench.no_preview", tr("Compare the proposal again before approving."));
+            return false;
+        }
+        if (!doc_->acceptWorkbenchPreview(*wsPreview_, label, &err)) {
+            refuse(doc_->lastErrorCode(), err);
+            refreshButtons();
+            return false;
+        }
+        wsPreview_.reset();
+        preview_.reset();
+        lastError_.clear();
+        setStatus(tr("Approved exactly the previewed candidate as one version: %1").arg(label));
+        refreshButtons();
+        emit approved();
+        return true;
+    }
     if (!doc_->apply(label, [&cand](Composition& c) { c = cand; return okStatus(); }, &err)) {
         refuse("workbench.apply_failed", err);
         return false;
@@ -501,8 +545,17 @@ bool ComposerWorkbench::auditionCandidate() {
     }
     // MG-512: the candidate becomes the transport owner (the song or an instrument preview is preempted).
     const QString label = qs(preview_->proposalId);
+    Composition audition = *preview_->candidate;
+    if (wsPreview_ && wsPreview_->saved) {  // MG-329: play the stored candidate that approval would install
+        auto stored = ws::loadCandidate(*doc_->workspaceService(), *wsPreview_);
+        if (!stored.ok()) {
+            refuse(qs(stored.error().code), qs(stored.error().message));
+            return false;
+        }
+        audition = stored->score;
+    }
     auto st = transport_->claimAndLoad(transport::TransportOwner::CandidateAudition, label,
-                                       QString("candidate:%1:%2").arg(label, qs(preview_->afterRevision)), *preview_->candidate);
+                                       QString("candidate:%1:%2").arg(label, qs(preview_->afterRevision)), audition);
     if (!st.ok()) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;

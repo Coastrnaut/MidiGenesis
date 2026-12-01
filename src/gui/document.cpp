@@ -6,6 +6,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -206,6 +207,35 @@ Status StudioDocument::recover() {
 }
 
 void StudioDocument::clearJournal() { if (!journalPath_.isEmpty()) RecoveryJournal(journalPath_.toStdString()).clear(); }
+
+ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
+
+bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    auto r = ws::acceptPreview(*ws_->bridge, preview, label.toStdString());
+    if (!r.ok()) {
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(r.error().code), qs(r.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
+bool StudioDocument::acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
+                                           QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    auto id = ws::RevisionId::parse(revision.toStdString());
+    if (!id.ok()) return fail(qs(id.error().code), qs(id.error().message), error);
+    auto r = ws::acceptStoredCandidate(*ws_->bridge, id.value(), hash.toStdString(), baseToken.toStdString(), label.toStdString());
+    if (!r.ok()) {
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(r.error().code), qs(r.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
 
 StudioDocument::PlanStatus StudioDocument::planStatus() const {
     PlanStatus s;

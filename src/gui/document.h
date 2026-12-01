@@ -20,6 +20,8 @@
 
 namespace mg::ws {
 class DocumentBridge;
+class WorkspaceService;
+struct WorkbenchPreview;
 }
 
 namespace mg::gui {
@@ -71,6 +73,15 @@ public:
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.
     ws::DocumentBridge* bridge();
+    ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
+
+    // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
+    // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.
+    bool acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error = nullptr);
+    // MG-329/330/331: commits a stored candidate revision (workbench, composer session or assistant) exactly, verified
+    // against `hash`, as the person's approval prepared against `baseToken`. Same refusals as above.
+    bool acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
+                               QString* error = nullptr);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
