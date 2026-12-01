@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 44: core.durable_critique_standalone
+1/1 Test #44: core.durable_critique_standalone ...***Failed  Required regular expression not found. Regex=[durable_critique_check: OK
+]  0.20 sec
+CHECK failed: st.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\tests\core_standalone\durable_critique_check.cpp:86)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.61 sec
+
+The following tests FAILED:
+	 44 - core.durable_critique_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:673
++ ...  -First 10; ctest --preset windows-msvc-release -R durable_critique - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -117,9 +117,12 @@ def source_dialogs(src_root, dock_by_class=None):
 def source_counts(src_root):
     """Independent oracle: menus, actions and docks declared in src/gui/mainwindow.cpp."""
     text = (Path(src_root) / "src" / "gui" / "mainwindow.cpp").read_text(encoding="utf-8")
+    # MG-535: the View > Text size submenu is built in src/gui/text_scale.cpp with literal action names.
+    ts = Path(src_root) / "src" / "gui" / "text_scale.cpp"
+    text_size = re.findall(r'setObjectName\(QStringLiteral\("(action\w+)"\)', ts.read_text(encoding="utf-8")) if ts.exists() else []
     return {
         "menus": [m.replace("&", "") for m in re.findall(r"menuBar\(\)->addMenu\(tr\(\"([^\"]*)\"\)", text)],
-        "actions": re.findall(r"\bact\(\w+,\s*tr\(\"[^\"]*\"\),\s*\"(\w+)\"", text),
+        "actions": re.findall(r"\bact\(\w+,\s*tr\(\"[^\"]*\"\),\s*\"(\w+)\"", text) + text_size,
         "docks": re.findall(r"\bdock\([^;]*?,\s*\"(\w+)\",\s*Qt::\w+DockWidgetArea\)", text),
     }
 

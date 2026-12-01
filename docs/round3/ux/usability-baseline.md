@@ -81,7 +81,7 @@ Outcome: **completed**. Evidence: 2905 notes composed; transport started without
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | N1 | menu | no | 1 | 0 | 0 | 0 | yes | yes | no | yes | yes | - | `menu:Generate` |
 | N2 | menu | yes | 1 | 0 | 0 | 1 | yes | yes | no | yes | yes | - | `action:actionCompose` |
-| N3 | typing | no | 1 | 0 | 15 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi` |
+| N3 | typing | no | 1 | 0 | 15 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/wizardPrompt` |
 | N4 | button | yes | 1 | 0 | 0 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/QPushButton:Apply prompt` |
 | N5 | view | no | 0 | 0 | 0 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/QComboBox:Genre` `control:CompositionWizard/QSpinBox:Tempo (BPM)` `control:CompositionWizard/QSpinBox:Duration (seconds)` |
 | N6 | button | yes | 1 | 0 | 0 | 0 | yes | no | no | no | no | - | `control:CompositionWizard/QPushButton:OK` |
@@ -98,7 +98,7 @@ Outcome: **completed**. Evidence: 4093 notes composed; transport started without
 | Step | Method | Primary | Clicks | Command keys | Text keys | Dialogs | Visible | Via menu | Hidden | Accessible name | Shortcut | Assist | References |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | E1 | shortcut | yes | 0 | 1 | 0 | 1 | yes | yes | no | yes | yes | - | `action:actionCompose` |
-| E2 | typing | no | 1 | 0 | 15 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi` |
+| E2 | typing | no | 1 | 0 | 15 | 0 | yes | no | no | yes | no | - | `control:CompositionWizard/wizardPrompt` |
 | E3 | button | yes | 1 | 0 | 0 | 0 | yes | no | no | no | no | - | `control:CompositionWizard/QPushButton:OK` |
 | E4 | shortcut | yes | 0 | 1 | 0 | 0 | yes | yes | no | yes | yes | - | `action:actionPlay` |
 | E5 | shortcut | yes | 0 | 1 | 0 | 1 | yes | yes | no | yes | yes | - | `action:actionSave` |

@@ -1,0 +1,157 @@
+#pragma once
+// Parallel role execution (MG-373, owner amendment 2026-12-01). Contract:
+// specs/373-mg-373-parallel-role-execution/contracts/parallel-roles.md; rules: data-model.md of the same feature.
+// Independent plan tasks (pairwise MG-358 TaskGraph::independent) run concurrently on a bounded pool of std::thread
+// workers. Every task reads its own copy of one immutable base snapshot; workers only compute (provider work through
+// the caller's job function, MG-362 ingestion). After all workers joined, ONE writer - the calling thread - records the
+// results in batch (plan) order, never completion order: analysis results contribute findings only; accepted
+// generation results are stored as MG-363 candidates; a result whose footprint overlaps an earlier merged result is
+// stored as its own candidate and reported as a conflict with the overlapping cells (never merged, MG-365); the
+// disjoint results are combined into one merged draft version on a draft branch (MG-329 saveCandidate), never main.
+// All workers draw on one SharedBudget of calls, tokens and wall time; SharedBudgetProvider charges each provider send -
+// so each turn of an MG-174 tool loop - as one call with its worst-case tokens reserved before the send. Part of
+// mg_core: no Qt, no network (the job functions decide which provider to call).
+#include <cstdint>
+#include <functional>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr int kDefaultParallelWorkers = 4;
+inline constexpr int kMaxParallelWorkers = 16;
+inline constexpr const char* kSharedBudgetExhausted = "budget.shared_exhausted";
+
+struct SharedBudgetLimits {
+    std::int64_t maxCalls = 0;   // 0 = unlimited (every dimension)
+    std::int64_t maxTokens = 0;  // input + output, reserved worst case until settled
+    std::int64_t maxWallMs = 0;  // from construction
+};
+struct SharedBudgetUsage {
+    std::int64_t calls = 0;           // reservations granted (each is one provider call)
+    std::int64_t tokens = 0;          // settled tokens
+    std::int64_t reservedTokens = 0;  // open reservations
+    std::int64_t refused = 0;
+    std::int64_t peakTokens = 0;      // highest tokens + reservedTokens ever observed
+    std::int64_t elapsedMs = 0;
+};
+
+// Thread-safe shared budget (one mutex). Nothing here sends anything.
+class SharedBudget {
+public:
+    using Clock = std::function<std::int64_t()>;  // milliseconds; default: steady clock
+    explicit SharedBudget(SharedBudgetLimits limits = {}, Clock clock = {});
+    struct Ticket {
+        std::uint64_t id = 0;
+        std::int64_t tokens = 0;
+    };
+    // Errors: orch.parallel.cancelled, orch.parallel.budget_time, orch.parallel.budget_calls, orch.parallel.budget_tokens.
+    Result<Ticket> reserve(std::int64_t worstCaseTokens);
+    // Converts the reservation into usage: reported tokens, or the whole reservation when unknown (nullopt).
+    void settle(const Ticket& ticket, std::optional<std::int64_t> actualTokens);
+    void cancel();
+    bool cancelled() const;
+    SharedBudgetUsage usage() const;
+    const SharedBudgetLimits& limits() const { return limits_; }
+
+private:
+    SharedBudgetLimits limits_;
+    Clock clock_;
+    std::int64_t start_ = 0;
+    mutable std::mutex mutex_;
+    SharedBudgetUsage usage_;
+    std::uint64_t next_ = 1;
+    bool cancelled_ = false;
+};
+
+// One per worker: every send reserves one call and inputEstimate + req.maxTokens tokens before the inner provider is
+// called; a refusal returns a LimitExceeded failure with code budget.shared_exhausted and the inner provider is not
+// called. Reported usage (input + cache + output) settles the reservation; otherwise the reservation stays charged.
+class SharedBudgetProvider final : public mg::ai::ModelProvider {
+public:
+    SharedBudgetProvider(mg::ai::ModelProvider& inner, SharedBudget& budget, std::int64_t inputEstimate = 0);
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    void cancel() override { inner_.cancel(); }
+    int sent() const { return sent_; }
+
+private:
+    mg::ai::ModelProvider& inner_;
+    SharedBudget& budget_;
+    std::int64_t inputEstimate_ = 0;
+    int sent_ = 0;
+};
+
+enum class JobKind { Analysis, Generation };
+enum class JobOutcome { Merged, Conflict, Analysis, Quarantined, Failed, BudgetExhausted, Cancelled };
+// merged | conflict | analysis | quarantined | failed | budget_exhausted | cancelled
+std::string_view jobOutcomeName(JobOutcome o);
+
+struct RoleJob {
+    std::string key;  // plan key (MG-358)
+    ws::TaskId task;  // the task the candidate belongs to
+    std::string role;
+    JobKind kind = JobKind::Generation;
+    IngestScope scope;
+    std::string providerProfile = "offline";
+    std::string model = "native";
+    bool mock = false;
+    // Runs on a worker thread. Returns an mg.role.result/1 document. Error code budget.shared_exhausted or
+    // orch.parallel.budget_* -> budget_exhausted; orch.parallel.cancelled -> cancelled; anything else -> failed.
+    std::function<Result<Json>(const ws::Snapshot& base, SharedBudget& budget)> work;
+};
+
+struct JobReport {
+    std::string key, role;
+    JobOutcome outcome = JobOutcome::Failed;
+    std::string resultHash;
+    std::vector<std::string> overlapCells;  // conflict only
+    std::string conflictWith;               // conflict only: the earlier merged key
+    std::optional<std::string> candidateRecordHash;
+    std::size_t findings = 0;
+    std::string errorCode;
+};
+
+struct BatchReport {
+    std::vector<JobReport> jobs;  // batch (plan) order
+    std::string baseToken;
+    std::optional<std::string> mergedBranch, mergedRevision, mergedHash;
+    bool baseMoved = false;
+    SharedBudgetUsage budget;
+    // SHA-256 over the deterministic content (keys, outcomes, result hashes, cells, findings counts, error codes,
+    // merged content hash, baseMoved); ids and times are excluded.
+    std::string digest() const;
+};
+
+struct ParallelOptions {
+    int workers = kDefaultParallelWorkers;
+    // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
+    // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
+    bool storeJobCandidates = true;
+};
+
+// Errors before any work: orch.parallel.workers, orch.parallel.duplicate, orch.parallel.unknown_key,
+// orch.parallel.dependent, orch.parallel.job (no work function). Storage errors of the single writer afterwards.
+Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskGraph& plan, const ws::Snapshot& base,
+                                     const std::vector<RoleJob>& jobs, SharedBudget& budget, const ParallelOptions& options = {});
+
+// The merge's overlap rule: a whole-song footprint overlaps everything ("*"); otherwise the MG-206 overlapCells (same
+// track and bar, same track property, same chord bar, same plan path). `cells` receives the overlapping cells.
+bool footprintsOverlap(const Footprint& a, const Footprint& b, std::vector<std::string>* cells);
+
+// The mg.role.result/1 document for a summary, findings and patch (helper for job functions and tests).
+Json roleResultDocument(const std::string& summary, const std::vector<Finding>& findings, const NotePatch& patch);
+
+}  // namespace mg::orch

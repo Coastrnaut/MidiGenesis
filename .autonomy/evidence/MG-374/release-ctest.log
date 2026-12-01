@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 24: core.orchestration_standalone
+    Start 44: core.durable_critique_standalone
+    Start 43: core.parallel_roles_standalone
+    Start 97: core.candidate_store
+1/4 Test #97: core.candidate_store ...............   Passed    0.07 sec
+2/4 Test #24: core.orchestration_standalone ......   Passed    1.64 sec
+3/4 Test #43: core.parallel_roles_standalone .....   Passed    1.68 sec
+4/4 Test #44: core.durable_critique_standalone ...   Passed    4.30 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   4.91 sec

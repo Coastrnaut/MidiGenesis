@@ -143,20 +143,21 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     gated_.reset();
     innerProvider_.reset();
     providerMode_ = "offline";
+    providerNotice_.clear();  // MG-537
     if (!params_.useProvider) return;
     if (!providerSupplier_) {
-        setStatus(tr("Offline: no provider is configured."));
+        setStatus(providerNotice_ = tr("Offline: no provider is configured."));
         return;
     }
     auto access = providerSupplier_();
     if (!access.provider) {
-        setStatus(tr("Offline: provider unavailable (%1).").arg(access.unavailable));
+        setStatus(providerNotice_ = tr("Offline: provider unavailable (%1).").arg(access.unavailable));
         return;
     }
     innerProvider_ = access.provider;
     if (innerProvider_->capabilities().requiresConsent) {
         if (!consentStore_) {
-            setStatus(tr("Offline: provider use needs consent and no consent store is available."));
+            setStatus(providerNotice_ = tr("Offline: provider use needs consent and no consent store is available."));
             innerProvider_.reset();
             return;
         }
@@ -168,7 +169,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
                 return dlg.chosenScope();
             }();
             if (scope == qt::ConsentScope::None) {
-                setStatus(tr("Offline: network use was not allowed; nothing is sent."));
+                setStatus(providerNotice_ = tr("Offline: network use was not allowed; nothing is sent."));
                 innerProvider_.reset();
                 return;
             }
