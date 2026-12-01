@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/workspace/ids.h"
@@ -52,6 +53,8 @@ struct SessionTaskView {
     std::vector<std::string> prerequisites;  // plan keys
     bool dispatchIntent = false;             // running and a dispatch may have been sent
     std::vector<TaskTransition> history;
+    TaskAssignment assignment;           // MG-360: current assignment
+    std::uint32_t assignmentVersion = 0;  // MG-360: 1, 2, ...
     std::uint32_t transitionCount() const { return static_cast<std::uint32_t>(history.size()); }
 };
 

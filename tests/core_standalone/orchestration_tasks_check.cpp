@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -66,6 +67,16 @@ int main() {
             check(report.ok() && report.value().moved.size() == 1 && report.value().sessionInterrupted, "recovered");
             auto loaded = svc.load(sid);
             check(loaded.ok() && loaded.value().task("form@song")->state == TaskState::Uncertain, "uncertain after restart");
+            // MG-360: reassign a queued task; no revision is written.
+            AssignmentService assign(store);
+            const auto before = store.read().value()->maxSequence().value();
+            auto bassTask = loaded.value().task("bass@s01");
+            auto next = bassTask->assignment;
+            next.seed = 1234;
+            auto r = assign.reassign(bassTask->record.id, 1, next, TaskActor::user(), "new take");
+            check(r.ok() && r.value().version == 2, "reassigned to version 2");
+            check(store.read().value()->maxSequence().value() == before, "no revision written by reassignment");
+            check(!assign.reassign(bassTask->record.id, 1, next, TaskActor::user(), "stale").ok(), "stale version refused");
         }
     }
 

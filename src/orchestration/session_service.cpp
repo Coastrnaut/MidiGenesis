@@ -207,6 +207,17 @@ Result<SessionView> loadSessionFrom(ws::StoreReader& reader, const ws::SessionId
                 intentAfter = payload.value()["afterSequence"].asInt();
             }
         }
+        auto assignments = assignmentHistoryFrom(tv.record.id, evs.value());
+        if (!assignments.ok()) return assignments.error();
+        if (!assignments.value().empty()) {
+            const auto& cur = assignments.value().back();
+            const TaskAssignment& a = cur.assignment;
+            if (a.role != tv.record.role || a.providerProfile != tv.record.providerProfile || a.baseRevision != tv.record.baseRevision ||
+                a.seed != tv.record.seed)
+                return fail("orch.session.corrupt", "task '" + tv.key + "' row does not match its assignment version " + std::to_string(cur.version));
+            tv.assignment = a;
+            tv.assignmentVersion = cur.version;
+        }
         auto state = replayTaskHistory(tv.record.id, tv.history);
         if (!state.ok()) return fail("orch.session.corrupt", "task '" + tv.key + "': " + state.error().message);
         tv.state = state.value();
@@ -266,7 +277,11 @@ Result<SessionView> SessionService::create(const SessionConfig& config, const Ta
         tr.seed = static_cast<std::int64_t>(config.seed) + static_cast<std::int64_t>(q);
         tr.status = std::string(workspaceStatusOf(TaskState::Queued));
         tr.createdAt = tr.updatedAt = at;
+        // MG-360: assignment version 1 (default role, offline, planned region, branch head, no constraints).
+        const TaskAssignment initial = initialAssignment(*p, tr.baseRevision, tr.seed);
+        mirrorAssignment(tr, initial);
         if (auto s = t.insertTask(tr); !s.ok()) return s.error();
+        if (auto s = t.appendEvent(assignmentEvent(*ids_, tr.id, 1, initial, actor.label(), "initial plan", at)); !s.ok()) return s.error();
         idOf.emplace(p->key, tr.id);
         for (const auto& pre : p->prerequisites)
             if (auto s = t.insertTaskDependency({tr.id, idOf.at(pre)}); !s.ok()) return s.error();

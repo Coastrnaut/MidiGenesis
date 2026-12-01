@@ -1,0 +1,137 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/build/windows-msvc-core
+      Start 257: core.regression_repin_clean
+      Start   5: core.mcp_standalone
+      Start  22: core.orchestration_standalone
+      Start   2: core.mgl_standalone
+      Start 256: core.regression_selftest
+      Start 255: core.regression_library
+      Start 290: core.timeline_hierarchy
+      Start 295: core.timeline_navigation
+      Start 288: core.pianoroll_multiedit
+      Start 285: core.pianoroll_multitrack
+      Start 286: core.pianoroll_ghosts
+      Start 280: core.pianoroll_scene
+      Start  24: core.workspace_identity_standalone
+      Start 298: core.workspace_workbench_bridge_standalone
+      Start  34: core.workspace_read_model_standalone
+      Start  38: core.evaluation_standalone
+ 1/66 Test #257: core.regression_repin_clean ..................   Passed    1.92 sec
+      Start 260: core.regression_repin_new
+ 2/66 Test  #34: core.workspace_read_model_standalone .........   Passed    1.51 sec
+      Start 294: core.timeline_range
+ 3/66 Test  #38: core.evaluation_standalone ...................   Passed    1.57 sec
+      Start 281: core.pianoroll_viewport
+ 4/66 Test  #24: core.workspace_identity_standalone ...........   Passed    1.88 sec
+      Start 156: core.metric_baseline
+ 5/66 Test #280: core.pianoroll_scene .........................   Passed    2.38 sec
+      Start  25: core.workspace_schema_standalone
+ 6/66 Test #286: core.pianoroll_ghosts ........................   Passed    2.56 sec
+      Start  37: core.cloud_regression
+ 7/66 Test #156: core.metric_baseline .........................   Passed    0.53 sec
+      Start  58: core.visual_feed
+ 8/66 Test  #25: core.workspace_schema_standalone .............   Passed    0.43 sec
+      Start 287: core.pianoroll_focus
+ 9/66 Test #281: core.pianoroll_viewport ......................   Passed    1.12 sec
+      Start 282: core.pianoroll_layers
+10/66 Test  #37: core.cloud_regression ........................   Passed    0.54 sec
+      Start 297: core.workspace_plan_bridge_standalone
+11/66 Test  #58: core.visual_feed .............................   Passed    0.63 sec
+      Start 296: core.workspace_document_bridge_standalone
+12/66 Test #298: core.workspace_workbench_bridge_standalone ...   Passed    3.09 sec
+      Start 284: core.pianoroll_palette_oracle
+13/66 Test #287: core.pianoroll_focus .........................   Passed    0.48 sec
+      Start 292: core.timeline_markers
+14/66 Test #294: core.timeline_range ..........................   Passed    1.73 sec
+      Start  27: core.workspace_blob_standalone
+15/66 Test #297: core.workspace_plan_bridge_standalone ........   Passed    0.49 sec
+      Start  23: core.composer_workbench_standalone
+16/66 Test #282: core.pianoroll_layers ........................   Passed    0.58 sec
+      Start  28: core.workspace_service_standalone
+17/66 Test #284: core.pianoroll_palette_oracle ................   Passed    0.41 sec
+      Start 158: core.metric_catalog_target
+18/66 Test  #27: core.workspace_blob_standalone ...............   Passed    0.18 sec
+      Start  35: core.transport_standalone
+19/66 Test #285: core.pianoroll_multitrack ....................   Passed    4.08 sec
+      Start  31: core.provider_audit_standalone
+20/66 Test #296: core.workspace_document_bridge_standalone ....   Passed    0.59 sec
+      Start  49: core.strategy_browser
+21/66 Test  #28: core.workspace_service_standalone ............   Passed    0.23 sec
+22/66 Test  #35: core.transport_standalone ....................   Passed    0.14 sec
+23/66 Test  #23: core.composer_workbench_standalone ...........   Passed    0.28 sec
+      Start 157: core.metric_freeze_refuses
+      Start  32: core.transcript_vault_standalone
+      Start   1: core.standalone
+24/66 Test  #31: core.provider_audit_standalone ...............   Passed    0.21 sec
+      Start 289: core.pianoroll_overlap
+25/66 Test #157: core.metric_freeze_refuses ...................   Passed    0.17 sec
+26/66 Test #292: core.timeline_markers ........................   Passed    0.56 sec
+27/66 Test #158: core.metric_catalog_target ...................   Passed    0.37 sec
+28/66 Test  #32: core.transcript_vault_standalone .............   Passed    0.14 sec
+      Start  30: core.provider_budget_standalone
+      Start  26: core.workspace_envelope_standalone
+      Start  33: core.failover_policy_standalone
+      Start   3: core.provider_routing
+29/66 Test   #1: core.standalone ..............................   Passed    0.48 sec
+30/66 Test  #49: core.strategy_browser ........................   Passed    0.60 sec
+      Start  36: core.provider_ops
+      Start 300: core.mcp_song_workspace_standalone
+31/66 Test  #30: core.provider_budget_standalone ..............   Passed    0.49 sec
+32/66 Test #289: core.pianoroll_overlap .......................   Passed    0.54 sec
+33/66 Test  #26: core.workspace_envelope_standalone ...........   Passed    0.43 sec
+34/66 Test  #33: core.failover_policy_standalone ..............   Passed    0.37 sec
+      Start  43: core.generator_pipeline
+      Start 293: core.timeline_lanes
+      Start 283: core.pianoroll_palette
+      Start   4: core.orchestration_tasks
+35/66 Test   #3: core.provider_routing ........................   Passed    0.32 sec
+36/66 Test  #36: core.provider_ops ............................   Passed    0.27 sec
+      Start  73: core.instrument_source_standalone
+      Start  72: core.tempo_position_standalone
+37/66 Test  #43: core.generator_pipeline ......................   Passed    0.41 sec
+38/66 Test #283: core.pianoroll_palette .......................   Passed    0.33 sec
+39/66 Test   #4: core.orchestration_tasks .....................   Passed    0.30 sec
+40/66 Test #288: core.pianoroll_multiedit .....................   Passed    5.53 sec
+41/66 Test #300: core.mcp_song_workspace_standalone ...........   Passed    0.48 sec
+      Start  42: core.key_accounts
+      Start  74: core.instrument_browser_standalone
+      Start 291: core.timeline_readonly
+      Start 272: core.quality_probe
+      Start 279: core.fluidsynth_standalone
+42/66 Test  #73: core.instrument_source_standalone ............   Passed    0.48 sec
+      Start 299: core.workspace_session_record_standalone
+43/66 Test  #72: core.tempo_position_standalone ...............   Passed    0.40 sec
+44/66 Test  #42: core.key_accounts ............................   Passed    0.35 sec
+45/66 Test #293: core.timeline_lanes ..........................   Passed    0.74 sec
+46/66 Test  #74: core.instrument_browser_standalone ...........   Passed    0.18 sec
+47/66 Test #290: core.timeline_hierarchy ......................   Passed    6.01 sec
+48/66 Test #272: core.quality_probe ...........................   Passed    0.12 sec
+49/66 Test #291: core.timeline_readonly .......................   Passed    0.15 sec
+      Start 271: core.planner_inline_forms
+      Start 262: core.regression_check_missing_pins
+      Start 258: core.regression_repin_no_reason
+      Start  75: core.mixer_standalone
+      Start 259: core.regression_repin_empty_reason
+50/66 Test #279: core.fluidsynth_standalone ...................   Passed    0.73 sec
+51/66 Test #299: core.workspace_session_record_standalone .....   Passed    0.68 sec
+52/66 Test #271: core.planner_inline_forms ....................   Passed    0.63 sec
+53/66 Test #295: core.timeline_navigation .....................   Passed    6.61 sec
+54/66 Test #258: core.regression_repin_no_reason ..............   Passed    0.61 sec
+55/66 Test  #75: core.mixer_standalone ........................   Passed    0.59 sec
+56/66 Test #262: core.regression_check_missing_pins ...........   Passed    0.62 sec
+57/66 Test #259: core.regression_repin_empty_reason ...........   Passed    0.04 sec
+58/66 Test #255: core.regression_library ......................   Passed    7.67 sec
+59/66 Test #260: core.regression_repin_new ....................   Passed    7.65 sec
+      Start 261: core.regression_repin_exists
+60/66 Test #261: core.regression_repin_exists .................   Passed    0.04 sec
+61/66 Test #256: core.regression_selftest .....................   Passed   14.28 sec
+62/66 Test   #2: core.mgl_standalone ..........................   Passed   15.15 sec
+63/66 Test  #22: core.orchestration_standalone ................   Passed   17.55 sec
+64/66 Test   #5: core.mcp_standalone ..........................   Passed   33.37 sec
+      Start  29: core.workspace_writer_standalone
+65/66 Test  #29: core.workspace_writer_standalone .............   Passed    4.33 sec
+      Start  61: core.production_midi
+66/66 Test  #61: core.production_midi .........................   Passed    0.20 sec
+
+100% tests passed out of 66
+
+Total Test time (real) =  38.31 sec

@@ -7,6 +7,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -48,6 +49,7 @@ private slots:
 
         SessionId sid;
         std::string before;
+        std::string assignmentHistory;
         {
             auto store = SqliteWorkspaceStore::open(path);
             QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
@@ -81,6 +83,16 @@ private slots:
             QVERIFY(move(svc, sid, "rhythm@s02", TaskState::Running, TaskActor::system()).ok());
             auto v = svc.load(sid).value();
             QVERIFY(svc.markDispatchIntent(v.task("rhythm@s02")->record.id, v.task("rhythm@s02")->transitionCount()).ok());
+            // MG-360: reassign a queued task (provider, scope, seed) before closing.
+            AssignmentService assign(*store.value());
+            auto next = svc.load(sid).value().task("bass@s02")->assignment;
+            next.providerProfile = "pp_0123456789abcdef";
+            next.scope.tracks = {"Bass"};
+            next.seed = 11;
+            QVERIFY(assign.reassign(svc.load(sid).value().task("bass@s02")->record.id, 1, next, TaskActor::user(), "local model").ok());
+            assignmentHistory.clear();
+            for (const auto& r : assign.history(svc.load(sid).value().task("bass@s02")->record.id).value())
+                assignmentHistory += std::to_string(r.version) + r.actor + r.reason + assignmentToJson(r.assignment).dump() + ";";
             before = fingerprint(svc.load(sid).value());
             // The store is closed here without any orderly session shutdown (running tasks left running).
         }
@@ -101,6 +113,14 @@ private slots:
             QCOMPARE(v.task("harmony@song")->state, TaskState::Succeeded);
             QCOMPARE(v.task("rhythm@s01")->state, TaskState::Running);
             QVERIFY(v.task("rhythm@s02")->dispatchIntent);
+            // MG-360: the assignment history survives the reopen unchanged.
+            AssignmentService assign(*store.value());
+            std::string reopened;
+            for (const auto& r : assign.history(v.task("bass@s02")->record.id).value())
+                reopened += std::to_string(r.version) + r.actor + r.reason + assignmentToJson(r.assignment).dump() + ";";
+            QCOMPARE(reopened, assignmentHistory);
+            QCOMPARE(v.task("bass@s02")->assignmentVersion, 2u);
+            QCOMPARE(v.task("bass@s02")->record.providerProfile, std::string("pp_0123456789abcdef"));
 
             auto report = svc.recoverAfterRestart(sid);
             QVERIFY(report.ok());
