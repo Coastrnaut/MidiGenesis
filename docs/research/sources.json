@@ -11303,6 +11303,31 @@
       "informs": [
         "MG-496"
       ]
+    },
+    {
+      "id": "S810",
+      "category": "hci",
+      "title": "Preventing User Errors: Avoiding Conscious Mistakes",
+      "authors": "Page Laubheimer, Nielsen Norman Group",
+      "year": "2015",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-mistakes/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-452 research)",
+      "claim": "Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.",
+      "locator": "Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions",
+      "method": "Practitioner usability guidance from a research consultancy; no new study reported.",
+      "limitations": "General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.",
+      "alternatives": "Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).",
+      "test": "tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)",
+      "decision": "MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.",
+      "informs": [
+        "MG-452"
+      ]
     }
   ],
   "feature_map": {
@@ -13550,6 +13575,11 @@
       "sources": [
         "S793",
         "S794"
+      ]
+    },
+    "MG-452": {
+      "sources": [
+        "S810"
       ]
     }
   },
