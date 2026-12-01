@@ -1,0 +1,62 @@
+#pragma once
+// SQLite workspace store (MG-323). Contract: specs/323-mg-323-sqlite-adapter/contracts/sqlite-store.md; decision:
+// docs/round3/adr/0001-workspace.md (decision B: Qt Sql QSQLITE with the SQLite bundled in the pinned Qt distribution).
+// Implements the MG-322 storage port over one workspace database file (schema MG-319). At open the connection sets
+// journal_mode=WAL, synchronous=FULL and foreign_keys=ON outside any transaction and reads each back (refusing when the
+// effective value differs), checks the engine is at least 3.37.0, and applies or verifies the embedded migrations.
+// read() is one read transaction (a WAL snapshot); write() is BEGIN IMMEDIATE; every value is a bound parameter.
+// Thread affinity: a store object, and its single connection, belong to the thread that opened it; calls from another
+// thread fail with ws.store.thread. Open one store per thread (MG-324 owns the writer thread). At most one transaction
+// per store at a time. Library mg_workspace_qt (Qt Core + Qt Sql only); this header includes no Qt headers.
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::ws {
+
+struct SqliteOptions {
+    bool readOnly = false;     // QSQLITE_OPEN_READONLY: never modifies the file, refuses every write
+    int busyTimeoutMs = 5000;  // 0..600000
+};
+
+struct SqliteDiagnostics {
+    std::string sqliteVersion;  // effective engine version, e.g. "3.53.0"
+    std::string journalMode;    // "wal"
+    int synchronous = 0;        // 2 = FULL
+    bool foreignKeys = false;
+    std::int32_t applicationId = 0;
+    int userVersion = 0;
+};
+
+class SqliteWorkspaceStore final : public WorkspaceStore {
+public:
+    // `path` is the UTF-8 path of the database file. Errors: ws.store.open, ws.store.engine, ws.store.pragma,
+    // ws.store.not_workspace, ws.schema.newer, ws.schema.pin, and mapped engine errors (ws.store.*).
+    static Result<std::unique_ptr<SqliteWorkspaceStore>> open(const std::string& path, SqliteOptions options = {});
+    ~SqliteWorkspaceStore() override;
+    SqliteWorkspaceStore(const SqliteWorkspaceStore&) = delete;
+    SqliteWorkspaceStore& operator=(const SqliteWorkspaceStore&) = delete;
+
+    Result<std::unique_ptr<StoreReader>> read() override;
+    Result<std::unique_ptr<StoreTransaction>> write() override;
+    bool readOnly() const override;
+
+    Result<SqliteDiagnostics> diagnostics();
+    // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
+    Result<std::vector<std::string>> integrityProblems();
+
+    struct Impl;
+
+private:
+    explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
+    std::unique_ptr<Impl> impl_;
+};
+
+// Splits migration DDL into single statements (comments removed, quotes respected); exposed for tests.
+std::vector<std::string> splitSqlStatements(const std::string& sql);
+
+}  // namespace mg::ws
