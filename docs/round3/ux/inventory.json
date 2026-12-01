@@ -119,6 +119,7 @@
         "action:actionThemeDark",
         "action:actionThemeHighContrast",
         "action:actionReducedMotion",
+        "action:actionFollowPlayhead",
         "action:actionInstrumentPreview",
         "action:actionInstrumentBrowser",
         "action:actionTrackMixer",
@@ -516,6 +517,18 @@
       "text": "Reduce motion",
       "objectName": "actionReducedMotion",
       "mnemonic": "M",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionFollowPlayhead",
+      "menu": "menu:View",
+      "text": "Follow playhead",
+      "objectName": "actionFollowPlayhead",
+      "mnemonic": "F",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": true,
@@ -5287,6 +5300,7 @@
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
+      "action:actionFollowPlayhead",
       "action:actionTextSizeFollowSystem",
       "action:actionTextSize100",
       "action:actionTextSize125",
@@ -5373,7 +5387,7 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 59,
+    "actions": 60,
     "docks": 16,
     "controls": 216,
     "dialogs": 28

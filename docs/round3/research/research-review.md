@@ -314,6 +314,7 @@ them to be non-empty.
 | S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
 | S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
 | S712 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-535 |
+| S713 | SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIM... | official page | 2026-12-01 | MG-536 |
 
 ## URL equivalences
 

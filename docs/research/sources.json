@@ -9863,6 +9863,31 @@
       "informs": [
         "MG-535"
       ]
+    },
+    {
+      "id": "S713",
+      "category": "api-spec",
+      "title": "SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIMATION",
+      "authors": "Microsoft",
+      "year": "living page",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-536 research); the Accessibility parameters table was read; the last 1.6 KB of the page were not read.",
+      "claim": "SPI_GETCLIENTAREAANIMATION (0x1042) determines whether animations are enabled; pvParam receives a BOOL that is TRUE when animations are enabled; the page notes that flashing, blinking, flickering and moving content can cause seizures in people with photosensitive epilepsy and that this flag tells whether such animations were disabled in the client area; not supported on Windows Server 2003 and XP/2000.",
+      "locator": "Parameters, uiAction, Accessibility parameters table (SPI_GETCLIENTAREAANIMATION)",
+      "method": "API reference.",
+      "limitations": "The page does not say how often the value changes or how to be told of a change while running (only that setters can broadcast WM_SETTINGCHANGE); this feature reads it at window start only.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Starting with reduced motion when Windows animations are off, and storing the person's own choice at once, removes non-essential motion for people who already asked Windows for it, without an extra step.",
+      "alternatives": "Qt QAccessibilityHints motion preference (Qt 6.12+, not in the 6.11 kit); ignore the system setting (previous behaviour).",
+      "test": "tests/gui/test_reduced_motion.cpp",
+      "decision": "MG-536: without a stored choice the studio follows SPI_GETCLIENTAREAANIMATION; View > Reduce motion turns off the 6 widget effects and dock animation and is stored at once; View > Follow playhead is a separate stored choice.",
+      "informs": [
+        "MG-536"
+      ]
     }
   ],
   "feature_map": {
@@ -11882,6 +11907,11 @@
     "MG-535": {
       "sources": [
         "S712"
+      ]
+    },
+    "MG-536": {
+      "sources": [
+        "S713"
       ]
     }
   },
