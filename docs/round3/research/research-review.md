@@ -209,8 +209,9 @@ them to be non-empty.
 | S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
 | S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
 | S600 | midiInOpen function (mmeapi.h) | official page | 2026-11-30 | MG-521 |
-| S601 | MIM_DATA message (Mmsystem.h) | official page | 2026-11-30 | MG-521 |
+| S601 | MIM_DATA message (Mmsystem.h) | official page | 2026-11-30 | MG-521, MG-522 |
 | S602 | Windows MIDI Services overview | official page | 2026-11-30 | MG-521 |
+| S605 | Live 12 Reference Manual, 10.5.11 Quantizing Notes | official page | 2026-11-30 | MG-522 |
 
 ## URL equivalences
 

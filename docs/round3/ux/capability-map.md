@@ -74,6 +74,16 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
 | `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
+| `actionRecordArm` | action | Transport > Record arm active track | Edit | Both | Transport menu > Record arm active track; command search | 2 | MG-522: explicit arm of the piano roll's active track; locked tracks refused |
+| `actionRecord` | action | Transport > Record (Ctrl+Shift+R) | Edit | Both | Transport menu > Record or Ctrl+Shift+R | 1 | MG-522: start/stop recording into the armed track; stop opens the recording review |
+| `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
+| `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
+| `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |
+| `takeQuantizeStrength` | control | Review recording dialog | Edit | Both | Review recording > Strength | 1 | MG-522: 0..100 %, default 100; preview only |
+| `takePreview` | control | Review recording dialog | Edit | Both | Review recording (preview list) | 0 | MG-522 raw and quantized starts per note |
+| `takeKeep` | control | Review recording dialog | Edit | Both | Review recording > Keep recording | 1 | MG-522: one undo step or one workspace version |
+| `takeKeepQuantized` | control | Review recording dialog | Edit | Both | Review recording > Keep quantized | 1 | MG-522: keeps the quantized preview as one step |
+| `takeDiscard` | control | Review recording dialog | Edit | Both | Review recording > Discard recording | 1 | MG-522: drops the recording; song unchanged |
 | `actionMidiDevices` | action | Transport > MIDI devices... | Global | Both | Transport menu > MIDI devices; command search | 2 | MG-521: choose the MIDI input device; nothing opens until chosen |
 | `midiDevicesDialog` | control | MIDI devices dialog (non-modal) | Global | Both | Transport menu > MIDI devices | 1 | MG-521 device choice, status and activity |
 | `midiInputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI input | 2 | MG-521: None or a device; choosing opens it |

@@ -64,6 +64,8 @@
       "actions": [
         "action:actionPlay",
         "action:actionStop",
+        "action:actionRecordArm",
+        "action:actionRecord",
         "action:actionMidiDevices"
       ]
     },
@@ -314,6 +316,30 @@
       "mnemonic": "S",
       "shortcut": ".",
       "shortcut_native": ".",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRecordArm",
+      "menu": "menu:Transport",
+      "text": "Record arm active track",
+      "objectName": "actionRecordArm",
+      "mnemonic": "A",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRecord",
+      "menu": "menu:Transport",
+      "text": "Record",
+      "objectName": "actionRecord",
+      "mnemonic": "R",
+      "shortcut": "Ctrl+Shift+R",
+      "shortcut_native": "Ctrl+Shift+R",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -4730,6 +4756,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Shift+R",
+      "ids": [
+        "action:actionRecord"
+      ]
+    },
+    {
       "sequence": "Ctrl+Y",
       "ids": [
         "action:actionRedo"
@@ -4770,6 +4802,7 @@
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
+      "action:actionRecordArm",
       "action:actionMidiDevices",
       "action:actionThemeLight",
       "action:actionThemeDark",
@@ -4850,7 +4883,7 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 42,
+    "actions": 44,
     "docks": 16,
     "controls": 205,
     "dialogs": 23

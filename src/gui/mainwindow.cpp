@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QHBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
@@ -85,6 +86,16 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 }
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
+
+void MainWindow::toggleRecording() {  // MG-522
+    QString err;
+    const bool ok = recorder_->recording() ? recorder_->stop(&err) : recorder_->start(&err);
+    if (!ok) statusBar()->showMessage(err);
+    if (auto* a = findChild<QAction*>("actionRecordArm")) {
+        const QSignalBlocker block(a);
+        a->setChecked(recorder_->armed());
+    }
+}
 
 MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
     if (!midiDevicesDialog_) {
@@ -235,6 +246,26 @@ void MainWindow::build() {
                 s->setValue("midi/inputDevice", midiInput_->deviceName());
             }
             statusBar()->showMessage(midiInput_->statusText());
+        });
+        // MG-522: recording into the explicitly armed track; a take starts at the song playhead when the song holds
+        // the transport, else at the start. Status messages never move the focus.
+        recorder_ = new MidiRecorder(doc_, midiInput_, this);
+        recorder_->setStartTickProvider([this]() -> Tick {
+            if (!transport_->isOwner(transport::TransportOwner::Song)) return 0;
+            return doc_->comp().timeMap.secondsToTick(transport_->snapshot().position);
+        });
+        connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
+            if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
+            if (auto* a = findChild<QAction*>("actionRecordArm")) {
+                const QSignalBlocker block(a);
+                a->setChecked(recorder_->armed());
+            }
+            if (recorder_->hasPendingTake() && !recorder_->recording()) {
+                if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
+                takeReview_->refresh();
+                takeReview_->show();
+                takeReview_->raise();
+            }
         });
     }
     {
@@ -390,6 +421,14 @@ void MainWindow::buildMenus() {
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
     transport->addSeparator();
+    // MG-522: explicit record arm (the piano roll's active track) and Record start/stop (Ctrl+R is Regenerate).
+    auto* arm = act(transport, tr("Record &arm active track"), "actionRecordArm", QKeySequence(), [this] {
+        if (recorder_->armed()) { recorder_->disarm(); return; }
+        QString err;
+        if (!recorder_->arm(roll_->track(), &err)) statusBar()->showMessage(err);
+    });
+    arm->setCheckable(true);
+    act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
     act(transport, tr("MIDI &devices..."), "actionMidiDevices", QKeySequence(), [this] {  // MG-521
         auto* d = midiDevicesDialog();
         d->refresh();

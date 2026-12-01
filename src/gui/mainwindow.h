@@ -31,6 +31,8 @@
 #include "track_mixer.h"
 #include "key_audition.h"
 #include "midi_devices_dialog.h"
+#include "midi_recorder.h"
+#include "take_review_dialog.h"
 
 #include "midigenesis/workspace/transcripts.h"
 
@@ -89,6 +91,8 @@ public:
     PianoKeyboardWidget* pianoKeyboard() { return keyboard_; }  // MG-520
     qt::MidiInputService* midiInput() { return midiInput_; }     // MG-521 (opens nothing until a device is chosen)
     MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
+    MidiRecorder* midiRecorder() { return recorder_; }            // MG-522
+    TakeReviewDialog* takeReviewDialog() { return takeReview_; }  // MG-522 (created when a take is first stopped)
     // MG-517: measures per-track stems and the played audio of the loaded song (only when the transport holds it).
     Status measureMeters();
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
@@ -191,6 +195,9 @@ private:
     PianoKeyboardWidget* keyboard_ = nullptr;  // MG-520
     qt::MidiInputService* midiInput_ = nullptr;      // MG-521
     MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521
+    MidiRecorder* recorder_ = nullptr;                 // MG-522
+    TakeReviewDialog* takeReview_ = nullptr;           // MG-522
+    void toggleRecording();                            // MG-522
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;

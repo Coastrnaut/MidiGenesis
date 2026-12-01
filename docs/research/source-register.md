@@ -3051,7 +3051,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).
 - Test: tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp
 - Decision: MG-521/522: the decoder reads status and data bytes from the packed value. Recording uses the driver timestamp (ms since start) as the take clock, so capture timing does not depend on the UI thread. System-exclusive data is ignored.
-- Informs: MG-521
+- Informs: MG-521, MG-522
 
 **S602** Microsoft (living page). *Windows MIDI Services overview*. microsoft.github.io/MIDI. No DOI; <https://microsoft.github.io/MIDI/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
 
@@ -3063,6 +3063,17 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Test: docs/round3/research/mg-521-midi-input.md (API decision)
 - Decision: MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.
 - Informs: MG-521
+
+**S605** Ableton (2024). *Live 12 Reference Manual, 10.5.11 Quantizing Notes*. ableton.com. No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-522 research)).
+
+- Claim (10 Editing MIDI; 10.5.11 Quantizing Notes): Notes can be quantized while recording, by snapping to the grid, or with a quantize tool. The tool sets the grid value and whether note starts and ends move, and an Amount control moves notes only a percentage of the way toward the grid, so the result does not have to sound strictly quantized.
+- Limitations / opposing findings: Product manual; describes one DAW's behaviour, not a standard.
+- Provenance / licence: Ableton documentation paraphrased; nothing copied.
+- Design hypothesis: Quantizing as a preview with a strength control keeps the timing of the performance under the musician's control.
+- Alternatives: Always quantizing on input (rejected: destroys the performance and cannot be undone before committing).
+- Test: tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate
+- Decision: MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.
+- Informs: MG-522
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3304,6 +3315,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-519 | S543, S480 |
 | MG-520 | S300, S151 |
 | MG-521 | S600, S601, S602, S151 |
+| MG-522 | S605, S601 |
 
 ## Excluded candidates (not counted)
 

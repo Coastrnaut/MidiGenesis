@@ -5,6 +5,7 @@
 // choice, hops every driver callback onto its own thread, drops stale messages after close/loss by generation, detects
 // loss (driver close notice or a 2 s presence poll by name) and never opens another device on its own. Received
 // messages are counted and published; nothing here touches a song.
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -89,6 +90,9 @@ public:
     QString statusText() const;
     qint64 messageCount() const { return count_; }
     std::optional<midi::live::ShortMessage> lastMessage() const { return last_; }
+    // MG-522: the input clock, ms since the current device was opened (the zero of the driver timestamps, S601);
+    // 0 when no device is open.
+    std::int64_t clockMs() const { return state_ == State::Connected && opened_.isValid() ? opened_.elapsed() : 0; }
     int presenceIntervalMs() const { return presence_.interval(); }
     bool presenceCheckActive() const { return presence_.isActive(); }
     static constexpr int kPresenceIntervalMs = 2000;
@@ -109,6 +113,7 @@ private:
     std::optional<midi::live::ShortMessage> last_;
     quint64 generation_ = 0;
     QTimer presence_;
+    QElapsedTimer opened_;
 };
 
 }  // namespace mg::qt

@@ -32,6 +32,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |
+| `actionRecordArm` | Transport > Record arm active track | window | none | Alt+N, A |
+| `actionRecord` | Transport > Record | window | Ctrl+Shift+R | Ctrl+Shift+R or Alt+N, R |
 | `actionMidiDevices` | Transport > MIDI devices... | window | none | Alt+N, D |
 | `actionThemeLight` | View > Light theme | window | none | Alt+V, L |
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |
