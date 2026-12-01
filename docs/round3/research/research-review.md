@@ -224,6 +224,7 @@ them to be non-empty.
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
 | S630 | Input Validation Cheat Sheet | official page | 2026-11-30 | MG-362 |
 | S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
+| S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |
 
 ## URL equivalences
 
