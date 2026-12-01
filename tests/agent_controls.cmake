@@ -51,3 +51,7 @@ set_tests_properties(core.visualization_integration PROPERTIES PASS_REGULAR_EXPR
 if(TARGET test_visualization_integration)
     target_link_libraries(test_visualization_integration PRIVATE mg_workspace_qt Qt6::Sql)
 endif()
+# MG-481: the Roles dock test starts Studio 2.0 and classic windows.
+if(TARGET test_role_views_dock)
+    set_tests_properties(test_role_views_dock PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+endif()
