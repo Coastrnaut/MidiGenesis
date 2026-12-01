@@ -1,0 +1,5 @@
+﻿# MG-545 verification 2026-12-01T04:50:05.6754861-05:00, source 3648f219 + working tree (also holding the uncommitted MG-545 and MG-546 changes; files committed per feature)
+## Release build (cmake --build --preset windows-msvc-release -j 16): exit 0, no warnings (/W4 /WX)
+## Targeted Release ctest (workspace|schema|perf.|pianoroll|layered_roll|stress|research.|policy.repo_hygiene|recovery|autosave, -j 16): 100% of 136 passed
+## Qt-free core (windows-msvc-core Debug, -j 16): build exit 0; ctest perf.|workspace_schema|stress: 100% of 21 passed (earlier broader core run: 84/86 before the record evidence existed)
+interaction_latency_check: OK rows=15
