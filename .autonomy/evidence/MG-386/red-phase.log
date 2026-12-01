@@ -1,0 +1,5 @@
+Red phase (MG-386): core.workspace_revision_restore_standalone against the stub restore (build ok, test failed).
+1/1 Test #671: core.workspace_revision_restore_standalone ...***Failed  Required regular expression not found. Regex=[workspace_revision_restore_check: OK
+671 - core.workspace_revision_restore_standalone (Failed)
+CHECK failed: preview.ok() && !preview->nothingToRestore (tests\core_standalone\workspace_revision_restore_check.cpp:65)
+The following tests FAILED:

@@ -4,10 +4,12 @@
 #include <QFileInfo>
 #include <QTimer>
 #include <algorithm>
+#include <map>
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
@@ -587,6 +589,44 @@ bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vecto
     ok();
     emit changed();
     return true;
+}
+
+bool StudioDocument::previewRestore(const QString& target, QString* summary, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Restoring needs a song workspace."), error);
+    auto p = ws::previewRestore(*ws_->service, ws_->bridge->head().branch.id.str(), target.toStdString());
+    if (!p.ok()) return fail(qs(p.error().code), qs(p.error().message), error);
+    if (summary) *summary = p->nothingToRestore ? tr("The chosen version has the same content as the current one.") : qs(p->summary);
+    ok();
+    return true;
+}
+
+bool StudioDocument::restoreVersion(const QString& target, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Restoring needs a song workspace."), error);
+    if (!flushPending(error)) return false;
+    auto r = ws::restoreVersion(*ws_->bridge, target.toStdString(), "restore " + target.toStdString());
+    if (!r.ok()) {
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(r.error().code), qs(r.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
+QList<StudioDocument::HistoryEntry> StudioDocument::historyEntries(int limit) const {
+    QList<HistoryEntry> out;
+    if (!ws_) return out;
+    auto h = ws_->service->history(ws_->bridge->head().branch.id.str(), static_cast<std::size_t>(std::clamp(limit, 1, 1000)));
+    if (!h.ok()) return out;
+    std::map<std::string, std::string> names;
+    if (auto n = ws_->service->namedVersions(); n.ok())
+        for (const auto& v : n.value()) names[v.revision.str()] += (names[v.revision.str()].empty() ? "" : ", ") + v.name;
+    for (const auto& r : h.value()) {
+        QString text = tr("Version %1: %2").arg(r.record.sequence).arg(qs(r.record.reason.substr(0, 80)));
+        if (auto it = names.find(r.record.id.str()); it != names.end()) text += tr(" (%1)").arg(qs(it->second));
+        out.push_back(HistoryEntry{qs(r.record.id.str()), text});
+    }
+    return out;
 }
 
 QStringList StudioDocument::versionNames() const {

@@ -1,0 +1,196 @@
+﻿CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc-core/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/tests/workspace_alternatives.cmake'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc-core/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (1.0s)
+-- Generating done (4.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc-core
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\Debug\sample_extension.exe
+  candidate_store.cpp
+  conflict_resolution.cpp
+  dependency_invalidation.cpp
+  edit_sync.cpp
+  result_ingestion.cpp
+  autosave.cpp
+  branch_switch.cpp
+  checkpoint_scheduler.cpp
+  document_bridge.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  plan_bridge.cpp
+  revision_restore.cpp
+  selective_merge.cpp
+  shutdown.cpp
+  workbench_bridge.cpp
+  agent_overlay.cpp
+  template_alternative.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/tests/CMakeLists.txt
+  workspace_revision_restore_check.cpp
+  workspace_selective_merge_check.cpp
+  agent_overlay_check.cpp
+  workspace_plan_bridge_check.cpp
+  workspace_shutdown_check.cpp
+  workspace_recovery_check.cpp
+  workspace_version_diff_check.cpp
+  workspace_library_check.cpp
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_journal_maintenance_core_check.exe
+  workspace_merge_conflicts_check.cpp
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  workspace_document_bridge_check.cpp
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_service_core_check.exe
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_read_model_core_check.exe
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_revision_graph_core_check.exe
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_receipt_core_check.exe
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_writer_core_check.exe
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_intent_core_check.exe
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_health_core_check.exe
+  workspace_checkpoint_check.cpp
+  workspace_persistent_undo_check.cpp
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\transport_core_check.exe
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_selective_merge_core_check.exe
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_session_record_core_check.exe
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_revision_restore_core_check.exe
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_revision_metadata_core_check.exe
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_budget_link_core_check.exe
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_legacy_import_core_check.exe
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_named_versions_core_check.exe
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_durability_core_check.exe
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_atomic_core_check.exe
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_inflight_core_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_markers_check.exe
+  workspace_autosave_check.cpp
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\section_edit_check.exe
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_velocity_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\shell_simple_check.exe
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\track_ops_check.exe
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\transcript_vault_core_check.exe
+  timeline_compare_check.cpp
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_keyboard_check.exe
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\streaming_core_check.exe
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\shell_switcher_check.exe
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\render_cache_core_check.exe
+  region_locks_check.cpp
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\shell_transport_check.exe
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\agent_overlay_check.exe
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_multiedit_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\src\Debug\midigenesis.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_plan_bridge_core_check.exe
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_library_core_check.exe
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_selection_check.exe
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_version_diff_core_check.exe
+  workspace_branch_switch_check.cpp
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_proposal_check.exe
+  workspace_workbench_bridge_check.cpp
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_recovery_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/tests/CMakeLists.txt
+  workspace_agent_provider_check.cpp
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_playhead_check.exe
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\midi_recording_core_check.exe
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_scene_check.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\study_tool.exe
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_focus_check.exe
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_shutdown_core_check.exe
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_ghosts_check.exe
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_branch_creation_core_check.exe
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\provider_budget_core_check.exe
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_range_check.exe
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_navigation_check.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_palette_check.exe
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\midi_live_core_check.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_hierarchy_check.exe
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_clipboard_check.exe
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\shell_presentation_check.exe
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\tempo_position_core_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_layers_check.exe
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\shell_layout_check.exe
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_create_check.exe
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_lanes_check.exe
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_move_check.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_viewport_check.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  song_workspace_tools.cpp
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\provider_audit_core_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  edit_sync_check.cpp
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_overlap_check.exe
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_guides_check.exe
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_multitrack_check.exe
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_autosave_core_check.exe
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_navigation_check.exe
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_checkpoint_core_check.exe
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_stress_check.exe
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_persistent_undo_core_check.exe
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\harmony_lane_check.exe
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_document_bridge_core_check.exe
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\timeline_compare_check.exe
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\mixer_core_check.exe
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\midi_output_core_check.exe
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_backend_check.exe
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_drums_check.exe
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\motif_lane_check.exe
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\region_locks_check.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\orchestration_tasks_check.exe
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\energy_curve_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  arrangement_integration_check.cpp
+  arrangement_templates_check.cpp
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\instrument_source_core_check.exe
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\instrument_browser_core_check.exe
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\meters_core_check.exe
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\failover_policy_core_check.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  conflict_resolution_check.cpp
+  dependency_invalidation_check.cpp
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\export_assistant_core_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_merge_conflicts_core_check.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  mcp_song_workspace_check.cpp
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_workbench_bridge_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\arrangement_templates_check.exe
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\arrangement_integration_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_agent_provider_core_check.exe
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\dependency_invalidation_check.exe
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\conflict_resolution_check.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\edit_sync_check.exe
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\result_ingestion_check.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\role_tools_check.exe
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_snap_check.exe
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\pianoroll_expression_check.exe
+  candidate_store_check.cpp
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\workspace_branch_switch_core_check.exe
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\mcp_song_workspace_core_check.exe
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc-core\tests\Debug\candidate_store_check.exe

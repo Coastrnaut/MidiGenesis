@@ -14,7 +14,7 @@ prepared against the bridge's observed head (stale refused), as the person. Lock
 change the lock state (service rule); locked material locked in both versions cannot change.
 
 Studio: `StudioDocument::previewRestore(target, summary*, error*)`, `restoreVersion(target, error*)` (pending edit stored
-first), `historyEntries()` for the list; MainWindow "Restore &version..." in the Edit menu: a list of the active branch's
+first), `historyEntries()` for the list; MainWindow "Res&tore version..." in the Edit menu: a list of the active branch's
 versions (newest first, with sequence, reason and named-version names) -> a confirmation showing the preview summary ->
 restore (3 primary actions). UX inventory regenerated.
 
