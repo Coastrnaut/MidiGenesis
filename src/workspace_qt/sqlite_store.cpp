@@ -625,6 +625,143 @@ Result<std::vector<std::int64_t>> readExpiredTranscripts(const Impl& impl, UtcTi
     return out;
 }
 
+// ---------------- MG-359 orchestration sessions (sessions, tasks, task_dependencies) ----------------
+
+Result<SessionRow> sessionFromRow(const QSqlQuery& r) {
+    SessionRow row;
+    auto id = idOf<IdKind::Session>(r.value(0));
+    auto br = idOf<IdKind::Branch>(r.value(1));
+    auto mode = sessionModeFromName(str(r.value(2)));
+    auto status = sessionStatusFromName(str(r.value(5)));
+    auto created = timeOf(r.value(6));
+    auto updated = timeOf(r.value(7));
+    if (!id.ok()) return id.error();
+    if (!br.ok()) return br.error();
+    if (!mode) return corrupt("session mode");
+    if (!status) return corrupt("session status");
+    if (!created.ok()) return created.error();
+    if (!updated.ok()) return updated.error();
+    row.id = id.value();
+    row.branch = br.value();
+    row.mode = *mode;
+    if (!r.value(3).isNull()) row.briefHash = str(r.value(3));
+    row.policy = str(r.value(4));
+    row.status = *status;
+    row.createdAt = created.value();
+    row.updatedAt = updated.value();
+    return row;
+}
+
+Result<std::vector<SessionRow>> readSessions(const Impl& impl) {
+    auto q = runSql(impl, "SELECT id, branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions ORDER BY rowid");
+    if (!q.ok()) return q.error();
+    std::vector<SessionRow> out;
+    while (q.value().next()) {
+        auto row = sessionFromRow(q.value());
+        if (!row.ok()) return row.error();
+        out.push_back(std::move(row.value()));
+    }
+    return out;
+}
+
+Result<std::optional<SessionRow>> readSession(const Impl& impl, const SessionId& id) {
+    auto q = runSql(impl, "SELECT id, branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions WHERE id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<SessionRow>{};
+    auto row = sessionFromRow(q.value());
+    if (!row.ok()) return row.error();
+    return std::optional<SessionRow>(std::move(row.value()));
+}
+
+Result<TaskRow> taskFromRow(const QSqlQuery& r) {
+    TaskRow t;
+    auto id = idOf<IdKind::Task>(r.value(0));
+    auto ses = idOf<IdKind::Session>(r.value(1));
+    auto base = idOf<IdKind::Revision>(r.value(4));
+    auto created = timeOf(r.value(12));
+    auto updated = timeOf(r.value(13));
+    if (!id.ok()) return id.error();
+    if (!ses.ok()) return ses.error();
+    if (!base.ok()) return base.error();
+    if (!created.ok()) return created.error();
+    if (!updated.ok()) return updated.error();
+    t.id = id.value();
+    t.session = ses.value();
+    t.role = str(r.value(2));
+    t.scope = str(r.value(3));
+    t.baseRevision = base.value();
+    t.readSet = str(r.value(5));
+    t.writeSet = str(r.value(6));
+    t.providerProfile = str(r.value(7));
+    t.seed = r.value(8).toLongLong();
+    t.callBudget = r.value(9).toLongLong();
+    t.status = str(r.value(10));
+    t.reason = str(r.value(11));
+    t.createdAt = created.value();
+    t.updatedAt = updated.value();
+    return t;
+}
+
+Result<std::vector<TaskRow>> readTasks(const Impl& impl, const SessionId& session) {
+    auto q = runSql(impl,
+                    "SELECT id, session_id, role, scope, base_revision, read_set, write_set, provider_profile, seed, call_budget, status, "
+                    "reason, created_at, updated_at FROM tasks WHERE session_id = ? ORDER BY rowid",
+                    {text(session.str())});
+    if (!q.ok()) return q.error();
+    std::vector<TaskRow> out;
+    while (q.value().next()) {
+        auto row = taskFromRow(q.value());
+        if (!row.ok()) return row.error();
+        out.push_back(std::move(row.value()));
+    }
+    return out;
+}
+
+Result<std::optional<TaskRow>> readTask(const Impl& impl, const TaskId& id) {
+    auto q = runSql(impl,
+                    "SELECT id, session_id, role, scope, base_revision, read_set, write_set, provider_profile, seed, call_budget, status, "
+                    "reason, created_at, updated_at FROM tasks WHERE id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<TaskRow>{};
+    auto row = taskFromRow(q.value());
+    if (!row.ok()) return row.error();
+    return std::optional<TaskRow>(std::move(row.value()));
+}
+
+Result<std::vector<TaskDependencyRow>> readTaskDependencies(const Impl& impl, const SessionId& session) {
+    auto q = runSql(impl,
+                    "SELECT d.task_id, d.depends_on FROM task_dependencies d JOIN tasks t ON t.id = d.task_id WHERE t.session_id = ? "
+                    "ORDER BY d.rowid",
+                    {text(session.str())});
+    if (!q.ok()) return q.error();
+    std::vector<TaskDependencyRow> out;
+    while (q.value().next()) {
+        auto a = idOf<IdKind::Task>(q.value().value(0));
+        auto b = idOf<IdKind::Task>(q.value().value(1));
+        if (!a.ok()) return a.error();
+        if (!b.ok()) return b.error();
+        out.push_back({a.value(), b.value()});
+    }
+    return out;
+}
+
+Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_view subject) {
+    auto q = runSql(impl, "SELECT id, kind, subject, payload, created_at FROM events WHERE subject = ? ORDER BY seq",
+                    {text(std::string(subject))});
+    if (!q.ok()) return q.error();
+    std::vector<EventRecord> out;
+    while (q.value().next()) {
+        auto id = idOf<IdKind::Event>(q.value().value(0));
+        auto t = timeOf(q.value().value(4));
+        if (!id.ok()) return id.error();
+        if (!t.ok()) return t.error();
+        out.push_back(EventRecord{id.value(), str(q.value().value(1)), str(q.value().value(2)), str(q.value().value(3)), t.value()});
+    }
+    return out;
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -657,7 +794,13 @@ Result<std::vector<std::int64_t>> readExpiredTranscripts(const Impl& impl, UtcTi
     Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return readTranscript(impl_, seq); } \
     Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return readTranscriptForAudit(impl_, a); } \
     Result<std::vector<TranscriptInfo>> transcriptList() override { return readTranscriptList(impl_); }              \
-    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return readExpiredTranscripts(impl_, now); }
+    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return readExpiredTranscripts(impl_, now); } \
+    Result<std::vector<SessionRow>> sessions() override { return readSessions(impl_); }                               \
+    Result<std::optional<SessionRow>> session(const SessionId& id) override { return readSession(impl_, id); }        \
+    Result<std::vector<TaskRow>> tasks(const SessionId& id) override { return readTasks(impl_, id); }                 \
+    Result<std::optional<TaskRow>> task(const TaskId& id) override { return readTask(impl_, id); }                    \
+    Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); }
 
 class SqlReader final : public StoreReader {
 public:
@@ -830,6 +973,49 @@ public:
                          integer(t.info.plaintextBytes), timeText(t.info.createdAt), timeText(t.info.expiresAt)});
         if (!q.ok()) return q.error();
         return static_cast<std::int64_t>(q.value().lastInsertId().toLongLong());
+    }
+    Status insertSession(const SessionRow& r) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO sessions (id, branch_id, mode, brief_hash, policy, status, created_at, updated_at) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(r.id.str()), text(r.branch.str()), text(std::string(sessionModeName(r.mode))), optText(r.briefHash),
+                                text(r.policy), text(std::string(sessionStatusName(r.status))), timeText(r.createdAt), timeText(r.updatedAt)}));
+    }
+    Status updateSession(const SessionRow& r) override {
+        if (done_) return closed();
+        auto q = runSql(impl_, "UPDATE sessions SET mode = ?, brief_hash = ?, policy = ?, status = ?, updated_at = ? WHERE id = ?",
+                        {text(std::string(sessionModeName(r.mode))), optText(r.briefHash), text(r.policy),
+                         text(std::string(sessionStatusName(r.status))), timeText(r.updatedAt), text(r.id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown session");
+        return okStatus();
+    }
+    Status insertTask(const TaskRow& t) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO tasks (id, session_id, role, scope, base_revision, read_set, write_set, provider_profile, seed, "
+                               "call_budget, status, reason, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(t.id.str()), text(t.session.str()), text(t.role), text(t.scope), text(t.baseRevision.str()), text(t.readSet),
+                                text(t.writeSet), text(t.providerProfile), integer(t.seed), integer(t.callBudget), text(t.status), text(t.reason),
+                                timeText(t.createdAt), timeText(t.updatedAt)}));
+    }
+    Status updateTask(const TaskRow& t) override {
+        if (done_) return closed();
+        auto q = runSql(impl_,
+                        "UPDATE tasks SET role = ?, scope = ?, base_revision = ?, read_set = ?, write_set = ?, provider_profile = ?, seed = ?, "
+                        "call_budget = ?, status = ?, reason = ?, updated_at = ? WHERE id = ? AND session_id = ?",
+                        {text(t.role), text(t.scope), text(t.baseRevision.str()), text(t.readSet), text(t.writeSet), text(t.providerProfile),
+                         integer(t.seed), integer(t.callBudget), text(t.status), text(t.reason), timeText(t.updatedAt), text(t.id.str()),
+                         text(t.session.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown task");
+        return okStatus();
+    }
+    Status insertTaskDependency(const TaskDependencyRow& d) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_, "INSERT INTO task_dependencies (task_id, depends_on) VALUES (?, ?)",
+                               {text(d.task.str()), text(d.dependsOn.str())}));
     }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();

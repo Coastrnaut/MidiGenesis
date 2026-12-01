@@ -2,7 +2,10 @@
 // run in every preset, including the core-only one). No provider is ever called.
 #include <cstdio>
 
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
 
 namespace {
@@ -41,6 +44,29 @@ int main() {
         const auto r = readyTasks(g, {});
         check(r.ready.size() == 1 && r.ready.front() == "form@song", "form ready first");
         check(g.independent("bass@s02", "rhythm@s02"), "bass and rhythm independent");
+    }
+
+    // MG-359: durable session on the in-memory store: create, run a task, "crash", recover, reload.
+    {
+        ws::MemoryWorkspaceStore store;
+        auto workspace = ws::WorkspaceService::create(store, "core check");
+        check(workspace.ok(), "workspace");
+        SessionService svc(store);
+        SessionConfig cfg;
+        cfg.branch = "main";
+        auto created = svc.create(cfg, planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
+        check(created.ok() && created.value().tasks.size() == 8, "session created with 8 tasks");
+        if (created.ok()) {
+            const auto sid = created.value().record.id;
+            const auto form = created.value().task("form@song")->record.id;
+            check(svc.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::system(), "").ok(), "ready");
+            check(svc.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::system(), "").ok(), "running");
+            check(svc.markDispatchIntent(form, 2).ok(), "dispatch intent");
+            auto report = svc.recoverAfterRestart(sid);
+            check(report.ok() && report.value().moved.size() == 1 && report.value().sessionInterrupted, "recovered");
+            auto loaded = svc.load(sid);
+            check(loaded.ok() && loaded.value().task("form@song")->state == TaskState::Uncertain, "uncertain after restart");
+        }
     }
 
     if (failures) return 1;
