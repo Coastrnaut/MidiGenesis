@@ -75,6 +75,10 @@ public:
     bool workspaceReadOnly() const;
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
     QString revisionToken() const;
+    // Token of what comp() shows WITHOUT storing pending edits (MG-342 x MG-392): the committed token, plus
+    // "+pending-<n>" while autosave still holds unsaved edits. For display/presentation only; approvals and compiles
+    // must use revisionToken(), which stores pending edits first.
+    QString displayToken() const;
     // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
     // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
     // token is malformed.
@@ -182,6 +186,7 @@ private:
     bool dirty_ = false;
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
+    std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states
     QString lastErrorCode_;
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346

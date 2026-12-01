@@ -61,6 +61,8 @@
 #include <optional>
 
 #include "mainwindow.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/transaction.h"
@@ -151,6 +153,10 @@ public:
     }
 
     QJsonArray runAll(int runs, const QString& only, bool* stable);
+    // MG-394: `--shell studio2` replays only the Studio 2.0 first-song journey S1/simple (fresh song workspace per
+    // run as the project-setup precondition). The classic journeys and their committed baseline are unchanged.
+    void setStudio2(bool on) { studio2_ = on; }
+    bool studio2() const { return studio2_; }
     QJsonArray probes();
 
 protected:
@@ -178,6 +184,7 @@ private:
     std::deque<std::function<void(QWidget*)>> handlers_;
     std::unique_ptr<QTemporaryDir> tmp_;
     std::unique_ptr<mg::gui::MainWindow> mw_;
+    bool studio2_ = false;
 
     // ------------------------------------------------------------------ window lifecycle
     mg::gui::MainWindow::Options options() const {
@@ -191,6 +198,10 @@ private:
         o.audioDevice = false;
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = QStringLiteral("MidiGenesis/ux-baseline");
+        if (studio2_) {  // MG-394: project setup = a fresh song workspace folder, opened with the window
+            o.shell = QStringLiteral("studio2");
+            o.workspaceDir = tmp_->filePath(QStringLiteral("song"));
+        }
         return o;
     }
     mg::gui::MainWindow& openWindow(bool injectRecovery = true) {
@@ -431,6 +442,7 @@ private:
     void j4(bool novice);
     void j5(bool novice);
     void j6(bool novice);
+    void s1();  // MG-394 Studio 2.0 first song (Simple mode)
     void runPlan(const QString& journey, bool novice, PlanRun& out);
 };
 
@@ -820,10 +832,52 @@ void Harness::j6(bool novice) {
     run_->evidence = QStringLiteral("folder '%1' (from the song title) holds %2 MIDI files").arg(folder).arg(mids);
 }
 
+// MG-394 Studio 2.0 first song (S1/simple). Precondition (not timed, not counted): the window opened on a fresh song
+// workspace, Compose workspace shown (the default). Steps: type a description (text entry), Create song (primary),
+// wait for the job, the named next action Listen (primary). Oracle: playback started, the song is a committed version
+// of the workspace and a second, read-only document on the same workspace reads the same note count.
+void Harness::s1() {
+    auto& mw = *mw_;
+    mg::gui::StudioShell* shellView = mw.studioShell();
+    mg::gui::SimpleComposePage* page = shellView ? shellView->composePage() : nullptr;
+    if (!page || !page->isVisible()) {
+        fail(QStringLiteral("Studio 2.0 Compose page not shown"));
+        return;
+    }
+    QPlainTextEdit* prompt = page->promptEdit();
+    begin("S1", {QStringLiteral("control:composePage/QPlainTextEdit:Describe your song")}, "typing", false, prompt);
+    click(prompt);
+    type(prompt, QStringLiteral("calm piano in c"));
+    QPushButton* create = page->createButton();
+    begin("S2", {QStringLiteral("control:simpleCreate")}, "button", true, create);
+    click(create);
+    if (!waitUntil([page] { return page->flow().state() != mg::shell::FlowState::Creating; }))
+        fail(QStringLiteral("compose job did not finish"));
+    if (page->flow().state() != mg::shell::FlowState::Created) fail(QStringLiteral("song not created"));
+    QPushButton* next = page->nextButton();
+    begin("S3", {QStringLiteral("control:simpleNext")}, "button", true, next);
+    if (clean(next->text()) != QStringLiteral("Listen")) fail(QStringLiteral("next action is not Listen"));
+    click(next);
+    const bool played = mw.player()->isPlaying();
+    const bool committed = mw.document()->attached() && mw.document()->revisionToken().startsWith(QStringLiteral("w1-"));
+    const int n = noteCount(mw.document()->comp());
+    int reread = -1;
+    {
+        mg::gui::StudioDocument probe;  // the window holds the project lock: this opens the head read-only
+        if (probe.attachWorkspace(tmp_->filePath(QStringLiteral("song"))).ok()) reread = noteCount(probe.comp());
+    }
+    if (!played) fail(QStringLiteral("playback did not start"));
+    if (!committed) fail(QStringLiteral("song is not a committed workspace version"));
+    if (n <= 0 || reread != n) fail(QStringLiteral("workspace head does not hold the created song"));
+    run_->evidence = QStringLiteral("%1 notes composed offline; committed as a workspace version and re-read from the workspace; "
+                                    "transport started without an audio device")
+                         .arg(n);
+}
+
 void Harness::runPlan(const QString& journey, bool novice, PlanRun& out) {
     out = PlanRun{};
     out.journey = journey;
-    out.level = novice ? QStringLiteral("novice") : QStringLiteral("experienced");
+    out.level = journey == QStringLiteral("S1") ? QStringLiteral("simple") : novice ? QStringLiteral("novice") : QStringLiteral("experienced");
     run_ = &out;
     cur_ = nullptr;
     pendingDialogs_ = 0;
@@ -865,6 +919,7 @@ void Harness::runPlan(const QString& journey, bool novice, PlanRun& out) {
     else if (journey == QStringLiteral("J4")) j4(novice);
     else if (journey == QStringLiteral("J5")) j5(novice);
     else if (journey == QStringLiteral("J6")) j6(novice);
+    else if (journey == QStringLiteral("S1")) s1();
     out.elapsedMs = timing_ ? static_cast<double>(timer_.nsecsElapsed()) / 1e6 : 0.0;
     cur_ = nullptr;
     if (!handlers_.empty()) fail(QStringLiteral("%1 expected dialog(s) never appeared").arg(handlers_.size()));
@@ -876,9 +931,12 @@ void Harness::runPlan(const QString& journey, bool novice, PlanRun& out) {
 QJsonArray Harness::runAll(int runs, const QString& only, bool* stable) {
     QJsonArray plans;
     *stable = true;
-    for (const char* j : {"J1", "J2", "J3", "J4", "J5", "J6"}) {
-        for (bool novice : {true, false}) {
-            const QString key = QStringLiteral("%1/%2").arg(QString::fromLatin1(j), novice ? QStringLiteral("novice") : QStringLiteral("experienced"));
+    const std::vector<const char*> journeys = studio2_ ? std::vector<const char*>{"S1"} : std::vector<const char*>{"J1", "J2", "J3", "J4", "J5", "J6"};
+    const std::vector<bool> levels = studio2_ ? std::vector<bool>{true} : std::vector<bool>{true, false};
+    for (const char* j : journeys) {
+        for (bool novice : levels) {
+            const QString key = QStringLiteral("%1/%2").arg(QString::fromLatin1(j), studio2_ ? QStringLiteral("simple")
+                                                                              : novice ? QStringLiteral("novice") : QStringLiteral("experienced"));
             if (!only.isEmpty() && only != key) continue;
             QJsonArray elapsed, setupMs;
             QJsonArray firstSteps;
@@ -1060,7 +1118,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("MidiGenesis UX baseline"));
     QApplication::setOrganizationName(QStringLiteral("MidiGenesis"));
-    QString planPath, jsonOut, only;
+    QString planPath, jsonOut, only, shellName;
     int runs = 3;
     const QStringList args = app.arguments();
     for (int i = 1; i < args.size(); ++i) {
@@ -1069,8 +1127,9 @@ int main(int argc, char** argv) {
         else if (args[i] == QStringLiteral("--runs") && hasValue) runs = args[++i].toInt();
         else if (args[i] == QStringLiteral("--json") && hasValue) jsonOut = args[++i];
         else if (args[i] == QStringLiteral("--only") && hasValue) only = args[++i];
+        else if (args[i] == QStringLiteral("--shell") && hasValue) shellName = args[++i];
         else {
-            std::fprintf(stderr, "ERROR usage: ux_baseline --plan PLAN.mgl [--runs N] [--json OUT] [--only J1/novice]\n");
+            std::fprintf(stderr, "ERROR usage: ux_baseline --plan PLAN.mgl [--runs N] [--json OUT] [--only J1/novice] [--shell studio2]\n");
             return 2;
         }
     }
@@ -1090,9 +1149,27 @@ int main(int argc, char** argv) {
     }
     const QString planText = QString::fromUtf8(pf.readAll()).remove(QLatin1Char('\r'));
 
+    if (!shellName.isEmpty() && shellName != QStringLiteral("studio2")) {
+        std::fprintf(stderr, "ERROR usage: --shell accepts only studio2 (the classic journeys run without it)\n");
+        return 2;
+    }
     Harness h(planText);
+    h.setStudio2(shellName == QStringLiteral("studio2"));
     bool stable = true;
     QJsonArray plans = h.runAll(runs, only, &stable);
+    if (h.studio2()) {
+        // MG-394: one summary line for CTest; the JSON goes to --json only. Automated measurement, not user research.
+        const QJsonObject p = plans.isEmpty() ? QJsonObject{} : plans.at(0).toObject();
+        const int primary = p.value("totals").toObject().value("primary").toInt(-1);
+        const QString outcome = p.value("outcome").toString(QStringLiteral("script_error"));
+        if (!jsonOut.isEmpty()) {
+            QFile f(jsonOut);
+            if (f.open(QIODevice::WriteOnly)) f.write(QJsonDocument(QJsonObject{{"tool", "ux_baseline"}, {"shell", "studio2"}, {"runs", runs}, {"plans", plans}}).toJson());
+        }
+        std::printf("first song (studio2 simple): primary=%d outcome=%s runs=%d stable=%s\n", primary, qPrintable(outcome), runs,
+                    stable ? "yes" : "no");
+        return (outcome == QStringLiteral("completed") && stable && primary >= 0 && primary <= 3) ? 0 : 1;
+    }
     QJsonArray probes = only.isEmpty() ? h.probes() : QJsonArray{};
 
 #if defined(_MSC_FULL_VER)

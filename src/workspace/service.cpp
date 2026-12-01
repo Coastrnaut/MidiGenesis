@@ -98,6 +98,163 @@ std::set<std::string> lockKeys(const orch::LockSummary& l) {
 
 Result<RevisionId> parseRevision(std::string_view text) { return RevisionId::parse(text); }
 
+std::string_view actorKindName(ActorKind k) {
+    switch (k) {
+        case ActorKind::User: return "user";
+        case ActorKind::Agent: return "agent";
+        case ActorKind::System: return "system";
+    }
+    return "user";
+}
+
+// ---------------- MG-379 durable undo/redo stacks ----------------
+// Each version's commit record carries "history": the undo and redo stack tops after it (references to the versions
+// that pushed those nodes) and the node it pushed itself ({"value","next","depth"}). Nodes are immutable and shared, so
+// a stack is a persistent linked list and any head's state is read with a constant number of lookups.
+struct UndoNode {
+    RevisionId value;
+    std::optional<RevisionId> next;
+    std::uint64_t depth = 0;
+};
+struct UndoHistory {
+    std::optional<RevisionId> undo, redo;
+    std::optional<UndoNode> push;
+};
+
+std::optional<RevisionId> optRevision(const Json& j) {
+    if (!j.isString()) return std::nullopt;
+    auto r = RevisionId::parse(j.asString());
+    if (!r.ok()) return std::nullopt;
+    return r.value();
+}
+
+// The single commit record of a version, or nothing (the initial version). Several records: ws.service.metadata.
+Result<std::optional<Json>> commitRecord(StoreReader& rd, const RevisionId& id) {
+    using R = Result<std::optional<Json>>;
+    auto events = rd.eventsFor(id.str());
+    if (!events.ok()) return events.error();
+    std::optional<Json> out;
+    for (const auto& e : events.value()) {
+        if (e.kind != "revision.committed") continue;
+        if (out) return R::fail("ws.service.metadata", "several commit records for " + id.str());
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject()) return R::fail("ws.service.metadata", "unreadable commit record for " + id.str());
+        out = std::move(j).take();
+    }
+    return R(std::move(out));
+}
+
+Result<UndoHistory> historyOf(StoreReader& rd, const RevisionId& id) {
+    using R = Result<UndoHistory>;
+    auto rec = commitRecord(rd, id);
+    if (!rec.ok()) return rec.error();
+    UndoHistory h;
+    if (!rec.value() || !(*rec.value())["history"].isObject()) return h;  // initial version or saved before MG-379
+    const Json& hj = (*rec.value())["history"];
+    h.undo = optRevision(hj["undo"]);
+    h.redo = optRevision(hj["redo"]);
+    if (hj["push"].isObject()) {
+        auto v = optRevision(hj["push"]["value"]);
+        const auto depth = hj["push"]["depth"].asInt(0);
+        if (!v || depth < 1) return R::fail("ws.service.metadata", "damaged undo record of " + id.str());
+        h.push = UndoNode{*v, optRevision(hj["push"]["next"]), static_cast<std::uint64_t>(depth)};
+    }
+    return h;
+}
+
+Result<UndoNode> undoNodeOf(StoreReader& rd, const RevisionId& creator) {
+    auto h = historyOf(rd, creator);
+    if (!h.ok()) return h.error();
+    if (!h->push) return Result<UndoNode>::fail("ws.service.metadata", "undo record of " + creator.str() + " is missing");
+    return *h->push;
+}
+
+// The history a branch sees at its head: empty at the fork point (the head was committed on another branch).
+Result<UndoHistory> branchHistory(StoreReader& rd, const BranchRecord& b, const RevisionRecord& head) {
+    if (head.branch != b.id) return UndoHistory{};
+    return historyOf(rd, head.id);
+}
+
+Result<std::uint64_t> depthOf(StoreReader& rd, const std::optional<RevisionId>& ref) {
+    if (!ref) return std::uint64_t{0};
+    auto n = undoNodeOf(rd, *ref);
+    if (!n.ok()) return n.error();
+    return n->depth;
+}
+
+Json refJson(const std::optional<RevisionId>& r) { return r ? Json(r->str()) : Json(); }
+
+// ---------------- MG-380 named versions ----------------
+std::string asciiLower(std::string s) {
+    for (auto& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
+bool validUtf8(std::string_view s) {
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        std::size_t len = 0;
+        std::uint32_t cp = 0;
+        if (c < 0x80) {
+            ++i;
+            continue;
+        } else if ((c & 0xE0) == 0xC0) {
+            len = 2;
+            cp = c & 0x1F;
+        } else if ((c & 0xF0) == 0xE0) {
+            len = 3;
+            cp = c & 0x0F;
+        } else if ((c & 0xF8) == 0xF0) {
+            len = 4;
+            cp = c & 0x07;
+        } else {
+            return false;
+        }
+        if (i + len > s.size()) return false;
+        for (std::size_t k = 1; k < len; ++k) {
+            const auto cc = static_cast<unsigned char>(s[i + k]);
+            if ((cc & 0xC0) != 0x80) return false;
+            cp = (cp << 6) | (cc & 0x3F);
+        }
+        if ((len == 2 && cp < 0x80) || (len == 3 && cp < 0x800) || (len == 4 && (cp < 0x10000 || cp > 0x10FFFF)) ||
+            (cp >= 0xD800 && cp <= 0xDFFF))
+            return false;
+        i += len;
+    }
+    return true;
+}
+
+// Active names of one snapshot: fold of the naming events in order.
+Result<std::vector<NamedVersion>> activeNames(StoreReader& rd, const WorkspaceId& workspace) {
+    using R = Result<std::vector<NamedVersion>>;
+    auto events = rd.eventsFor(workspace.str());
+    if (!events.ok()) return events.error();
+    std::vector<NamedVersion> out;
+    for (const auto& e : events.value()) {
+        if (e.kind != "version.named" && e.kind != "version.unnamed") continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject()) return R::fail("ws.service.metadata", "unreadable naming record " + e.id.str());
+        const std::string name = j.value()["name"].asString();
+        const std::string key = asciiLower(name);
+        auto it = std::find_if(out.begin(), out.end(), [&](const NamedVersion& n) { return asciiLower(n.name) == key; });
+        if (e.kind == "version.unnamed") {
+            if (it != out.end()) out.erase(it);
+            continue;
+        }
+        auto rev = RevisionId::parse(j.value()["revision"].asString());
+        if (!rev.ok()) return R::fail("ws.service.metadata", "naming record " + e.id.str() + " names no version");
+        if (it != out.end()) out.erase(it);  // never written by the service (it refuses reuse); latest wins if damaged
+        out.push_back({name, rev.value(), j.value()["envelope_hash"].asString(), j.value()["actor"].asString(), e.createdAt, e.id});
+    }
+    return out;
+}
+
+bool startsWithKeyPrefix(std::string_view s) {
+    return s.size() >= 3 && (s[0] == 's' || s[0] == 'S') && (s[1] == 'k' || s[1] == 'K') && s[2] == '-';
+}
+
 }  // namespace
 
 std::string Actor::label() const {
@@ -132,11 +289,30 @@ std::optional<ChangeKind> changeKindFromName(std::string_view name) {
     return std::nullopt;
 }
 
+Status validateProviderRef(const ProviderRef& p) {
+    auto bad = [](std::string m) { return Status::fail("ws.service.provider", std::move(m)); };
+    if (p.profile.empty() || p.profile.size() > kMaxProviderProfileBytes) return bad("provider profile must be 1..64 characters");
+    for (char c : p.profile)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == ':' || c == '-'))
+            return bad("provider profile allows letters, digits and . _ : - only");
+    if (p.model.empty() || p.model.size() > kMaxProviderModelBytes) return bad("model label must be 1..128 characters");
+    for (char c : p.model) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u <= 0x20 || u >= 0x7f || c == '@' || c == '\\') return bad("model label allows printable ASCII without spaces, @ or backslash");
+    }
+    if (startsWithKeyPrefix(p.profile) || startsWithKeyPrefix(p.model)) return bad("provider labels must not look like keys");
+    return okStatus();
+}
+
 struct WorkspaceService::Prepared {
     BranchRecord branch;
     RevisionRecord head;
     EncodedEnvelope encoded;
     bool noop = false;
+    // MG-379: the node this version pushes and the stack tops after it (self = the new version).
+    UndoNode push;
+    std::optional<RevisionId> undoTop, redoTop;
+    bool undoSelf = false, redoSelf = false;
 };
 
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
@@ -267,6 +443,13 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     } else if (!req.mergeParents.empty()) {
         return R::fail("ws.service.merge", "additional parents are only allowed for kind merge");
     }
+    if (req.provider) {
+        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval)
+            return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
+        if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
+    }
+    if (req.restoreTarget && !isRestoreKind(req.kind))
+        return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
     auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
     if (!encoded.ok()) return encoded.error();
 
@@ -314,8 +497,47 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (!r.ok()) return r.error();
         if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
     }
+    if (req.restoreTarget) {
+        auto t = rd.revision(*req.restoreTarget);
+        if (!t.ok()) return t.error();
+        if (!t.value()) return R::fail("ws.service.revision", "no revision " + req.restoreTarget->str());
+        if (t.value()->envelopeHash != encoded->envelope.hash)
+            return R::fail("ws.service.restore", "the proposed content differs from the restored version");
+    }
+    // MG-379: durable undo/redo. Undo and redo must restore exactly the current top of their stack.
+    const bool undoKind = req.kind == ChangeKind::Undo || req.kind == ChangeKind::Redo;
+    auto hist = branchHistory(rd, branch.value(), head.value());
+    // A damaged undo record never blocks ordinary changes: they start fresh stacks; undo/redo are refused.
+    if (!hist.ok() && (undoKind || hist.error().code != "ws.service.metadata")) return hist.error();
+    if (!hist.ok()) hist = UndoHistory{};
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
     out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
+    if (undoKind) {
+        const bool undo = req.kind == ChangeKind::Undo;
+        const auto& top = undo ? hist->undo : hist->redo;
+        if (!top) return R::fail("ws.service.undo", undo ? "nothing to undo on this branch" : "nothing to redo on this branch");
+        auto node = undoNodeOf(rd, *top);
+        if (!node.ok()) return node.error();
+        if (!req.restoreTarget || *req.restoreTarget != node->value)
+            return R::fail("ws.service.undo", std::string(undo ? "undo" : "redo") + " restores " + node->value.str() + " only");
+        const auto& other = undo ? hist->redo : hist->undo;
+        auto d = depthOf(rd, other);
+        if (!d.ok()) return d.error();
+        out.push = UndoNode{head->id, other, d.value() + 1};
+        if (undo) {
+            out.undoTop = node->next;
+            out.redoSelf = true;
+        } else {
+            out.redoTop = node->next;
+            out.undoSelf = true;
+        }
+    } else {
+        auto d = depthOf(rd, hist->undo);
+        if (!d.ok() && d.error().code != "ws.service.metadata") return d.error();
+        if (d.ok()) out.push = UndoNode{head->id, hist->undo, d.value() + 1};
+        else out.push = UndoNode{head->id, std::nullopt, 1};  // damaged stack below: start fresh
+        out.undoSelf = true;
+    }
     return out;
 }
 
@@ -382,10 +604,38 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
         if (d.proposal)
             if (auto s = w.setProposalStatus(*d.proposal, ProposalStatus::Pending, ProposalStatus::Approved, t); !s.ok()) return s.error();
     }
+    // MG-379 undo/redo stacks after this version.
+    Json historyJson = Json::object();
+    historyJson["undo"] = p->undoSelf ? Json(r.id.str()) : refJson(p->undoTop);
+    historyJson["redo"] = p->redoSelf ? Json(r.id.str()) : refJson(p->redoTop);
+    Json pushJson = Json::object();
+    pushJson["value"] = Json(p->push.value.str());
+    pushJson["next"] = refJson(p->push.next);
+    pushJson["depth"] = Json(p->push.depth);
+    historyJson["push"] = pushJson;
+    // MG-378 metadata, recorded with the version in the same transaction.
+    Json merged = Json::array();
+    for (const auto& m : request.mergeParents) merged.push(Json(m.str()));
+    Json provider;
+    if (request.provider) {
+        provider = Json::object();
+        provider["profile"] = Json(request.provider->profile);
+        provider["model"] = Json(request.provider->model);
+    }
     std::string payload = eventPayload(caller, {{"branch", Json(p->branch.id.str())},
                                                 {"kind", Json(std::string(changeKindName(request.kind)))},
                                                 {"revision", Json(r.id.str())},
-                                                {"sequence", Json(r.sequence)}});
+                                                {"sequence", Json(r.sequence)},
+                                                {"meta", Json(1)},
+                                                {"author_type", Json(std::string(actorKindName(caller.kind)))},
+                                                {"role", Json(caller.kind == ActorKind::Agent ? caller.role : std::string())},
+                                                {"base_revision", Json(p->head.id.str())},
+                                                {"base_hash", Json(p->head.envelopeHash)},
+                                                {"result_hash", Json(r.envelopeHash)},
+                                                {"merge_parents", merged},
+                                                {"target", request.restoreTarget ? Json(request.restoreTarget->str()) : Json()},
+                                                {"provider", provider},
+                                                {"history", historyJson}});
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
@@ -411,10 +661,25 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
     req.kind = kind;
     req.reason = std::move(reason);
     req.scope = "restore " + t->revision.id.str();
+    req.restoreTarget = t->revision.id;
     return commit(req, caller);
 }
 
 Result<BranchRecord> WorkspaceService::createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller) {
+    return branchAt(std::move(name), kind, from, std::nullopt, caller);
+}
+
+Result<BranchRecord> WorkspaceService::createBranchFromVersion(std::string name, BranchKind kind, std::string_view versionName,
+                                                               const Actor& caller) {
+    auto v = findVersionName(versionName);
+    if (!v.ok()) return v.error();
+    return branchAt(std::move(name), kind, v->revision.str(), v.value(), caller);
+}
+
+// MG-381: one branch record and one event in one transaction; nothing existing changes. The source version's content is
+// verified (decoded through the verified blob store) before the branch is created, and the new branch shares it.
+Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kind, std::string_view from,
+                                                const std::optional<NamedVersion>& version, const Actor& caller) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (auto s = checkActor(caller); !s.ok()) return s.error();
@@ -426,32 +691,49 @@ Result<BranchRecord> WorkspaceService::createBranch(std::string name, BranchKind
     if (!id.ok()) return id.error();
     if (!evtId.ok()) return evtId.error();
     auto tx = store_->write();
-    if (!tx.ok()) return tx.error();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
     auto& w = *tx.value();
     auto all = w.branches();
     if (!all.ok()) return all.error();
+    const std::string key = asciiLower(name);
     for (const auto& b : all.value())
-        if (b.name == name) return R::fail("ws.service.name", "a branch named '" + name + "' already exists");
-    RevisionId start;
+        if (asciiLower(b.name) == key) return R::fail("ws.service.name", "a branch named '" + b.name + "' already exists");
+    RevisionRecord start;
+    std::optional<BranchRecord> sourceBranch;
     if (from.substr(0, 4) == "rev_") {
         auto rid = parseRevision(from);
         if (!rid.ok()) return rid.error();
         auto r = findRevision(w, rid.value());
         if (!r.ok()) return r.error();
-        start = r->id;
+        start = r.value();
     } else {
         auto b = findBranch(w, from);
         if (!b.ok()) return b.error();
         auto h = headOf(w, b.value());
         if (!h.ok()) return h.error();
-        start = h->id;
+        start = h.value();
+        sourceBranch = b.value();
     }
+    if (version && version->envelopeHash != start.envelopeHash)
+        return R::fail("ws.version.content", "version '" + version->name + "' no longer has the content it was named with");
+    // Never branch from content that cannot be verified.
+    if (auto env = loadEnvelope(w, start); !env.ok()) return env.error();
     const UtcTime t = now();
-    BranchRecord rec{id.value(), std::move(name), kind, start, start, false, t};
+    BranchRecord rec{id.value(), std::move(name), kind, start.id, start.id, false, t};
     if (auto s = w.insertBranch(rec); !s.ok()) return s.error();
+    Json source = Json::object();
+    if (sourceBranch) {
+        source["branch"] = Json(sourceBranch->id.str());
+        source["token"] = Json(tokenOf(start).str());
+    }
+    if (version) source["version_name"] = Json(version->name);
     EventRecord ev{evtId.value(), "branch.created", rec.id.str(),
-                   eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(start.str())},
-                                         {"kind", Json(std::string(branchKindName(kind)))}}),
+                   eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(start.id.str())},
+                                         {"kind", Json(std::string(branchKindName(kind)))},
+                                         {"envelope_hash", Json(start.envelopeHash)}, {"source", source}}),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
@@ -524,6 +806,228 @@ Result<std::optional<CheckpointInfo>> WorkspaceService::latestCheckpoint(std::st
         info.draft = d.value();
     }
     return R(std::optional<CheckpointInfo>(std::move(info)));
+}
+
+Result<RevisionGraph> WorkspaceService::graph() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return RevisionGraph::load(*rd.value());
+}
+
+Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return verifyRevisionGraph(*rd.value(), content);
+}
+
+Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view revision) {
+    using R = Result<RevisionMetadata>;
+    auto id = parseRevision(revision);
+    if (!id.ok()) return R::fail("ws.service.revision", "malformed revision id");
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto& reader = *rd.value();
+    auto rec = findRevision(reader, id.value());
+    if (!rec.ok()) return rec.error();
+    const RevisionRecord& r = rec.value();
+    auto mismatch = [&](const std::string& what) { return R::fail("ws.service.metadata", "metadata of " + r.id.str() + ": " + what); };
+    RevisionMetadata m;
+    m.revision = r.id;
+    m.sequence = r.sequence;
+    m.branch = r.branch;
+    m.author = r.author;
+    m.rationale = r.reason;
+    m.scope = r.scope;
+    m.createdAt = r.createdAt;
+    m.resultHash = r.envelopeHash;
+    if (r.author == "user") m.authorType = ActorKind::User;
+    else if (r.author == "system") m.authorType = ActorKind::System;
+    else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
+        m.authorType = ActorKind::Agent;
+        m.role = r.author.substr(6);
+    } else {
+        return mismatch("unknown author '" + r.author + "'");
+    }
+    if (!r.parents.empty()) {
+        auto base = findRevision(reader, r.parents.front());
+        if (!base.ok()) return base.error();
+        m.baseRevision = base->id;
+        m.baseHash = base->envelopeHash;
+        m.mergeParents.assign(r.parents.begin() + 1, r.parents.end());
+    }
+    auto events = reader.eventsFor(r.id.str());
+    if (!events.ok()) return events.error();
+    std::vector<const EventRecord*> commits;
+    for (const auto& e : events.value())
+        if (e.kind == "revision.committed") commits.push_back(&e);
+    if (commits.size() > 1) return mismatch("several commit records");
+    if (commits.empty()) {
+        if (!r.parents.empty()) return mismatch("no commit record");
+        m.operation = "create";  // the initial version is written with workspace.created
+        return m;
+    }
+    auto j = Json::parse(commits.front()->payload);
+    if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
+    const Json& p = j.value();
+    m.operation = p["kind"].asString();
+    if (!changeKindFromName(m.operation)) return mismatch("unknown operation '" + m.operation + "'");
+    if (p["actor"].asString() != r.author) return mismatch("author differs");
+    if (p.contains("branch") && p["branch"].asString() != r.branch.str()) return mismatch("branch differs");
+    if (!p.contains("meta")) {
+        m.recorded = false;  // saved before MG-378: derived from the record and the recorded operation
+        return m;
+    }
+    m.recorded = true;
+    if (p["author_type"].asString() != actorKindName(m.authorType) || p["role"].asString() != m.role) return mismatch("author type differs");
+    if (!m.baseRevision || p["base_revision"].asString() != m.baseRevision->str()) return mismatch("base revision differs");
+    if (p["base_hash"].asString() != *m.baseHash) return mismatch("base hash differs");
+    if (p["result_hash"].asString() != r.envelopeHash) return mismatch("result hash differs");
+    const Json& merged = p["merge_parents"];
+    if (!merged.isArray() || merged.size() != m.mergeParents.size()) return mismatch("merge parents differ");
+    for (std::size_t i = 0; i < m.mergeParents.size(); ++i)
+        if (merged.asArray()[i].asString() != m.mergeParents[i].str()) return mismatch("merge parents differ");
+    if (p["target"].isString()) {
+        auto t = parseRevision(p["target"].asString());
+        if (!t.ok()) return mismatch("malformed target");
+        m.target = t.value();
+    }
+    if (p["provider"].isObject()) {
+        ProviderRef pr{p["provider"]["profile"].asString(), p["provider"]["model"].asString()};
+        if (!validateProviderRef(pr).ok()) return mismatch("invalid provider labels");
+        m.provider = std::move(pr);
+    }
+    return m;
+}
+
+Result<UndoState> WorkspaceService::undoState(std::string_view branch) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto& reader = *rd.value();
+    auto b = findBranch(reader, branch);
+    if (!b.ok()) return b.error();
+    auto head = headOf(reader, b.value());
+    if (!head.ok()) return head.error();
+    auto hist = branchHistory(reader, b.value(), head.value());
+    if (!hist.ok()) return hist.error();
+    UndoState st;
+    if (hist->undo) {
+        auto n = undoNodeOf(reader, *hist->undo);
+        if (!n.ok()) return n.error();
+        st.undoTarget = n->value;
+        st.undoDepth = static_cast<std::size_t>(n->depth);
+    }
+    if (hist->redo) {
+        auto n = undoNodeOf(reader, *hist->redo);
+        if (!n.ok()) return n.error();
+        st.redoTarget = n->value;
+        st.redoDepth = static_cast<std::size_t>(n->depth);
+    }
+    return st;
+}
+
+Result<std::string> normalizeVersionName(std::string_view name) {
+    using R = Result<std::string>;
+    std::size_t b = 0, e = name.size();
+    while (b < e && name[b] == ' ') ++b;
+    while (e > b && name[e - 1] == ' ') --e;
+    std::string out(name.substr(b, e - b));
+    if (out.empty() || out.size() > kMaxVersionNameBytes) return R::fail("ws.version.name", "version names are 1..128 bytes");
+    if (hasControl(out)) return R::fail("ws.version.name", "version names cannot contain control characters");
+    if (!validUtf8(out)) return R::fail("ws.version.name", "version names must be valid UTF-8");
+    return out;
+}
+
+Result<NamedVersion> WorkspaceService::nameVersion(std::string_view revision, std::string_view name, const Actor& caller) {
+    using R = Result<NamedVersion>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (caller.kind != ActorKind::User) return R::fail("ws.service.not_permitted", "only the person names versions");
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto rid = parseRevision(revision);
+    if (!rid.ok()) return R::fail("ws.service.revision", "malformed revision id");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = findRevision(w, rid.value());
+    if (!rec.ok()) return rec.error();
+    // Uniqueness is decided inside the single write transaction (a concurrent naming is serialized behind it).
+    auto active = activeNames(w, info_.id);
+    if (!active.ok()) return active.error();
+    const std::string key = asciiLower(clean.value());
+    for (const auto& n : active.value())
+        if (asciiLower(n.name) == key)
+            return R::fail("ws.version.exists", "the name '" + n.name + "' already names " + n.revision.str() + "; remove it first");
+    NamedVersion out{clean.value(), rec->id, rec->envelopeHash, caller.label(), now(), evtId.value()};
+    Json j = Json::object();
+    j["actor"] = Json(out.author);
+    j["name"] = Json(out.name);
+    j["revision"] = Json(out.revision.str());
+    j["envelope_hash"] = Json(out.envelopeHash);
+    EventRecord ev{out.event, "version.named", info_.id.str(), j.dump(), out.createdAt};
+    if (auto st = w.appendEvent(ev); !st.ok()) return st.error();
+    if (auto st = w.commit(); !st.ok()) return st.error();
+    return out;
+}
+
+Status WorkspaceService::removeVersionName(std::string_view name, const Actor& caller) {
+    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+    if (caller.kind != ActorKind::User) return Status::fail("ws.service.not_permitted", "only the person removes version names");
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return Status::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto active = activeNames(w, info_.id);
+    if (!active.ok()) return active.error();
+    const std::string key = asciiLower(clean.value());
+    auto it = std::find_if(active->begin(), active->end(), [&](const NamedVersion& n) { return asciiLower(n.name) == key; });
+    if (it == active->end()) return Status::fail("ws.version.unknown", "no version is named '" + clean.value() + "'");
+    Json j = Json::object();
+    j["actor"] = Json(caller.label());
+    j["name"] = Json(it->name);
+    j["revision"] = Json(it->revision.str());
+    EventRecord ev{evtId.value(), "version.unnamed", info_.id.str(), j.dump(), now()};
+    if (auto st = w.appendEvent(ev); !st.ok()) return st.error();
+    return w.commit();
+}
+
+Result<std::vector<NamedVersion>> WorkspaceService::namedVersions() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return activeNames(*rd.value(), info_.id);
+}
+
+Result<NamedVersion> WorkspaceService::findVersionName(std::string_view name) {
+    using R = Result<NamedVersion>;
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto all = namedVersions();
+    if (!all.ok()) return all.error();
+    const std::string key = asciiLower(clean.value());
+    for (const auto& n : all.value())
+        if (asciiLower(n.name) == key) return n;
+    return R::fail("ws.version.unknown", "no version is named '" + clean.value() + "'");
+}
+
+Result<Snapshot> WorkspaceService::snapshotNamed(std::string_view name) {
+    using R = Result<Snapshot>;
+    auto n = findVersionName(name);
+    if (!n.ok()) return n.error();
+    auto snap = snapshotAt(n->revision.str());
+    if (!snap.ok()) return snap.error();
+    if (snap->revision.envelopeHash != n->envelopeHash)
+        return R::fail("ws.version.content", "version '" + n->name + "' no longer has the content it was named with");
+    return snap;
 }
 
 }  // namespace mg::ws
