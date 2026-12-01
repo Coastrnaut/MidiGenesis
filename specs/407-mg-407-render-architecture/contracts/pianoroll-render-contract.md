@@ -58,6 +58,11 @@ struct RenderBackend {
 Layers in order: Background, Grid, Ghost (visible non-active layers, back to front), Active, Selection, Overlay,
 Label. Every coordinate lies in [-64, extent + 64]; rectangles are clipped, empty ones dropped.
 
+Amendment (MG-411, 2026-11-30): in the Ghost and Active layers batches are merged only within one track's run (each
+track starts a new run), so stacking follows layer order even when two tracks share a style; one batch per
+(layer, kind, style) holds per run. The command log format is unchanged. Note identity over a draw list:
+specs/411-mg-411-multi-track-renderer/contracts/multitrack-render-contract.md.
+
 ## Qt raster backend (mg_gui)
 
 ```cpp

@@ -53,6 +53,10 @@ public:
         return true;
     }
 
+    // MG-411: start a new merge run (per track in the note layers) so stacking follows layer order even when two
+    // tracks share a style.
+    void barrier() { firstOfLayer_ = dl_.batches.size(); }
+
     void text(DrawLayer layer, const DrawStyle& s, TextCmd t) { batch(layer, CmdKind::Texts, s).texts.push_back(std::move(t)); }
 
     void vline(DrawLayer layer, const DrawStyle& s, std::int64_t x) {
@@ -131,6 +135,7 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     auto drawLayer = [&](const LayerView& lv, bool active) {
         const TrackItems* t = scene.track(lv.trackId);
         if (!t || !lv.visible || t->items.empty()) return;
+        b.barrier();
         idx.clear();
         t->query(ticks, pitches, idx);
         const Rgba base = theme.trackColor ? theme.trackColor(lv.trackId) : theme.text;
@@ -162,6 +167,37 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     for (const auto& [r, id] : selRects) b.rect(DrawLayer::Selection, selStyle, r, id);
     for (auto& l : labels) b.text(DrawLayer::Label, {l.ink, l.ink, FillPattern::Solid, Outline::None}, std::move(l.cmd));
     return dl;
+}
+
+std::vector<DrawnNote> drawnNotes(const DrawList& list, const Scene& scene) {
+    std::vector<DrawnNote> out;
+    for (const auto& b : list.batches) {
+        if (b.kind != CmdKind::Rects || (b.layer != DrawLayer::Ghost && b.layer != DrawLayer::Active)) continue;
+        for (const auto& r : b.rects) {
+            if (r.noteId == 0) continue;
+            const NoteItem* n = scene.findNote(r.noteId);
+            out.push_back({std::uint32_t(out.size()), b.layer, n ? n->trackId : 0, r.noteId, r.x, r.y, r.w, r.h});
+        }
+    }
+    return out;
+}
+
+std::optional<DrawnNote> topDrawnNoteAt(const std::vector<DrawnNote>& notes, std::int64_t x, std::int64_t y) {
+    for (auto it = notes.rbegin(); it != notes.rend(); ++it)
+        if (it->contains(x, y)) return *it;
+    return std::nullopt;
+}
+
+std::string drawnNotesText(const DrawList& list, const Scene& scene, StableId active) {
+    std::string s = "mg.drawnNotes v1 " + std::to_string(list.width) + "x" + std::to_string(list.height) +
+                    " active=" + std::to_string(active) + "\n";
+    for (const auto& d : drawnNotes(list, scene)) {
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "%u %c t%llu n%llu %d %d %d %d\n", d.paintIndex, d.layer == DrawLayer::Active ? 'A' : 'G',
+                      static_cast<unsigned long long>(d.trackId), static_cast<unsigned long long>(d.noteId), d.x, d.y, d.w, d.h);
+        s += buf;
+    }
+    return s;
 }
 
 void execute(const DrawList& list, RenderBackend& backend) {

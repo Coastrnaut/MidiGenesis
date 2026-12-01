@@ -4,6 +4,7 @@
 // The Qt raster backend (src/gui/pianoroll_raster.h) and a future accelerated backend execute the same list.
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -97,6 +98,23 @@ inline Rgba blendOver(Rgba over, Rgba under) {
 // Bar/beat grid source; when null only background rows are drawn.
 DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
                        const TimeMap* timeMap = nullptr, const std::vector<StableId>& selectedNotes = {});
+
+// MG-411 note identity over a draw list. Every note rectangle of the Ghost and Active layers in paint order, with the
+// owning track from the scene (0 if the scene does not know the note).
+struct DrawnNote {
+    std::uint32_t paintIndex = 0;
+    DrawLayer layer = DrawLayer::Ghost;  // Ghost (context) or Active
+    StableId trackId = 0;
+    StableId noteId = 0;
+    std::int32_t x = 0, y = 0, w = 0, h = 0;
+    bool contains(std::int64_t px, std::int64_t py) const { return px >= x && px < x + w && py >= y && py < y + h; }
+    bool operator==(const DrawnNote&) const = default;
+};
+std::vector<DrawnNote> drawnNotes(const DrawList& list, const Scene& scene);
+// Front-most drawn note covering pixel (x, y) (half-open rectangles), or nullopt.
+std::optional<DrawnNote> topDrawnNoteAt(const std::vector<DrawnNote>& notes, std::int64_t x, std::int64_t y);
+// Canonical fixture text: "mg.drawnNotes v1 <w>x<h> active=<id>\n" then "<i> <G|A> t<track> n<note> <x> <y> <w> <h>\n".
+std::string drawnNotesText(const DrawList& list, const Scene& scene, StableId active);
 
 class RenderBackend {
 public:

@@ -114,6 +114,16 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
     update();
 }
 
+void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
+    order_ = model.renderOrder();
+    update();
+}
+
+void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
+    theme_ = makeRenderTheme(palette, theme, layers);
+    update();
+}
+
 DrawList LayeredRollWidget::currentDrawList() const {
     if (!scene_) {
         static const Scene empty = Scene::build(Composition{}).value();
