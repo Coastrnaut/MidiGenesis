@@ -25,6 +25,12 @@ target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
 mg_apply_flags(orchestration_tasks_check)
 add_test(NAME core.orchestration_tasks COMMAND orchestration_tasks_check)
 set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
+# MG-361: per-role MCP tool sets and role context (links mg_mcp; every preset incl. core-only).
+add_executable(role_tools_check core_standalone/role_tools_check.cpp)
+target_link_libraries(role_tools_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_check)
+add_test(NAME core.role_tools COMMAND role_tools_check)
+set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
