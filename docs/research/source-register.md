@@ -2290,7 +2290,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
-- Informs: MG-409, MG-411
+- Informs: MG-409, MG-411, MG-412
 
 **S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
 
@@ -2315,6 +2315,18 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Test: core.pianoroll_multitrack (every visible track drawn with identity; layer order); MG-414 scope summary counts notes per track.
 - Decision: The layered roll draws all visible tracks together with track identity recoverable for every drawn note; bulk edits show the number of notes and tracks in scope (MG-414).
 - Informs: MG-411
+
+**S500** Image-Line Software (2026 (FL Studio online manual, current)). *FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu, Editable ghosts option)*. FL Studio Online Manual (official). No DOI; <https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-412).).
+
+- Claim (Sections 'Piano roll Controls', 'Using the Piano roll', 'Ghost Notes', 'Ghost Note Menu (Icon)'): The piano roll shows ghost notes from other channels of the pattern and from overlapping pattern clips; in-pattern ghosts are drawn as solid blocks and out-of-pattern ghosts as open blocks; a toolbar control chooses which channels, tracks or clips show ghosts (show all/none); a dedicated gesture on a ghost note switches to the channel that owns it; an 'Editable ghosts' option, off unless chosen, lets ghost notes be edited like normal notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied; the editable-ghosts option is a counter-example to our focus rule and is recorded as a rejected alternative.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Context notes from other tracks help orientation, but editing them should require an explicit choice; a quick way to identify (and switch to) a ghost's track reduces mode errors.
+- Alternatives: Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).
+- Test: core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.
+- Decision: Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.
+- Informs: MG-412
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -2512,6 +2524,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-409 | S426 |
 | MG-410 | S427, S388, S390, S391 |
 | MG-411 | S501, S426 |
+| MG-412 | S500, S426 |
 
 ## Excluded candidates (not counted)
 

@@ -24,7 +24,8 @@ struct Rgba {
 
 enum class FillPattern : std::uint8_t { Solid, Diagonal, Dots, CrossHatch };
 enum class Outline : std::uint8_t { None, Thin, Thick, Dashed };
-enum class DrawLayer : std::uint8_t { Background, Grid, Ghost, Active, Selection, Overlay, Label };
+// MG-412: GhostEdge holds the outlines of ghost notes, drawn after every ghost fill and before the active layer.
+enum class DrawLayer : std::uint8_t { Background, Grid, Ghost, GhostEdge, Active, Selection, Overlay, Label };
 enum class CmdKind : std::uint8_t { Rects, Lines, Texts };
 
 struct DrawStyle {
@@ -77,6 +78,7 @@ struct RenderTheme {
     Rgba text{27, 27, 31, 255};
     Rgba selection{11, 87, 208, 255};
     std::uint8_t ghostAlpha = 96;
+    bool dimGhosts = true;  // MG-412: false draws ghost fills opaque (context cues unchanged)
     std::function<Rgba(StableId trackId)> trackColor;  // required for note layers
     // Optional per-note style hook (MG-410: patterns, outlines, state cues). Receives the base style.
     std::function<DrawStyle(const NoteItem&, bool active, DrawStyle base)> noteStyle;
@@ -86,6 +88,10 @@ struct RenderTheme {
     int labelMinWidth = 24;
     int labelMinRowHeight = 8;
 };
+
+// MG-412: ghost fill opacity: dimGhosts ? max(ghostAlpha, kGhostAlphaFloor) : 255.
+inline constexpr std::uint8_t kGhostAlphaFloor = 48;
+std::uint8_t effectiveGhostAlpha(const RenderTheme& theme);
 
 // Source-over composite of `over` (using its alpha) onto an opaque `under`; result is opaque.
 inline Rgba blendOver(Rgba over, Rgba under) {

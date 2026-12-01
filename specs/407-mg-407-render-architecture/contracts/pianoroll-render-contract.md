@@ -63,6 +63,11 @@ track starts a new run), so stacking follows layer order even when two tracks sh
 (layer, kind, style) holds per run. The command log format is unchanged. Note identity over a draw list:
 specs/411-mg-411-multi-track-renderer/contracts/multitrack-render-contract.md.
 
+Amendment (MG-412, 2026-11-30): layers are Background, Grid, Ghost, GhostEdge, Active, Selection, Overlay, Label.
+Ghost fills carry no outline; each ghost's outline is drawn in GhostEdge after all ghost fills (same order, per-track
+runs). `RenderTheme::dimGhosts` and `kGhostAlphaFloor` set the ghost opacity. Hit policy `Inspect` and
+`HitCandidate::context`: specs/412-mg-412-ghost-notes/contracts/ghost-contract.md.
+
 ## Qt raster backend (mg_gui)
 
 ```cpp

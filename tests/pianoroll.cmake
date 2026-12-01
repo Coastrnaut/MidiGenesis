@@ -44,3 +44,11 @@ target_link_libraries(pianoroll_multitrack_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_multitrack_check)
 add_test(NAME core.pianoroll_multitrack COMMAND pianoroll_multitrack_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/multitrack_drawn_notes.txt")
 set_tests_properties(core.pianoroll_multitrack PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multitrack_check: OK" TIMEOUT 300)
+
+# MG-412: ghost notes - focus hit tests never return editable ghosts (random property test), inspection marks context,
+# ghost outline pass after all ghost fills, optional dimming with a visibility floor, cues unchanged.
+add_executable(pianoroll_ghosts_check core_standalone/pianoroll_ghosts_check.cpp)
+target_link_libraries(pianoroll_ghosts_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_ghosts_check)
+add_test(NAME core.pianoroll_ghosts COMMAND pianoroll_ghosts_check)
+set_tests_properties(core.pianoroll_ghosts PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_ghosts_check: OK" TIMEOUT 300)
