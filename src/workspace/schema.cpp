@@ -19,6 +19,10 @@ extern const char kSchema0003[];
 extern const std::size_t kSchema0003Size;
 extern const char kSchema0004[];
 extern const std::size_t kSchema0004Size;
+extern const char kSchema0005[];  // MG-340
+extern const std::size_t kSchema0005Size;
+extern const char kSchema0006[];  // MG-340/MG-485 integration
+extern const std::size_t kSchema0006Size;
 }  // namespace detail
 
 namespace {
@@ -31,6 +35,10 @@ constexpr std::string_view kSchema0002Sha256 = "5aa27547ec9131a28f991029f591281e
 constexpr std::string_view kSchema0004Sha256 = "5df1bd8e8227b0c185b3211564ee37a9fdb8c5a2f97e30de14ccd6506b0a2dc4";
 // Pinned SHA-256 of 0003_provider_audit.sql (MG-490, LF line endings).
 constexpr std::string_view kSchema0003Sha256 = "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9";
+// Pinned SHA-256 of 0005_request_journal.sql (MG-340, LF line endings).
+constexpr std::string_view kSchema0005Sha256 = "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19";
+// Pinned SHA-256 of 0006_request_journal_provider_link.sql (MG-340/MG-485 integration, LF line endings).
+constexpr std::string_view kSchema0006Sha256 = "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286";
 
 std::string upper(std::string_view s) {
     std::string out(s);
@@ -128,6 +136,8 @@ const std::vector<Migration>& migrations() {
         {2, "provider_budget", std::string_view(detail::kSchema0002, detail::kSchema0002Size), kSchema0002Sha256},
         {3, "provider_audit", std::string_view(detail::kSchema0003, detail::kSchema0003Size), kSchema0003Sha256},
         {4, "provider_transcripts", std::string_view(detail::kSchema0004, detail::kSchema0004Size), kSchema0004Sha256},
+        {5, "request_journal", std::string_view(detail::kSchema0005, detail::kSchema0005Size), kSchema0005Sha256},
+        {6, "request_journal_provider_link", std::string_view(detail::kSchema0006, detail::kSchema0006Size), kSchema0006Sha256},
     };
     return list;
 }
@@ -170,11 +180,47 @@ const std::vector<std::string_view>& requiredTables() {
     return t;
 }
 
+namespace {
+// One column definition of CREATE TABLE or ALTER TABLE ... ADD COLUMN.
+ColumnInfo parseColumn(const std::string& tableName, std::string_view item, SchemaInfo& info, std::vector<std::string>& primaryKey) {
+    const auto iw = words(item);
+    ColumnInfo c;
+    c.name = iw[0];
+    c.type = iw.size() > 1 ? upper(iw[1]) : "";
+    const std::string up = upper(item);
+    c.bounded = c.type == "INTEGER" || c.type == "INT" || c.type == "REAL" ||
+                (up.find("CHECK") != std::string::npos && (up.find("LENGTH(") != std::string::npos || up.find(" IN (") != std::string::npos));
+    if (up.find("PRIMARY KEY") != std::string::npos) primaryKey = {c.name};
+    if (up.find("UNIQUE") != std::string::npos) info.indexes.emplace_back(tableName, c.name);
+    if (const auto r = up.find("REFERENCES"); r != std::string::npos) {
+        const auto rw = words(item.substr(r));
+        if (rw.size() >= 2) c.referencesTable = rw[1];
+        const auto cols = parenList(item, r);
+        if (!cols.empty()) c.referencesColumn = cols.front();
+        c.bounded = true;  // bounded by the referenced key's own constraints
+    }
+    return c;
+}
+}  // namespace
+
 SchemaInfo parseSchema(std::string_view ddlText) {
     SchemaInfo info;
     const std::string ddl = stripComments(ddlText);
     for (const auto& stmt : splitTop(ddl, ';')) {
         const auto w = words(stmt);
+        // ALTER TABLE <t> ADD [COLUMN] <definition> (later migrations extend earlier tables; MG-340/MG-485 link).
+        if (w.size() >= 5 && upper(w[0]) == "ALTER" && upper(w[1]) == "TABLE" && upper(w[3]) == "ADD") {
+            const std::size_t defWord = upper(w[4]) == "COLUMN" ? 5 : 4;
+            if (defWord >= w.size()) continue;
+            auto t = std::find_if(info.tables.begin(), info.tables.end(), [&](const TableInfo& x) { return x.name == w[2]; });
+            if (t == info.tables.end()) continue;
+            const std::string_view sv(stmt);
+            const auto addAt = sv.find(w[3], sv.find(w[2]) + w[2].size());
+            const auto at = addAt == std::string_view::npos ? addAt : sv.find(w[defWord], addAt + w[3].size());
+            if (at == std::string_view::npos) continue;
+            t->columns.push_back(parseColumn(t->name, std::string_view(stmt).substr(at), info, t->primaryKey));
+            continue;
+        }
         if (w.size() >= 3 && upper(w[0]) == "CREATE" && upper(w[1]) == "TABLE") {
             TableInfo t;
             t.name = w[2];
@@ -201,23 +247,7 @@ SchemaInfo parseSchema(std::string_view ddlText) {
                     continue;
                 }
                 if (head == "CHECK" || head == "FOREIGN" || head == "CONSTRAINT") continue;
-                ColumnInfo c;
-                c.name = iw[0];
-                c.type = iw.size() > 1 ? upper(iw[1]) : "";
-                const std::string up = upper(item);
-                c.bounded = c.type == "INTEGER" || c.type == "INT" || c.type == "REAL" ||
-                            (up.find("CHECK") != std::string::npos &&
-                             (up.find("LENGTH(") != std::string::npos || up.find(" IN (") != std::string::npos));
-                if (up.find("PRIMARY KEY") != std::string::npos) t.primaryKey = {c.name};
-                if (up.find("UNIQUE") != std::string::npos) info.indexes.emplace_back(t.name, c.name);
-                if (const auto r = up.find("REFERENCES"); r != std::string::npos) {
-                    const auto rw = words(item.substr(r));
-                    if (rw.size() >= 2) c.referencesTable = rw[1];
-                    const auto cols = parenList(item, r);
-                    if (!cols.empty()) c.referencesColumn = cols.front();
-                    c.bounded = true;  // bounded by the referenced key's own constraints
-                }
-                t.columns.push_back(std::move(c));
+                t.columns.push_back(parseColumn(t.name, item, info, t.primaryKey));
             }
             info.tables.push_back(std::move(t));
         } else if (w.size() >= 5 && upper(w[0]) == "CREATE" && (upper(w[1]) == "INDEX" || (upper(w[1]) == "UNIQUE" && upper(w[2]) == "INDEX"))) {

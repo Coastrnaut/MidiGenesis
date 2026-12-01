@@ -3280,6 +3280,181 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Test: tests/scripts/test_arch_check.py (MG-336 cases); tests/scripts/test_edit_paths_check.py; governance.architecture; governance.edit_paths
 - Decision: MG-336: the single-authority and boundary properties of the workspace are enforced by automated checks in every gate (architecture rules with ADR 0008 and the edit-path inventory check) instead of review-only conventions.
 - Informs: MG-336
+### Round 3 durability and crash recovery sources (MG-337..MG-341) (8)
+
+Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S550** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Result and Error Codes*. sqlite.org. No DOI; <https://www.sqlite.org/rescode.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Section 2 Primary Result Codes versus Extended Result Codes; section 6 Result Code Meanings (SQLITE_BUSY, SQLITE_READONLY, SQLITE_IOERR, SQLITE_FULL, SQLITE_CANTOPEN)): Result codes are 32-bit integers whose least significant 8 bits are the primary code and whose higher bits refine it (extended codes); SQLITE_BUSY means a conflicting lock is held by another connection, SQLITE_IOERR an operating-system I/O error, SQLITE_FULL a write failed because the disk is full, SQLITE_CANTOPEN an unopenable file and SQLITE_READONLY a missing write permission.
+- Limitations / opposing findings: Living document; Qt Sql exposes the native code as text, so the adapter maps only primary codes; specific extended codes are not distinguished.
+- Provenance / licence: SQLite documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Typed, stable failure codes let the save status say what failed and what is safe without parsing engine messages.
+- Alternatives: Showing raw engine messages (rejected: unstable, may contain paths); a single generic error (rejected: not actionable).
+- Test: tests/workspace_qt/test_workspace_durability.cpp faultAtCommitIsSticky; tests/core_standalone/workspace_durability_check.cpp
+- Decision: MG-337: save failures are typed by the primary code (low 8 bits) as ws.store.busy, ws.store.io, ws.store.disk_full, ws.store.permission or ws.store.corrupt; any failed commit makes the save status failed and sticky.
+- Informs: MG-337
+
+**S551** Microsoft (living document (page dated 2018-12-05)). *FlushFileBuffers function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Remarks): WriteFile normally writes to an operating-system buffer that is written to the device later; FlushFileBuffers writes the buffered data of one file to the device, can be inefficient after every write because of disk caching interactions, and applications needing critical data on persistent media are pointed to unbuffered write-through I/O instead.
+- Limitations / opposing findings: Describes the Windows API contract, not what a particular drive's own cache does after acknowledging the flush; no statement about power loss.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Separating process-level evidence from hardware behaviour keeps the saved indicator truthful without overclaiming.
+- Alternatives: Claiming zero data loss (rejected: not provable by software tests); adding write-through file flags (rejected: the engine already syncs on commit in FULL mode, S361).
+- Test: docs/round3/research/mg-337-durability-policy.md limits section; specs/337-mg-337-durability-policy/spec.md assumptions
+- Decision: MG-337: durability evidence is limited to process kill and simulated I/O faults; the save status says saved after a verified commit, and no power-cut or hardware guarantee is claimed (consistent with S368).
+- Informs: MG-337, MG-338
+
+**S552** Thanumalayan Sankaranarayana Pillai; Vijay Chidambaram; Ramnatthan Alagappan; Samer Al-Kiswany; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau (2014). *All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications*. 11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14), pp. 433-448. No DOI; <https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai>. Accessed 2026-11-30; verification: abstract (USENIX presentation page with abstract, read-only fetch on 2026-11-30 (MG-337 research)).
+
+- Claim (Abstract): Application update protocols depend on file-system persistence properties that differ widely between file systems; the authors' tools (BOB to probe file systems, ALICE to analyse application protocols) found 60 crash vulnerabilities across eleven widely used applications including databases.
+- Limitations / opposing findings: Abstract-level verification; Linux file systems, not NTFS; results date from 2014 and may not reflect current engine versions.
+- Provenance / licence: Copyrighted paper; citation and own-words paraphrase only; PDF not downloaded.
+- Design hypothesis: A single, well-tested transactional engine with verified settings is safer than hand-written multi-file update protocols (the old .mgproj + journal).
+- Alternatives: Own file-based journal (rejected: exactly the protocol class the paper found fragile).
+- Test: tests/workspace_qt/test_workspace_durability.cpp; MG-338 fault matrix
+- Decision: MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.
+- Informs: MG-337, MG-338
+
+**S553** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *How SQLite Is Tested*. sqlite.org. No DOI; <https://www.sqlite.org/testing.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-338 research)).
+
+- Claim (Section 3 Anomaly Testing: 3.2 I/O Error Testing; 3.3 Crash Testing): SQLite's anomaly tests simulate I/O errors with a custom VFS that fails after a set number of operations, moving the failure point later on each iteration until the operation completes (once with a single failure, once with persistent failure), then run integrity_check; crash tests simulate power loss in a child process or with a snapshotting VFS and verify that the database is well-formed and that the transaction either completed or was fully rolled back.
+- Limitations / opposing findings: Describes the SQLite project's own harness (custom VFS), which Qt's bundled SQLite does not expose to the application; MidiGenesis applies the sweep at statement level in its adapter and does not simulate unsynced-write reordering.
+- Provenance / licence: SQLite documentation paraphrased; nothing copied or committed.
+- Design hypothesis: An exhaustive statement-level sweep with an independent oracle detects any multi-table write that escaped the transaction.
+- Alternatives: Random fault injection (rejected: not exhaustive); a custom VFS (rejected: not reachable through Qt Sql; would need the vendored SQLite of ADR alternative A).
+- Test: tests/scripts/test_workspace_fault_oracle.py (governance.workspace_fault_oracle); tests/workspace_qt/test_workspace_atomic.cpp
+- Decision: MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.
+- Informs: MG-338, MG-339
+
+**S554** Microsoft (living document (page dated 2025-12-30)). *TerminateProcess function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-339 research)).
+
+- Claim (Remarks): TerminateProcess unconditionally makes a process exit: it stops all its threads and requests cancellation of pending I/O, the process cannot prevent it, DLL global state may be left inconsistent (unlike ExitProcess), and when called on another process it is asynchronous, so the caller waits on the process handle to be sure it ended.
+- Limitations / opposing findings: Describes process termination only; says nothing about what the file system or drive has persisted, so it models an application crash, not a power cut.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: An external, unconditional kill at an exact point reproduces the worst-case application crash without any cleanup code running in the victim.
+- Alternatives: abort() or an exception inside the process (rejected: CRT handlers and destructors may run); killing at random times (rejected: not exact).
+- Test: tests/workspace_qt/test_workspace_crash.cpp; tests/tools/workspace_crash_child.cpp
+- Decision: MG-339/MG-340: crash tests kill a child process with TerminateProcess (via QProcess::kill) at a printed marker and wait for it to finish before reopening the workspace; results are reported as process-kill evidence only.
+- Informs: MG-339, MG-340
+
+**S555** The Qt Company (living document (Qt 6)). *QProcess Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qprocess.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-339 research)).
+
+- Claim (Public Slots: kill(), terminate(); waitForReadyRead(); readyReadStandardOutput()): QProcess::kill() makes the process exit immediately and uses TerminateProcess on Windows (SIGKILL on Unix), whereas terminate() only posts WM_CLOSE (or SIGTERM) and may not end a console process; waitForReadyRead blocks until output is available.
+- Limitations / opposing findings: Living document; describes the wrapper, the termination semantics are those of S554.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Using kill() guarantees the child runs no shutdown code after the marker.
+- Alternatives: terminate() (rejected: a console child without an event loop may ignore it; it is also a graceful path).
+- Test: tests/workspace_qt/test_workspace_crash.cpp
+- Decision: MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().
+- Informs: MG-339, MG-340
+
+**S556** Jayadeba Jena; Sanjay Dalal; Dmitrii Tishkin (IETF HTTPAPI Working Group) (2026 (Internet-Draft dated 2026-11-21)). *The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-09)*. IETF Datatracker, Internet-Draft (work in progress). No DOI; <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the Datatracker page on 2026-11-30 (MG-340 research)).
+
+- Claim (Section 1 (Introduction); sections 2.1-2.2 (syntax, uniqueness); 2.4 (fingerprint); 2.6-2.7 (behaviour, error scenarios)): POST and PATCH are not idempotent, so a client whose request timed out cannot tell whether it took effect or whether a retry is safe; the draft lets a client send a unique key so the server can recognise retries, answering a completed retry consistently, a concurrent retry with 409 and a key reused for a different payload (when fingerprinted) with 422.
+- Limitations / opposing findings: Work in progress, not an RFC; servers must implement it - MidiGenesis does not assume Claude's API or local OpenAI-compatible servers honour it.
+- Provenance / licence: IETF Trust document paraphrased; nothing copied or committed.
+- Design hypothesis: Separating 'never sent' from 'possibly sent' in durable state is the client-side complement to idempotency keys and avoids silent duplicate charges.
+- Alternatives: Rely on provider-side idempotency keys (rejected: not assumed available); automatic retry with backoff after restart (rejected: possible duplicate charges).
+- Test: tests/core_standalone/workspace_intent_check.cpp; tests/workspace_qt/test_workspace_crash.cpp
+- Decision: MG-340/MG-341: because the providers cannot be assumed to deduplicate, the client side records intent and a dispatch mark durably, never re-dispatches a dispatched attempt, and treats a crash after the mark as an uncertain (possibly billed) outcome that only an explicit user choice may retry as a new attempt.
+- Informs: MG-340, MG-341
+
+**S557** Anthropic (living document). *Streaming messages (Claude API documentation)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-341 research)).
+
+- Claim (Event types (flow ending in message_stop); Error events; Content block delta types (Input JSON delta)): A streamed Messages response is a sequence of server-sent events that ends with a message_stop event; the API may send error events such as overloaded_error in the middle of a stream, in which case the SDKs end the stream and raise an error to the reading code; tool-use inputs arrive as partial JSON deltas that are only complete at content_block_stop.
+- Limitations / opposing findings: Living document; describes Claude's API only - local OpenAI-compatible servers (LM Studio) have their own streaming behaviour; does not say whether an interrupted request was billed.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Distinguishing an incomplete response from 'no response known' and 'never sent' gives the musician an honest picture of possible charges.
+- Alternatives: Treat partial responses as failures without charge (rejected: may hide a billed request); keep partial content as a candidate (rejected: unvalidated musical output is never saved as a result).
+- Test: tests/core_standalone/workspace_inflight_check.cpp
+- Decision: MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.
+- Informs: MG-341
+
+**S580** Anthropic (living document). *Tool use with Claude (section: Pricing)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Pricing): Tool use requests are billed on all input tokens, which include the tools parameter (tool names, descriptions and schemas), the tool_use and tool_result blocks, and an automatically added tool-use system prompt whose size depends on the model.
+- Limitations / opposing findings: Living vendor page; token counts per tool are not given and vary by model; says nothing about local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the offered definitions small bounds the per-request token overhead of tool use for Claude roles.
+- Alternatives: Offer the whole registry on every request (rejected: definition tokens on every call); a server-side tool search (rejected for now: not available for the local Qwen path and adds a second mechanism).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: each role is offered a small curated tool subset (at most 12 tools), never the whole registry, because every offered definition is sent and billed on every request of the tool loop.
+- Informs: MG-361
+
+
+**S581** Anthropic (living document). *Tool search tool*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction (context bloat; tool selection accuracy); Limits and best practices): Loading every tool definition up front causes context bloat, and the vendor reports that tool selection accuracy degrades once more than about 30 to 50 tools are available; it recommends loading only the few tools a request needs.
+- Limitations / opposing findings: Vendor statement without a published method or dataset in the page; concerns Claude models, not local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Small role-specific sets keep tool selection accurate and focused on the role's musical task.
+- Alternatives: Deferred loading with tool search (rejected for now: Claude-only server tool, not usable for local Qwen).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: per-role sets are capped at 12 tools, well below the range where the vendor reports degradation; the cap is checked by validation.
+- Informs: MG-361
+
+
+**S582** Anthropic (living document). *Structured outputs (sections: JSON Schema limitations; Schema complexity limits)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>. Accessed 2026-11-30; verification: official page (Two read-only page fetches on 2026-11-30 (MG-361 research)).
+
+- Claim (JSON Schema limitations (Not supported); Schema complexity limits (Explicit limits)): Strict schemas do not support numeric and string bound keywords, oneOf, not, recursion or array constraints beyond minItems 0 or 1, and objects must set additionalProperties to false; per request at most 20 strict tools, 24 optional parameters in total and 16 union-typed parameters are allowed, summed across all strict schemas.
+- Limitations / opposing findings: Living vendor page; additional internal grammar-size limits are not quantified; applies to the Claude API, not to local servers.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Projected schemas let roles use strict tool calls without exceeding the documented limits, while the registry's full schema keeps the exact bounds.
+- Alternatives: Non-strict tools (rejected: MG-174 requires strict tools); sending registry schemas unchanged (rejected: unsupported keywords).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the bridge projects each registry input schema to the strict subset (unsupported keywords dropped, additionalProperties false everywhere, only listed optional parameters kept) and validation checks the 20 / 24 / 16 limits per role; full registry validation still runs in the tool handler.
+- Informs: MG-361
+
+
+**S583** Anthropic (living document). *Strict tool use*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction; How it works; Data retention): With strict set on a tool definition, the model's tool inputs are constrained to the input schema and the tool name is always one of the provided tools; the compiled schema is cached for up to 24 hours.
+- Limitations / opposing findings: Living vendor page; guarantees hold for the Claude API only.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Constrained tool inputs plus bridge-bound context make a model unable to redirect a tool to another workspace, file or branch.
+- Alternatives: Letting the model pass session or project ids (rejected: confused-deputy risk).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: offered tools are strict; schemas carry no identity, path, session or project fields (the bridge binds those), so a schema-valid call cannot name a target the role was not given.
+- Informs: MG-361
+
+
+**S584** LM Studio (living document). *Tool Use (LM Studio OpenAI-compatible API)*. lmstudio.ai documentation. No DOI; <https://lmstudio.ai/docs/developer/openai-compat/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Tool use overview; native versus default support): LM Studio accepts OpenAI-style tool definitions; models with native tool support use their chat template, others get a default system prompt; tool definitions are placed into the prompt, and smaller or untrained models can emit malformed calls that cannot be parsed.
+- Limitations / opposing findings: Living product page; no quantitative accuracy data; behavior depends on the loaded model and template.
+- Provenance / licence: LM Studio documentation paraphrased; nothing copied.
+- Design hypothesis: A short, role-specific tool list leaves more of a local model's context for the music and lowers the chance of malformed or wrong calls.
+- Alternatives: A separate, larger tool list for Claude only (rejected for now: two behaviors to test; MG-375 may revisit).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the same small role sets serve the local Qwen path; malformed or unknown calls are refused by the MG-174 loop and never execute a handler.
+- Informs: MG-361
+
+
+**S585** Model Context Protocol project (2025). *Model Context Protocol specification 2025-06-18: Server features - Tools*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (User Interaction Model; Data Types (annotations warning); Security Considerations): The specification recommends a human in the loop who can deny tool invocations, a UI showing which tools are exposed, validation of all tool inputs, treating tool annotations as untrusted, and logging tool usage for audit.
+- Limitations / opposing findings: Normative for MCP clients and servers; this is the 2025-06-18 revision (S525 cites the newer 2026-07-28 revision of the same page, used by MG-331); the in-app bridge reuses the tool registry but not the transport.
+- Provenance / licence: Specification paraphrased; nothing copied.
+- Design hypothesis: Recording exposed tools and staging every change keeps the person in control of what a role could do and did.
+- Alternatives: Trusting tool annotations for classification (rejected: the specification says they are untrusted).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: tools are classified from the registry's own side-effect and capability metadata (never from free-text annotations), every input is validated twice (offered strict schema, full registry schema), the exposed tool names are recorded per task, and propose results become staged proposals that only the person approves.
+- Informs: MG-361
+
+
+**S586** V. Paramanayakam, A. Karatzas, I. Anagnostopoulos, D. Stamoulis (2024). *Less is More: Optimizing Function Calling for LLM Execution on Edge Devices*. arXiv 2411.15399 (accepted at DATE 2025). No DOI; <https://arxiv.org/abs/2411.15399>. Accessed 2026-11-30; verification: abstract (Read-only fetch of the arXiv abstract page on 2026-11-30 (MG-361 research)).
+
+- Claim (Abstract): Offering a model fewer, dynamically selected tools improved function-calling success on edge hardware and reduced execution time (up to about 70 percent) and power (up to about 40 percent), without fine-tuning.
+- Limitations / opposing findings: Abstract only; general function-calling benchmarks, not music; hardware and model set differ from a local 27B Qwen server.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Role-specific subsets improve tool-call success for the local model compared with the full registry.
+- Alternatives: Full registry with a larger local context window (rejected for now; MG-375 can compare).
+- Test: MG-375 (planned comparison of plan-only and tool-use variants); here only the structural bounds are tested.
+- Decision: MG-361: supports curated per-role subsets for the local model path; the benefit for MidiGenesis is not claimed and is measured by MG-375.
+- Informs: MG-361
+
 
 **S650** Git project (living document). *git-merge-base: find as good common ancestors as possible for a merge*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-merge-base>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); DESCRIPTION, OPERATION MODES and DISCUSSION read.).
 
@@ -3505,10 +3680,15 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-418 | S564, S565 |
 | MG-419 | S566, S567 |
 | MG-420 | S568, S569 |
+| MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
+| MG-337 | S550, S551, S552 |
+| MG-338 | S551, S552, S553 |
+| MG-339 | S553, S554, S555 |
+| MG-340 | S554, S555, S556 |
+| MG-341 | S556, S557 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
-| MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
@@ -3548,6 +3728,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-491 | S533, S534, S454 |
 | MG-492 | S454, S337 |
 | MG-493 | S400, S531 |
+| MG-361 | S580, S581, S582, S583, S584, S585, S586 |
 
 | MG-327 | S520, S521, S523 |
 | MG-329 | S523 |

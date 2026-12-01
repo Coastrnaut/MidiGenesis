@@ -19,6 +19,18 @@ target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
 add_test(NAME core.provider_routing COMMAND provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
+add_executable(orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
+target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
+mg_apply_flags(orchestration_tasks_check)
+add_test(NAME core.orchestration_tasks COMMAND orchestration_tasks_check)
+set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
+# MG-361: per-role MCP tool sets and role context (links mg_mcp; every preset incl. core-only).
+add_executable(role_tools_check core_standalone/role_tools_check.cpp)
+target_link_libraries(role_tools_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_check)
+add_test(NAME core.role_tools COMMAND role_tools_check)
+set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
 
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
@@ -206,6 +218,49 @@ mg_apply_flags(workspace_read_model_core_check)
 add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
 set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
 
+# MG-337: Qt-free durability policy check (mode classification, UNC detection, event payload, save tracker, writer-queue
+# integration with an observed and a failing commit), every preset including core-only.
+add_executable(workspace_durability_core_check core_standalone/workspace_durability_check.cpp)
+target_link_libraries(workspace_durability_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_durability_core_check)
+add_test(NAME core.workspace_durability_standalone COMMAND workspace_durability_core_check)
+set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
+
+# MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
+add_executable(workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
+target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_atomic_core_check)
+add_test(NAME core.workspace_atomic_standalone COMMAND workspace_atomic_core_check)
+set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
+
+# MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
+add_executable(workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
+target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_receipt_core_check)
+add_test(NAME core.workspace_receipt_standalone COMMAND workspace_receipt_core_check)
+set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
+
+# MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
+add_executable(workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
+target_link_libraries(workspace_intent_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_intent_core_check)
+add_test(NAME core.workspace_intent_standalone COMMAND workspace_intent_core_check)
+set_tests_properties(core.workspace_intent_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_intent_check: OK")
+
+# MG-341: Qt-free in-flight uncertainty check (outcome classification, pending decisions, explicit person-only
+# resolution with acknowledged retry), every preset.
+add_executable(workspace_inflight_core_check core_standalone/workspace_inflight_check.cpp)
+target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_inflight_core_check)
+add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
+set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
+# crash recovery; move-only single-use DispatchPermit. Every preset.
+add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
+target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_budget_link_core_check)
+add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
+set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
@@ -471,15 +526,44 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
+    mg_add_qtest(test_session_sqlite workspace_qt/test_session_sqlite.cpp)
+    target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
     # MG-377..MG-381: persistent versions on real files (head-advance guard, metadata, undo after reopen, names, branches).
     mg_add_qtest(test_workspace_versions workspace_qt/test_workspace_versions.cpp)
     target_link_libraries(test_workspace_versions PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
+    mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
+    target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
+    # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
+    mg_add_qtest(test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
+    target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
+    add_executable(workspace_crash_child tools/workspace_crash_child.cpp)
+    target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_crash_child)
+    mg_add_qtest(test_workspace_crash workspace_qt/test_workspace_crash.cpp)
+    target_link_libraries(test_workspace_crash PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_crash PRIVATE MG_CRASH_CHILD="$<TARGET_FILE:workspace_crash_child>")
+    add_dependencies(test_workspace_crash workspace_crash_child)
+    add_executable(workspace_fault_fixture tools/workspace_fault_fixture.cpp)
+    target_link_libraries(workspace_fault_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_fault_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_fault_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
+                 $<TARGET_FILE:workspace_fault_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
+        set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
     target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
+    mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
+    target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
