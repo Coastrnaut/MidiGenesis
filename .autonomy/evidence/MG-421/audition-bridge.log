@@ -1,0 +1,17 @@
+﻿
+306: Test command: 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\Release\test_layered_roll_keyboard.exe
+1/4 Test #306: test_layered_roll_keyboard ..........   Passed    0.04 sec
+300: Test command: 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\Release\test_key_audition.exe
+2/4 Test #300: test_key_audition ...................   Passed    0.52 sec
+303: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\Release\test_layered
+_roll_audition_bridge.exe
+3/4 Test #303: test_layered_roll_audition_bridge ...   Passed    0.20 sec
+299: Test command: 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\Release\test_instrument_preview.exe
+4/4 Test #299: test_instrument_preview .............   Passed    0.60 sec
+The following tests passed:
+100% tests passed out of 4
+
+

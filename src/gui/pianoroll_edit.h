@@ -44,6 +44,8 @@ public:
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
 
     Status submit(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) override;
+    // MG-424 expression lanes: validated against the CURRENT scope, applied as ONE StudioDocument::apply step.
+    Status submitExpression(const mg::roll::ExpressionEdit& edit, const mg::roll::EditScope& scope) override;
 
     // MG-417 quantize: preview the view's current selection (read-only; shown as an overlay with a summary), then
     // apply it as ONE edit through submit() (one undo step) or cancel. Errors: pianoroll.empty_selection, the

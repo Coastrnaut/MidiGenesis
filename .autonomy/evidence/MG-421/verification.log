@@ -1,0 +1,68 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/build/windows-msvc
+      Start 545: core.pianoroll_scene
+      Start 547: core.pianoroll_layers
+      Start 546: core.pianoroll_viewport
+      Start 549: core.pianoroll_palette_oracle
+      Start 548: core.pianoroll_palette
+      Start 550: core.pianoroll_multitrack
+      Start 551: core.pianoroll_ghosts
+      Start 552: core.pianoroll_focus
+      Start 553: core.pianoroll_multiedit
+      Start 303: test_layered_roll_create
+      Start 304: test_layered_roll_focus
+      Start 305: test_layered_roll_keyboard
+      Start 306: test_layered_roll_move
+      Start 307: test_layered_roll_multiedit
+      Start 554: core.pianoroll_overlap
+      Start 308: test_layered_roll_navigation
+ 1/31 Test #303: test_layered_roll_create ................   Passed    0.90 sec
+ 2/31 Test #304: test_layered_roll_focus .................   Passed    0.84 sec
+ 3/31 Test #305: test_layered_roll_keyboard ..............   Passed    0.76 sec
+ 4/31 Test #306: test_layered_roll_move ..................   Passed    0.69 sec
+ 5/31 Test #307: test_layered_roll_multiedit .............   Passed    0.63 sec
+      Start 309: test_layered_roll_overlap
+      Start 310: test_layered_roll_raster
+      Start 311: test_layered_roll_selection
+      Start 555: core.pianoroll_keyboard
+      Start 329: test_layered_roll_navigation_scale125
+ 6/31 Test #545: core.pianoroll_scene ....................   Passed    4.26 sec
+ 7/31 Test #547: core.pianoroll_layers ...................   Passed    3.50 sec
+ 8/31 Test #548: core.pianoroll_palette ..................   Passed    2.99 sec
+ 9/31 Test #546: core.pianoroll_viewport .................   Passed    3.15 sec
+10/31 Test #549: core.pianoroll_palette_oracle ...........   Passed    3.02 sec
+11/31 Test #550: core.pianoroll_multitrack ...............   Passed    2.96 sec
+12/31 Test #551: core.pianoroll_ghosts ...................   Passed    2.75 sec
+13/31 Test #552: core.pianoroll_focus ....................   Passed    2.33 sec
+14/31 Test #553: core.pianoroll_multiedit ................   Passed    1.72 sec
+15/31 Test #554: core.pianoroll_overlap ..................   Passed    0.86 sec
+16/31 Test #308: test_layered_roll_navigation ............   Passed    0.56 sec
+17/31 Test #309: test_layered_roll_overlap ...............   Passed    0.49 sec
+18/31 Test #310: test_layered_roll_raster ................   Passed    0.41 sec
+19/31 Test #311: test_layered_roll_selection .............   Passed    0.34 sec
+      Start 330: test_layered_roll_navigation_scale150
+      Start 331: test_layered_roll_navigation_scale200
+      Start 556: core.pianoroll_keyboard_oracle
+      Start 558: core.pianoroll_navigation
+      Start 559: core.pianoroll_selection
+      Start 560: core.pianoroll_create
+      Start 561: core.pianoroll_move
+      Start 312: test_layered_roll_snap
+      Start 557: core.pianoroll_snap
+20/31 Test #329: test_layered_roll_navigation_scale125 ...   Passed    1.77 sec
+21/31 Test #331: test_layered_roll_navigation_scale200 ...   Passed    1.75 sec
+22/31 Test #330: test_layered_roll_navigation_scale150 ...   Passed    1.76 sec
+23/31 Test #312: test_layered_roll_snap ..................   Passed    0.30 sec
+24/31 Test #555: core.pianoroll_keyboard .................   Passed    1.92 sec
+25/31 Test #558: core.pianoroll_navigation ...............   Passed    1.73 sec
+26/31 Test #556: core.pianoroll_keyboard_oracle ..........   Passed    1.75 sec
+27/31 Test #559: core.pianoroll_selection ................   Passed    1.43 sec
+28/31 Test #560: core.pianoroll_create ...................   Passed    0.90 sec
+29/31 Test #561: core.pianoroll_move .....................   Passed    0.51 sec
+30/31 Test #557: core.pianoroll_snap .....................   Passed    0.19 sec
+      Start 300: test_key_audition
+31/31 Test #300: test_key_audition .......................   Passed    0.51 sec
+
+100% tests passed out of 31
+
+Total Test time (real) =   7.20 sec
+source: HEAD 9348e799618ea0b7abacff8b020afede70ec575c + working tree (MG-421 changes)

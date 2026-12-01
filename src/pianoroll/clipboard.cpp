@@ -1,0 +1,138 @@
+// Layered piano roll copy, paste and duplicate (MG-422). Qt-free.
+#include "midigenesis/pianoroll/clipboard.h"
+
+#include <algorithm>
+#include <set>
+#include <tuple>
+
+namespace mg::roll {
+
+namespace {
+std::string id(StableId v) { return std::to_string(v); }
+Error err(const char* code, std::string message) { return Error{code, std::move(message)}; }
+}  // namespace
+
+std::string NoteClipboard::describe() const {
+    if (notes.empty()) return "Clipboard empty";
+    const std::size_t k = sourceTracks.size();
+    std::string s = id(notes.size()) + (notes.size() == 1 ? " note" : " notes") + " from " + id(k) + (k == 1 ? " track" : " tracks");
+    if (firstBar == lastBar) s += ", bar " + std::to_string(firstBar + 1);
+    else s += ", bars " + std::to_string(firstBar + 1) + "-" + std::to_string(lastBar + 1);
+    return s;
+}
+
+Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection) {
+    if (selection.empty()) return err("pianoroll.empty_selection", "Nothing is selected.");
+    struct Src {
+        const Note* note;
+        StableId track;
+    };
+    std::vector<Src> src;
+    for (const auto& t : selection) {
+        const Note* found = nullptr;
+        StableId track = 0;
+        for (const auto& tr : song.tracks)
+            for (const auto& n : tr.notes)
+                if (n.id == t.noteId) {
+                    found = &n;
+                    track = tr.id;
+                }
+        if (!found) return err("pianoroll.note_missing", "Note " + id(t.noteId) + " no longer exists.");
+        src.push_back({found, track});
+    }
+    std::sort(src.begin(), src.end(), [](const Src& a, const Src& b) {
+        return std::tie(a.note->start, a.note->pitch, a.track, a.note->id) < std::tie(b.note->start, b.note->pitch, b.track, b.note->id);
+    });
+    NoteClipboard c;
+    const Tick earliest = src.front().note->start;
+    Tick latestEnd = 0;
+    std::set<StableId> tracks;
+    for (const auto& s : src) {
+        c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation});
+        latestEnd = std::max(latestEnd, s.note->end());
+        tracks.insert(s.track);
+    }
+    const BarPosition first = song.timeMap.tickToBar(earliest);
+    c.firstBar = first.bar;
+    c.inBarOffset = earliest - song.timeMap.barToTick(first.bar);
+    c.lastBar = song.timeMap.tickToBar(std::max(earliest, latestEnd - 1)).bar;
+    c.sourceTracks.assign(tracks.begin(), tracks.end());
+    return c;
+}
+
+std::optional<StableId> TrackMapping::target(StableId sourceTrack) const {
+    switch (mode) {
+        case MappingMode::SameTracks: return sourceTrack;
+        case MappingMode::ActiveTrack:
+            if (activeTrack) return activeTrack;
+            return std::nullopt;
+        case MappingMode::Explicit: {
+            auto it = pairs.find(sourceTrack);
+            if (it == pairs.end()) return std::nullopt;
+            return it->second;
+        }
+    }
+    return std::nullopt;
+}
+
+std::string TrackMapping::describe() const {
+    switch (mode) {
+        case MappingMode::SameTracks: return "same tracks";
+        case MappingMode::ActiveTrack: return "into track " + id(activeTrack);
+        case MappingMode::Explicit: {
+            std::string s = "mapped:";
+            bool first = true;
+            for (const auto& [from, to] : pairs) {
+                s += (first ? " " : ", ") + id(from) + "->" + id(to);
+                first = false;
+            }
+            return s;
+        }
+    }
+    return {};
+}
+
+Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, int bar, const TrackMapping& mapping,
+                           const EditScope& scope) {
+    if (clip.empty()) return err("pianoroll.clipboard_empty", "Nothing has been copied.");
+    if (bar < 0) return err("pianoroll.paste_out_of_range", "Bar " + std::to_string(bar + 1) + " is before the start of the song.");
+    // Bar positions are summed in 64-bit ticks (no int bar overflow for short meters); the range check is on ticks.
+    const Tick base = song.timeMap.barToTick(bar) + clip.inBarOffset;
+    if (base > kMaxTick) return err("pianoroll.paste_out_of_range", "Bar " + std::to_string(bar + 1) + " is past the end of the song range.");
+    NoteEdit e;
+    e.kind = EditKind::Create;
+    e.scopeToken = scope.token();
+    for (const ClipNote& n : clip.notes) {
+        const std::optional<StableId> t = mapping.target(n.sourceTrack);
+        if (!t) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " have no target track; choose a mapping.");
+        const bool exists = std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& tr) { return tr.id == *t; });
+        if (!exists) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " would go to track " + id(*t) + ", which does not exist; choose a mapping.");
+        if (!scope.contains(*t))
+            return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " would go to track " + id(*t) + ", which is not in the edit scope; choose a mapping.");
+        const Tick start = base + n.offset;
+        if (start < 0 || start + n.duration > kMaxTick)
+            return err("pianoroll.paste_out_of_range", "The pasted notes would end past the end of the song range.");
+        e.creations.push_back({*t, start, n.duration, n.pitch, n.velocity, n.articulation});
+    }
+    return e;
+}
+
+Result<NoteEdit> duplicateEdit(const Composition& song, const std::vector<NoteTarget>& selection, const EditScope& scope) {
+    auto clip = copyNotes(song, selection);
+    if (!clip.ok()) return clip.error();
+    return pasteEdit(song, clip.value(), clip.value().lastBar + 1, TrackMapping{}, scope);
+}
+
+std::vector<StableId> newNotesAfter(const Composition& before, const Composition& after) {
+    std::set<StableId> old;
+    for (const auto& t : before.tracks)
+        for (const auto& n : t.notes) old.insert(n.id);
+    std::vector<StableId> out;
+    for (const auto& t : after.tracks)
+        for (const auto& n : t.notes)
+            if (!old.count(n.id)) out.push_back(n.id);
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+}  // namespace mg::roll

@@ -244,6 +244,16 @@ them to be non-empty.
 | S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
 | S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
 | S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
+| S610 | Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 1... | official page | 2026-11-30 | MG-421 |
+| S611 | Logic Pro X User Guide: Move notes in the Piano Roll Editor | official page | 2026-11-30 | MG-421 |
+| S612 | Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (cop... | official page | 2026-11-30 | MG-422 |
+| S613 | Logic Pro X User Guide: Copy notes in the Piano Roll Editor | official page | 2026-11-30 | MG-422 |
+| S614 | Live 12 Reference Manual: Editing MIDI, 10.5.12 Editing Velocities | official page | 2026-11-30 | MG-423 |
+| S615 | Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor | official page | 2026-11-30 | MG-423 |
+| S616 | MIDI 1.0 Control Change Messages (Data Bytes) | official page | 2026-11-30 | MG-424 |
+| S617 | Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Cl... | official page | 2026-11-30 | MG-424 |
+| S618 | Live 12 Reference Manual: Editing MIDI, 10.6 Folding and Scales (... | official page | 2026-11-30 | MG-425 |
+| S619 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-425 |
 
 ## URL equivalences
 

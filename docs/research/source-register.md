@@ -3455,6 +3455,125 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-361: supports curated per-role subsets for the local model path; the benefit for MidiGenesis is not claimed and is measured by MG-375.
 - Informs: MG-361
 
+**S610** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 10.5.5 Changing Note Length*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-421); sections 10.5.4 and 10.5.5 read.)
+
+- Claim (10.5.4 Moving Notes; 10.5.5 Changing Note Length): Notes move in time or pitch by dragging or with arrow keys, snapping to the grid unless it is off, with a modifier for unsnapped nudges; length changes by dragging either the left or the right edge of a note, snapping once the edge passes a grid line unless a modifier is held, and Shift with the arrow keys lengthens or shortens selected notes by the grid. The section does not document an axis-constraint modifier or cancelling a drag in progress.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; no usability evidence; Shift+arrows already nudge in this roll, so the keyboard mapping differs; drag cancellation is not described (undo only); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Giving every note a start handle and an end handle that snap like the move, plus a keyboard equivalent per edge, lets musicians fix either boundary without moving the note.
+- Alternatives: End handle only (status quo); a separate trim tool; Shift+arrows for resizing (conflicts with the existing nudge keys).
+- Test: core.pianoroll_move (hit-part pixel oracle, start-handle end-fixed property, keyboard edges equal one-step drags); test_layered_roll_move.
+- Decision: Notes at least 8 px wide get 4 px start and end handles (narrower notes keep the existing end-handle rule); start-handle drags change start and length with the end fixed, snapped for the pressed note; Alt+Shift+Left/Right resize the end and Alt+Ctrl+Left/Right the start by one grid step (one beat without snapping); Escape and focus loss cancel a drag without any write.
+- Informs: MG-421
+
+**S611** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Move notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa905f117.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-421).)
+
+- Claim (Page 'Move notes in the Piano Roll Editor' (Limit Dragging to One Direction; help tag while dragging)): Dragging notes shows a help tag with the time position and the signed pitch change; an editing preference limits dragging to one direction, chosen by the direction in which the drag starts and kept until the mouse button is released, to avoid accidental transposition or timing changes; finer movement is available with modifiers.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; the lock to the first direction needs a release to change axis; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: An axis constraint while dragging prevents accidental transposition when moving in time (and vice versa), and a live text of the change lets the musician confirm the result before release.
+- Alternatives: A persistent preference locking to the first direction until release; no constraint (status quo).
+- Test: core.pianoroll_move (>= 2,000 constrained drags change only the dominant axis and equal the free move on it; descriptions); test_layered_roll_move (Shift drag, status and accessible text).
+- Decision: Shift held during a move drag constrains it to the axis with the larger pixel displacement since the press (ties: time), re-evaluated on every move so the musician can switch without releasing; the status line and accessible description state the operation, count and signed amounts, with 'time only' or 'pitch only'.
+- Informs: MG-421
+
+**S612** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (copy-drag, cut/copy/paste) and 10.7.2 Duplicate Time*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-422); sections 10.5.1, 10.5.4 and 10.7.2 read.)
+
+- Claim (10.5.1 Editing Notes; 10.5.4 Moving Notes (copy modifier); 10.7.2 Time commands (Duplicate Time)): Holding a modifier while dragging selected notes copies them (also when pressed after the drag started); copy and paste place pasted notes at the insert marker; Ctrl+D with a loop brace duplicates the notes inside it after the brace; a Duplicate Time command copies a selected time span with its notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the insert marker is a concept this roll does not have yet; behaviour across several tracks at once is not described; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A keyboard duplicate that places the copy directly after the selected material, and a paste at an explicit destination, let musicians repeat phrases without retyping or dragging.
+- Alternatives: Copy-drag only; paste at an exact tick under the pointer; duplicate by exact span length (ignores bar alignment under meter changes).
+- Test: core.pianoroll_clipboard (duplicate into the next bar, paste at any bar, randomized timing/ID/undo checks); test_layered_roll_clipboard (Ctrl+D, Ctrl+C, Ctrl+V).
+- Decision: Ctrl+D duplicates the selection into the bar after its last bar (same tracks, same in-bar offset); Ctrl+C copies an in-memory snapshot; Ctrl+V pastes at the bar under the pointer or after the previous paste; copy-drag is left for later.
+- Informs: MG-422
+
+**S613** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Copy notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa917aaef.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-422).)
+
+- Claim (Page 'Copy notes in the Piano Roll Editor' (Option-drag; Clipboard copy and paste; Copy MIDI Events dialog: mode, destination, number of copies, target track)): Notes can be copied by modifier-drag or through the clipboard, where paste inserts them at the playhead keeping their pitch; a Copy MIDI Events function copies a source range to an explicit destination position, a chosen number of times, into the track selected beforehand, with merge, replace or insert modes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; replace/insert modes and the playhead are not adopted here; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Making the destination position and the destination track explicit (rather than inferred) prevents notes landing in the wrong track, especially with locked or context tracks visible.
+- Alternatives: Paste into the currently active track only; infer the target from the pointer row.
+- Test: core.pianoroll_clipboard (same-track, active-track and explicit mappings; unmapped and out-of-scope refusals; lock at apply); test_layered_roll_clipboard (Ctrl+Shift+V, explicit mapping API).
+- Decision: Pastes use an explicit TrackMapping (same tracks by default, Ctrl+Shift+V into the active track, or per-track pairs); a source track without a usable target refuses the whole paste with pianoroll.paste_unmapped_track; pasting merges (overlaps allowed), never replaces.
+- Informs: MG-422
+
+**S614** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.12 Editing Velocities*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-423); section 10.5.12 read.)
+
+- Claim (10.5.12 Editing Velocities (Velocity Editor markers, multi-selection, keyboard steps, Ramp Start/Ramp End, drawing)): Velocities are edited in a lane below the notes by dragging markers vertically, with the value shown while dragging; several selected markers move together and dragging a group to the minimum or maximum then back sets a shared value; values can be typed or stepped with keys; Ramp Start and Ramp End set the first and last selected notes with the notes in between spaced evenly; drawing can set velocities along a straight line.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; even spacing in the manual is by note order, whereas this roll interpolates by start time; the 1..127 range is implied rather than stated; no usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A velocity lane aligned with the note grid, with group drags, a ramp gesture and keyboard steps, lets musicians shape dynamics directly instead of one note at a time.
+- Alternatives: Velocity only through an inspector field; index-even ramps; velocity encoded only as note colour.
+- Test: core.pianoroll_velocity (bars, group/per-note drags, ramps against an independent oracle, keyboard steps and ramp); test_velocity_lane.
+- Decision: A velocity lane under the layered roll shows one bar per note at its start; dragging a bar (or the selection) changes velocity with a live description; Shift-drag draws a time-linear ramp and R ramps first-to-last; Up/Down step by 1 (Shift 10); each gesture or key is one VelocityValues edit.
+- Informs: MG-423
+
+**S615** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa8fee137.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-423).)
+
+- Claim (Page 'Edit note velocity in the Piano Roll Editor' (Velocity slider and tool; help tag; MIDI Out; multiple notes; Option and Option-Shift)): Velocity is changed by a slider or by dragging vertically over a note with the Velocity tool; a help tag shows the value while dragging and the note is heard as it changes when MIDI out is active; with several notes the velocity differences are kept and editing stops when any note reaches the lowest or highest value; a modifier lets each note continue to its own limit, another sets all to the same value.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; states a 0..127 range whereas the song model uses 1..127 (0 is a note-off in MIDI); not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Keeping relative velocities by default protects a phrase's internal dynamics, an explicit modifier for per-note limits avoids silent flattening, and hearing the note while the value changes helps choose a level by ear.
+- Alternatives: Always clamp per note (loses shape silently); no audition while editing.
+- Test: core.pianoroll_velocity (group drags stop at a limit, per-note mode clamps, audition re-trigger sequences); test_velocity_lane (Alt per-note drag, recording audition).
+- Decision: Group drags keep differences and stop when a note reaches 1 or 127; Alt continues each note to its own limit; the dragged note is auditioned at its previewed velocity through the roll's audition output, re-sounded on every change, silent at the end.
+- Informs: MG-423
+
+**S616** MIDI Association (current web edition (MIDI 1.0 specification tables)). *MIDI 1.0 Control Change Messages (Data Bytes)*. midi.org specification reference (official). No DOI; <https://midi.org/midi-1-0-control-change-messages>. Accessed 2026-11-30; verification: official page (Read-only fetch of the table on 2026-11-30 (MG-424).)
+
+- Claim (Control change table: 0/32 Bank Select, 1 Modulation, 6/38 Data Entry, 11 Expression, 64 Damper Pedal, 96-101 Data Increment/Decrement, NRPN, RPN; 120-127 Channel Mode Messages; RPN 0 Pitch Bend Sensitivity): Controller 64 (damper/sustain) is off for values 63 or lower and on for 64 or higher; controllers 0/32 select banks, 6/38 enter data for the selected RPN/NRPN, 96/97 step it, 98-101 select NRPN/RPN parameters; 120-127 are channel mode messages (all sound off, reset all controllers, local control, all notes off, omni/mono/poly) rather than sound parameters; 1 is modulation and 11 expression.
+- Method: Standards body specification table.
+- Limitations / opposing findings: Reference table only; receiving instruments may interpret controllers differently; pitch-bend value range follows the 14-bit message format and the export's existing clamp (-8192..8191).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Excluding parameter-selection, data-entry, bank and channel-mode numbers from drawable lanes prevents accidental instrument state changes, and writing sustain only as 0/127 matches how receivers interpret the pedal.
+- Alternatives: Allow any controller number (risky); a separate list duplicating the export policy (two authorities).
+- Test: core.pianoroll_expression (all 128 numbers equal to the export policy; sustain values 0/127 only); test_expression_lane (reserved controller refused, sustain drawing).
+- Decision: Lanes accept controllers 0..119 that exporter::isReservedController does not reserve (0, 6, 32, 38, 96-101 refused; 120-127 out of range); the sustain lane is controller 64 with values thresholded to 0/127.
+- Informs: MG-424
+
+**S617** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Clip Envelopes (with 27.1 and 27.2.2)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/clip-envelopes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-424); sections 27.4, 27.1 and 27.2.2 read.)
+
+- Claim (27.4 MIDI Controller Clip Envelopes; 27.1 envelope editing (clear envelope); 27.2.2 draw mode with grid steps): MIDI clips have controller envelopes chosen per controller (numbers up to 119, plus pitch bend), created by drawing steps or placing breakpoints, editable for recorded or imported controller data; envelopes can be cleared; envelope drawing follows the editing grid.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the chapter does not describe export of controller envelopes or erasing single points; breakpoint editing is not adopted here; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Per-lane controller curves drawn as grid steps over the note timeline, with span erase, let musicians shape sustain, modulation, expression and bend in context with the notes.
+- Alternatives: Breakpoint curves with interpolation at playback; per-pixel freehand points.
+- Test: core.pianoroll_expression (line drawing on the grid, span replacement oracle, canonical order and export order); test_expression_lane (draw, erase, cancel).
+- Decision: Expression lanes draw straight lines as points on the roll's grid (one beat without snapping), replacing the lane's points inside the drawn span; Alt-drag erases a span; every gesture is one edit through the edit sink.
+- Informs: MG-424
+
+**S618** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.6 Folding and Scales (Scale Mode, Highlight Scale, Fold to Scale)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-425); section 10.6 read.)
+
+- Claim (10.6 Folding and Scales: Scale Mode, Highlight Scale (K), Fold to Scale (G)): With a clip scale set, the note editor can highlight the key tracks that belong to the selected scale, with a stronger highlight for the root on the piano ruler, toggled with a key (K) or menu; folding to the scale hides other key tracks except those holding notes; the section describes no chord highlighting.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; one scale per clip rather than key changes along the timeline; no chord guides; colour cues only as described; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Marking the rows of the scale in force (and its tonic) behind the notes helps musicians place and check pitches, and a single key toggles it without changing any note.
+- Alternatives: Fold to scale (hides rows; not adopted); snapping notes to the scale (changes notes; out of scope).
+- Test: core.pianoroll_guides (scale regions over key changes vs an independent per-column reference); test_layered_roll_guides (K toggles).
+- Decision: The roll draws scale guides for the key in force at each time (initial key, then each key change from its bar) with a dotted pattern and outlined tonic rows, toggled with K; chord guides extend the idea to the song's chord progression (J); both start off and never change notes.
+- Informs: MG-425
+
+**S619** W3C Web Accessibility Initiative (2023 (WCAG 2.2 Understanding document, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding WCAG 2.2 (official). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Understanding page on 2026-11-30 (MG-425).)
+
+- Claim (Success Criterion 1.4.1 Use of Color (Level A): intent and sufficient techniques): Colour must not be the only visual means of conveying information, so that people with colour vision deficiencies, partial sight or limited-colour displays can perceive it; sufficient techniques add text, icons, numbers or patterns alongside colour.
+- Method: Standards body guidance (accessibility success criterion with techniques).
+- Limitations / opposing findings: Web content guidance applied to a native drawing surface by analogy; it does not prescribe specific patterns; not a usability study.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Giving scale and chord marks distinct fill patterns, outlines for the tonic/root and text labels for each region keeps the guides readable without relying on colour.
+- Alternatives: Colour tints only; legend-only explanation.
+- Test: core.pianoroll_guides (every guide batch patterned or outlined; every visible region labelled); test_layered_roll_guides.
+- Decision: Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label ("Key: C major", chord symbol); the accessible description states the key and chord at the reference position.
+- Informs: MG-425
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3685,6 +3804,11 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-413 | S502, S504, S426, S500 |
 | MG-414 | S505, S501, S502, S504, S426 |
 | MG-415 | S503, S505 |
+| MG-421 | S610, S611 |
+| MG-422 | S612, S613 |
+| MG-423 | S614, S615 |
+| MG-424 | S616, S617 |
+| MG-425 | S618, S619 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |
