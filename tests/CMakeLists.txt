@@ -288,6 +288,13 @@ target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
+# and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
+add_executable(session_gate_core_check core_standalone/session_gate_check.cpp)
+target_link_libraries(session_gate_core_check PRIVATE mg_core)
+mg_apply_flags(session_gate_core_check)
+add_test(NAME core.session_gate_standalone COMMAND session_gate_core_check)
+set_tests_properties(core.session_gate_standalone PROPERTIES PASS_REGULAR_EXPRESSION "session_gate_check: OK")
 # MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
 # crash recovery; move-only single-use DispatchPermit. Every preset.
 add_executable(workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
@@ -695,6 +702,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
     mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
     target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
+    # MG-376: session integration gate on real files (three modes, real close and reopen, read-only second instance).
+    mg_add_qtest(test_session_gate_sqlite workspace_qt/test_session_gate_sqlite.cpp)
+    target_link_libraries(test_session_gate_sqlite PRIVATE mg_workspace_qt)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
