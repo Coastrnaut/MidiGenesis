@@ -689,6 +689,11 @@ if(MIDIGENESIS_BUILD_QT)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 
+    # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
+    set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
+    set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.

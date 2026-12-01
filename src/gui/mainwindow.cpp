@@ -106,7 +106,10 @@ Status MainWindow::stepBar(int delta) {  // MG-525
     }
     const Composition& c = doc_->comp();
     const int bars = std::max(1, c.totalBars());
-    const int bar = std::clamp(transport_->musicalPosition().bar + delta, 0, bars - 1);
+    // MG-526: a position a rounding error short of a bar line (seconds of a 90 BPM map) counts as on that bar line, so
+    // Next then Previous returns to the same bar (the gate found it landing one bar early).
+    const int here = c.timeMap.positionAtSeconds(transport_->snapshot().position + 5e-4).bar;
+    const int bar = std::clamp(here + delta, 0, bars - 1);
     transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(bar)));  // keeps playing when it was playing
     transportStatus_->refresh();
     return okStatus();

@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512, MG-517, MG-519
+- Informs: MG-512, MG-517, MG-519, MG-526
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -4111,6 +4111,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-524 | S606, S607 |
 | MG-525 | S608, S609 |
 | MG-531 | S690, S691, S336 |
+| MG-526 | S480 |
 
 ## Excluded candidates (not counted)
 

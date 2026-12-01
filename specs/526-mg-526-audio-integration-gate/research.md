@@ -8,7 +8,7 @@
 ## Decision 2: Device loss through the shipped mock drivers
 - **Decision**: Use `MockMidiOutputPort::unplug` and `MockMidiInputPort::unplug` (MG-521/MG-523) inside a real studio window.
 - **Rationale**: The services' loss handling is the code under test; the mocks reproduce the driver behaviour documented in S600..S604. Labelled MOCK.
-- **Alternatives**: Real unplug (owner-pending). Audio output device loss: Qt's audio sink reports a stopped state with an error when its device goes away (S690); on the offscreen test host there is no device, so playback is LOGICAL and audio-device loss is owner-pending.
+- **Alternatives**: Real unplug (owner-pending). Audio output device loss: Qt's audio sink reports a stopped state with an error when its device goes away (S480); on the offscreen test host there is no device, so playback is LOGICAL and audio-device loss is owner-pending.
 
 ## Decision 3: Duration oracle from the tempo map
 - **Decision**: Hand-computed seconds for a 120 -> 90 BPM fixture; the rendered length minus the tempo-map end must equal the renderer's tail computed from its options.
@@ -19,5 +19,5 @@
 - **Rationale**: The same path the studio's comparison panels use; no new A/B UI.
 
 ## Sources
-- S690 Qt 6 QAudioSink documentation (state and error reporting) - informs the audio-device-loss limitation.
+- S480 Qt 6 QAudioSink documentation (state and error reporting), registered by MG-512 - informs the audio-device-loss limitation.
 - Reused: S600..S604 (WinMM MIDI input/output), S085 (SMF), MG-512..MG-525 research notes.

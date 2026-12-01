@@ -64,7 +64,7 @@ temporary Result's value.
 | IV MIDI correctness | Pass: SMF round trip and schedule ordering checked against the score. |
 | V Test-first | Planned: red-phase build log before any fix the gate exposes. |
 | VI Honest quality | Pass: ACTUAL/LOGICAL/MOCK labels; speaker, DAW and hardware MIDI are owner-pending, never claimed. |
-| VII Provenance | Pass: source S690 (Qt Multimedia audio sink states and errors) informs the device-loss limits. |
+| VII Provenance | Pass: source S480 (Qt Multimedia audio sink states and errors, registered by MG-512) informs the device-loss limits. |
 
 Post-design re-check: pass.
 
@@ -75,7 +75,7 @@ tests/core_standalone/audio_integration_check.cpp   (new, Qt-free)
 tests/gui/test_audio_integration.cpp                (new, RUN_SERIAL)
 tests/CMakeLists.txt                                (registration)
 docs/round3/research/mg-526-audio-integration.md    (research note)
-docs/research/sources.json, docs/research/source-register.md, docs/round3/research/research-review.md (S690)
+docs/research/sources.json, docs/research/source-register.md, docs/round3/research/research-review.md (S480 informs MG-526)
 .autonomy/evidence/MG-526/                          (logs, README with owner-pending list)
 ```
 
