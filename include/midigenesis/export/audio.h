@@ -29,6 +29,11 @@ struct Buffer {
 inline constexpr const char* kInstrumentSetId = "midigenesis-osc-v1";
 
 Result<Buffer> render(const Composition& c, const RenderOptions& opt = {});
+// MG-519: total frames of render() (errors audio.bad_rate, audio.too_long) and an exact slice of it: frames
+// [first, first + count) are sample-identical to the same frames of render(). count = kToEnd renders to the end.
+inline constexpr std::size_t kToEnd = static_cast<std::size_t>(-1);
+Result<std::size_t> renderFrames(const Composition& c, const RenderOptions& opt = {});
+Result<Buffer> renderRegion(const Composition& c, const RenderOptions& opt, std::size_t first, std::size_t count);
 
 // 16-bit PCM WAV (RIFF) writer/reader.
 std::vector<std::uint8_t> encodeWav16(const Buffer& b);

@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515
+- Informs: MG-295, MG-515, MG-520
 
 
 ### Round 3 workspace storage (18)
@@ -1458,7 +1458,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.
 - Provenance / licence: Read only; no Qt documentation text copied beyond short identifiers.
 - Decision: Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.
-- Informs: MG-302
+- Informs: MG-302, MG-520
 
 **S301** The Qt Company (2026). *QGuiApplication Class (Qt 6 documentation): supported command line options and platformName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
 
@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512
+- Informs: MG-512, MG-517, MG-519
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -2979,6 +2979,56 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
 - Informs: MG-331
 
+### Round 3 playback sources (MG-517..MG-520)
+
+**S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
+
+- Claim (Section 2.2 Integration - times and methods, meter ballistics; 2.8 Display requirements; 2.9 Calibration and Table 1): Momentary loudness uses a 0.4 s sliding window and short-term loudness a 3 s window. The update rate for live meters must be at least 10 Hz. No further attack or release slowdown is applied in EBU Mode, and a meter using other parameters must say clearly that EBU Mode is not in effect. Calibration uses a 1 kHz stereo sine at -18 dBFS peak.
+- Limitations / opposing findings: Specifies loudness (LUFS) meters; the MidiGenesis meters are sample peak/RMS level meters and do not claim EBU Mode compliance.
+- Provenance / licence: EBU technical publication, paraphrased; nothing copied or committed.
+- Design hypothesis: No ballistics means every shown value was measured; a 10 Hz refresh meets the live-meter update rate.
+- Alternatives: LUFS meter (deferred); decaying peak ballistics (rejected: values that were never measured).
+- Test: tests/unit/test_meters.cpp stemsEqualIndependentOracle, logicalModeIsLabelled
+- Decision: MG-517: meters show measured peak/RMS per 50 ms window without ballistics, refresh at 10 Hz while playing, and the label says 'peak/RMS dBFS (not loudness)'.
+- Informs: MG-517
+
+
+**S541** Ableton AG (living document). *Live 12 Reference Manual, 38 Computer Audio Resources and Strategies (38.1.4 Track Freeze)*. ableton.com. No DOI; <https://www.ableton.com/en/manual/computer-audio-resources-and-strategies/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Section 38.1.4 Track Freeze): Freezing renders a sample file for each clip of a track so playback reads the files instead of recomputing devices; while frozen, device and clip settings that would change the rendered sound are locked; unfreezing returns to real-time computation; freeze files are stored in the project folder (or a temporary folder for unsaved sets).
+- Limitations / opposing findings: Describes a product feature, not a cache algorithm; Live locks edits instead of invalidating.
+- Provenance / licence: Manual text paraphrased; no UI or code copied.
+- Design hypothesis: Keying by content makes reuse safe without restricting editing.
+- Alternatives: Freeze-style locking (rejected: blocks editing); time-based expiry (rejected: can serve stale audio).
+- Test: tests/unit/test_render_cache.cpp keyCoversEverySoundInput, invalidationByScopePrefixAndInstrument
+- Decision: MG-518: rendered audio is reused only while everything that changes the sound is identical; instead of locking edits, the key includes the score content hash, instrument and settings, so an edit simply misses and the old entry is dropped.
+- Informs: MG-518
+
+
+**S542** The Qt Company (living document). *QCache Class (Qt Core, Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qcache.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Detailed Description; insert(), setMaxCost(), totalCost()): QCache bounds a cache by a total cost: each insert carries a cost roughly proportional to memory, and when the total exceeds maxCost objects are deleted starting with the least recently accessed; an object whose cost exceeds maxCost is not kept; the class is reentrant, not thread-safe.
+- Limitations / opposing findings: Qt container; the Qt-free core cannot use it, so the design is reimplemented with standard containers.
+- Provenance / licence: Qt documentation paraphrased; no code copied.
+- Design hypothesis: A byte bound with LRU eviction keeps memory predictable for long songs.
+- Alternatives: Entry-count bound (rejected: one long render can be hundreds of MB).
+- Test: tests/unit/test_render_cache.cpp boundedByBytesWithLru, invalidOrUnnamedNeverCached
+- Decision: MG-518: the render cache is bounded by bytes (cost = sample bytes), evicts least recently used entries, refuses entries larger than the bound, and guards its state with a mutex because the streaming worker (MG-519) reads it.
+- Informs: MG-518
+
+
+**S543** Microsoft (2024). *Low Latency Audio (Windows drivers)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-519 research)).
+
+- Claim (Terminology; Windows audio stack; FAQ (low latency trade-offs)): Render latency is the delay from an application submitting a buffer until it is heard. Shared-mode streams default to about 10 ms engine buffers; smaller buffers lower latency but cost power and are only needed by applications that require them; glitches come from interruptions of the audio streaming path.
+- Limitations / opposing findings: Driver-level guidance; MidiGenesis preview uses Qt Multimedia shared-mode defaults and does not tune engine periods.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Separating render-ahead latency from device latency keeps the measurement honest without a device.
+- Alternatives: Claiming end-to-end latency (rejected: needs a loopback measurement on a real device, owner-pending).
+- Test: tests/unit/test_chunked_render.cpp latencyMeasuredAndMemoryBounded
+- Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
+- Informs: MG-519
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3214,6 +3264,10 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-328 | S522 |
 | MG-330 | S524 |
 | MG-331 | S525 |
+| MG-517 | S540, S480 |
+| MG-518 | S541, S542 |
+| MG-519 | S543, S480 |
+| MG-520 | S300, S151 |
 
 ## Excluded candidates (not counted)
 

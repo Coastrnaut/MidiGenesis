@@ -14,6 +14,9 @@
 class QLabel;
 class QPushButton;
 class QTableWidget;
+class QTimer;
+
+namespace mg::qt { class MeterService; }
 
 namespace mg::gui {
 
@@ -21,7 +24,7 @@ class TrackMixerPanel : public QWidget {
     Q_OBJECT
 public:
     explicit TrackMixerPanel(StudioDocument* doc, QWidget* parent = nullptr);
-    enum Column { Name, Mute, Solo, State, Volume, Pan, Trim, PreviewMute, ColumnCount };
+    enum Column { Name, Mute, Solo, State, Volume, Pan, Trim, PreviewMute, Meter, ColumnCount };  // Meter: MG-517
 
     // Score edits (one undo step each; false with a reason on refusal).
     bool setMute(StableId track, bool muted, QString* error = nullptr);
@@ -36,6 +39,12 @@ public:
     QString stateText(StableId track) const;
     QTableWidget* table() const { return table_; }
     QString statusText() const;
+    // MG-517: measured levels (peak/RMS dBFS of the rendered audio at the transport playhead, never simulated).
+    void setMeterService(qt::MeterService* meters);
+    void refreshMeters();              // a lookup only (no rendering); runs every 100 ms while shown
+    QString meterText(StableId track) const;
+    QString masterMeterText() const;
+    QString meterModeText() const;
 
 signals:
     void previewMixChanged();  // preview renders must be redone; the score did not change
@@ -51,6 +60,14 @@ private:
     QPushButton* reset_;
     exporter::PreviewMix mix_;
     bool updating_ = false;
+    qt::MeterService* meters_ = nullptr;
+    QLabel *meterMode_ = nullptr, *masterMeter_ = nullptr;
+    QPushButton* meterReset_ = nullptr;
+    QTimer* meterTimer_ = nullptr;
+
+protected:
+    void showEvent(QShowEvent* e) override;
+    void hideEvent(QHideEvent* e) override;
 };
 
 }  // namespace mg::gui
