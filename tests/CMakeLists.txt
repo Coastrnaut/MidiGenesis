@@ -1504,6 +1504,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
+# Round 3 AI composer workspace review (MG-452..MG-456): plan editing, region instructions, approval inbox, proposal
+# detail and inline correction (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
+
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 

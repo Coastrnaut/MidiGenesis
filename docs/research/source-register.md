@@ -5144,6 +5144,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 plan editing source (MG-452)
+
+**S810** Page Laubheimer, Nielsen Norman Group (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-452 research))
+
+- Claim (Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions): Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.
+- Method: Practitioner usability guidance from a research consultancy; no new study reported.
+- Limitations / opposing findings: General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.
+- Alternatives: Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).
+- Test: tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)
+- Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
+- Informs: MG-452
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5305,6 +5319,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-452 | S810 (reused: S310, S680) |
 
 ## Excluded candidates (not counted)
 

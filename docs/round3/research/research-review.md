@@ -371,6 +371,7 @@ them to be non-empty.
 | S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
+| S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
 
 ## URL equivalences
 
