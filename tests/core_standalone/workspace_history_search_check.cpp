@@ -108,7 +108,7 @@ mg::Result<CommitResult> apply(WorkspaceService& s, const Commit& c, const std::
     return s.commit(r, c.actor);
 }
 
-Status insertReject(MemoryWorkspaceStore& store, IdGenerator& ids, const RevisionId& base, UtcTime at) {
+mg::Status insertReject(MemoryWorkspaceStore& store, IdGenerator& ids, const RevisionId& base, UtcTime at) {
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
     DecisionRecord d;
@@ -320,7 +320,17 @@ int checkPlanted() {
     CHECK(statsAfter.blobs == statsBefore.blobs && statsAfter.bytes == statsBefore.bytes);
     CHECK(store.read().value()->maxSequence().value() == seqBefore);
     CHECK(store.read().value()->events(100000).value().size() == eventsBefore);
-    std::printf("planted: 9 versions, every filter category positive and negative\n");
+    // Read-only workspace: building and querying need no write access and give the same result.
+    store.setReadOnly(true);
+    auto readOnly = HistoryIndex::build(s);
+    CHECK(readOnly.ok() && readOnly->entries() == index.entries());
+    q = all();
+    q.section = "chorus";
+    auto ro = readOnly->query(q);
+    auto rw = index.query(q);
+    CHECK(ro.ok() && rw.ok() && ro->entries == rw->entries);
+    store.setReadOnly(false);
+    std::printf("planted: 9 versions, every filter category positive and negative; read-only search equal\n");
     return 0;
 }
 

@@ -54,3 +54,12 @@ target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_restore_core_check)
 add_test(NAME core.workspace_revision_restore_standalone COMMAND workspace_revision_restore_core_check)
 set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
+
+# MG-387: history search - planted agent, provider, time-edge, instrument, section and decision filters; 200 seeded
+# histories x 20 queries equal to the reference scan (content and order), paging without repeats or gaps, examined
+# entries bounded by the most selective filter, incremental extension equal to a rebuild, nothing written; timing.
+add_executable(workspace_history_search_core_check core_standalone/workspace_history_search_check.cpp)
+target_link_libraries(workspace_history_search_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_search_core_check)
+add_test(NAME core.workspace_history_search_standalone COMMAND workspace_history_search_core_check)
+set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)

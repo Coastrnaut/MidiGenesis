@@ -43,7 +43,8 @@
         "action:actionSaveRecoveryCopy",
         "action:actionSwitchBranch",
         "action:actionRestoreVersion",
-        "action:actionMergeFromBranch"
+        "action:actionMergeFromBranch",
+        "action:actionSearchHistory"
       ]
     },
     {
@@ -361,6 +362,18 @@
       "mnemonic": "M",
       "shortcut": "",
       "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSearchHistory",
+      "menu": "menu:Edit",
+      "text": "Search history...",
+      "objectName": "actionSearchHistory",
+      "mnemonic": "H",
+      "shortcut": "Ctrl+Alt+H",
+      "shortcut_native": "Ctrl+Alt+H",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1611,6 +1624,20 @@
         "control:ExtensionsDialog/extensionRescan",
         "control:ExtensionsDialog/QPushButton:Close"
       ]
+    },
+    {
+      "id": "dialog:HistorySearchDialog",
+      "kind": "source-scan",
+      "class": "HistorySearchDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionSearchHistory"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:KeyboardReferenceDialog",
@@ -5515,6 +5542,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+H",
+      "ids": [
+        "action:actionSearchHistory"
+      ]
+    },
+    {
       "sequence": "Ctrl+F",
       "ids": [
         "shortcut:dock:dockGenerators/Ctrl+F"
@@ -5723,6 +5756,7 @@
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
+      "dialog:HistorySearchDialog",
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
@@ -5750,9 +5784,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 70,
+    "actions": 71,
     "docks": 16,
     "controls": 219,
-    "dialogs": 39
+    "dialogs": 40
   }
 }

@@ -47,6 +47,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
+#include "history_search_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
@@ -645,6 +646,15 @@ void MainWindow::buildMenus() {
         }
         MergeDialog dlg(doc_, roll_ ? static_cast<StableId>(roll_->track()) : StableId{0}, this);
         if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    });
+    // MG-387: filter every retained version by author, provider, time, instrument, section and decision (reads only).
+    act(edit, tr("Search &history..."), "actionSearchHistory", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H), [this] {
+        if (!doc_->attached()) {
+            statusBar()->showMessage(tr("History search needs a song workspace."));
+            return;
+        }
+        HistorySearchDialog dlg(doc_, this);
+        dlg.exec();
     });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {

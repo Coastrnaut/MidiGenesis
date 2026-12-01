@@ -821,6 +821,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-538: starts studio windows and installs a Qt translator (application-wide).
     set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-387: the history search test starts the studio window (Edit > Search history).
+    set_tests_properties(test_studio_history_search PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

@@ -86,17 +86,19 @@ void TestStudioHistorySearch::filtersAndReopen() {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(wsDir).ok());
         doc.setComposition(seed(), "seed");
+        const QString seedRev = QString::fromStdString(doc.bridge()->head().revision.id.str());  // touches every track
         // Lead in the verse (bar 0), Pad in the chorus (bar 8), Lead in the chorus (bar 12).
         QVERIFY(doc.apply("lead verse", [](Composition& c) { c.tracks[0].notes[0].pitch += 2; return okStatus(); }));
         QVERIFY(doc.apply("pad chorus", [](Composition& c) { c.tracks[1].notes[2].pitch += 2; return okStatus(); }));
-        padChorus << QString::fromStdString(doc.bridge()->head().revision.id.str());
+        padChorus << QString::fromStdString(doc.bridge()->head().revision.id.str()) << seedRev;  // newest first
         QVERIFY(doc.apply("lead chorus", [](Composition& c) { c.tracks[0].notes[3].pitch += 2; return okStatus(); }));
         const auto before = doc.workspaceService()->store().read().value()->maxSequence().value();
         const QString head = QString::fromStdString(doc.bridge()->head().token.str());
 
         HistorySearchDialog dlg(&doc);
         for (auto* w : dlg.findChildren<QWidget*>())
-            if (qobject_cast<QLineEdit*>(w) || qobject_cast<QComboBox*>(w) || qobject_cast<QListWidget*>(w))
+            if ((qobject_cast<QLineEdit*>(w) || qobject_cast<QComboBox*>(w) || qobject_cast<QListWidget*>(w)) &&
+                !w->objectName().startsWith("qt_"))  // Qt's own inner editors of spin and date boxes
                 QVERIFY2(!w->accessibleName().isEmpty(), qPrintable(w->objectName()));
         QVERIFY(dlg.searchButton()->isDefault());
         QVERIFY(dlg.search());
