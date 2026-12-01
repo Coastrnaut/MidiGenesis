@@ -42,6 +42,9 @@ RESET_TARGETS = {"pass": {"pending", "in_progress", "blocked", "failed"},
 # comparison accepts and reports. Only free-text fields; never id, phase, predecessors, slug, spec_path or state.
 # 23e49f4: owner-approved neutral legal-clearance wording, documented in docs/round3/migration.md.
 WORDING_EDITS = {"MG-316": {"fields": ("acceptance",), "commit": "23e49f4"}}
+# Owner amendment 2026-12-01: curated per-role MCP tool use by in-app Claude/Qwen (autocreator.md section 6).
+WORDING_EDITS.update({fid: {"fields": ("scope", "acceptance"), "commit": "owner tool-use amendment 2026-12-01"}
+                      for fid in ("MG-361", "MG-362", "MG-373", "MG-374", "MG-375", "MG-494", "MG-496")})
 WORDING_FIELDS = {"name", "scope", "acceptance"}
 MIGRATION_NOTE = "docs/round3/migration.md"
 HEADING = re.compile(r"^#### (MG-\d{3}) — (.+)$")
