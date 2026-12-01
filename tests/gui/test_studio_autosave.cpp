@@ -1,6 +1,7 @@
 // MG-342 manual edit autosave in the studio, on a real SQLite song workspace in a temporary directory: a completed edit
 // is shown at once but stored only after the debounce (driven by the document's QTimer and real elapsed time), a burst
-// becomes one version, previews are never stored, undo and revisionToken() store pending edits first, the badge says
+// is stored after the pause as one durable write holding one version per edit (owner decision 2026-12-01, "Separate
+// undo steps": a compose and an edit 100 ms later are two undo steps, also after reopening), previews are never stored, undo and revisionToken() store pending edits first, the badge says
 // "saved" only with the stored head's version (read back by reopening the workspace), the studio window shows the badge
 // with an accessible name and a Retry save action that is disabled unless a store failed, and legacy mode never names
 // a version. Process-level only: no power-cut claim.
@@ -89,11 +90,12 @@ private slots:
     void undoAndTokenFlushFirst();
     void windowBadgeAndLegacy();
     void closeStoresPendingOrRefuses();
+    void separateUndoStepsWithDefaultPause();
     void offThreadStoreIsHonest();  // MG-547 fix of the MG-545 drag-release measurement
 };
 
 // MG-547: with a debounce the completed edit is stored on the workspace writer thread; every badge state observed while
-// a change is not stored is "Unsaved changes" or "Saving...", never "Saved"; one version per burst; the shown song
+// a change is not stored is "Unsaved changes" or "Saving...", never "Saved"; one version per gesture; the shown song
 // object keeps its address after the store (views keep valid references); an edit made while a store is in flight is
 // stored afterwards as its own version.
 void TestStudioAutosave::offThreadStoreIsHonest() {
@@ -166,7 +168,7 @@ void TestStudioAutosave::debouncedStoreAndBadge() {
     QCOMPARE(readStored(ws).versions, s0.versions);  // nothing stored yet
     QTRY_VERIFY_WITH_TIMEOUT(!doc.hasPendingEdits(), 5000);
     const Stored s1 = readStored(ws);
-    QCOMPARE(s1.versions, s0.versions + 1);  // the burst is one version
+    QCOMPARE(s1.versions, s0.versions + 5);  // owner decision 2026-12-01: one version per edit, stored together
     QCOMPARE(s1.score, shown);
     QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saved);
     QCOMPARE(doc.saveBadge().version.value_or(0), s1.sequence);  // names the stored head
@@ -289,6 +291,81 @@ void TestStudioAutosave::closeStoresPendingOrRefuses() {
     QCOMPARE(readStored(o.workspaceDir).versions, before.versions + 1);
     QVERIFY(w.saveBadgeLabel()->text().startsWith(QStringLiteral("Saved (version ")));
     QVERIFY(w.close());
+}
+
+// Owner decision 2026-12-01, "Separate undo steps": every person edit is its own undo step, even inside the autosave
+// pause; durable saves still batch. Default 500 ms pause: compose, edit within 100 ms, undo -> exactly the edit is
+// reverted and the compose remains; a second undo reverts the compose. The two versions are stored by one write
+// transaction (COMMIT statements counted on the document's own connection) and appear separately after reopening.
+void TestStudioAutosave::separateUndoStepsWithDefaultPause() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("steps.mgworkspace");
+    Composition composed = seed();
+    composed.title = "Composed";
+    for (auto& n : composed.tracks.front().notes) n.pitch += 12;
+    std::string seeded, composedCanon, editedCanon;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(ws).ok());
+        doc.setComposition(seed(), "seed");  // debounce 0 until options are set: stored at once
+        seeded = canon(doc.comp());
+        QVERIFY(doc.setAutosaveOptions(ws::AutosaveOptions{}).ok());  // the default 500 ms pause (MG-342)
+        const Stored s0 = readStored(ws);
+        QElapsedTimer t;
+        t.start();
+        doc.setComposition(composed, "Compose");
+        composedCanon = canon(doc.comp());
+        QVERIFY(doc.apply("move note", [](Composition& c) { return bump(c, 1); }));
+        QVERIFY2(t.elapsed() < 100, "the edit must follow the compose within 100 ms");
+        editedCanon = canon(doc.comp());
+        QVERIFY(doc.hasPendingEdits());
+        QCOMPARE(readStored(ws).versions, s0.versions);  // nothing stored inside the pause
+
+        auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc.workspaceService()->store());
+        QVERIFY(sql);
+        int commits = 0;
+        sql->setStatementHookForTest([&](const ws::StatementInfo& s) -> std::optional<Error> {
+            if (s.phase == ws::StatementPhase::After && s.sql == "COMMIT") ++commits;
+            return std::nullopt;
+        });
+        QVERIFY(doc.canUndo());
+        doc.undo();  // stores the pending compose and edit (one write), then appends the undo version (one write)
+        sql->setStatementHookForTest({});
+        QCOMPARE(commits, 2);
+        QVERIFY(!doc.hasPendingEdits());
+        QCOMPARE(canon(doc.comp()), composedCanon);  // exactly the edit was reverted; the compose remains
+        const Stored s1 = readStored(ws);
+        QCOMPARE(s1.versions, s0.versions + 3);  // compose, edit, undo
+        QCOMPARE(s1.score, composedCanon);
+        QVERIFY(doc.canUndo());
+        doc.undo();  // the second undo reverts the compose
+        QCOMPARE(canon(doc.comp()), seeded);
+        QVERIFY(doc.canRedo());
+        doc.redo();  // redo brings the compose back (not the edit)
+        QCOMPARE(canon(doc.comp()), composedCanon);
+    }
+    // Reopen: the compose and the edit are separate versions in the history, and undo/redo continue from the store.
+    StudioDocument again;
+    QVERIFY(again.attachWorkspace(ws).ok());
+    QCOMPARE(canon(again.comp()), composedCanon);
+    auto h = again.workspaceService()->history("main", 6);
+    QVERIFY(h.ok());
+    QStringList reasons;
+    for (const auto& v : h.value()) reasons << QString::fromStdString(v.record.reason);
+    const int edit = reasons.indexOf(QStringLiteral("move note"));
+    const int comp = reasons.indexOf(QStringLiteral("Compose"));
+    QVERIFY2(edit >= 0 && comp == edit + 1, qPrintable(reasons.join(QStringLiteral(" | "))));  // newest first: edit after compose
+    auto editVersion = again.workspaceService()->snapshotAt(h.value()[static_cast<std::size_t>(edit)].record.id.str());
+    auto composeVersion = again.workspaceService()->snapshotAt(h.value()[static_cast<std::size_t>(comp)].record.id.str());
+    QVERIFY(editVersion.ok() && composeVersion.ok());
+    QCOMPARE(canon(editVersion->envelope.score), editedCanon);
+    QCOMPARE(canon(composeVersion->envelope.score), composedCanon);
+    QVERIFY(again.canUndo());
+    again.undo();  // the stored undo stack: back to the seed
+    QCOMPARE(canon(again.comp()), seeded);
+    QVERIFY(again.canRedo());
+    again.redo();
+    QCOMPARE(canon(again.comp()), composedCanon);
 }
 
 QTEST_MAIN(TestStudioAutosave)

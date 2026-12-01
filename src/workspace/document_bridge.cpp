@@ -84,15 +84,20 @@ Result<DocumentBridge> DocumentBridge::attach(WorkspaceService& service, std::st
     return DocumentBridge(service, std::move(branch), std::move(snap).take(), std::move(undo).take());
 }
 
-Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
-    if (!r.ok()) return refuse<CommitResult>(r.error());
+Status DocumentBridge::reload() {
     auto snap = service_->snapshot(branch_);
-    if (!snap.ok()) return refuse<CommitResult>(snap.error());  // committed, but the head could not be re-read
+    if (!snap.ok()) return snap.error();  // committed, but the head could not be re-read
     auto undo = readUndo(*service_, branch_);
-    if (!undo.ok()) return refuse<CommitResult>(undo.error());
+    if (!undo.ok()) return undo.error();
     head_ = std::move(snap).take();
     undoState_ = std::move(undo).take();
     lastError_.reset();
+    return okStatus();
+}
+
+Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
+    if (!r.ok()) return refuse<CommitResult>(r.error());
+    if (auto st = reload(); !st.ok()) return refuse<CommitResult>(st.error());
     return r;
 }
 
@@ -120,6 +125,32 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     auto env = envelopeWithScore(head_.envelope, std::move(edited), "manual edit: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
     return submit(std::move(env).take(), kind, token(), std::move(label));
+}
+
+Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector<GestureStep>& steps) {
+    using V = std::vector<CommitResult>;
+    if (steps.empty()) return refuse<V>(Error{"ws.bridge.noop", "nothing changed"});
+    std::vector<ChangeRequest> reqs;
+    reqs.reserve(steps.size());  // no reallocation: `prev` points into it
+    const RevisionEnvelope* prev = &head_.envelope;
+    for (const auto& s : steps) {
+        if (!s.score) return refuse<V>(Error{"ws.bridge.empty", "a pending edit holds no song"});
+        ChangeRequest req;
+        req.kind = gestureKind(*prev, *s.score);
+        auto env = envelopeWithScore(*prev, *s.score, "manual edit: " + s.label);
+        if (!env.ok()) return refuse<V>(env.error());
+        req.proposed = std::move(env).take();
+        req.baseToken = reqs.empty() ? token() : std::string();  // later steps: the version written before them
+        req.branch = branch_;
+        req.reason = bounded(s.label, kMaxReasonBytes);
+        reqs.push_back(std::move(req));
+        prev = &reqs.back().proposed;
+    }
+    auto r = service_->commitSequence(std::move(reqs), Actor::user());
+    if (!r.ok() && r.error().code == "ws.service.noop") return refuse<V>(Error{"ws.bridge.noop", "nothing changed"});
+    if (!r.ok()) return refuse<V>(r.error());
+    if (auto st = reload(); !st.ok()) return refuse<V>(st.error());
+    return r;
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
