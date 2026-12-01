@@ -1,0 +1,21 @@
+﻿# MG-431 red phase 2026-12-01 (first runs of the gate test, offscreen, before any fix; on top of commit 976d9e59)
+********* Start testing of TestLayeredRollGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestLayeredRollGate::initTestCase()
+QWARN  : TestLayeredRollGate::keyboardOnlyEditsAreExactVersions() This plugin does not support propagateSizeHints()
+FAIL!  : TestLayeredRollGate::keyboardOnlyEditsAreExactVersions() '!r.view->gesture().selectedIds().empty()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\gui\test_layered_roll_gate.cpp(114) : failure location
+QWARN  : TestLayeredRollGate::locksHoldOnEveryPath() This plugin does not support propagateSizeHints()
+QINFO  : TestLayeredRollGate::locksHoldOnEveryPath() MG-431 locked approval refused: ws.service.locked
+PASS   : TestLayeredRollGate::locksHoldOnEveryPath()
+QWARN  : TestLayeredRollGate::compareAndAudition() This plugin does not support propagateSizeHints()
+QWARN  : TestLayeredRollGate::compareAndAudition() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestLayeredRollGate::compareAndAudition()
+QWARN  : TestLayeredRollGate::stableColours() This plugin does not support propagateSizeHints()
+PASS   : TestLayeredRollGate::stableColours()
+SKIP   : TestLayeredRollGate::nativeCapture() MIDIGENESIS_GATE_CAPTURE not set: native capture is an evidence run, not a CTest step
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\gui\test_layered_roll_gate.cpp(355) : failure location
+PASS   : TestLayeredRollGate::cleanupTestCase()
+Totals: 5 passed, 1 failed, 1 skipped, 0 blacklisted, 426ms
+********* Finished testing of TestLayeredRollGate *********
