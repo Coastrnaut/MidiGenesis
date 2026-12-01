@@ -677,6 +677,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `policyStatus` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
 | `policySuggestMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
 | `runPolicyPanel` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `sessionControlsBar` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 | MG-459: start, pause, resume, cancel, save and close with actual task counts; nothing runs after reopening until Resume |
+| `sessionCounts` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionPause` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionResume` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionSaveClose` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionStart` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

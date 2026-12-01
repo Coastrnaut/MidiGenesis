@@ -2008,6 +2008,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Cancel run",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Cancel run",
+      "modal": true,
+      "entries": [
+        "function:SessionControlsBar::SessionControlsBar"
+      ],
+      "files": [
+        "src/gui/session_controls_bar.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Delete composition",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -5738,6 +5752,7 @@
       "dialog:QInputDialog:Restore version",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
+      "dialog:QMessageBox:Cancel run",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
@@ -5753,6 +5768,6 @@
     "actions": 70,
     "docks": 16,
     "controls": 219,
-    "dialogs": 39
+    "dialogs": 40
   }
 }

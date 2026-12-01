@@ -11479,6 +11479,31 @@
       "informs": [
         "MG-457"
       ]
+    },
+    {
+      "id": "S821",
+      "category": "hci",
+      "title": "User Control and Freedom (Usability Heuristic #3)",
+      "authors": "Maria Rosala (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "nngroup.com article (published 2020-11-29)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-control-and-freedom/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-459 research)",
+      "claim": "Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.",
+      "locator": "Article body (clear exits; cancellation; undo and redo; do not trap users)",
+      "method": "Practitioner guidance (usability heuristic with examples).",
+      "limitations": "General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.",
+      "alternatives": "Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).",
+      "test": "tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).",
+      "decision": "MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.",
+      "informs": [
+        "MG-459"
+      ]
     }
   ],
   "feature_map": {
@@ -13750,6 +13775,11 @@
     "MG-457": {
       "sources": [
         "S820"
+      ]
+    },
+    "MG-459": {
+      "sources": [
+        "S821"
       ]
     }
   },

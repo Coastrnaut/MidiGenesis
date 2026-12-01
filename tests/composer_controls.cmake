@@ -14,3 +14,10 @@ target_link_libraries(run_policy_check PRIVATE mg_core)
 mg_apply_flags(run_policy_check)
 add_test(NAME core.run_policy COMMAND run_policy_check)
 set_tests_properties(core.run_policy PROPERTIES PASS_REGULAR_EXPRESSION "run_policy_check: OK" TIMEOUT 300)
+
+# MG-459: session controls (truthful state, start/pause/resume/cancel, save & close, reopen without dispatch, gate).
+add_executable(session_controls_check core_standalone/session_controls_check.cpp)
+target_link_libraries(session_controls_check PRIVATE mg_core)
+mg_apply_flags(session_controls_check)
+add_test(NAME core.session_controls COMMAND session_controls_check)
+set_tests_properties(core.session_controls PROPERTIES PASS_REGULAR_EXPRESSION "session_controls_check: OK" TIMEOUT 300)
