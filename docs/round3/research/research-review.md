@@ -406,6 +406,7 @@ them to be non-empty.
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
 | S880 | Filters vs. Facets: Definitions | official page | 2026-12-01 | MG-497 |
+| S881 | git-diff Documentation (--color-moved) | official page | 2026-12-01 | MG-498 |
 
 ## URL equivalences
 
