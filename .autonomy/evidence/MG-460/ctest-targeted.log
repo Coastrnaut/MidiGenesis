@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc
+    Start 412: test_next_action_card
+    Start 774: core.next_action
+1/2 Test #412: test_next_action_card ............   Passed    0.11 sec
+2/2 Test #774: core.next_action .................   Passed    0.10 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.33 sec

@@ -11504,6 +11504,31 @@
       "informs": [
         "MG-459"
       ]
+    },
+    {
+      "id": "S822",
+      "category": "hci",
+      "title": "Guidelines for progress controls - Windows apps",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-07-08)",
+      "venue": "Microsoft Learn (Windows App SDK design guidance)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-460 research)",
+      "claim": "A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.",
+      "locator": "Types of progress; Is this the right control?; No progress indication necessary",
+      "method": "Official platform design guidance.",
+      "limitations": "Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.",
+      "alternatives": "A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).",
+      "test": "tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).",
+      "decision": "MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.",
+      "informs": [
+        "MG-460"
+      ]
     }
   ],
   "feature_map": {
@@ -13780,6 +13805,11 @@
     "MG-459": {
       "sources": [
         "S821"
+      ]
+    },
+    "MG-460": {
+      "sources": [
+        "S822"
       ]
     }
   },

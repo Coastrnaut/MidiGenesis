@@ -683,6 +683,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionResume` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
 | `sessionSaveClose` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
 | `sessionStart` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `nextActionBlocked` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 | MG-460: next step and waiting reasons derived from the task graph; actual counts, no estimate |
+| `nextActionCard` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionCounts` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionHeadline` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

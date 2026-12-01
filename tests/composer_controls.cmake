@@ -21,3 +21,10 @@ target_link_libraries(session_controls_check PRIVATE mg_core)
 mg_apply_flags(session_controls_check)
 add_test(NAME core.session_controls COMMAND session_controls_check)
 set_tests_properties(core.session_controls PROPERTIES PASS_REGULAR_EXPRESSION "session_controls_check: OK" TIMEOUT 300)
+
+# MG-460: next action (derived from the task DAG with the readiness oracle; waiting reasons; honest counts; read-only).
+add_executable(next_action_check core_standalone/next_action_check.cpp)
+target_link_libraries(next_action_check PRIVATE mg_core)
+mg_apply_flags(next_action_check)
+add_test(NAME core.next_action COMMAND next_action_check)
+set_tests_properties(core.next_action PROPERTIES PASS_REGULAR_EXPRESSION "next_action_check: OK" TIMEOUT 300)

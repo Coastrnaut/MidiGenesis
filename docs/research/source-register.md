@@ -5236,6 +5236,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.
 - Informs: MG-459
 
+**S822** Microsoft (2026 (page dated 2026-07-08)). *Guidelines for progress controls - Windows apps*. Microsoft Learn (Windows App SDK design guidance). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-460 research))
+
+- Claim (Types of progress; Is this the right control?; No progress indication necessary): A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.
+- Method: Official platform design guidance.
+- Limitations / opposing findings: Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.
+- Alternatives: A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).
+- Test: tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).
+- Decision: MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.
+- Informs: MG-460
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5403,6 +5415,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-457 | S820 (reused: S326, S327, S398, S622) |
 | MG-458 | (reused: S310, S311, S680) |
 | MG-459 | S821 (reused: S310, S398, S622) |
+| MG-460 | S822 (reused: S398, S622) |
 
 ## Excluded candidates (not counted)
 
