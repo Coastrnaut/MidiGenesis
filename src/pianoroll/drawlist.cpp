@@ -17,7 +17,15 @@ bool isBlackKey(int pitch) {
 
 class Builder {
 public:
-    explicit Builder(DrawList& dl) : dl_(dl) {}
+    explicit Builder(DrawList& dl) : dl_(dl) {
+        // MG-430: continuing after a copied prefix behaves exactly like continuing a fresh build (merge runs start at
+        // the first batch of the last layer).
+        if (!dl_.batches.empty()) {
+            std::size_t k = dl_.batches.size() - 1;
+            while (k > 0 && dl_.batches[k - 1].layer == dl_.batches.back().layer) --k;
+            firstOfLayer_ = k;
+        }
+    }
 
     std::uint32_t style(const DrawStyle& s) {
         for (std::uint32_t i = 0; i < dl_.styles.size(); ++i)
@@ -111,8 +119,7 @@ std::string DrawList::digest() const {
     return rec.log();
 }
 
-DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
-                       const TimeMap* timeMap, const std::vector<StableId>& selectedNotes) {
+DrawList buildDrawListBackground(const Viewport& vp, const RenderTheme& theme, const TimeMap* timeMap) {
     DrawList dl;
     dl.width = std::max(0, vp.width);
     dl.height = std::max(0, vp.height);
@@ -124,6 +131,19 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     for (int p = pitches.high; p >= pitches.low; --p)
         if (isBlackKey(p)) b.rect(DrawLayer::Background, rowStyle, {0, vp.yOfPitch(p), dl.width, vp.rowHeight}, 0);
     if (timeMap) grid(b, vp, theme, *timeMap);
+    return dl;
+}
+
+DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
+                       const TimeMap* timeMap, const std::vector<StableId>& selectedNotes) {
+    return buildDrawListAfter(buildDrawListBackground(vp, theme, timeMap), scene, order, vp, theme, selectedNotes);
+}
+
+DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, const LayerOrder& order, const Viewport& vp,
+                            const RenderTheme& theme, const std::vector<StableId>& selectedNotes) {
+    DrawList dl = background;
+    Builder b(dl);
+    const PitchRange pitches = vp.visiblePitches();
 
     std::vector<StableId> sel = selectedNotes;
     std::sort(sel.begin(), sel.end());

@@ -1,0 +1,15 @@
+# MG-427 red phase 2026-12-01T05:26:16Z source d2c5db31 (stub src/pianoroll/proposal.cpp)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc
+    Start 598: core.pianoroll_proposal
+1/1 Test #598: core.pianoroll_proposal ..........***Failed  Required regular expression not found. Regex=[pianoroll_proposal_check: OK
+]  0.03 sec
+CHECK failed: d.entries.size() == want.size() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\core_standalone\pianoroll_proposal_check.cpp:145)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.10 sec
+
+The following tests FAILED:
+	598 - core.pianoroll_proposal (Failed)
+Errors while running CTest

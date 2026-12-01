@@ -8,17 +8,24 @@
 // needs no scene rebuild; the raster widget remains the always-available fallback (remote desktop, no driver).
 // The legacy single-track PianoRollWidget (editors.cpp) is unchanged; the scene can represent its view.
 #include <QWidget>
+#include <QStringList>
 #include <memory>
+#include <optional>
 
 #include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/backend_select.h"
 #include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/drums.h"
 #include "midigenesis/pianoroll/expression.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/guides.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/playhead.h"
+#include "midigenesis/pianoroll/proposal.h"
+#include "midigenesis/pianoroll/render_cache.h"
 #include "midigenesis/pianoroll/snap.h"
 
 class QPainter;
@@ -84,7 +91,8 @@ public:
     void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
     mg::roll::RollGesture& gesture() { return gesture_; }
     const mg::roll::RollGesture& gesture() const { return gesture_; }
-    QString modeText() const { return modeText_; }      // e.g. "Focus mode: editing track 6 only; other tracks are context."
+    // e.g. "Focus mode: editing track 6 only; other tracks are context." plus the MG-426 lane mode and channel notice.
+    QString modeText() const;
     QString statusText() const { return statusText_; }  // last refusal or applied edit
     // MG-414: scope description shown as a banner (multi-track mode) and in the accessible description.
     void setScopeDescription(const QString& text);
@@ -139,6 +147,49 @@ public:
     bool duplicateSelection();
     int nextPasteBar() const;
 
+    // MG-426 drum lanes (view state; never written to the song). The active track's channel decides: channel 10 shows
+    // drum lanes (GM percussion names) in an attached keyboard strip and drum names in percussion note labels; other
+    // channels keep piano keys (a drums-role track off channel 10 gets a notice). Ctrl+Shift+D toggles pitch view.
+    mg::roll::LanePresentation lanePresentation() const;
+    // MG-427 read-only proposal preview: added/removed/changed notes drawn over the roll (track colours with pattern,
+    // outline and badge cues; never hit targets), the summary and change lines in the accessible description. The
+    // preview is bound to the content fingerprint of the scene it was computed from: setProposalPreview refuses a diff
+    // whose base differs from the shown scene, and setScene drops a preview whose base no longer matches (notice
+    // "Proposal preview removed: ..."). Nothing here edits the song; accepting is the host's approval path.
+    bool setProposalPreview(const mg::roll::ProposalDiff& diff, const QStringList& lines);
+    void clearProposalPreview();
+    bool hasProposalPreview() const { return proposal_.has_value(); }
+    const mg::roll::ProposalDiff* proposalPreview() const { return proposal_ ? &*proposal_ : nullptr; }
+    QStringList proposalLines() const { return proposalLines_; }
+    QString proposalNotice() const { return proposalNotice_; }
+    std::uint64_t sceneFingerprint() const { return sceneFingerprint_; }
+    // MG-428 playhead, follow, loop band and seek (view state; the MG-512 transport owns position and loop, see
+    // RollTransportBridge). setPlayhead is display-only at any rate: it may page the view (follow) and repaints, and
+    // never touches the gesture, the edit sink or the song. A manual horizontal scroll/zoom/page/fit while playing
+    // suspends follow; F resumes (or toggles it off/on), a seek or a new playback start resumes it. Ctrl+L asks the
+    // transport to loop the selection's time span, Ctrl+Shift+L clears the loop, G seeks to the note cursor (or the
+    // view's left edge), Shift+double-click seeks to the pointer (snapped when snapping is on).
+    void setPlayhead(const mg::roll::PlayheadView& p);
+    const mg::roll::PlayheadView& playhead() const { return playhead_; }
+    mg::roll::FollowController& followController() { return follow_; }
+    QString playheadText() const;
+    void setPlaybackStatus(const QString& text);  // transport refusals ("Nothing to play.") shown in the status text
+    // MG-429 render path. Software (raster QPainter) is the default and the fallback; the optional accelerated path is a
+    // child OpenGL surface painting the same draw list, chosen by decideBackend(preference, probe). The preference
+    // starts Off (environment MIDIGENESIS_ROLL_RENDER=off|auto|on overrides it at construction). `injected` replaces the
+    // real probe (tests). A context failure or loss falls back to software for the rest of the session (view,
+    // selection, gesture and overlays are untouched because they live in this widget, not in the surface).
+    void setRenderPreference(mg::roll::RenderPreference pref, const mg::roll::RenderProbe* injected = nullptr);
+    mg::roll::RenderPreference renderPreference() const { return renderPref_; }
+    const mg::roll::BackendDecision& renderDecision() const { return decision_; }
+    QString renderPathText() const { return QString::fromStdString(decision_.text); }
+    bool isAccelerated() const { return glSurface_ != nullptr; }
+    QWidget* renderSurface() const { return glSurface_; }
+    const mg::roll::GridCache& gridCache() const { return gridCache_; }  // MG-430 (hits/misses for diagnostics)
+    void simulateContextLossForTest();
+    void setPitchView(bool on);
+    bool pitchView() const { return pitchView_; }
+
 public slots:
     void fitSelection();  // MG-418: Z
     void fitSong();       // MG-418: X
@@ -146,6 +197,11 @@ public slots:
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
     void viewportChanged();
+    void lanePresentationChanged();
+    void seekRequested(mg::Tick tick);             // MG-428
+    void loopRequested(mg::roll::TickRange range); // MG-428
+    void loopClearRequested();                     // MG-428
+    void renderPathChanged();                      // MG-429  // MG-426: active track, its channel or the pitch-view choice changed
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
@@ -159,6 +215,7 @@ protected:
     void mousePressEvent(QMouseEvent* e) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;
+    void mouseDoubleClickEvent(QMouseEvent* e) override;  // MG-428: Shift+double-click seeks
     void wheelEvent(QWheelEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
@@ -196,6 +253,27 @@ private:
     void cancelGesture();
     bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
+    bool pitchView_ = false;                // MG-426
+    std::optional<mg::roll::ProposalDiff> proposal_;  // MG-427
+    QStringList proposalLines_;
+    QString proposalNotice_;
+    std::uint64_t sceneFingerprint_ = 0;
+    mutable mg::roll::GridCache gridCache_;  // MG-430: bounded cache of background rows and grid lines
+    mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
+    mg::roll::BackendDecision decision_;
+    QWidget* glSurface_ = nullptr;
+    bool contextLostBefore_ = false;
+    bool probeInjected_ = false;
+    mg::roll::RenderProbe injectedProbe_;
+    void applyRenderDecision();
+    void onContextLost();
+    mg::roll::PlayheadView playhead_;       // MG-428
+    mg::roll::FollowController follow_;     // MG-428
+    QString playbackStatus_;
+    void manualHorizontalNavigation();      // MG-428: suspends follow while playing
+    void requestSeek(mg::Tick tick);
+    mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
+    void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
 };
 
 }  // namespace mg::gui

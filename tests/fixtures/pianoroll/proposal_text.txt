@@ -1,0 +1,9 @@
+# MG-427 expected textual diff for the fixed fixture in pianoroll_proposal_check.cpp (summary, then one line per change
+# in FR-009 order: start tick, track order, pitch, note ID). Written by hand from the fixture before implementation.
+Proposal: 1 added, 1 removed, 4 changed in 2 tracks, 1 locked
+Changed: track 1 Lead, note 20: track 2 Bass -> track 1 Lead
+Changed: track 1 Lead, note 10: D4 (62) -> E4 (64)
+Removed: track 1 Lead, bar 1 beat 3, F4 (65), length 240 ticks, velocity 80 (locked: cannot be applied)
+Changed: track 1 Lead, note 13: velocity 100 -> 70
+Changed: track 1 Lead, note 11: bar 1 beat 2 -> bar 2 beat 2
+Added: track 2 Bass, bar 3 beat 1, E2 (40), length 1 beat, velocity 90

@@ -1,0 +1,13 @@
+********* Start testing of TestLayeredRollGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestLayeredRollGate::initTestCase()
+PASS   : TestLayeredRollGate::keyboardOnlyEditsAreExactVersions()
+QINFO  : TestLayeredRollGate::locksHoldOnEveryPath() MG-431 locked approval refused: ws.service.locked
+PASS   : TestLayeredRollGate::locksHoldOnEveryPath()
+PASS   : TestLayeredRollGate::compareAndAudition()
+PASS   : TestLayeredRollGate::stableColours()
+QINFO  : TestLayeredRollGate::nativeCapture() MG-431 capture: C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\.autonomy\evidence\MG-431\native-roll.png platform=windows size=1320x600 threads=32
+PASS   : TestLayeredRollGate::nativeCapture()
+PASS   : TestLayeredRollGate::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 1333ms
+********* Finished testing of TestLayeredRollGate *********

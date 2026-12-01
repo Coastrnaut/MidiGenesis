@@ -1,0 +1,15 @@
+# MG-429 red phase 2026-12-01T06:06:54Z (stub src/pianoroll/backend_select.cpp on top of 42c7125e)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc
+    Start 602: core.pianoroll_backend
+1/1 Test #602: core.pianoroll_backend ...........***Failed  Required regular expression not found. Regex=[pianoroll_backend_check: OK
+]  0.03 sec
+CHECK failed: !d.text.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\core_standalone\pianoroll_backend_check.cpp:62)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	602 - core.pianoroll_backend (Failed)
+Errors while running CTest
