@@ -1585,6 +1585,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
 # history (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
 
+# Round 3 candidate comparison and audition (MG-497..MG-501): candidate browser, note diff, side-by-side roll, A/B
+# playback and loop region audition (Qt-free checks in every preset).
+include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
+
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 

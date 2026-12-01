@@ -12540,6 +12540,131 @@
       "informs": [
         "MG-390"
       ]
+    },
+    {
+      "id": "S880",
+      "category": "hci",
+      "title": "Filters vs. Facets: Definitions",
+      "authors": "Kathryn Whitenton, Nielsen Norman Group",
+      "year": "2014",
+      "venue": "Nielsen Norman Group article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/filters-vs-facets/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-497 research)",
+      "claim": "A filter removes items that do not meet a criterion; faceted navigation is a set of filters, one for each aspect of the content, which also shows people what they can narrow by; facets need metadata on every item and add interaction cost.",
+      "locator": "Filters vs. Facets (main section)",
+      "method": "Practitioner usability article (expert analysis with examples).",
+      "limitations": "Web content sites; no study data; does not address zero results or combined-filter semantics.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Five independent facets (task, branch, section, provider, status) drawn from the stored candidate records let the musician narrow many candidates by the aspect they care about, and showing only values that exist avoids dead-end choices.",
+      "alternatives": "Free-text search (rejected: not exact, accuracy unprovable); a single status tab strip (rejected: one aspect only).",
+      "test": "tests/core_standalone/candidate_browser_check.cpp (independent filter oracle for every facet value and combinations); tests/gui/test_candidate_browser_panel.cpp",
+      "decision": "MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.",
+      "informs": [
+        "MG-497"
+      ]
+    },
+    {
+      "id": "S881",
+      "category": "hci",
+      "title": "git-diff Documentation (--color-moved)",
+      "authors": "Git project",
+      "year": "2025",
+      "venue": "Git reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-diff",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-498 research)",
+      "claim": "With --color-moved, lines that were moved are shown differently from ordinary added and removed lines so a reviewer can see that content was relocated rather than rewritten; several modes trade completeness against block-level readability.",
+      "locator": "OPTIONS: --color-moved[=<mode>], --color-moved-ws",
+      "method": "Official tool documentation.",
+      "limitations": "Text lines of source code, colour-based presentation; no music semantics and no accessibility guidance.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reporting a note that keeps its identity but changes start or track as one labelled change (with the changed fields) instead of a removal plus an addition makes relocations readable, and words plus symbols carry the distinction without colour.",
+      "alternatives": "Positional comparison (rejected: every timing change reads as delete + insert); colour-only move marking (rejected: not accessible).",
+      "test": "tests/core_standalone/note_diff_check.cpp (track move and start move are single 'Changed' entries with exact fields); tests/gui/test_candidate_diff_panel.cpp",
+      "decision": "MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.",
+      "informs": [
+        "MG-498"
+      ]
+    },
+    {
+      "id": "S882",
+      "category": "hci",
+      "title": "Staging and committing changes (Review changes with the diff editor)",
+      "authors": "Microsoft, Visual Studio Code documentation",
+      "year": "2025",
+      "venue": "Visual Studio Code documentation",
+      "doi": "none",
+      "url": "https://code.visualstudio.com/docs/sourcecontrol/staging-commits",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-499 research)",
+      "claim": "The diff editor compares two versions side by side when there is room and inline when narrow, offers next/previous change navigation and collapsing of unchanged regions, and provides an accessible diff viewer for screen readers that presents changes as a unified list navigated by keyboard.",
+      "locator": "Review changes with the diff editor: Choose a diff layout; Accessible diff viewer",
+      "method": "Official product documentation.",
+      "limitations": "Text files in a code editor; synchronized scrolling and music semantics are not covered; describes one product, not evidence of usability.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Two complete versions shown together, moving as one, with a keyboard-navigable textual equivalent (the MG-498 change list and the roll's accessible note list), let the musician compare without editing either version.",
+      "alternatives": "Overlay only (kept separately as MG-498); two independent unsynchronized rolls (rejected: positions drift apart).",
+      "test": "tests/core_standalone/compare_sync_check.cpp; tests/gui/test_side_by_side_panel.cpp (synchronized navigation by pointer API and keyboard)",
+      "decision": "MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.",
+      "informs": [
+        "MG-499"
+      ]
+    },
+    {
+      "id": "S883",
+      "category": "evaluation",
+      "title": "Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level",
+      "authors": "International Telecommunication Union, Radiocommunication Sector (ITU-R)",
+      "year": "2023",
+      "venue": "ITU-R Recommendation BS.1770-5 (11/2023)",
+      "doi": "none",
+      "url": "https://www.itu.int/rec/R-REC-BS.1770",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-500 research); recommendation record page only, the PDF was not read",
+      "claim": "The recommendation, in force as version BS.1770-5 (approved November 2023), specifies algorithms to measure audio programme loudness and true-peak audio level.",
+      "locator": "Recommendation record page: title, in-force version and approval date",
+      "method": "International standard (measurement algorithms); only the record page was read.",
+      "limitations": "The record page gives title and version only; the algorithms themselves were not read or implemented; it addresses broadcast programme measurement, not comparison design.",
+      "provenance_license": "Record page paraphrased; nothing copied; no PDF downloaded.",
+      "design_hypothesis": "Because loudness measurement exists to equalize perceived level, normalizing each A/B side would erase level differences caused by a candidate's notes; giving both sides identical gains (same volume, pan and trims) keeps the comparison fair without hiding real differences.",
+      "alternatives": "Per-side loudness normalization (rejected for now: hides note-driven level changes; could be added later with explicit labelling).",
+      "test": "tests/core_standalone/ab_audition_check.cpp (identical gains and mix on both sides); tests/gui/test_ab_audition.cpp",
+      "decision": "MG-500: A/B uses the original's per-track volume, pan, mute, solo, instrument and the same preview mix for both sides; no loudness normalization; every replaced candidate setting is reported.",
+      "informs": [
+        "MG-500"
+      ]
+    },
+    {
+      "id": "S884",
+      "category": "daw-practice",
+      "title": "Pre-Roll and Post-Roll (WaveLab Cast 2 help)",
+      "authors": "Steinberg Media Technologies",
+      "year": "2023",
+      "venue": "Steinberg WaveLab Cast 2 operation manual (online help)",
+      "doi": "none",
+      "url": "https://download.steinberg.net/downloads_software/WaveLab_Cast_2/help/en/wavelab/topics/playback/transport_bar_pre_roll_and_post_roll_c.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-501 research)",
+      "claim": "Pre-roll starts playback a short time before a chosen point or range start and post-roll keeps playing a short time after an end point; the reference can be an anchor or a range boundary; the times are shown on the ruler and set from the transport bar.",
+      "locator": "Pre-Roll and Post-Roll (transport bar)",
+      "method": "Official product documentation.",
+      "limitations": "An audio editor's time-based pre/post roll; no looping semantics or bar grid; describes one product; year of the help page is approximate (WaveLab Cast 2 release era).",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Hearing selected bars with a bar of context before and after (and looping that window) lets the musician judge a passage where it joins its neighbours; counting context in bars keeps the musical grid across tempo changes.",
+      "alternatives": "Seconds-based pre/post roll (rejected: cuts bars at tempo changes); loop only the selected bars (rejected: no context).",
+      "test": "tests/core_standalone/loop_region_check.cpp (hand-written window ticks and seconds across tempo and meter changes); tests/gui/test_loop_region_audition.cpp",
+      "decision": "MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.",
+      "informs": [
+        "MG-501"
+      ]
     }
   ],
   "feature_map": {
@@ -14997,6 +15122,31 @@
     "MG-476": {
       "sources": [
         "S855"
+      ]
+    },
+    "MG-497": {
+      "sources": [
+        "S880"
+      ]
+    },
+    "MG-498": {
+      "sources": [
+        "S881"
+      ]
+    },
+    "MG-499": {
+      "sources": [
+        "S882"
+      ]
+    },
+    "MG-500": {
+      "sources": [
+        "S883"
+      ]
+    },
+    "MG-501": {
+      "sources": [
+        "S884"
       ]
     }
   },
