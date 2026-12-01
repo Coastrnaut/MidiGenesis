@@ -2101,7 +2101,15 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
     for (const auto& c : kRecordChecks) {
         auto q = runSql(*impl_, c.sql);
-        if (!q.ok()) return q.error();
+        if (!q.ok()) {
+            // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
+            // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors.
+            if (q.error().code == "ws.store.corrupt" || !out.empty()) {
+                out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
+                continue;
+            }
+            return q.error();
+        }
         if (q.value().next() && q.value().value(0).toLongLong() > 0)
             out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
     }
