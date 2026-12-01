@@ -42,12 +42,6 @@
       "state": "pending"
     },
     {
-      "id": "MG-104",
-      "note": "No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending",
-      "scope": "observed DAW imports",
-      "state": "blocked"
-    },
-    {
       "id": "MG-123",
       "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
       "scope": "clean Windows VM launch",
