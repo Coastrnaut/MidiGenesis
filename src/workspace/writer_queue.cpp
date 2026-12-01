@@ -94,19 +94,41 @@ std::uint64_t WriterQueue::completed() const {
     return completed_;
 }
 
+namespace {
+// MG-326: publish the branch's committed head (a verified snapshot taken on the writer thread, after the commit).
+// A snapshot failure leaves the commit result unchanged; the next successful publication supersedes.
+void publishBranch(ReadModelPublisher* publisher, WorkspaceService& s, const std::string& branch) {
+    if (!publisher) return;
+    auto snap = s.snapshot(branch);
+    if (snap.ok()) publisher->publish(buildReadModel(snap.value()));
+}
+}  // namespace
+
+void WriterQueue::setPublisher(ReadModelPublisher* publisher) { publisher_ = publisher; }
+
 std::future<Result<CommitResult>> WriterQueue::commit(ChangeRequest request, Actor caller) {
-    return submit<CommitResult>([request = std::move(request), caller = std::move(caller)](WorkspaceService& s) {
-        return s.commit(request, caller);
+    return submit<CommitResult>([this, request = std::move(request), caller = std::move(caller)](WorkspaceService& s) {
+        auto r = s.commit(request, caller);
+        if (r.ok()) publishBranch(publisher_.load(), s, request.branch);
+        return r;
     });
 }
 
 std::future<Result<CommitResult>> WriterQueue::restore(std::string branch, std::string baseToken, std::string target, ChangeKind kind,
                                                        std::string reason, Actor caller) {
-    return submit<CommitResult>([=](WorkspaceService& s) { return s.restore(branch, baseToken, target, kind, reason, caller); });
+    return submit<CommitResult>([=, this](WorkspaceService& s) {
+        auto r = s.restore(branch, baseToken, target, kind, reason, caller);
+        if (r.ok()) publishBranch(publisher_.load(), s, branch);
+        return r;
+    });
 }
 
 std::future<Result<BranchRecord>> WriterQueue::createBranch(std::string name, BranchKind kind, std::string from, Actor caller) {
-    return submit<BranchRecord>([=](WorkspaceService& s) { return s.createBranch(name, kind, from, caller); });
+    return submit<BranchRecord>([=, this](WorkspaceService& s) {
+        auto r = s.createBranch(name, kind, from, caller);
+        if (r.ok()) publishBranch(publisher_.load(), s, r->name);
+        return r;
+    });
 }
 
 std::future<Result<CheckpointRecord>> WriterQueue::checkpoint(std::string branch, CheckpointReason reason, std::optional<std::string> draft,

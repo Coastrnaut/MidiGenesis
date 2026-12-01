@@ -171,6 +171,13 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
+add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
+target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_read_model_core_check)
+add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
+set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
