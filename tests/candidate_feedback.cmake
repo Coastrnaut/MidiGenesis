@@ -29,6 +29,16 @@ mg_apply_flags(preference_feedback_check)
 add_test(NAME core.preference_feedback COMMAND preference_feedback_check)
 set_tests_properties(core.preference_feedback PROPERTIES PASS_REGULAR_EXPRESSION "preference_feedback_check: OK" TIMEOUT 300)
 
+# MG-505: revision request - refusal tables, saved before applied, offline child of the same task and base with the
+# parent byte-identical and a lineage link, refused outcomes store no child, minimized payload with explicit inclusion,
+# consent / paused session / changed payload refusals, dispatch record before the reply, uncertain after reopen and no
+# resend without acknowledgement, scripted provider replies (no provider contacted), reopen, read-only.
+add_executable(revision_request_check core_standalone/revision_request_check.cpp)
+target_link_libraries(revision_request_check PRIVATE mg_core)
+mg_apply_flags(revision_request_check)
+add_test(NAME core.revision_request COMMAND revision_request_check)
+set_tests_properties(core.revision_request PROPERTIES PASS_REGULAR_EXPRESSION "revision_request_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # MG-503 (and MG-504): candidate feedback records on a real SQLite song file survive close and reopen (also read-only).
     mg_add_qtest(test_candidate_feedback_sqlite workspace_qt/test_candidate_feedback_sqlite.cpp)

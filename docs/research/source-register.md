@@ -5643,6 +5643,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-504: person-only pairwise choices (first, second, no preference) with an optional one-line reason as append-only records; per-task reset records retire them while music stays; summary with the existing Bradley-Terry fit and its sufficiency label; never sent anywhere.
 - Informs: MG-504
 
+### Round 3 revision request source (MG-505)
+
+**S893** Tongshuang Wu, Michael Terry, Carrie J. Cai (2022). *AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts*. CHI Conference on Human Factors in Computing Systems (CHI '22); arXiv:2110.01691. No DOI; <https://arxiv.org/abs/2110.01691>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-505 research))
+
+- Claim (Abstract): Breaking work with a language model into steps whose intermediate inputs and outputs people can inspect and edit improved outcomes and made the system feel more transparent and controllable in a 20-person study; people used the steps to set expectations and isolate problems.
+- Method: System design and a within-subject user study (20 participants).
+- Limitations / opposing findings: Text tasks with a general language model, not music; small study; this feature borrows only the principle of showing the exact intermediate data (the payload) before a request.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing the person the exact minimized text a provider would receive (region notes, request, and only what they ticked), with its size and fingerprint, and refusing to send when it no longer matches, makes a request in words inspectable and controllable; the result is a separate candidate they can compare.
+- Alternatives: Send the whole song with a hidden prompt (rejected: opaque and not minimized); apply provider output directly to the song (rejected: no review, violates explicit promotion).
+- Test: tests/core_standalone/revision_request_check.cpp (payload minimization and explicit inclusion; changed payload refused; child of the same task and base); tests/gui/test_revision_request_panel.cpp (preview, consent, scripted sender)
+- Decision: MG-505: revision requests are saved first (MG-456 correction request + revision.request), typed edits apply offline as a child candidate, requests in words show the exact payload and are sent only through the host's provider path after consent with a dispatch record first; no automatic resend of uncertain requests; the parent and base never change.
+- Informs: MG-505
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5835,6 +5849,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-502 | S890 (reused: S310) |
 | MG-503 | S891 (reused: S310, S814) |
 | MG-504 | S892 (reused: S039, S310) |
+| MG-505 | S893 (reused: S327, S814, S438, S791) |
 
 ## Excluded candidates (not counted)
 
