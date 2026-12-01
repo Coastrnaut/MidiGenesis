@@ -1,0 +1,15 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target comparison_journey_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  comparison_journey_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+comparison_journey_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::JourneyFingerprint> __cdecl mg::orch::captureJourney(class mg::ws::WorkspaceService &,class mg::ws::Id<4> const &,class std::optional<class mg::ws::Id<3> > const &,class std::vector<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > > const &)" (?captureJourney@orch@mg@@YA?AV?$Result@UJourneyFingerprint@orch@mg@@@2@AEAVWorkspaceService@ws@2@AEBV?$Id@$03@52@AEBV?$optional@V?$Id@$02@ws@mg@@@std@@AEBV?$vector@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@V?$allocator@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@8@@Z) referenced in function "int __cdecl `anonymous namespace'::run(void)" (?run@?A0x8f3c1c65@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\comparison_journey_core_check.vcxproj]
+comparison_journey_check.obj : error LNK2019: unresolved external symbol "class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > __cdecl mg::orch::journeyDifferences(struct mg::orch::JourneyFingerprint const &,struct mg::orch::JourneyFingerprint const &)" (?journeyDifferences@orch@mg@@YA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEBUJourneyFingerprint@12@0@Z) referenced in function "int __cdecl `anonymous namespace'::run(void)" (?run@?A0x8f3c1c65@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\comparison_journey_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\Release\comparison_journey_core_check.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\comparison_journey_core_check.vcxproj]

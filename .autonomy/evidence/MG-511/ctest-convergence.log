@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+    Start 806: test_comparison_journey_sqlite
+    Start 803: core.candidate_rejection_standalone
+    Start 805: core.comparison_journey_standalone
+1/3 Test #803: core.candidate_rejection_standalone ...   Passed    0.08 sec
+2/3 Test #805: core.comparison_journey_standalone ....   Passed    0.05 sec
+3/3 Test #806: test_comparison_journey_sqlite ........   Passed    0.32 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.45 sec

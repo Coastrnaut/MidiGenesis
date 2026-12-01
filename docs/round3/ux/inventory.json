@@ -2312,6 +2312,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Reset choices",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Reset choices",
+      "modal": true,
+      "entries": [
+        "function:PreferenceFeedbackPanel::PreferenceFeedbackPanel"
+      ],
+      "files": [
+        "src/gui/preference_feedback_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Restore backup",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2336,6 +2350,20 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Send again",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Send again",
+      "modal": true,
+      "entries": [
+        "function:RevisionRequestPanel::RevisionRequestPanel"
+      ],
+      "files": [
+        "src/gui/revision_request_panel.cpp"
       ],
       "controls": []
     },
@@ -6039,8 +6067,10 @@
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Remove candidates",
       "dialog:QMessageBox:Replace the brief?",
+      "dialog:QMessageBox:Reset choices",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
+      "dialog:QMessageBox:Send again",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:StorageDialog",
@@ -6052,6 +6082,6 @@
     "actions": 77,
     "docks": 16,
     "controls": 219,
-    "dialogs": 52
+    "dialogs": 54
   }
 }

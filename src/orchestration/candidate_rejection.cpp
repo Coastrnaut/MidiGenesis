@@ -58,6 +58,7 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
     const char* kind = reject ? ws::kCandidateRejectedEvent : ws::kCandidateReinstatedEvent;
     if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p.dump(), at}); !s.ok()) return s.error();
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    tx.value().reset();  // end the write transaction before reading (file stores allow one open transaction per handle)
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     return foldFor(*rd.value(), candidate);

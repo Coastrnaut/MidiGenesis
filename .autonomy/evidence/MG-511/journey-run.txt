@@ -1,0 +1,16 @@
+********* Start testing of TestComparisonJourneySqlite *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestComparisonJourneySqlite::initTestCase()
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: compare
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: listen
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: the person
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: revise
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: rank
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: decide
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: main changed exactly once
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: resume: reopen
+QINFO  : TestComparisonJourneySqlite::compareListenReviseDecideAndResume() step: resume read-only
+PASS   : TestComparisonJourneySqlite::compareListenReviseDecideAndResume()
+PASS   : TestComparisonJourneySqlite::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1085ms
+********* Finished testing of TestComparisonJourneySqlite *********

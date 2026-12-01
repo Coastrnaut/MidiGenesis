@@ -1,0 +1,75 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+      Start 586: ux.capability_map_negative
+      Start 585: ux.capability_map
+      Start 516: ux.inventory_negative
+      Start 104: core.candidate_store
+      Start 128: test_candidate_store
+      Start 375: test_candidate_decisions_panel
+      Start 347: test_candidate_store_sqlite
+      Start 801: core.candidate_branch_promotion_standalone
+      Start 804: core.candidate_export_standalone
+      Start 802: core.selective_acceptance_standalone
+      Start 796: core.workspace_candidate_promotion_standalone
+      Start 803: core.candidate_rejection_standalone
+      Start 373: test_candidate_annotation_panel
+      Start 374: test_candidate_browser_panel
+      Start 376: test_candidate_diff_panel
+      Start 378: test_compare_metrics_panel
+ 1/29 Test #128: test_candidate_store ............................   Passed    1.67 sec
+ 2/29 Test #347: test_candidate_store_sqlite .....................   Passed    1.42 sec
+ 3/29 Test #375: test_candidate_decisions_panel ..................   Passed    1.55 sec
+ 4/29 Test #373: test_candidate_annotation_panel .................   Passed    0.63 sec
+ 5/29 Test #374: test_candidate_browser_panel ....................   Passed    0.48 sec
+ 6/29 Test #376: test_candidate_diff_panel .......................   Passed    0.28 sec
+      Start 443: test_preference_feedback_panel
+      Start 461: test_revision_request_panel
+      Start 501: test_variant_ranking_panel
+      Start 831: core.candidate_browser
+      Start 834: core.ab_audition
+      Start 922: core.compare_metrics
+ 7/29 Test #104: core.candidate_store ............................   Passed    3.36 sec
+ 8/29 Test #516: ux.inventory_negative ...........................   Passed    3.42 sec
+ 9/29 Test #585: ux.capability_map ...............................   Passed    3.42 sec
+10/29 Test #801: core.candidate_branch_promotion_standalone ......   Passed    2.81 sec
+11/29 Test #802: core.selective_acceptance_standalone ............   Passed    2.58 sec
+12/29 Test #796: core.workspace_candidate_promotion_standalone ...   Passed    2.45 sec
+13/29 Test #804: core.candidate_export_standalone ................   Passed    2.70 sec
+14/29 Test #803: core.candidate_rejection_standalone .............   Passed    2.25 sec
+15/29 Test #378: test_compare_metrics_panel ......................   Passed    1.60 sec
+16/29 Test #443: test_preference_feedback_panel ..................   Passed    1.45 sec
+17/29 Test #461: test_revision_request_panel .....................   Passed    1.30 sec
+18/29 Test #501: test_variant_ranking_panel ......................   Passed    1.13 sec
+      Start 923: core.candidate_annotations
+      Start 924: core.preference_feedback
+      Start 925: core.revision_request
+      Start 926: core.variant_ranking
+      Start 927: test_candidate_feedback_sqlite
+19/29 Test #834: core.ab_audition ................................   Passed    1.15 sec
+20/29 Test #923: core.candidate_annotations ......................   Passed    0.60 sec
+21/29 Test #922: core.compare_metrics ............................   Passed    0.72 sec
+22/29 Test #924: core.preference_feedback ........................   Passed    0.48 sec
+23/29 Test #925: core.revision_request ...........................   Passed    0.34 sec
+24/29 Test #927: test_candidate_feedback_sqlite ..................   Passed    0.31 sec
+25/29 Test #926: core.variant_ranking ............................   Passed    1.35 sec
+26/29 Test #831: core.candidate_browser ..........................   Passed   28.51 sec
+27/29 Test #586: ux.capability_map_negative ......................   Passed   68.17 sec
+      Start 517: ux.inventory_drift
+28/29 Test #517: ux.inventory_drift ..............................***Failed    8.82 sec
+DRIFT added dialog:QMessageBox:Reset choices
+DRIFT added dialog:QMessageBox:Send again
+DRIFT changed counts
+DRIFT changed gaps
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering
+FAIL: 6 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+
+      Start 357: test_ab_audition
+29/29 Test #357: test_ab_audition ................................   Passed    0.31 sec
+
+97% tests passed, 1 tests failed out of 29
+
+Total Test time (real) =  77.63 sec
+
+The following tests FAILED:
+	517 - ux.inventory_drift (Failed)
+Errors while running CTest

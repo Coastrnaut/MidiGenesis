@@ -1,0 +1,33 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc-core
+      Start 379: core.workspace_candidate_promotion_standalone
+      Start 384: core.candidate_branch_promotion_standalone
+      Start 387: core.candidate_export_standalone
+      Start 385: core.selective_acceptance_standalone
+      Start 386: core.candidate_rejection_standalone
+      Start 380: core.workspace_storage_budget_standalone
+ 1/14 Test #379: core.workspace_candidate_promotion_standalone ...   Passed    0.33 sec
+ 2/14 Test #384: core.candidate_branch_promotion_standalone ......   Passed    0.27 sec
+ 3/14 Test #385: core.selective_acceptance_standalone ............   Passed    0.16 sec
+      Start 104: core.candidate_store
+      Start 388: core.comparison_journey_standalone
+      Start 415: core.candidate_browser
+ 4/14 Test #386: core.candidate_rejection_standalone .............   Passed    0.25 sec
+      Start 480: core.compare_metrics
+ 5/14 Test #380: core.workspace_storage_budget_standalone ........   Passed    0.24 sec
+ 6/14 Test #387: core.candidate_export_standalone ................   Passed    0.42 sec
+ 7/14 Test #104: core.candidate_store ............................   Passed    0.19 sec
+ 8/14 Test #388: core.comparison_journey_standalone ..............   Passed    0.14 sec
+      Start 481: core.candidate_annotations
+      Start 482: core.preference_feedback
+      Start 483: core.revision_request
+      Start 484: core.variant_ranking
+ 9/14 Test #481: core.candidate_annotations ......................   Passed    0.68 sec
+10/14 Test #480: core.compare_metrics ............................   Passed    0.73 sec
+11/14 Test #482: core.preference_feedback ........................   Passed    0.62 sec
+12/14 Test #483: core.revision_request ...........................   Passed    0.56 sec
+13/14 Test #484: core.variant_ranking ............................   Passed    0.62 sec
+14/14 Test #415: core.candidate_browser ..........................   Passed   14.80 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  15.32 sec
