@@ -72,6 +72,13 @@ private slots:
         QVERIFY(!locked.ok());
         QCOMPARE(locked.error().code, std::string("edit.locked"));
         QCOMPARE(c.tracks[2].program, 5);
+        const int channel = c.tracks[2].channel;  // MG-520 follow-up: and the channel
+        auto lockedChannel = setTrackChannel(c, c.tracks[2].id, channel == 3 ? 4 : 3);
+        QVERIFY(!lockedChannel.ok());
+        QCOMPARE(lockedChannel.error().code, std::string("edit.locked"));
+        QCOMPARE(c.tracks[2].channel, channel);
+        c.tracks[2].locked = false;
+        QVERIFY(setTrackChannel(c, c.tracks[2].id, channel == 3 ? 4 : 3).ok());
     }
     void fourBarRegenerationPreservesEverythingElse() {
         auto c = song();

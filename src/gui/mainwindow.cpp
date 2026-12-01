@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QHBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
@@ -85,6 +86,86 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 }
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
+
+Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
+    using transport::TransportOwner;
+    const Composition c = exporter::applyPreviewMix(doc_->comp(), mixer_->previewMix());
+    if (!qt::hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
+    if (transport_->isOwner(TransportOwner::Song) && !transport_->snapshot().stale) return okStatus();  // current material
+    if (midiOutput_->playing()) midiOutput_->stop();  // one sound source (MG-523)
+    const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
+    return transport_->claimAndLoad(transport::TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());
+}
+
+Status MainWindow::stepBar(int delta) {  // MG-525
+    auto st = loadSongPaused();
+    if (!st) {
+        statusBar()->showMessage(tr("Nothing to play: no unmuted track has notes"));
+        transportStatus_->refresh();
+        return st;
+    }
+    const Composition& c = doc_->comp();
+    const int bars = std::max(1, c.totalBars());
+    const int bar = std::clamp(transport_->musicalPosition().bar + delta, 0, bars - 1);
+    transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(bar)));  // keeps playing when it was playing
+    transportStatus_->refresh();
+    return okStatus();
+}
+
+void MainWindow::returnToStart() {  // MG-525
+    if (!loadSongPaused()) {
+        transportStatus_->refresh();
+        return;
+    }
+    transport_->seek(0.0);
+    transportStatus_->refresh();
+}
+
+void MainWindow::announcePosition() {  // MG-525: one announcement on demand; focus stays where it is
+    transportStatus_->announceNow();
+    statusBar()->showMessage(transportStatus_->text());
+}
+
+Status MainWindow::playExternal() {  // MG-523
+    // One sound source (FR-007): the in-app transport stops before the external device plays.
+    if (transport_->isPlaying()) transport_->stop();
+    auto st = midiOutput_->play(doc_->comp());
+    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName())
+                                : (st.error().code == "midi.no_output" ? tr("Choose a MIDI output first (Transport > MIDI devices).")
+                                                                        : tr("Nothing to play: no unmuted track has notes")));
+    return st;
+}
+
+void MainWindow::toggleRecording() {  // MG-522
+    QString err;
+    const bool ok = recorder_->recording() ? recorder_->stop(&err) : recorder_->start(&err);
+    if (!ok) statusBar()->showMessage(err);
+    if (auto* a = findChild<QAction*>("actionRecordArm")) {
+        const QSignalBlocker block(a);
+        a->setChecked(recorder_->armed());
+    }
+}
+
+ExportAssistantDialog* MainWindow::exportAssistant() {  // MG-524
+    if (!exportAssistant_)
+        exportAssistant_ = new ExportAssistantDialog(doc_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
+                                                     [this] { return settingsPath(); }, this);
+    return exportAssistant_;
+}
+
+MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
+    if (!midiDevicesDialog_) {
+        midiDevicesDialog_ = new MidiDevicesDialog(midiInput_, [this] {
+            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            return s->value("midi/inputDevice").toString();
+        }, this);
+        midiDevicesDialog_->attachOutput(midiOutput_, [this] {  // MG-523
+            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            return s->value("midi/outputDevice").toString();
+        });
+    }
+    return midiDevicesDialog_;
+}
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
@@ -216,6 +297,51 @@ void MainWindow::build() {
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
     {
+        // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
+        midiInput_ = new qt::MidiInputService(opt_.midiInputPortFactory ? opt_.midiInputPortFactory() : qt::makeWinMmInputPort(), this);
+        connect(midiInput_, &qt::MidiInputService::stateChanged, this, [this] {
+            using S = qt::MidiInputService::State;
+            if (midiInput_->state() == S::Connected || midiInput_->state() == S::Off) {
+                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                s->setValue("midi/inputDevice", midiInput_->deviceName());
+            }
+            statusBar()->showMessage(midiInput_->statusText());
+        });
+        // MG-525: an accessible transport status (never focusable; text is its spoken name; throttled announcements).
+        transportStatus_ = new TransportStatusLabel(transport_, doc_, [this] { return roll_->track(); }, this);
+        statusBar()->addPermanentWidget(transportStatus_);
+        // MG-523: external MIDI output; opened only on an explicit choice; every stop sends the safe reset.
+        midiOutput_ = new qt::MidiOutputService(opt_.midiOutputPortFactory ? opt_.midiOutputPortFactory() : qt::makeWinMmOutputPort(), this);
+        connect(midiOutput_, &qt::MidiOutputService::stateChanged, this, [this] {
+            using S = qt::MidiOutputService::State;
+            if (midiOutput_->state() == S::Connected || midiOutput_->state() == S::Off) {
+                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                s->setValue("midi/outputDevice", midiOutput_->deviceName());
+            }
+            statusBar()->showMessage(midiOutput_->statusText());
+        });
+        // MG-522: recording into the explicitly armed track; a take starts at the song playhead when the song holds
+        // the transport, else at the start. Status messages never move the focus.
+        recorder_ = new MidiRecorder(doc_, midiInput_, this);
+        recorder_->setStartTickProvider([this]() -> Tick {
+            if (!transport_->isOwner(transport::TransportOwner::Song)) return 0;
+            return doc_->comp().timeMap.secondsToTick(transport_->snapshot().position);
+        });
+        connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
+            if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
+            if (auto* a = findChild<QAction*>("actionRecordArm")) {
+                const QSignalBlocker block(a);
+                a->setChecked(recorder_->armed());
+            }
+            if (recorder_->hasPendingTake() && !recorder_->recording()) {
+                if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
+                takeReview_->refresh();
+                takeReview_->show();
+                takeReview_->raise();
+            }
+        });
+    }
+    {
         // MG-520: key audition through the active track's instrument and the selected instrument source.
         keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
                                          [this] { return roll_->track(); }, this);
@@ -309,6 +435,14 @@ void MainWindow::buildMenus() {
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
+    // MG-524: guided export (choose items, see every file before writing, explicit replace confirmation).
+    act(file, tr("&Guided export..."), "actionExportAssistant", QKeySequence(), [this] {
+        auto* d = exportAssistant();
+        d->prepare();
+        d->show();
+        d->raise();
+        d->activateWindow();
+    })->setStatusTip(tr("Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking"));
     file->addSeparator();
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
@@ -367,6 +501,35 @@ void MainWindow::buildMenus() {
     auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    // MG-525: keyboard transport (S608: status announced without moving focus). [ and ] stay typable in text fields.
+    act(transport, tr("Return to s&tart"), "actionReturnToStart", QKeySequence(Qt::CTRL | Qt::Key_Home), [this] { returnToStart(); });
+    act(transport, tr("Pre&vious bar"), "actionPreviousBar", QKeySequence(Qt::Key_BracketLeft), [this] { stepBar(-1); });
+    act(transport, tr("N&ext bar"), "actionNextBar", QKeySequence(Qt::Key_BracketRight), [this] { stepBar(1); });
+    act(transport, tr("Announce p&osition"), "actionAnnouncePosition", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space), [this] { announcePosition(); });
+    transport->addSeparator();
+    // MG-522: explicit record arm (the piano roll's active track) and Record start/stop (Ctrl+R is Regenerate).
+    auto* arm = act(transport, tr("Record &arm active track"), "actionRecordArm", QKeySequence(), [this] {
+        if (recorder_->armed()) { recorder_->disarm(); return; }
+        QString err;
+        if (!recorder_->arm(roll_->track(), &err)) statusBar()->showMessage(err);
+    });
+    arm->setCheckable(true);
+    act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
+    // MG-523: external MIDI output and the panic (safe reset: all notes off on every channel).
+    act(transport, tr("Play on e&xternal MIDI device"), "actionPlayExternal", QKeySequence(), [this] { playExternal(); });
+    act(transport, tr("MIDI pa&nic (all notes off)"), "actionMidiPanic", QKeySequence(), [this] {
+        midiOutput_->panic();
+        statusBar()->showMessage(midiOutput_->state() == qt::MidiOutputService::State::Connected
+                                     ? tr("MIDI panic: all notes off sent to %1").arg(midiOutput_->deviceName())
+                                     : tr("MIDI panic: no MIDI output is connected"));
+    });
+    act(transport, tr("MIDI &devices..."), "actionMidiDevices", QKeySequence(), [this] {  // MG-521
+        auto* d = midiDevicesDialog();
+        d->refresh();
+        d->show();
+        d->raise();
+        d->activateWindow();
+    });
     auto* view = menuBar()->addMenu(tr("&View"));
     // MG-527: every View command has a distinct access key.
     act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
@@ -444,6 +607,7 @@ void MainWindow::togglePlayback() {
     // MG-512: Space pauses the playing song; otherwise it plays the song, claiming the single transport (which stops
     // an instrument preview or candidate audition and tells it so). Fresh paused song material resumes where it was.
     using transport::TransportOwner;
+    if (midiOutput_->playing()) midiOutput_->stop();  // MG-523: one sound source; the external device gets the safe reset
     if (transport_->isPlaying() && transport_->isOwner(TransportOwner::Song)) {
         transport_->pause();
         statusBar()->showMessage(transport_->describe());
@@ -471,6 +635,7 @@ Status MainWindow::measureMeters() {
 
 void MainWindow::stopPlayback() {
     transport_->stop();
+    if (midiOutput_->playing()) midiOutput_->stop();  // MG-523: Stop also ends external playback with the safe reset
     statusBar()->showMessage(tr("Stopped"));
 }
 

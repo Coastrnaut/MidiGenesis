@@ -1,0 +1,22 @@
+********* Start testing of TestMidiInput *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMidiInput::initTestCase()
+QWARN  : TestMidiInput::nothingIsOpenedAtStartup() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestMidiInput::nothingIsOpenedAtStartup()
+PASS   : TestMidiInput::chooseAndChooseNone()
+PASS   : TestMidiInput::deliversInOrderWithTimestamps()
+PASS   : TestMidiInput::receivingNeverChangesTheSong()
+PASS   : TestMidiInput::unplugIsReportedAndNothingElseOpens()
+PASS   : TestMidiInput::presencePollDetectsRemoval()
+PASS   : TestMidiInput::busyAndMissingDevices()
+PASS   : TestMidiInput::duplicateNamesAndRemembered()
+QWARN  : TestMidiInput::dialogIsNamedAndMenuListed() This plugin does not support propagateSizeHints()
+QWARN  : TestMidiInput::dialogIsNamedAndMenuListed() This plugin does not support raise()
+PASS   : TestMidiInput::dialogIsNamedAndMenuListed()
+PASS   : TestMidiInput::repeatedCloseIsHarmless()
+QINFO  : TestMidiInput::winmmEnumerationSmoke() API-ENUMERATION: WinMM reports 0 MIDI input device(s); none opened (not device evidence)
+PASS   : TestMidiInput::winmmEnumerationSmoke()
+PASS   : TestMidiInput::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 674ms
+********* Finished testing of TestMidiInput *********

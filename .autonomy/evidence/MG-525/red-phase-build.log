@@ -1,0 +1,24 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_playback_accessibility
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  test_playback_accessibility.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\tests\gui\test_playback_accessibility.cpp(14,1): error C1083: Cannot open include file: 'transport_status.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc\tests\test_playback_accessibility.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...
+exit 1

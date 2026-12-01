@@ -1,0 +1,17 @@
+********* Start testing of TestMidiOutput *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMidiOutput::initTestCase()
+QWARN  : TestMidiOutput::nothingOpenedAndExplicitChoice() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestMidiOutput::nothingOpenedAndExplicitChoice()
+PASS   : TestMidiOutput::timingFollowsTheMockClock()
+PASS   : TestMidiOutput::everyStopPathSendsTheSafeReset()
+PASS   : TestMidiOutput::lostDeviceStopsPlayback()
+PASS   : TestMidiOutput::refusalsAndOneSoundSource()
+QWARN  : TestMidiOutput::menuAndDialogAreNamed() This plugin does not support propagateSizeHints()
+PASS   : TestMidiOutput::menuAndDialogAreNamed()
+QINFO  : TestMidiOutput::winmmOutputEnumerationSmoke() API-ENUMERATION: WinMM reports 1 MIDI output device(s); none opened (not device evidence)
+PASS   : TestMidiOutput::winmmOutputEnumerationSmoke()
+PASS   : TestMidiOutput::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 461ms
+********* Finished testing of TestMidiOutput *********

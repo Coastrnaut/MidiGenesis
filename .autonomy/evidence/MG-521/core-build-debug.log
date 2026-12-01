@@ -1,0 +1,466 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/CMakeLists.txt
+  json.cpp
+  sample_extension.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\Debug\sample_extension.exe
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  transport.cpp
+  validate.cpp
+  live.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  accompaniment_textures.cpp
+  algorithmic_form.cpp
+  arpeggio_extensions.cpp
+  arrangement_templates.cpp
+  bass_interaction.cpp
+  canonic_forms.cpp
+  catalog.cpp
+  catalog_integration.cpp
+  counterpoint_expansion.cpp
+  Generating Code...
+  Compiling...
+  discovery_lab.cpp
+  dynamical_systems.cpp
+  expression_generation.cpp
+  genre_profiles.cpp
+  graph_composition.cpp
+  groove_algorithms.cpp
+  harmonic_progressions.cpp
+  instrument_idioms.cpp
+  integer_sequences.cpp
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  minimalism_phase.cpp
+  motif_transforms.cpp
+  narrative_energy.cpp
+  orchestration_textures.cpp
+  percussion_composition.cpp
+  phrase_architecture.cpp
+  pipeline.cpp
+  Generating Code...
+  Compiling...
+  reaction_automata.cpp
+  rhythm_arrangement.cpp
+  rhythm_grammar.cpp
+  semantic_diversity.cpp
+  song.cpp
+  spectral_mappings.cpp
+  stochastic_phrases.cpp
+  strategy_browser.cpp
+  tonal_motion.cpp
+  transition_generation.cpp
+  voice_leading.cpp
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  consent_policy.cpp
+  context_scope.cpp
+  failover_policy.cpp
+  keyfile.cpp
+  privacy.cpp
+  provider.cpp
+  Generating Code...
+  Compiling...
+  provider_profile.cpp
+  resilience.cpp
+  response_isolation.cpp
+  smoke_evidence.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  blind_listening.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  human_study.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  Generating Code...
+  Compiling...
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  paired_stats.cpp
+  preference.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  crossover_catalog.cpp
+  diversity_search.cpp
+  Generating Code...
+  Compiling...
+  evolution.cpp
+  lab.cpp
+  local_refinement.cpp
+  mutation_catalog.cpp
+  staged_campaign.cpp
+  audio.cpp
+  fluidsynth.cpp
+  instrument_browser.cpp
+  instrument_source.cpp
+  meters.cpp
+  mixer.cpp
+  package.cpp
+  production_midi.cpp
+  render_cache.cpp
+  streaming.cpp
+  visual.cpp
+  visual_feed.cpp
+  arrangement.cpp
+  ast_json.cpp
+  compiler.cpp
+  Generating Code...
+  Compiling...
+  coverage.cpp
+  decompiler.cpp
+  diagnostic.cpp
+  editor.cpp
+  examples.cpp
+  exit_codes.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  preview.cpp
+  robustness.cpp
+  semantic.cpp
+  timeline.cpp
+  transaction.cpp
+  bass_specialist.cpp
+  context_compression.cpp
+  coordinator.cpp
+  Generating Code...
+  Compiling...
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  genre_specialist.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  lead_composer.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  percussion_specialist.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  routing.cpp
+  specialist_util.cpp
+  state.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  workbench.cpp
+  Generating Code...
+  Compiling...
+  blob_store.cpp
+  commands.cpp
+  content_hash.cpp
+  document_bridge.cpp
+  envelope.cpp
+  ids.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  service.cpp
+  session_record.cpp
+  store.cpp
+  transcripts.cpp
+  utc_time.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  drawlist.cpp
+  gesture.cpp
+  Generating Code...
+  Compiling...
+  grid.cpp
+  hittest.cpp
+  layers.cpp
+  naming.cpp
+  palette.cpp
+  scene.cpp
+  viewport.cpp
+  hierarchy.cpp
+  lanes.cpp
+  markers.cpp
+  navigation.cpp
+  range.cpp
+  render.cpp
+  selection.cpp
+  workspace_schema_data.cpp
+  design_tokens_embedded.cpp
+  Generating Code...
+  harmony.cpp
+  edit.cpp
+  harmony.cpp
+  schema.cpp
+  schema.cpp
+  edit.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  baseline_tool.cpp
+  compare_tool.cpp
+  pianoroll_scene_check.cpp
+  instrument_source_check.cpp
+  evaluation_check.cpp
+  lab_tool.cpp
+  failover_policy_check.cpp
+  arrangement_tools.cpp
+  key_accounts_check.cpp
+  instrument_browser_check.cpp
+  fluidsynth_check.cpp
+  catalog_tool.cpp
+  pianoroll_multitrack_check.cpp
+  meters_check.cpp
+  pianoroll_multiedit_check.cpp
+  provider_audit_check.cpp
+  tempo_position_check.cpp
+  main.cpp
+  pianoroll_overlap_check.cpp
+  render_cache_check.cpp
+  validity_tool.cpp
+  workspace_service_check.cpp
+  timeline_range_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  main.cpp
+  pianoroll_focus_check.cpp
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\meters_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_scene_check.exe
+  pianoroll_layers_check.cpp
+  provider_ops_check.cpp
+  quality_probe.cpp
+  composer_workbench_check.cpp
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  strategy_browser_check.cpp
+  transcript_vault_check.cpp
+  workspace_document_bridge_check.cpp
+  catalog.cpp
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\render_cache_core_check.exe
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_overlap_check.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_multiedit_check.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\provider_audit_core_check.exe
+  pianoroll_palette_check.cpp
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\instrument_source_core_check.exe
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\failover_policy_core_check.exe
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\instrument_browser_core_check.exe
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  regression_tool.cpp
+  mgl_check.cpp
+  midi_live_check.cpp
+  provider_budget_check.cpp
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  metric_tool.cpp
+  timeline_hierarchy_check.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  profile_tool.cpp
+  timeline_lanes_check.cpp
+  transport_check.cpp
+  mgl_cli.cpp
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  workspace_identity_check.cpp
+  workspace_workbench_bridge_check.cpp
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  edit_tools.cpp
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\timeline_range_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_layers_check.exe
+  workspace_session_record_check.cpp
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_focus_check.exe
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\transport_core_check.exe
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_service_core_check.exe
+  workspace_blob_check.cpp
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\midi_live_core_check.exe
+  pianoroll_viewport_check.cpp
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_palette_check.exe
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\transcript_vault_core_check.exe
+  timeline_markers_check.cpp
+  mixer_check.cpp
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  production_midi_check.cpp
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_document_bridge_core_check.exe
+  study_tool.cpp
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  workspace_read_model_check.cpp
+  pianoroll_ghosts_check.cpp
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\timeline_lanes_check.exe
+  provider_routing_check.cpp
+  timeline_navigation_check.cpp
+  evaluation_tools.cpp
+  workspace_writer_check.cpp
+  Generating Code...
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_viewport_check.exe
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\mixer_core_check.exe
+  pipeline_check.cpp
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\timeline_hierarchy_check.exe
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_session_record_core_check.exe
+  visual_feed_check.cpp
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\tempo_position_core_check.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  workspace_plan_bridge_check.cpp
+  workspace_schema_check.cpp
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  planner_forms_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_ghosts_check.exe
+  orchestration_check.cpp
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pianoroll_multitrack_check.exe
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\provider_budget_core_check.exe
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\timeline_markers_check.exe
+  streaming_check.cpp
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  workspace_envelope_check.cpp
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\study_tool.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_workbench_bridge_core_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\src\Debug\midigenesis.exe
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\timeline_navigation_check.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_read_model_core_check.exe
+  evolution_tools.cpp
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\streaming_core_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_plan_bridge_core_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\workspace_writer_core_check.exe
+  export_tools.cpp
+  generator_tools.cpp
+  harmony_tools.cpp
+  host_config.cpp
+  inspection_tools.cpp
+  melody_tools.cpp
+  mgl_tools.cpp
+  music_context.cpp
+  permissions.cpp
+  protocol.cpp
+  quotas.cpp
+  resources.cpp
+  rhythm_tools.cpp
+  schema_validator.cpp
+  server.cpp
+  Generating Code...
+  Compiling...
+  song_workspace_tools.cpp
+  tool_registry.cpp
+  workspace.cpp
+  workspace_tools.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/tests/CMakeLists.txt
+  mcp_song_workspace_check.cpp
+  mcp_export_dump.cpp
+  mcp_check.cpp
+  cloud_regression_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/src/CMakeLists.txt
+  main.cpp
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\mcp_song_workspace_core_check.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab53d520fac9c533d\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/CMakeLists.txt

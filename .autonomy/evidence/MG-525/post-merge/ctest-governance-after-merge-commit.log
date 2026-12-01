@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/build/windows-msvc
+    Start 387: governance.round2_audit
+    Start 390: governance.round3_migration
+    Start 391: governance.round3_migration_negative
+1/3 Test #390: governance.round3_migration ............   Passed    3.12 sec
+2/3 Test #391: governance.round3_migration_negative ...   Passed    5.25 sec
+3/3 Test #387: governance.round2_audit ................   Passed   55.48 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  55.58 sec
