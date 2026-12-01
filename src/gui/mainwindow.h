@@ -92,7 +92,7 @@ public:
     TrackMixerPanel* trackMixer() { return mixer_; }  // MG-516
     qt::MeterService* meters() { return meters_; }      // MG-517
     KeyAuditioner* keyAuditioner() { return keyAudition_; }       // MG-520
-    PianoKeyboardWidget* pianoKeyboard() { return keyboard_; }  // MG-520
+    KeyAuditionStrip* pianoKeyboard() { return keyboard_; }  // MG-520
     qt::MidiInputService* midiInput() { return midiInput_; }     // MG-521 (opens nothing until a device is chosen)
     MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
     MidiRecorder* midiRecorder() { return recorder_; }            // MG-522
@@ -206,7 +206,7 @@ private:
     TrackMixerPanel* mixer_ = nullptr;  // MG-516
     qt::MeterService* meters_ = nullptr;  // MG-517
     KeyAuditioner* keyAudition_ = nullptr;     // MG-520
-    PianoKeyboardWidget* keyboard_ = nullptr;  // MG-520
+    KeyAuditionStrip* keyboard_ = nullptr;  // MG-520
     qt::MidiInputService* midiInput_ = nullptr;      // MG-521
     MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521
     MidiRecorder* recorder_ = nullptr;                 // MG-522

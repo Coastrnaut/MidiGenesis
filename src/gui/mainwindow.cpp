@@ -345,7 +345,7 @@ void MainWindow::build() {
         // MG-520: key audition through the active track's instrument and the selected instrument source.
         keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
                                          [this] { return roll_->track(); }, this);
-        keyboard_ = new PianoKeyboardWidget(keyAudition_, roll_->parentWidget());
+        keyboard_ = new KeyAuditionStrip(keyAudition_, roll_->parentWidget());
         keyboard_->setRowMapping(roll_->topPitch(), roll_->noteHeight());
         qobject_cast<QHBoxLayout*>(roll_->parentWidget()->layout())->insertWidget(0, keyboard_);
     }

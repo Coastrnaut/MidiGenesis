@@ -20,7 +20,42 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
 }
 
 LayeredRollEditor::~LayeredRollEditor() {
+    if (shared_) shared_->unsubscribe(sharedToken_);
     if (view_) view_->setEditSink(nullptr);
+}
+
+void LayeredRollEditor::setSharedSelection(mg::tl::SharedSelection* sel) {
+    if (shared_) shared_->unsubscribe(sharedToken_);
+    shared_ = sel;
+    sharedToken_ = 0;
+    lastRange_.clear();
+    if (!shared_) return;
+    sharedToken_ = shared_->subscribe([this](const mg::tl::SharedSelection& s) { adoptShared(s); });
+    connect(view_, &LayeredRollWidget::selectionChanged, this, &LayeredRollEditor::publishSelection, Qt::UniqueConnection);
+    if (shared_->range()) lastRange_ = shared_->range()->fingerprint;
+    publishSelection();
+}
+
+void LayeredRollEditor::publishSelection() {
+    if (!shared_ || adopting_) return;
+    publishing_ = true;
+    shared_->setNotes(view_->gesture().selectedIds());
+    publishing_ = false;
+}
+
+void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
+    if (publishing_) return;
+    std::vector<StableId> want = s.notes();
+    // A newly set timeline range selects its notes (MG-435 range scope).
+    const std::string fp = s.range() ? s.range()->fingerprint : std::string();
+    if (fp != lastRange_) {
+        lastRange_ = fp;
+        if (s.range()) want = s.range()->notes;
+    }
+    if (want == view_->gesture().selectedIds()) return;
+    adopting_ = true;
+    view_->adoptSelection(want);
+    adopting_ = false;
 }
 
 void LayeredRollEditor::setLayers(const TrackLayerModel& layers) {
@@ -72,8 +107,10 @@ void LayeredRollEditor::refresh() {
     (void)layers_.reconcile(song);  // keeps settings of known IDs; a duplicate-ID song leaves the model unchanged
     auto built = Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
+    preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);
+    view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
     view_->setEditScope(currentScope());
     view_->setScopeDescription(scopeDescription());
 }
@@ -89,6 +126,34 @@ Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
                                 [&](Composition& c) { return applyEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
     return okStatus();
+}
+
+Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions& options) {
+    preview_.reset();
+    view_->clearQuantizePreview();
+    const std::vector<NoteTarget>& sel = view_->gesture().selection();
+    if (sel.empty()) return Result<QuantizePreview>::fail("pianoroll.empty_selection", "Nothing is selected.");
+    auto p = quantizePreview(doc_->comp(), sel, options);
+    if (!p.ok()) return p;
+    preview_ = p.value();
+    view_->setQuantizePreview(preview_->changes,
+                              tr("quantize to %1: %2")
+                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())));
+    return p;
+}
+
+Status LayeredRollEditor::applyQuantize() {
+    if (!preview_) return Status::fail("pianoroll.no_preview", "There is no quantize preview to apply.");
+    const QuantizePreview p = *preview_;
+    preview_.reset();
+    view_->clearQuantizePreview();
+    if (p.changes.empty()) return Status::fail("pianoroll.edit_noop", "All selected notes are already on the grid.");
+    return submit(quantizeEdit(p, currentScope().token()), currentScope());  // one validated edit, one undo step
+}
+
+void LayeredRollEditor::cancelQuantize() {
+    preview_.reset();
+    view_->clearQuantizePreview();
 }
 
 }  // namespace mg::gui

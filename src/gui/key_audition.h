@@ -4,7 +4,7 @@
 // instrument-preview owner, label "key audition"), and stops on release. Every other stop path also stops it: focus
 // loss, hide, Escape, application deactivation, another transport owner and destruction. The rendered note is at
 // most kMaxHoldSeconds long, so even a lost release cannot hold a note forever. Auditioning never edits the song.
-// PianoKeyboardWidget is a vertical keyboard strip that maps y to pitch exactly like the roll beside it: the legacy
+// KeyAuditionStrip is a vertical keyboard strip that maps y to pitch exactly like the roll beside it: the legacy
 // PianoRollWidget rows (top pitch, row height) or an MG-407 layered-roll viewport.
 #include <QObject>
 #include <QString>
@@ -57,10 +57,10 @@ private:
     QString lastStop_, status_;
 };
 
-class PianoKeyboardWidget : public QWidget {
+class KeyAuditionStrip : public QWidget {
     Q_OBJECT
 public:
-    explicit PianoKeyboardWidget(KeyAuditioner* auditioner, QWidget* parent = nullptr);
+    explicit KeyAuditionStrip(KeyAuditioner* auditioner, QWidget* parent = nullptr);
     // Legacy piano roll rows: pitch = topPitch - floor(y / rowHeight).
     void setRowMapping(int topPitch, int rowHeight);
     // MG-407 layered roll: pitch = viewport.pitchAtY(y).

@@ -111,7 +111,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QFileDialog:Save project` | live | yes | action:actionSave, function:MainWindow::closeEvent | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:SoundFont` | source-scan | yes | dock:instrumentPreviewDock | src/gui/instrument_preview.cpp | 0 |
 | `dialog:QInputDialog:Generate with extension` | source-scan | yes | action:actionGenerateExtension | src/gui/mainwindow.cpp | 0 |
-| `dialog:QMessageBox` | source-scan | yes | function:ExportAssistantDialog::askReplace | src/gui/export_assistant_dialog.cpp | 0 |
+| `dialog:QMessageBox` | source-scan | yes | function:ExportAssistantDialog::askReplace, function:TrackManagerPanel::confirmRemoval | src/gui/export_assistant_dialog.cpp, src/gui/track_manager_panel.cpp | 0 |
 | `dialog:QMessageBox:About MidiGenesis` | live | yes | action:actionAbout | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Delete composition` | source-scan | yes | dock:dockLibrary | src/gui/panels.cpp | 0 |
 | `dialog:QMessageBox:Delete transcripts` | source-scan | yes | function:TranscriptControlsDialog::TranscriptControlsDialog | src/gui/transcript_controls.cpp | 0 |
@@ -170,7 +170,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | Id | Type | Text / tabs | Accessible name | Object name | Hidden |
 |---|---|---|---|---|---|
 | `control:central/pianoRoll` | PianoRollWidget |  | Piano roll | yes | no |
-| `control:central/pianoKeyboard` | PianoKeyboardWidget |  | Piano keyboard (audition) | yes | yes |
+| `control:central/pianoKeyboard` | KeyAuditionStrip |  | Piano keyboard (audition) | yes | yes |
 | `control:central/timeline` | TimelineWidget |  | Arrangement timeline | yes | no |
 
 ### dock:dockTracks

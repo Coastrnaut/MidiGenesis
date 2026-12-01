@@ -57,6 +57,7 @@ struct Track {
     bool locked = false;
     bool muted = false;
     bool solo = false;
+    std::string group;  // MG-438 optional flat group label; serialized only when non-empty
     std::vector<Note> notes;
     std::vector<ControlEvent> controls;
     void sortEvents();
