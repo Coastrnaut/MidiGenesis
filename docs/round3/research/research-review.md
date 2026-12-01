@@ -267,6 +267,8 @@ them to be non-empty.
 | S645 | PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragm... | official page | 2026-11-30 | MG-344 |
 | S646 | WM_QUERYENDSESSION message (WinUser.h) | official page | 2026-12-01 | MG-345 |
 | S647 | QGuiApplication Class (Qt 6): session management, commitDataReque... | official page | 2026-12-01 | MG-345 |
+| S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
+| S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
 
 ## URL equivalences
 

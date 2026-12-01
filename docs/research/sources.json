@@ -8700,6 +8700,54 @@
       "informs": [
         "MG-345"
       ]
+    },
+    {
+      "id": "S648",
+      "category": "api-spec",
+      "title": "Application Recovery and Restart (Win32)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-05-31)",
+      "venue": "Microsoft Learn, Win32 documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/recovery/application-recovery-and-restart-portal",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-346 research)",
+      "claim": "Application Recovery and Restart lets an application save data and state before it exits because of an unhandled exception or because it stopped responding, and optionally be restarted; it can also restart applications closed by installers or update reboots.",
+      "locator": "Purpose",
+      "limitations": "Overview page; the facility runs only for exceptions and hangs reported by Windows Error Reporting, not for a killed process or power loss.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Because crash-time saving is not guaranteed (kills, power loss), startup recovery must judge the previous session from markers written during normal work.",
+      "alternatives": "Registering a crash-time recovery callback as the primary signal (rejected: does not run on kills or power loss).",
+      "test": "tests/core_standalone/workspace_recovery_check.cpp (simulated stop without the close sequence)",
+      "decision": "MG-346: the scan classifies clean / interrupted / dirty from the MG-343 session-start and MG-345 close checkpoints and from task states; no crash-time code is relied upon.",
+      "informs": [
+        "MG-346"
+      ]
+    },
+    {
+      "id": "S649",
+      "category": "api-spec",
+      "title": "Registering for Application Recovery (Win32)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-05-31)",
+      "venue": "Microsoft Learn, Win32 documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/recovery/registering-for-application-recovery",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-346 research)",
+      "claim": "A recovery callback registered with RegisterApplicationRecoveryCallback is called before the application exits after an unhandled exception or a hang; it must report progress within the ping interval or be terminated; the page advises saving temporary copies of data and state periodically during normal work to shorten recovery; on update-driven shutdowns the application has about five seconds per end-session message.",
+      "locator": "Recovering when an application experiences an unhandled exception or stops responding; Saving data and application state when application is being closed due to a software update",
+      "limitations": "Windows-specific; time-limited; not invoked for process termination or power loss.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Periodic durable state (MG-342 versions, MG-343 checkpoints) plus a startup scan gives the same recovery without depending on crash-time callbacks.",
+      "alternatives": "Saving everything in a crash callback (rejected: time-limited and not always called).",
+      "test": "tests/core_standalone/workspace_recovery_check.cpp; tests/gui/test_studio_recovery.cpp",
+      "decision": "MG-346: Recover reopens the last stored version, drafts, proposals and next task without contacting any provider; the default action records only recovery marks and deletes nothing.",
+      "informs": [
+        "MG-346"
+      ]
     }
   ],
   "feature_map": {
@@ -10552,6 +10600,12 @@
       "sources": [
         "S646",
         "S647"
+      ]
+    },
+    "MG-346": {
+      "sources": [
+        "S648",
+        "S649"
       ]
     }
   },

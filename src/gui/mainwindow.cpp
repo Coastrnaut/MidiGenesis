@@ -16,6 +16,7 @@
 #include <QSessionManager>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QHBoxLayout>
 #include <QSplitter>
@@ -54,6 +55,26 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (!opt_.workspaceDir.isEmpty()) {
+        if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
+            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
+                QMessageBox box(QMessageBox::Warning, tr("Recover song"),
+                                tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
+                QString details;
+                for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+                box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+                auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
+                auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
+                auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
+                box.setDefaultButton(recover);
+                box.exec();
+                if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                if (box.clickedButton() == exportBtn) {
+                    const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+                    if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
+                    return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                }
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
         auto st = doc_->attachWorkspace(opt_.workspaceDir);
         statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
@@ -67,6 +88,8 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
             doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
             if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
         }
+        if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
+            statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
         updateSaveBadge();
     }
     // ---- end MG-327 ----
@@ -82,7 +105,9 @@ MainWindow::~MainWindow() {
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
-    auto w = std::make_unique<MainWindow>(opt);
+    Options o = opt;
+    o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
+    auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
     if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] {

@@ -3736,6 +3736,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-345: MainWindow connects commitDataRequest (direct connection) to the document's shutdown with the composer run cancelled first.
 - Informs: MG-345
 
+**S648** Microsoft (living document (page dated 2018-05-31)). *Application Recovery and Restart (Win32)*. Microsoft Learn, Win32 documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/recovery/application-recovery-and-restart-portal>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-346 research)).
+
+- Claim (Purpose): Application Recovery and Restart lets an application save data and state before it exits because of an unhandled exception or because it stopped responding, and optionally be restarted; it can also restart applications closed by installers or update reboots.
+- Limitations / opposing findings: Overview page; the facility runs only for exceptions and hangs reported by Windows Error Reporting, not for a killed process or power loss.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Because crash-time saving is not guaranteed (kills, power loss), startup recovery must judge the previous session from markers written during normal work.
+- Alternatives: Registering a crash-time recovery callback as the primary signal (rejected: does not run on kills or power loss).
+- Test: tests/core_standalone/workspace_recovery_check.cpp (simulated stop without the close sequence)
+- Decision: MG-346: the scan classifies clean / interrupted / dirty from the MG-343 session-start and MG-345 close checkpoints and from task states; no crash-time code is relied upon.
+- Informs: MG-346
+
+**S649** Microsoft (living document (page dated 2018-05-31)). *Registering for Application Recovery (Win32)*. Microsoft Learn, Win32 documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/recovery/registering-for-application-recovery>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-346 research)).
+
+- Claim (Recovering when an application experiences an unhandled exception or stops responding; Saving data and application state when application is being closed due to a software update): A recovery callback registered with RegisterApplicationRecoveryCallback is called before the application exits after an unhandled exception or a hang; it must report progress within the ping interval or be terminated; the page advises saving temporary copies of data and state periodically during normal work to shorten recovery; on update-driven shutdowns the application has about five seconds per end-session message.
+- Limitations / opposing findings: Windows-specific; time-limited; not invoked for process termination or power loss.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Periodic durable state (MG-342 versions, MG-343 checkpoints) plus a startup scan gives the same recovery without depending on crash-time callbacks.
+- Alternatives: Saving everything in a crash callback (rejected: time-limited and not always called).
+- Test: tests/core_standalone/workspace_recovery_check.cpp; tests/gui/test_studio_recovery.cpp
+- Decision: MG-346: Recover reopens the last stored version, drafts, proposals and next task without contacting any provider; the default action records only recovery marks and deletes nothing.
+- Informs: MG-346
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3937,6 +3959,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-343 | S642, S643, S640 |
 | MG-344 | S644, S645, S360, S361 |
 | MG-345 | S646, S647 |
+| MG-346 | S648, S649 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

@@ -1310,6 +1310,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Export song",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export song",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::MainWindow"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:FluidSynth library",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1415,9 +1429,11 @@
       "title": "",
       "modal": true,
       "entries": [
+        "function:MainWindow::MainWindow",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
+        "src/gui/mainwindow.cpp",
         "src/gui/track_manager_panel.cpp"
       ],
       "controls": []
@@ -4802,6 +4818,7 @@
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export preview as MIDI",
+      "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:Save alternative as new song",
@@ -4821,6 +4838,6 @@
     "actions": 42,
     "docks": 16,
     "controls": 202,
-    "dialogs": 24
+    "dialogs": 25
   }
 }
