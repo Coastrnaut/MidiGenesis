@@ -72,6 +72,7 @@ void LayeredRollEditor::refresh() {
     (void)layers_.reconcile(song);  // keeps settings of known IDs; a duplicate-ID song leaves the model unchanged
     auto built = Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
+    preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);
     view_->setEditScope(currentScope());
@@ -89,6 +90,34 @@ Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
                                 [&](Composition& c) { return applyEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
     return okStatus();
+}
+
+Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions& options) {
+    preview_.reset();
+    view_->clearQuantizePreview();
+    const std::vector<NoteTarget>& sel = view_->gesture().selection();
+    if (sel.empty()) return Result<QuantizePreview>::fail("pianoroll.empty_selection", "Nothing is selected.");
+    auto p = quantizePreview(doc_->comp(), sel, options);
+    if (!p.ok()) return p;
+    preview_ = p.value();
+    view_->setQuantizePreview(preview_->changes,
+                              tr("quantize to %1: %2")
+                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())));
+    return p;
+}
+
+Status LayeredRollEditor::applyQuantize() {
+    if (!preview_) return Status::fail("pianoroll.no_preview", "There is no quantize preview to apply.");
+    const QuantizePreview p = *preview_;
+    preview_.reset();
+    view_->clearQuantizePreview();
+    if (p.changes.empty()) return Status::fail("pianoroll.edit_noop", "All selected notes are already on the grid.");
+    return submit(quantizeEdit(p, currentScope().token()), currentScope());  // one validated edit, one undo step
+}
+
+void LayeredRollEditor::cancelQuantize() {
+    preview_.reset();
+    view_->clearQuantizePreview();
 }
 
 }  // namespace mg::gui

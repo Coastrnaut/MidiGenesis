@@ -114,9 +114,12 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     gesture_.cancel();
+    gesture_.setSnap(snap_, timeMap_);
     if (scene_) gesture_.syncSelection(*scene_);
+    quantizePreview_.clear();  // MG-417: a preview never survives a song change
+    quantizeText_.clear();
     syncPickList();
-    update();
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
@@ -193,6 +196,45 @@ DrawList LayeredRollWidget::currentDrawList() const {
             }
         }
     }
+    // MG-417: division lines between beat lines (snapping on) and the read-only quantize preview outlines.
+    if (snap_.enabled && timeMap_) {
+        const DivisionLines dv = divisionLines(vp_, *timeMap_, snap_.division);
+        if (!dv.sub.empty()) {
+            DrawBatch g;
+            g.layer = DrawLayer::Grid;
+            g.kind = CmdKind::Lines;
+            dl.styles.push_back({theme_.gridBeat, theme_.gridBeat, FillPattern::Solid, Outline::Dashed});
+            g.style = std::uint32_t(dl.styles.size() - 1);
+            for (std::int64_t x : dv.sub) g.lines.push_back({std::int32_t(x), 0, std::int32_t(x), std::int32_t(dl.height)});
+            // After the last Grid batch so bar and beat lines keep their order.
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(),
+                                   [](const DrawBatch& x) { return x.layer != DrawLayer::Background && x.layer != DrawLayer::Grid; });
+            dl.batches.insert(it, std::move(g));
+        }
+    }
+    if (!quantizePreview_.empty()) {
+        DrawBatch q;
+        q.layer = DrawLayer::Overlay;
+        q.kind = CmdKind::Rects;
+        dl.styles.push_back({{0, 0, 0, 0}, theme_.selection, FillPattern::Solid, Outline::Dashed});
+        q.style = std::uint32_t(dl.styles.size() - 1);
+        for (const QuantizeChange& c : quantizePreview_) {
+            const NoteItem* n = scene_->findNote(c.noteId);
+            if (!n) continue;
+            NoteItem moved = *n;
+            moved.start = c.newStart;
+            moved.duration = c.newDuration;
+            const PixelRect r = vp_.noteRect(moved);
+            if (r.x >= dl.width || r.y >= dl.height || r.x + r.w <= 0 || r.y + r.h <= 0) continue;
+            const std::int64_t x0 = std::max<std::int64_t>(r.x, -kClipGuardPx);
+            const std::int64_t x1 = std::min<std::int64_t>(r.x + r.w, dl.width + kClipGuardPx);
+            q.rects.push_back({std::int32_t(x0), std::int32_t(r.y), std::int32_t(x1 - x0), std::int32_t(r.h), c.noteId});
+        }
+        if (!q.rects.empty()) {
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+            dl.batches.insert(it, std::move(q));
+        }
+    }
     // MG-414: in multi-track mode the scope is always visible as a banner (text, not colour only).
     if (gesture_.scope().mode == EditMode::MultiTrack && !scopeText_.isEmpty()) {
         DrawBatch t;
@@ -230,6 +272,8 @@ void LayeredRollWidget::setScopeDescription(const QString& text) {
 void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_;
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
+    d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
+    if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     setAccessibleDescription(d);
     update();
 }
@@ -330,12 +374,14 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
     setFocus(Qt::MouseFocusReason);
     const QPoint p = e->position().toPoint();
     pickAt_ = p;
+    gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.press(*scene_, order_, vp_, p.x(), p.y(), e->modifiers().testFlag(Qt::ControlModifier)));
 }
 
 void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
     if (!scene_ || !gesture_.pressed()) return;
     const QPoint p = e->position().toPoint();
+    gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
     update();
 }
@@ -343,7 +389,9 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
 void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
     const QPoint p = e->position().toPoint();
+    gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
+    gesture_.setSnapOverride(false);
 }
 
 void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
@@ -363,8 +411,9 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     switch (e->key()) {
         case Qt::Key_Up: handle(gesture_.nudge(*scene_, 0, shift ? 12 : 1)); return;
         case Qt::Key_Down: handle(gesture_.nudge(*scene_, 0, shift ? -12 : -1)); return;
-        case Qt::Key_Right: handle(gesture_.nudge(*scene_, beat, 0)); return;
-        case Qt::Key_Left: handle(gesture_.nudge(*scene_, -beat, 0)); return;
+        // MG-417: one grid position when snapping, one beat otherwise.
+        case Qt::Key_Right: handle(gesture_.snapping() ? gesture_.nudgeGrid(*scene_, 1) : gesture_.nudge(*scene_, beat, 0)); return;
+        case Qt::Key_Left: handle(gesture_.snapping() ? gesture_.nudgeGrid(*scene_, -1) : gesture_.nudge(*scene_, -beat, 0)); return;
         case Qt::Key_Plus:
         case Qt::Key_Equal: handle(gesture_.changeVelocity(*scene_, 8)); return;
         case Qt::Key_Minus: handle(gesture_.changeVelocity(*scene_, -8)); return;
@@ -385,6 +434,28 @@ void LayeredRollWidget::focusOutEvent(QFocusEvent* e) {
     gesture_.cancel();  // a drag never survives focus loss
     update();
     QWidget::focusOutEvent(e);
+}
+
+void LayeredRollWidget::setSnapSettings(const SnapSettings& s) {
+    snap_ = s;
+    gesture_.setSnap(snap_, timeMap_);
+    updateAccessibleText();
+}
+
+QString LayeredRollWidget::gridText() const {
+    return tr("Grid %1, snap %2").arg(QString::fromStdString(snap_.division.label()), snap_.enabled ? tr("on") : tr("off"));
+}
+
+void LayeredRollWidget::setQuantizePreview(const std::vector<QuantizeChange>& changes, const QString& summary) {
+    quantizePreview_ = changes;
+    quantizeText_ = summary.isEmpty() ? QString() : tr("Quantize preview: %1.").arg(summary);
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::clearQuantizePreview() {
+    quantizePreview_.clear();
+    quantizeText_.clear();
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::paintEvent(QPaintEvent*) {

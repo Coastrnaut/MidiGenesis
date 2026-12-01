@@ -90,3 +90,12 @@ if(Python3_EXECUTABLE)
              COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_keyboard_oracle.py" $<TARGET_FILE:pianoroll_keyboard_check>)
     set_tests_properties(core.pianoroll_keyboard_oracle PROPERTIES PASS_REGULAR_EXPRESSION "keyboard oracle: 768 values compared, 0 mismatches" TIMEOUT 300)
 endif()
+
+# MG-417: grid and snap - exact grid positions against an independent oracle (18 divisions x 8 bars of a variable
+# meter, every tick), idempotent drift-free snapping, snapped drags and grid nudges, override, quantize preview and its
+# Timing edit (all-or-nothing, undo).
+add_executable(pianoroll_snap_check core_standalone/pianoroll_snap_check.cpp)
+target_link_libraries(pianoroll_snap_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_snap_check)
+add_test(NAME core.pianoroll_snap COMMAND pianoroll_snap_check)
+set_tests_properties(core.pianoroll_snap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_snap_check: OK" TIMEOUT 300)
