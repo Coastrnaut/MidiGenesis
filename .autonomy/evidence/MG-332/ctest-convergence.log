@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 279: workspace.ws_cli_process
+1/2 Test #279: workspace.ws_cli_process .........   Passed    0.87 sec
+    Start 278: test_ws_cli
+2/2 Test #278: test_ws_cli ......................   Passed    0.91 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.87 sec

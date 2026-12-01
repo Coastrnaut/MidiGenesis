@@ -1,0 +1,63 @@
+﻿# MG-332 red phase: test_ws_cli against a stub mg::wscli::run (returns usage for every command); base 08c1c31 plus uncommitted tests
+********* Start testing of TestWsCli *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWsCli::initTestCase()
+FAIL!  : TestWsCli::infoReportsWorkspace() Compared values are not the same
+   Actual   (r.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(106) : failure location
+FAIL!  : TestWsCli::historyAndLimits() Compared values are not the same
+   Actual   (r.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(122) : failure location
+FAIL!  : TestWsCli::notAWorkspaceCreatesNothing() Compared values are not the same
+   Actual   (r.code)            : 2
+   Expected (mg::wscli::kExitIo): 3
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(136) : failure location
+FAIL!  : TestWsCli::readCommandsLeaveFilesUnchanged() Compared values are not the same
+   Actual   (runCli({"info", u8(ws_)}).code): 2
+   Expected (0)                             : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(152) : failure location
+FAIL!  : TestWsCli::readsWorkWhileHeldAndLeaveFilesUnchanged() Compared values are not the same
+   Actual   (r.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(167) : failure location
+FAIL!  : TestWsCli::writesRefusedWhileHeld() Compared values are not the same
+   Actual   (r.code)                 : 2
+   Expected (mg::wscli::kExitRefused): 7
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(186) : failure location
+FAIL!  : TestWsCli::validateCleanAndDamagedCopy() Compared values are not the same
+   Actual   (ok.code): 2
+   Expected (0)      : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(195) : failure location
+FAIL!  : TestWsCli::exportMgprojRoundtripsScoreHash() Compared values are not the same
+   Actual   (r.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(223) : failure location
+FAIL!  : TestWsCli::exportMidiParses() Compared values are not the same
+   Actual   (runCli({"export", u8(ws_), "--out", u8(out)}).code): 2
+   Expected (0)                                                 : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(245) : failure location
+FAIL!  : TestWsCli::exportRefusals() Compared values are not the same
+   Actual   (runCli({"export", u8(ws_), "--out", u8(out)}).code): 2
+   Expected (0)                                                 : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(254) : failure location
+FAIL!  : TestWsCli::createOnlyInNewOrEmptyDirectory() Compared values are not the same
+   Actual   (c.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(274) : failure location
+FAIL!  : TestWsCli::commandCommitsAsTheUser() Compared values are not the same
+   Actual   (runCli({"create", u8(dir), "--title", "Cmd"}).code): 2
+   Expected (0)                                                 : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(290) : failure location
+FAIL!  : TestWsCli::commandRequestBounds() Compared values are not the same
+   Actual   (runCli({"command", u8(ws_), "--request", "-"}, big).code): 2
+   Expected (mg::wscli::kExitParse)                                   : 4
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(321) : failure location
+FAIL!  : TestWsCli::usageAndVersion() Compared values are not the same
+   Actual   (v.code): 2
+   Expected (0)     : 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\workspace_qt\test_ws_cli.cpp(331) : failure location
+PASS   : TestWsCli::cleanupTestCase()
+Totals: 2 passed, 14 failed, 0 skipped, 0 blacklisted, 57ms
+********* Finished testing of TestWsCli *********

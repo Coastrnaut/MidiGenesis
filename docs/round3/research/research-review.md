@@ -204,6 +204,8 @@ them to be non-empty.
 | S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
 | S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
 | S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
+| S590 | MoveFileExW function (winbase.h) | official page | 2026-11-30 | MG-332 |
+| S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
 
 ## URL equivalences
 

@@ -2979,6 +2979,30 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
 - Informs: MG-331
 
+### Round 3 workspace integration sources (MG-332..MG-336)
+
+**S590** Microsoft (living document (updated 2025)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research)).
+
+- Claim (Parameters, dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_COPY_ALLOWED, MOVEFILE_WRITE_THROUGH)): With the replace-existing flag, renaming onto an existing file name replaces that file (subject to access rights); a move to another volume needs the copy-allowed flag and is then performed as a copy followed by a delete; the write-through flag makes the call wait until the move is on disk.
+- Limitations / opposing findings: Reference page; it does not state crash atomicity of a same-volume rename, so the export only relies on writing a complete temporary sibling before the rename.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: An interrupted export never leaves a truncated target file and never touches the workspace.
+- Alternatives: Direct write to the target (rejected: torn file on failure); copy-allowed cross-volume temporary (rejected: becomes copy plus delete).
+- Test: tests/workspace_qt/test_ws_cli.cpp exportRefusals, exportMgprojRoundtripsScoreHash
+- Decision: MG-332: exports are written to a temporary sibling in the target folder (same volume) and renamed onto the target; an existing target is replaced only with --overwrite, and nothing is written inside the workspace directory.
+- Informs: MG-332
+
+**S591** SQLite project (D. R. Hipp et al.) (living document). *Write-Ahead Logging, section 5 Read-Only Databases*. sqlite.org. No DOI; <https://www.sqlite.org/wal.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research); section 5 read.).
+
+- Claim (Section 5, Read-Only Databases): Since SQLite 3.22.0 a WAL-mode database can be read without write permission when the -shm and -wal files already exist and are readable, or the directory is writable so SQLite can create them, or the immutable parameter is used; the page still recommends switching to a rollback journal before placing a database on read-only media.
+- Limitations / opposing findings: Describes engine behaviour, not Qt's QSQLITE options; companion files may be created next to the database by a read-only connection.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Read-only inspection never changes the database or lock file, also while another session writes.
+- Alternatives: Open writable with the lock (rejected: would block the studio from becoming the writer); copy the database first (rejected: copying a live WAL database is unsafe).
+- Test: tests/workspace_qt/test_ws_cli.cpp readCommandsLeaveFilesUnchanged, readsWorkWhileHeldAndLeaveFilesUnchanged
+- Decision: MG-332: inspect, validate and export open the workspace database read-only without the project lock; the user guide states that SQLite may create the -wal/-shm companion files while the database file and the lock file stay byte-identical.
+- Informs: MG-332
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3214,6 +3238,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-328 | S522 |
 | MG-330 | S524 |
 | MG-331 | S525 |
+| MG-332 | S590, S591 |
 
 ## Excluded candidates (not counted)
 
