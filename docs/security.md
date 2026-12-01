@@ -125,6 +125,13 @@ guarded LLM transport.
 - **No telemetry, no automatic downloads.** Models, SoundFonts and datasets are never fetched.
   They are used only after an approved manifest entry (`models/manifests/`).
 
+## Workspace projects (Round 3)
+
+Provider data flow in workspace projects, optional encrypted transcripts and their retention, archive, backup and
+export exclusions, credential controls and the project audit are described in the
+[privacy and security guide](guides/privacy-security.md) (MG-576). Its threat table maps the Round 3 register threats
+(T26 to T32) to their tests and is checked against the register by CTest `docs.guide_privacy_security`.
+
 ## Untrusted inputs and how they are bounded
 
 | Input | Protection | Test |
