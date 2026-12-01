@@ -1,0 +1,49 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc
+      Start 427: test_session_controls_bar
+      Start 450: test_variant_generation_panel
+      Start 425: test_run_policy_panel
+      Start 773: core.run_policy
+      Start 420: test_provider_handoff_dialog
+      Start 412: test_next_action_card
+      Start 774: core.session_controls
+      Start 775: core.next_action
+      Start 772: core.variant_jobs
+      Start 776: core.provider_handoff
+      Start  46: core.session_gate_standalone
+      Start  48: core.resume_routing_standalone
+      Start 101: core.candidate_store
+      Start 105: core.collaborative_mode
+      Start 106: core.autonomous_mode
+      Start 107: core.pause_resume
+ 1/22 Test #427: test_session_controls_bar ........   Passed    0.90 sec
+ 2/22 Test #425: test_run_policy_panel ............   Passed    0.78 sec
+ 3/22 Test #450: test_variant_generation_panel ....   Passed    0.84 sec
+ 4/22 Test #420: test_provider_handoff_dialog .....   Passed    0.57 sec
+ 5/22 Test #412: test_next_action_card ............   Passed    0.53 sec
+      Start 108: core.cancellation
+      Start 109: core.guided_mode
+      Start 340: test_resume_routing_sqlite
+      Start 347: test_pause_resume_sqlite
+      Start 449: test_transcript_controls
+ 6/22 Test #773: core.run_policy ..................   Passed    0.95 sec
+ 7/22 Test #774: core.session_controls ............   Passed    0.76 sec
+ 8/22 Test #775: core.next_action .................   Passed    0.71 sec
+ 9/22 Test #776: core.provider_handoff ............   Passed    0.63 sec
+10/22 Test #772: core.variant_jobs ................   Passed    0.65 sec
+11/22 Test  #46: core.session_gate_standalone .....   Passed    0.60 sec
+12/22 Test  #48: core.resume_routing_standalone ...   Passed    0.55 sec
+13/22 Test #101: core.candidate_store .............   Passed    0.48 sec
+14/22 Test #105: core.collaborative_mode ..........   Passed    0.42 sec
+15/22 Test #106: core.autonomous_mode .............   Passed    0.37 sec
+16/22 Test #107: core.pause_resume ................   Passed    0.32 sec
+17/22 Test #108: core.cancellation ................   Passed    0.27 sec
+18/22 Test #109: core.guided_mode .................   Passed    0.21 sec
+19/22 Test #347: test_pause_resume_sqlite .........   Passed    0.13 sec
+20/22 Test #449: test_transcript_controls .........   Passed    0.13 sec
+21/22 Test #340: test_resume_routing_sqlite .......   Passed    0.63 sec
+      Start 433: test_studio
+22/22 Test #433: test_studio ......................   Passed    4.19 sec
+
+100% tests passed out of 22
+
+Total Test time (real) =   5.98 sec

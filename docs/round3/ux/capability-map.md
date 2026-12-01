@@ -687,6 +687,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `nextActionCard` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
 | `nextActionCounts` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
 | `nextActionHeadline` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `handoffApply` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 | MG-461: move unfinished tasks to another provider or offline with the structured context preview; consent and budget rechecked on Hand off; done tasks never resent |
+| `handoffBudget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffClose` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffConsent` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffContext` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffRole` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffStatus` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTarget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTasks` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `providerHandoffDialog` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

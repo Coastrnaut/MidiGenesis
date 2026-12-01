@@ -5248,6 +5248,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.
 - Informs: MG-460
 
+**S823** Jakob Nielsen (Nielsen Norman Group) (2018 (last reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-461 research))
+
+- Claim (Article body (when to confirm; be specific; button labels; defaults; recovery)): Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.
+- Method: Practitioner guidance from usability research experience.
+- Limitations / opposing findings: General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.
+- Alternatives: Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).
+- Test: tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).
+- Decision: MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.
+- Informs: MG-461
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5416,6 +5428,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-458 | (reused: S310, S311, S680) |
 | MG-459 | S821 (reused: S310, S398, S622) |
 | MG-460 | S822 (reused: S398, S622) |
+| MG-461 | S823 (reused: S310, S790, S821) |
 
 ## Excluded candidates (not counted)
 

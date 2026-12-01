@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f7444ad5f4fe8bf/build/windows-msvc
+    Start 420: test_provider_handoff_dialog
+    Start 776: core.provider_handoff
+1/2 Test #776: core.provider_handoff ............   Passed    0.07 sec
+2/2 Test #420: test_provider_handoff_dialog .....   Passed    0.22 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.32 sec
