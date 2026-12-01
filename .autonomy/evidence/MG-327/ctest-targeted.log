@@ -1,0 +1,65 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc
+      Start 266: test_studio
+      Start 252: test_composer_session
+      Start 261: test_mgl_editor
+      Start  83: test_composer_workbench_core
+      Start 153: test_mgl_editor_support
+      Start 255: test_document_workspace
+      Start 245: test_studio_prefs
+      Start 253: test_composer_workbench
+      Start 258: test_instrument_preview
+      Start 256: test_evaluation
+      Start 257: test_generator_browser
+      Start 304: governance.workspace_access
+      Start 305: governance.workspace_access_negative
+      Start 306: governance.workspace_access_negative_sql
+      Start 485: core.workspace_document_bridge_standalone
+      Start  23: core.workspace_identity_standalone
+ 1/30 Test  #83: test_composer_workbench_core ................   Passed    0.73 sec
+ 2/30 Test #153: test_mgl_editor_support .....................   Passed    0.65 sec
+ 3/30 Test #245: test_studio_prefs ...........................   Passed    0.52 sec
+ 4/30 Test #255: test_document_workspace .....................   Passed    0.59 sec
+ 5/30 Test #256: test_evaluation .............................   Passed    0.29 sec
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start  29: core.workspace_read_model_standalone
+ 6/30 Test #305: governance.workspace_access_negative ........   Passed    0.46 sec
+ 7/30 Test #306: governance.workspace_access_negative_sql ....   Passed    0.45 sec
+ 8/30 Test #485: core.workspace_document_bridge_standalone ...   Passed    0.42 sec
+ 9/30 Test #257: test_generator_browser ......................   Passed    0.52 sec
+10/30 Test #258: test_instrument_preview .....................   Passed    0.68 sec
+11/30 Test #261: test_mgl_editor .............................   Passed    1.11 sec
+      Start 248: test_workspace_sqlite
+      Start 249: test_workspace_writer
+      Start 251: governance.workspace_sqlite_oracle
+      Start 300: governance.workspace_adr
+      Start 301: governance.workspace_adr_negative
+      Start 302: governance.workspace_schema_oracle
+12/30 Test #304: governance.workspace_access .................   Passed    0.60 sec
+13/30 Test  #24: core.workspace_schema_standalone ............   Passed    0.41 sec
+14/30 Test  #23: core.workspace_identity_standalone ..........   Passed    0.48 sec
+15/30 Test  #25: core.workspace_envelope_standalone ..........   Passed    0.34 sec
+16/30 Test  #26: core.workspace_blob_standalone ..............   Passed    0.28 sec
+17/30 Test  #27: core.workspace_service_standalone ...........   Passed    0.22 sec
+18/30 Test #253: test_composer_workbench .....................   Passed    0.89 sec
+      Start 303: governance.workspace_envelope_oracle
+19/30 Test  #29: core.workspace_read_model_standalone ........   Passed    0.17 sec
+20/30 Test #300: governance.workspace_adr ....................   Passed    0.10 sec
+21/30 Test #301: governance.workspace_adr_negative ...........   Passed    0.10 sec
+22/30 Test #303: governance.workspace_envelope_oracle ........   Passed    0.12 sec
+23/30 Test #252: test_composer_session .......................   Passed    1.45 sec
+24/30 Test #302: governance.workspace_schema_oracle ..........   Passed    0.20 sec
+25/30 Test #251: governance.workspace_sqlite_oracle ..........   Passed    0.38 sec
+26/30 Test #249: test_workspace_writer .......................   Passed    0.79 sec
+27/30 Test #248: test_workspace_sqlite .......................   Passed    1.13 sec
+28/30 Test #266: test_studio .................................   Passed    3.02 sec
+      Start  28: core.workspace_writer_standalone
+29/30 Test  #28: core.workspace_writer_standalone ............   Passed    1.44 sec
+      Start 250: test_workspace_lock
+30/30 Test #250: test_workspace_lock .........................   Passed    0.34 sec
+
+100% tests passed out of 30
+
+Total Test time (real) =   5.02 sec

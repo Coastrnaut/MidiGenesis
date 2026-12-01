@@ -1,0 +1,13 @@
+********* Start testing of TestDocumentWorkspace *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestDocumentWorkspace::initTestCase()
+PASS   : TestDocumentWorkspace::editsAreVersionsAndReopen()
+PASS   : TestDocumentWorkspace::approvalSharesStaleAndLockChecks()
+PASS   : TestDocumentWorkspace::legacyModeTokenAndApproval()
+PASS   : TestDocumentWorkspace::undoRedoExportAndReadOnly()
+QWARN  : TestDocumentWorkspace::composerSessionApprovesThroughDocument() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestDocumentWorkspace::composerSessionApprovesThroughDocument()
+PASS   : TestDocumentWorkspace::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 196ms
+********* Finished testing of TestDocumentWorkspace *********

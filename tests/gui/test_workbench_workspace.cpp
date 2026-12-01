@@ -1,0 +1,95 @@
+// MG-329 workbench bridge in the studio: the composer workbench on a document attached to a real SQLite workspace -
+// compare saves the candidate (hash and branch shown as text), approval installs exactly the previewed candidate (head
+// hash == preview hash, one version), a hand edit after the comparison makes approval stale, and candidate audition
+// plays the stored candidate. Legacy behaviour is covered by the unchanged test_composer_workbench.
+#include <QPlainTextEdit>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "composer_workbench.h"
+#include "document.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Workbench studio\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+
+// Selects and compares the first proposal that previews successfully; -1 when none does.
+int compareFirstUsable(ComposerWorkbench& w) {
+    for (int i = 0; i < static_cast<int>(w.proposals().size()); ++i) {
+        w.selectProposal(i);
+        if (w.compareSelected()) return i;
+    }
+    return -1;
+}
+}  // namespace
+
+class TestWorkbenchWorkspace : public QObject {
+    Q_OBJECT
+private slots:
+    void approveInstallsExactlyThePreview();
+    void staleAfterHandEdit();
+};
+
+void TestWorkbenchWorkspace::approveInstallsExactlyThePreview() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerWorkbench w(&doc, nullptr);
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 5));
+    QVERIFY(w.generateProposals());
+    const int row = compareFirstUsable(w);
+    QVERIFY(row >= 0);
+    QVERIFY(w.workspacePreview().has_value());
+    const auto pv = *w.workspacePreview();
+    QVERIFY(pv.saved);
+    QVERIFY(w.compareView()->toPlainText().contains("Preview hash: " + QString::fromStdString(pv.previewHash)));
+    QVERIFY(w.compareView()->toPlainText().contains("Saved as candidate"));
+    // Audition plays the stored candidate (logical player; no device needed).
+    QVERIFY2(w.auditionCandidate(), qPrintable(w.lastError()));
+    const QString before = doc.revisionToken();
+    QVERIFY2(w.approveSelected(), qPrintable(w.lastError()));
+    QVERIFY(doc.revisionToken() != before);
+    QCOMPARE(QString::fromStdString(doc.bridge()->head().revision.envelopeHash), QString::fromStdString(pv.previewHash));
+    QCOMPARE(QString::fromStdString(doc.bridge()->head().revision.author), QString("user"));
+    // Reopen: the accepted version and the saved candidate branch are durable.
+    const std::string hash = pv.previewHash;
+    const std::string branch = pv.candidateBranch;
+    StudioDocument reopened;
+    QVERIFY(reopened.attachWorkspace(dir.path()).ok());  // read-only second opener (doc still holds the lock)
+    QCOMPARE(QString::fromStdString(reopened.bridge()->head().revision.envelopeHash), QString::fromStdString(hash));
+    auto branches = reopened.workspaceService()->branches();
+    QVERIFY(branches.ok());
+    bool found = false;
+    for (const auto& b : branches.value()) found = found || b.name == branch;
+    QVERIFY(found);
+}
+
+void TestWorkbenchWorkspace::staleAfterHandEdit() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerWorkbench w(&doc, nullptr);
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 5));
+    QVERIFY(w.generateProposals());
+    QVERIFY(compareFirstUsable(w) >= 0);
+    // The person changes a note velocity (keeps the plan attached? no: music changed, so it detaches) after comparing.
+    QVERIFY(doc.apply("hand edit", [](Composition& c) {
+        auto& n = c.tracks.back().notes.back();
+        n.velocity = n.velocity == 90 ? 91 : 90;
+        return okStatus();
+    }));
+    const QString head = doc.revisionToken();
+    QVERIFY(!w.approveSelected());
+    QCOMPARE(doc.revisionToken(), head);
+    QVERIFY(!w.lastError().isEmpty());
+}
+
+QTEST_MAIN(TestWorkbenchWorkspace)
+#include "test_workbench_workspace.moc"

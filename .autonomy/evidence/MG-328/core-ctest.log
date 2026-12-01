@@ -1,0 +1,37 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc-core
+      Start  28: core.workspace_writer_standalone
+ 1/16 Test  #28: core.workspace_writer_standalone ............   Passed    4.26 sec
+      Start  29: core.workspace_read_model_standalone
+      Start  23: core.workspace_identity_standalone
+      Start 274: core.workspace_document_bridge_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  96: governance.workspace_schema_oracle
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  97: governance.workspace_envelope_oracle
+      Start  27: core.workspace_service_standalone
+      Start  98: governance.workspace_access
+      Start  94: governance.workspace_adr
+      Start  95: governance.workspace_adr_negative
+      Start 100: governance.workspace_access_negative_sql
+      Start  99: governance.workspace_access_negative
+      Start 275: core.workspace_plan_bridge_standalone
+ 2/16 Test  #25: core.workspace_envelope_standalone ..........   Passed    0.28 sec
+ 3/16 Test  #24: core.workspace_schema_standalone ............   Passed    0.37 sec
+ 4/16 Test  #96: governance.workspace_schema_oracle ..........   Passed    0.31 sec
+ 5/16 Test  #26: core.workspace_blob_standalone ..............   Passed    0.24 sec
+ 6/16 Test #274: core.workspace_document_bridge_standalone ...   Passed    0.45 sec
+ 7/16 Test  #94: governance.workspace_adr ....................   Passed    0.12 sec
+ 8/16 Test #100: governance.workspace_access_negative_sql ....   Passed    0.12 sec
+ 9/16 Test  #95: governance.workspace_adr_negative ...........   Passed    0.13 sec
+10/16 Test  #97: governance.workspace_envelope_oracle ........   Passed    0.27 sec
+11/16 Test  #99: governance.workspace_access_negative ........   Passed    0.15 sec
+12/16 Test  #27: core.workspace_service_standalone ...........   Passed    0.23 sec
+13/16 Test  #98: governance.workspace_access .................   Passed    0.19 sec
+14/16 Test #275: core.workspace_plan_bridge_standalone .......   Passed    0.48 sec
+15/16 Test  #29: core.workspace_read_model_standalone ........   Passed    1.46 sec
+16/16 Test  #23: core.workspace_identity_standalone ..........   Passed    1.83 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =   6.22 sec
