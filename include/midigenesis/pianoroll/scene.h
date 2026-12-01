@@ -32,6 +32,7 @@ struct TickRange {  // half-open [begin, end)
     Tick begin = 0;
     Tick end = 0;
     bool empty() const { return end <= begin; }
+    bool operator==(const TickRange&) const = default;  // MG-428
 };
 
 struct PitchRange {  // inclusive

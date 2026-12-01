@@ -22,6 +22,7 @@
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/playhead.h"
 #include "midigenesis/pianoroll/proposal.h"
 #include "midigenesis/pianoroll/snap.h"
 
@@ -160,6 +161,17 @@ public:
     QStringList proposalLines() const { return proposalLines_; }
     QString proposalNotice() const { return proposalNotice_; }
     std::uint64_t sceneFingerprint() const { return sceneFingerprint_; }
+    // MG-428 playhead, follow, loop band and seek (view state; the MG-512 transport owns position and loop, see
+    // RollTransportBridge). setPlayhead is display-only at any rate: it may page the view (follow) and repaints, and
+    // never touches the gesture, the edit sink or the song. A manual horizontal scroll/zoom/page/fit while playing
+    // suspends follow; F resumes (or toggles it off/on), a seek or a new playback start resumes it. Ctrl+L asks the
+    // transport to loop the selection's time span, Ctrl+Shift+L clears the loop, G seeks to the note cursor (or the
+    // view's left edge), Shift+double-click seeks to the pointer (snapped when snapping is on).
+    void setPlayhead(const mg::roll::PlayheadView& p);
+    const mg::roll::PlayheadView& playhead() const { return playhead_; }
+    mg::roll::FollowController& followController() { return follow_; }
+    QString playheadText() const;
+    void setPlaybackStatus(const QString& text);  // transport refusals ("Nothing to play.") shown in the status text
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
 
@@ -170,7 +182,10 @@ public slots:
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
     void viewportChanged();
-    void lanePresentationChanged();  // MG-426: active track, its channel or the pitch-view choice changed
+    void lanePresentationChanged();
+    void seekRequested(mg::Tick tick);             // MG-428
+    void loopRequested(mg::roll::TickRange range); // MG-428
+    void loopClearRequested();                     // MG-428  // MG-426: active track, its channel or the pitch-view choice changed
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
@@ -184,6 +199,7 @@ protected:
     void mousePressEvent(QMouseEvent* e) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;
+    void mouseDoubleClickEvent(QMouseEvent* e) override;  // MG-428: Shift+double-click seeks
     void wheelEvent(QWheelEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
@@ -226,6 +242,11 @@ private:
     QStringList proposalLines_;
     QString proposalNotice_;
     std::uint64_t sceneFingerprint_ = 0;
+    mg::roll::PlayheadView playhead_;       // MG-428
+    mg::roll::FollowController follow_;     // MG-428
+    QString playbackStatus_;
+    void manualHorizontalNavigation();      // MG-428: suspends follow while playing
+    void requestSeek(mg::Tick tick);
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
     void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
 };

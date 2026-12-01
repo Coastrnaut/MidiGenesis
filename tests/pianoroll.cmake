@@ -189,3 +189,12 @@ target_link_libraries(pianoroll_proposal_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_proposal_check)
 add_test(NAME core.pianoroll_proposal COMMAND pianoroll_proposal_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/proposal_text.txt")
 set_tests_properties(core.pianoroll_proposal PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_proposal_check: OK" TIMEOUT 300)
+
+# MG-428: playhead synchronization - exact seconds<->tick conversions against an integer oracle (10,000 positions over
+# random tempo maps), follow controller over 5,000+ simulated updates with manual navigation (never scrolls while
+# suspended/disabled/dragging; playhead visible while following), resume rules, loop band/playhead overlay, texts.
+add_executable(pianoroll_playhead_check core_standalone/pianoroll_playhead_check.cpp)
+target_link_libraries(pianoroll_playhead_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_playhead_check)
+add_test(NAME core.pianoroll_playhead COMMAND pianoroll_playhead_check)
+set_tests_properties(core.pianoroll_playhead PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_playhead_check: OK" TIMEOUT 300)

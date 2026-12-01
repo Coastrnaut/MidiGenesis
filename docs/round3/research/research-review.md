@@ -258,6 +258,8 @@ them to be non-empty.
 | S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
 | S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
 | S663 | Track changes in Word | official page | 2026-12-01 | MG-427 |
+| S664 | Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zo... | official page | 2026-12-01 | MG-428 |
+| S665 | Logic Pro X User Guide: Control how windows change as the playhea... | official page | 2026-12-01 | MG-428 |
 
 ## URL equivalences
 

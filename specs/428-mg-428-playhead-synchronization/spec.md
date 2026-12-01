@@ -83,7 +83,7 @@ and the band is drawn at the converted ticks; clearing removes it.
 ### User Story 4 - Seek to a place (Priority: P2)
 
 The musician moves playback to a place: Shift+double-click on the roll (pointer position, snapped when snapping is on),
-or the keyboard: Ctrl+Shift+Home seeks to the note cursor's start (or the view's left edge). The roll asks the
+or the keyboard: G seeks to the note cursor's start (or the view's left edge). The roll asks the
 transport to seek; it never moves notes.
 
 **Why this priority**: Requested cursor seek; keyboard equivalent.
@@ -108,7 +108,7 @@ transport to seek; it never moves notes.
 - **FR-003**: Follow (default on) MUST page the view when the playhead leaves the visible span or enters the right 10%, placing it at 10% of the width.
 - **FR-004**: A manual horizontal scroll, horizontal zoom, view-width paging or fit command while playing MUST suspend follow (vertical scrolling does not); F, a seek or a new playback start MUST resume it; F resumes when suspended, otherwise toggles follow off/on.
 - **FR-005**: The loop region MUST be drawn when the transport loop is active and set/cleared through the transport from the selection span (Ctrl+L / Ctrl+Shift+L).
-- **FR-006**: Seek MUST be available by Shift+double-click and Ctrl+Shift+Home and MUST produce exactly one transport seek request per gesture.
+- **FR-006**: Seek MUST be available by Shift+double-click and G and MUST produce exactly one transport seek request per gesture.
 - **FR-007**: Playhead, follow, loop and seek MUST NOT produce song edits, undo steps or file writes, regardless of update rate.
 - **FR-008**: The follow state, playhead position (bar.beat.tick) and loop span MUST be available as text in the roll's status/accessible description.
 

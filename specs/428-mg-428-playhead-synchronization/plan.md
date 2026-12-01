@@ -14,7 +14,7 @@ Qt-free core (`include/midigenesis/pianoroll/playhead.h`, `src/pianoroll/playhea
 layer as a translucent rect + two edge lines, playhead line in the Overlay layer, culled); `playheadText()`.
 Qt: `LayeredRollWidget::setPlayhead(PlayheadView)` (view-only: stores, calls follow, update(); never touches the
 gesture or the sink), `followController()`, F key, Ctrl+L / Ctrl+Shift+L (signals `loopRequested(TickRange)` /
-`loopClearRequested()`), Shift+double-click and Ctrl+Shift+Home (signal `seekRequested(Tick)`); manual horizontal
+`loopClearRequested()`), Shift+double-click and G (signal `seekRequested(Tick)`); manual horizontal
 navigation paths (wheel Shift/Ctrl, keyboard zoom, Ctrl+Page, Z/X fit) call `onManualHorizontalNavigation`.
 `RollTransportBridge` (src/gui/pianoroll_transport.h/.cpp, QObject): connects a `qt::TransportService` and a roll:
 on `stateChanged` and on a 33 ms QTimer while playing reads `snapshot()`; song owner only; converts with the song's
