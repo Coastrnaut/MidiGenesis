@@ -108,9 +108,18 @@ Result<std::optional<StoredCandidate>> findExisting(ws::WorkspaceService& servic
     return std::optional<StoredCandidate>();
 }
 
-Status checkCommon(ws::WorkspaceService& service, const ws::TaskId& task, const CandidateProvenance& provenance, const ws::Snapshot& base) {
+Status checkCommon(ws::WorkspaceService& service, const ws::TaskId& task, const CandidateProvenance& provenance, const ws::Snapshot& base,
+                   const CandidateStoreOptions& options) {
     if (task.isNull()) return Status::fail("cand.task", "a candidate belongs to a task");
     if (auto s = checkProvenance(provenance); !s.ok()) return s;
+    if (options.requireTaskRow) {
+        auto rd = service.store().read();
+        if (!rd.ok()) return rd.error();
+        auto row = rd.value()->task(task);
+        if (!row.ok()) return row.error();
+        if (!row.value()) return Status::fail("cand.task", "the task has no durable record");
+        if (row.value()->role != provenance.role) return Status::fail("cand.provenance", "the provenance role is not the task's role");
+    }
     auto at = service.snapshotAt(base.revision.id.str());
     if (!at.ok() || at.value().token.str() != base.token.str()) return Status::fail("cand.base", "the base is not a version of this workspace");
     if (service.readOnly()) return Status::fail("ws.service.read_only", "the workspace is read-only; the candidate is not saved");
@@ -207,10 +216,10 @@ CandidateEvaluation evaluateCandidate(const Composition& base, const Composition
 
 Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                                const CandidateProvenance& provenance, const ws::Snapshot& base,
-                                               const IngestResult& accepted, ws::UtcTime at) {
+                                               const IngestResult& accepted, ws::UtcTime at, const CandidateStoreOptions& options) {
     if (accepted.outcome != IngestOutcome::Accepted || !accepted.candidate || accepted.resultHash != notePatchHash(accepted.patch))
         return fail("cand.not_accepted", "only an accepted ingestion result can be stored as a candidate");
-    if (auto s = checkCommon(service, task, provenance, base); !s.ok()) return s.error();
+    if (auto s = checkCommon(service, task, provenance, base, options); !s.ok()) return s.error();
     auto existing = findExisting(service, task, base.revision.id, accepted.resultHash);
     if (!existing.ok()) return existing.error();
     if (existing.value()) return *existing.value();
@@ -252,10 +261,10 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
 
 Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                              const CandidateProvenance& provenance, const ws::Snapshot& base,
-                                             const StagedCandidateCheck& verified, ws::UtcTime at) {
+                                             const StagedCandidateCheck& verified, ws::UtcTime at, const CandidateStoreOptions& options) {
     if (!verified.valid || verified.resultHash.empty() || verified.resultHash != notePatchHash(verified.patch))
         return fail("cand.not_accepted", "only a verified staged proposal can be stored as a candidate");
-    if (auto s = checkCommon(service, task, provenance, base); !s.ok()) return s.error();
+    if (auto s = checkCommon(service, task, provenance, base, options); !s.ok()) return s.error();
     if (verified.ref.baseToken != base.token.str()) return fail("cand.base", "the staged proposal was prepared against another version");
     auto rev = ws::RevisionId::parse(verified.ref.revision);
     if (!rev.ok()) return rev.error();
