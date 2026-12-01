@@ -44,6 +44,18 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
+| `actionExportAssistant` | action | File > Guided export... | Global | Both | File menu > Guided export; AI-first Export step | 1 | MG-524: guided export reusing the production export; every file listed first; replace only after confirmation |
+| `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |
+| `exportSongMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > Full song MIDI | 1 | MG-524 |
+| `exportTrackMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > One MIDI file per track | 1 | MG-524 |
+| `exportStemMetadata` | control | Guided export dialog | Global | Both | File menu > Guided export > Stem metadata | 1 | MG-524 stems.json and DAW import checklist |
+| `exportAudioPreviews` | control | Guided export dialog | Global | Both | File menu > Guided export > Audio previews | 1 | MG-524 song and per-track WAV |
+| `exportFolder` | control | Guided export dialog | Global | Both | File menu > Guided export > Folder | 1 | MG-524 destination parent folder |
+| `exportBrowse` | control | Guided export dialog | Global | Both | File menu > Guided export > Browse | 2 | MG-524 folder picker |
+| `exportName` | control | Guided export dialog | Global | Both | File menu > Guided export > Name | 1 | MG-524 file-safe export name (song title by default) |
+| `exportPlan` | control | Guided export dialog | Global | Both | File menu > Guided export (file list) | 0 | MG-524 every file to be written; existing ones marked |
+| `exportStatus` | control | Guided export dialog | Global | Both | File menu > Guided export (status line) | 0 | MG-524 destination, counts, result |
+| `exportRun` | control | Guided export dialog | Global | Both | File menu > Guided export > Export | 1 | MG-524 commit; asks before replacing named files |
 | `actionExtensions` | action | Tools > Extensions | Global | Professional | Tools menu > Extensions; command search | 2 | Opens the extensions dialog |
 | `actionGenerateExtension` | action | Tools > Generate into selected track (extension) | Compose | Professional | Tools menu > Generate with extension; command search | 2 |  |
 | `actionInstrumentBrowser` | action | View > Instrument browser | Arrange | Both | View menu > Instrument browser; Arrange workspace > Sound panel | 2 | MG-515 |

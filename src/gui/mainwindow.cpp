@@ -107,6 +107,13 @@ void MainWindow::toggleRecording() {  // MG-522
     }
 }
 
+ExportAssistantDialog* MainWindow::exportAssistant() {  // MG-524
+    if (!exportAssistant_)
+        exportAssistant_ = new ExportAssistantDialog(doc_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
+                                                     [this] { return settingsPath(); }, this);
+    return exportAssistant_;
+}
+
 MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
     if (!midiDevicesDialog_) {
         midiDevicesDialog_ = new MidiDevicesDialog(midiInput_, [this] {
@@ -386,6 +393,14 @@ void MainWindow::buildMenus() {
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
+    // MG-524: guided export (choose items, see every file before writing, explicit replace confirmation).
+    act(file, tr("&Guided export..."), "actionExportAssistant", QKeySequence(), [this] {
+        auto* d = exportAssistant();
+        d->prepare();
+        d->show();
+        d->raise();
+        d->activateWindow();
+    })->setStatusTip(tr("Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking"));
     file->addSeparator();
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });

@@ -214,6 +214,8 @@ them to be non-empty.
 | S605 | Live 12 Reference Manual, 10.5.11 Quantizing Notes | official page | 2026-11-30 | MG-522 |
 | S603 | midiOutShortMsg function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
 | S604 | midiOutReset function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
+| S606 | Confirmations (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S607 | Wizards (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
 
 ## URL equivalences
 
