@@ -32,7 +32,7 @@ public:
     const std::vector<mg::tl::SectionMarker>& markers() const { return markers_; }
     const mg::tl::TimelineLayout& layout() const { return layout_; }
     const mg::roll::Viewport& viewport() const { return vp_; }
-    void setViewport(const mg::roll::Viewport& vp);
+    void setViewport(const mg::roll::Viewport& vp);  // explicit viewport: stops auto-fit (MG-445)
     std::optional<std::size_t> focusedMarker() const { return focused_; }
     mg::roll::DrawList currentDrawList() const;  // what the next paint executes
     QString statusText() const;                   // description of the focused marker, or a model status
@@ -53,6 +53,8 @@ signals:
     void sectionActivated(int section, qint64 begin, qint64 end);
     void trackActivated(quint64 trackId);
     void rangeSelected(qint64 begin, qint64 end);
+    // MG-445: the person scrolled or zoomed (not emitted by setViewport), so linked views can follow.
+    void viewportChanged();
 
 protected:
     void paintEvent(QPaintEvent*) override;
