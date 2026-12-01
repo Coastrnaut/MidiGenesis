@@ -3777,7 +3777,8 @@
       "alternatives": "Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).",
       "test": "MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.",
       "informs": [
-        "MG-308"
+        "MG-308",
+        "MG-492"
       ]
     },
     {
@@ -4307,7 +4308,8 @@
       "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
       "decision": "Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.",
       "informs": [
-        "MG-317"
+        "MG-317",
+        "MG-485"
       ]
     },
     {
@@ -4717,7 +4719,8 @@
       "test": "tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).",
       "informs": [
         "MG-482",
-        "MG-484"
+        "MG-484",
+        "MG-493"
       ]
     },
     {
@@ -5791,7 +5794,9 @@
       "test": "MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.",
       "decision": "Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-491",
+        "MG-492"
       ]
     },
     {
@@ -6864,6 +6869,272 @@
       "decision": "Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.",
       "informs": [
         "MG-436"
+      ]
+    },
+    {
+      "id": "S520",
+      "category": "design-system",
+      "title": "Optimistic Offline Lock (Patterns of Enterprise Application Architecture catalog)",
+      "authors": "Martin Fowler (with David Rice)",
+      "year": "2002 (catalog page, living)",
+      "venue": "martinfowler.com, P of EAA catalog",
+      "doi": "none",
+      "url": "https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-327 research); the catalog page summary only, not the book chapter.",
+      "locator": "Catalog entry summary (the page has no subsections; chapter 16 of the book is referenced, not read)",
+      "claim": "Concurrent business transactions that span several system transactions risk lost updates; the pattern validates before commit that no other session changed the data, rolls back on conflict, and keeps the business transaction consistent when validation and update run in one system transaction; it suits low-conflict workloads, unlike a pessimistic lock.",
+      "limitations": "Catalog summary only; no version-field mechanics or conflict-rate data on the page; written for enterprise database applications, not music editing.",
+      "provenance_license": "Paraphrased from the public catalog page; nothing copied or committed.",
+      "design_hypothesis": "Every studio gesture and every approval carries the revision token it was prepared against and is validated inside the single write transaction, so a moved head is refused instead of overwritten.",
+      "alternatives": "Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable",
+      "decision": "MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.",
+      "informs": [
+        "MG-327"
+      ]
+    },
+    {
+      "id": "S521",
+      "category": "api-spec",
+      "title": "QUndoStack Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qundostack.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-327 research).",
+      "locator": "Detailed Description; 'Clean State'; push(); cleanIndex()",
+      "claim": "An undo stack holds command objects and an index of the next command to redo; push executes the command and, when commands were undone before, deletes them so the new command is on top; a clean index marks the saved state and may become unreachable after such deletion.",
+      "limitations": "Describes Qt's in-memory command stack; it does not address persistent or append-only history.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Keep the familiar undo/redo semantics (a new edit clears redo) while the persistent workspace history stays append-only: undo and redo append versions equal to their targets.",
+      "alternatives": "Move the branch head back (rejected: rewrites history); keep QUndoStack of score copies (rejected: a second mutable authority).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp checkUndoRedo",
+      "decision": "MG-327: DocumentBridge keeps in-session undo and redo lists of revision ids; undo/redo commit restore versions of kinds undo and redo; a new edit clears redo.",
+      "informs": [
+        "MG-327"
+      ]
+    },
+    {
+      "id": "S522",
+      "category": "protocol",
+      "title": "Language Server Protocol Specification 3.17, Text Document Synchronization",
+      "authors": "Microsoft (LSP maintainers)",
+      "year": "2022 (3.17, living page)",
+      "venue": "microsoft.github.io/language-server-protocol",
+      "doi": "none",
+      "url": "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Two read-only fetches of the specification page on 2026-11-30 (MG-328 research).",
+      "locator": "VersionedTextDocumentIdentifier; Text Document Synchronization: DidOpenTextDocument, DidSaveTextDocument notifications",
+      "claim": "A versioned text document identifier carries a version that increases after each change including undo and redo; once a document is opened its content is managed by the client and the server must not read the document's content from its URI; a separate save notification marks the saved state.",
+      "limitations": "Editor-to-language-server protocol; it does not address compiling music or persistent histories; MidiGenesis implements no LSP.",
+      "provenance_license": "Specification paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Keeping the editor's unsaved text as a draft owned by the editor, separate from the accepted plan, avoids confusing work in progress with the plan the song was compiled from.",
+      "alternatives": "Compile on each change (destructive and noisy); store the editor text as the accepted plan (loses the distinction).",
+      "test": "tests/core_standalone/workspace_plan_bridge_check.cpp checkDrafts; tests/gui/test_mgl_workspace.cpp",
+      "decision": "MG-328: editor source is saved only as a checkpoint draft (mg.studio.drafts/1, key mgl.source); the accepted plan changes only through an explicit compile.",
+      "informs": [
+        "MG-328"
+      ]
+    },
+    {
+      "id": "S523",
+      "category": "protocol",
+      "title": "RFC 9110 HTTP Semantics, section 13.1.1 If-Match",
+      "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+      "year": "2022",
+      "venue": "IETF RFC 9110",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.",
+      "locator": "Section 13.1.1 If-Match; Section 13.2.2 precedence",
+      "claim": "If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.",
+      "limitations": "HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.",
+      "provenance_license": "IETF RFC text paraphrased; nothing copied.",
+      "design_hypothesis": "A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.",
+      "alternatives": "Weak comparison by score similarity (rejected: a changed version must block the request).",
+      "test": "tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp",
+      "decision": "MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.",
+      "informs": [
+        "MG-327",
+        "MG-329"
+      ]
+    },
+    {
+      "id": "S524",
+      "category": "api-spec",
+      "title": "Model/View Programming (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/model-view-programming.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-330 research).",
+      "locator": "Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'",
+      "claim": "Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.",
+      "limitations": "Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.",
+      "alternatives": "Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).",
+      "test": "tests/gui/test_session_workspace.cpp panelRecreationKeepsSession",
+      "decision": "MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.",
+      "informs": [
+        "MG-330"
+      ]
+    },
+    {
+      "id": "S525",
+      "category": "protocol",
+      "title": "Model Context Protocol specification 2026-07-28: Server Tools",
+      "authors": "Model Context Protocol project (Linux Foundation)",
+      "year": "2026 (revision 2026-07-28)",
+      "venue": "modelcontextprotocol.io specification",
+      "doi": "none",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-331 research).",
+      "locator": "'User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'",
+      "claim": "Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.",
+      "limitations": "Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.",
+      "provenance_license": "Specification paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.",
+      "alternatives": "Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).",
+      "test": "tests/core_standalone/mcp_song_workspace_check.cpp",
+      "decision": "MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.",
+      "informs": [
+        "MG-331"
+      ]
+    },
+    {
+      "id": "S530",
+      "category": "api-spec",
+      "title": "Partial Indexes",
+      "authors": "SQLite project (D. R. Hipp et al.)",
+      "year": "living document",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/partialindex.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-485 research)",
+      "claim": "A partial index is a CREATE INDEX with a WHERE clause that indexes only the rows for which the expression is true; a UNIQUE partial index enforces uniqueness only among those rows. Partial indexes exist since SQLite 3.8.0; the WHERE expression may not use subqueries, other tables, non-deterministic functions or bound parameters.",
+      "locator": "Sections 2 (Creating Partial Indexes), 2.1 (Unique Partial Indexes), 4 (Supported Versions)",
+      "limitations": "Living document; describes the engine, not the MidiGenesis schema. Files with partial indexes cannot be read by SQLite before 3.8.0 (the workspace already requires 3.37.0).",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-485: migration 0002 enforces one session budget per session label (UNIQUE partial index WHERE kind = 'session') and one role budget per role in a session (UNIQUE partial index WHERE kind = 'role') in the database itself, in addition to the ledger's own checks.",
+      "design_hypothesis": "Uniqueness enforced by the engine survives bugs in any single code path and concurrent writers.",
+      "alternatives": "Application-only uniqueness (kept as well, for the in-memory store); a separate table per budget kind (rejected: duplicates the limit columns).",
+      "test": "tests/scripts/test_workspace_schema.py test_provider_budget_constraints (duplicate session label, duplicate role budget).",
+      "informs": [
+        "MG-485"
+      ]
+    },
+    {
+      "id": "S531",
+      "category": "api-spec",
+      "title": "Rate limits (Claude Platform documentation)",
+      "authors": "Anthropic",
+      "year": "living document",
+      "venue": "platform.claude.com",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-485 and MG-493 research)",
+      "claim": "Organizations have monthly spend limits and rate limits measured in requests, input tokens and output tokens per minute; exceeding a rate limit returns HTTP 429, with a retry-after header when there is one; reaching the tier spend cap also returns 429 (rate_limit_error, error_code enforced_spend_limit_reached) without retry-after, and retrying fails until access resumes; a user-set spend limit returns 400; output-token limits count actual tokens, not max_tokens.",
+      "locator": "About rate limits; Spend limits (Reaching your spend cap, Setting your own spend limit); Rate limits; Response headers (retry-after)",
+      "limitations": "Living vendor document about the Claude API only; local OpenAI-compatible servers have their own (or no) limits. Provider-side limits are enforced after the fact and per organization, not per MidiGenesis session.",
+      "provenance_license": "Vendor documentation paraphrased; nothing copied.",
+      "decision": "MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.",
+      "design_hypothesis": "A conservative local reservation in the dimensions the provider meters keeps the musician's own limit binding even though the provider enforces its limits only per organization and after the fact.",
+      "alternatives": "Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).",
+      "test": "tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.",
+      "informs": [
+        "MG-485",
+        "MG-493"
+      ]
+    },
+    {
+      "id": "S532",
+      "category": "security",
+      "title": "Logging Cheat Sheet (OWASP Cheat Sheet Series)",
+      "authors": "OWASP Foundation, Cheat Sheet Series contributors",
+      "year": "living document",
+      "venue": "cheatsheetseries.owasp.org",
+      "doi": "none",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-490 research)",
+      "claim": "Application event logs should record when, where, who and what for each event (timestamps and an interaction identifier, application and code location, identity, event type and description). Session identifiers, access tokens, passwords, encryption keys and sensitive personal data should usually not be logged directly; remove, mask, hash or encrypt them instead. Logs at rest need protection against tampering and deletion, and access to them should be restricted.",
+      "locator": "Design, implementation, and testing: Event attributes; Data to exclude. Deployment and operation: Protection. Attacks on Logs: Integrity",
+      "limitations": "General web-application guidance, not specific to AI provider calls or desktop applications; a local database file is not tamper-proof against a user with file access.",
+      "provenance_license": "OWASP content (CC BY-SA) paraphrased; nothing copied.",
+      "decision": "MG-490: the workspace audit row records when (created_at), where (provider, kind, model, profile id), who (session label, role) and what (outcome, failure code, usage, fingerprints) for each provider exchange. Prompts, answers, tool arguments, keys, e-mail and paths are never stored; content is represented only by SHA-256 fingerprints. Rows are append-only through the application, with RESTRICT foreign keys.",
+      "design_hypothesis": "Fingerprints plus identity fields give durable provenance for every AI contribution without retaining anything sensitive.",
+      "alternatives": "Storing redacted request and answer text in the audit (rejected: that is a transcript, opt-in and encrypted under MG-491); keeping audit only in memory (rejected: lost on restart).",
+      "test": "tests/core_standalone/provider_audit_check.cpp (no marker text, validation refusals); tests/workspace_qt/test_provider_audit_sqlite.cpp (no marker bytes in the database files).",
+      "informs": [
+        "MG-490"
+      ]
+    },
+    {
+      "id": "S533",
+      "category": "security",
+      "title": "CryptUnprotectData function (dpapi.h)",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "learn.microsoft.com (Win32 API reference)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-491 research)",
+      "claim": "CryptUnprotectData decrypts a DATA_BLOB and checks its integrity; usually only a user with the same logon credentials, on the same computer, can decrypt. If optional entropy was used to encrypt, the same entropy must be supplied to decrypt. It returns FALSE on failure. CRYPTPROTECT_UI_FORBIDDEN makes any UI requirement fail instead of prompting. The output buffer must be freed with LocalFree and sensitive data cleared with SecureZeroMemory. Tampering may be reported with varying error codes, and in some cases the call may succeed with corrupted output, so an application-level integrity check is advised.",
+      "locator": "Parameters (pOptionalEntropy, dwFlags), Return value, Remarks",
+      "limitations": "Living vendor reference; the prompt-structure flow is deprecated (not used here). Behaviour across roaming profiles and domain recovery is described only on the CryptProtectData page (S454).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-491: DpapiTranscriptCipher passes an application entropy and CRYPTPROTECT_UI_FORBIDDEN, zeroes and frees output buffers, and treats any failure as an error that yields no text. The vault stores the ciphertext SHA-256 and checks it before decrypting, and requires a magic header and valid JSON after decrypting.",
+      "design_hypothesis": "Integrity checks above DPAPI turn the documented 'may succeed with corrupted output' case into a clean refusal.",
+      "alternatives": "Relying on DPAPI's own MAC only (rejected per the vendor's remark); a custom key in Credential Manager (rejected: more key management for no gain on one local user).",
+      "test": "tests/qt/test_transcript_dpapi.cpp dpapiRoundTripAndForeignContexts; tests/core_standalone/transcript_vault_check.cpp (scheme, integrity, format).",
+      "informs": [
+        "MG-491"
+      ]
+    },
+    {
+      "id": "S534",
+      "category": "api-spec",
+      "title": "PRAGMA secure_delete (SQLite pragma statements)",
+      "authors": "SQLite project (D. R. Hipp et al.)",
+      "year": "living document",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/pragma.html#pragma_secure_delete",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-491 research)",
+      "claim": "With secure_delete on, SQLite overwrites deleted content with zeros; the default is normally off, which leaves forensic traces. Applications that want no traces should enable it before deleting or updating, or run VACUUM afterwards. FAST mode zeroes b-tree pages but can leave traces on freelist pages. The setting does not scrub virtual-table shadow tables.",
+      "locator": "PRAGMA secure_delete",
+      "limitations": "Living document; the section does not discuss WAL frames or backups, so copies there are treated as residual risk.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.",
+      "design_hypothesis": "With secure_delete on, a deleted transcript's ciphertext no longer appears in the closed database file.",
+      "alternatives": "VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).",
+      "test": "tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).",
+      "informs": [
+        "MG-491"
       ]
     },
     {
@@ -8667,6 +8938,64 @@
         "S511",
         "S512",
         "S514"
+      ]
+    },
+    "MG-485": {
+      "sources": [
+        "S376",
+        "S530",
+        "S531"
+      ]
+    },
+    "MG-490": {
+      "sources": [
+        "S532"
+      ]
+    },
+    "MG-491": {
+      "sources": [
+        "S454",
+        "S533",
+        "S534"
+      ]
+    },
+    "MG-492": {
+      "sources": [
+        "S337",
+        "S454"
+      ]
+    },
+    "MG-493": {
+      "sources": [
+        "S400",
+        "S531"
+      ]
+    },
+    "MG-327": {
+      "sources": [
+        "S520",
+        "S521",
+        "S523"
+      ]
+    },
+    "MG-329": {
+      "sources": [
+        "S523"
+      ]
+    },
+    "MG-328": {
+      "sources": [
+        "S522"
+      ]
+    },
+    "MG-330": {
+      "sources": [
+        "S524"
+      ]
+    },
+    "MG-331": {
+      "sources": [
+        "S525"
       ]
     },
     "MG-416": {

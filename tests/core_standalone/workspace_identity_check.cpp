@@ -54,8 +54,8 @@ int checkUuidFormat() {
 }
 
 int checkTypedIds() {
-    const char* prefixes[] = {"wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk"};
-    for (int k = 0; k <= static_cast<int>(IdKind::Checkpoint); ++k)
+    const char* prefixes[] = {"wsp", "brn", "rev", "ses", "tsk", "att", "cnd", "prp", "dec", "evt", "chk", "bdg", "pat"};
+    for (int k = 0; k <= static_cast<int>(IdKind::ProviderAttempt); ++k)
         CHECK(idPrefix(static_cast<IdKind>(k)) == prefixes[k]);
     auto u = Uuid::parse("0190163d-8694-739b-aea5-966c26f8ad91").value();
     TaskId t(u);

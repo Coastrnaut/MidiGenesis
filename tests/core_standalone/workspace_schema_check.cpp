@@ -26,13 +26,25 @@ std::string replaced(std::string s, const std::string& from, const std::string& 
 
 int checkShippedSchema() {
     const auto& ms = migrations();
-    CHECK(ms.size() == 1 && ms[0].version == 1 && ms[0].name == "initial");
-    const std::string ddl(ms[0].sql);
-    CHECK(ddl.rfind("-- MidiGenesis workspace schema", 0) == 0);
-    CHECK(ddl.find('\r') == std::string::npos);  // LF-normalised before hashing
-    CHECK(mg::sha256Hex(ddl) == ms[0].sha256);
-    CHECK(ddl.find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
-    CHECK(ddl.find("PRAGMA user_version = " + std::to_string(kSchemaVersion) + ";") != std::string::npos);
+    // MG-319 initial + MG-485 provider budget ledger + MG-490 audit; each migration is pinned and sets its own user_version.
+    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion) && kSchemaVersion == 4);
+    CHECK(ms[0].version == 1 && ms[0].name == "initial");
+    CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
+    CHECK(ms[2].version == 3 && ms[2].name == "provider_audit");
+    CHECK(ms[3].version == 4 && ms[3].name == "provider_transcripts");
+    CHECK(mg::sha256Hex(std::string(ms[2].sql)) == "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9");  // 0003 unchanged
+    CHECK(mg::sha256Hex(std::string(ms[1].sql)) == "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595");  // 0002 unchanged
+    CHECK(mg::sha256Hex(std::string(ms[0].sql)) == "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89");  // 0001 unchanged
+    for (const auto& m : ms) {
+        const std::string sql(m.sql);
+        CHECK(sql.rfind("-- MidiGenesis workspace schema", 0) == 0);
+        CHECK(sql.find('\r') == std::string::npos);  // LF-normalised before hashing
+        CHECK(mg::sha256Hex(sql) == m.sha256);
+        CHECK(sql.find("PRAGMA user_version = " + std::to_string(m.version) + ";") != std::string::npos);
+    }
+    CHECK(std::string(ms[0].sql).find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
+    const std::string ddl = fullSchemaDdl();
+    CHECK(ddl.find("CREATE TABLE provider_budgets (") != std::string::npos && ddl.find("CREATE TABLE provider_attempts (") != std::string::npos);
     const auto issues = validateSchema(ddl);
     for (const auto& i : issues) std::fprintf(stderr, "issue %s: %s\n", i.code.c_str(), i.message.c_str());
     CHECK(issues.empty());
@@ -53,7 +65,7 @@ int checkShippedSchema() {
 }
 
 int checkNegativeDdl() {
-    const std::string ddl(migrations()[0].sql);
+    const std::string ddl = fullSchemaDdl();
     // Missing required table.
     CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE audit (", "CREATE TABLE audit_log (")), "ws.schema.missing_table", "audit"));
     // Not STRICT.
@@ -74,6 +86,22 @@ int checkNegativeDdl() {
     // Connection pragmas do not belong in a migration.
     CHECK(hasIssue(validateSchema("PRAGMA foreign_keys = OFF;\n" + ddl), "ws.schema.pragma", "foreign_keys"));
     CHECK(hasIssue(validateSchema("PRAGMA journal_mode = DELETE;\n" + ddl), "ws.schema.pragma", "journal_mode"));
+    // MG-485: the provider ledger tables are required and keep their foreign-key indexes.
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE provider_attempts (", "CREATE TABLE provider_calls (")),
+                   "ws.schema.missing_table", "provider_attempts"));
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE INDEX provider_attempts_role ON provider_attempts (role_budget_id);\n", "")),
+                   "ws.schema.fk_index", "provider_attempts.role_budget_id"));
+    // MG-490: the audit table is required and its result link keeps an index.
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE provider_audit (", "CREATE TABLE provider_log (")), "ws.schema.missing_table",
+                   "provider_audit"));
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE INDEX provider_audit_result ON provider_audit (result_hash);\n", "")),
+                   "ws.schema.fk_index", "provider_audit.result_hash"));
+    // MG-491: the transcript tables are required; the ciphertext column must stay bounded.
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE provider_transcripts (", "CREATE TABLE transcripts (")),
+                   "ws.schema.missing_table", "provider_transcripts"));
+    CHECK(hasIssue(validateSchema(replaced(ddl, "    ciphertext         BLOB    NOT NULL CHECK (length(ciphertext) BETWEEN 1 AND 2097152),",
+                                           "    ciphertext         BLOB    NOT NULL,")),
+                   "ws.schema.unbounded", "provider_transcripts.ciphertext"));
     // A comment or string containing keywords does not confuse the parser.
     CHECK(validateSchema("-- CREATE TABLE nope (x TEXT);\n" + ddl).empty());
     return 0;
@@ -81,10 +109,16 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 1 && from0->front().version == 1);
-    auto from1 = planMigrations(1);
-    CHECK(from1.ok() && from1->empty());
-    CHECK(planMigrations(2).error().code == "ws.schema.newer");
+    CHECK(from0.ok() && from0->size() == 4 && from0->front().version == 1 && from0->back().version == 4);
+    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002..0004
+    CHECK(from1.ok() && from1->size() == 3 && from1->front().version == 2);
+    auto from2 = planMigrations(2);
+    CHECK(from2.ok() && from2->size() == 2 && from2->front().version == 3);
+    auto from3 = planMigrations(3);  // MG-491
+    CHECK(from3.ok() && from3->size() == 1 && from3->front().version == 4);
+    auto from4 = planMigrations(4);
+    CHECK(from4.ok() && from4->empty());
+    CHECK(planMigrations(5).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;
