@@ -84,7 +84,7 @@ struct AgentFilterResult {
     std::vector<AgentRecord> visible;  // input order
     std::size_t total = 0;
     std::array<FacetCounts, kAgentFacetCount> facets;
-    // "Showing V of M tasks" (+ "; no agent tasks yet" when M = 0, + "; clear the filters to see all tasks" when V = 0 < M).
+    // "Showing V of M tasks" (+ "; no role tasks yet" when M = 0, + "; clear the filters to see all tasks" when V = 0 < M).
     std::string summary() const;
 };
 AgentFilterResult applyAgentFilter(const std::vector<AgentRecord>& records, const AgentFilter& filter,

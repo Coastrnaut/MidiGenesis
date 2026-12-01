@@ -110,7 +110,7 @@ int main() {
         auto none = loadAgentRecords(sessions);
         CHECK(none.ok() && none.value().records.empty() && none.value().notes.empty());
         const auto r = applyAgentFilter(none.value().records, AgentFilter{});
-        CHECK(r.summary() == "Showing 0 of 0 tasks; no agent tasks yet");
+        CHECK(r.summary() == "Showing 0 of 0 tasks; no role tasks yet");
     }
 
     const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
