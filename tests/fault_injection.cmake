@@ -1,0 +1,21 @@
+# Round 3 usability and fault-injection testing (MG-558..MG-562): real helper processes killed with TerminateProcess at
+# exact acknowledged points on real SQLite song folders, reopened through the studio's startup. Process-kill evidence
+# only: no hardware power cut is performed or claimed (MG-351 owner step). Every provider is a scripted, labelled mock
+# behind the provider factory's adapter seam; nothing is sent to any real endpoint. Included from tests/CMakeLists.txt.
+if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
+    set(_mg_fault_dir "${CMAKE_CURRENT_SOURCE_DIR}/fault")
+
+    # Helper processes.
+    add_executable(fault_dispatch_child fault/fault_dispatch_child.cpp)
+    target_link_libraries(fault_dispatch_child PRIVATE mg_qtsupport mg_workspace_qt mg_core Qt6::Core)
+    target_include_directories(fault_dispatch_child PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(fault_dispatch_child)
+
+    # MG-558: crash before dispatch (intent committed, dispatch mark committed, inside the chain before the transport).
+    mg_add_qtest(test_crash_before_dispatch fault/test_crash_before_dispatch.cpp)
+    target_link_libraries(test_crash_before_dispatch PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
+    target_include_directories(test_crash_before_dispatch PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_crash_before_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:fault_dispatch_child>")
+    add_dependencies(test_crash_before_dispatch fault_dispatch_child)
+    set_tests_properties(test_crash_before_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+endif()

@@ -12540,6 +12540,114 @@
       "informs": [
         "MG-390"
       ]
+    },
+    {
+      "id": "S910",
+      "category": "api-spec",
+      "title": "Terminating a Process (Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2025",
+      "venue": "Microsoft Learn, Win32 processes and threads documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/terminating-a-process",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-558 research); introduction and 'How Processes are Terminated' read.",
+      "claim": "A process ended with TerminateProcess has all its threads stopped at once without running further code: termination handlers do not run and attached DLLs receive no detach notification, unlike ExitProcess; kernel objects are closed and the process object becomes signalled.",
+      "locator": "Terminating a Process (introduction); How Processes are Terminated",
+      "method": "Vendor reference documentation.",
+      "limitations": "Describes process termination only; it says nothing about data the operating system or the drive still holds in caches, so a terminated process is not a model of a power cut.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-558..MG-562: crash points are produced by TerminateProcess (QProcess::kill or the helper terminating itself) so that no destructor, close, flush or atexit code of the killed program can write after the acknowledged point; evidence is labelled process-kill simulation.",
+      "design_hypothesis": "If no code of the killed program can run after the point, anything found after reopening was durable at that point.",
+      "alternatives": "Graceful exit (rejected: runs clean-up code); in-process simulated restart (rejected: the process does not die); debugger breaks (rejected: not reproducible in CTest).",
+      "test": "test_crash_before_dispatch; test_crash_after_dispatch; test_crash_after_candidate; test_crash_during_approval; test_crash_during_manual_edit",
+      "informs": [
+        "MG-558",
+        "MG-559",
+        "MG-560",
+        "MG-561",
+        "MG-562"
+      ]
+    },
+    {
+      "id": "S911",
+      "category": "evaluation",
+      "title": "Crash-Only Software",
+      "authors": "George Candea; Armando Fox",
+      "year": "2003",
+      "venue": "9th Workshop on Hot Topics in Operating Systems (HotOS IX), USENIX",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/hotos-ix/crash-only-software",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "USENIX paper page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+      "claim": "Crash-only software stops only by crashing and starts only by running recovery, so the recovery path is the ordinary startup path and is exercised constantly; this is argued to give more reliable code and faster recovery.",
+      "locator": "Abstract",
+      "method": "Position paper with design argument for Internet services.",
+      "limitations": "Position paper, abstract-level verification; Internet services rather than a desktop editor; does not measure desktop crash recovery.",
+      "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+      "decision": "MG-558..MG-562: every crash test reopens the song through the studio's ordinary startup (StudioDocument::attachWorkspace with its scan and default Recover), not through a separate test-only recovery routine.",
+      "design_hypothesis": "Testing the real startup path after a kill finds recovery defects that a dedicated recovery function test would miss.",
+      "alternatives": "Call the core recovery function directly (kept as an inner check only).",
+      "test": "test_crash_before_dispatch (reopenInStudio); test_crash_after_dispatch; test_crash_after_candidate",
+      "informs": [
+        "MG-558",
+        "MG-559",
+        "MG-560"
+      ]
+    },
+    {
+      "id": "S912",
+      "category": "evaluation",
+      "title": "Torturing Databases for Fun and Profit",
+      "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
+      "year": "2014",
+      "venue": "11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14)",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "USENIX presentation page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+      "claim": "A framework that injects simulated power faults under ACID-exercising workloads found erroneous behaviour in all eight databases it tested, including reproducible data loss in commercial systems.",
+      "locator": "Abstract",
+      "method": "Record/replay power-fault injection with ranked fault points and multi-layer tracing.",
+      "limitations": "Power faults at the block-device level; MidiGenesis tests kill processes only and cannot reproduce such faults; the tested systems and versions differ from the SQLite build used here.",
+      "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+      "decision": "MG-558..MG-562: the evidence states that a process kill is not a power fault; the hardware power cut stays an owner step (MG-351). Each fault test enumerates its kill points systematically and each has a sensitivity check so a silent loss cannot pass.",
+      "design_hypothesis": "Durability claims hold only for the fault model that was actually injected; naming the model prevents overclaiming.",
+      "alternatives": "Claim crash safety from process kills alone (rejected: different fault model).",
+      "test": "test_crash_during_approval (every statement of the approval transaction); test_crash_during_manual_edit",
+      "informs": [
+        "MG-558",
+        "MG-561",
+        "MG-562"
+      ]
+    },
+    {
+      "id": "S913",
+      "category": "algorithmic",
+      "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+      "authors": "C. Mohan; Don Haderle; Bruce Lindsay; Hamid Pirahesh; Peter Schwarz",
+      "year": "1992",
+      "venue": "ACM Transactions on Database Systems 17(1), pp. 94-162",
+      "doi": "10.1145/128765.128770",
+      "url": "https://doi.org/10.1145/128765.128770",
+      "access_date": "2026-12-01",
+      "verification_level": "bibliographic record",
+      "verified_via": "Crossref metadata for the DOI read on 2026-12-01 (MG-561 research); publisher page refused automated access; full text not read.",
+      "claim": "The paper defines a write-ahead-logging recovery method in which a transaction's effects are either completely redone or completely undone after a crash, so recovery never exposes a partly applied transaction.",
+      "locator": "Title and bibliographic record (write-ahead logging, transaction recovery)",
+      "method": "Recovery algorithm design for database systems.",
+      "limitations": "Bibliographic verification only; MidiGenesis relies on SQLite's own journal rather than implementing ARIES; the claim is used only as the all-or-nothing oracle for a committed approval.",
+      "provenance_license": "Bibliographic citation; nothing copied.",
+      "decision": "MG-561: after a kill at any statement of the approval transaction the reopened song shows either the old head with the candidate still waiting or the new head with the decision recorded, never a mixture; an acknowledged approval is never lost.",
+      "design_hypothesis": "Checking the all-or-nothing outcome at every statement boundary is the observable form of transaction atomicity.",
+      "alternatives": "Check only before and after the commit (rejected: misses partial states inside the transaction).",
+      "test": "test_crash_during_approval",
+      "informs": [
+        "MG-561"
+      ]
     }
   ],
   "feature_map": {
@@ -14997,6 +15105,38 @@
     "MG-476": {
       "sources": [
         "S855"
+      ]
+    },
+    "MG-558": {
+      "sources": [
+        "S910",
+        "S911",
+        "S912"
+      ]
+    },
+    "MG-559": {
+      "sources": [
+        "S910",
+        "S911"
+      ]
+    },
+    "MG-560": {
+      "sources": [
+        "S910",
+        "S911"
+      ]
+    },
+    "MG-561": {
+      "sources": [
+        "S910",
+        "S912",
+        "S913"
+      ]
+    },
+    "MG-562": {
+      "sources": [
+        "S910",
+        "S912"
       ]
     }
   },
