@@ -198,6 +198,7 @@ int main(int argc, char** argv) {
     std::vector<Journey> all;
     registerBaseJourneys(all);
     registerNewUserJourneys(all);
+    registerProfessionalJourneys(all);
     std::vector<Journey> chosen;
     for (const auto& j : all)
         if (only.isEmpty() || only.contains(j.id)) chosen.push_back(j);
