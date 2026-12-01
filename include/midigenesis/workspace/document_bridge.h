@@ -47,9 +47,11 @@ public:
                                  const std::optional<ProviderRef>& provider = std::nullopt);
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
     // MG-378: `provider` (agent_patch and approval only) is recorded with the version.
+    // MG-561: `alsoInTransaction` (optional) is stored in the same transaction as the version (ChangeRequest).
     Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
                                         const std::optional<BranchId>& origin = std::nullopt,
-                                        const std::optional<ProviderRef>& provider = std::nullopt);
+                                        const std::optional<ProviderRef>& provider = std::nullopt,
+                                        const TransactionHook& alsoInTransaction = {});
 
     // MG-384: the person's merge commit of a prepared envelope (kind merge; `parents` are the additional parents, the
     // merged-in versions), prepared against `baseToken`, with a merge decision. `origin` is the branch the merge was
@@ -85,7 +87,7 @@ private:
     DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head, UndoState undo)
         : service_(&service), branch_(std::move(branch)), head_(std::move(head)), undoState_(std::move(undo)) {}
     Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                const std::optional<ProviderRef>& provider = std::nullopt);
+                                const std::optional<ProviderRef>& provider = std::nullopt, const TransactionHook& alsoInTransaction = {});
     Result<CommitResult> submitRequest(ChangeRequest req);  // as the person on this branch; maps noop to ws.bridge.noop
     Result<CommitResult> finish(Result<CommitResult> r);
     template <class T>

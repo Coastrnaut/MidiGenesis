@@ -77,13 +77,14 @@ changed without the decision being recorded, or the reverse.
 
 ### Findings recorded during implementation
 
-- **F4 (open, owner/lead decision)**: the approval is not one transaction. The person's commit of the candidate content
-  (transaction 1), the task move (transaction 2) and the decision record with its event (transaction 3) are separate.
-  A kill after transaction 1 commits leaves the new head without the task move and decision ("half-applied"). This
-  contradicts autocreator.md section 5 item 3 and the MG-561 acceptance "never half-applied". The test reports it as an
-  expected failure (QEXPECT_FAIL) with the exact kill points, so it flips to an unexpected pass once fixed. Proposed fix:
-  carry the task transition and decision writes inside the person's compare-and-commit transaction (an extension of the
-  workspace commit path shared by every mode).
+- **F4 (fixed after the lead's decision)**: the approval was not one transaction. The person's commit of the candidate
+  content, the task move and the decision record with its event were separate transactions, so a kill after the version
+  committed left the new head without the task move and decision ("half-applied"), contrary to autocreator.md section 5
+  item 3. **FR-010**: the approved version, the task move and the decision record MUST be stored in ONE transaction.
+  Fixed by an optional same-transaction write hook on the shared compare-and-commit path (ChangeRequest
+  `alsoInTransaction`, passed through DocumentBridge::commitEnvelope, acceptStoredCandidate and approveCandidate) and
+  SessionService::transitionIn; lock checks, stale refusal and permissions are unchanged and every other caller passes
+  no hook (unchanged behaviour). The sweep now requires zero half-applied kill points.
 - **F4b (fixed here)**: between the task move and the decision record a kill left an approved task with no decision
   record and no repair path (the inbox no longer lists it). **FR-009**: the task move and the person's decision record
   MUST be stored in one transaction. Fixed in SessionService::transition (optional same-transaction writes) and

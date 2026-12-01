@@ -36,4 +36,9 @@ Setup -> US1 -> US2 -> US3 -> Findings -> Polish. MVP = US1.
 
 ## Phase 6: Convergence
 
-- [ ] T010 Store the person's approval (candidate version, task move, decision record) in ONE workspace transaction, e.g. by letting the compare-and-commit path carry the session writes, then remove the QEXPECT_FAIL in tests/fault/test_crash_during_approval.cpp per FR-003 / SC-001 (contradicts; open finding F4, needs a lead/owner decision because it extends the shared workspace commit contract)
+- [X] T010 Store the person's approval (candidate version, task move, decision record) in ONE workspace transaction, e.g. by letting the compare-and-commit path carry the session writes, then remove the QEXPECT_FAIL in tests/fault/test_crash_during_approval.cpp per FR-003 / SC-001 (contradicts; open finding F4, needs a lead/owner decision because it extends the shared workspace commit contract)
+
+Resolution of T010 (lead decision 2026-12-01): red .autonomy/evidence/MG-561/red-f4.txt (52 half-applied kill points with the
+QEXPECT_FAIL removed); ws::TransactionHook / ChangeRequest::alsoInTransaction (include/midigenesis/workspace/service.h,
+src/workspace/service.cpp), DocumentBridge::commitEnvelope, acceptStoredCandidate, approveCandidate pass it through;
+SessionService::transitionIn; decideCandidate writes the task move and the decision record inside the approval's commit.

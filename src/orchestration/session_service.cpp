@@ -336,6 +336,16 @@ Result<TaskTransition> SessionService::transition(const ws::TaskId& task, TaskSt
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& t = *tx.value();
+    auto moved = transitionIn(t, task, expectedFrom, expectedCount, to, actor, std::move(reason));
+    if (!moved.ok()) return moved.error();
+    if (alsoInTransaction)
+        if (auto s = alsoInTransaction(t); !s.ok()) return s.error();
+    if (auto s = t.commit(); !s.ok()) return s.error();
+    return moved;
+}
+
+Result<TaskTransition> SessionService::transitionIn(ws::StoreTransaction& t, const ws::TaskId& task, TaskState expectedFrom,
+                                                    std::uint32_t expectedCount, TaskState to, const TaskActor& actor, std::string reason) {
     auto rec = t.task(task);
     if (!rec.ok()) return rec.error();
     if (!rec.value()) return fail("orch.session.not_found", "no task " + task.str());
@@ -351,12 +361,7 @@ Result<TaskTransition> SessionService::transition(const ws::TaskId& task, TaskSt
         return fail("orch.session.stale", "task '" + tv->key + "' is " + std::string(taskStateName(tv->state)) + " after " +
                                               std::to_string(tv->transitionCount()) + " moves; the request expected " +
                                               std::string(taskStateName(expectedFrom)) + " after " + std::to_string(expectedCount));
-    auto moved = applyMove(t, *ids_, *tv, to, actor, std::move(reason), now());
-    if (!moved.ok()) return moved.error();
-    if (alsoInTransaction)
-        if (auto s = alsoInTransaction(t); !s.ok()) return s.error();
-    if (auto s = t.commit(); !s.ok()) return s.error();
-    return moved;
+    return applyMove(t, *ids_, *tv, to, actor, std::move(reason), now());
 }
 
 Status SessionService::markDispatchIntent(const ws::TaskId& task, std::uint32_t expectedCount) {

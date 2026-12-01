@@ -66,6 +66,12 @@ struct DecisionInput {
     std::string rationale;  // <= 2000 bytes
 };
 
+// MG-561: further writes that must be stored together with the version (e.g. the session's task move and decision
+// record of the person's approval). Called inside the commit's write transaction after every check and every version
+// write succeeded, immediately before the commit, with the new revision id. Its error aborts the whole change: nothing
+// is stored.
+using TransactionHook = std::function<Status(StoreTransaction& tx, const RevisionId& revision)>;
+
 struct ChangeRequest {
     std::string branch;      // branch name or "brn_" id
     std::string baseToken;   // RevisionToken::str() of the version the change was prepared against
@@ -77,6 +83,7 @@ struct ChangeRequest {
     std::optional<DecisionInput> decision;  // MG-338
     std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider)
     std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
+    TransactionHook alsoInTransaction;        // MG-561: optional same-transaction writes (empty: unchanged behaviour)
 };
 
 struct StagedChange {

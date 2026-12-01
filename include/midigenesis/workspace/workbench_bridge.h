@@ -62,9 +62,11 @@ Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const Re
 // Commits the stored candidate as the person's approval prepared against `baseToken`, then verifies the committed hash.
 // MG-382: with `origin`, refused (ws.bridge.branch, nothing written) unless the bridge's branch is that branch.
 // MG-378: the approval records the provider (profile, model) of the stored candidate version when it has one.
+// MG-561: `alsoInTransaction` (optional) is stored in the same transaction as the approval's version.
 Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const RevisionId& revision, const std::string& hash,
                                            std::string_view baseToken, std::string label,
-                                           const std::optional<BranchId>& origin = std::nullopt);
+                                           const std::optional<BranchId>& origin = std::nullopt,
+                                           const TransactionHook& alsoInTransaction = {});
 
 // The candidate's envelope on top of `head`: with a loadable plan mirror the plan is attached (MG-328
 // compiledEnvelope), otherwise the score replaces the head's music (envelopeWithScore). Errors: ws.envelope.*.

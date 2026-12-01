@@ -241,26 +241,37 @@ Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService&
     if (choice == DecisionChoice::Approve) {
         to = TaskState::Succeeded;
         reason = "approved by the person";
-        if (auto r = person.refresh(); !r.ok()) return r.error();
-        if (person.head().revision.envelopeHash == rec.candidateHash) {
-            // A repeat after a stop between the person's commit and the decision record: the head already holds the
-            // candidate's content, so no second version is written.
-            d.resultRevision = person.head().revision.id;
-        } else {
-            auto c = approveCandidate(person, rec, "approve candidate for task " + tv->key);
-            if (!c.ok()) return c.error();
-            d.resultRevision = c.value().revision;
-        }
     } else if (choice == DecisionChoice::Revise) {
         to = TaskState::Queued;
         reason = "sent back for revision by the person";
     }
     if (!rationale.empty()) reason += ": " + rationale;
     if (reason.size() > kMaxTransitionReasonBytes) reason.resize(kMaxTransitionReasonBytes);
-    // MG-561 (finding F4b): the task move and the decision record are stored in ONE transaction, so a stop between them
-    // can no longer leave an approved task without its decision record.
     const ws::SessionId sid = v.record.id;
-    auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, tv->transitionCount(), to, actor, std::move(reason),
+    const std::uint32_t count = tv->transitionCount();
+    if (choice == DecisionChoice::Approve) {
+        if (auto r = person.refresh(); !r.ok()) return r.error();
+        if (person.head().revision.envelopeHash != rec.candidateHash) {
+            // MG-561 (finding F4): the approved version, the task move and the decision record are stored in ONE
+            // transaction of the person's compare-and-commit (lock, stale and permission checks unchanged), so a stop
+            // can never leave the new version without its task move and decision, or the reverse.
+            auto c = approveCandidate(person, rec, "approve candidate for task " + tv->key,
+                                      [&](ws::StoreTransaction& t, const ws::RevisionId& revision) -> Status {
+                                          auto moved = sessions.transitionIn(t, rec.task, TaskState::WaitingApproval, count, to, actor, reason);
+                                          if (!moved.ok()) return moved.error();
+                                          d.resultRevision = revision;
+                                          return writeModeDecision(t, ids, sid, d, at, true);
+                                      });
+            if (!c.ok()) return c.error();
+            d.resultRevision = c.value().revision;
+            return d;
+        }
+        // The head already holds the candidate's content (e.g. a version written by an earlier release without the
+        // decision): no second version is written; the task move and the decision are recorded together below.
+        d.resultRevision = person.head().revision.id;
+    }
+    // MG-561 (finding F4b): the task move and the decision record are stored in ONE transaction.
+    auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, count, to, actor, std::move(reason),
                                      [&](ws::StoreTransaction& t) { return writeModeDecision(t, ids, sid, d, at, true); });
     if (!moved.ok()) return moved.error();
     return d;

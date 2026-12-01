@@ -95,10 +95,10 @@ std::vector<std::string> approvalViolations(const Json& ack, const Json& done, c
     return v;
 }
 
-// Finding F4 (MG-561): the approval commits the new version, the task move and the decision record in three separate
-// write transactions, so a kill between them leaves the new head without its task move and/or decision. Such a state
-// has the candidate's content as head, exactly one more version and unchanged locks, but decisions, task statuses or the
-// inbox still read "old".
+// Finding F4 (MG-561, fixed): before the fix the approval committed the new version, the task move and the decision
+// record in separate write transactions, so a kill between them left the new head without its task move and/or
+// decision. Such a state has the candidate's content as head, exactly one more version and unchanged locks, but
+// decisions, task statuses or the inbox still read "old". The sweep now requires zero of them.
 bool halfApplied(const Json& ack, const Json& done, const Observed& o) {
     if (o.fp["envelopeHash"].asString() != ack["newEnvelopeHash"].asString()) return false;
     if (o.fp["versions"].asInt() != done["versions"].asInt()) return false;
@@ -247,9 +247,8 @@ private slots:
         // approval may lose its decision record with no way back (finding F4b, fixed: task move and decision record are
         // one transaction).
         QCOMPARE(halfUnrepairable_, 0);
-        // Acceptance "never half-applied": open finding F4 (the approval spans three write transactions). Reported as an
-        // expected failure so the gap stays visible; it turns into an unexpected pass once the approval is atomic.
-        QEXPECT_FAIL("", "F4: the approval commits the version before the task move and decision (two transactions)", Continue);
+        // Acceptance "never half-applied" (finding F4, fixed): the version, the task move and the decision record are stored
+        // in ONE transaction, so no kill point may show a mixture.
         QCOMPARE(halfCount, 0);
     }
 
