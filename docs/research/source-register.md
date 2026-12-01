@@ -3869,6 +3869,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-346: Recover reopens the last stored version, drafts, proposals and next task without contacting any provider; the default action records only recovery marks and deletes nothing.
 - Informs: MG-346
 
+### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
+
+**S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
+
+- Claim (2.1 VACUUM with an INTO clause; 3 How VACUUM works): VACUUM INTO writes a new database file that is a consistent snapshot of the original while leaving the original unchanged; the target must not exist or must be empty; when the source uses synchronous NORMAL or FULL the output is flushed to storage after it is written; an unplanned shutdown during the command can leave the output incomplete; compared with the backup API it produces a minimal copy without deleted content.
+- Limitations / opposing findings: The page does not state how the snapshot interacts with the write-ahead log beyond the consistency guarantee, nor whether an open transaction on the same connection blocks VACUUM INTO specifically; both are measured by MG-347's tests on this host's engine version.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: An engine-written snapshot into a new file is consistent with every committed transaction, including those still in the write-ahead journal, without copying the live file.
+- Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
+- Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
+- Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
+- Informs: MG-347
+
+**S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
+
+- Claim (Parameters: lpNewFileName; dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH)): MoveFileEx moves a file or a directory with its children; a directory can only be moved within the same drive; without the replace flag an existing destination makes the move fail, and even with it an existing destination directory is reported as an error; the write-through flag only affects moves performed as copy and delete.
+- Limitations / opposing findings: The page does not promise that a rename is durable across power loss; it documents API semantics, not file-system journaling. std::filesystem::rename is the portable call used; its Windows behavior for directories follows this API.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Publishing a fully written and verified staging folder by one same-volume directory rename makes a backup appear complete or not at all, and can never replace an existing backup.
+- Alternatives: Writing directly into the final folder (rejected: a crash leaves a folder that looks like a backup); copying the staged files into place (rejected: not atomic, can overwrite).
+- Test: tests/core_standalone/workspace_backup_check.cpp checkFailuresPublishNothing and checkCreateAndList (no staging folder left, existing name refused)
+- Decision: MG-347: backups are staged in <root>/.staging-<name>/ (same volume as the root) and published by renaming to <root>/<name>/; staging folders are never listed and are removed on any failure.
+- Informs: MG-347
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4121,6 +4145,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-344 | S644, S645, S360, S361 |
 | MG-345 | S646, S647 |
 | MG-346 | S648, S649 |
+| MG-347 | S700, S701 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

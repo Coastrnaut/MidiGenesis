@@ -89,6 +89,12 @@ public:
     // sticky code is remembered.
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override { return inner_->readOnly(); }
+    // MG-347: a backup snapshot only reads the live store; passes through (no write gate).
+    Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) override {
+        return inner_->snapshotInto(path, scrubTables);
+    }
+    Result<std::vector<std::string>> integrityProblems() override { return inner_->integrityProblems(); }
+    Result<JournalStatus> journalStatus() override { return inner_->journalStatus(); }
 
     // Hosts report the outcome of every write they make through this store (a commit failure surfaces as the store's
     // error code from the service); a sticky code is remembered until a recheck passes. The transaction itself is not
