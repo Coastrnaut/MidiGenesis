@@ -164,6 +164,13 @@ mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
+# MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
+add_executable(workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
+target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_writer_core_check)
+add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
+set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -369,6 +376,9 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
+    mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
+    target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
     add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
     target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_sqlite_fixture)
