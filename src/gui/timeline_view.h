@@ -8,6 +8,7 @@
 #include <optional>
 #include <vector>
 
+#include "midigenesis/arrange/accessible_arrangement.h"
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/viewport.h"
 #include "midigenesis/timeline/hierarchy.h"
@@ -48,6 +49,11 @@ public:
     bool followSuspended() const { return followSuspended_; }
     void fitSong();
     const mg::roll::Scene* scene() const { return scene_.get(); }
+    // MG-531: the recorded AI work (MG-444 overlay, not owned, may be null) is named in the spoken status for the
+    // active track and the focused section. Ctrl+L puts the whole arrangement listing into the status until the next key.
+    void setAgentOverlay(const mg::arrange::AgentOverlay* overlay);
+    QString listingText() const;
+    static const std::vector<mg::arrange::KeyEquivalent>& keyEquivalents() { return mg::arrange::timelineKeyEquivalents(); }
 
 signals:
     void sectionActivated(int section, qint64 begin, qint64 end);
@@ -91,6 +97,12 @@ private:
     int focusBar_ = -1;
     std::vector<StableId> scopeTracks_;
     QString rangeStatus_;
+    // MG-531
+    void moveBarCursor(int delta, bool extend);
+    std::vector<StableId> laneScopeTracks() const;
+    QString cellStatus() const;
+    const mg::arrange::AgentOverlay* overlay_ = nullptr;
+    bool listing_ = false;
     // MG-436
     void wheelEvent(QWheelEvent*) override;
     void setView(const mg::roll::Viewport& canvasVp, bool manualScroll);

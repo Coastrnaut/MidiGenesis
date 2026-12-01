@@ -51,7 +51,10 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
     Status st = okStatus();
     // MG-519: long oscillator songs stream from a worker; nothing is rendered here.
     const auto frames = audio::renderFrames(c, opt);
-    const bool stream = !backend && streamThreshold_ > 0.0 && frames.ok() &&
+    // MG-526: the studio passes the original oscillator as an OscillatorBackend object; it streams like the null backend
+    // (the gate found that the studio's song path never streamed).
+    const bool oscillator = !backend || dynamic_cast<const exporter::OscillatorBackend*>(backend) != nullptr;
+    const bool stream = oscillator && streamThreshold_ > 0.0 && frames.ok() &&
                         double(frames.value()) / double(opt.sampleRate) > streamThreshold_;
     if (stream) {
         ++renders_;

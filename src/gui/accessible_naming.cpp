@@ -176,7 +176,9 @@ QList<NamingDefect> namingDefects(QWidget* root) {
             if (!i || !i->state().checkable)
                 out.append({QStringLiteral("toggle.state"), pathOf(w), name, QStringLiteral("on/off state not exposed")});
         }
-        if (auto* b = qobject_cast<QAbstractButton*>(w); b && b->isEnabled() && !name.isEmpty())
+        // A tab bar's own scroll arrows are parts of that tab bar (the named control), as spin-box arrows are; several
+        // dock tab groups each show their own pair once panels are small enough to overflow (MG-534).
+        if (auto* b = qobject_cast<QAbstractButton*>(w); b && b->isEnabled() && !name.isEmpty() && !qobject_cast<QTabBar*>(b->parentWidget()))
             buttonsByName[ownerOf(b) + QLatin1Char('|') + name.toLower()].append(b);
     }
     for (auto it = buttonsByName.cbegin(); it != buttonsByName.cend(); ++it) {

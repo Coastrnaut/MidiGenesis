@@ -65,7 +65,7 @@ struct Fixture {
         auto lockCommit = workspace->commit(lock, ws::Actor::user());
         if (!lockCommit.ok()) qFatal("fixture lock failed: %s", lockCommit.error().message.c_str());
         SessionService sessions(store, ids);
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         cfg.mode = ws::SessionMode::Guided;
         session.emplace(sessions.create(cfg, planSongDag({{"verse", 5, 12}}).value(), TaskActor::user()).value());

@@ -247,7 +247,7 @@ int checkPendingWork() {
     CHECK(svc.createBranch("alt", BranchKind::Alternative, "main", Actor::user()).ok());
     // A session targeting the alternative.
     mg::orch::SessionService sessions(store);
-    mg::orch::SessionConfig cfg;
+    mg::orch::DurableSessionConfig cfg;
     cfg.branch = "alt";
     auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), mg::orch::TaskActor::user());
     CHECK(created.ok());

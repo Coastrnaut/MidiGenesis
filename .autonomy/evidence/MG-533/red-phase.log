@@ -1,0 +1,117 @@
+********* Start testing of TestContrastAudit *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestContrastAudit::initTestCase()
+QWARN  : TestContrastAudit::liveThemesMeetTargets() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: light: HighlightedText on Highlight = 3.69:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: light: LinkVisited on Base = 3.14:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: light: Dark (control borders) on Window = 2.30:1 (target 3.0:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: light: Dark (control borders) on Base = 2.65:1 (target 3.0:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: dark: Text on AlternateBase = 1.07:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: dark: PlaceholderText on Base = 1.26:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: dark: Link on Base = 1.94:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: dark: Link on Window = 1.78:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: high-contrast: Text on AlternateBase = 1.00:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: high-contrast: PlaceholderText on Base = 1.00:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: high-contrast: Link on Base = 2.44:1 (target 4.5:1)
+QWARN  : TestContrastAudit::liveThemesMeetTargets() below target: high-contrast: Link on Window = 2.44:1 (target 4.5:1)
+QINFO  : TestContrastAudit::liveThemesMeetTargets() 60 rows audited over 3 themes, 12 below target
+FAIL!  : TestContrastAudit::liveThemesMeetTargets() 'failures.isEmpty()' returned FALSE. (light: HighlightedText on Highlight = 3.69:1 (target 4.5:1)
+light: LinkVisited on Base = 3.14:1 (target 4.5:1)
+light: Dark (control borders) on Window = 2.30:1 (target 3.0:1)
+light: Dark (control borders) on Base = 2.65:1 (target 3.0:1)
+dark: Text on AlternateBase = 1.07:1 (target 4.5:1)
+dark: PlaceholderText on Base = 1.26:1 (target 4.5:1)
+dark: Link on Base = 1.94:1 (target 4.5:1)
+dark: Link on Window = 1.78:1 (target 4.5:1)
+high-contrast: Text on AlternateBase = 1.00:1 (target 4.5:1)
+high-contrast: PlaceholderText on Base = 1.00:1 (target 4.5:1)
+high-contrast: Link on Base = 2.44:1 (target 4.5:1)
+high-contrast: Link on Window = 2.44:1 (target 4.5:1))
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\tests\gui\test_contrast_audit.cpp(55) : failure location
+QWARN  : TestContrastAudit::documentEqualsLiveAudit() live audit:
+ 
+### light
+
+| Theme | Foreground | Background | Kind | Ratio | Target | Result |
+|---|---|---|---|---|---|---|
+| light | WindowText | Window | text | 18.26:1 | 4.5:1 | pass |
+| light | Text | Base | text | 21.00:1 | 4.5:1 | pass |
+| light | Text | AlternateBase | text | 19.60:1 | 4.5:1 | pass |
+| light | ButtonText | Button | text | 18.26:1 | 4.5:1 | pass |
+| light | HighlightedText | Highlight | text | 3.69:1 | 4.5:1 | below target |
+| light | ToolTipText | ToolTipBase | text | 20.59:1 | 4.5:1 | pass |
+| light | PlaceholderText | Base | text | 21.00:1 | 4.5:1 | pass |
+| light | Link | Base | text | 8.59:1 | 4.5:1 | pass |
+| light | Link | Window | text | 7.47:1 | 4.5:1 | pass |
+| light | LinkVisited | Base | text | 3.14:1 | 4.5:1 | below target |
+| light | Highlight (focus and selection) | Base | nontext | 3.69:1 | 3.0:1 | pass |
+| light | Highlight (focus and selection) | Window | nontext | 3.21:1 | 3.0:1 | pass |
+| light | Dark (control borders) | Window | nontext | 2.30:1 | 3.0:1 | below target |
+| light | Dark (control borders) | Base | nontext | 2.65:1 | 3.0:1 | below target |
+| light | canvas text | canvas | text | 17.17:1 | 4.5:1 | pass |
+| light | canvas text | canvasAlt | text | 16.04:1 | 4.5:1 | pass |
+| light | canvas gridBar | canvas | nontext | 3.65:1 | 3.0:1 | pass |
+| light | canvas focus | canvas | nontext | 6.39:1 | 3.0:1 | pass |
+| light | WindowText (disabled) | Window | exempt | 1.62:1 | exempt | exempt |
+| light | Text (disabled) | Base | exempt | 1.62:1 | exempt | exempt |
+
+### dark
+
+| Theme | Foreground | Background | Kind | Ratio | Target | Result |
+|---|---|---|---|---|---|---|
+| dark | WindowText | Window | text | 15.31:1 | 4.5:1 | pass |
+| dark | Text | Base | text | 16.67:1 | 4.5:1 | pass |
+| dark | Text | AlternateBase | text | 1.07:1 | 4.5:1 | below target |
+| dark | ButtonText | Button | text | 12.27:1 | 4.5:1 | pass |
+| dark | HighlightedText | Highlight | text | 5.30:1 | 4.5:1 | pass |
+| dark | ToolTipText | ToolTipBase | text | 20.59:1 | 4.5:1 | pass |
+| dark | PlaceholderText | Base | text | 1.26:1 | 4.5:1 | below target |
+| dark | Link | Base | text | 1.94:1 | 4.5:1 | below target |
+| dark | Link | Window | text | 1.78:1 | 4.5:1 | below target |
+| dark | LinkVisited | Base | text | 5.32:1 | 4.5:1 | pass |
+| dark | Highlight (focus and selection) | Base | nontext | 4.21:1 | 3.0:1 | pass |
+| dark | Highlight (focus and selection) | Window | nontext | 3.87:1 | 3.0:1 | pass |
+| dark | Dark (control borders) | Window | nontext | 5.79:1 | 3.0:1 | pass |
+| dark | Dark (control borders) | Base | nontext | 6.30:1 | 3.0:1 | pass |
+| dark | canvas text | canvas | text | 15.06:1 | 4.5:1 | pass |
+| dark | canvas text | canvasAlt | text | 13.98:1 | 4.5:1 | pass |
+| dark | canvas gridBar | canvas | nontext | 3.64:1 | 3.0:1 | pass |
+| dark | canvas focus | canvas | nontext | 8.42:1 | 3.0:1 | pass |
+| dark | WindowText (disabled) | Window | exempt | 15.31:1 | exempt | exempt |
+| dark | Text (disabled) | Base | exempt | 16.67:1 | exempt | exempt |
+
+### high-contrast
+
+| Theme | Foreground | Background | Kind | Ratio | Target | Result |
+|---|---|---|---|---|---|---|
+| high-contrast | WindowText | Window | text | 21.00:1 | 4.5:1 | pass |
+| high-contrast | Text | Base | text | 19.56:1 | 4.5:1 | pass |
+| high-contrast | Text | AlternateBase | text | 1.00:1 | 4.5:1 | below target |
+| high-contrast | ButtonText | Button | text | 21.00:1 | 4.5:1 | pass |
+| high-contrast | HighlightedText | Highlight | text | 16.75:1 | 4.5:1 | pass |
+| high-contrast | ToolTipText | ToolTipBase | text | 20.59:1 | 4.5:1 | pass |
+| high-contrast | PlaceholderText | Base | text | 1.00:1 | 4.5:1 | below target |
+| high-contrast | Link | Base | text | 2.44:1 | 4.5:1 | below target |
+| high-contrast | Link | Window | text | 2.44:1 | 4.5:1 | below target |
+| high-contrast | LinkVisited | Base | text | 6.70:1 | 4.5:1 | pass |
+| high-contrast | Highlight (focus and selection) | Base | nontext | 16.75:1 | 3.0:1 | pass |
+| high-contrast | Highlight (focus and selection) | Window | nontext | 16.75:1 | 3.0:1 | pass |
+| high-contrast | Dark (control borders) | Window | nontext | 7.93:1 | 3.0:1 | pass |
+| high-contrast | Dark (control borders) | Base | nontext | 7.93:1 | 3.0:1 | pass |
+| high-contrast | canvas text | canvas | text | 21.00:1 | 4.5:1 | pass |
+| high-contrast | canvas text | canvasAlt | text | 19.80:1 | 4.5:1 | pass |
+| high-contrast | canvas gridBar | canvas | nontext | 11.54:1 | 3.0:1 | pass |
+| high-contrast | canvas focus | canvas | nontext | 16.75:1 | 3.0:1 | pass |
+| high-contrast | WindowText (disabled) | Window | exempt | 21.00:1 | exempt | exempt |
+| high-contrast | Text (disabled) | Base | exempt | 19.56:1 | exempt | exempt |
+
+FAIL!  : TestContrastAudit::documentEqualsLiveAudit() Compared values are not the same
+   Actual   (table.trimmed()): ""
+   Expected (live.trimmed()) : "### light\n\n| Theme | Foreground | Background | Kind | Ratio | Target | Result |\n|---|---|---|---|---|---|---|\n| light | WindowText | Window | text | 18.26:1 | 4.5:1 | pass |\n| light | Text | Base | text | 21.00:1 | 4.5:1 | pass |\n| light |"...
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\tests\gui\test_contrast_audit.cpp(74) : failure location
+PASS   : TestContrastAudit::plantedFailureIsReported()
+PASS   : TestContrastAudit::tokenPaletteFollowsTokens()
+PASS   : TestContrastAudit::cleanupTestCase()
+Totals: 4 passed, 2 failed, 0 skipped, 0 blacklisted, 288ms
+********* Finished testing of TestContrastAudit *********

@@ -1,0 +1,56 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ade5b958be22aaf8b/build/windows-msvc
+      Start 343: test_global_transport
+ 1/16 Test #343: test_global_transport ............   Passed    1.22 sec
+      Start 679: core.shell_presentation
+      Start 680: core.shell_switcher
+      Start 681: core.shell_simple
+      Start 682: core.shell_layout
+      Start 683: core.shell_transport
+      Start 685: core.shell_inspector
+      Start 686: core.shell_consolidation
+      Start 687: core.shell_notifications
+      Start 688: core.shell_palette
+      Start 684: core.shell_header
+ 2/16 Test #679: core.shell_presentation ..........   Passed    0.50 sec
+ 3/16 Test #680: core.shell_switcher ..............   Passed    0.44 sec
+ 4/16 Test #681: core.shell_simple ................   Passed    0.41 sec
+ 5/16 Test #682: core.shell_layout ................   Passed    0.39 sec
+ 6/16 Test #683: core.shell_transport .............   Passed    0.36 sec
+ 7/16 Test #685: core.shell_inspector .............   Passed    0.34 sec
+ 8/16 Test #686: core.shell_consolidation .........   Passed    0.30 sec
+ 9/16 Test #687: core.shell_notifications .........   Passed    0.27 sec
+10/16 Test #688: core.shell_palette ...............   Passed    0.10 sec
+11/16 Test #684: core.shell_header ................   Passed    0.05 sec
+      Start 330: test_command_palette
+12/16 Test #330: test_command_palette .............***Failed   19.79 sec
+
+      Start 334: test_context_inspector
+13/16 Test #334: test_context_inspector ...........***Failed    0.85 sec
+
+      Start 335: test_dock_consolidation
+14/16 Test #335: test_dock_consolidation ..........***Failed    1.52 sec
+
+      Start 375: test_notifications
+15/16 Test #375: test_notifications ...............***Failed    0.51 sec
+
+      Start 379: test_project_header
+16/16 Test #379: test_project_header ..............***Failed    0.94 sec
+
+
+69% tests passed, 5 tests failed out of 16
+
+Total Test time (real) =  25.60 sec
+
+The following tests FAILED:
+	330 - test_command_palette (Failed)
+	334 - test_context_inspector (Failed)
+	335 - test_dock_consolidation (Failed)
+	375 - test_notifications (Failed)
+	379 - test_project_header (Failed)
+ctest : Errors while running CTest
+At line:1 char:696
++ ... Length)) }; ctest --preset windows-msvc-release -j 16 -R "core\.shell ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

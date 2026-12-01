@@ -1,0 +1,18 @@
+********* Start testing of TestGuidedMode *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestGuidedMode::initTestCase()
+PASS   : TestGuidedMode::namesAndDigest()
+PASS   : TestGuidedMode::nothingStartsBeforePlanApproval()
+PASS   : TestGuidedMode::otherModesPassTheGuidedGate()
+PASS   : TestGuidedMode::everyPatchWaitsForThePerson()
+PASS   : TestGuidedMode::staleApprovalNeverOverwritesThePerson()
+PASS   : TestGuidedMode::repeatAfterStopDoesNotWriteTwice()
+PASS   : TestGuidedMode::wrongCandidatesAreRefused()
+PASS   : TestGuidedMode::closedSessionsRefuseDecisions()
+PASS   : TestGuidedMode::pausedSessionsStillAcceptDecisions()
+PASS   : TestGuidedMode::readOnlyWorkspaceRefusesDecisions()
+PASS   : TestGuidedMode::failedCommitLeavesNothing()
+PASS   : TestGuidedMode::decisionJsonRoundTrip()
+PASS   : TestGuidedMode::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 107ms
+********* Finished testing of TestGuidedMode *********

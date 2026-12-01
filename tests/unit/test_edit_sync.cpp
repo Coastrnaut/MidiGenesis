@@ -161,7 +161,7 @@ private slots:
     void syncTasksFromADurableSession() {
         ws::MemoryWorkspaceStore store;
         auto svc = ws::WorkspaceService::create(store, "song").take();
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto session = SessionService(store).create(cfg, planSongDag({{"chorus", 9, 16}}).take(), TaskActor::user()).take();
         const auto tasks = syncTasksFor(session);
