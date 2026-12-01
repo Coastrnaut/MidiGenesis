@@ -813,6 +813,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # Host-independent system preferences: builds studio windows and changes the application font.
+    set_tests_properties(test_system_prefs PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # MG-535: starts the studio window and changes the application font (text size).
     set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-536: starts studio windows and changes application-wide widget effects.
@@ -1497,3 +1499,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
 # Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
+
+# Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
+# size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
+# (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following
+# inject values or call setSystemPrefsModeForTest(Follow) (src/gui/system_prefs.h). Keep this block last.
+get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
+if(_mg_all_tests)
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+endif()
