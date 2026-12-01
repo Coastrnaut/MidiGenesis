@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/store.h"
 
@@ -79,7 +80,13 @@ public:
     // Test only (see StatementHook). Pass an empty function to remove.
     void setStatementHookForTest(StatementHook hook);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
-    Result<std::vector<std::string>> integrityProblems();
+    Result<std::vector<std::string>> integrityProblems() override;
+    // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
+    // included; the live file is never copied), then on a separate connection to the copy only: delete the rows of
+    // `scrubTables` (names from workspaceExportExclusions() only), switch the copy to the rollback journal and compact
+    // it. Errors: ws.store.busy (a transaction is open on this store), ws.backup.exists (path exists), ws.store.invalid
+    // (a table outside the export exclusions), mapped engine errors (disk full, permission, io).
+    Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) override;
 
     struct Impl;
 
@@ -87,6 +94,10 @@ private:
     explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
     std::unique_ptr<Impl> impl_;
 };
+
+// MG-347: opener for backup verification and restore (SqliteWorkspaceStore::open with readOnly as given, default
+// options otherwise).
+StoreOpener sqliteStoreOpener();
 
 // Splits migration DDL into single statements (comments removed, quotes respected); exposed for tests.
 std::vector<std::string> splitSqlStatements(const std::string& sql);

@@ -1,5 +1,6 @@
 // Workspace storage port helpers and the in-memory reference store (MG-322). See include/midigenesis/workspace/store.h.
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/schema.h"
 
 #include <algorithm>
 #include <functional>
@@ -461,6 +462,23 @@ public:
     MG_MEMORY_PROVIDER_READ_METHODS
     MG_MEMORY_SESSION_READ_METHODS
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    // MG-347
+    Result<SnapshotInventory> inventory() override {
+        SnapshotInventory inv;
+        inv.schemaVersion = kSchemaVersion;
+        std::vector<const RevisionRecord*> revs;
+        for (const auto& [id, r] : st().revisions) revs.push_back(&r);
+        std::sort(revs.begin(), revs.end(), [](const RevisionRecord* a, const RevisionRecord* b) { return a->sequence < b->sequence; });
+        for (const auto* r : revs) inv.revisions.push_back(r->id);
+        for (const auto& [hash, blob] : st().blobs) inv.blobHashes.push_back(hash);  // map order = sorted
+        inv.events = st().events.size();
+        inv.candidates = st().candidates.size();
+        inv.proposals = st().proposals.size();
+        inv.decisions = st().decisions.size();
+        inv.sessions = st().sessions.size();
+        inv.tasks = st().tasks.size();
+        return inv;
+    }
     // MG-338
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }

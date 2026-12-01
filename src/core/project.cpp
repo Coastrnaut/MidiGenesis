@@ -81,6 +81,24 @@ std::string sha256Hex(const std::vector<std::uint8_t>& data) {
     return s.hex();
 }
 
+Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path) {
+    using R = Result<std::pair<std::string, std::uint64_t>>;
+    std::ifstream in(pathFromUtf8(path), std::ios::binary);
+    if (!in) return R::fail("io.read", "the file cannot be opened");
+    Sha256 s;
+    std::vector<char> buf(std::size_t(1) << 20);
+    std::uint64_t total = 0;
+    while (in) {
+        in.read(buf.data(), static_cast<std::streamsize>(buf.size()));
+        const auto n = static_cast<std::size_t>(in.gcount());
+        if (n == 0) break;
+        s.update(reinterpret_cast<const std::uint8_t*>(buf.data()), n);
+        total += n;
+    }
+    if (in.bad()) return R::fail("io.read", "the file could not be read completely");
+    return std::make_pair(s.hex(), total);
+}
+
 // ---------------- file helpers ----------------
 Status writeTextAtomic(const std::string& path, const std::string& text, bool keepBackup) {
     namespace fs = std::filesystem;

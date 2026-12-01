@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d39b3f4f9744adb/build/windows-msvc-core
+    Start 352: core.workspace_backup_standalone
+1/1 Test #352: core.workspace_backup_standalone ...***Failed  Required regular expression not found. Regex=[workspace_backup_check: OK
+]  0.06 sec
+CHECK failed: back.ok() && back.value() == m (C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d39b3f4f9744adb\tests\core_standalone\workspace_backup_check.cpp:143)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	352 - core.workspace_backup_standalone (Failed)
+Errors while running CTest

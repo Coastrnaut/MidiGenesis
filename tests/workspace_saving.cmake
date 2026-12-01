@@ -62,3 +62,18 @@ set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_
 if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-347: backup creation - manifest codec, snapshot summary, staged publish with verification, no overwrite, failures
+# publish nothing (Qt-free, scripted snapshot); real SQLite: VACUUM INTO snapshot while the write-ahead journal holds
+# committed versions, manifest equals the one recomputed from the copy, restored copy equals every live version,
+# transcripts scrubbed by default, corrupt copy and tampered manifest rejected.
+add_executable(workspace_backup_core_check core_standalone/workspace_backup_check.cpp)
+target_link_libraries(workspace_backup_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_backup_core_check)
+add_test(NAME core.workspace_backup_standalone COMMAND workspace_backup_core_check)
+set_tests_properties(core.workspace_backup_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_backup workspace_qt/test_workspace_backup.cpp)
+    target_link_libraries(test_workspace_backup PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_backup PROPERTIES RUN_SERIAL TRUE)
+endif()

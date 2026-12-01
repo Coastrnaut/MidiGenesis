@@ -283,6 +283,8 @@ them to be non-empty.
 | S647 | QGuiApplication Class (Qt 6): session management, commitDataReque... | official page | 2026-12-01 | MG-345 |
 | S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
 | S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
+| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
+| S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 
 ## URL equivalences
 

@@ -1,0 +1,6 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d39b3f4f9744adb\build\windows-msvc-core\src\Debug\mg_core.lib
+  workspace_backup_check.cpp
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d39b3f4f9744adb\build\windows-msvc-core\tests\Debug\workspace_backup_core_check.exe

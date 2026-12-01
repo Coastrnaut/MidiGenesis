@@ -9095,6 +9095,56 @@
       "informs": [
         "MG-346"
       ]
+    },
+    {
+      "id": "S700",
+      "category": "api-spec",
+      "title": "VACUUM (SQLite SQL language reference): VACUUM with an INTO clause",
+      "authors": "SQLite developers (Hipp et al.)",
+      "year": "living document",
+      "venue": "SQLite documentation (sqlite.org)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_vacuum.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-347 research)",
+      "claim": "VACUUM INTO writes a new database file that is a consistent snapshot of the original while leaving the original unchanged; the target must not exist or must be empty; when the source uses synchronous NORMAL or FULL the output is flushed to storage after it is written; an unplanned shutdown during the command can leave the output incomplete; compared with the backup API it produces a minimal copy without deleted content.",
+      "locator": "2.1 VACUUM with an INTO clause; 3 How VACUUM works",
+      "method": "Vendor engine documentation (living document).",
+      "limitations": "The page does not state how the snapshot interacts with the write-ahead log beyond the consistency guarantee, nor whether an open transaction on the same connection blocks VACUUM INTO specifically; both are measured by MG-347's tests on this host's engine version.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An engine-written snapshot into a new file is consistent with every committed transaction, including those still in the write-ahead journal, without copying the live file.",
+      "alternatives": "Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).",
+      "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
+      "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
+      "informs": [
+        "MG-347"
+      ]
+    },
+    {
+      "id": "S701",
+      "category": "api-spec",
+      "title": "MoveFileExW function (winbase.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-12-05)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-347 research)",
+      "claim": "MoveFileEx moves a file or a directory with its children; a directory can only be moved within the same drive; without the replace flag an existing destination makes the move fail, and even with it an existing destination directory is reported as an error; the write-through flag only affects moves performed as copy and delete.",
+      "locator": "Parameters: lpNewFileName; dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH)",
+      "method": "Vendor API documentation (living document).",
+      "limitations": "The page does not promise that a rename is durable across power loss; it documents API semantics, not file-system journaling. std::filesystem::rename is the portable call used; its Windows behavior for directories follows this API.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Publishing a fully written and verified staging folder by one same-volume directory rename makes a backup appear complete or not at all, and can never replace an existing backup.",
+      "alternatives": "Writing directly into the final folder (rejected: a crash leaves a folder that looks like a backup); copying the staged files into place (rejected: not atomic, can overwrite).",
+      "test": "tests/core_standalone/workspace_backup_check.cpp checkFailuresPublishNothing and checkCreateAndList (no staging folder left, existing name refused)",
+      "decision": "MG-347: backups are staged in <root>/.staging-<name>/ (same volume as the root) and published by renaming to <root>/<name>/; staging folders are never listed and are removed on any failure.",
+      "informs": [
+        "MG-347"
+      ]
     }
   ],
   "feature_map": {
@@ -11014,6 +11064,12 @@
       "sources": [
         "S648",
         "S649"
+      ]
+    },
+    "MG-347": {
+      "sources": [
+        "S700",
+        "S701"
       ]
     }
   },
