@@ -36,6 +36,6 @@ bool showsProfessionalParts(Level l);
 
 // Settings key of a saved (user-arranged) layout: "shell/layout/<workspace>/<level>". View preference, never song data.
 std::string layoutSettingKey(Workspace w, Level l);
-inline constexpr int kLayoutVersion = 392;  // QMainWindow::saveState version; a change discards saved layouts
+inline constexpr int kLayoutVersion = 399;  // MG-399 consolidated docks (was 392)  // QMainWindow::saveState version; a change discards saved layouts
 
 }  // namespace mg::shell

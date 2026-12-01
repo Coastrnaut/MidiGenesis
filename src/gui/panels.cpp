@@ -287,6 +287,7 @@ int JobManager::start(const QString& name, JobFn fn, int timeoutMs, int retries)
     jobs_[id] = {name, std::move(fn), std::make_shared<std::atomic<bool>>(false), std::make_shared<std::atomic<int>>(0), "queued", retries, timeoutMs, nullptr};
     table_->insertRow(table_->rowCount());
     launch(id);
+    emit jobStarted(id);
     return id;
 }
 void JobManager::launch(int id) {
@@ -304,7 +305,7 @@ void JobManager::launch(int id) {
         if (jj.state == "timeout" || jj.cancel->load()) { if (jj.state != "timeout") jj.state = "cancelled"; }
         else if (err.isEmpty()) { jj.state = "done"; jj.progress->store(100); }
         else if (jj.retries > 0) { --jj.retries; refreshRow(id); launch(id); return; }
-        else jj.state = "failed";
+        else { jj.state = "failed"; jj.error = err; }
         refreshRow(id);
         emit jobFinished(id, jj.state);
     });
@@ -315,6 +316,13 @@ void JobManager::launch(int id) {
 }
 void JobManager::cancel(int id) { auto it = jobs_.find(id); if (it != jobs_.end()) it->second.cancel->store(true); }
 QString JobManager::state(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.state; }
+QString JobManager::name(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.name; }
+QString JobManager::errorText(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.error; }
+QStringList JobManager::states() const {
+    QStringList out;
+    for (const auto& [id, j] : jobs_) out << j.state;
+    return out;
+}
 int JobManager::progress(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? 0 : it->second.progress->load(); }
 bool JobManager::waitFor(int id, int ms) {
     QElapsedTimer t; t.start();

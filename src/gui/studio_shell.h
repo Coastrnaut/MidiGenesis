@@ -39,6 +39,10 @@ class PianoKeyboardWidget;
 class TransportAuditionOutput;
 class SimpleComposePage;
 class GlobalTransportBar;
+class ProjectHeaderBar;
+class ContextInspectorPanel;
+class NotificationHub;
+class NotificationBanner;
 class VelocityLaneWidget;
 class ExpressionLaneWidget;
 
@@ -79,6 +83,13 @@ public:
 
     // MG-396: the global transport bar in the header.
     GlobalTransportBar* transportBar() const { return transportBar_; }
+    // MG-397: the global project header row (song, branch, revision, save state, drafts, providers).
+    ProjectHeaderBar* projectHeader() const { return projectHeader_; }
+    // MG-398: the context inspector (dock `dockInspector`).
+    ContextInspectorPanel* inspector() const;
+    // MG-400: notification center hub and the banner under the project header.
+    NotificationHub* notifications() const { return notifications_; }
+    NotificationBanner* banner() const { return banner_; }
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
@@ -111,6 +122,10 @@ private:
     mg::tl::SharedPlayhead playhead_;
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
+    ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
+    QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
+    NotificationHub* notifications_ = nullptr;    // MG-400
+    NotificationBanner* banner_ = nullptr;        // MG-400
     // MG-395
     QToolButton* levelToggle_ = nullptr;
     QPointer<ArrangementTimelineView> editTimeline_;
@@ -119,6 +134,8 @@ private:
     mg::roll::TrackLayerModel layers_;  // track manager colours (view preferences), mirrored into the roll editor
     int appliedWorkspace_ = -1, appliedLevel_ = -1;
     void buildShellDocks();
+    void consolidateDocks();                     // MG-399
+    bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
     // Edit
     QTabWidget* editViews_ = nullptr;

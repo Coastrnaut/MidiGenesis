@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "command_palette.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -38,6 +39,9 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/restore.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
@@ -96,6 +100,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
             statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
         updateSaveBadge();
+        if (st) startBackups();  // MG-348
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
@@ -479,6 +484,16 @@ void MainWindow::build() {
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
     updateSaveBadge();
+    // MG-348: backup status and the scheduled backup check (only with an attached song workspace).
+    backupLabel_ = new QLabel(this);
+    backupLabel_->setObjectName("backupStatusLabel");
+    backupLabel_->setFocusPolicy(Qt::TabFocus);
+    statusBar()->addPermanentWidget(backupLabel_);
+    connect(doc_, &StudioDocument::backupStatusChanged, this, &MainWindow::updateBackupStatus);
+    backupTimer_ = new QTimer(this);
+    backupTimer_->setInterval(60000);
+    connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });
+    updateBackupStatus();
     autosave_ = new QTimer(this);
     connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
@@ -533,6 +548,33 @@ void MainWindow::buildMenus() {
         d->activateWindow();
     })->setStatusTip(tr("Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking"));
     file->addSeparator();
+    // MG-348: backups of the song workspace (verified snapshot copies; named backups are never removed automatically).
+    act(file, tr("Back &Up Now"), "actionBackupNow", QKeySequence(), [this] {
+        auto r = doc_->backupNow(ws::BackupReason::Manual, QString());
+        statusBar()->showMessage(r.ok() ? tr("Backup created and verified.") : tr("Backup failed: %1").arg(doc_->backupStatusText()));
+    })->setStatusTip(tr("Write a verified copy of the song's whole history to its backup folder"));
+    act(file, tr("Create Named Ba&ckup..."), "actionBackupNamed", QKeySequence(), [this] {
+        bool ok = false;
+        const QString label = QInputDialog::getText(this, tr("Named backup"), tr("Name for this backup:"), QLineEdit::Normal, QString(), &ok);
+        if (!ok || label.trimmed().isEmpty()) return;
+        auto r = doc_->backupNow(ws::BackupReason::Named, label.trimmed());
+        statusBar()->showMessage(r.ok() ? tr("Named backup created and verified.") : tr("Backup failed: %1").arg(doc_->backupStatusText()));
+    })->setStatusTip(tr("Keep a named backup that is never removed automatically"));
+    // MG-349: restore a verified backup into a NEW song workspace folder (the open song is never touched).
+    act(file, tr("&Restore Backup as New Workspace..."), "actionRestoreBackup", QKeySequence(), [this] {
+        const QString start = doc_->attached() ? QDir(doc_->workspaceFolder()).filePath(QStringLiteral("backups")) : QString();
+        const QString backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
+        if (backup.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
+    })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
+    act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
+        const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
+        QMessageBox::information(this, tr("Backup status"), text);
+    });
+    file->addSeparator();
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
@@ -547,6 +589,18 @@ void MainWindow::buildMenus() {
         QString why;
         if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
     });
+    // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
+    act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
+        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        const QString suggested = QString::fromStdString(ws::suggestRecoveryFolder(docs.toStdString(), doc_->workspaceFolder().toStdString()));
+        QDir().mkpath(suggested);
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder for the recovery copy"), suggested);
+        if (folder.isEmpty()) return;
+        QString written;
+        const Status st = doc_->saveRecoveryCopy(folder, &written);
+        statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
+                                    : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+    })->setStatusTip(tr("Write the music shown now to a new project file in another folder"));
     updateSaveBadge();
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
@@ -591,6 +645,11 @@ void MainWindow::buildMenus() {
         }
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
+    });
+    // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
+        if (!palette_) palette_ = new CommandPalette(this);
+        palette_->open();
     });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
@@ -647,6 +706,7 @@ void MainWindow::buildMenus() {
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
@@ -697,6 +757,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
     d->show();
@@ -813,6 +874,27 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     return id;
 }
 
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+    const int id = startComposeJob(name, std::move(fn));
+    providerJobs_.insert(id);
+    connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
+        if (jid != id) return;
+        providerJobs_.erase(id);
+        emit providerJobsChanged();
+    });
+    emit providerJobsChanged();
+    return id;
+}
+
+int MainWindow::providerJobsActive() const {
+    int n = 0;
+    for (int id : providerJobs_) {
+        const QString s = jobs_->state(id);
+        if (s == QLatin1String("queued") || s == QLatin1String("running")) ++n;
+    }
+    return n;
+}
+
 int MainWindow::composeAsync(const gen::ComposeRequest& req) {
     return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req](JobContext) -> Result<Composition> {
         auto c = gen::composeSong(req);
@@ -868,7 +950,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -937,7 +1019,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
@@ -1122,13 +1204,65 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
 }
 
+QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
+    auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (!r.ok())
+        return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Restored %1 checked versions into a new song workspace folder. Open it as a song workspace to continue there; "
+              "the open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().versionsChecked));
+}
+
+// MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.
+void MainWindow::startBackups() {
+    if (!doc_->attached() || !backupTimer_) return;
+    std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
+    ws::BackupPolicy bp;
+    bp.enabled = st->value("backup/enabled", true).toBool() && !doc_->workspaceReadOnly();
+    bp.intervalHours = st->value("backup/intervalHours", bp.intervalHours).toInt();
+    bp.keepScheduled = st->value("backup/keep", bp.keepScheduled).toInt();
+    bp.quotaBytes = static_cast<std::uint64_t>(st->value("backup/quotaMiB", 1024).toLongLong()) << 20;
+    bp.root = st->value("backup/root").toString().toStdString();
+    if (!doc_->configureBackups(bp)) {  // invalid settings: the documented defaults
+        ws::BackupPolicy defaults;
+        defaults.enabled = !doc_->workspaceReadOnly();
+        (void)doc_->configureBackups(defaults);
+    }
+    (void)doc_->tickBackups();
+    backupTimer_->start();
+    updateBackupStatus();
+}
+
+void MainWindow::updateBackupStatus() {
+    if (!backupLabel_) return;
+    const auto s = doc_->backupStatus();
+    if (!s) {
+        backupLabel_->setVisible(false);
+        return;
+    }
+    backupLabel_->setVisible(true);
+    const QString full = doc_->backupStatusText();
+    const QString shortText = s->lastFailure ? tr("Backup failed") : s->lastSuccessAt ? tr("Backup ok") : tr("No backup yet");
+    backupLabel_->setText(shortText);
+    backupLabel_->setToolTip(full);
+    backupLabel_->setAccessibleName(tr("Backup status: %1").arg(full));
+}
+
 void MainWindow::updateSaveBadge() {
     if (!saveBadge_) return;
     const ws::SaveBadge b = doc_->saveBadge();
     const QString text = QString::fromStdString(b.text);
     saveBadge_->setText(text);
     saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
-    saveBadge_->setToolTip(b.retryOffered ? tr("%1. Choose Edit > Retry save to try again.").arg(text) : text);
+    if (b.retryOffered) {  // MG-350: the reason, what to do, and both actions
+        const auto fault = doc_->saveFault();
+        const QString reason = fault ? QString::fromStdString(fault->message + " " + fault->action) : QString();
+        saveBadge_->setToolTip(tr("%1. %2 Choose Edit > Retry save, or Edit > Save Recovery Copy to keep the music elsewhere.")
+                                   .arg(text, reason));
+    } else {
+        saveBadge_->setToolTip(text);
+    }
     if (retrySave_) retrySave_->setEnabled(b.retryOffered);
 }
 

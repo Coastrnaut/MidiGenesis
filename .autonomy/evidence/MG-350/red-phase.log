@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d39b3f4f9744adb/build/windows-msvc-core
+    Start 358: core.workspace_disk_fault_standalone
+1/1 Test #358: core.workspace_disk_fault_standalone ...***Failed  Required regular expression not found. Regex=[workspace_disk_fault_check: OK
+]  0.14 sec
+CHECK failed: f.kind == r.kind && f.code == r.code (C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d39b3f4f9744adb\tests\core_standalone\workspace_disk_fault_check.cpp:53)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.39 sec
+
+The following tests FAILED:
+	358 - core.workspace_disk_fault_standalone (Failed)
+Errors while running CTest

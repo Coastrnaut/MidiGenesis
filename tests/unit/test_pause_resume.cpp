@@ -172,7 +172,8 @@ private slots:
         QVERIFY2(kept.ok(), kept.ok() ? "" : kept.error().message.c_str());
         QVERIFY(r.sessions->load(r.sid).ok());
         QCOMPARE(r.state("form@song"), TaskState::Running);
-        // The default (pre-session) behaviour is unchanged: the task row is written by the journal.
+        // Without the option the journal moves the orchestration task itself, through the MG-357 lifecycle (queued ->
+        // cancelled by the user, with its task.transition event), so the session stays loadable either way.
         const auto rhythm = r.id("rhythm@s01");
         auto other = r.journal->recordIntent(ws::IntentInput{rhythm, 100, true, digest(6), std::nullopt, std::nullopt, std::nullopt});
         QVERIFY2(other.ok(), other.ok() ? "" : other.error().message.c_str());
@@ -180,7 +181,8 @@ private slots:
         QVERIFY2(resolved.ok(), resolved.ok() ? "" : resolved.error().message.c_str());
         auto row = r.store.read().take()->task(rhythm).take();
         QCOMPARE(row->status, ws::TaskStatus::Cancelled);
-        QCOMPARE(r.sessions->load(r.sid).error().code, std::string("orch.session.corrupt"));  // why session callers keep the row
+        QVERIFY(r.sessions->load(r.sid).ok());
+        QCOMPARE(r.state("rhythm@s01"), TaskState::Cancelled);
     }
 
     void readOnlyWorkspaceRefusesPauseAndResume() {

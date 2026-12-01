@@ -1,0 +1,82 @@
+********* Start testing of TestWorkspacePowerloss *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspacePowerloss::initTestCase()
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 1/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 1/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 2/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 2/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 3/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 3/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 4/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 4/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 5/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 5/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 6/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 6/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 7/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 7/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 8/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 8/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 9/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 9/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 10/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 10/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 11/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 11/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 12/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 12/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 13/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 13/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 14/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 14/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 15/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 15/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 16/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 16/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 17/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 17/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 18/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 18/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 19/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 19/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 20/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 20/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 21/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 21/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 22/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 22/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 23/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 23/24 after : acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 24/24 before: acked kept, in-flight version absent, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 kill save 3 statement 24/24 after : acked kept, in-flight version complete, integrity ok
+QINFO  : TestWorkspacePowerloss::terminationAtEveryStatement() MG-351 termination points tested: 48 (in-flight present in 1, only after the commit statement)
+PASS   : TestWorkspacePowerloss::terminationAtEveryStatement()
+QINFO  : TestWorkspacePowerloss::repeatedKillsBetweenSaves() MG-351 kill cycles: 10, acknowledged versions kept: 13
+PASS   : TestWorkspacePowerloss::repeatedKillsBetweenSaves()
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 1/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 2/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 3/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 4/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 5/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 6/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 7/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 8/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 9/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 10/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 11/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 12/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 13/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 14/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 15/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 16/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 17/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 18/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 19/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 20/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 21/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 22/23: nothing partial, retry ok
+QINFO  : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement() MG-351 simulated write failure at statement 23/23: nothing partial, retry ok
+PASS   : TestWorkspacePowerloss::simulatedWriteFailureAtEveryStatement()
+PASS   : TestWorkspacePowerloss::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 6818ms
+********* Finished testing of TestWorkspacePowerloss *********
