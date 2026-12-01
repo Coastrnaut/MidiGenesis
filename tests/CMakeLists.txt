@@ -695,6 +695,17 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-533: studio windows switch themes and audit the live palette.
     set_tests_properties(test_contrast_audit PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-534: the DPI suite runs once per display scale (toolkit scale factor on the offscreen platform); the glob's
+    # plain registration is the 100% run.
+    set_tests_properties(test_dpi_scaling PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+    foreach(_scale "125;1.25" "150;1.5" "200;2")
+        list(GET _scale 0 _pct)
+        list(GET _scale 1 _factor)
+        add_test(NAME test_dpi_scaling_${_pct} COMMAND test_dpi_scaling)
+        set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
+    endforeach()
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
