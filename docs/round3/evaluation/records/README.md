@@ -5,6 +5,8 @@ record form in [protocol.md](../protocol.md#record-form). No records exist yet: 
 MG-540 Narrator and high-contrast runs use `NR<n>-<YYYY-MM-DD>.md` and `HC<n>-<YYYY-MM-DD>.md` with the record form in
 [accessibility-review.md](../accessibility-review.md#record-form) and are also checked by
 `python -I scripts/accessibility_review_check.py`.
+MG-568 keyboard-only passes use `KB1-<YYYY-MM-DD>.md` with the record form in
+[keyboard-journey.md](../keyboard-journey.md#owner-record-form), checked by `python -I scripts/keyboard_journey_check.py`.
 
 Rules enforced by `python -I scripts/evaluation_protocol_check.py`:
 
