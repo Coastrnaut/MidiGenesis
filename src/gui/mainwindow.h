@@ -48,6 +48,7 @@ namespace mg::gui {
 class StudioShell;
 class TextScaleController;
 class AlertCenter;
+class KeyboardReferenceDialog;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -161,6 +162,7 @@ public:
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
+    KeyboardReferenceDialog* keyboardReference() const { return keyRef_; }  // MG-538 (null until first opened)
     QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);
@@ -260,7 +262,8 @@ private:
     void applyReducedMotion(bool on);
     void applyFollowPlayhead(bool on);
     TextScaleController* textScale_ = nullptr;
-    AlertCenter* alerts_ = nullptr;  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
+    AlertCenter* alerts_ = nullptr;
+    KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
     qt::ExtensionHost extHost_;

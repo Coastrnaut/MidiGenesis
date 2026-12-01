@@ -4407,6 +4407,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-537: AlertCenter posts each alert as status bar text and, while a client is active, as an announcement on the status bar (assertive for save, provider and network errors; polite for recovery and approval counts); repeats are suppressed; focus never moves.
 - Informs: MG-537
 
+**S715** Microsoft (2020). *Keyboard (Windows UX guidelines for Win32 apps)*. Microsoft Learn, Win32 UX guide (written for Windows 7). No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-538 research).).
+
+- Claim (Design concepts: Shortcut keys; Guidelines: Shortcut keys (Document all shortcut keys); Choosing shortcut keys): Shortcut keys are meant to be memorized and are documented only in menus, tooltips and Help; all shortcut keys should be documented in menu bar items, toolbar tooltips and a single Help article listing them; programs with many shortcut keys should let people customize them; F1 displays Help and Shift+F1 context-sensitive Help; shortcut keys are not localized while access keys are.
+- Method: Platform design guideline (Windows 7 era; the page says much of it still applies in principle).
+- Limitations / opposing findings: Written for Windows 7 and not updated for current Windows design; it speaks of keys, not of how their names are translated for display, which this feature takes from Qt (S493).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: One live, searchable reference opened with F1 plus the current key in each command's tooltip lets people find and keep track of keys, including after they customize them.
+- Alternatives: Only the repository's keyboard.md (outside the program); a static printed sheet (goes stale after remapping).
+- Test: tests/gui/test_shortcut_help.cpp
+- Decision: MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.
+- Informs: MG-538
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4771,6 +4783,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-535 | S712 |
 | MG-536 | S713 |
 | MG-537 | S714 |
+| MG-538 | S715 |
 
 ## Excluded candidates (not counted)
 

@@ -40,6 +40,11 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionTranscriptControls` | action | Tools > Transcripts | Global | Professional | Tools menu > Transcripts; command search | 2 | MG-492: opens the transcript controls for the open workspace project |
 | `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
 | `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
+| `actionKeyboardReference` | action | Help > Keyboard reference (F1) | Global | Both | F1 or Help menu > Keyboard reference | 1 | MG-538: searchable reference from the live key map; native, translated key names |
+| `keyboardReferenceDialog` | control | Keyboard reference dialog | Global | Both | F1 | 1 | MG-538 non-modal |
+| `keyboardReferenceSearch` | control | Keyboard reference dialog | Global | Both | F1 > Search | 1 | MG-538 all words, case-insensitive |
+| `keyboardReferenceTable` | control | Keyboard reference dialog | Global | Both | F1 (table) | 1 | MG-538 Section, Command, Keys, Menu path |
+| `keyboardReferenceCount` | control | Keyboard reference dialog | Global | Both | F1 (count line) | 0 | MG-538 rows shown of total |
 | `actionCompose` | action | Generate > Compose (Ctrl+G) | Compose | Both | Compose workspace > Create song, or Ctrl+G | 1 | Opens the composition wizard dialog |
 | `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
