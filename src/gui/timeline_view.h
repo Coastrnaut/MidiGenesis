@@ -12,8 +12,11 @@
 #include "midigenesis/pianoroll/viewport.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/markers.h"
+#include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/render.h"
 #include "midigenesis/timeline/selection.h"
+
+class QScrollBar;
 
 namespace mg::gui {
 
@@ -40,6 +43,10 @@ public:
     void setLayerModel(mg::roll::TrackLayerModel* layers);
     void setTheme(mg::roll::Theme t);  // follow the piano roll's theme so lane colours match it
     mg::roll::Theme theme() const { return rollTheme_; }
+    // MG-436: the studio's shared playhead (not owned). Follow pages unless suspended by a manual scroll.
+    void setPlayhead(mg::tl::SharedPlayhead* ph);
+    bool followSuspended() const { return followSuspended_; }
+    void fitSong();
     const mg::roll::Scene* scene() const { return scene_.get(); }
 
 signals:
@@ -82,6 +89,18 @@ private:
     int focusBar_ = -1;
     std::vector<StableId> scopeTracks_;
     QString rangeStatus_;
+    // MG-436
+    void wheelEvent(QWheelEvent*) override;
+    void setView(const mg::roll::Viewport& canvasVp, bool manualScroll);
+    void syncScrollBar();
+    void zoomBy(int steps, std::int64_t anchorX);
+    QScrollBar* scrollBar_ = nullptr;
+    mg::tl::SharedPlayhead* playhead_ = nullptr;
+    std::size_t playheadToken_ = 0;
+    bool followSuspended_ = false;
+    bool lastFollow_ = true;
+    bool autoFit_ = true;
+    bool syncingBar_ = false;
 };
 
 }  // namespace mg::gui

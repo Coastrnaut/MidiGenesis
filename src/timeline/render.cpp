@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "midigenesis/timeline/lanes.h"
+#include "midigenesis/timeline/navigation.h"
 
 namespace mg::tl {
 
@@ -48,6 +49,33 @@ DrawStyle fill(Rgba c, Rgba stroke = {}, Outline o = Outline::None) {
     s.stroke = stroke;
     s.outline = o;
     return s;
+}
+
+// MG-436 overview strip (layout.minimapHeight > 0): the whole song in the canvas width, section blocks, and the
+// visible window outline. The strip has its own linear mapping (navigation.h overview()); never distorted.
+void drawOverview(Builder& b, const TimelineFrame& f, const TimelineLayout& l, const roll::Viewport& cv, const TimelineTheme& th) {
+    if (l.minimapHeight <= 0 || !f.timeline) return;
+    const Overview ov = overview(*f.timeline, cv, l.canvasWidth(), l.minimapHeight);
+    b.rect(DrawLayer::Background, fill(th.header), l.headerWidth, 0, l.canvasWidth(), l.minimapHeight);
+    b.text(DrawLayer::Label, th.text, 4, 1, "Overview");
+    for (const auto& s : f.timeline->sections()) {
+        const std::int64_t x0 = ov.strip.xOfTick(s.begin);
+        const std::int64_t x1 = std::max(x0 + 1, ov.strip.xOfTick(s.end));
+        b.rect(DrawLayer::Grid, fill(th.markerFill, th.grid, Outline::Thin), l.headerWidth + x0, 2, x1 - x0, std::max(2, l.minimapHeight - 4));
+    }
+    b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thick), l.headerWidth + ov.window.x, 0, ov.window.w,
+           l.minimapHeight);
+}
+
+// MG-436 shared playhead: a one-pixel line from the marker row to the last lane, at the view's own exact x.
+void drawPlayhead(Builder& b, const TimelineFrame& f, const TimelineLayout& l, const roll::Viewport& cv, const TimelineTheme& th) {
+    if (!f.playhead) return;
+    const auto x = playheadX(cv, *f.playhead);
+    if (!x) return;
+    const std::size_t lanes = f.timeline ? f.timeline->lanes().size() : 0;
+    const std::int64_t bottom = std::min<std::int64_t>(l.height, l.lanesY() + std::int64_t(lanes) * l.laneHeight);
+    const std::int64_t h = std::max<std::int64_t>(l.markerRowHeight + 1, bottom - l.markerRowY());
+    b.rect(DrawLayer::Overlay, fill(th.text), *x + l.headerWidth, l.markerRowY(), 1, h);
 }
 
 // MG-435 visible scope: translucent focus band plus a Thick outline over the marker row and each scoped lane, and the
@@ -113,6 +141,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
     const std::int64_t hx = l.headerWidth;
     b.rect(DrawLayer::Background, fill(th.background), 0, 0, l.width, l.height);
     b.rect(DrawLayer::Background, fill(th.header), 0, 0, l.headerWidth, l.height);
+    drawOverview(b, f, l, cv, th);
     // marker row
     const int my = l.markerRowY();
     b.rect(DrawLayer::Grid, fill(th.grid), 0, my + l.markerRowHeight - 1, l.width, 1);
@@ -146,6 +175,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
     if (!lanes || lanes->empty()) {
         b.text(DrawLayer::Label, th.text, hx + 4, l.lanesY() + 4, "No tracks");
         drawRange(b, f, l, cv, th);
+        drawPlayhead(b, f, l, cv, th);
         return b.dl;
     }
     const roll::TrackPalette& pal = f.palette ? *f.palette : roll::TrackPalette::builtin();
@@ -194,6 +224,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
             b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thin), 0, top, l.width, l.laneHeight);
     }
     drawRange(b, f, l, cv, th);
+    drawPlayhead(b, f, l, cv, th);
     return b.dl;
 }
 

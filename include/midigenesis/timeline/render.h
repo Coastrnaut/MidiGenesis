@@ -63,6 +63,8 @@ struct TimelineFrame {
     // MG-435 visible scope: band over the marker row and the scoped lanes, plus its text in the row header cell.
     const RangeScope* range = nullptr;
     std::string rangeText;
+    // MG-436: the shared playhead position (drawn when visible); layout.minimapHeight > 0 draws the overview strip.
+    std::optional<Tick> playhead;
 };
 
 // Label fitted to `px` pixels (truncated with "..."), empty when px < kMinLabelPx.
