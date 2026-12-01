@@ -3494,6 +3494,18 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: MG-364: tasks and candidates are stale exactly when an upstream change intersects their declared read set; unaffected work is retained untouched and stale work gets an append-only label naming the dependency and bars or ids.
 - Informs: MG-364
 
+**S634** Git project (git-scm.com) (2026 (living documentation)). *git-rebase documentation (DESCRIPTION)*. Git reference manual, git-scm.com. No DOI; <https://git-scm.com/docs/git-rebase>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-365 research))
+
+- Claim (DESCRIPTION section): git rebase replays a branch's commits, one by one and in order, on top of a new starting point and then moves the branch to the result; when a commit conflicts, the rebase stops at that commit and leaves the resolution to the user, who can resolve and continue, skip the commit or abort and return to the original state.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes text-file version control with line-based conflicts; musical changes here are replayed as note patches by stable ids, conflicts are determined by footprints and declared reads rather than text overlap, and nothing is ever auto-merged.
+- Provenance / licence: Git documentation (GPL-2.0) paraphrased; nothing copied.
+- Design hypothesis: Replaying an agent proposal onto the person's newer version when nothing collides, and stopping with every reason when something does, preserves the person's manual changes without discarding disjoint agent work.
+- Alternatives: Discard every proposal prepared on an older version (rejected: loses disjoint work); automatic three-way merge of conflicting notes (rejected: forbidden by autocreator section 5).
+- Test: tests/unit/test_conflict_resolution.cpp disjointCandidateIsRebasedAndApprovable, conflictsAreStagedForReview; tests/unit/test_edit_sync.cpp.
+- Decision: MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.
+- Informs: MG-365, MG-366
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -3576,6 +3588,8 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
 | MG-364 | S633 |
+| MG-365 | S634 |
+| MG-366 | S634 |
 
 ## Excluded candidates (not counted)
 

@@ -452,6 +452,13 @@ mg_apply_flags(dependency_invalidation_check)
 add_test(NAME core.dependency_invalidation COMMAND dependency_invalidation_check)
 set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
 
+# MG-365: Qt-free conflict resolution check (every preset incl. core-only).
+add_executable(conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
+target_link_libraries(conflict_resolution_check PRIVATE mg_core)
+mg_apply_flags(conflict_resolution_check)
+add_test(NAME core.conflict_resolution COMMAND conflict_resolution_check)
+set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
