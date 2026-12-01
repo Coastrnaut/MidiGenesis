@@ -1627,6 +1627,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
 # Round 3 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
+# Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
+
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
 # (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following

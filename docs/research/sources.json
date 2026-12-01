@@ -13048,6 +13048,131 @@
       "informs": [
         "MG-501"
       ]
+    },
+    {
+      "id": "S890",
+      "category": "evaluation",
+      "title": "Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008, GUM)",
+      "authors": "Joint Committee for Guides in Metrology (JCGM), BIPM",
+      "year": "2008",
+      "venue": "JCGM guide (GUM 1995 with minor corrections)",
+      "doi": "10.59161/JCGM100-2008E",
+      "url": "https://www.bipm.org/doi/10.59161/JCGM100-2008E",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the BIPM publication page and the official PDF on 2026-12-01 (MG-502 research); PDF not stored in the repository",
+      "claim": "When a measurement result is reported, the measurand should be described, the estimate given with its uncertainty and units, and the methods, inputs and corrections documented clearly enough that the calculation can be followed and repeated independently; erring towards too much information is preferable.",
+      "locator": "Clause 7.1.4 (basic principle of reporting, items a-d) and clause 7.2.1 (what to give with a combined standard uncertainty)",
+      "method": "International metrology guide (consensus standard).",
+      "limitations": "Written for physical measurement with probabilistic uncertainty; symbolic music metrics have registry confidences, not standard uncertainties, so only the reporting principle is borrowed.",
+      "provenance_license": "Guide paraphrased; nothing copied.",
+      "design_hypothesis": "A candidate comparison is trustworthy when every number comes with its units, its confidence and unknown reason, and the comparison names its exact inputs and method so it can be repeated (fingerprint).",
+      "alternatives": "A single composite score per candidate (rejected: hides units, unknowns and method, and would claim quality); normalized values without units (rejected: loses the measured quantity).",
+      "test": "tests/core_standalone/compare_metrics_check.cpp (values equal an independent computation, unknown never a number, provenance and reproducible fingerprint); tests/gui/test_compare_metrics_panel.cpp",
+      "decision": "MG-502: each cell shows raw value and units, normalized value, confidence and the registry explanation; unknown stays unknown; provenance names inputs, verified hashes, metric registry and style with a SHA-256 fingerprint; no aggregate score.",
+      "informs": [
+        "MG-502"
+      ]
+    },
+    {
+      "id": "S891",
+      "category": "format-spec",
+      "title": "Web Annotation Data Model",
+      "authors": "Robert Sanderson, Paolo Ciccarese, Benjamin Young (editors), W3C",
+      "year": "2017",
+      "venue": "W3C Recommendation",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/annotation-model/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-503 research)",
+      "claim": "An annotation relates zero or more bodies to one or more targets without changing the target; its creator names the agent responsible, and its motivation records why it was made, including commenting, bookmarking and tagging.",
+      "locator": "Section 3.2 (Bodies and Targets), Section 3.3.1 (creator), Section 3.3.5 (Motivation and Purpose)",
+      "method": "Standards document (annotation data model).",
+      "limitations": "A web data model; it prescribes no storage, privacy or music semantics, and no local-only behaviour.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "A candidate annotation is a separate record about the candidate (its target), created by the person, holding three motivations - a comment (note), a bookmark (favourite) and tags - so the candidate and its music never change.",
+      "alternatives": "Store notes inside the content-addressed candidate record (rejected: changes its hash and the record); a free text file next to the song (rejected: not durable through the workspace service).",
+      "test": "tests/core_standalone/candidate_annotations_check.cpp (candidate record and music unchanged; versions; filters); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_candidate_annotation_panel.cpp",
+      "decision": "MG-503: annotations are person-only versioned records (annotation blob + candidate.annotation event) about a candidate with note, favourite and tags; latest wins; nothing musical is written; never part of a role context.",
+      "informs": [
+        "MG-503"
+      ]
+    },
+    {
+      "id": "S892",
+      "category": "hci",
+      "title": "Deep reinforcement learning from human preferences",
+      "authors": "Paul Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei",
+      "year": "2017",
+      "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS 2017); arXiv:1706.03741",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/1706.03741",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-504 research)",
+      "claim": "Non-expert people can give useful feedback by choosing which of two short behaviour segments is better; such pairwise judgements on a small fraction of examples were enough to learn complex tasks, keeping the human effort per judgement low.",
+      "locator": "Abstract",
+      "method": "Machine learning experiments with human and synthetic pairwise preference labels.",
+      "limitations": "About training agents from preferences, not music, and not about interface design; this feature does not train any model and only borrows the claim that pairwise choices are an easy, informative form of feedback.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "After auditioning two alternatives of one part, choosing the preferred one (or no preference) with an optional reason is a low-effort judgement the person can repeat; the choices stay local and feed only the person's own ranking.",
+      "alternatives": "Star ratings per candidate (rejected: absolute scales drift and are harder to give consistently); thumbs up/down per candidate (rejected: loses the comparison).",
+      "test": "tests/core_standalone/preference_feedback_check.cpp (choices, summary equal to an independent fit, reset keeps music, local only); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_preference_feedback_panel.cpp",
+      "decision": "MG-504: person-only pairwise choices (first, second, no preference) with an optional one-line reason as append-only records; per-task reset records retire them while music stays; summary with the existing Bradley-Terry fit and its sufficiency label; never sent anywhere.",
+      "informs": [
+        "MG-504"
+      ]
+    },
+    {
+      "id": "S893",
+      "category": "hci",
+      "title": "AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts",
+      "authors": "Tongshuang Wu, Michael Terry, Carrie J. Cai",
+      "year": "2022",
+      "venue": "CHI Conference on Human Factors in Computing Systems (CHI '22); arXiv:2110.01691",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2110.01691",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-505 research)",
+      "claim": "Breaking work with a language model into steps whose intermediate inputs and outputs people can inspect and edit improved outcomes and made the system feel more transparent and controllable in a 20-person study; people used the steps to set expectations and isolate problems.",
+      "locator": "Abstract",
+      "method": "System design and a within-subject user study (20 participants).",
+      "limitations": "Text tasks with a general language model, not music; small study; this feature borrows only the principle of showing the exact intermediate data (the payload) before a request.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "Showing the person the exact minimized text a provider would receive (region notes, request, and only what they ticked), with its size and fingerprint, and refusing to send when it no longer matches, makes a request in words inspectable and controllable; the result is a separate candidate they can compare.",
+      "alternatives": "Send the whole song with a hidden prompt (rejected: opaque and not minimized); apply provider output directly to the song (rejected: no review, violates explicit promotion).",
+      "test": "tests/core_standalone/revision_request_check.cpp (payload minimization and explicit inclusion; changed payload refused; child of the same task and base); tests/gui/test_revision_request_panel.cpp (preview, consent, scripted sender)",
+      "decision": "MG-505: revision requests are saved first (MG-456 correction request + revision.request), typed edits apply offline as a child candidate, requests in words show the exact payload and are sent only through the host's provider path after consent with a dispatch record first; no automatic resend of uncertain requests; the parent and base never change.",
+      "informs": [
+        "MG-505"
+      ]
+    },
+    {
+      "id": "S894",
+      "category": "algorithmic",
+      "title": "The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries",
+      "authors": "Jaime Carbonell, Jade Goldstein",
+      "year": "1998",
+      "venue": "Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '98), pp. 335-336",
+      "doi": "10.1145/290941.291025",
+      "url": "https://doi.org/10.1145/290941.291025",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the authors' copy (cs.cmu.edu) on 2026-12-01 (MG-506 research); the ACM page refused automated access; PDF not stored in the repository",
+      "claim": "Maximal marginal relevance builds a ranked list one item at a time, each time choosing the item that maximizes a weighted difference between its relevance and its highest similarity to the items already selected; the weight is user-tunable, one extreme giving the plain relevance order and the other a maximal-diversity order.",
+      "locator": "Section 2 (Maximal Marginal Relevance), the MMR definition and the discussion of the lambda parameter",
+      "method": "Method definition with a small pilot study (5 users) and summarization evaluation.",
+      "limitations": "Defined for documents and passages with text similarity; the pilot study is tiny. Here the relevance is the person's chosen criteria and the similarity is the existing melodic-rhythmic fingerprint; no claim about how people perceive musical variety.",
+      "provenance_license": "Paper paraphrased; nothing copied.",
+      "design_hypothesis": "With a variety setting, a near-duplicate of a candidate already placed moves down by variety x similarity, so alternatives that differ appear earlier, and each row can state the penalty and the earlier position it resembles.",
+      "alternatives": "Clustering then round-robin (rejected: harder to explain per position); no diversity (kept: variety 0 is the plain order).",
+      "test": "tests/core_standalone/variant_ranking_check.cpp (penalty = variety x similarity, explanation names the earlier position, variety 0 equals relevance order); tests/gui/test_variant_ranking_panel.cpp",
+      "decision": "MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.",
+      "informs": [
+        "MG-506"
+      ]
     }
   ],
   "feature_map": {
@@ -15613,6 +15738,31 @@
       "sources": [
         "S842",
         "S845"
+      ]
+    },
+    "MG-502": {
+      "sources": [
+        "S890"
+      ]
+    },
+    "MG-503": {
+      "sources": [
+        "S891"
+      ]
+    },
+    "MG-504": {
+      "sources": [
+        "S892"
+      ]
+    },
+    "MG-505": {
+      "sources": [
+        "S893"
+      ]
+    },
+    "MG-506": {
+      "sources": [
+        "S894"
       ]
     }
   },

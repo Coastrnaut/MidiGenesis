@@ -5921,6 +5921,76 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-465: composer panels report outcomes as status text and through the alert center.
 - Informs: MG-465
 
+### Round 3 compare metrics source (MG-502)
+
+**S890** Joint Committee for Guides in Metrology (JCGM), BIPM (2008). *Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008, GUM)*. JCGM guide (GUM 1995 with minor corrections). DOI 10.59161/JCGM100-2008E; <https://www.bipm.org/doi/10.59161/JCGM100-2008E>. Accessed 2026-12-01; verification: full text (Read-only fetch of the BIPM publication page and the official PDF on 2026-12-01 (MG-502 research); PDF not stored in the repository)
+
+- Claim (Clause 7.1.4 (basic principle of reporting, items a-d) and clause 7.2.1 (what to give with a combined standard uncertainty)): When a measurement result is reported, the measurand should be described, the estimate given with its uncertainty and units, and the methods, inputs and corrections documented clearly enough that the calculation can be followed and repeated independently; erring towards too much information is preferable.
+- Method: International metrology guide (consensus standard).
+- Limitations / opposing findings: Written for physical measurement with probabilistic uncertainty; symbolic music metrics have registry confidences, not standard uncertainties, so only the reporting principle is borrowed.
+- Provenance / licence: Guide paraphrased; nothing copied.
+- Design hypothesis: A candidate comparison is trustworthy when every number comes with its units, its confidence and unknown reason, and the comparison names its exact inputs and method so it can be repeated (fingerprint).
+- Alternatives: A single composite score per candidate (rejected: hides units, unknowns and method, and would claim quality); normalized values without units (rejected: loses the measured quantity).
+- Test: tests/core_standalone/compare_metrics_check.cpp (values equal an independent computation, unknown never a number, provenance and reproducible fingerprint); tests/gui/test_compare_metrics_panel.cpp
+- Decision: MG-502: each cell shows raw value and units, normalized value, confidence and the registry explanation; unknown stays unknown; provenance names inputs, verified hashes, metric registry and style with a SHA-256 fingerprint; no aggregate score.
+- Informs: MG-502
+
+### Round 3 candidate annotations source (MG-503)
+
+**S891** Robert Sanderson, Paolo Ciccarese, Benjamin Young (editors), W3C (2017). *Web Annotation Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/annotation-model/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-503 research))
+
+- Claim (Section 3.2 (Bodies and Targets), Section 3.3.1 (creator), Section 3.3.5 (Motivation and Purpose)): An annotation relates zero or more bodies to one or more targets without changing the target; its creator names the agent responsible, and its motivation records why it was made, including commenting, bookmarking and tagging.
+- Method: Standards document (annotation data model).
+- Limitations / opposing findings: A web data model; it prescribes no storage, privacy or music semantics, and no local-only behaviour.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: A candidate annotation is a separate record about the candidate (its target), created by the person, holding three motivations - a comment (note), a bookmark (favourite) and tags - so the candidate and its music never change.
+- Alternatives: Store notes inside the content-addressed candidate record (rejected: changes its hash and the record); a free text file next to the song (rejected: not durable through the workspace service).
+- Test: tests/core_standalone/candidate_annotations_check.cpp (candidate record and music unchanged; versions; filters); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_candidate_annotation_panel.cpp
+- Decision: MG-503: annotations are person-only versioned records (annotation blob + candidate.annotation event) about a candidate with note, favourite and tags; latest wins; nothing musical is written; never part of a role context.
+- Informs: MG-503
+
+### Round 3 preference feedback source (MG-504)
+
+**S892** Paul Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei (2017). *Deep reinforcement learning from human preferences*. Advances in Neural Information Processing Systems 30 (NeurIPS 2017); arXiv:1706.03741. No DOI; <https://arxiv.org/abs/1706.03741>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-504 research))
+
+- Claim (Abstract): Non-expert people can give useful feedback by choosing which of two short behaviour segments is better; such pairwise judgements on a small fraction of examples were enough to learn complex tasks, keeping the human effort per judgement low.
+- Method: Machine learning experiments with human and synthetic pairwise preference labels.
+- Limitations / opposing findings: About training agents from preferences, not music, and not about interface design; this feature does not train any model and only borrows the claim that pairwise choices are an easy, informative form of feedback.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: After auditioning two alternatives of one part, choosing the preferred one (or no preference) with an optional reason is a low-effort judgement the person can repeat; the choices stay local and feed only the person's own ranking.
+- Alternatives: Star ratings per candidate (rejected: absolute scales drift and are harder to give consistently); thumbs up/down per candidate (rejected: loses the comparison).
+- Test: tests/core_standalone/preference_feedback_check.cpp (choices, summary equal to an independent fit, reset keeps music, local only); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_preference_feedback_panel.cpp
+- Decision: MG-504: person-only pairwise choices (first, second, no preference) with an optional one-line reason as append-only records; per-task reset records retire them while music stays; summary with the existing Bradley-Terry fit and its sufficiency label; never sent anywhere.
+- Informs: MG-504
+
+### Round 3 revision request source (MG-505)
+
+**S893** Tongshuang Wu, Michael Terry, Carrie J. Cai (2022). *AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts*. CHI Conference on Human Factors in Computing Systems (CHI '22); arXiv:2110.01691. No DOI; <https://arxiv.org/abs/2110.01691>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-505 research))
+
+- Claim (Abstract): Breaking work with a language model into steps whose intermediate inputs and outputs people can inspect and edit improved outcomes and made the system feel more transparent and controllable in a 20-person study; people used the steps to set expectations and isolate problems.
+- Method: System design and a within-subject user study (20 participants).
+- Limitations / opposing findings: Text tasks with a general language model, not music; small study; this feature borrows only the principle of showing the exact intermediate data (the payload) before a request.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing the person the exact minimized text a provider would receive (region notes, request, and only what they ticked), with its size and fingerprint, and refusing to send when it no longer matches, makes a request in words inspectable and controllable; the result is a separate candidate they can compare.
+- Alternatives: Send the whole song with a hidden prompt (rejected: opaque and not minimized); apply provider output directly to the song (rejected: no review, violates explicit promotion).
+- Test: tests/core_standalone/revision_request_check.cpp (payload minimization and explicit inclusion; changed payload refused; child of the same task and base); tests/gui/test_revision_request_panel.cpp (preview, consent, scripted sender)
+- Decision: MG-505: revision requests are saved first (MG-456 correction request + revision.request), typed edits apply offline as a child candidate, requests in words show the exact payload and are sent only through the host's provider path after consent with a dispatch record first; no automatic resend of uncertain requests; the parent and base never change.
+- Informs: MG-505
+
+### Round 3 variant ranking source (MG-506)
+
+**S894** Jaime Carbonell, Jade Goldstein (1998). *The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries*. Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '98), pp. 335-336. DOI 10.1145/290941.291025; <https://doi.org/10.1145/290941.291025>. Accessed 2026-12-01; verification: full text (Read-only fetch of the authors' copy (cs.cmu.edu) on 2026-12-01 (MG-506 research); the ACM page refused automated access; PDF not stored in the repository)
+
+- Claim (Section 2 (Maximal Marginal Relevance), the MMR definition and the discussion of the lambda parameter): Maximal marginal relevance builds a ranked list one item at a time, each time choosing the item that maximizes a weighted difference between its relevance and its highest similarity to the items already selected; the weight is user-tunable, one extreme giving the plain relevance order and the other a maximal-diversity order.
+- Method: Method definition with a small pilot study (5 users) and summarization evaluation.
+- Limitations / opposing findings: Defined for documents and passages with text similarity; the pilot study is tiny. Here the relevance is the person's chosen criteria and the similarity is the existing melodic-rhythmic fingerprint; no claim about how people perceive musical variety.
+- Provenance / licence: Paper paraphrased; nothing copied.
+- Design hypothesis: With a variety setting, a near-duplicate of a candidate already placed moves down by variety x similarity, so alternatives that differ appear earlier, and each row can state the penalty and the earlier position it resembles.
+- Alternatives: Clustering then round-robin (rejected: harder to explain per position); no diversity (kept: variety 0 is the plain order).
+- Test: tests/core_standalone/variant_ranking_check.cpp (penalty = variety x similarity, explanation names the earlier position, variety 0 equals relevance order); tests/gui/test_variant_ranking_panel.cpp
+- Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
+- Informs: MG-506
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6133,6 +6203,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-469 | S843 (reused: S622, S691) |
 | MG-470 | S844 (reused: S510) |
 | MG-471 | S845 (reused: S842, S624) |
+| MG-502 | S890 (reused: S310) |
+| MG-503 | S891 (reused: S310, S814) |
+| MG-504 | S892 (reused: S039, S310) |
+| MG-505 | S893 (reused: S327, S814, S438, S791) |
+| MG-506 | S894 (reused: S111, S039, S310) |
 
 ## Excluded candidates (not counted)
 
