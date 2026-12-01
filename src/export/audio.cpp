@@ -53,16 +53,28 @@ double envelope(const Voice& v, double t, double noteLen) {
 std::uint32_t lcg(std::uint32_t& s) { s = s * 1664525u + 1013904223u; return s; }
 }  // namespace
 
-Result<Buffer> render(const Composition& c, const RenderOptions& opt) {
-    using R = Result<Buffer>;
+Result<std::size_t> renderFrames(const Composition& c, const RenderOptions& opt) {
+    using R = Result<std::size_t>;
     if (opt.sampleRate < 8000 || opt.sampleRate > 192000) return R::fail("audio.bad_rate", "sample rate must be 8000..192000");
     double endSec = c.timeMap.tickToSeconds(c.endTick()) + opt.tailSeconds;
     if (endSec > opt.maxSeconds) return R::fail("audio.too_long", "render exceeds maximum duration");
+    return static_cast<std::size_t>(std::ceil(endSec * opt.sampleRate));
+}
+
+// MG-519: frames [first, first + count) of the whole render, sample-identical to the same frames of render(): every
+// note contributes to a sample from its own start (a pure function of the absolute sample index), tracks and notes
+// are summed in the same order, and the limiter is applied per sample.
+Result<Buffer> renderRegion(const Composition& c, const RenderOptions& opt, std::size_t first, std::size_t count) {
+    using R = Result<Buffer>;
+    auto totalFrames = renderFrames(c, opt);
+    if (!totalFrames) return totalFrames.error();
+    const std::size_t frames = totalFrames.value();
+    first = std::min(first, frames);
+    const std::size_t last = count == kToEnd ? frames : std::min(frames, first + count);
     Buffer b;
     b.sampleRate = opt.sampleRate;
     b.channels = 2;
-    std::size_t frames = static_cast<std::size_t>(std::ceil(endSec * opt.sampleRate));
-    b.samples.assign(frames * 2, 0.0f);
+    b.samples.assign((last - first) * 2, 0.0f);
     bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const Track& t = c.tracks[ti];
@@ -78,9 +90,14 @@ Result<Buffer> render(const Composition& c, const RenderOptions& opt) {
             double amp = opt.masterGain * n.velocity / 127.0;
             std::uint32_t noise = static_cast<std::uint32_t>(n.start * 31 + n.pitch * 7 + 12345);
             double total = drums ? 0.35 : len + v.release;
-            std::size_t count = static_cast<std::size_t>(total * opt.sampleRate);
+            std::size_t cnt = static_cast<std::size_t>(total * opt.sampleRate);
+            if (start >= last || start + cnt <= first) continue;  // outside the region
             double hz = midiHz(n.pitch);
-            for (std::size_t i = 0; i < count && start + i < frames; ++i) {
+            // The drum noise generator is sequential: advance it over samples before the region.
+            std::size_t i0 = first > start ? first - start : 0;
+            if (drums)
+                for (std::size_t i = 0; i < i0; ++i) lcg(noise);
+            for (std::size_t i = i0; i < cnt && start + i < last; ++i) {
                 double tt = double(i) / opt.sampleRate;
                 double x;
                 if (drums) {
@@ -96,8 +113,9 @@ Result<Buffer> render(const Composition& c, const RenderOptions& opt) {
                     if (v.harmonics > 0) x = (1 - v.harmonics) * x + v.harmonics * std::sin(kTwoPi * hz * 2 * tt);
                     x *= envelope(v, tt, len);
                 }
-                b.samples[(start + i) * 2] += static_cast<float>(x * amp * gl);
-                b.samples[(start + i) * 2 + 1] += static_cast<float>(x * amp * gr);
+                const std::size_t o = start + i - first;
+                b.samples[o * 2] += static_cast<float>(x * amp * gl);
+                b.samples[o * 2 + 1] += static_cast<float>(x * amp * gr);
             }
         }
     }
@@ -105,6 +123,8 @@ Result<Buffer> render(const Composition& c, const RenderOptions& opt) {
         for (auto& s : b.samples) s = static_cast<float>(0.98 * std::tanh(double(s)));
     return b;
 }
+
+Result<Buffer> render(const Composition& c, const RenderOptions& opt) { return renderRegion(c, opt, 0, kToEnd); }
 
 std::vector<std::uint8_t> encodeWav16(const Buffer& b) {
     std::vector<std::uint8_t> out;

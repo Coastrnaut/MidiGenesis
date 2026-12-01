@@ -2888,6 +2888,18 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Informs: MG-518
 
 
+**S543** Microsoft (2024). *Low Latency Audio (Windows drivers)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-519 research)).
+
+- Claim (Terminology; Windows audio stack; FAQ (low latency trade-offs)): Render latency is the delay from an application submitting a buffer until it is heard. Shared-mode streams default to about 10 ms engine buffers; smaller buffers lower latency but cost power and are only needed by applications that require them; glitches come from interruptions of the audio streaming path.
+- Limitations / opposing findings: Driver-level guidance; MidiGenesis preview uses Qt Multimedia shared-mode defaults and does not tune engine periods.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Separating render-ahead latency from device latency keeps the measurement honest without a device.
+- Alternatives: Claiming end-to-end latency (rejected: needs a loopback measurement on a real device, owner-pending).
+- Test: tests/unit/test_chunked_render.cpp latencyMeasuredAndMemoryBounded
+- Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
+- Informs: MG-519
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3113,7 +3125,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-435 | S510, S513 |
 | MG-436 | S510, S511, S512, S514 |
 | MG-517 | S540, S480 |
-| MG-519 | S480 |
+| MG-519 | S480, S543 |
 | MG-518 | S541, S542 |
 
 ## Excluded candidates (not counted)
