@@ -52,6 +52,9 @@ void ArrangementTimelineView::setTheme(mg::roll::Theme t) {
 
 void ArrangementTimelineView::setViewport(const mg::roll::Viewport& vp) {
     vp_ = vp;
+    autoFit_ = false;  // MG-445: an explicitly set viewport is kept on resize and rebuild (clamped only)
+    syncScrollBar();  // MG-445: a linked view's scroll bar follows programmatic viewport changes too
+    updateAccessibility();
     update();
 }
 
@@ -421,6 +424,7 @@ void ArrangementTimelineView::setView(const mg::roll::Viewport& canvasVp, bool m
     syncScrollBar();
     updateAccessibility();
     update();
+    emit viewportChanged();  // MG-445
 }
 
 void ArrangementTimelineView::syncScrollBar() {

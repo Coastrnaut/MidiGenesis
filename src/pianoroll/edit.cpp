@@ -55,11 +55,20 @@ std::size_t NoteEdit::trackCount() const {
 
 std::string NoteEdit::label() const {
     if (kind == EditKind::Timing) return "Quantize " + id(targets.size()) + (targets.size() == 1 ? " note" : " notes");
+    if (kind == EditKind::ArticulationSet) {
+        const std::size_t n = targets.size(), k = trackCount();
+        return "Set articulation of " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+    }
+    if (kind == EditKind::VelocityValues) {
+        const std::size_t n = targets.size(), k = trackCount();
+        return "Set velocity of " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+    }
     if (kind == EditKind::Create) {
         const std::size_t n = creations.size(), k = trackCount();
         return "Create " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
     }
-    const char* verb = kind == EditKind::Move ? "Move" : kind == EditKind::Resize ? "Resize" : kind == EditKind::Delete ? "Delete" : "Change velocity of";
+    const char* verb = kind == EditKind::Move ? "Move" : kind == EditKind::Resize ? "Resize" : kind == EditKind::Delete ? "Delete"
+                     : kind == EditKind::ResizeStart ? "Resize start of" : "Change velocity of";
     const std::size_t n = targets.size(), k = trackCount();
     return std::string(verb) + " " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
 }
@@ -93,8 +102,20 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
     if (e.scopeToken != scope.token())
         return fail("pianoroll.scope_changed", "the edit was made in scope '" + e.scopeToken + "' but the scope is now '" + scope.token() + "'");
     const bool noop = (e.kind == EditKind::Move && e.deltaTick == 0 && e.deltaPitch == 0) ||
-                      (e.kind == EditKind::Resize && e.deltaDuration == 0) || (e.kind == EditKind::Velocity && e.deltaVelocity == 0);
+                      (e.kind == EditKind::Resize && e.deltaDuration == 0) || (e.kind == EditKind::Velocity && e.deltaVelocity == 0) ||
+                      (e.kind == EditKind::ResizeStart && e.deltaTick == 0);
     if (noop) return fail("pianoroll.edit_noop", "the edit changes nothing");
+    if (e.kind == EditKind::VelocityValues) {  // MG-423
+        if (e.velocities.size() != e.targets.size())
+            return fail("pianoroll.edit_velocity_mismatch", "the velocity edit names " + id(e.velocities.size()) + " values for " + id(e.targets.size()) + " notes");
+        for (std::size_t i = 0; i < e.targets.size(); ++i) {
+            if (e.velocities[i].noteId != e.targets[i].noteId)
+                return fail("pianoroll.edit_velocity_mismatch", "value " + id(i) + " is for note " + id(e.velocities[i].noteId) + ", not " + id(e.targets[i].noteId));
+            if (e.velocities[i].velocity < 1 || e.velocities[i].velocity > 127)
+                return fail("pianoroll.velocity_out_of_range", "note " + id(e.targets[i].noteId) + " would get velocity " +
+                            std::to_string(e.velocities[i].velocity) + "; velocities are 1..127");
+        }
+    }
     if (e.kind == EditKind::Timing) {
         if (e.timings.size() != e.targets.size())
             return fail("pianoroll.edit_timing_mismatch", "the timing edit names " + id(e.timings.size()) + " timings for " + id(e.targets.size()) + " notes");
@@ -126,10 +147,27 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
                 ok = n.start + e.deltaTick >= 0 && n.start + e.deltaTick + n.duration <= kMaxTick && n.pitch + e.deltaPitch >= kMinPitch &&
                      n.pitch + e.deltaPitch <= kMaxPitch;
                 break;
-            case EditKind::Resize: ok = n.duration + e.deltaDuration >= 1 && n.start + n.duration + e.deltaDuration <= kMaxTick; break;
+            case EditKind::Resize:
+                if (n.duration + e.deltaDuration < 1)  // MG-421: its own code, checked before the generic range
+                    return fail("pianoroll.edit_nonpositive_length", "note " + id(n.id) + " would be " +
+                                std::to_string(n.duration + e.deltaDuration) + " ticks long; a note is at least 1 tick long");
+                ok = n.start + n.duration + e.deltaDuration <= kMaxTick;
+                break;
+            case EditKind::ResizeStart:
+                if (n.duration - e.deltaTick < 1)
+                    return fail("pianoroll.edit_nonpositive_length", "note " + id(n.id) + " would be " +
+                                std::to_string(n.duration - e.deltaTick) + " ticks long; a note is at least 1 tick long");
+                ok = n.start + e.deltaTick >= 0;
+                break;
             case EditKind::Velocity: ok = n.velocity + e.deltaVelocity >= 1 && n.velocity + e.deltaVelocity <= 127; break;
             case EditKind::Delete:
             case EditKind::Create: break;
+            case EditKind::VelocityValues:
+                if (e.velocities[std::size_t(&tg - e.targets.data())].velocity != n.velocity) anyTimingChange = true;
+                break;
+            case EditKind::ArticulationSet:
+                if (n.articulation != e.articulation) anyTimingChange = true;
+                break;
             case EditKind::Timing: {
                 const NoteTiming& tm = e.timings[std::size_t(&tg - e.targets.data())];
                 ok = tm.start >= 0 && tm.duration >= 1 && tm.start + tm.duration <= kMaxTick;
@@ -139,7 +177,8 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
         }
         if (!ok) return fail("pianoroll.edit_out_of_range", "note " + id(n.id) + " would leave the valid tick, pitch, length or velocity range");
     }
-    if (e.kind == EditKind::Timing && !anyTimingChange) return fail("pianoroll.edit_noop", "the edit changes nothing");
+    if ((e.kind == EditKind::Timing || e.kind == EditKind::VelocityValues || e.kind == EditKind::ArticulationSet) && !anyTimingChange)
+        return fail("pianoroll.edit_noop", "the edit changes nothing");
     return okStatus();
 }
 
@@ -153,6 +192,7 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
             n.duration = nn.duration;
             n.pitch = nn.pitch;
             n.velocity = nn.velocity;
+            n.articulation = nn.articulation;
             for (auto& tr : song.tracks)
                 if (tr.id == nn.trackId) {
                     tr.notes.push_back(n);
@@ -171,6 +211,8 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     for (const auto& tg : e.targets) touched.insert(tg.trackId);
     std::map<StableId, const NoteTiming*> timing;
     for (const auto& tm : e.timings) timing.emplace(tm.noteId, &tm);
+    std::map<StableId, int> velocity;
+    for (const auto& nv : e.velocities) velocity.emplace(nv.noteId, nv.velocity);
     for (auto& t : song.tracks) {
         if (!touched.count(t.id)) continue;
         if (e.kind == EditKind::Delete) {
@@ -182,6 +224,9 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
             switch (e.kind) {
                 case EditKind::Move: n.start += e.deltaTick; n.pitch += e.deltaPitch; break;
                 case EditKind::Resize: n.duration += e.deltaDuration; break;
+                case EditKind::ResizeStart: n.start += e.deltaTick; n.duration -= e.deltaTick; break;
+                case EditKind::VelocityValues: n.velocity = velocity.at(n.id); break;
+                case EditKind::ArticulationSet: n.articulation = e.articulation; break;
                 case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
                 case EditKind::Timing: n.start = timing.at(n.id)->start; n.duration = timing.at(n.id)->duration; break;
                 case EditKind::Delete:
