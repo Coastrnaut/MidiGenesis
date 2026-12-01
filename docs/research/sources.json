@@ -5977,7 +5977,8 @@
       "test": "MG-545 latency test (<=100 ms input feedback on the reference host); MG-400/MG-469 tests: long tasks show counts and per-task state and offer cancel.",
       "decision": "100 ms input feedback target; long AI work shows real task counts/states and cancel, never a fabricated ETA.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-342"
       ]
     },
     {
@@ -7787,6 +7788,54 @@
       "informs": [
         "MG-341"
       ]
+    },
+    {
+      "id": "S640",
+      "category": "api-spec",
+      "title": "QTimer Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation (doc.qt.io)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtimer.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-342 research)",
+      "claim": "A single-shot timer fires once; calling start() on a running timer stops and restarts it; the default coarse timer type may wake up early by up to 5% of the interval, and any timer can fire late when the system is busy (then timeout is emitted once).",
+      "locator": "Detailed Description; Accuracy and Timer Resolution; start(); singleShot and timerType properties",
+      "limitations": "Describes Qt's event-loop timers only; says nothing about storage. Timer wake-ups are approximate, so they cannot be the authority for when a deadline passed.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Driving the debounce from a restartable single-shot timer while the core decides due-ness from a monotonic clock makes the save time deterministic in tests and correct even when the timer wakes early.",
+      "alternatives": "A dedicated sleeping thread (rejected: the attached store is owned by the GUI thread); trusting the timer wake-up as the deadline (rejected: coarse timers may fire early).",
+      "test": "tests/core_standalone/workspace_autosave_check.cpp checkSingleEditDebounce; tests/gui/test_studio_autosave.cpp debouncedStoreAndBadge",
+      "decision": "MG-342: EditAutosave takes caller-supplied milliseconds and stores only when its deadline passed; the studio re-arms a single-shot QTimer at the deadline and re-checks on every wake-up.",
+      "informs": [
+        "MG-342"
+      ]
+    },
+    {
+      "id": "S641",
+      "category": "hci",
+      "title": "What is AutoSave? (Microsoft 365 support)",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support (support.microsoft.com)",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/office/what-is-autosave-6d6bd723-ebfd-4e40-b5f6-ae6e8088f7a5",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-342 research)",
+      "claim": "AutoSave in Word, Excel and PowerPoint saves a cloud-stored file automatically every few seconds while editing; version history adds a version at the first change and then roughly every 10 minutes; the page describes the on/off switch but no saved/saving status indicator.",
+      "locator": "What is AutoSave?; How often does it save / version history notes; Why is AutoSave disabled?",
+      "limitations": "Product help page for cloud-stored documents; no usability evidence about how users perceive save status; the 'few seconds' interval is not specified exactly.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Saving finished edits within seconds without a Save command is an established expectation, and separating frequent saves from coarser history versions keeps history useful; an explicit status badge fills the indicator gap the page leaves open.",
+      "alternatives": "Manual save only (rejected: section 5 item 4 requires automatic commit); a version per keystroke (rejected: floods history).",
+      "test": "tests/core_standalone/workspace_autosave_check.cpp checkBurstAndMaxDelay and badge oracle",
+      "decision": "MG-342: completed edits are stored after a 500 ms pause (2 s cap), bursts coalesce into one version, and the badge always states clean / unsaved / saving / saved (version N) / failed.",
+      "informs": [
+        "MG-342"
+      ]
     }
   ],
   "feature_map": {
@@ -9512,6 +9561,13 @@
       "sources": [
         "S556",
         "S557"
+      ]
+    },
+    "MG-342": {
+      "sources": [
+        "S640",
+        "S641",
+        "S463"
       ]
     }
   },

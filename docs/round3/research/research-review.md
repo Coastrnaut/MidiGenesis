@@ -230,6 +230,8 @@ them to be non-empty.
 | S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
 | S556 | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempo... | official page | 2026-11-30 | MG-340, MG-341 |
 | S557 | Streaming messages (Claude API documentation) | official page | 2026-11-30 | MG-341 |
+| S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342 |
+| S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
 
 ## URL equivalences
 

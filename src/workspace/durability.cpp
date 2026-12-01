@@ -126,6 +126,13 @@ void SaveTracker::failed(const Error& error) {
     ++view_.failures;
 }
 
+void SaveTracker::discardPending() {
+    std::lock_guard g(mutex_);
+    view_.saving = false;
+    if (view_.state == SaveState::Failed) return;
+    view_.state = view_.commits > 0 ? SaveState::Saved : SaveState::Clean;
+}
+
 SaveView SaveTracker::view() const {
     std::lock_guard g(mutex_);
     return view_;
