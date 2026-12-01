@@ -168,7 +168,7 @@ them to be non-empty.
 | S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
-| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519 |
+| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519, MG-526 |
 | S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513 |
 | S482 | FluidSynth API reference: MIDI Channel Messages | official page | 2026-11-30 | MG-514, MG-515 |
 | S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |

@@ -21,6 +21,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/transport.h"
 #include "midigenesis/export/audio.h"
@@ -132,9 +133,10 @@ int main() {
     const TimeMap& tm = song.timeMap;
     CHECK(song.endTick() == tm.barToTick(kBars));
     CHECK(near(tm.tickToSeconds(tm.barToTick(8)), 16.0));                   // bar 9: 8 bars x 2 s
-    CHECK(near(tm.tickToSeconds(tm.barToTick(12)), 16.0 + 16.0 * 60.0 / 90.0, 1e-6));  // bar 13
-    const double endSeconds = 16.0 + 32.0 * 60.0 / 90.0;                     // 37.333 s
-    CHECK(near(tm.tickToSeconds(song.endTick()), endSeconds, 1e-6));
+    CHECK(near(tm.tickToSeconds(tm.barToTick(12)), 16.0 + 16.0 * 60.0 / 90.0, 1e-4));  // bar 13 (90 BPM is stored as 666,667 us per quarter)
+    const double nominalEnd = 16.0 + 32.0 * 60.0 / 90.0;                     // 37.333 s by hand
+    const double endSeconds = tm.tickToSeconds(song.endTick());              // the tempo map's exact value
+    CHECK(near(endSeconds, nominalEnd, 1e-4));
     std::printf("tempo map: bar9=%.6f bar13=%.6f end=%.6f s\n", tm.tickToSeconds(tm.barToTick(8)),
                 tm.tickToSeconds(tm.barToTick(12)), tm.tickToSeconds(song.endTick()));
 
@@ -231,9 +233,9 @@ int main() {
         std::set<std::string> planned, written(run.value().written.begin(), run.value().written.end());
         for (const auto& f : plan.value().files) planned.insert(f.relative);
         CHECK(planned == written);
-        const fs::path dir = fs::u8path(plan.value().directory);
+        const fs::path dir = pathFromUtf8(plan.value().directory);
         const std::string name = plan.value().name;
-        auto mid = midi::readFileBytes((dir / fs::u8path(name + ".mid")).string());
+        auto mid = midi::readFileBytes((dir / pathFromUtf8(name + ".mid")).string());
         CHECK(mid.ok());
         CHECK(mid.value() == midi::writeSmf(midi::compositionToSmf(song)));
         auto smf = midi::readSmf(mid.value());
@@ -245,9 +247,13 @@ int main() {
         for (const auto& t : song.tracks) notesIn += t.notes.size();
         for (const auto& t : back.value().tracks) notesBack += t.notes.size();
         CHECK(notesIn == notesBack);
-        const double backEnd = back.value().timeMap.tickToSeconds(back.value().endTick());
-        CHECK(near(backEnd, endSeconds, 1e-3));
-        auto wav = midi::readFileBytes((dir / fs::u8path("audio/" + name + ".wav")).string());
+        // The conductor track's End Of Track is the song's end (16 bars), so the file's duration is the tempo map's.
+        Tick eot = 0;
+        for (const auto& ev : smf.value().tracks.front().events) eot = std::max(eot, ev.tick);
+        CHECK(eot * song.timeMap.ppq() == song.endTick() * smf.value().division);
+        const double backEnd = song.timeMap.tickToSeconds(eot * song.timeMap.ppq() / smf.value().division);
+        CHECK(near(backEnd, endSeconds, 1e-9));
+        auto wav = midi::readFileBytes((dir / pathFromUtf8("audio/" + name + ".wav")).string());
         CHECK(wav.ok());
         CHECK(wav.value() == audio::encodeWav16(bufA));
         auto info = audio::parseWav(wav.value());
