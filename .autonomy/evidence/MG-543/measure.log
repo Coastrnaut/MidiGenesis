@@ -1,0 +1,7 @@
+﻿# MG-543 stress_fixture_tool measure --reps 5, Release, 2026-12-01T03:24:36.4116815-05:00, source 16877c89 + MG-543 working tree
+host: Intel(R) Core(TM) i9-14900K, 32 hardware threads, optimized build, CPU load before 0.50
+song160        7000 notes: creation n=5 p50 0.6 ms, max 0.7 ms; note storage 0.5 MiB (72 bytes/note); process peak working set 4.9 MiB; fingerprint 88ba3e636330fbe235cf6ad1e3b6442252686ae97e29e44cdcaa871a5d55228b
+notes100k    100000 notes: creation n=5 p50 9.0 ms, max 9.3 ms; note storage 6.9 MiB (72 bytes/note); process peak working set 14.4 MiB; fingerprint d5a4f255fde946539568361b0d89ff012d6e684f5962065443c25354591d4394
+notes1m     1000000 notes: creation n=5 p50 146.8 ms, max 173.2 ms; note storage 68.7 MiB (72 bytes/note); process peak working set 106.1 MiB; fingerprint 484323dc2241ea0ff0b97124892341b441b82f90f2612a5cc30e997265ef6fd7
+CPU load after 0.73
+stress_fixture_tool: measure done

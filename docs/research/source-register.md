@@ -4015,6 +4015,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
 - Informs: MG-542
 
+**S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
+
+- Claim (Identification and description; Relationship to other formats (MIDI_SD)): The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.
+- Method: Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).
+- Limitations / opposing findings: Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.
+- Alternatives: Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).
+- Test: core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write
+- Decision: MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.
+- Informs: MG-543
+
+**S753** Melissa E. O'Neill (2014). *PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation*. Harvey Mudd College technical report HMC-CS-2014-0905. DOI none; <https://www.pcg-random.org/paper.html>. Accessed 2026-12-01; verification: publisher page (One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.)
+
+- Claim (Paper page: description and errata note): PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.
+- Method: Technical report proposing a generator family with empirical statistical testing.
+- Limitations / opposing findings: Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.
+- Alternatives: PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.
+- Test: core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)
+- Decision: MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.
+- Informs: MG-543
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
