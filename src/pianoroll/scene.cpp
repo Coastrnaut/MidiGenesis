@@ -15,11 +15,14 @@ bool itemLess(const NoteItem& a, const NoteItem& b) {
 }  // namespace
 
 void IntervalIndex::build(const std::vector<NoteItem>& items) {
-    blockMaxEnd_.assign((items.size() + kBlock - 1) / kBlock, 0);
+    bands_.assign((kMaxPitch + 1) / kBandPitches, Band{});
     maxDuration_ = 0;
     for (std::size_t i = 0; i < items.size(); ++i) {
-        auto& m = blockMaxEnd_[i / kBlock];
-        m = std::max(m, items[i].end());
+        Band& b = bands_[std::size_t(items[i].pitch / kBandPitches)];
+        if (b.idx.size() % kBlock == 0) b.blockMaxEnd.push_back(0);
+        b.idx.push_back(std::uint32_t(i));
+        b.blockMaxEnd.back() = std::max(b.blockMaxEnd.back(), items[i].end());
+        b.maxDuration = std::max(b.maxDuration, items[i].duration);
         maxDuration_ = std::max(maxDuration_, items[i].duration);
     }
 }
@@ -27,29 +30,39 @@ void IntervalIndex::build(const std::vector<NoteItem>& items) {
 void IntervalIndex::query(const std::vector<NoteItem>& items, TickRange r, PitchRange p,
                           std::vector<std::uint32_t>& out, std::size_t* examined) const {
     std::size_t ex = 0;
-    if (!r.empty() && !items.empty() && p.low <= p.high) {
-        // Candidates: start < r.end (upper bound) and start > r.begin - maxDuration (an item starting earlier
-        // cannot reach r.begin). Blocks whose maximum end does not pass r.begin are skipped whole.
-        auto hiIt = std::lower_bound(items.begin(), items.end(), r.end,
-                                     [](const NoteItem& n, Tick t) { return n.start < t; });
-        const std::size_t hi = std::size_t(hiIt - items.begin());
-        const Tick lowStart = r.begin - maxDuration_;
-        auto loIt = std::upper_bound(items.begin(), hiIt, lowStart,
-                                     [](Tick t, const NoteItem& n) { return t < n.start; });
-        std::size_t i = std::size_t(loIt - items.begin());
-        while (i < hi) {
-            const std::size_t b = i / kBlock;
-            const std::size_t blockEnd = std::min(hi, (b + 1) * kBlock);
-            if (blockMaxEnd_[b] <= r.begin) {
-                i = blockEnd;
-                continue;
+    if (!r.empty() && !items.empty() && p.low <= p.high && !bands_.empty()) {
+        const std::size_t first = out.size();
+        const int b0 = std::max(p.low, kMinPitch) / kBandPitches, b1 = std::min(p.high, kMaxPitch) / kBandPitches;
+        int contributing = 0;
+        for (int bi = b0; bi <= b1; ++bi) {
+            const Band& band = bands_[std::size_t(bi)];
+            if (band.idx.empty()) continue;
+            // Candidates: start < r.end and start > r.begin - longest note of the band (an item starting earlier
+            // cannot reach r.begin). Blocks whose maximum end does not pass r.begin are skipped whole.
+            auto hiIt = std::lower_bound(band.idx.begin(), band.idx.end(), r.end,
+                                         [&items](std::uint32_t k, Tick t) { return items[k].start < t; });
+            const std::size_t hi = std::size_t(hiIt - band.idx.begin());
+            const Tick lowStart = r.begin - band.maxDuration;
+            auto loIt = std::upper_bound(band.idx.begin(), hiIt, lowStart,
+                                         [&items](Tick t, std::uint32_t k) { return t < items[k].start; });
+            std::size_t i = std::size_t(loIt - band.idx.begin());
+            const std::size_t before = out.size();
+            while (i < hi) {
+                const std::size_t b = i / kBlock;
+                const std::size_t blockEnd = std::min(hi, (b + 1) * kBlock);
+                if (band.blockMaxEnd[b] <= r.begin) {
+                    i = blockEnd;
+                    continue;
+                }
+                for (; i < blockEnd; ++i) {
+                    ++ex;
+                    const NoteItem& n = items[band.idx[i]];
+                    if (n.end() > r.begin && n.pitch >= p.low && n.pitch <= p.high) out.push_back(band.idx[i]);
+                }
             }
-            for (; i < blockEnd; ++i) {
-                ++ex;
-                const NoteItem& n = items[i];
-                if (n.end() > r.begin && n.pitch >= p.low && n.pitch <= p.high) out.push_back(std::uint32_t(i));
-            }
+            contributing += out.size() > before ? 1 : 0;
         }
+        if (contributing > 1) std::sort(out.begin() + std::ptrdiff_t(first), out.end());  // ascending = draw order
     }
     if (examined) *examined = ex;
 }
@@ -86,6 +99,14 @@ Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) {
         s.noteCount_ += ti.items.size();
         s.tracks_.push_back(std::move(ti));
     }
+    // MG-430: O(1) identity lookups (built after validation below would not change their content).
+    s.trackIndex_.reserve(s.tracks_.size());
+    s.noteIndex_.reserve(s.noteCount_);
+    for (std::size_t t = 0; t < s.tracks_.size(); ++t) {
+        s.trackIndex_.emplace(s.tracks_[t].trackId, std::uint32_t(t));
+        for (std::size_t i = 0; i < s.tracks_[t].items.size(); ++i)
+            s.noteIndex_.emplace(s.tracks_[t].items[i].noteId, NoteLoc{std::uint32_t(t), std::uint32_t(i)});
+    }
     std::sort(trackIds.begin(), trackIds.end());
     if (auto d = std::adjacent_find(trackIds.begin(), trackIds.end()); d != trackIds.end())
         return Result<Scene>::fail("pianoroll.duplicate_track_id", "track id " + std::to_string(*d) + " appears twice");
@@ -96,16 +117,13 @@ Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) {
 }
 
 const TrackItems* Scene::track(StableId trackId) const {
-    for (const auto& t : tracks_)
-        if (t.trackId == trackId) return &t;
-    return nullptr;
+    const auto it = trackIndex_.find(trackId);
+    return it == trackIndex_.end() ? nullptr : &tracks_[it->second];
 }
 
 const NoteItem* Scene::findNote(StableId noteId) const {
-    for (const auto& t : tracks_)
-        for (const auto& n : t.items)
-            if (n.noteId == noteId) return &n;
-    return nullptr;
+    const auto it = noteIndex_.find(noteId);
+    return it == noteIndex_.end() ? nullptr : &tracks_[it->second.track].items[it->second.index];
 }
 
 }  // namespace mg::roll

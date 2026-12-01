@@ -1,0 +1,177 @@
+# MG-430 verification 2026-12-01T06:33:46Z base commit e8db99e3 plus the MG-430 working tree
+# host: Intel(R) Core(TM) i9-14900K, Windows 10.0.26300.0
+# Release build: cmake --build --preset windows-msvc-release -j 16 (MSVC /W4 /WX, 0 errors)
+## Release targeted ctest -R "pianoroll|layered_roll|roll_render_bench|velocity_lane|expression_lane|key_audition"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc
+      Start 605: core.pianoroll_stress
+      Start 580: core.pianoroll_viewport
+      Start 581: core.pianoroll_layers
+      Start 317: test_expression_lane
+      Start 582: core.pianoroll_palette
+      Start 328: test_layered_roll_clipboard
+      Start 583: core.pianoroll_palette_oracle
+      Start 586: core.pianoroll_focus
+      Start 329: test_layered_roll_create
+      Start 587: core.pianoroll_multiedit
+      Start 331: test_layered_roll_focus
+      Start 588: core.pianoroll_overlap
+      Start 579: core.pianoroll_scene
+      Start 335: test_layered_roll_multiedit
+      Start 337: test_layered_roll_overlap
+      Start 332: test_layered_roll_guides
+ 1/52 Test #317: test_expression_lane ....................   Passed    0.09 sec
+ 2/52 Test #328: test_layered_roll_clipboard .............   Passed    0.08 sec
+      Start 585: core.pianoroll_ghosts
+      Start 591: core.pianoroll_snap
+ 3/52 Test #582: core.pianoroll_palette ..................   Passed    0.11 sec
+ 4/52 Test #581: core.pianoroll_layers ...................   Passed    0.12 sec
+ 5/52 Test #588: core.pianoroll_overlap ..................   Passed    0.05 sec
+ 6/52 Test #580: core.pianoroll_viewport .................   Passed    0.13 sec
+ 7/52 Test #329: test_layered_roll_create ................   Passed    0.07 sec
+      Start 343: test_layered_roll_stress
+      Start 590: core.pianoroll_keyboard_oracle
+      Start 333: test_layered_roll_keyboard
+      Start 600: core.pianoroll_drums
+      Start 601: core.pianoroll_drums_oracle
+ 8/52 Test #331: test_layered_roll_focus .................   Passed    0.11 sec
+ 9/52 Test #337: test_layered_roll_overlap ...............   Passed    0.08 sec
+10/52 Test #335: test_layered_roll_multiedit .............   Passed    0.09 sec
+      Start 359: test_velocity_lane
+      Start 602: core.pianoroll_proposal
+      Start 592: core.pianoroll_navigation
+11/52 Test #586: core.pianoroll_focus ....................   Passed    0.17 sec
+12/52 Test #332: test_layered_roll_guides ................   Passed    0.11 sec
+      Start 603: core.pianoroll_playhead
+      Start 606: perf.roll_render_bench_smoke
+13/52 Test #585: core.pianoroll_ghosts ...................   Passed    0.12 sec
+      Start 593: core.pianoroll_selection
+14/52 Test #592: core.pianoroll_navigation ...............   Passed    0.05 sec
+      Start 340: test_layered_roll_raster
+15/52 Test #591: core.pianoroll_snap .....................   Passed    0.14 sec
+      Start 594: core.pianoroll_create
+16/52 Test #333: test_layered_roll_keyboard ..............   Passed    0.11 sec
+      Start 342: test_layered_roll_snap
+17/52 Test #603: core.pianoroll_playhead .................   Passed    0.07 sec
+      Start 604: core.pianoroll_backend
+18/52 Test #600: core.pianoroll_drums ....................   Passed    0.12 sec
+      Start 599: core.pianoroll_guides
+19/52 Test #359: test_velocity_lane ......................   Passed    0.13 sec
+20/52 Test #594: core.pianoroll_create ...................   Passed    0.05 sec
+      Start 595: core.pianoroll_move
+      Start 584: core.pianoroll_multitrack
+21/52 Test #604: core.pianoroll_backend ..................   Passed    0.07 sec
+      Start 326: test_layered_roll_accel
+22/52 Test #590: core.pianoroll_keyboard_oracle ..........   Passed    0.22 sec
+      Start 596: core.pianoroll_clipboard
+23/52 Test #606: perf.roll_render_bench_smoke ............   Passed    0.15 sec
+      Start 589: core.pianoroll_keyboard
+24/52 Test #340: test_layered_roll_raster ................   Passed    0.14 sec
+      Start 339: test_layered_roll_proposal
+25/52 Test #583: core.pianoroll_palette_oracle ...........   Passed    0.37 sec
+26/52 Test #601: core.pianoroll_drums_oracle .............   Passed    0.24 sec
+      Start 598: core.pianoroll_expression
+      Start 597: core.pianoroll_velocity
+27/52 Test #342: test_layered_roll_snap ..................   Passed    0.18 sec
+      Start 330: test_layered_roll_drums
+28/52 Test #579: core.pianoroll_scene ....................   Passed    0.41 sec
+29/52 Test #587: core.pianoroll_multiedit ................   Passed    0.43 sec
+30/52 Test #589: core.pianoroll_keyboard .................   Passed    0.12 sec
+      Start 338: test_layered_roll_playhead
+      Start 341: test_layered_roll_selection
+      Start 336: test_layered_roll_navigation
+31/52 Test #584: core.pianoroll_multitrack ...............   Passed    0.21 sec
+32/52 Test #593: core.pianoroll_selection ................   Passed    0.30 sec
+33/52 Test #326: test_layered_roll_accel .................   Passed    0.17 sec
+34/52 Test #343: test_layered_roll_stress ................   Passed    0.40 sec
+      Start 334: test_layered_roll_move
+      Start 363: test_layered_roll_navigation_scale200
+      Start 362: test_layered_roll_navigation_scale150
+      Start 361: test_layered_roll_navigation_scale125
+35/52 Test #595: core.pianoroll_move .....................   Passed    0.24 sec
+36/52 Test #339: test_layered_roll_proposal ..............   Passed    0.21 sec
+37/52 Test #596: core.pianoroll_clipboard ................   Passed    0.25 sec
+38/52 Test #341: test_layered_roll_selection .............   Passed    0.16 sec
+39/52 Test #363: test_layered_roll_navigation_scale200 ...   Passed    0.12 sec
+40/52 Test #361: test_layered_roll_navigation_scale125 ...   Passed    0.12 sec
+41/52 Test #597: core.pianoroll_velocity .................   Passed    0.25 sec
+42/52 Test #362: test_layered_roll_navigation_scale150 ...   Passed    0.14 sec
+43/52 Test #330: test_layered_roll_drums .................   Passed    0.24 sec
+44/52 Test #334: test_layered_roll_move ..................   Passed    0.18 sec
+45/52 Test #598: core.pianoroll_expression ...............   Passed    0.32 sec
+46/52 Test #336: test_layered_roll_navigation ............   Passed    0.21 sec
+47/52 Test #338: test_layered_roll_playhead ..............   Passed    0.28 sec
+48/52 Test #599: core.pianoroll_guides ...................   Passed    0.52 sec
+49/52 Test #602: core.pianoroll_proposal .................   Passed    1.27 sec
+50/52 Test #605: core.pianoroll_stress ...................   Passed   12.43 sec
+      Start 323: test_key_audition
+51/52 Test #323: test_key_audition .......................   Passed    0.74 sec
+      Start 327: test_layered_roll_audition_bridge
+52/52 Test #327: test_layered_roll_audition_bridge .......   Passed    0.33 sec
+
+100% tests passed out of 52
+
+Total Test time (real) =  13.56 sec
+## Qt-free core (windows-msvc-core-debug) ctest -R "pianoroll"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc-core
+      Start 312: core.pianoroll_guides
+      Start 300: core.pianoroll_multiedit
+      Start 315: core.pianoroll_proposal
+      Start 311: core.pianoroll_expression
+      Start 297: core.pianoroll_multitrack
+      Start 306: core.pianoroll_selection
+      Start 310: core.pianoroll_velocity
+      Start 313: core.pianoroll_drums
+      Start 309: core.pianoroll_clipboard
+      Start 292: core.pianoroll_scene
+      Start 298: core.pianoroll_ghosts
+      Start 308: core.pianoroll_move
+      Start 293: core.pianoroll_viewport
+      Start 304: core.pianoroll_snap
+      Start 296: core.pianoroll_palette_oracle
+      Start 294: core.pianoroll_layers
+ 1/27 Test #296: core.pianoroll_palette_oracle ....   Passed    0.37 sec
+      Start 299: core.pianoroll_focus
+ 2/27 Test #294: core.pianoroll_layers ............   Passed    0.53 sec
+      Start 302: core.pianoroll_keyboard
+ 3/27 Test #304: core.pianoroll_snap ..............   Passed    0.72 sec
+      Start 307: core.pianoroll_create
+ 4/27 Test #302: core.pianoroll_keyboard ..........   Passed    0.32 sec
+      Start 301: core.pianoroll_overlap
+ 5/27 Test #307: core.pianoroll_create ............   Passed    0.24 sec
+      Start 295: core.pianoroll_palette
+ 6/27 Test #293: core.pianoroll_viewport ..........   Passed    1.18 sec
+      Start 314: core.pianoroll_drums_oracle
+ 7/27 Test #295: core.pianoroll_palette ...........   Passed    0.23 sec
+      Start 303: core.pianoroll_keyboard_oracle
+ 8/27 Test #301: core.pianoroll_overlap ...........   Passed    0.32 sec
+      Start 305: core.pianoroll_navigation
+ 9/27 Test #314: core.pianoroll_drums_oracle ......   Passed    0.28 sec
+      Start 316: core.pianoroll_playhead
+10/27 Test #299: core.pianoroll_focus .............   Passed    1.09 sec
+      Start 317: core.pianoroll_backend
+11/27 Test #305: core.pianoroll_navigation ........   Passed    0.34 sec
+      Start 318: core.pianoroll_stress
+12/27 Test #316: core.pianoroll_playhead ..........   Passed    0.31 sec
+13/27 Test #303: core.pianoroll_keyboard_oracle ...   Passed    0.53 sec
+14/27 Test #317: core.pianoroll_backend ...........   Passed    0.19 sec
+15/27 Test #292: core.pianoroll_scene .............   Passed    2.27 sec
+16/27 Test #313: core.pianoroll_drums .............   Passed    2.46 sec
+17/27 Test #298: core.pianoroll_ghosts ............   Passed    2.49 sec
+18/27 Test #310: core.pianoroll_velocity ..........   Passed    3.15 sec
+19/27 Test #309: core.pianoroll_clipboard .........   Passed    3.07 sec
+20/27 Test #308: core.pianoroll_move ..............   Passed    3.06 sec
+21/27 Test #306: core.pianoroll_selection .........   Passed    3.96 sec
+22/27 Test #297: core.pianoroll_multitrack ........   Passed    4.10 sec
+23/27 Test #311: core.pianoroll_expression ........   Passed    4.68 sec
+24/27 Test #300: core.pianoroll_multiedit .........   Passed    5.39 sec
+25/27 Test #315: core.pianoroll_proposal ..........   Passed    5.79 sec
+26/27 Test #312: core.pianoroll_guides ............   Passed   13.02 sec
+27/27 Test #318: core.pianoroll_stress ............   Passed   99.73 sec
+
+100% tests passed out of 27
+
+Total Test time (real) = 102.17 sec
+## research checks
+OK: 363 sources, 165/165 features covered (140 by source, 25 by rationale)
+research review: 228 verified Round 3 sources (196 distinct URLs, >=40), 9 co-creation studies (>=5), 13/13 plan sources, 69 decisions mapped, 16 review findings, 0 defects
+## note: Design-target comparison (AutoCreator section 7; targets, not claims): 100k-note p95 visible rendering <= 16.7 ms on a documented reference host. This host (i9-14900K, remote session, shared with other builds) has no designated reference status. Frame preparation p95 1.35 ms (core, 100k fixture); full raster paint of a dense 1200x600 view (roll_render_bench, 100k random notes) p95 23.6 ms and 44.8 ms in two runs: the 16.7 ms target is MISSED for that dense full-frame paint on this host; widget grabs of the stress-fixture view p95 4.6 ms (native) and 12.7 ms (earlier run). Hit test p95 10.7 us (<= 100 ms input feedback target met for hit testing). Raw numbers: stress.log.

@@ -3673,6 +3673,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-429: OpenGL below 2.0 -> gl_too_old; software renderers -> software_renderer for Auto; On may still choose them explicitly.
 - Informs: MG-429
 
+**S668** The Qt Company (living document (Qt 6 documentation, current)). *QPainter Class (Qt 6): Performance section*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qpainter.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-430 research); the Performance section was read (the same class page is registered elsewhere for other sections).)
+
+- Claim (QPainter class reference, section Performance (Raster engine; list of fast operations; caching advice)): The raster (software) engine is the default for widgets and is fastest with premultiplied ARGB32 or RGB32 images; Qt guarantees fast paths for simple transforms, solid and two-colour gradient rectangle fills, rectangular clipping and source/source-over composition, recommends benchmarking other operations on the target, and notes that expensive results can be cached.
+- Method: Toolkit API reference.
+- Limitations / opposing findings: Lists guaranteed-fast operations only; does not quantify costs of patterns, antialiasing or text.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Batching solid rectangles per style, culling to the view and caching the note-independent background/grid keep the raster path within frame budgets for large scores.
+- Alternatives: Pixmap cache of the grid (raster-only, breaks command equality with the GL path); per-note items (unbounded objects).
+- Test: core.pianoroll_stress (brute-force equality, examined fraction, cache equivalence); roll_render_bench (measured raster paint)
+- Decision: MG-430: bounded GridCache (16 entries, LRU) of the background and grid commands; frame preparation and raster paint are measured on this host and compared to the design targets, not assumed.
+- Informs: MG-430
+
+**S669** Alexander V. Alekseyenko, Christopher J. Lee (2007). *Nested Containment List (NCList): a new algorithm for accelerating interval query of genome alignment and interval databases*. Bioinformatics 23(11), 1386-1393. DOI 10.1093/bioinformatics/btl647; <https://doi.org/10.1093/bioinformatics/btl647>. Accessed 2026-12-01; verification: abstract (Read-only fetch of the publisher article page on 2026-12-01 (MG-430 research); abstract and citation read, full text not read.)
+
+- Claim (Abstract (method, complexity claim, comparison)): Storing intervals sorted by start in nested sublists makes the intervals overlapping a query contiguous so a scan can stop at the first non-overlapping one; the authors report O(n + log N) query time and large speedups over binning and R-tree indexing for genome interval databases.
+- Method: Algorithm paper with benchmarks on genome databases.
+- Limitations / opposing findings: Genomics workloads, not music; interval trees are only related work there; this project uses a simpler static start-sorted index with block summaries and pitch bands, not NCList itself.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A start-sorted static index bounded by the longest interval (here per pitch band) gives output-sensitive range queries without per-node pointers, adequate for an immutable scene rebuilt per song change.
+- Alternatives: Centred interval tree; NCList; R-tree; uniform binning.
+- Test: core.pianoroll_stress (examined <= 6% of notes and <= 2x the notes found per view; equality with brute force); core.pianoroll_scene (index oracle)
+- Decision: MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.
+- Informs: MG-430
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3942,6 +3966,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-427 | S662, S663 |
 | MG-428 | S664, S665 |
 | MG-429 | S666, S667 |
+| MG-430 | S668, S669 |
 
 ## Excluded candidates (not counted)
 
