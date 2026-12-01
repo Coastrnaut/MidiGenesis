@@ -1,0 +1,74 @@
+#pragma once
+// In-app role tools (MG-361, owner amendment 2026-12-01). Contract: specs/361-mg-361-role-context/contracts/role-context.md.
+// Offers a role's curated tool set (orch::roleToolSets) to Claude or a local Qwen model as strict client tools for the
+// MG-174 tool loop, on the in-app registry (built-in tools plus the MG-331 song-workspace tools). Admission is decided
+// from the registry's own metadata (side-effect class and capabilities, never free-text annotations: S585): read =
+// read-only with score.read; analyze = read-only with catalog.read or mgl.read; propose = candidate-write with only
+// candidate.write and on the propose allow-list (song.propose, which stores a candidate on a new draft branch).
+// Project mutation, export, audit, workspace-session tools and every tool that needs a file-workspace session or
+// project id are inadmissible; the registry itself has no shell, process, file or network tools. Offered schemas are a
+// strict projection of the registry schema (S582, S583): unsupported keywords dropped, additionalProperties false on
+// every object, only the listed optional parameters kept, nested optional properties dropped, no identity, path,
+// session or project fields. Handlers bind the song workspace themselves, validate against the full registry schema,
+// record every successful propose call as a staged proposal and refuse to continue when the main branch head changed.
+// Toolservice layer: no Qt, no sockets, no process launches.
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::mcp {
+
+// builtinRegistry() plus registerSongWorkspaceTools().
+ToolRegistry inAppRegistry();
+
+enum class ToolAdmission { Read, Analyze, Propose, Inadmissible };
+std::string_view toolAdmissionName(ToolAdmission a);  // read | analyze | propose | inadmissible
+ToolAdmission classifyTool(const ToolSpec& spec);
+
+// "song.read" -> "song_read" (provider names allow [A-Za-z0-9_-]{1,64}).
+std::string providerToolName(std::string_view mcpName);
+
+// Strict projection of an input schema keeping the required properties and the listed optional ones. Error
+// mcp.roletools.optional when a listed optional parameter is not an optional property of the schema.
+Result<Json> strictProjection(const Json& inputSchema, const std::vector<std::string>& optional);
+
+struct RoleToolIssue {
+    std::string role, tool;
+    std::string code;  // unknown | class | inadmissible | optional | name | limits | schema | identity
+    std::string message;
+};
+// Validates every set against the registry: names exist, declared class equals the registry class, admissible,
+// listed optional parameters exist, provider names unique and valid, projected schemas pass ai::checkProviderSchema
+// and carry no identity/path/session/project property, and per role at most 20 strict tools, 24 optional parameters
+// and 16 union-typed parameters (S582). Also reports orch::roleToolSetProblems. Empty = valid.
+std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry,
+                                                const std::vector<orch::RoleToolSet>& sets = orch::roleToolSets());
+
+struct StagedProposal {
+    std::string tool;               // MCP name
+    std::string candidateRevision;  // rev_...
+    std::string candidateBranch;    // draft branch name
+    std::string candidateHash;
+    std::string baseToken;          // revision token the proposal was prepared against
+};
+
+struct RoleToolRun {
+    std::vector<StagedProposal> proposals;
+    std::vector<std::string> calls;  // MCP names in call order (executed handlers)
+    std::string mainToken;           // main head token when the tools were built
+    bool mainChanged = false;
+};
+
+// The role's tools as strict client tools bound to `song`. The registry, `song` and `run` must outlive the tools.
+// Errors: mcp.roletools.role (unknown role), mcp.roletools.invalid (validation issues for this role).
+Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
+                                                         RoleToolRun& run);
+
+}  // namespace mg::mcp
