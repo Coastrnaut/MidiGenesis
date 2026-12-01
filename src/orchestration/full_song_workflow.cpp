@@ -341,7 +341,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 job.kind = JobKind::Generation;
                 job.scope = windowScope(reference, w);
                 job.mock = report.mock;
-                if (options.variant == WorkflowVariant::Offline) {
+                if (options.variant == WorkflowVariant::Offline || (options.providerWindows && !options.providerWindows(w))) {
                     job.providerProfile = "offline";
                     job.model = "native";
                     job.work = [&reference, w](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
