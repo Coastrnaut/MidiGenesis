@@ -71,7 +71,7 @@ The window is divided into regions (MG-528). Tab and Shift+Tab move through the 
 |---|---|---|
 | 1 | `dockTracks` | Tracks |
 | 2 | `timeline` | Arrangement timeline |
-| 3 | `pianoRoll` | Piano roll |
+| 3 | `pianoRollArea` | Piano keyboard strip (MG-520) and piano roll |
 | 4 | `dockChords` | Chords |
 | 5 | `dockLibrary` | Front panel of the right stack (Library by default) |
 | 6 | `dockJobs` | Front panel of the bottom stack (Jobs by default) |

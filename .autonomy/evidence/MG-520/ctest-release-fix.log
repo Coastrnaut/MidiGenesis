@@ -1,0 +1,52 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 286: test_focus_traversal
+ 1/19 Test #286: test_focus_traversal .............   Passed    1.95 sec
+      Start 310: ux.usability_baseline
+ 2/19 Test #310: ux.usability_baseline ............   Passed   27.38 sec
+      Start 367: ux.capability_map_negative
+      Start 371: ux.wireframes_negative
+      Start 369: ux.glossary_negative
+      Start 375: ux.trust_language_negative
+      Start 336: ux.task_analysis_negative
+      Start 272: test_studio_prefs
+      Start 308: ux.inventory_negative
+      Start 366: ux.capability_map
+      Start 368: ux.glossary
+      Start 335: ux.task_analysis
+      Start 370: ux.wireframes
+      Start 374: ux.trust_language
+      Start 376: ux.usability_baseline_negative
+ 3/19 Test #272: test_studio_prefs ................   Passed    0.05 sec
+ 4/19 Test #335: ux.task_analysis .................   Passed    0.11 sec
+ 5/19 Test #368: ux.glossary ......................   Passed    0.13 sec
+ 6/19 Test #374: ux.trust_language ................   Passed    0.13 sec
+ 7/19 Test #370: ux.wireframes ....................   Passed    0.14 sec
+ 8/19 Test #366: ux.capability_map ................   Passed    0.16 sec
+ 9/19 Test #308: ux.inventory_negative ............   Passed    0.21 sec
+10/19 Test #376: ux.usability_baseline_negative ...   Passed    0.36 sec
+11/19 Test #336: ux.task_analysis_negative ........   Passed    1.08 sec
+12/19 Test #375: ux.trust_language_negative .......   Passed    2.51 sec
+13/19 Test #369: ux.glossary_negative .............   Passed    2.62 sec
+14/19 Test #371: ux.wireframes_negative ...........   Passed    3.77 sec
+15/19 Test #367: ux.capability_map_negative .......   Passed    5.23 sec
+      Start 309: ux.inventory_drift
+16/19 Test #309: ux.inventory_drift ...............***Failed    1.26 sec
+DRIFT changed control:central/pianoKeyboard
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering
+FAIL: 3 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+
+      Start 303: test_studio
+17/19 Test #303: test_studio ......................   Passed    2.80 sec
+      Start 290: test_key_audition
+18/19 Test #290: test_key_audition ................   Passed    0.91 sec
+      Start 281: test_accessible_naming
+19/19 Test #281: test_accessible_naming ...........   Passed    0.76 sec
+
+95% tests passed, 1 tests failed out of 19
+
+Total Test time (real) =  40.57 sec
+
+The following tests FAILED:
+	309 - ux.inventory_drift (Failed)
+Errors while running CTest

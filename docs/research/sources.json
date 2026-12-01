@@ -2980,7 +2980,8 @@
       "decision": "Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.",
       "informs": [
         "MG-295",
-        "MG-515"
+        "MG-515",
+        "MG-520"
       ]
     },
     {
@@ -3127,7 +3128,8 @@
       "provenance_license": "Read only; no Qt documentation text copied beyond short identifiers.",
       "decision": "Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.",
       "informs": [
-        "MG-302"
+        "MG-302",
+        "MG-520"
       ]
     },
     {
@@ -8533,6 +8535,12 @@
       "sources": [
         "S541",
         "S542"
+      ]
+    },
+    "MG-520": {
+      "sources": [
+        "S300",
+        "S151"
       ]
     }
   },
