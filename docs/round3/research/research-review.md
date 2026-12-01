@@ -397,6 +397,8 @@ them to be non-empty.
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
+| S851 | Visual Studio Code documentation: Code navigation and editing (... | official page | 2026-12-01 | MG-472 |
 
 ## URL equivalences
 

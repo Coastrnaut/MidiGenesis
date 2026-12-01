@@ -5450,6 +5450,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
 - Informs: MG-456
 
+### Round 3 agent findings view sources (MG-472)
+
+**S850** Google PAIR (People + AI Research) (n.d.). *People + AI Guidebook: Explainability + Trust*. Google PAIR, People + AI Guidebook (pair.withgoogle.com). No DOI; <https://pair.withgoogle.com/chapter/explainability-trust/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Manage influence on user decisions (confidence display formats); Help users calibrate their trust): Explanations should help people calibrate trust; confidence should be shown only when it informs decisions, and a categorical display (for example high, medium, low) needs defined cut-offs; systems should admit gaps in their data rather than overstate certainty.
+- Method: Practitioner design guidance from Google's PAIR team.
+- Limitations / opposing findings: Guidance, not a controlled study; no publication date shown on the page; general AI products, not music tools.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing severity only as recorded, as words with fixed cut-offs, and saying 'severity not recorded' otherwise, avoids implying certainty the records do not hold.
+- Alternatives: Numeric severity only (rejected: needs context to read); derive a severity for records without one (rejected: invents a judgement).
+- Test: tests/core_standalone/agent_findings_check.cpp (levels and 'not recorded'); tests/gui/test_agent_findings_panel.cpp (severity words)
+- Decision: MG-472: severity levels high >= 0.67, medium >= 0.34, low otherwise, only from a recorded severity; other findings say 'severity not recorded'.
+- Informs: MG-472
+
+**S851** Microsoft (2026). *Visual Studio Code documentation: Code navigation and editing (Errors & warnings)*. code.visualstudio.com documentation. No DOI; <https://code.visualstudio.com/docs/editing/editingevolved>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-472 research))
+
+- Claim (Errors & warnings): Errors and warnings from tasks, language services or linters are rendered inline at their location and in the overview ruler, summarized in the status bar, listed in a Problems panel opened by keyboard shortcut, and stepped through with keyboard commands that show the problem in place.
+- Method: Official product documentation.
+- Limitations / opposing findings: Describes a code editor, not a music editor; the page does not state that clicking a Problems entry jumps to it.
+- Provenance / licence: Paraphrased; nothing copied; no UI code or artwork reused.
+- Design hypothesis: A single findings list where every entry carries its exact location and can be activated by keyboard to jump there lets a musician move from a finding to the bars and notes it names without searching.
+- Alternatives: Locations as text only (rejected: no direct navigation); overlays only in the roll (deferred: MG-470 timeline and the shell).
+- Test: tests/core_standalone/agent_findings_check.cpp (navigation target oracle); tests/gui/test_agent_findings_panel.cpp (Enter and double-click emit the target)
+- Decision: MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.
+- Informs: MG-472
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5629,6 +5655,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-472 | S850, S851 (reused: S310, S744) |
 
 ## Excluded candidates (not counted)
 
