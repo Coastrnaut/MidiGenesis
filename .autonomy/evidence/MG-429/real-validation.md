@@ -22,6 +22,11 @@ Recorded 2026-12-01 by the implementing agent. Only what was observed on this ma
   12.7% at 50k/100k notes on llvmpipe. Pixel equivalence of the GL path is therefore NOT demonstrated on this host;
   the likely contributors are text rendering, dashed outlines and fill patterns rasterized by the GL paint engine
   (not investigated further). This is reported as a miss, not a pass.
+- Update 2026-12-01 (T012, t012-analysis.md): investigated. Grid lines were drawn one pixel to the left by the GL
+  paint engine (fixed by filling axis-aligned lines as the raster engine's exact pixel rectangle); the remaining
+  difference is ClearType raster labels vs greyscale GL glyphs. After the fix, outside label text boxes 0.0004-0.0016%
+  of pixels differ by more than 48 in a channel and the whole frame differs in luminance on 0.0004-0.0026%; the
+  whole-frame per-channel figure is 3.0% / 12.0% / 12.0% (text only). Acceptance restated in the spec clarifications.
 
 ## Not observed (owner-pending real validation)
 
