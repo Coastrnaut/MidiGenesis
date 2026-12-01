@@ -53,7 +53,7 @@ InlineCorrectionPanel::InlineCorrectionPanel(ws::WorkspaceService& song, QWidget
     tracks_ = new QListWidget(this);
     tracks_->setObjectName("inlineCorrectionTracks");
     tracks_->setAccessibleName(tr("Tracks to correct; none ticked means every track"));
-    form->addRow(tr("&Tracks"), tracks_);
+    form->addRow(tr("T&racks"), tracks_);
     chosenLabel_ = new QLabel(this);
     chosenLabel_->setObjectName("inlineCorrectionChosen");
     chosenLabel_->setAccessibleDescription(tr("Chosen notes"));

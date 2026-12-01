@@ -12404,6 +12404,106 @@
       ]
     },
     {
+      "id": "S830",
+      "category": "hci",
+      "title": "People + AI Guidebook: Errors + Graceful Failure",
+      "authors": "People + AI Research (PAIR), Google",
+      "year": "undated (living guidebook)",
+      "venue": "pair.withgoogle.com",
+      "doi": "none",
+      "url": "https://pair.withgoogle.com/chapter/errors-failing/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-462 research)",
+      "claim": "When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.",
+      "locator": "Provide paths forward from failure; Return control to the user; Categorize user-perceived errors",
+      "method": "Practitioner design guidance from an industry research group (no empirical study reported in the chapter).",
+      "limitations": "Guidance, not evidence; written for consumer AI products, not music software; no publication date on the page.",
+      "provenance_license": "Paraphrased; nothing copied (page licensed CC BY-NC-SA 4.0).",
+      "design_hypothesis": "After a provider failure the composer offers one explicit path forward (continue offline with native algorithms) naming what failed and what the choice does and does not do; control returns to the person instead of an automatic fallback.",
+      "alternatives": "Automatic offline fallback (rejected: silent, the person may not notice the model is gone); offering another remote provider here (rejected: needs fresh consent, MG-494/MG-461).",
+      "test": "tests/core_standalone/offline_fallback_check.cpp (labels, consequence text, person-only choice); tests/gui/test_offline_fallback_panel.cpp (details and status text).",
+      "decision": "MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.",
+      "informs": [
+        "MG-462"
+      ]
+    },
+    {
+      "id": "S831",
+      "category": "api-spec",
+      "title": "Token counting (Claude Platform documentation)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "platform.claude.com",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-463 research)",
+      "claim": "A pre-send token count is an estimate; the input tokens actually used when the message is created may differ by a small amount, and usage and billing reflect the model's own tokenizer counts, which differ between model generations.",
+      "locator": "How to count message tokens (note on estimates); Token counts on Claude Fable and Claude Mythos models (billing and migration note)",
+      "method": "Vendor documentation.",
+      "limitations": "Describes one provider; local OpenAI-compatible servers report usage differently or not at all; says nothing about how failed or interrupted requests are billed.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Token numbers are labelled reported only when the provider returned usage; otherwise the worst-case reservation is shown as an estimate. Locally computed costs are estimates, never the bill.",
+      "alternatives": "Show pre-send estimates as spent tokens (rejected: can differ from the reported usage); hide attempts without usage (rejected: they may have been charged).",
+      "test": "tests/core_standalone/cost_token_view_check.cpp (token and cost sources vs the oracle); tests/gui/test_cost_token_panel.cpp (labels).",
+      "decision": "MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.",
+      "informs": [
+        "MG-463"
+      ]
+    },
+    {
+      "id": "S832",
+      "category": "hci",
+      "title": "Confirmation Dialogs Can Prevent User Errors (If Not Overused)",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "2018 (reviewed 2026-08-07)",
+      "venue": "nngroup.com article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/confirmation-dialog/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-464 research)",
+      "claim": "Confirm only actions with serious consequences, state the specific consequence instead of a generic question, avoid routine confirmations that train people to click through, and keep undo available because errors still happen.",
+      "locator": "Guidelines for Confirmation Dialog Design (guidelines 1-4 and 6-7); closing paragraph on undo",
+      "method": "Practitioner guidance (usability heuristics), no new study reported.",
+      "limitations": "Written about dialogs in general; no music-software evidence; thresholds are left to task analysis.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A compile asks for an explicit, specific second Apply only when it would replace hand-edited music (or music without an accepted plan); compiling the plan's own output stays one step; undo keeps the previous version.",
+      "alternatives": "Modal Yes/No dialog on every compile (rejected: overuse and generic wording, and it blocks keyboard-only automation); refusing to compile over hand edits (rejected: removes control).",
+      "test": "tests/core_standalone/mgl_compile_guard_check.cpp (decision table); tests/gui/test_mgl_advanced_panel.cpp (second Apply, undo).",
+      "decision": "MG-464: compile guard with a second Apply bound to the dry run, song version and seed.",
+      "informs": [
+        "MG-464"
+      ]
+    },
+    {
+      "id": "S833",
+      "category": "accessibility",
+      "title": "Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023 (Understanding WCAG 2.2, living document)",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-465 research)",
+      "claim": "Status messages - results of an action, waiting state, progress, errors - that do not change context must be programmatically determinable so assistive technology can present them without moving focus; the note says this applies generally to accessibility APIs, not only markup.",
+      "locator": "Intent; Examples of status messages; Techniques (situations A-C); note on accessibility APIs",
+      "method": "Normative standard and its informative Understanding document.",
+      "limitations": "Web-oriented; gives no desktop-specific technique; conformance of a desktop app is not claimed by passing automated checks.",
+      "provenance_license": "Paraphrased; nothing copied (W3C document).",
+      "design_hypothesis": "Composer outcomes (choice made, refused, approval waiting, errors) are posted to the studio's MG-537 alert center so they reach assistive technology without moving focus, and every composer status text says what happened and what to do next.",
+      "alternatives": "Move focus to a dialog on every result (rejected: context changes interrupt keyboard work); rely on visual status only (rejected: not exposed).",
+      "test": "tests/gui/test_composer_accessibility.cpp (alert history after composer actions; status texts).",
+      "decision": "MG-465: composer panels report outcomes as status text and through the alert center.",
+      "informs": [
+        "MG-465"
+      ]
+    },
+    {
       "id": "S850",
       "category": "hci",
       "title": "People + AI Guidebook: Explainability + Trust",
@@ -15312,6 +15412,30 @@
         "S755",
         "S756"
       ]
+    },
+    "MG-462": {
+      "sources": [
+        "S830"
+      ]
+    },
+    "MG-463": {
+      "sources": [
+        "S831"
+      ]
+    },
+    "MG-464": {
+      "sources": [
+        "S832"
+      ]
+    },
+    "MG-465": {
+      "sources": [
+        "S833"
+      ]
+    },
+    "MG-466": {
+      "sources": [],
+      "rationale": "No external source needed: the journey gate is an end-to-end test of MG-447..465 over their already-sourced designs (reuses S794 test doubles and the MG-356 durability sources); evidence is the gate report."
     }
   },
   "excluded": [
