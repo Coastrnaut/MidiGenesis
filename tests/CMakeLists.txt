@@ -178,6 +178,13 @@ mg_apply_flags(workspace_read_model_core_check)
 add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
 set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
 
+# MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
+add_executable(transport_core_check core_standalone/transport_check.cpp)
+target_link_libraries(transport_core_check PRIVATE mg_core)
+mg_apply_flags(transport_core_check)
+add_test(NAME core.transport_standalone COMMAND transport_core_check)
+set_tests_properties(core.transport_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transport_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -338,6 +345,41 @@ if(Python3_EXECUTABLE)
     set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
 endif()
 
+if(Python3_EXECUTABLE)
+    # MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test).
+    add_test(NAME oracle.tempo_map COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/tempo_map_oracle.py"
+             "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
+    set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
+endif()
+
+# MG-513: Qt-free exact time and musical position check, every preset.
+add_executable(tempo_position_core_check core_standalone/tempo_position_check.cpp)
+target_link_libraries(tempo_position_core_check PRIVATE mg_core)
+mg_apply_flags(tempo_position_core_check)
+add_test(NAME core.tempo_position_standalone COMMAND tempo_position_core_check)
+set_tests_properties(core.tempo_position_standalone PROPERTIES PASS_REGULAR_EXPRESSION "tempo_position_check: OK")
+
+# MG-514: Qt-free instrument source decision check, every preset.
+add_executable(instrument_source_core_check core_standalone/instrument_source_check.cpp)
+target_link_libraries(instrument_source_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_source_core_check)
+add_test(NAME core.instrument_source_standalone COMMAND instrument_source_core_check)
+set_tests_properties(core.instrument_source_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_source_check: OK")
+
+# MG-515: Qt-free instrument browser check (GM catalogue, search, one-note audition, set rules), every preset.
+add_executable(instrument_browser_core_check core_standalone/instrument_browser_check.cpp)
+target_link_libraries(instrument_browser_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_browser_core_check)
+add_test(NAME core.instrument_browser_standalone COMMAND instrument_browser_core_check)
+set_tests_properties(core.instrument_browser_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_browser_check: OK")
+
+# MG-516: Qt-free track mixer check (solo/mute rule, CC7/CC10 song values, preview-only mix), every preset.
+add_executable(mixer_core_check core_standalone/mixer_check.cpp)
+target_link_libraries(mixer_core_check PRIVATE mg_core)
+mg_apply_flags(mixer_core_check)
+add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
+set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -433,6 +475,8 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-512: suites that start the studio window and drive its single transport run serially.
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer PROPERTIES RUN_SERIAL TRUE)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
