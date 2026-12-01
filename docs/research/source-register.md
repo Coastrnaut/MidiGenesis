@@ -4526,6 +4526,78 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.
 - Informs: MG-351
 
+**S710** Microsoft (2025). *ListItem Control Type (UI Automation)*. Microsoft Learn, Win32 UI Automation documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-supportlistitemcontroltype>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-530 research).).
+
+- Claim (Relevant Properties; Required Control Patterns; Required Events; Remarks): A list item's Name comes from its text label; IsOffscreen must say whether the item is scrolled into view; a selectable list item implements the SelectionItem pattern; focus-changed, name-changed and structure-changed events are required; a container hosting list items should navigate between the items with the arrow keys.
+- Method: Platform specification for UI Automation providers.
+- Limitations / opposing findings: Written for UI Automation providers in general; Qt maps its own interfaces to these properties, which this feature checks through Qt's interface only, not with a UI Automation client or screen reader.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Exposing each note in view as a list item whose name carries pitch, position, length, velocity, track and state, with offscreen marking and focus and name-change events, lets a screen-reader user identify and follow the note being edited.
+- Alternatives: One long description of the whole roll (no per-note navigation); a separate mirrored list widget (two focus targets and selections).
+- Test: tests/gui/test_layered_roll_accessibility.cpp; core.pianoroll_accessible_notes
+- Decision: MG-530: the layered roll has role List and one ListItem per note in view; names from describeNote; the cursor note outside the view stays listed and is marked offscreen; Focus, SelectionWithin, NameChanged and ValueChanged events; keyboard focus never moves.
+- Informs: MG-530
+
+**S711** The Qt Company (living page). *QAccessibleInterface Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessibleinterface.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-530 research).).
+
+- Claim (Detailed Description: Relationships and Navigation, Properties; Member Function Documentation): A child may be a sub-element of an object rather than a separate widget; child() returns nullptr for an invalid child; indexOfChild() returns -1 for a non-child; childAt() and rect() use screen coordinates and are reliable only for visible objects; isValid() reports whether the data the interface needs is still valid; every object provides a Name.
+- Method: API reference.
+- Limitations / opposing findings: The page does not describe how virtual child interfaces are owned; cache ownership comes from the QAccessible class page (S609).
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Virtual child interfaces keyed by note ID that turn invalid when their note leaves the view give stable identity without a widget per note.
+- Alternatives: A QWidget per note (unbounded objects, rejected by the roll architecture); fresh interfaces per query (unstable identity).
+- Test: tests/gui/test_layered_roll_accessibility.cpp (itemsFollowTheView, notesInViewAreItems)
+- Decision: MG-530: RollNoteAccessible children registered in Qt's cache by note ID, invalid once their note leaves the list, deleted and never re-bound; rect clipped to the roll in screen coordinates; childAt hit-tests the drawn rectangles.
+- Informs: MG-530
+
+**S712** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design: input and text. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-535 research); redirected to the develop/input/text-scaling path of the same article.).
+
+- Claim (Overview; Support; UX guidance (Use auto-sizing, Use text wrapping, Specify text trimming behavior, Use a tooltip, Support text scaling natively)): Windows lets a person resize text only, from 100 % to 225 %; WinUI supports it by default, but apps with custom controls, hard-coded heights or older frameworks must update, and Win32 support is limited to menus, icons and toolbars; guidance: use auto-sizing instead of absolute sizes, enable text wrapping, prefer clipping to ellipses and offer the full text in a tooltip when text is clipped, and handle TextScaleFactorChanged for native support.
+- Method: Platform design guidance.
+- Limitations / opposing findings: Written for WinUI and XAML; it names the UISettings event but not the registry value this feature reads; no claim about how Qt applications are affected beyond the Win32 statement.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Scaling the Qt application font by the Windows text size, with wrapping and font-relative minimum heights for the prompt and a full-text tooltip for single-line notices, keeps the prompt, notices and save status legible up to 225 %.
+- Alternatives: Rely on DPI scaling (enlarges everything; MG-534); per-panel zoom; no support (text stays at 100 %).
+- Test: tests/gui/test_text_scale.cpp
+- Decision: MG-535: View > Text size with Follow Windows (default) and 100..225 %; the preference is stored at once per user; the prompt wraps with at least 3 lines; the status bar exposes the full notice as tooltip and accessible description.
+- Informs: MG-535
+
+**S713** Microsoft (living page). *SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIMATION*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-536 research); the Accessibility parameters table was read; the last 1.6 KB of the page were not read.).
+
+- Claim (Parameters, uiAction, Accessibility parameters table (SPI_GETCLIENTAREAANIMATION)): SPI_GETCLIENTAREAANIMATION (0x1042) determines whether animations are enabled; pvParam receives a BOOL that is TRUE when animations are enabled; the page notes that flashing, blinking, flickering and moving content can cause seizures in people with photosensitive epilepsy and that this flag tells whether such animations were disabled in the client area; not supported on Windows Server 2003 and XP/2000.
+- Method: API reference.
+- Limitations / opposing findings: The page does not say how often the value changes or how to be told of a change while running (only that setters can broadcast WM_SETTINGCHANGE); this feature reads it at window start only.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Starting with reduced motion when Windows animations are off, and storing the person's own choice at once, removes non-essential motion for people who already asked Windows for it, without an extra step.
+- Alternatives: Qt QAccessibilityHints motion preference (Qt 6.12+, not in the 6.11 kit); ignore the system setting (previous behaviour).
+- Test: tests/gui/test_reduced_motion.cpp
+- Decision: MG-536: without a stored choice the studio follows SPI_GETCLIENTAREAANIMATION; View > Reduce motion turns off the 6 widget effects and dock animation and is stored at once; View > Follow playhead is a separate stored choice.
+- Informs: MG-536
+
+**S714** The Qt Company (living page). *QAccessibleAnnouncementEvent Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessibleannouncementevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-537 research).).
+
+- Claim (Detailed Description; Public Functions (constructors, message, politeness, setPoliteness)): Since Qt 6.8 a QAccessibleAnnouncementEvent, used with QAccessible::updateAccessibility, asks assistive technologies to announce a message; it can be created for an interface or a QObject, and its politeness defaults to Polite and can be set (Polite or Assertive).
+- Method: API reference.
+- Limitations / opposing findings: The page does not define how each politeness is voiced or which platforms forward the event; Windows behaviour through UI Automation is not verified here (MG-540).
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Announcing save failures and provider problems assertively, and approval counts politely, on the status bar lets a screen-reader user notice them from any panel without losing their place.
+- Alternatives: Modal message boxes (steal focus); only changing a label (no event); NameChanged events (pre-6.8 fallback, kept).
+- Test: tests/gui/test_accessible_alerts.cpp
+- Decision: MG-537: AlertCenter posts each alert as status bar text and, while a client is active, as an announcement on the status bar (assertive for save, provider and network errors; polite for recovery and approval counts); repeats are suppressed; focus never moves.
+- Informs: MG-537
+
+**S715** Microsoft (2020). *Keyboard (Windows UX guidelines for Win32 apps)*. Microsoft Learn, Win32 UX guide (written for Windows 7). No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-538 research).).
+
+- Claim (Design concepts: Shortcut keys; Guidelines: Shortcut keys (Document all shortcut keys); Choosing shortcut keys): Shortcut keys are meant to be memorized and are documented only in menus, tooltips and Help; all shortcut keys should be documented in menu bar items, toolbar tooltips and a single Help article listing them; programs with many shortcut keys should let people customize them; F1 displays Help and Shift+F1 context-sensitive Help; shortcut keys are not localized while access keys are.
+- Method: Platform design guideline (Windows 7 era; the page says much of it still applies in principle).
+- Limitations / opposing findings: Written for Windows 7 and not updated for current Windows design; it speaks of keys, not of how their names are translated for display, which this feature takes from Qt (S493).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: One live, searchable reference opened with F1 plus the current key in each command's tooltip lets people find and keep track of keys, including after they customize them.
+- Alternatives: Only the repository's keyboard.md (outside the program); a static printed sheet (goes stale after remapping).
+- Test: tests/gui/test_shortcut_help.cpp
+- Decision: MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.
+- Informs: MG-538
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4896,6 +4968,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-530 | S710, S711 |
+| MG-535 | S712 |
+| MG-536 | S713 |
+| MG-537 | S714 |
+| MG-538 | S715 |
 
 ## Excluded candidates (not counted)
 
