@@ -6776,7 +6776,8 @@
         "MG-433",
         "MG-434",
         "MG-435",
-        "MG-436"
+        "MG-436",
+        "MG-445"
       ]
     },
     {
@@ -7667,6 +7668,31 @@
       "test": "tests/core_standalone/agent_overlay_check.cpp (no '%' in any text; counts equal hand-computed values)",
       "informs": [
         "MG-444"
+      ]
+    },
+    {
+      "id": "S623",
+      "category": "hci",
+      "title": "Considerations for Visualizing Comparison",
+      "authors": "Michael Gleicher (University of Wisconsin-Madison Graphics Group)",
+      "year": "2025",
+      "venue": "pages.graphics.cs.wisc.edu (Visualization Snacks)",
+      "doi": "none",
+      "url": "https://pages.graphics.cs.wisc.edu/VisSnacks/papers/comparison",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-445 research); the 2011 journal article (DOI 10.1177/1473871611416549) returned HTTP 403 and is not relied on.",
+      "method": "Author's own summary page of his comparison framework papers; not an empirical study.",
+      "locator": "Discussion of the three comparative design categories",
+      "claim": "Comparison designs fall into juxtaposition (separate views with their own coordinate systems), superposition (items overlaid in one shared coordinate system) and explicit encoding (the relationship computed and shown directly); the author notes the categories are loosely defined and the underlying concepts matter more than the labels.",
+      "limitations": "A summary page, not the peer-reviewed article; no task-performance data for timeline comparison.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "decision": "MG-445: offer side by side (juxtaposition on one shared tick axis with synchronized scroll and zoom), overlay (the after timeline with differences drawn in the same coordinates) and an explicit text list of differences in both modes.",
+      "design_hypothesis": "Combining juxtaposition with explicit encoding lets the musician see where and what changed without editing either version.",
+      "alternatives": "Text-only diff (rejected: no spatial overview); overlay only (rejected: dense tracks occlude each other).",
+      "test": "tests/gui/test_timeline_compare_panel.cpp (synchronized viewports, overlay); tests/core_standalone/timeline_compare_check.cpp",
+      "informs": [
+        "MG-445"
       ]
     }
   ],
@@ -9378,6 +9404,12 @@
       "sources": [
         "S622",
         "S310"
+      ]
+    },
+    "MG-445": {
+      "sources": [
+        "S623",
+        "S510"
       ]
     }
   },

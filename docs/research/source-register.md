@@ -2480,7 +2480,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.
-- Informs: MG-432, MG-433, MG-434, MG-435, MG-436
+- Informs: MG-432, MG-433, MG-434, MG-435, MG-436, MG-445
 
 **S511** Andy Cockburn; Amy Karlson; Benjamin B. Bederson (2009). *A review of overview+detail, zooming, and focus+context interfaces*. ACM Computing Surveys 41(1), 1-31. DOI 10.1145/1456650.1456652; <https://doi.org/10.1145/1456650.1456652>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.)
 
@@ -3244,6 +3244,20 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Informs: MG-444
 
 
+### Round 3 timeline comparison sources (MG-445)
+
+**S623** Michael Gleicher (University of Wisconsin-Madison Graphics Group) (2025). *Considerations for Visualizing Comparison*. pages.graphics.cs.wisc.edu (Visualization Snacks). No DOI; <https://pages.graphics.cs.wisc.edu/VisSnacks/papers/comparison>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-445 research); the 2011 journal article (DOI 10.1177/1473871611416549) returned HTTP 403 and is not relied on.).
+
+- Claim (Discussion of the three comparative design categories): Comparison designs fall into juxtaposition (separate views with their own coordinate systems), superposition (items overlaid in one shared coordinate system) and explicit encoding (the relationship computed and shown directly); the author notes the categories are loosely defined and the underlying concepts matter more than the labels.
+- Limitations / opposing findings: A summary page, not the peer-reviewed article; no task-performance data for timeline comparison.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Combining juxtaposition with explicit encoding lets the musician see where and what changed without editing either version.
+- Alternatives: Text-only diff (rejected: no spatial overview); overlay only (rejected: dense tracks occlude each other).
+- Test: tests/gui/test_timeline_compare_panel.cpp (synchronized viewports, overlay); tests/core_standalone/timeline_compare_check.cpp
+- Decision: MG-445: offer side by side (juxtaposition on one shared tick axis with synchronized scroll and zoom), overlay (the after timeline with differences drawn in the same coordinates) and an explicit text list of differences in both modes.
+- Informs: MG-445
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3496,6 +3510,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |
 | MG-444 | S622, S310 |
+| MG-445 | S623, S510 |
 
 ## Excluded candidates (not counted)
 
