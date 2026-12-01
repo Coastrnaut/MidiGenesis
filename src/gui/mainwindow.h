@@ -36,6 +36,8 @@
 #include "export_assistant_dialog.h"
 #include "transport_status.h"
 
+#include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
 
 class QTimer;
@@ -60,6 +62,9 @@ public:
         std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
         // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
         std::function<std::unique_ptr<qt::MidiOutputPort>()> midiOutputPortFactory;
+        int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
+        int checkpointIntervalMs = 10000;
+        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -135,6 +140,8 @@ public:
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
+    QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
+    QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
@@ -200,6 +207,9 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
+    class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
+    void updateSaveBadge();
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515

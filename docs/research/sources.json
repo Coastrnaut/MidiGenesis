@@ -3977,7 +3977,8 @@
       "decision": "Workspace database runs in WAL mode on a local disk only, one writer, readers on separate connections; checkpoints off the UI thread; -wal/-shm treated as part of the database.",
       "informs": [
         "MG-317",
-        "MG-319"
+        "MG-319",
+        "MG-344"
       ]
     },
     {
@@ -3999,7 +4000,8 @@
       "decision": "Open sequence sets journal_mode=WAL, synchronous=FULL, foreign_keys=ON outside any transaction and reads them back; schema version kept in a schema_migrations table and mirrored in user_version; application_id identifies workspace files; restore/verify runs integrity_check plus foreign_key_check.",
       "informs": [
         "MG-317",
-        "MG-319"
+        "MG-319",
+        "MG-344"
       ]
     },
     {
@@ -5983,7 +5985,8 @@
       "test": "MG-545 latency test (<=100 ms input feedback on the reference host); MG-400/MG-469 tests: long tasks show counts and per-task state and offer cancel.",
       "decision": "100 ms input feedback target; long AI work shows real task counts/states and cancel, never a fabricated ETA.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-342"
       ]
     },
     {
@@ -8851,6 +8854,247 @@
         "MG-365",
         "MG-366"
       ]
+    },
+    {
+      "id": "S640",
+      "category": "api-spec",
+      "title": "QTimer Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation (doc.qt.io)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtimer.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-342 research)",
+      "claim": "A single-shot timer fires once; calling start() on a running timer stops and restarts it; the default coarse timer type may wake up early by up to 5% of the interval, and any timer can fire late when the system is busy (then timeout is emitted once).",
+      "locator": "Detailed Description; Accuracy and Timer Resolution; start(); singleShot and timerType properties",
+      "limitations": "Describes Qt's event-loop timers only; says nothing about storage. Timer wake-ups are approximate, so they cannot be the authority for when a deadline passed.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Driving the debounce from a restartable single-shot timer while the core decides due-ness from a monotonic clock makes the save time deterministic in tests and correct even when the timer wakes early.",
+      "alternatives": "A dedicated sleeping thread (rejected: the attached store is owned by the GUI thread); trusting the timer wake-up as the deadline (rejected: coarse timers may fire early).",
+      "test": "tests/core_standalone/workspace_autosave_check.cpp checkSingleEditDebounce; tests/gui/test_studio_autosave.cpp debouncedStoreAndBadge",
+      "decision": "MG-342: EditAutosave takes caller-supplied milliseconds and stores only when its deadline passed; the studio re-arms a single-shot QTimer at the deadline and re-checks on every wake-up.",
+      "informs": [
+        "MG-342",
+        "MG-343"
+      ]
+    },
+    {
+      "id": "S641",
+      "category": "hci",
+      "title": "What is AutoSave? (Microsoft 365 support)",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support (support.microsoft.com)",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/office/what-is-autosave-6d6bd723-ebfd-4e40-b5f6-ae6e8088f7a5",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-342 research)",
+      "claim": "AutoSave in Word, Excel and PowerPoint saves a cloud-stored file automatically every few seconds while editing; version history adds a version at the first change and then roughly every 10 minutes; the page describes the on/off switch but no saved/saving status indicator.",
+      "locator": "What is AutoSave?; How often does it save / version history notes; Why is AutoSave disabled?",
+      "limitations": "Product help page for cloud-stored documents; no usability evidence about how users perceive save status; the 'few seconds' interval is not specified exactly.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Saving finished edits within seconds without a Save command is an established expectation, and separating frequent saves from coarser history versions keeps history useful; an explicit status badge fills the indicator gap the page leaves open.",
+      "alternatives": "Manual save only (rejected: section 5 item 4 requires automatic commit); a version per keystroke (rejected: floods history).",
+      "test": "tests/core_standalone/workspace_autosave_check.cpp checkBurstAndMaxDelay and badge oracle",
+      "decision": "MG-342: completed edits are stored after a 500 ms pause (2 s cap), bursts coalesce into one version, and the badge always states clean / unsaved / saving / saved (version N) / failed.",
+      "informs": [
+        "MG-342"
+      ]
+    },
+    {
+      "id": "S642",
+      "category": "hci",
+      "title": "Help protect your files in case of a crash (Microsoft 365 support)",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support (support.microsoft.com)",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/office/collab-files/help-protect-your-files-in-case-of-a-crash",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-343 research)",
+      "claim": "Office apps can save AutoRecover information every x minutes (File > Options > Save); a shorter interval limits how much work can be lost (the page suggests 5 or 10 minutes) while a longer one may make the app slightly faster; AutoRecover does not replace saving; after a crash a Document Recovery pane offers the recovered files.",
+      "locator": "Set AutoRecover interval; Tip (choosing an interval); Important (not a substitute for saving); Learn more (Document Recovery)",
+      "limitations": "Product help for document editors with minute-scale intervals; no measured loss or performance data; recovery copies are separate files, not checkpoints inside one database.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Periodic recovery copies bound the loss of unfinished work to one interval while real saves stay event-driven; small text drafts make a seconds-scale interval affordable.",
+      "alternatives": "Minute-scale intervals as in Office (rejected: section 5 sets 10 s); writing on every keystroke (rejected: write storms, no benefit).",
+      "test": "tests/core_standalone/workspace_checkpoint_check.cpp checkTimer; tests/gui/test_studio_checkpoint.cpp",
+      "decision": "MG-343: drafts and session data are checkpointed every 10 s while dirty (2..60 s configurable), at stage changes and at close; versions and AI results never wait for this timer.",
+      "informs": [
+        "MG-343"
+      ]
+    },
+    {
+      "id": "S643",
+      "category": "api-spec",
+      "title": "QElapsedTimer Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation (doc.qt.io)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qelapsedtimer.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-343 research)",
+      "claim": "QElapsedTimer uses the platform's monotonic reference clock (steady_clock since Qt 6.6; QueryPerformanceCounter on Windows), so elapsed times are unaffected by system time changes; values are comparable only within the same clock and must not be stored or sent elsewhere.",
+      "locator": "Detailed Description; Reference Clocks; ClockType; isMonotonic()",
+      "limitations": "On Windows the reference may exclude sleep time; values are process-local and meaningless after a restart.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Scheduling checkpoints and autosave deadlines on a monotonic clock avoids missed or doubled writes when the wall clock changes; durable timestamps stay UTC (MG-318).",
+      "alternatives": "Wall-clock time for deadlines (rejected: jumps with time changes); storing elapsed values (rejected: not comparable across runs).",
+      "test": "tests/gui/test_studio_checkpoint.cpp (real elapsed time); core checks use simulated milliseconds",
+      "decision": "MG-343: the studio passes QElapsedTimer milliseconds to the Qt-free schedulers; only UTC times are stored in checkpoints.",
+      "informs": [
+        "MG-343"
+      ]
+    },
+    {
+      "id": "S644",
+      "category": "api-spec",
+      "title": "Checkpoint a database (sqlite3_wal_checkpoint_v2)",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org C/C++ interface reference",
+      "doi": "none",
+      "url": "https://www.sqlite.org/c3ref/wal_checkpoint_v2.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-344 research)",
+      "claim": "PASSIVE folds as many journal frames as possible without waiting for readers or writers and never calls the busy handler; FULL, RESTART and TRUNCATE wait (through the busy handler) for the writer lock and for readers, block new writers while pending, and TRUNCATE also resets the journal file to zero bytes; when the busy handler gives up they fold what they can and return busy; the log and checkpointed frame counts report progress.",
+      "locator": "Checkpoint modes (SQLITE_CHECKPOINT_PASSIVE, FULL, RESTART, TRUNCATE); output parameters pnLog/pnCkpt; SQLITE_BUSY cases",
+      "limitations": "Describes the engine contract only; says nothing about storage hardware or power loss; the pragma form returns the same three values as a row.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "A passive fold that never waits plus a reset fold limited to a 50 ms busy timeout on a separate connection keeps the journal bounded without ever stalling the studio's writes; a partial fold is reported as deferred rather than as an error.",
+      "alternatives": "FULL or RESTART folds (rejected: block writers while waiting for readers); relying only on the engine's automatic passive fold (rejected: never resets the file after a long reader).",
+      "test": "tests/workspace_qt/test_workspace_journal.cpp; tests/core_standalone/workspace_journal_maintenance_check.cpp",
+      "decision": "MG-344: passive fold from 4 MiB, reset fold from 64 MiB with a 50 ms busy timeout on the maintenance connection; busy or partial folds are deferred; maintenance never touches the save status.",
+      "informs": [
+        "MG-344"
+      ]
+    },
+    {
+      "id": "S645",
+      "category": "api-spec",
+      "title": "PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragma statements)",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/pragma.html#pragma_journal_size_limit",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-344 research)",
+      "claim": "journal_size_limit caps the size of a leftover journal or write-ahead log file after a commit or log reset (default: no limit); wal_checkpoint(mode) runs a fold with PASSIVE/FULL/RESTART/TRUNCATE semantics and returns one row (busy flag, frames in the log, frames folded); wal_autocheckpoint sets the engine's automatic passive fold threshold (default 1000 pages).",
+      "locator": "PRAGMA journal_size_limit; PRAGMA wal_checkpoint; PRAGMA wal_autocheckpoint",
+      "limitations": "Living page; the limit applies per connection and only to the named database; values must be read back to know they took effect.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Setting and reading back a 64 MiB journal size limit at every writable open bounds the file kept after a reset without changing durability settings.",
+      "alternatives": "Leaving the default unlimited size (rejected: a reset leaves a large file behind); a zero limit (rejected: needless file truncation on every reset).",
+      "test": "tests/workspace_qt/test_workspace_journal.cpp readOnlyAndPragma",
+      "decision": "MG-344: journal_size_limit = 67108864 read back at writable opens (ws.store.pragma otherwise); folds use the pragma form outside transactions.",
+      "informs": [
+        "MG-344"
+      ]
+    },
+    {
+      "id": "S646",
+      "category": "api-spec",
+      "title": "WM_QUERYENDSESSION message (WinUser.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-05-31)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-345 research)",
+      "claim": "Sent when the user ends the session or a shutdown function is called; applications should respect the user's intent, answer immediately and defer cleanup to WM_ENDSESSION; prompting at shutdown is not recommended, and after about five seconds Windows shows the applications that block shutdown.",
+      "locator": "Return value; Remarks",
+      "limitations": "Windows message contract only; says nothing about how quickly a particular application can save; Qt translates it into its own session-management signals.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Running the same close sequence without any prompt at session end keeps data safe without blocking the user's logoff.",
+      "alternatives": "Prompting on logoff (rejected: discouraged and may be cut off); doing nothing at session end (rejected: pending edits and the close record would be lost).",
+      "test": "tests/core_standalone/workspace_shutdown_check.cpp (the non-interactive sequence); the real logoff path is not exercised by automation",
+      "decision": "MG-345: QGuiApplication::commitDataRequest runs StudioDocument::shutdown without prompts; window close stays interactive only when a save failed.",
+      "informs": [
+        "MG-345"
+      ]
+    },
+    {
+      "id": "S647",
+      "category": "api-spec",
+      "title": "QGuiApplication Class (Qt 6): session management, commitDataRequest",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation (doc.qt.io)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qguiapplication.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-345 research)",
+      "claim": "Session management lets an application shut down gracefully when the user logs out; commitDataRequest asks the application to commit its data (typically save open files), must not exit the application, allows no user interaction without the session manager's permission, and should be connected with a direct connection.",
+      "locator": "Detailed Description: Session management; commitDataRequest(); saveStateRequest(); isSavingSession()",
+      "limitations": "Behaviour depends on the platform session manager; on Windows it is driven by the end-session messages (S646).",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Hooking commitDataRequest to the Qt-free shutdown sequence gives the same guarantees at logoff as at a normal close, without dialogs.",
+      "alternatives": "Saving only in closeEvent (rejected: not every session end closes windows normally); a separate logoff code path (rejected: two close sequences to keep consistent).",
+      "test": "tests/gui/test_studio_shutdown.cpp exercises StudioDocument::shutdown, which the signal handler calls",
+      "decision": "MG-345: MainWindow connects commitDataRequest (direct connection) to the document's shutdown with the composer run cancelled first.",
+      "informs": [
+        "MG-345"
+      ]
+    },
+    {
+      "id": "S648",
+      "category": "api-spec",
+      "title": "Application Recovery and Restart (Win32)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-05-31)",
+      "venue": "Microsoft Learn, Win32 documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/recovery/application-recovery-and-restart-portal",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-346 research)",
+      "claim": "Application Recovery and Restart lets an application save data and state before it exits because of an unhandled exception or because it stopped responding, and optionally be restarted; it can also restart applications closed by installers or update reboots.",
+      "locator": "Purpose",
+      "limitations": "Overview page; the facility runs only for exceptions and hangs reported by Windows Error Reporting, not for a killed process or power loss.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Because crash-time saving is not guaranteed (kills, power loss), startup recovery must judge the previous session from markers written during normal work.",
+      "alternatives": "Registering a crash-time recovery callback as the primary signal (rejected: does not run on kills or power loss).",
+      "test": "tests/core_standalone/workspace_recovery_check.cpp (simulated stop without the close sequence)",
+      "decision": "MG-346: the scan classifies clean / interrupted / dirty from the MG-343 session-start and MG-345 close checkpoints and from task states; no crash-time code is relied upon.",
+      "informs": [
+        "MG-346"
+      ]
+    },
+    {
+      "id": "S649",
+      "category": "api-spec",
+      "title": "Registering for Application Recovery (Win32)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-05-31)",
+      "venue": "Microsoft Learn, Win32 documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/recovery/registering-for-application-recovery",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-346 research)",
+      "claim": "A recovery callback registered with RegisterApplicationRecoveryCallback is called before the application exits after an unhandled exception or a hang; it must report progress within the ping interval or be terminated; the page advises saving temporary copies of data and state periodically during normal work to shorten recovery; on update-driven shutdowns the application has about five seconds per end-session message.",
+      "locator": "Recovering when an application experiences an unhandled exception or stops responding; Saving data and application state when application is being closed due to a software update",
+      "limitations": "Windows-specific; time-limited; not invoked for process termination or power loss.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Periodic durable state (MG-342 versions, MG-343 checkpoints) plus a startup scan gives the same recovery without depending on crash-time callbacks.",
+      "alternatives": "Saving everything in a crash callback (rejected: time-limited and not always called).",
+      "test": "tests/core_standalone/workspace_recovery_check.cpp; tests/gui/test_studio_recovery.cpp",
+      "decision": "MG-346: Recover reopens the last stored version, drafts, proposals and next task without contacting any provider; the default action records only recovery marks and deletes nothing.",
+      "informs": [
+        "MG-346"
+      ]
     }
   ],
   "feature_map": {
@@ -10736,6 +10980,40 @@
       "sources": [
         "S608",
         "S609"
+      ]
+    },
+    "MG-342": {
+      "sources": [
+        "S640",
+        "S641",
+        "S463"
+      ]
+    },
+    "MG-343": {
+      "sources": [
+        "S642",
+        "S643",
+        "S640"
+      ]
+    },
+    "MG-344": {
+      "sources": [
+        "S644",
+        "S645",
+        "S360",
+        "S361"
+      ]
+    },
+    "MG-345": {
+      "sources": [
+        "S646",
+        "S647"
+      ]
+    },
+    "MG-346": {
+      "sources": [
+        "S648",
+        "S649"
       ]
     }
   },

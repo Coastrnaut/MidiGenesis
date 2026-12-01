@@ -1,0 +1,243 @@
+// MG-342 manual edit autosave in the studio, on a real SQLite song workspace in a temporary directory: a completed edit
+// is shown at once but stored only after the debounce (driven by the document's QTimer and real elapsed time), a burst
+// becomes one version, previews are never stored, undo and revisionToken() store pending edits first, the badge says
+// "saved" only with the stored head's version (read back by reopening the workspace), the studio window shows the badge
+// with an accessible name and a Retry save action that is disabled unless a store failed, and legacy mode never names
+// a version. Process-level only: no power-cut claim.
+#include <QAction>
+#include <QLabel>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+Composition seed() {
+    Composition c;
+    c.title = "Autosave";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = TrackRole::Lead;
+    for (int i = 0; i < 4; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 60 + i;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+Status bump(Composition& c, int by) {
+    c.tracks.front().notes[0].pitch += by;
+    return okStatus();
+}
+std::string canon(const Composition& c) { return toJson(c).dump(); }
+
+// Independent oracle: open the workspace database read-only and read the stored head and history length.
+struct Stored {
+    std::uint64_t sequence = 0;
+    std::size_t versions = 0;
+    std::string score;
+};
+Stored readStored(const QString& dir) {
+    Stored s;
+    ws::SqliteOptions o;
+    o.readOnly = true;
+    auto store = ws::SqliteWorkspaceStore::open((dir + "/" + ws::kDatabaseFileName).toStdString(), o);
+    if (!store.ok()) return s;
+    auto svc = ws::WorkspaceService::open(*store.value());
+    if (!svc.ok()) return s;
+    auto snap = svc->snapshot("main");
+    auto h = svc->history("main", ws::kMaxHistoryLimit);
+    if (snap.ok()) {
+        s.sequence = snap->token.sequence;
+        s.score = canon(snap->envelope.score);
+    }
+    if (h.ok()) s.versions = h->size();
+    return s;
+}
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+}  // namespace
+
+class TestStudioAutosave : public QObject {
+    Q_OBJECT
+private slots:
+    void debouncedStoreAndBadge();
+    void previewIsTransient();
+    void undoAndTokenFlushFirst();
+    void windowBadgeAndLegacy();
+    void closeStoresPendingOrRefuses();
+};
+
+void TestStudioAutosave::debouncedStoreAndBadge() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");  // debounce 0 by default: stored at once (MG-327)
+    const Stored s0 = readStored(ws);
+    QCOMPARE(s0.score, canon(seed()));
+    QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saved);
+    QCOMPARE(doc.saveBadge().version.value_or(0), s0.sequence);
+
+    QVERIFY(doc.setAutosaveOptions({300, 2000}).ok());
+    QVERIFY(!doc.setAutosaveOptions({5000, 6000}).ok());
+    QSignalSpy badge(&doc, &StudioDocument::saveStateChanged);
+    for (int i = 0; i < 5; ++i) QVERIFY(doc.apply("nudge", [](Composition& c) { return bump(c, 1); }));
+    const std::string shown = canon(doc.comp());
+    QVERIFY(doc.hasPendingEdits() && doc.dirty());
+    QCOMPARE(doc.saveBadge().state, ws::BadgeState::Pending);
+    QCOMPARE(QString::fromStdString(doc.saveBadge().text), QStringLiteral("Unsaved changes"));
+    QCOMPARE(readStored(ws).versions, s0.versions);  // nothing stored yet
+    QTRY_VERIFY_WITH_TIMEOUT(!doc.hasPendingEdits(), 5000);
+    const Stored s1 = readStored(ws);
+    QCOMPARE(s1.versions, s0.versions + 1);  // the burst is one version
+    QCOMPARE(s1.score, shown);
+    QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saved);
+    QCOMPARE(doc.saveBadge().version.value_or(0), s1.sequence);  // names the stored head
+    QCOMPARE(QString::fromStdString(doc.saveBadge().text), QStringLiteral("Saved (version %1)").arg(s1.sequence));
+    QVERIFY(badge.count() >= 2);
+}
+
+void TestStudioAutosave::previewIsTransient() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
+    const Stored s0 = readStored(ws);
+    for (int i = 0; i < 200; ++i) {
+        Composition p = doc.bridge()->score();
+        bump(p, i % 12);
+        doc.beginPreview(p);
+    }
+    QVERIFY(doc.previewing() && !doc.hasPendingEdits());
+    QTest::qWait(400);  // well past the debounce
+    QCOMPARE(readStored(ws).versions, s0.versions);
+    QVERIFY(doc.saveBadge().state != ws::BadgeState::Pending);
+    doc.cancelPreview();
+    QCOMPARE(canon(doc.comp()), s0.score);
+    QCOMPARE(readStored(ws).versions, s0.versions);
+}
+
+void TestStudioAutosave::undoAndTokenFlushFirst() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(doc.setAutosaveOptions({2000, 2000}).ok());
+    const Stored s0 = readStored(ws);
+    QVERIFY(doc.apply("edit", [](Composition& c) { return bump(c, 5); }));
+    QVERIFY(doc.hasPendingEdits());
+    doc.undo();  // stores the edit, then appends the undo version
+    QVERIFY(!doc.hasPendingEdits());
+    const Stored s1 = readStored(ws);
+    QCOMPARE(s1.versions, s0.versions + 2);
+    QCOMPARE(s1.score, s0.score);
+
+    QVERIFY(doc.apply("edit again", [](Composition& c) { return bump(c, 2); }));
+    const std::string shown = canon(doc.comp());
+    const QString token = doc.revisionToken();  // reading the token stores the pending edit first
+    QVERIFY(!doc.hasPendingEdits());
+    const Stored s2 = readStored(ws);
+    QCOMPARE(s2.score, shown);
+    QVERIFY(token.startsWith(QStringLiteral("w1-%1-").arg(s2.sequence)));
+}
+
+void TestStudioAutosave::windowBadgeAndLegacy() {
+    QTemporaryDir dir;
+    {
+        MainWindow legacy(opts(dir));  // legacy mode: no version ever named
+        auto* label = legacy.saveBadgeLabel();
+        QVERIFY(label);
+        QCOMPARE(label->objectName(), QStringLiteral("saveBadge"));
+        QVERIFY(!legacy.document()->saveBadge().version);
+        legacy.document()->setComposition(seed(), "seed");
+        QCOMPARE(label->text(), QStringLiteral("Unsaved changes"));
+        QCOMPARE(label->accessibleName(), QStringLiteral("Save status: Unsaved changes"));
+        QVERIFY(!legacy.retrySaveAction()->isEnabled());
+    }
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("win.mgworkspace");
+    MainWindow w(o);
+    QVERIFY(w.document()->attached());
+    auto* label = w.saveBadgeLabel();
+    QVERIFY(w.document()->apply("seed", [](Composition& c) { c = seed(); return okStatus(); }));
+    QCOMPARE(label->text(), QStringLiteral("Unsaved changes"));  // window debounce 500 ms
+    QTRY_VERIFY_WITH_TIMEOUT(label->text().startsWith(QStringLiteral("Saved (version ")), 5000);
+    const Stored s = readStored(o.workspaceDir);
+    QCOMPARE(label->text(), QStringLiteral("Saved (version %1)").arg(s.sequence));
+    QCOMPARE(label->accessibleName(), QStringLiteral("Save status: Saved (version %1)").arg(s.sequence));
+    QVERIFY(!w.retrySaveAction()->isEnabled());
+    QCOMPARE(w.retrySaveAction()->objectName(), QStringLiteral("actionRetrySave"));
+}
+
+// US4/AC2: closing stores a pending edit first; when that store fails the close is refused (decider: cancel) and the
+// badge says the save failed - nothing claims "saved".
+void TestStudioAutosave::closeStoresPendingOrRefuses() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("close.mgworkspace");
+    {
+        MainWindow w(o);
+        w.show();
+        QVERIFY(w.document()->apply("seed", [](Composition& c) { c = seed(); return okStatus(); }));
+        QVERIFY(w.document()->hasPendingEdits());
+        QVERIFY(w.close());  // stored before closing, without waiting for the debounce
+        QCOMPARE(readStored(o.workspaceDir).score, canon(seed()));
+    }
+    MainWindow w(o);
+    w.show();
+    const Stored before = readStored(o.workspaceDir);
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { return bump(c, 3); }));
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&w.document()->workspaceService()->store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated I/O error"};
+        return std::nullopt;
+    });
+    int asked = 0;
+    w.setCloseDecider([&] { ++asked; return 2; });  // cancel
+    QVERIFY(!w.close());
+    QCOMPARE(asked, 1);
+    QVERIFY(w.isVisible() && w.document()->hasPendingEdits());
+    QCOMPARE(w.document()->saveBadge().state, ws::BadgeState::Failed);
+    QVERIFY(w.saveBadgeLabel()->text().startsWith(QStringLiteral("Save failed: ")));
+    QVERIFY(w.retrySaveAction()->isEnabled());
+    QVERIFY(!w.document()->criticalPersistenceAvailable());
+    QCOMPARE(readStored(o.workspaceDir).versions, before.versions);
+    sql->setStatementHookForTest({});
+    w.retrySaveAction()->trigger();  // explicit retry stores the edit
+    QVERIFY(!w.document()->hasPendingEdits());
+    QCOMPARE(readStored(o.workspaceDir).versions, before.versions + 1);
+    QVERIFY(w.saveBadgeLabel()->text().startsWith(QStringLiteral("Saved (version ")));
+    QVERIFY(w.close());
+}
+
+QTEST_MAIN(TestStudioAutosave)
+#include "test_studio_autosave.moc"
