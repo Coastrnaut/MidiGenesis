@@ -311,6 +311,7 @@ them to be non-empty.
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
 | S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
+| S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 
 ## URL equivalences
 

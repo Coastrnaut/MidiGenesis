@@ -21,6 +21,7 @@
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -167,22 +168,6 @@ int checkCrossBranchGuard() {
                                    "envelope on twin", mainBranch.id),
                "ws.bridge.branch"));
 
-    // (b) workbench preview computed on main.
-    namespace wb = mg::orch::wb;
-    const auto set = wb::offlineProposals(main.score(), 1);
-    std::optional<WorkbenchPreview> preview;
-    for (const auto& p : set.proposals) {
-        auto pv = previewOnWorkspace(svc, main.head(), p);
-        if (pv.ok() && pv->saved) {
-            preview = std::move(pv).take();
-            break;
-        }
-    }
-    CHECK(preview.has_value());
-    CHECK(preview->originBranch && *preview->originBranch == mainBranch.id);
-    const Counts afterPreview = counts(svc, store);  // the candidate branch and version were stored
-    CHECK(CODE(acceptPreview(twin, *preview, "preview on twin"), "ws.bridge.branch"));
-
     // (c) saved candidate (composer session / assistant path).
     auto saved = saveCandidate(svc, main.head(), "session/p1", envelopeWithScore(main.head().envelope, proposed, "c").take(), "composer", "c");
     CHECK(saved.ok());
@@ -204,7 +189,7 @@ int checkCrossBranchGuard() {
     const Counts afterStored = counts(svc, store);
     CHECK(CODE(orch::approveCandidate(twin, stored->record, "stored on twin"), "ws.bridge.branch"));
     CHECK(counts(svc, store) == afterStored);  // every refusal wrote nothing
-    CHECK(afterPreview.versions >= before.versions && afterSaved.decisions == before.decisions);
+    CHECK(afterSaved.decisions == before.decisions);
     CHECK(twin.token() == main.token());       // twin unchanged
 
     // A record without a branch (stored before MG-382) keeps its exact JSON and stays approvable under the stale rule.
@@ -218,6 +203,39 @@ int checkCrossBranchGuard() {
     // On its own branch each item is accepted (fresh state each time: approval moves the head).
     CHECK(orch::approveCandidate(main, stored->record, "stored on main").ok());
     CHECK(twin.approve(proposed, twin.token(), "no origin: stale rule only").ok());
+    return 0;
+}
+
+// (b) the workbench path: a preview computed on main (compiled plan fixture) is refused on a twin branch.
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Branch switch\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+
+int checkWorkbenchGuard() {
+    namespace wb = mg::orch::wb;
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "wb").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(compilePlan(main, {kPlan, 11, main.token(), "compile"}).ok());
+    CHECK(svc.createBranch("twin", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto twin = DocumentBridge::attach(svc, "twin").take();
+    CHECK(twin.token() == main.token());
+    const auto set = wb::offlineProposals(main.score(), 1);
+    std::optional<WorkbenchPreview> preview;
+    for (const auto& p : set.proposals) {
+        auto pv = previewOnWorkspace(svc, main.head(), p);
+        if (pv.ok() && pv->saved) {
+            preview = std::move(pv).take();
+            break;
+        }
+    }
+    CHECK(preview.has_value());
+    CHECK(preview->originBranch && *preview->originBranch == main.branchId());
+    const Counts before = counts(svc, store);
+    CHECK(CODE(acceptPreview(twin, *preview, "preview on twin"), "ws.bridge.branch"));
+    CHECK(counts(svc, store) == before);
+    CHECK(acceptPreview(main, *preview, "preview on main").ok());
     return 0;
 }
 
@@ -419,6 +437,7 @@ int checkSelectionCarry() {
 int main() {
     if (checkRoundTrip()) return 1;
     if (checkCrossBranchGuard()) return 1;
+    if (checkWorkbenchGuard()) return 1;
     if (checkPendingWork()) return 1;
     if (checkSyncHomeBranch()) return 1;
     if (checkSelectionCarry()) return 1;
