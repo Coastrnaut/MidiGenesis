@@ -36,6 +36,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |
 | `actionRestoreVersion` | Edit > Restore version... | window | none | Alt+E, T |
 | `actionMergeFromBranch` | Edit > Merge from branch... | window | none | Alt+E, M |
+| `actionSearchHistory` | Edit > Search history... | window | Ctrl+Alt+H | Ctrl+Alt+H or Alt+E, H |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |

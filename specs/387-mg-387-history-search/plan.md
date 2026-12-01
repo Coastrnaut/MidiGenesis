@@ -23,8 +23,8 @@ fields, a result list (time, author, provider, operation, summary) and keyboard 
 **Storage**: reads `revisions`, `revision_parents`, `branches`, `events`, `decisions`, blobs; no writes, no migration
 **Testing**: `core.workspace_history_search_standalone` (MemoryWorkspaceStore; planted cases per filter; 200 seeded
 histories x random queries against `scanHistory`; incremental vs rebuild; examined-entry bound; nothing written);
-Qt `test_workspace_versions` slot `historySearchSurvivesReopen` (SQLite reopen gives identical results); studio test
-`test_studio_history_search` (dialog filters, accessible names, keyboard, nothing written)
+studio test
+`test_studio_history_search` (dialog filters, accessible names, keyboard, nothing written, identical results after reopening the SQLite workspace)
 **Performance Goals**: 500 versions indexed + queried in interactive time on the reference host (reported)
 **Constraints**: ADR 0008 (search writes nothing, so no edit path is added); keyboard.md, capability map, UX inventory
 **Scale/Scope**: O(V x diff) build, O(shortest list x filters x log) query
@@ -48,7 +48,6 @@ include/midigenesis/workspace/history_search.h
 src/workspace/history_search.cpp           (added to mg_core sources)
 tests/core_standalone/workspace_history_search_check.cpp
 tests/workspace_alternatives.cmake         (core test registration)
-tests/workspace_qt/test_workspace_versions.cpp (historySearchSurvivesReopen)
 src/gui/history_search_dialog.{h,cpp}, src/gui/mainwindow.cpp, src/gui/document.{h,cpp}
 tests/gui/test_studio_history_search.cpp
 docs/round3/research/mg-387-history-search.md, docs/research/sources.json, source-register.md (S800)

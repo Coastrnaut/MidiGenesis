@@ -46,16 +46,20 @@ HistorySearchDialog::HistorySearchDialog(StudioDocument* doc, QWidget* parent) :
     author_->setAccessibleName(tr("Author"));
     author_->addItems({tr("Anyone"), tr("You"), tr("Any agent"), tr("System")});
     form->addRow(tr("&Author:"), author_);
-    auto line = [&](QLineEdit*& e, const char* name, const QString& label, const QString& a11y, const QString& hint) {
-        e = new QLineEdit(this);
-        e->setObjectName(name);
+    auto line = [&](QLineEdit* e, const QString& label, const QString& a11y, const QString& hint) {
         e->setAccessibleName(a11y);
         e->setPlaceholderText(hint);
         form->addRow(label, e);
     };
-    line(role_, "historyRole", tr("Agent &role:"), tr("Agent role"), tr("for example bass"));
-    line(provider_, "historyProvider", tr("&Provider:"), tr("Provider profile"), tr("provider profile id"));
-    line(model_, "historyModel", tr("&Model:"), tr("Model"), tr("model label"));
+    role_ = new QLineEdit(this);
+    role_->setObjectName("historyRole");
+    line(role_, tr("Agent &role:"), tr("Agent role"), tr("for example bass"));
+    provider_ = new QLineEdit(this);
+    provider_->setObjectName("historyProvider");
+    line(provider_, tr("&Provider:"), tr("Provider profile"), tr("provider profile id"));
+    model_ = new QLineEdit(this);
+    model_->setObjectName("historyModel");
+    line(model_, tr("&Model:"), tr("Model"), tr("model label"));
     useWindow_ = new QCheckBox(tr("Limit to a time &window (UTC)"), this);
     useWindow_->setObjectName("historyUseWindow");
     useWindow_->setAccessibleName(tr("Limit to a time window"));
@@ -73,8 +77,12 @@ HistorySearchDialog::HistorySearchDialog(StudioDocument* doc, QWidget* parent) :
     to_->setDisplayFormat("yyyy-MM-dd HH:mm:ss");
     form->addRow(tr("&From:"), from_);
     form->addRow(tr("&To:"), to_);
-    line(instrument_, "historyInstrument", tr("&Instrument:"), tr("Instrument"), tr("track name, program:<0-127> or trk:<id>"));
-    line(section_, "historySection", tr("&Section:"), tr("Section"), tr("section label or bar:<start bar>"));
+    instrument_ = new QLineEdit(this);
+    instrument_->setObjectName("historyInstrument");
+    line(instrument_, tr("&Instrument:"), tr("Instrument"), tr("track name, program:<0-127> or trk:<id>"));
+    section_ = new QLineEdit(this);
+    section_->setObjectName("historySection");
+    line(section_, tr("&Section:"), tr("Section"), tr("section label or bar:<start bar>"));
     decision_ = new QComboBox(this);
     decision_->setObjectName("historyDecision");
     decision_->setAccessibleName(tr("Decision"));
