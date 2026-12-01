@@ -262,6 +262,7 @@ Result<RetryStep> RetryPolicy::onFailure(const AttemptId& attempt, const ai::Pro
     in.requestDigest = next.requestDigest;
     in.budgetLimitMicros = next.budgetLimitMicros;
     in.retryOf = attempt;
+    in.providerAttempt = next.providerAttempt;  // MG-494: linked reservation (charged once)
     auto intent = journal_->recordIntent(in);
     if (intent.ok()) {
         step.retryAttempt = intent.value().attempt;
@@ -423,14 +424,32 @@ Result<AttemptId> RetryPolicy::retryAfterPause(const AttemptId& paused, const Pr
 Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& provider, const ai::StructuredRequest& request,
                                     const IntentInput& first, const RetryRunOptions& options) {
     RetryRun run;
-    auto intent = policy.journal().recordIntent(first);
-    if (!intent.ok()) return intent.error();
-    AttemptId current = intent.value().attempt;
+    const auto* link = options.ledger ? &*options.ledger : nullptr;
+    if (link && (!link->port || !link->adopt))
+        return Result<RetryRun>::fail("ws.retry.ledger", "a ledger link needs its budget port and the chain's adopt function");
+    if (link && first.reserveMicros != 0)
+        return Result<RetryRun>::fail("ws.journal.invalid", "a request linked to a provider ledger attempt keeps no reservation of its own");
+    // MG-494: the ledger attempt that holds the money of the attempt about to be dispatched.
+    std::optional<ProviderAttemptId> ledgerAttempt;
+    AttemptId current;
+    if (link) {
+        auto linked = recordLinkedIntent(policy.journal(), *link->port, link->reservation, first);
+        if (!linked.ok()) return linked.error();
+        current = linked.value().intent.attempt;
+        ledgerAttempt = linked.value().reservation.id;
+    } else {
+        auto intent = policy.journal().recordIntent(first);
+        if (!intent.ok()) return intent.error();
+        current = intent.value().attempt;
+    }
     RetryRequest next;
     next.requestDigest = first.requestDigest;
     next.reserveMicros = first.reserveMicros;
     next.budgetLimitMicros = first.budgetLimitMicros;
     next.billable = first.billable;
+    auto release = [&](const ProviderAttemptId& id) {
+        (void)link->port->settle(id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "retry.not_used"});
+    };
     for (;;) {
         run.attempts.push_back(current);
         if (options.stop && options.stop->stop_requested()) {
@@ -444,6 +463,10 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& prov
             }
         }
         ai::StructuredResponse response;
+        // MG-494: the chain uses this attempt's linked reservation instead of reserving again (arming only, no I/O; a
+        // refusal happens before the dispatch mark, so nothing is recorded as sent).
+        if (ledgerAttempt)
+            if (auto s = link->adopt(*ledgerAttempt); !s.ok()) return s.error();
         auto sent = policy.journal().dispatch(current, [&](DispatchPermit permit) -> Status {
             if (auto s = permit.consume(); !s.ok()) return s;
             ++run.requestsSent;
@@ -462,11 +485,26 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& prov
             usage.inputTokens = response.usage.inputTokens + response.usage.cacheCreationInputTokens + response.usage.cacheReadInputTokens;
             usage.outputTokens = response.usage.outputTokens;
         }
+        // MG-494: the successor's money is reserved in the ledger first, so its intent can link it; a reservation that
+        // the decision does not use is released at no charge. A refused reservation leaves the successor unlinked: the
+        // chain's own budget layer then refuses to send it.
+        next.providerAttempt.reset();
+        if (link) {
+            auto reserved = link->port->reserve(link->reservation);
+            if (reserved.ok()) next.providerAttempt = reserved.value().id;
+        }
         auto step = policy.onFailure(current, response.failure, usage, next);
-        if (!step.ok()) return step.error();
+        if (!step.ok()) {
+            if (next.providerAttempt) release(*next.providerAttempt);
+            return step.error();
+        }
         run.steps.push_back(step.value());
-        if (step.value().action != RetryAction::RetryNow || !step.value().retryAttempt) return run;
+        if (step.value().action != RetryAction::RetryNow || !step.value().retryAttempt) {
+            if (next.providerAttempt) release(*next.providerAttempt);
+            return run;
+        }
         current = *step.value().retryAttempt;
+        ledgerAttempt = next.providerAttempt;
     }
 }
 

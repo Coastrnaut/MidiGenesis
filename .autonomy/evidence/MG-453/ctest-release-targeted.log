@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 736: core.region_instructions
+    Start 420: test_region_instruction_panel
+    Start 100: core.result_ingestion
+    Start 421: test_region_lock_panel
+    Start 730: core.region_locks
+1/5 Test #420: test_region_instruction_panel ....   Passed    0.32 sec
+2/5 Test #421: test_region_lock_panel ...........   Passed    0.18 sec
+3/5 Test #736: core.region_instructions .........   Passed    0.32 sec
+4/5 Test #100: core.result_ingestion ............   Passed    0.27 sec
+5/5 Test #730: core.region_locks ................   Passed    0.11 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.41 sec

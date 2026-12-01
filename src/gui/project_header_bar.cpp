@@ -7,6 +7,9 @@
 #include <QToolButton>
 
 #include "document.h"
+#include "fit_label.h"
+#include "midigenesis/shell/icons.h"
+#include "semantic_icons.h"
 #include "mainwindow.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "panels.h"
@@ -14,8 +17,9 @@
 namespace mg::gui {
 
 namespace {
-QLabel* makeLabel(QWidget* parent, const char* objectName) {
-    auto* l = new QLabel(parent);
+QLabel* makeLabel(QWidget* parent, const char* objectName, bool elides = true) {
+    // MG-402: header text elides in a narrow window (whole text kept as the spoken text and tooltip); the save state never does.
+    QLabel* l = elides ? new FitLabel(parent) : new QLabel(parent);
     l->setObjectName(QString::fromLatin1(objectName));
     l->setTextFormat(Qt::PlainText);
     l->setFocusPolicy(Qt::NoFocus);
@@ -41,7 +45,11 @@ ProjectHeaderBar::ProjectHeaderBar(MainWindow* window, QWidget* parent) : QWidge
     song_->setFont(f);
     branch_ = makeLabel(this, "headerBranch");
     revision_ = makeLabel(this, "headerRevision");
-    save_ = makeLabel(this, "headerSaveState");
+    save_ = makeLabel(this, "headerSaveState", false);
+    // MG-403: the save state's MG-312 icon beside its word (never instead of it); spoken as the word.
+    saveIcon_ = new QLabel(this);
+    saveIcon_->setObjectName(QStringLiteral("headerSaveIcon"));
+    saveIcon_->setFocusPolicy(Qt::NoFocus);
     retry_ = new QToolButton(this);
     retry_->setObjectName(QStringLiteral("headerRetrySave"));
     retry_->setText(tr("Retry save"));
@@ -53,6 +61,7 @@ ProjectHeaderBar::ProjectHeaderBar(MainWindow* window, QWidget* parent) : QWidge
     row->addWidget(song_);
     row->addWidget(branch_);
     row->addWidget(revision_);
+    row->addWidget(saveIcon_);
     row->addWidget(save_);
     row->addWidget(retry_);
     row->addStretch(1);
@@ -106,6 +115,9 @@ void ProjectHeaderBar::refresh() {
     apply(branch_, view_.branch);
     apply(revision_, view_.revision);
     apply(save_, view_.saveState);
+    const auto icon = mg::shell::saveStateIcon(mg::shell::headerSaveId(view_.save));
+    setSemanticIconLabel(saveIcon_, QString::fromUtf8(icon.data(), int(icon.size())));
+    saveIcon_->setAccessibleName(save_->text());
     apply(drafts_, view_.drafts);
     apply(providers_, view_.providers);
     retry_->setVisible(view_.retryOffered);

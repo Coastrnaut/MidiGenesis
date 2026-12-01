@@ -47,7 +47,7 @@ LayeredRollWidget: `setRemoteSessionReaderForTest(std::function<bool()>)`, `setG
 AlertLevel::Polite, text)`.
 
 Remote-session detection (`pianoroll_accel.cpp`): `isRemoteSessionNow()` = SM_REMOTESESSION, else process session id
-differs from `Terminal Server\GlassSessionId` (RemoteFX vGPU sessions report local through SM_REMOTESESSION, S817); used
+differs from `Terminal Server\GlassSessionId` (RemoteFX vGPU sessions report local through SM_REMOTESESSION, S819); used
 by `probeRendering()` and the 2 s watch.
 
 ## Project Structure

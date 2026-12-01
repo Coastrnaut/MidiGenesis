@@ -1,0 +1,5 @@
+Test #35: core.failover_policy_standalone ...   Passed    0.09 sec
+Test #42: core.retry_policy_standalone ......   Passed    0.14 sec
+Test  #5: core.role_tools ...................   Passed    0.35 sec
+Test #48: core.resume_routing_standalone ....   Passed    0.78 sec
+100% tests passed out of 4

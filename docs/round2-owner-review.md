@@ -30,14 +30,14 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-314 | native measured task baseline | pending | not started |
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: optional real hardware power-cut run; simulated process-kill tests pass |
 | MG-375 | approved real Claude/Qwen full-song run | pending | owner action: approve budget for the real Claude/Qwen plan-only vs tool-use comparison run |
-| MG-429 | native GPU and remote desktop evidence | pending | not started |
+| MG-429 | native GPU and remote desktop evidence | pending | owner action: run the hardware GPU and remote-desktop checks; software llvmpipe and raster parity pass |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
-| MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
+| MG-496 | approved real Claude/Qwen smoke if needed | pending | owner action: approve consent and spend for one real Claude or LM Studio Qwen smoke run through the MG-181 smoke tool |
 | MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
-| MG-540 | owner Narrator walkthrough | pending | not started |
-| MG-541 | owner accessibility walkthrough | pending | not started |
+| MG-540 | owner Narrator walkthrough | pending | owner action: run Narrator scripts NR1-NR5 and high-contrast HC1-HC3 from docs/round3/evaluation/accessibility-review.md |
+| MG-541 | owner accessibility walkthrough | pending | owner action: keyboard-only pass, Narrator and FastPass rows in docs/round3/ux/accessibility-gate.md |
 | MG-567 | clean machine transfer if available | pending | not started |
 | MG-569 | owner feedback/listening, optional | pending | not started |
 | MG-571 | owner release approvals and real validation | pending | not started |
@@ -196,6 +196,7 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-521 (MIDI input): divergence: MIDI devices moved ahead of the remaining playback items with a recorded divergence; independent files; real devices owner-pending.
 - MG-527 (Keyboard action map): divergence: Keyboard/accessibility applied to the current studio ahead of MG-512..526 completion; carried into the new shell; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-531 (Accessible arrangement): divergence: Accessible arrangement and keyboard/a11y items done ahead of MG-530 (piano-roll accessibility, in progress in another worktree); disjoint files.
+- MG-542 (Performance baseline): divergence: independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 150 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).

@@ -121,7 +121,7 @@ them to be non-empty.
 | S418 | LM Studio: Serve on Local Network | official page | 2026-11-30 | MG-495 |
 | S419 | LM Studio: Server Settings | official page | 2026-11-30 | MG-495 |
 | S420 | QPainter Class (Qt 6) | official page | 2026-11-30 | MG-407, MG-408 |
-| S421 | QOpenGLWidget Class (Qt 6) | official page | 2026-11-30 | MG-407 |
+| S421 | QOpenGLWidget Class (Qt 6) | official page | 2026-11-30 | MG-407, MG-549 |
 | S422 | 2D Painting Example (Qt OpenGL) | official page | 2026-11-30 | MG-407 |
 | S423 | Graphics View Framework (Qt 6) | official page | 2026-11-30 | MG-407 |
 | S424 | Coordinate System (Qt 6) | official page | 2026-11-30 | MG-407, MG-408 |
@@ -345,6 +345,14 @@ them to be non-empty.
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S760 | QSplitter Class (Qt 6) | official page | 2026-12-01 | MG-402 |
+| S761 | Screen sizes and breakpoints for responsive design (Windows apps) | official page | 2026-12-01 | MG-402 |
+| S762 | Icons in Windows apps | official page | 2026-12-01 | MG-403 |
+| S763 | QIconEngine Class (Qt 6) | official page | 2026-12-01 | MG-403 |
+| S764 | UPSERT (SQLite SQL language) | official page | 2026-12-01 | MG-404 |
+| S765 | Store and retrieve settings and other app data (Windows apps) | official page | 2026-12-01 | MG-404 |
+| S766 | Positioning Objects on Multiple Display Monitors (Win32 apps) | official page | 2026-12-01 | MG-405 |
+| S767 | QScreen Class (Qt 6) | official page | 2026-12-01 | MG-405 |
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity index) | official page | 2026-12-01 | MG-383 |
 | S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
@@ -356,7 +364,7 @@ them to be non-empty.
 | S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
-| S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542 |
+| S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542, MG-548 |
 | S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
 | S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
 | S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
@@ -366,14 +374,34 @@ them to be non-empty.
 | S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
 | S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
 | S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
-| S810 | QThreadPool Class (Qt 6) | official page | 2026-12-01 | MG-547 |
-| S811 | Threads and QObjects (Qt 6) | official page | 2026-12-01 | MG-547 |
-| S812 | std::stop_token (C++20) | publisher page | 2026-12-01 | MG-547 |
-| S813 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
-| S814 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-548 |
-| S815 | Memory Limits for Windows and Windows Server Releases | official page | 2026-12-01 | MG-548 |
-| S816 | QOpenGLWidget Class (Qt 6) | official page | 2026-12-01 | MG-549 |
-| S817 | Detecting the Remote Desktop Services environment | official page | 2026-12-01 | MG-549 |
+| S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
+| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353, MG-354 |
+| S772 | Naming Files, Paths, and Namespaces | official page | 2026-12-01 | MG-354 |
+| S773 | A better zip bomb | abstract | 2026-12-01 | MG-354 |
+| S774 | Recommendation for Password-Based Key Derivation: Part 1: Storage... | abstract | 2026-12-01 | MG-355 |
+| S780 | Keyboard accessibility - Windows apps | official page | 2026-12-01 | MG-539 |
+| S781 | Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2) | official page | 2026-12-01 | MG-539, MG-541 |
+| S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |
+| S783 | Contrast themes - Windows apps | official page | 2026-12-01 | MG-540 |
+| S784 | Change color contrast in Windows | official page | 2026-12-01 | MG-540 |
+| S785 | QEvent Class (Qt 6): QEvent::ShortcutOverride | official page | 2026-12-01 | MG-541 |
+| S790 | Non-Determinism of "Deterministic" LLM Settings | abstract | 2026-12-01 | MG-494 |
+| S791 | Idempotent requests (Stripe API reference) | official page | 2026-12-01 | MG-494 |
+| S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
+| S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
+| S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
+| S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
+| S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
+| S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
+| S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
+| S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S815 | QThreadPool Class (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S816 | Threads and QObjects (Qt 6) | official page | 2026-12-01 | MG-547 |
+| S817 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
+| S818 | Memory Limits for Windows and Windows Server Releases | official page | 2026-12-01 | MG-548 |
+| S819 | Detecting the Remote Desktop Services environment | official page | 2026-12-01 | MG-549 |
 
 ## URL equivalences
 

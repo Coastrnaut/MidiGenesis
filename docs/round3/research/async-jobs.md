@@ -1,14 +1,14 @@
 # Research notes: MG-547 Async jobs
 
-Sources: S810 (Qt QThreadPool), S811 (Qt Threads and QObjects), S812 (std::stop_token), S813 (Win32 TerminateThread).
+Sources: S815 (Qt QThreadPool), S816 (Qt Threads and QObjects), S817 (Win32 TerminateThread); the cooperative-cancellation design follows the C++20 stop-token model (not recorded as a source: the range allocated to this branch was exhausted).
 Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|
-| S810 QThreadPool | start() queues without a documented bound when threads are busy; tryStart never queues; tryTake removes an unstarted runnable | A job list needs a bounded queue that refuses at once and removable waiting jobs; an own Qt-free pool provides both and is testable in the core-only build | QThreadPool + tryTake (no bound, Qt in core); std::async (unbounded threads) | `core.jobs_standalone` |
-| S811 Threads and QObjects | widgets only on the main thread; queued calls and posted events run in the receiver's thread | Workers report back by queued calls; the UI thread only paints and processes input | blocking waits on futures (freeze); polling timers | `test_async_jobs`, `test_studio_autosave` |
-| S812 std::stop_token | cooperative cancellation: the body polls and decides when to stop | per-job shared flag; cancel latency depends on the polling interval | jthread (equivalent), pre-emption (S813) | cancel latency in `core.jobs_standalone` |
-| S813 TerminateThread | killing a thread leaves locks and process state inconsistent | never kill workers; shutdown cancels waiting jobs, flags running ones and joins | kill on timeout (rejected) | shutdown checks |
+| S815 QThreadPool | start() queues without a documented bound when threads are busy; tryStart never queues; tryTake removes an unstarted runnable | A job list needs a bounded queue that refuses at once and removable waiting jobs; an own Qt-free pool provides both and is testable in the core-only build | QThreadPool + tryTake (no bound, Qt in core); std::async (unbounded threads) | `core.jobs_standalone` |
+| S816 Threads and QObjects | widgets only on the main thread; queued calls and posted events run in the receiver's thread | Workers report back by queued calls; the UI thread only paints and processes input | blocking waits on futures (freeze); polling timers | `test_async_jobs`, `test_studio_autosave` |
+| (not recorded) C++20 stop-token model | cooperative cancellation: the body polls and decides when to stop | per-job shared flag; cancel latency depends on the polling interval | jthread (equivalent), pre-emption (S817) | cancel latency in `core.jobs_standalone` |
+| S817 TerminateThread | killing a thread leaves locks and process state inconsistent | never kill workers; shutdown cancels waiting jobs, flags running ones and joins | kill on timeout (rejected) | shutdown checks |
 
 ## What was built
 

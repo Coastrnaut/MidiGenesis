@@ -103,7 +103,7 @@ include/midigenesis/core/jobs.h, src/core/jobs.cpp
 tests/core_standalone/jobs_check.cpp  (core.jobs_standalone; core-only build too)
 src/gui/panels.h/.cpp (JobManager), src/gui/main.cpp, src/qt/llm.cpp, src/generators/song.cpp
 tests/gui/test_async_jobs.cpp (gui.async_jobs)
-docs/round3/research/async-jobs.md, sources S810.., .autonomy/evidence/MG-547/
+docs/round3/research/async-jobs.md, sources S815..S817, .autonomy/evidence/MG-547/
 ```
 
 ## Complexity Tracking

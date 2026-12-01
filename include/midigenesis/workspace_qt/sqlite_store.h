@@ -18,6 +18,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/durability.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -30,6 +31,19 @@ struct SqliteOptions {
     bool allowRollbackFallback = false;
     // Test only: behave as if the target refused write-ahead logging (the WAL request is skipped).
     bool simulateWalUnavailableForTest = false;
+    // MG-352: folder that receives the pre-migration safety copy (created when missing). Empty: the folder
+    // "migration-backups" next to the database file.
+    std::string migrationBackupRoot;
+    // MG-352 test only: called before each migration statement (`statementIndex` counts from 1 across all pending
+    // migrations of this open; `version` is the migration's version). A returned error rolls the migration back and is
+    // the open's error.
+    std::function<std::optional<Error>(int version, int statementIndex)> migrationHookForTest;
+};
+
+// MG-352: the safety copy published by an open that migrated the database.
+struct MigrationBackupInfo {
+    std::string directory;  // UTF-8 path of the published folder
+    MigrationBackupManifest manifest;
 };
 
 // MG-337/MG-338 test-only statement hook: called for each statement executed inside a write transaction (BEGIN
@@ -59,6 +73,9 @@ class SqliteWorkspaceStore final : public WorkspaceStore {
 public:
     // `path` is the UTF-8 path of the database file. Errors: ws.store.open, ws.store.engine, ws.store.pragma,
     // ws.store.not_workspace, ws.schema.newer, ws.schema.pin, and mapped engine errors (ws.store.*).
+    // MG-352: a newer schema is refused (both modes) before anything is changed; an older one is refused read-only
+    // (ws.store.read_only) and, writable, first gets a verified pre-migration safety copy (ws.migration.backup when it
+    // cannot be written: the file is unchanged), then all pending migrations run in one transaction.
     static Result<std::unique_ptr<SqliteWorkspaceStore>> open(const std::string& path, SqliteOptions options = {});
     ~SqliteWorkspaceStore() override;
     SqliteWorkspaceStore(const SqliteWorkspaceStore&) = delete;
@@ -77,6 +94,8 @@ public:
     // read_only; refused opens never return a store). A writable open also ensured the latest durability.verified event
     // records it (appended when the modes changed or none existed).
     const DurabilityReport& durability() const;
+    // MG-352: the safety copy this open published before migrating (nullopt when nothing was migrated).
+    const std::optional<MigrationBackupInfo>& migrationBackup() const;
     // Test only (see StatementHook). Pass an empty function to remove.
     void setStatementHookForTest(StatementHook hook);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.

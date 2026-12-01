@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+    Start 425: test_shell_parity
+1/2 Test #425: test_shell_parity ................***Failed    2.86 sec
+
+    Start 769: core.shell_integration
+2/2 Test #769: core.shell_integration ...........***Failed  Required regular expression not found. Regex=[shell_integration_check: OK
+]  0.04 sec
+CHECK failed: c.shell == r.shell (C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\core_standalone\shell_integration_check.cpp:43)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.07 sec
+
+The following tests FAILED:
+	425 - test_shell_parity (Failed)
+	769 - core.shell_integration (Failed)
+ctest : Errors while running CTest
+At line:1 char:335
++ ... ce\MG-406'; ctest --preset windows-msvc-release -R "^(core\.shell_int ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

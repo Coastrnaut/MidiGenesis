@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 412: test_plan_editor_panel
+    Start 734: core.plan_editing
+1/2 Test #412: test_plan_editor_panel ...........   Passed    0.07 sec
+2/2 Test #734: core.plan_editing ................   Passed    0.04 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.15 sec

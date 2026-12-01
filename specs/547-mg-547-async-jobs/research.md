@@ -12,5 +12,5 @@
 - Decision: guard the single transport by refusal and the generator by recording. Rationale: the transport is the one
   network path (MG-168) so refusing is exact; generation may legitimately run small previews in existing code and a hard
   refusal could break journeys; recording gives evidence.
-- Sources recorded as S810.. in docs/research/sources.json (Qt QThreadPool, Qt thread-basics for GUI-thread rules,
+- Sources recorded as S815..S817 in docs/research/sources.json (Qt QThreadPool, Qt thread-basics for GUI-thread rules,
   cppreference std::stop_token / jthread, Microsoft TerminateThread remarks).

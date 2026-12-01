@@ -1,0 +1,28 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+    Start 414: test_studio_backup
+1/3 Test #414: test_studio_backup ..................***Failed    1.48 sec
+
+    Start 725: core.workspace_archive_standalone
+2/3 Test #725: core.workspace_archive_standalone ...***Failed  Required regular expression not found. Regex=[workspace_archive_check: OK
+]  0.13 sec
+CHECK failed: crc32Update(0, reinterpret_cast<const unsigned char*>(v.data()), v.size()) == 0xcbf43926u (C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\tests\core_standalone\workspace_archive_check.cpp:50)
+
+    Start 726: test_workspace_archive
+3/3 Test #726: test_workspace_archive ..............***Failed    0.40 sec
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   2.32 sec
+
+The following tests FAILED:
+	414 - test_studio_backup (Failed)
+	725 - core.workspace_archive_standalone (Failed)
+	726 - test_workspace_archive (Failed)
+ctest : Errors while running CTest
+At line:1 char:552
++ ...  -First 15; ctest --preset windows-msvc-release -R "workspace_archive ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

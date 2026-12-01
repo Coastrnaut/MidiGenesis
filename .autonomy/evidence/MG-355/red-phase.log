@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+    Start 747: core.workspace_archive_standalone
+1/2 Test #747: core.workspace_archive_standalone .....***Failed  Required regular expression not found. Regex=[workspace_archive_check: OK
+]  0.55 sec
+CHECK failed: !p.ok() && p.error().code == "ws.store.not_supported" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\tests\core_standalone\workspace_archive_check.cpp:224)
+
+    Start 751: test_workspace_portable_transcripts
+2/2 Test #751: test_workspace_portable_transcripts ...***Failed    1.59 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.36 sec
+
+The following tests FAILED:
+	747 - core.workspace_archive_standalone (Failed)
+	751 - test_workspace_portable_transcripts (Failed)
+ctest : Errors while running CTest
+At line:1 char:674
++ ... t -First 8; ctest --preset windows-msvc-release -R "portable_transcri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

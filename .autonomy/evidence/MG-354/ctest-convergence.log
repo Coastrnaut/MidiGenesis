@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+    Start 425: test_studio_backup
+1/7 Test #425: test_studio_backup ...........................   Passed    1.35 sec
+    Start 746: test_workspace_migration
+2/7 Test #746: test_workspace_migration .....................   Passed    1.72 sec
+    Start 748: test_workspace_archive
+3/7 Test #748: test_workspace_archive .......................   Passed    0.75 sec
+    Start 747: core.workspace_archive_standalone
+    Start 749: core.workspace_archive_import_standalone
+    Start 745: core.workspace_migration_safety_standalone
+4/7 Test #745: core.workspace_migration_safety_standalone ...   Passed    0.11 sec
+5/7 Test #747: core.workspace_archive_standalone ............   Passed    0.28 sec
+6/7 Test #749: core.workspace_archive_import_standalone .....   Passed    0.38 sec
+    Start 750: test_workspace_archive_import
+7/7 Test #750: test_workspace_archive_import ................   Passed    5.92 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =  10.40 sec
