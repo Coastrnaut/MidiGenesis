@@ -5476,6 +5476,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.
 - Informs: MG-472
 
+### Round 3 agent handoff view source (MG-473)
+
+**S852** Timothy Lebo, Satya Sahoo, Deborah McGuinness (eds.), W3C (2013). *PROV-O: The PROV Ontology*. W3C Recommendation, 30 April 2013. No DOI; <https://www.w3.org/TR/prov-o/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-473 research))
+
+- Claim (Section 3.1 Starting Point Terms; Section 4.1): PROV-O's starting-point terms describe provenance with three classes - Entity, Activity and Agent - and properties such as used, wasGeneratedBy, wasDerivedFrom, wasAssociatedWith and wasInformedBy, so that what an activity consumed, what it produced, who was responsible and which earlier activity informed it can be traced.
+- Method: W3C Recommendation (standard specification).
+- Limitations / opposing findings: An ontology for provenance interchange, not a user interface guideline; MidiGenesis uses its concepts, not its RDF serialization.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Showing each task as an activity that used a base version, generated candidates, was associated with a role and provider profile and was informed by its prerequisite tasks lets the person trace the actual hand-offs without any conversation text.
+- Alternatives: Show prior conversations as the hand-off (rejected: section 6 requires structured state; transcripts are optional and off by default); a re-planned graph (rejected: must trace the stored graph).
+- Test: tests/core_standalone/agent_handoff_check.cpp (inputs, outputs, stored edges and traces oracle); tests/gui/test_agent_handoff_panel.cpp
+- Decision: MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.
+- Informs: MG-473
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5656,6 +5670,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
 | MG-472 | S850, S851 (reused: S310, S744) |
+| MG-473 | S852 (reused: S813, S814) |
 
 ## Excluded candidates (not counted)
 

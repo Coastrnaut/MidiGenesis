@@ -12010,6 +12010,31 @@
       "informs": [
         "MG-472"
       ]
+    },
+    {
+      "id": "S852",
+      "category": "api-spec",
+      "title": "PROV-O: The PROV Ontology",
+      "authors": "Timothy Lebo, Satya Sahoo, Deborah McGuinness (eds.), W3C",
+      "year": "2013",
+      "venue": "W3C Recommendation, 30 April 2013",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-o/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-473 research)",
+      "claim": "PROV-O's starting-point terms describe provenance with three classes - Entity, Activity and Agent - and properties such as used, wasGeneratedBy, wasDerivedFrom, wasAssociatedWith and wasInformedBy, so that what an activity consumed, what it produced, who was responsible and which earlier activity informed it can be traced.",
+      "locator": "Section 3.1 Starting Point Terms; Section 4.1",
+      "method": "W3C Recommendation (standard specification).",
+      "limitations": "An ontology for provenance interchange, not a user interface guideline; MidiGenesis uses its concepts, not its RDF serialization.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Showing each task as an activity that used a base version, generated candidates, was associated with a role and provider profile and was informed by its prerequisite tasks lets the person trace the actual hand-offs without any conversation text.",
+      "alternatives": "Show prior conversations as the hand-off (rejected: section 6 requires structured state; transcripts are optional and off by default); a re-planned graph (rejected: must trace the stored graph).",
+      "test": "tests/core_standalone/agent_handoff_check.cpp (inputs, outputs, stored edges and traces oracle); tests/gui/test_agent_handoff_panel.cpp",
+      "decision": "MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.",
+      "informs": [
+        "MG-473"
+      ]
     }
   ],
   "feature_map": {
@@ -14368,6 +14393,11 @@
       "sources": [
         "S850",
         "S851"
+      ]
+    },
+    "MG-473": {
+      "sources": [
+        "S852"
       ]
     }
   },

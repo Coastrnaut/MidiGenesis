@@ -10,3 +10,12 @@ target_link_libraries(agent_findings_check PRIVATE mg_core)
 mg_apply_flags(agent_findings_check)
 add_test(NAME core.agent_findings COMMAND agent_findings_check)
 set_tests_properties(core.agent_findings PROPERTIES PASS_REGULAR_EXPRESSION "agent_findings_check: OK" TIMEOUT 300)
+
+# MG-473: agent handoff view - inputs (base version, sequence, head status), hand-off history, outputs with decisions and
+# result versions, task.result outcomes, stored edges and traces against the plan oracle, stale labels and "behind the
+# branch", summaries only under the MG-455 heading, damaged records as notes, reopen equal, 64-task timing smoke.
+add_executable(agent_handoff_check core_standalone/agent_handoff_check.cpp)
+target_link_libraries(agent_handoff_check PRIVATE mg_core)
+mg_apply_flags(agent_handoff_check)
+add_test(NAME core.agent_handoff COMMAND agent_handoff_check)
+set_tests_properties(core.agent_handoff PROPERTIES PASS_REGULAR_EXPRESSION "agent_handoff_check: OK" TIMEOUT 300)

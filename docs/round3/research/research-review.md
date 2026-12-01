@@ -399,6 +399,7 @@ them to be non-empty.
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
 | S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
 | S851 | Visual Studio Code documentation: Code navigation and editing (... | official page | 2026-12-01 | MG-472 |
+| S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |
 
 ## URL equivalences
 
