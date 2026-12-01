@@ -374,6 +374,105 @@ def check_guide(name: str, text: str, repo: Repo, blanket) -> list:
     return findings, stats
 
 
+# ---- MG-577: developer architecture guide (dependency rules equal to the architecture checker's input; ADR index) ----
+RULES_FILE = "docs/architecture/dependency-rules.json"
+RULE_KINDS = {"include_rules": "include", "link_rules": "link", "construct_rules": "construct"}
+DEP_HEADER = ["Rule", "Kind", "ADR", "What it forbids"]
+ADR_HEADER = ["ADR", "Decision"]
+ADR_DIRS = ("docs/architecture/adr", "docs/round3/adr")
+ARCH_REQUIRED_NAMES = ("core-no-qt", "core-links-no-qt", "workspace-writes-service-only", "workspace-open-hosts-only",
+                       "governance.architecture", "governance.edit_paths")
+
+
+def dependency_rule(text, repo):
+    findings = []
+    try:
+        rules = json.loads(repo.text(RULES_FILE) or "")
+    except ValueError:
+        return [(0, "dependency", f"{RULES_FILE} unreadable")]
+    want = {}
+    for key, kind in RULE_KINDS.items():
+        for r in rules.get(key, []):
+            want[r["id"]] = (kind, r["adr"][:4])
+    header, rows = _section_table(text.splitlines(), "## Dependency rules")
+    if header != DEP_HEADER:
+        return [(0, "dependency", f"dependency table header {header} != {DEP_HEADER}")]
+    seen = set()
+    for ln, cells in rows:
+        if len(cells) != 4:
+            findings.append((ln, "dependency", "rule row needs 4 cells"))
+            continue
+        rid, kind, adr = cells[0].strip("` "), cells[1].strip("` "), cells[2]
+        seen.add(rid)
+        if rid not in want:
+            findings.append((ln, "dependency", f"'{rid}' is not a rule in {RULES_FILE}"))
+            continue
+        if kind != want[rid][0]:
+            findings.append((ln, "dependency", f"'{rid}' is a {want[rid][0]} rule, not '{kind}'"))
+        m = re.search(r"\bADR (\d{4})\b", adr)
+        if not m or m.group(1) != want[rid][1]:
+            findings.append((ln, "dependency", f"'{rid}' belongs to ADR {want[rid][1]}, not '{adr}'"))
+    for rid in sorted(set(want) - seen):
+        findings.append((0, "dependency", f"rule '{rid}' of {RULES_FILE} has no row"))
+    for name in ARCH_REQUIRED_NAMES:
+        if name not in text:
+            findings.append((0, "dependency", f"the guide must name '{name}'"))
+    return findings
+
+
+def adr_index_rule(text, repo):
+    findings = []
+    header, rows = _section_table(text.splitlines(), "## ADR index")
+    if header != ADR_HEADER:
+        return [(0, "adr-index", f"ADR index header {header} != {ADR_HEADER}")]
+    base = (repo.root / "docs/guides").resolve()
+    linked = set()
+    for _, cells in rows:
+        for target in LINK_RE.findall(" | ".join(cells)):
+            linked.add((base / target.partition("#")[0]).resolve())
+    for d in ADR_DIRS:
+        for f in sorted((repo.root / d).glob("*.md")):
+            if f.resolve() not in linked:
+                findings.append((0, "adr-index", f"{f.relative_to(repo.root).as_posix()} is not linked from the ADR index"))
+    return findings
+
+
+def _drop_row_starting(text, prefix):
+    return "\n".join(ln for ln in text.splitlines() if not ln.startswith(prefix)) + "\n"
+
+
+def _first_dep_row_cell(text, col, new):
+    out, done, in_dep = [], False, False
+    for ln in text.splitlines():
+        if ln.startswith("## "):
+            in_dep = ln.strip() == "## Dependency rules"
+        if in_dep and not done and ln.startswith("| `"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            cells[col] = new
+            ln, done = "| " + " | ".join(cells) + " |", True
+        out.append(ln)
+    return "\n".join(out) + "\n"
+
+
+GUIDES["developer-architecture"] = {
+    "path": "docs/guides/developer-architecture.md",
+    "sections": ["## Layers", "## The one authority: the workspace service", "## Command bus", "## State graphs",
+                 "## Render backends", "## Extension contracts", "## Dependency rules", "## ADR index", "## Limitations",
+                 "## Related documents", "## Source facts"],
+    "min_facts": 30,
+    "required_codes": ["ws.service.stale", "ws.queue.full", "ws.command.unknown", "factory.consent_missing",
+                       "jobs.queue.full"],
+    "extra": [dependency_rule, adr_index_rule],
+    "mutations": [
+        ("dependency", lambda t: _drop_row_starting(t, "| `core-no-network` |")),
+        ("dependency", lambda t: _first_dep_row_cell(t, 0, "`no-such-rule-mg577`")),
+        ("dependency", lambda t: _first_dep_row_cell(t, 2, "ADR 0005")),
+        ("dependency", lambda t: _first_dep_row_cell(t, 1, "construct")),
+        ("adr-index", lambda t: _drop_row_starting(t, "| ADR 0004 |")),
+    ],
+}
+
+
 def run(name: str, root: Path) -> int:
     if name not in GUIDES:
         print(f"unknown guide '{name}'; known: {', '.join(sorted(GUIDES))}")

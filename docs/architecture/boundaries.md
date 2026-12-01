@@ -1,5 +1,8 @@
 # Architecture boundaries (MG-009)
 
+For the Round 3 picture (workspace service, command layers, state graphs, render backends, extension contracts and
+every dependency rule with its ADR), see the [developer architecture guide](../guides/developer-architecture.md).
+
 ```
                 +-------------------+      +----------------------+
   prompt/config |  midigenesis CLI  |      |  midigenesis_studio  |  Qt Widgets
