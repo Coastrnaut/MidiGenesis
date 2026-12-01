@@ -10651,6 +10651,156 @@
       "informs": [
         "MG-401"
       ]
+    },
+    {
+      "id": "S740",
+      "category": "api-spec",
+      "title": "Claude API errors (HTTP errors; Retries)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "Claude Platform documentation (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/api/errors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research)",
+      "claim": "The API lists 400 (also used when a self-set spend limit is reached), 401, 402 billing, 403, 404, 413, 429 rate limit (a tier spend-cap 429 has no retry-after and keeps failing until access resumes), 500 api_error (retry only when x-should-retry is not false), 504 timeout_error and 529 overloaded; the official SDK retries connection errors, timeouts, 408, 409, 429 and >= 500 up to two times by default, following retry-after or 0.5-8 s exponential backoff, and does not retry an error inside a stream.",
+      "locator": "HTTP errors; Retries",
+      "method": "Official API reference (behaviour description).",
+      "limitations": "Describes Anthropic's service and SDK defaults at the access date; billing of failed or timed-out requests is not stated, so MidiGenesis treats anything possibly sent as possibly billed. Local OpenAI-compatible servers may differ.",
+      "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Keeping the SDK's bound of three attempts for clearly transient server errors while pausing 429/spend/529 and asking the person about timeouts avoids hidden duplicate charges and limit evasion without losing resilience to brief server faults.",
+      "alternatives": "Adopt the SDK default retry set including 429 and timeouts (rejected: repeats possibly billed or limit-bound requests without consent); never retry anything (rejected: brief 5xx faults would need manual work every time).",
+      "test": "tests/core_standalone/retry_policy_check.cpp classification matrix; tests/core_standalone/retry_policy_scenario.h (503/500/429/529/spend/timeout runs).",
+      "decision": "MG-372: 500/502/503 (unless x-should-retry false) and 408 are transient with at most three attempts per chain; 429, spend limits and 529 pause (MG-493); client timeouts, 504 and cut streams are ambiguous and need the person's explicit retry.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S741",
+      "category": "protocol",
+      "title": "RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods",
+      "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+      "year": "2022",
+      "venue": "IETF RFC 9110 (Internet Standard; DOI 10.17487/RFC9110 is registered under S084)",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only page fetch of the RFC text on 2026-12-01 (MG-372 research)",
+      "claim": "A client should not automatically retry a request with a non-idempotent method unless it knows the request semantics are actually idempotent or can detect that the original request was never applied; proxies must not automatically retry non-idempotent requests, and a client should not automatically retry a failed automatic retry.",
+      "locator": "Section 9.2.2 Idempotent Methods",
+      "method": "Standards-track specification.",
+      "limitations": "Protocol-level guidance; a provider's billing and processing of a POST after a timeout is not defined by HTTP.",
+      "provenance_license": "IETF Trust text paraphrased; nothing copied.",
+      "design_hypothesis": "A model request is a non-idempotent POST that may have been processed; treating every outcome that is not provably unsent or explicitly refused by the server as ambiguous prevents duplicate charges.",
+      "alternatives": "Treat timeouts as safe to retry (rejected: the original may have been applied and billed).",
+      "test": "tests/core_standalone/retry_policy_scenario.h: a timeout after the dispatch mark sends once and creates a pending decision; a billable retry needs an acknowledgement.",
+      "decision": "MG-372: only failures proven unsent (host name lookup failed) or explicitly unprocessed by the server (408, 5xx answers) are retried automatically; everything else after dispatch goes to the person.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S742",
+      "category": "orchestration",
+      "title": "Timeouts, retries, and backoff with jitter (Amazon Builders' Library)",
+      "authors": "Marc Brooker (Amazon Web Services)",
+      "year": "2019",
+      "venue": "Amazon Builders' Library (builder.aws.com)",
+      "doi": "none",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research); the old aws.amazon.com URL redirects here",
+      "claim": "Retries are selfish: under overload they add load and delay recovery; when every layer of a stack retries, attempts multiply (five layers with three tries each can multiply load 243 times), so retrying at a single point and capping attempts is recommended; APIs with side effects are only safe to retry when idempotent.",
+      "locator": "Retries and backoff; Jitter (sections on retry amplification and idempotency)",
+      "method": "Practitioner engineering article from a large-scale service operator.",
+      "limitations": "Server-side distributed-systems context; the 243x figure is an illustration, not a measurement of MidiGenesis.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Retrying only at the durable policy layer, with a per-chain cap and the shared budget, keeps the number of requests visible and bounded.",
+      "alternatives": "Token bucket or circuit breaker per provider (deferred: the per-chain cap plus budget already bound spend).",
+      "test": "tests/core_standalone/retry_policy_scenario.h: persistent 500 makes exactly three sends; explicit retries stop at the hard maximum of six.",
+      "decision": "MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.",
+      "informs": [
+        "MG-372"
+      ]
+    },
+    {
+      "id": "S743",
+      "category": "format-spec",
+      "title": "File Locking And Concurrency In SQLite Version 3",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "2026 (living documentation)",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lockingv3.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-373 research)",
+      "claim": "Only one connection can hold the RESERVED lock (the intent to write) at a time while readers continue; before changes reach the file the writer needs the PENDING and then the EXCLUSIVE lock, which excludes every other lock until commit; a second writer gets SQLITE_BUSY.",
+      "locator": "Sections 3.0 Locking and 5.0 Writing to a database file",
+      "method": "Official engine documentation (behaviour description).",
+      "limitations": "Describes the rollback-journal mode; WAL mode locking is documented separately (readers and one writer proceed concurrently, still one writer at a time). Says nothing about application-level ordering.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "design_hypothesis": "Letting workers only compute and recording every result from one writer after they joined, in plan order, avoids writer contention and makes the stored order independent of thread scheduling.",
+      "alternatives": "Each worker commits its own candidate (rejected: busy contention and an order that depends on timing).",
+      "test": "tests/core_standalone/parallel_roles_check.cpp checkMergeAndDeterminism (30 runs over 1/2/8 workers, equal digests, plan-order reports).",
+      "decision": "MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.",
+      "informs": [
+        "MG-373"
+      ]
+    },
+    {
+      "id": "S744",
+      "category": "orchestration",
+      "title": "Event Sourcing",
+      "authors": "Martin Fowler",
+      "year": "2005",
+      "venue": "martinfowler.com (Further Enterprise Application Architecture development)",
+      "doi": "none",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-374 research)",
+      "claim": "Event sourcing captures every change to application state as an event stored in sequence, so the state can be rebuilt by replaying the events (complete rebuild, temporal query, replay); replay must not resend messages to external systems, and answers of external queries must be recorded because they may differ on replay.",
+      "locator": "How it Works; External Updates; External Queries",
+      "method": "Practitioner pattern description.",
+      "limitations": "A pattern essay, not a measured study; MidiGenesis applies it to one loop's records, not to the whole workspace.",
+      "provenance_license": "Essay paraphrased; nothing copied.",
+      "design_hypothesis": "Persisting every evaluated critique round with its exact transaction and replaying the kept transactions on the base lets an interrupted loop continue exactly where it stopped, without re-running provider work or storing a candidate twice.",
+      "alternatives": "Keep the loop in memory and save only the final proposal (rejected: a crash loses the rounds); store full snapshots per round only (rejected: no verified replay of what changed).",
+      "test": "tests/core_standalone/durable_critique_check.cpp checkInterruptedEqualsUninterrupted and checkNoDuplicateAfterCrash.",
+      "decision": "MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.",
+      "informs": [
+        "MG-374"
+      ]
+    },
+    {
+      "id": "S745",
+      "category": "orchestration",
+      "title": "Writing effective tools for agents - with agents",
+      "authors": "Anthropic (engineering blog)",
+      "year": "2025",
+      "venue": "anthropic.com engineering",
+      "doi": "none",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-375 research)",
+      "claim": "Tools should be evaluated programmatically on realistic multi-step tasks with verifiable outcomes, tracking accuracy, runtime, number of tool calls, token consumption and tool errors; too many or overlapping tools can distract agents, so fewer consolidated tools and token-efficient responses are recommended.",
+      "locator": "How to write tools: Running an evaluation; Principles: Choosing the right tools for agents; Optimizing tool responses for token efficiency",
+      "method": "Practitioner guidance from a model provider (engineering article).",
+      "limitations": "Vendor guidance without published experimental data for music tasks; MidiGenesis measures only scripted mocks here, so no claim about real model accuracy follows.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A harness that runs the same full-song study as plan-only and curated tool-use variants and reports symbolic metrics, repair turns, calls, tool calls, tokens and cost makes the benefit of tool use measurable before it is assumed.",
+      "alternatives": "Enable tools by default (rejected: unmeasured token cost and selection risk); offer the full registry (rejected: owner amendment caps a role at 20 curated tools).",
+      "test": "tests/core_standalone/full_song_check.cpp checkMockVariants (plan-only vs tool-use comparison).",
+      "decision": "MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.",
+      "informs": [
+        "MG-375"
+      ]
     }
   ],
   "feature_map": {
@@ -12806,6 +12956,28 @@
     "MG-538": {
       "sources": [
         "S715"
+      ]
+    },
+    "MG-372": {
+      "sources": [
+        "S740",
+        "S741",
+        "S742"
+      ]
+    },
+    "MG-373": {
+      "sources": [
+        "S743"
+      ]
+    },
+    "MG-374": {
+      "sources": [
+        "S744"
+      ]
+    },
+    "MG-375": {
+      "sources": [
+        "S745"
       ]
     }
   },

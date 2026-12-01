@@ -1,0 +1,109 @@
+#pragma once
+// Full song workflow (MG-375, owner amendment 2026-12-01). Contract: specs/375-mg-375-full-song-workflow/contracts/full-song.md.
+// Composes the five-minute, seven-track, 160-bar reference study (MG-060 request; sections 16/32/32/16/48/16) in
+// durable stages over draft branches: plan (skeleton draft), foundation (piano, lead), rhythm section (bass, drums),
+// orchestration (strings, pad, arpeggio) and a bounded MG-374 critique review. Every role task is one track in an
+// 8-bar window inside one section (an MG-358 plan task); each stage runs its windows as MG-373 parallel batches (even
+// windows, then odd windows, so adjacent windows of a track never collide) over the previous merged draft, with all
+// provider calls drawn from one MG-373 shared budget. Variants: offline (native engine), plan-only (one provider
+// request per window) and curated tool-use (the three read-only MG-374 evaluation tools in an MG-174 tool loop);
+// rejected answers are repaired by bounded re-asks. The report compares variants on symbolic metrics, repair turns,
+// calls, tool calls, tokens and an illustrative cost estimate; mock providers are labelled as mocks, and a real
+// provider run stays pending owner approval (MG-375 real gate). Main changes only by the person's approval of the
+// final draft. Part of mg_core: no Qt, no network (provider instances come from the caller's factory).
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+enum class WorkflowVariant { Offline, PlanOnly, ToolUse };
+std::string_view workflowVariantName(WorkflowVariant v);  // offline | plan_only | tool_use
+
+inline constexpr int kStudyWindowBars = 8;
+inline constexpr int kMaxWorkflowRepairs = 4;
+inline constexpr int kMaxWorkflowCritiqueRounds = 3;
+inline constexpr const char* kRealRunStatus = "pending owner approval (MG-375 real gate)";
+inline constexpr const char* kMockStatement =
+    "Scripted mock providers: the numbers describe the scripts and the harness, not the behaviour of any real model.";
+inline constexpr const char* kCostBasis = "illustrative estimate: 1 micro-unit per reported token (no real price list)";
+
+gen::ComposeRequest referenceStudyRequest();
+Result<Composition> offlineReference();
+Composition studySkeleton(const Composition& reference);
+
+struct StudyWindow {
+    std::string key;    // <track>@<from>-<to>
+    std::string track;  // track name in the reference
+    std::string role;   // role profile of the task kind
+    TaskKind kind = TaskKind::Orchestration;
+    int section = 0;    // section index
+    int index = 0;      // window index within the track (even / odd batches)
+    int fromBar = 1, toBar = 1;  // 1-based, inclusive
+};
+std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
+Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
+// Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted).
+NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped = nullptr);
+// From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
+IngestScope windowScope(const Composition& reference, const StudyWindow& w);
+// The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes.
+std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {});
+
+using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
+
+struct FullSongOptions {
+    WorkflowVariant variant = WorkflowVariant::Offline;
+    ProviderFactory providers;      // PlanOnly / ToolUse: one provider per job
+    bool providersAreMocks = true;  // carried into the report; real providers need an approved budget (MG-375 real gate)
+    SharedBudgetLimits budget;      // shared by every worker and stage
+    int workers = kDefaultParallelWorkers;
+    int maxRepairs = 2;      // 0..kMaxWorkflowRepairs
+    int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
+    std::int64_t inputTokenEstimate = 2000;
+    int maxOutputTokens = 4096;
+};
+
+struct StageReport {
+    std::string name;
+    std::size_t jobs = 0, merged = 0, conflicts = 0, quarantined = 0, failed = 0, budgetExhausted = 0, cancelled = 0, analysis = 0;
+    std::string draftBranch, draftHash;
+};
+
+struct FullSongReport {
+    WorkflowVariant variant = WorkflowVariant::Offline;
+    bool mock = false;
+    std::string realRun = kRealRunStatus;
+    std::vector<StageReport> stages;
+    std::string finalBranch, finalRevision, finalHash;
+    std::string critiqueStop;  // "" when no review stage
+    std::size_t tracks = 0;
+    int bars = 0;
+    double seconds = 0;
+    std::vector<int> sectionBars;
+    std::size_t notes = 0, notesOutsideSection = 0, clippedNotes = 0;
+    std::int64_t calls = 0, toolCalls = 0, repairTurns = 0, tokens = 0, costEstimateMicros = 0;
+    std::map<std::string, double> metrics;  // known symbolic metrics of the final draft
+    Json toJson() const;
+};
+
+// Errors: orch.fullsong.options, orch.fullsong.provider, orch.fullsong.reference, MG-373 / MG-374 / ws errors.
+Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options);
+// Metric deltas (b - a) and resource differences; carries the mock statement when either report is mocked.
+Json compareReports(const FullSongReport& a, const FullSongReport& b);
+
+}  // namespace mg::orch
