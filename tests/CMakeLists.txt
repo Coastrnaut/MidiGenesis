@@ -1152,6 +1152,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
     set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
+    # MG-580: final reconciliation over all 581 IDs when the ledger declares the Round 3 extension (synthetic 581-ID
+    # repositories; the MG-301 suite above stays unchanged)
+    add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
+    set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
     # MG-571: release readiness gate (negative suite on synthetic temp repositories; live verify: one status per area,
     # owner-pending listed, release always HOLD; only integrity errors fail)
     add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
