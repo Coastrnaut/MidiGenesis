@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/build/windows-msvc-core
+    Start 319: core.workspace_autosave_standalone
+1/1 Test #319: core.workspace_autosave_standalone ...***Failed  Required regular expression not found. Regex=[workspace_autosave_check: OK
+]  0.08 sec
+CHECK failed: !st.ok() && st.error().code == "ws.autosave.options" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\tests\core_standalone\workspace_autosave_check.cpp:100)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.15 sec
+
+The following tests FAILED:
+	319 - core.workspace_autosave_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:307
++ ... } } }; $o = ctest --preset windows-msvc-core-debug -R workspace_autos ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

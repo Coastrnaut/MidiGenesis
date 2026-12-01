@@ -31,6 +31,7 @@
 #include "track_mixer.h"
 #include "key_audition.h"
 
+#include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/transcripts.h"
 
 class QTimer;
@@ -51,6 +52,7 @@ public:
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
+        int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -112,6 +114,8 @@ public:
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
+    QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
+    QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
@@ -177,6 +181,9 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
+    class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
+    void updateSaveBadge();
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515

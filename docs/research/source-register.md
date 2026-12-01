@@ -3294,6 +3294,32 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.
 - Informs: MG-341
 
+### Round 3 saving and recovery sources (MG-342..MG-346)
+
+Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance, graceful shutdown and startup recovery; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S640** The Qt Company (living document (Qt 6)). *QTimer Class (Qt 6)*. Qt 6 documentation (doc.qt.io). No DOI; <https://doc.qt.io/qt-6/qtimer.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-342 research)).
+
+- Claim (Detailed Description; Accuracy and Timer Resolution; start(); singleShot and timerType properties): A single-shot timer fires once; calling start() on a running timer stops and restarts it; the default coarse timer type may wake up early by up to 5% of the interval, and any timer can fire late when the system is busy (then timeout is emitted once).
+- Limitations / opposing findings: Describes Qt's event-loop timers only; says nothing about storage. Timer wake-ups are approximate, so they cannot be the authority for when a deadline passed.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Driving the debounce from a restartable single-shot timer while the core decides due-ness from a monotonic clock makes the save time deterministic in tests and correct even when the timer wakes early.
+- Alternatives: A dedicated sleeping thread (rejected: the attached store is owned by the GUI thread); trusting the timer wake-up as the deadline (rejected: coarse timers may fire early).
+- Test: tests/core_standalone/workspace_autosave_check.cpp checkSingleEditDebounce; tests/gui/test_studio_autosave.cpp debouncedStoreAndBadge
+- Decision: MG-342: EditAutosave takes caller-supplied milliseconds and stores only when its deadline passed; the studio re-arms a single-shot QTimer at the deadline and re-checks on every wake-up.
+- Informs: MG-342
+
+**S641** Microsoft (living document). *What is AutoSave? (Microsoft 365 support)*. Microsoft Support (support.microsoft.com). No DOI; <https://support.microsoft.com/en-us/office/what-is-autosave-6d6bd723-ebfd-4e40-b5f6-ae6e8088f7a5>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-342 research)).
+
+- Claim (What is AutoSave?; How often does it save / version history notes; Why is AutoSave disabled?): AutoSave in Word, Excel and PowerPoint saves a cloud-stored file automatically every few seconds while editing; version history adds a version at the first change and then roughly every 10 minutes; the page describes the on/off switch but no saved/saving status indicator.
+- Limitations / opposing findings: Product help page for cloud-stored documents; no usability evidence about how users perceive save status; the 'few seconds' interval is not specified exactly.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Saving finished edits within seconds without a Save command is an established expectation, and separating frequent saves from coarser history versions keeps history useful; an explicit status badge fills the indicator gap the page leaves open.
+- Alternatives: Manual save only (rejected: section 5 item 4 requires automatic commit); a version per keystroke (rejected: floods history).
+- Test: tests/core_standalone/workspace_autosave_check.cpp checkBurstAndMaxDelay and badge oracle
+- Decision: MG-342: completed edits are stored after a 500 ms pause (2 s cap), bursts coalesce into one version, and the badge always states clean / unsaved / saving / saved (version N) / failed.
+- Informs: MG-342
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3491,6 +3517,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-339 | S553, S554, S555 |
 | MG-340 | S554, S555, S556 |
 | MG-341 | S556, S557 |
+| MG-342 | S640, S641, S463 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

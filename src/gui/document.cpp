@@ -2,8 +2,11 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QTimer>
+#include <algorithm>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -22,7 +25,10 @@ struct StudioDocument::WorkspaceLink {
     std::unique_ptr<ws::SqliteWorkspaceStore> store;
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
+    ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
+    std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     ~WorkspaceLink() {
+        autosave.reset();
         bridge.reset();
         service.reset();
         store.reset();
@@ -37,20 +43,32 @@ QString qs(const std::string& s) { return QString::fromStdString(s); }
 StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     comp_.title = "Untitled";
     history_.push(comp_, "new");
+    clock_.start();
+    saveTimer_ = new QTimer(this);
+    saveTimer_->setSingleShot(true);
+    connect(saveTimer_, &QTimer::timeout, this, &StudioDocument::onSaveTimer);
 }
 
 StudioDocument::~StudioDocument() = default;
 
-const Composition& StudioDocument::comp() const { return ws_ ? ws_->bridge->score() : comp_; }
+const Composition& StudioDocument::comp() const { return ws_ ? ws_->autosave->shown() : comp_; }
 bool StudioDocument::attached() const { return ws_ != nullptr; }
 bool StudioDocument::workspaceReadOnly() const { return ws_ && ws_->bridge->readOnly(); }
 ws::DocumentBridge* StudioDocument::bridge() { return ws_ ? &*ws_->bridge : nullptr; }
 bool StudioDocument::canUndo() const { return ws_ ? ws_->bridge->canUndo() : history_.canUndo(); }
 bool StudioDocument::canRedo() const { return ws_ ? ws_->bridge->canRedo() : history_.canRedo(); }
-bool StudioDocument::dirty() const { return ws_ ? false : dirty_; }
+bool StudioDocument::dirty() const { return ws_ ? ws_->autosave->hasPending() : dirty_; }
 
+// MG-342: reading the token stores any pending edit first, so the token names the version that is shown. When that
+// store fails the stored head's token is returned and work prepared against it is refused as stale later.
 QString StudioDocument::revisionToken() const {
-    return ws_ ? qs(ws_->bridge->token()) : QStringLiteral("legacy-%1").arg(legacySeq_);
+    if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
+    if (ws_->autosave->hasPending()) {
+        saveTimer_->stop();
+        ws_->autosave->flush();
+        emit const_cast<StudioDocument*>(this)->saveStateChanged();
+    }
+    return qs(ws_->bridge->token());
 }
 
 bool StudioDocument::fail(const QString& code, const QString& message, QString* error) {
@@ -63,21 +81,127 @@ void StudioDocument::ok() { lastErrorCode_.clear(); }
 
 // Attached mode: one committed version through the bridge. A stale request refreshes the observed head (another writer
 // committed) and is reported; nothing is merged.
+// MG-342: the completed gesture goes through the autosave scheduler; with debounce 0 it is stored at once (MG-327).
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
-    auto r = ws_->bridge->edit(next, label.toStdString());
-    if (!r.ok()) {
-        const auto& e = r.error();
-        if (e.code == "ws.bridge.noop") {  // nothing changed: not a failure, no version
+    auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
+    emit saveStateChanged();
+    switch (r.outcome) {
+        case ws::FlushOutcome::Nothing:  // pending: shown now, stored after the debounce
+            armSaveTimer();
+            ok();
+            emit changed();
+            return true;
+        case ws::FlushOutcome::NoChange:  // nothing changed: not a failure, no version
             ok();
             return true;
-        }
-        if (e.code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
-        return fail(qs(e.code), qs(e.message), error);
+        case ws::FlushOutcome::Committed:
+            ok();
+            emit changed();
+            return true;
+        case ws::FlushOutcome::Refused:
+        case ws::FlushOutcome::Failed:
+            break;
     }
-    ok();
+    const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
+    if (e.code == "ws.service.stale") ws_->bridge->refresh();
     emit changed();
-    return true;
+    return fail(qs(e.code), qs(e.message), error);
 }
+
+bool StudioDocument::flushPending(QString* error) {
+    if (!ws_ || !ws_->autosave->hasPending()) return true;
+    saveTimer_->stop();
+    auto r = ws_->autosave->flush();
+    emit saveStateChanged();
+    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) return true;
+    const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
+    if (e.code == "ws.service.stale") ws_->bridge->refresh();
+    emit changed();
+    return fail(qs(e.code), qs(e.message), error);
+}
+
+void StudioDocument::armSaveTimer() {
+    if (!ws_) return;
+    auto d = ws_->autosave->deadline();
+    if (!d) {
+        saveTimer_->stop();
+        return;
+    }
+    const qint64 wait = std::max<qint64>(0, *d - clock_.elapsed());
+    saveTimer_->start(static_cast<int>(std::min<qint64>(wait, ws::kMaxAutosaveMaxDelayMs)));
+}
+
+// A coarse timer may wake early (Qt CoarseTimer, up to 5% of the interval): tick() stores only when due, else re-arm.
+void StudioDocument::onSaveTimer() {
+    if (!ws_) return;
+    auto r = ws_->autosave->tick(clock_.elapsed());
+    if (r.outcome == ws::FlushOutcome::Nothing) {
+        armSaveTimer();
+        return;
+    }
+    emit saveStateChanged();
+    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
+        ok();
+        return;
+    }
+    if (r.error) {
+        if (r.error->code == "ws.service.stale") ws_->bridge->refresh();
+        lastErrorCode_ = qs(r.error->code);
+    }
+    emit changed();
+}
+
+Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "autosave applies to a song workspace");
+    if (auto st = ws::validateAutosaveOptions(options); !st) return st;
+    if (!flushPending(nullptr)) return Status::fail(lastErrorCode_.toStdString(), "pending edits could not be stored");
+    auto a = ws::EditAutosave::create(*ws_->bridge, ws_->tracker, options);
+    if (!a.ok()) return a.error();
+    ws_->autosave.reset();
+    ws_->autosave.emplace(std::move(a).take());
+    return okStatus();
+}
+
+bool StudioDocument::hasPendingEdits() const { return ws_ && ws_->autosave->hasPending(); }
+bool StudioDocument::flushAutosave(QString* error) { return flushPending(error); }
+
+bool StudioDocument::retrySave(QString* error) {
+    if (!ws_) return true;
+    saveTimer_->stop();
+    auto r = ws_->autosave->retry();
+    emit saveStateChanged();
+    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange || r.outcome == ws::FlushOutcome::Nothing) {
+        ok();
+        return true;
+    }
+    const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
+    emit changed();
+    return fail(qs(e.code), qs(e.message), error);
+}
+
+ws::SaveBadge StudioDocument::saveBadge() const {
+    if (ws_) return ws::saveBadge(ws_->tracker.view());
+    ws::SaveBadge b;  // legacy: never names a stored version
+    b.state = dirty_ ? ws::BadgeState::Pending : ws::BadgeState::Clean;
+    b.text = dirty_ ? "Unsaved changes" : "No unsaved changes";
+    return b;
+}
+
+bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->tracker.criticalPersistenceAvailable(); }
+
+void StudioDocument::beginPreview(const Composition& preview) {
+    if (!ws_) return;
+    ws_->autosave->beginPreview(preview);
+    emit changed();
+}
+
+void StudioDocument::cancelPreview() {
+    if (!ws_ || !ws_->autosave->previewing()) return;
+    ws_->autosave->cancelPreview();
+    emit changed();
+}
+
+bool StudioDocument::previewing() const { return ws_ && ws_->autosave->previewing(); }
 
 bool StudioDocument::apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error) {
     Composition next = comp();
@@ -108,6 +232,7 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
 
 bool StudioDocument::approve(const Composition& c, const QString& baseToken, const QString& label, QString* error) {
     if (ws_) {
+        if (!flushPending(error)) return false;
         auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString());
         if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
         ok();
@@ -133,6 +258,7 @@ std::optional<gen::ComposeRequest> StudioDocument::composeRequest() const {
 
 void StudioDocument::undo() {
     if (ws_) {
+        if (!flushPending(nullptr)) return;
         if (!ws_->bridge->canUndo()) return;
         auto r = ws_->bridge->undo();
         if (!r.ok()) {
@@ -148,6 +274,7 @@ void StudioDocument::undo() {
 
 void StudioDocument::redo() {
     if (ws_) {
+        if (!flushPending(nullptr)) return;
         if (!ws_->bridge->canRedo()) return;
         auto r = ws_->bridge->redo();
         if (!r.ok()) {
@@ -162,7 +289,11 @@ void StudioDocument::redo() {
 }
 
 Status StudioDocument::save(const QString& path) {
-    if (ws_) return saveProject(path.toStdString(), comp());  // export of the head; the workspace stays the master
+    if (ws_) {  // export of the head; the workspace stays the master. MG-342: pending edits are stored first.
+        QString why;
+        if (!flushPending(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
+        return saveProject(path.toStdString(), ws_->bridge->score());
+    }
     auto st = saveProject(path.toStdString(), comp_);
     if (!st) return st;
     path_ = path;
@@ -177,7 +308,7 @@ Status StudioDocument::load(const QString& path) {
     if (!c) return c.error();  // invalid/corrupt project: document untouched
     if (ws_) {  // import as one new version by the person; history is never replaced
         QString why;
-        if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why))
+        if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))
             return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
         return okStatus();
     }
@@ -212,6 +343,7 @@ ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->s
 
 bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    if (!flushPending(error)) return false;
     auto r = ws::acceptPreview(*ws_->bridge, preview, label.toStdString());
     if (!r.ok()) {
         if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
@@ -225,6 +357,7 @@ bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview,
 bool StudioDocument::acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
                                            QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    if (!flushPending(error)) return false;
     auto id = ws::RevisionId::parse(revision.toStdString());
     if (!id.ok()) return fail(qs(id.error().code), qs(id.error().message), error);
     auto r = ws::acceptStoredCandidate(*ws_->bridge, id.value(), hash.toStdString(), baseToken.toStdString(), label.toStdString());
@@ -255,6 +388,7 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
 
 bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    if (!flushPending(error)) return false;
     ws::CompileRequest req{source.toStdString(), seed, baseToken.toStdString(), label.toStdString()};
     auto r = ws::compilePlan(*ws_->bridge, req);
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
@@ -300,6 +434,9 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title)
     auto bridge = ws::DocumentBridge::attach(*link->service);
     if (!bridge.ok()) return bridge.error();
     link->bridge.emplace(std::move(bridge).take());
+    auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
+    if (!autosave.ok()) return autosave.error();
+    link->autosave.emplace(std::move(autosave).take());
     ws_ = std::move(link);
     path_.clear();
     dirty_ = false;

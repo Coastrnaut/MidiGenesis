@@ -61,6 +61,11 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
             if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
         if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+        if (st && !doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
+            const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
+            doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
+        }
+        updateSaveBadge();
     }
     // ---- end MG-327 ----
 }
@@ -268,6 +273,14 @@ void MainWindow::build() {
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
     });
     statusBar()->showMessage(tr("Ready. Offline algorithmic engine; no network used."));
+    // MG-342: save status badge; "saved" only after the version is stored and names that version.
+    saveBadge_ = new QLabel(this);
+    saveBadge_->setObjectName("saveBadge");
+    saveBadge_->setFocusPolicy(Qt::TabFocus);
+    statusBar()->addPermanentWidget(saveBadge_);
+    connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    updateSaveBadge();
     autosave_ = new QTimer(this);
     connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
@@ -315,6 +328,12 @@ void MainWindow::buildMenus() {
     auto* edit = menuBar()->addMenu(tr("&Edit"));
     act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
     act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
+    // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
+    retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
+        QString why;
+        if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+    });
+    updateSaveBadge();
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -866,7 +885,31 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
 }
 
+void MainWindow::updateSaveBadge() {
+    if (!saveBadge_) return;
+    const ws::SaveBadge b = doc_->saveBadge();
+    const QString text = QString::fromStdString(b.text);
+    saveBadge_->setText(text);
+    saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
+    saveBadge_->setToolTip(b.retryOffered ? tr("%1. Choose Edit > Retry save to try again.").arg(text) : text);
+    if (retrySave_) retrySave_->setEnabled(b.retryOffered);
+}
+
 void MainWindow::closeEvent(QCloseEvent* e) {
+    if (doc_->attached()) {  // MG-342: pending edits are stored before closing; a failure never claims "saved"
+        QString why;
+        if (!doc_->flushAutosave(&why) && doc_->hasPendingEdits()) {
+            int d = closeDecider_ ? closeDecider_() : 2;
+            if (d == 2 || (d == 0 && !doc_->retrySave(&why))) {
+                statusBar()->showMessage(tr("Not closed: the last edits are not saved (%1).").arg(why));
+                e->ignore();
+                return;
+            }
+        }
+        saveLayout();
+        e->accept();
+        return;
+    }
     if (doc_->dirty() && closeDecider_) {
         int d = closeDecider_();
         if (d == 2) { e->ignore(); return; }

@@ -9,6 +9,7 @@
 //   versions; .mgproj save/open are export/import of the head, never a second master.
 // approve() is the single path for results prepared elsewhere (composer session, workbench): it names the revision
 // token the result was prepared against and is refused when the song changed since (both modes).
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <functional>
@@ -20,6 +21,8 @@
 
 namespace mg::ws {
 class DocumentBridge;
+struct AutosaveOptions;
+struct SaveBadge;
 class WorkspaceService;
 struct WorkbenchPreview;
 }
@@ -97,14 +100,36 @@ public:
     Status saveDraft(const QString& key, const QString& text);
     std::optional<QString> draft(const QString& key) const;
 
+    // ---- MG-342 manual edit autosave (attached mode) ----
+    // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
+    // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
+    // pending copy first. Errors: ws.autosave.options; doc.ws.no_workspace in legacy mode.
+    Status setAutosaveOptions(const ws::AutosaveOptions& options);
+    bool hasPendingEdits() const;
+    // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
+    bool flushAutosave(QString* error = nullptr);
+    bool retrySave(QString* error = nullptr);
+    // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
+    // changes, never a version.
+    ws::SaveBadge saveBadge() const;
+    bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
+    // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
+    void beginPreview(const Composition& preview);
+    void cancelPreview();
+    bool previewing() const;
+
 signals:
     void changed();
+    void saveStateChanged();  // MG-342: the save badge may have changed
 
 private:
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
+    bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
+    void armSaveTimer();
+    void onSaveTimer();
 
     Composition comp_;
     UndoHistory history_{200};
@@ -113,6 +138,8 @@ private:
     std::uint64_t legacySeq_ = 1;
     QString lastErrorCode_;
     std::unique_ptr<WorkspaceLink> ws_;
+    QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
+    class QTimer* saveTimer_ = nullptr;
 };
 
 }  // namespace mg::gui
