@@ -5629,6 +5629,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-503: annotations are person-only versioned records (annotation blob + candidate.annotation event) about a candidate with note, favourite and tags; latest wins; nothing musical is written; never part of a role context.
 - Informs: MG-503
 
+### Round 3 preference feedback source (MG-504)
+
+**S892** Paul Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei (2017). *Deep reinforcement learning from human preferences*. Advances in Neural Information Processing Systems 30 (NeurIPS 2017); arXiv:1706.03741. No DOI; <https://arxiv.org/abs/1706.03741>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-504 research))
+
+- Claim (Abstract): Non-expert people can give useful feedback by choosing which of two short behaviour segments is better; such pairwise judgements on a small fraction of examples were enough to learn complex tasks, keeping the human effort per judgement low.
+- Method: Machine learning experiments with human and synthetic pairwise preference labels.
+- Limitations / opposing findings: About training agents from preferences, not music, and not about interface design; this feature does not train any model and only borrows the claim that pairwise choices are an easy, informative form of feedback.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: After auditioning two alternatives of one part, choosing the preferred one (or no preference) with an optional reason is a low-effort judgement the person can repeat; the choices stay local and feed only the person's own ranking.
+- Alternatives: Star ratings per candidate (rejected: absolute scales drift and are harder to give consistently); thumbs up/down per candidate (rejected: loses the comparison).
+- Test: tests/core_standalone/preference_feedback_check.cpp (choices, summary equal to an independent fit, reset keeps music, local only); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_preference_feedback_panel.cpp
+- Decision: MG-504: person-only pairwise choices (first, second, no preference) with an optional one-line reason as append-only records; per-task reset records retire them while music stays; summary with the existing Bradley-Terry fit and its sufficiency label; never sent anywhere.
+- Informs: MG-504
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5820,6 +5834,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-461 | S823 (reused: S310, S790, S821) |
 | MG-502 | S890 (reused: S310) |
 | MG-503 | S891 (reused: S310, S814) |
+| MG-504 | S892 (reused: S039, S310) |
 
 ## Excluded candidates (not counted)
 
