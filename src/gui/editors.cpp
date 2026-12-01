@@ -301,7 +301,16 @@ void TrackPanel::refresh() {
         ch->setRange(1, 16);
         ch->setValue(t.channel + 1);
         ch->setAccessibleName(tr("Channel") + " " + QString::fromStdString(t.name));
-        connect(ch, &QSpinBox::valueChanged, this, [this, id](int v) { doc_->apply(tr("Channel"), [&](Composition& cc) { return edit::setTrackChannel(cc, id, v - 1); }); });
+        // MG-520 follow-up: like the program box, the channel box is disabled on locked tracks and reverts on refusal.
+        ch->setEnabled(!t.locked);
+        if (t.locked) ch->setToolTip(tr("The track is locked: unlock it to change its channel."));
+        connect(ch, &QSpinBox::valueChanged, this, [this, id](int v) {
+            QString err;
+            if (!doc_->apply(tr("Channel"), [&](Composition& cc) { return edit::setTrackChannel(cc, id, v - 1); }, &err)) {
+                lastError_ = err;
+                QMetaObject::invokeMethod(this, [this] { refresh(); }, Qt::QueuedConnection);  // back to the document value
+            }
+        });
         setCellWidget(i, Channel, ch);
     }
     updating_ = false;
