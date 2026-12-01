@@ -5877,6 +5877,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-566: revocation stops every new transmission at once, keeps completed results, survives restart (the persistent grant is gone), and the transmitted body equals the minimized preview.
 - Informs: MG-566
 
+### Round 3 archive portability source (MG-567)
+
+**S925** SQLite project (2025). *Single File Database*. SQLite documentation. No DOI; <https://www.sqlite.org/onefile.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-567 research))
+
+- Claim (Single File Database (whole page)): An SQLite database is a single ordinary disk file whose format is cross-platform: it can be copied between 32-bit and 64-bit machines and between big-endian and little-endian architectures; journal files exist only during transactions.
+- Method: Official documentation.
+- Limitations / opposing findings: Does not cover application-level dependencies (paths, keys, encrypted columns) inside the file; no second Windows machine or account was used.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A song archive whose snapshot carries no absolute paths, keys or DPAPI-protected content opens unchanged in another folder, process and user profile, so it is portable to another machine.
+- Alternatives: Copying the live workspace folder (rejected: journal side files, paths).
+- Test: tests/qt/test_fault_archive_portability.cpp
+- Decision: MG-567: the archive is imported by a separate process with another user profile into a path with spaces and non-ASCII characters; the canonical state must be byte-identical; no transcript, key text or source path may travel.
+- Informs: MG-567
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6084,6 +6098,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-564 | S921 (reused: S360, S368) |
 | MG-565 | S922, S923 |
 | MG-566 | S924 (reused: S435, S438) |
+| MG-567 | S925 (reused: S081) |
 
 ## Excluded candidates (not counted)
 

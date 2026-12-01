@@ -47,3 +47,17 @@ if(TARGET test_fault_consent_race)
     target_link_libraries(test_fault_consent_race PRIVATE mg_workspace_qt)
     set_tests_properties(test_fault_consent_race PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-567: archive portability. A song with a full life and a DPAPI-protected transcript is exported; the helper process
+# fault_portable_import (workspace adapter only: no cipher, no credential store, no provider code) imports it with another
+# user profile, working directory and a target path with spaces and non-ASCII characters; canonical states must match.
+if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
+    add_executable(fault_portable_import tools/fault_portable_import.cpp)
+    target_link_libraries(fault_portable_import PRIVATE mg_workspace_qt)
+    target_include_directories(fault_portable_import PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(fault_portable_import)
+    target_link_libraries(test_fault_archive_portability PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_fault_archive_portability PRIVATE MG_PORTABLE_IMPORT="$<TARGET_FILE:fault_portable_import>")
+    add_dependencies(test_fault_archive_portability fault_portable_import)
+    set_tests_properties(test_fault_archive_portability PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

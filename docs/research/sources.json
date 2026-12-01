@@ -12790,6 +12790,31 @@
       "informs": [
         "MG-566"
       ]
+    },
+    {
+      "id": "S925",
+      "category": "format-spec",
+      "title": "Single File Database",
+      "authors": "SQLite project",
+      "year": "2025",
+      "venue": "SQLite documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/onefile.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-567 research)",
+      "claim": "An SQLite database is a single ordinary disk file whose format is cross-platform: it can be copied between 32-bit and 64-bit machines and between big-endian and little-endian architectures; journal files exist only during transactions.",
+      "locator": "Single File Database (whole page)",
+      "method": "Official documentation.",
+      "limitations": "Does not cover application-level dependencies (paths, keys, encrypted columns) inside the file; no second Windows machine or account was used.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A song archive whose snapshot carries no absolute paths, keys or DPAPI-protected content opens unchanged in another folder, process and user profile, so it is portable to another machine.",
+      "alternatives": "Copying the live workspace folder (rejected: journal side files, paths).",
+      "test": "tests/qt/test_fault_archive_portability.cpp",
+      "decision": "MG-567: the archive is imported by a separate process with another user profile into a path with spaces and non-ASCII characters; the canonical state must be byte-identical; no transcript, key text or source path may travel.",
+      "informs": [
+        "MG-567"
+      ]
     }
   ],
   "feature_map": {
@@ -15293,6 +15318,11 @@
     "MG-566": {
       "sources": [
         "S924"
+      ]
+    },
+    "MG-567": {
+      "sources": [
+        "S925"
       ]
     }
   },
