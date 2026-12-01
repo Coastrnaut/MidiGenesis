@@ -25,10 +25,20 @@ int main() {
              mg::ws::MemoryWorkspaceStore store;
              return resume_routing::toolLoopFailures([&]() -> mg::ws::WorkspaceStore& { return store; }, [] {});
          }},
+        {"tool loop edge cases",
+         [] {
+             mg::ws::MemoryWorkspaceStore store;
+             return resume_routing::toolLoopEdges(store);
+         }},
         {"linked charge",
          [] {
              mg::ws::MemoryWorkspaceStore store;
              return resume_routing::linkedCharge([&]() -> mg::ws::WorkspaceStore& { return store; }, [] {});
+         }},
+        {"retry chain with linked reservations",
+         [] {
+             mg::ws::MemoryWorkspaceStore store;
+             return resume_routing::retryChainLinked([&]() -> mg::ws::WorkspaceStore& { return store; });
          }},
         {"budget renewal",
          [] {

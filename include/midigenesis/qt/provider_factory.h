@@ -62,8 +62,16 @@ using AdapterBuilder = std::function<std::unique_ptr<mg::ai::ModelProvider>(cons
 // Wraps the adapter directly (e.g. the smoke tool's scope guard); must return a provider that forwards to `adapter`.
 using InnerGuard = std::function<std::unique_ptr<mg::ai::ModelProvider>(mg::ai::ModelProvider& adapter)>;
 
+// MG-494: who retries a failed request. Pipeline = the MG-176/MG-177 in-memory loop of the "budget" layer (as configured
+// by `budget`); DurablePolicy = the MG-372 retry policy, where every retry is a new, recorded journal attempt - the
+// chain then makes exactly one call per send (zero automatic retries, an empty MG-177 policy), so retries are never
+// doubled. A DurablePolicy chain whose `budget` asks for automatic retries is refused (factory.retry_owner).
+enum class RetryOwner { Pipeline, DurablePolicy };
+std::string retryOwnerName(RetryOwner o);  // pipeline | durable_policy
+
 struct ProviderChainOptions {
     ProviderEntryPoint entry = ProviderEntryPoint::Test;
+    RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
     std::optional<ClaudeConfig> claude;      // exactly one of claude / local
     std::optional<LlmEndpointConfig> local;
     // MG-171 consent gate: both or neither. Must be used on the thread that owns the store.
@@ -128,6 +136,7 @@ struct ChainRecord {
     bool consentRequired = false;
     std::string consentSource = "none";
     bool payloadBound = false;  // MG-487: built with a payload approval
+    std::string retryOwner = "pipeline";  // MG-494: pipeline | durable_policy
 };
 
 class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
@@ -155,8 +164,16 @@ public:
     // MG-487: the exact wire payload this chain would transmit for `req` (same configuration, same privacy policy, same
     // body builder); no I/O, no credential read.
     PayloadPreview previewPayload(const mg::ai::StructuredRequest& req) const;
+    // MG-494: the next send uses a ledger attempt reserved beforehand (linked by the request journal) instead of the
+    // "persistent_budget" layer reserving again (charged once across both views). Error factory.no_persistent_budget
+    // when the chain has no workspace budget binding. reservationFor is the reservation that layer would make.
+    Status adoptReservation(const mg::ws::ProviderAttemptId& id);
+    Result<mg::ws::ReservationRequest> reservationFor(const mg::ai::StructuredRequest& req) const;
+    RetryOwner retryOwner() const { return retryOwner_; }
 
 private:
+    mg::ws::PersistentBudgetProvider* persistentBudget_ = nullptr;  // MG-494
+    RetryOwner retryOwner_ = RetryOwner::Pipeline;
     friend class ProviderFactory;
     ProviderChain() = default;
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;

@@ -1,0 +1,31 @@
+# Core-only build log (tail; exit code 0)
+  role_tools.cpp
+  Generating Code...
+  Compiling...
+  schema_validator.cpp
+  server.cpp
+  song_workspace_tools.cpp
+  tool_registry.cpp
+  workspace.cpp
+  workspace_tools.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/tests/CMakeLists.txt
+  role_tools_check.cpp
+  main.cpp
+  mcp_check.cpp
+  cloud_regression_check.cpp
+  mcp_export_dump.cpp
+  mcp_song_workspace_check.cpp
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\tests\Debug\role_tools_check.exe
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\tests\Debug\mcp_song_workspace_core_check.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/CMakeLists.txt

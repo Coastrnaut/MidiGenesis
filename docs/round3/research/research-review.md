@@ -351,6 +351,9 @@ them to be non-empty.
 | S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
+| S790 | Non-Determinism of "Deterministic" LLM Settings | abstract | 2026-12-01 | MG-494 |
+| S791 | Idempotent requests (Stripe API reference) | official page | 2026-12-01 | MG-494 |
+| S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
 
 ## URL equivalences
 
