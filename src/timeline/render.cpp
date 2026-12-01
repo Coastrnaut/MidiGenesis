@@ -1,0 +1,122 @@
+// Arrangement timeline layout and draw list (MG-433..MG-436). See include/midigenesis/timeline/render.h.
+#include "midigenesis/timeline/render.h"
+
+#include <algorithm>
+
+namespace mg::tl {
+
+namespace {
+
+using roll::DrawBatch;
+using roll::DrawLayer;
+using roll::DrawList;
+using roll::DrawStyle;
+using roll::Outline;
+using roll::Rgba;
+
+struct Builder {
+    DrawList dl;
+    std::uint32_t style(const DrawStyle& s) {
+        for (std::size_t i = 0; i < dl.styles.size(); ++i)
+            if (dl.styles[i] == s) return static_cast<std::uint32_t>(i);
+        dl.styles.push_back(s);
+        return static_cast<std::uint32_t>(dl.styles.size() - 1);
+    }
+    DrawBatch& batch(DrawLayer layer, roll::CmdKind kind, const DrawStyle& s) {
+        DrawBatch b;
+        b.layer = layer;
+        b.kind = kind;
+        b.style = style(s);
+        dl.batches.push_back(std::move(b));
+        return dl.batches.back();
+    }
+    void rect(DrawLayer layer, const DrawStyle& s, std::int64_t x, std::int64_t y, std::int64_t w, std::int64_t h) {
+        batch(layer, roll::CmdKind::Rects, s).rects.push_back({std::int32_t(x), std::int32_t(y), std::int32_t(w), std::int32_t(h), 0});
+    }
+    void text(DrawLayer layer, Rgba ink, std::int64_t x, std::int64_t y, std::string t) {
+        DrawStyle s;
+        s.stroke = ink;
+        batch(layer, roll::CmdKind::Texts, s).texts.push_back({std::int32_t(x), std::int32_t(y), std::move(t)});
+    }
+};
+
+DrawStyle fill(Rgba c, Rgba stroke = {}, Outline o = Outline::None) {
+    DrawStyle s;
+    s.fill = c;
+    s.stroke = stroke;
+    s.outline = o;
+    return s;
+}
+
+}  // namespace
+
+roll::Viewport TimelineLayout::canvasViewport(const roll::Viewport& vp) const {
+    roll::Viewport c = vp;
+    c.width = std::clamp(canvasWidth(), 1, roll::kMaxViewportExtent);
+    c.height = std::clamp(height, 1, roll::kMaxViewportExtent);
+    return c;
+}
+
+TimelineTheme timelineTheme(const roll::TrackPalette& p, roll::Theme t) {
+    TimelineTheme th;
+    th.background = p.themeColor(t, "canvas");
+    th.header = p.themeColor(t, "canvasAlt");
+    th.text = p.themeColor(t, "text");
+    th.grid = p.themeColor(t, "gridBar");
+    th.focus = p.themeColor(t, "focus");
+    th.markerFill = p.themeColor(t, "canvasAlt");
+    return th;
+}
+
+std::string fitLabel(const std::string& text, int px) {
+    if (px < kMinLabelPx) return {};
+    const std::size_t maxChars = static_cast<std::size_t>(px / kApproxCharPx);
+    if (text.size() <= maxChars) return text;
+    if (maxChars <= 3) return {};
+    return text.substr(0, maxChars - 3) + "...";
+}
+
+std::string markerLabel(const SectionMarker& m) {
+    return m.label + " (" + std::string(sectionKindName(m.kind)) + ", " + std::to_string(m.bars) + (m.bars == 1 ? " bar)" : " bars)");
+}
+
+roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayout& l, const roll::Viewport& vp,
+                                     const TimelineTheme& th) {
+    Builder b;
+    b.dl.width = l.width;
+    b.dl.height = l.height;
+    const roll::Viewport cv = l.canvasViewport(vp);
+    const std::int64_t hx = l.headerWidth;
+    b.rect(DrawLayer::Background, fill(th.background), 0, 0, l.width, l.height);
+    b.rect(DrawLayer::Background, fill(th.header), 0, 0, l.headerWidth, l.height);
+    // marker row
+    const int my = l.markerRowY();
+    b.rect(DrawLayer::Grid, fill(th.grid), 0, my + l.markerRowHeight - 1, l.width, 1);
+    b.text(DrawLayer::Label, th.text, 4, my + 4, "Sections");
+    if (f.markers && !f.markers->empty()) {
+        const auto& ms = *f.markers;
+        for (std::size_t i : markerDrawOrder(ms)) {
+            const roll::PixelRect r = markerRect(ms[i], cv, my, l.markerRowHeight - 1);
+            const std::int64_t x0 = std::max<std::int64_t>(r.x, -1), x1 = std::min<std::int64_t>(r.x + r.w, cv.width + 1);
+            if (x1 <= x0) continue;
+            const Outline o = ms[i].locked ? Outline::Dashed : Outline::Thin;
+            b.rect(DrawLayer::Active, fill(th.markerFill, th.grid, o), x0 + hx, r.y, x1 - x0, r.h);
+            const std::int64_t visible = std::min<std::int64_t>(x1, cv.width) - std::max<std::int64_t>(x0, 0);
+            const std::string lab = fitLabel(markerLabel(ms[i]), static_cast<int>(std::max<std::int64_t>(0, visible - 6)));
+            if (!lab.empty()) b.text(DrawLayer::Label, th.text, std::max<std::int64_t>(x0, 0) + hx + 3, my + 4, lab);
+        }
+        if (f.focusedMarker && *f.focusedMarker < ms.size()) {
+            const roll::PixelRect r = markerRect(ms[*f.focusedMarker], cv, my, l.markerRowHeight - 1);
+            const std::int64_t x0 = std::max<std::int64_t>(r.x, -1), x1 = std::min<std::int64_t>(r.x + r.w, cv.width + 1);
+            if (x1 > x0) {
+                DrawStyle s = fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thick);
+                b.rect(DrawLayer::Selection, s, x0 + hx, r.y, x1 - x0, r.h);
+            }
+        }
+    } else {
+        b.text(DrawLayer::Label, th.text, hx + 4, my + 4, "No sections");
+    }
+    return b.dl;
+}
+
+}  // namespace mg::tl
