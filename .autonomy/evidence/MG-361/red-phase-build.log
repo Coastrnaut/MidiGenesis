@@ -1,0 +1,75 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  discovery_lab.cpp
+  blind_listening.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  human_study.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  Generating Code...
+  Compiling...
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  ranking.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  diversity_search.cpp
+  staged_campaign.cpp
+  audio.cpp
+  fluidsynth.cpp
+  instrument_source.cpp
+  meters.cpp
+  package.cpp
+  production_midi.cpp
+  render_cache.cpp
+  streaming.cpp
+  visual.cpp
+  visual_feed.cpp
+  coordinator.cpp
+  Generating Code...
+  Compiling...
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  form_specialist.cpp
+  genre_specialist.cpp
+  independent_critic.cpp
+  orchestrator.cpp
+  revision_specialist.cpp
+  transition_specialist.cpp
+  Generating Code...
+  edit.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_role_context
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  test_role_context.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+test_role_context.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::TaskContext> __cdecl mg::orch::buildTaskContext(struct mg::ws::Snapshot const &,struct mg::orch::SessionTaskView const &,struct mg::orch::TaskContextOptions const &)" (?buildTaskContext@orch@mg@@YA?AV?$Result@UTaskContext@orch@mg@@@2@AEBUSnapshot@ws@2@AEBUSessionTaskView@12@AEBUTaskContextOptions@12@@Z) referenced in function "private: void __cdecl TestRoleContext::refusals(void)" (?refusals@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::TaskContext> __cdecl mg::orch::buildTaskContextFor(class mg::ws::WorkspaceService &,struct mg::orch::SessionTaskView const &,struct mg::orch::TaskContextOptions const &)" (?buildTaskContextFor@orch@mg@@YA?AV?$Result@UTaskContext@orch@mg@@@2@AEAVWorkspaceService@ws@2@AEBUSessionTaskView@12@AEBUTaskContextOptions@12@@Z) referenced in function "private: void __cdecl TestRoleContext::exactScopeAndReferences(void)" (?exactScopeAndReferences@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl mg::orch::recordTaskContext(class mg::ws::WorkspaceStore &,class mg::ws::IdGenerator &,class mg::ws::Id<4> const &,struct mg::orch::TaskContext const &,struct mg::ws::UtcTime)" (?recordTaskContext@orch@mg@@YA?AV?$Result@UUnit@mg@@@2@AEAVWorkspaceStore@ws@2@AEAVIdGenerator@52@AEBV?$Id@$03@52@AEBUTaskContext@12@UUtcTime@52@@Z) referenced in function "private: void __cdecl TestRoleContext::recordIsMetadataOnly(void)" (?recordIsMetadataOnly@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::orch::RoleToolSet,class std::allocator<struct mg::orch::RoleToolSet> > const & __cdecl mg::orch::roleToolSets(void)" (?roleToolSets@orch@mg@@YAAEBV?$vector@URoleToolSet@orch@mg@@V?$allocator@URoleToolSet@orch@mg@@@std@@@std@@XZ) referenced in function "private: void __cdecl TestRoleContext::toolSetTableRules(void)" (?toolSetTableRules@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "struct mg::orch::RoleToolSet const * __cdecl mg::orch::roleToolSet(class std::basic_string_view<char,struct std::char_traits<char> >)" (?roleToolSet@orch@mg@@YAPEBURoleToolSet@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z) referenced in function "private: void __cdecl TestRoleContext::toolSetTableRules(void)" (?toolSetTableRules@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > __cdecl mg::orch::roleToolNames(class std::basic_string_view<char,struct std::char_traits<char> >)" (?roleToolNames@orch@mg@@YA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$basic_string_view@DU?$char_traits@D@std@@@4@@Z) referenced in function "private: void __cdecl TestRoleContext::exactScopeAndReferences(void)" (?exactScopeAndReferences@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > __cdecl mg::orch::roleToolSetProblems(class std::vector<struct mg::orch::RoleToolSet,class std::allocator<struct mg::orch::RoleToolSet> > const &)" (?roleToolSetProblems@orch@mg@@YA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEBV?$vector@URoleToolSet@orch@mg@@V?$allocator@URoleToolSet@orch@mg@@@std@@@4@@Z) referenced in function "private: void __cdecl TestRoleContext::toolSetTableRules(void)" (?toolSetTableRules@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+test_role_context.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::orch::roleToolSetsToJson(void)" (?roleToolSetsToJson@orch@mg@@YA?AVJson@2@XZ) referenced in function "private: void __cdecl TestRoleContext::toolSetTableRules(void)" (?toolSetTableRules@TestRoleContext@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\Release\test_role_context.exe : fatal error LNK1120: 8 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_role_context.vcxproj]

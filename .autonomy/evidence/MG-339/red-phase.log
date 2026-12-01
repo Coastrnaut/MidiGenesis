@@ -1,0 +1,25 @@
+﻿MG-339 red phase (stubbed attempts/journal), base 5de825922847fd5e799bf8c60e1c4c9cfffa9402, 2026-11-30T21:18:37.6318026-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start  32: core.workspace_receipt_standalone
+1/2 Test  #32: core.workspace_receipt_standalone ...***Failed  Required regular expression not found. Regex=[workspace_receipt_check: OK
+]  0.04 sec
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_receipt_check.cpp:96)
+
+    Start 262: test_workspace_crash
+2/2 Test #262: test_workspace_crash ................***Failed    0.27 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.42 sec
+
+The following tests FAILED:
+	 32 - core.workspace_receipt_standalone (Failed)
+	262 - test_workspace_crash (Failed)
+ctest : Errors while running CTest
+At line:1 char:540
++ ... ng utf8 $f; ctest --test-dir build\windows-msvc -C Release -R "worksp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

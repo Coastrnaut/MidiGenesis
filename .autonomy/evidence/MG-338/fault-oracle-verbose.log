@@ -1,0 +1,55 @@
+﻿UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 261
+    Start 261: governance.workspace_fault_oracle
+
+261: Test command: %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/tests/scripts/test_workspace_fault_oracle.py" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc/Release/workspace_fault_fixture.exe" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc/tests/workspace_fault_oracle"
+261: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc/tests
+261: Environment variables: 
+261:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+261:  C:\WINDOWS\system32
+261:  C:\WINDOWS
+261:  C:\WINDOWS\System32\Wbem
+261:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+261:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+261:  C:\Program Files\Git\cmd
+261:  C:\Program Files\CMake\bin
+261:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+261:  C:\Development\craft-anything
+261:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;%USERPROFILE%\AppData\Local\Programs\Python\Python312\Scripts;%USERPROFILE%\AppData\Local\Programs\Python\Python312;%USERPROFILE%\AppData\Local\Programs\Python\Launcher;%USERPROFILE%\.cargo\bin
+261:  %USERPROFILE%\.local\bin
+261:  %USERPROFILE%\AppData\Local\hermes\bin
+261:  %USERPROFILE%\AppData\Local\Microsoft\WindowsApps
+261:  %USERPROFILE%\AppData\Local\GitHubDesktop\bin
+261:  %USERPROFILE%\.lmstudio\bin
+261:  %USERPROFILE%\AppData\Local\hermes\node
+261:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+261:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+261:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+261:  %USERPROFILE%\AppData\Local\Programs\MiKTeX\miktex\bin\x64;%USERPROFILE%\AppData\Local\Programs\Cua\cua-driver\bin
+261:  C:\AMDDesignTools\2026.1\Vivado\bin
+261:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+261:  %USERPROFILE%\.dotnet\tools
+261:  %USERPROFILE%\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+261:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+261:  %USERPROFILE%\AppData\Local\Programs\Python\Python313
+261:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+261:  C:\Program Files\Git\mingw64\bin
+261:  C:\Program Files\GitHub CLI
+261:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+261: Test timeout computed to be: 10000000
+261: workspace_fault_oracle: OK (python sqlite 3.49.1; 25 statements, 50 faults: 49 before, 1 after, 1 after-with-failure at COMMIT; 0 partial)
+1/1 Test #261: governance.workspace_fault_oracle ...   Passed    2.00 sec
+
+The following tests passed:
+	governance.workspace_fault_oracle
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.06 sec

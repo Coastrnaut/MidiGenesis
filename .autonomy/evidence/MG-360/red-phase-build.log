@@ -1,0 +1,43 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_task_assignment
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aeb360710f43fb3b6/tests/CMakeLists.txt
+  test_task_assignment.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(34,16): error C2280: 'std::unique_ptr<mg::ws::StoreReader,std::default_delete<mg::ws::StoreReader>>::unique_ptr(const std::unique_ptr<mg::ws::StoreReader,std::default_delete<mg::ws::StoreReader>> &)': attempting to reference a deleted function [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3511,5):
+      see declaration of 'std::unique_ptr<mg::ws::StoreReader,std::default_delete<mg::ws::StoreReader>>::unique_ptr'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3511,5):
+      'std::unique_ptr<mg::ws::StoreReader,std::default_delete<mg::ws::StoreReader>>::unique_ptr(const std::unique_ptr<mg::ws::StoreReader,std::default_delete<mg::ws::StoreReader>> &)': function was explicitly deleted
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(90,13): error C2039: 'assignmentVersion': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(91,13): error C2039: 'assignment': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(122,9): error C2039: 'assignmentVersion': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(123,9): error C2039: 'assignment': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(151,25): error C2039: 'assignment': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(152,13): error C3536: 'a': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\tests\unit\test_task_assignment.cpp(153,50): error C2039: 'assignmentVersion': is not a member of 'mg::orch::SessionTaskView' [C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\build\windows-msvc\tests\test_task_assignment.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-aeb360710f43fb3b6\include\midigenesis\orchestration\session_service.h(45,8):
+      see declaration of 'mg::orch::SessionTaskView'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...
