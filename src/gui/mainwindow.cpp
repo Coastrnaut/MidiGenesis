@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
+#include "accessible_alerts.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -475,6 +476,17 @@ void MainWindow::build() {
     saveBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(saveBadge_);
     mirrorStatusMessage(statusBar());  // MG-535: a notice longer than the bar stays available in full
+    // MG-537: alerts as status text and announcements on the status bar; never focus, never a window.
+    alerts_ = new AlertCenter(statusBar(), [this](const QString& t) { statusBar()->showMessage(t); }, this);
+    connect(doc_, &StudioDocument::saveStateChanged, alerts_, [this] { alerts_->onSaveBadge(doc_->saveBadge()); });
+    if (session_) {  // the window owns the service; it outlives a recreated panel (MG-330)
+        ComposerSessionService* svc = session_->service();
+        connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
+            int awaiting = 0;
+            for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
+        });
+    }
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {

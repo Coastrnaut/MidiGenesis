@@ -148,6 +148,13 @@ note cursor, the selection count, the active track and how many notes are in vie
 is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
 CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
 
+## Alerts without focus changes (MG-537)
+
+Save failures, provider and network problems of the composer session, and the number of changes waiting for approval
+appear as status bar text (in full in its tooltip and accessible description) and are announced to screen readers:
+errors assertively, recovery and approval counts politely. Focus stays where it is and no window opens; a repeated
+identical alert is not announced again. CTest `test_accessible_alerts`. No screen reader was run (MG-540).
+
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.
 
 ## Studio 2.0 shell (`--shell=studio2`)
