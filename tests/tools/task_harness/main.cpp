@@ -1,0 +1,267 @@
+// task_success_harness: MG-552 scripted journeys through the real studio (Studio 2.0 shell) on a real song workspace.
+// Scripted automation of the UI; not a usability result.
+//
+//   task_success_harness --plan PLAN.mgl --out FILE [--runs N] [--journeys a,b] [--counts-only] [--timeout-s S]
+//                        [--revision SHA]
+//
+// Exit codes: 0 ok, 1 a journey failed / counts differ between runs / network object, 2 usage or not offscreen,
+// 3 FILE exists, 4 another benchmark or harness process runs (timed runs only), 5 timeout.
+#include <QApplication>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QSettings>
+#include <QStringList>
+#include <QTimer>
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <thread>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <tlhelp32.h>
+
+#include "harness.h"
+
+#ifndef MG_BUILD_CONFIG
+#define MG_BUILD_CONFIG unknown
+#endif
+#define MG_STR2(x) #x
+#define MG_STR(x) MG_STR2(x)
+
+using namespace mg::harness;
+
+namespace {
+
+constexpr const char* kLabel = "scripted automation of the UI; not a usability result";
+constexpr const char* kMethod =
+    "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder "
+    "with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared "
+    "untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and "
+    "answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the "
+    "MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.";
+
+std::uint64_t ft(const FILETIME& f) { return (static_cast<std::uint64_t>(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
+
+double busyFraction(int millis) {
+    FILETIME i0, k0, u0, i1, k1, u1;
+    if (!GetSystemTimes(&i0, &k0, &u0)) return -1;
+    std::this_thread::sleep_for(std::chrono::milliseconds(millis));
+    if (!GetSystemTimes(&i1, &k1, &u1)) return -1;
+    const double idle = static_cast<double>(ft(i1) - ft(i0));
+    const double total = static_cast<double>((ft(k1) - ft(k0)) + (ft(u1) - ft(u0)));  // kernel includes idle
+    return total > 0 ? std::clamp(1.0 - idle / total, 0.0, 1.0) : -1;
+}
+
+QStringList otherBenchmarks() {
+    static const QStringList names{"studio_baseline.exe", "frame_budget_bench.exe", "interaction_latency_bench.exe",
+                                   "workspace_scale_bench.exe", "roll_render_bench.exe", "task_success_harness.exe"};
+    QStringList found;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return found;
+    PROCESSENTRY32W pe{};
+    pe.dwSize = sizeof(pe);
+    const DWORD self = GetCurrentProcessId();
+    for (BOOL more = Process32FirstW(snap, &pe); more; more = Process32NextW(snap, &pe)) {
+        const QString exe = QString::fromWCharArray(pe.szExeFile).toLower();
+        if (pe.th32ProcessID != self && names.contains(exe)) found << exe;
+    }
+    CloseHandle(snap);
+    return found;
+}
+
+QString cpuName() {
+    QSettings s(QStringLiteral("HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0"), QSettings::NativeFormat);
+    return s.value(QStringLiteral("ProcessorNameString")).toString().simplified();
+}
+
+double median(std::vector<double> v) {
+    std::sort(v.begin(), v.end());
+    const std::size_t n = v.size();
+    return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2.0;
+}
+
+QJsonObject journeyJson(const Journey& j, const std::vector<RunRecord>& runs, bool countsOnly, bool* stable, bool* allCompleted) {
+    QJsonArray runArr, gaps;
+    int completed = 0, attempted = 0, errors = 0, refused = 0, gapSteps = 0;
+    QJsonObject first;
+    bool same = true;
+    std::vector<double> times;
+    std::map<QString, bool> gapSeen;
+    for (const auto& r : runs) {
+        const QJsonObject rj = toJson(r);
+        runArr.append(rj);
+        if (r.outcome != QLatin1String("failed")) ++completed;
+        for (const auto& s : r.steps) {
+            if (s.outcome == QLatin1String("gap")) {
+                ++gapSteps;
+                if (!gapSeen[s.id]) {
+                    gapSeen[s.id] = true;
+                    gaps.append(QJsonObject{{"step", s.id}, {"missing", s.missing}, {"owner", s.owner}});
+                }
+                continue;
+            }
+            ++attempted;
+            if (s.outcome == QLatin1String("error")) ++errors;
+            if (s.outcome == QLatin1String("refused_expected")) ++refused;
+        }
+        if (first.isEmpty()) first = rj.value("totals").toObject();
+        else if (rj.value("totals").toObject() != first) same = false;
+        if (r.elapsedMs) times.push_back(*r.elapsedMs);
+    }
+    *stable = *stable && same;
+    *allCompleted = *allCompleted && completed == static_cast<int>(runs.size());
+    const int n = static_cast<int>(runs.size());
+    QJsonObject stats{{"runs", n},
+                      {"completed", completed},
+                      {"completion_rate", n ? static_cast<double>(completed) / n : 0.0},
+                      {"attempted_steps", attempted},
+                      {"error_steps", errors},
+                      {"step_error_rate", attempted ? static_cast<double>(errors) / attempted : 0.0},
+                      {"refused_expected", refused},
+                      {"gap_steps", gapSteps},
+                      {"counts_stable", same},
+                      {"interactions", first}};
+    if (countsOnly || times.size() != runs.size()) stats["time_ms"] = QJsonValue();
+    else stats["time_ms"] = QJsonObject{{"median", median(times)}, {"min", *std::min_element(times.begin(), times.end())},
+                                        {"max", *std::max_element(times.begin(), times.end())}};
+    return {{"id", j.id}, {"title", j.title}, {"goal", j.goal}, {"feature", j.feature}, {"runs", runArr}, {"gaps", gaps}, {"stats", stats}};
+}
+
+}  // namespace
+
+static LONG WINAPI mgVeh(EXCEPTION_POINTERS* e) {
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) return EXCEPTION_CONTINUE_SEARCH;
+    HMODULE m = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)e->ExceptionRecord->ExceptionAddress, &m);
+    wchar_t name[MAX_PATH] = {0};
+    GetModuleFileNameW(m, name, MAX_PATH);
+    std::fprintf(stderr, "AV at %ls +0x%llx\n", name, (unsigned long long)((char*)e->ExceptionRecord->ExceptionAddress - (char*)m));
+    void* frames[32];
+    USHORT n = CaptureStackBackTrace(0, 32, frames, nullptr);
+    for (USHORT i = 0; i < n; ++i) {
+        HMODULE fm = nullptr;
+        GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)frames[i], &fm);
+        wchar_t fn[MAX_PATH] = {0};
+        GetModuleFileNameW(fm, fn, MAX_PATH);
+        std::fprintf(stderr, "  %ls +0x%llx\n", fn, (unsigned long long)((char*)frames[i] - (char*)fm));
+    }
+    std::fflush(stderr);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+int main(int argc, char** argv) {
+    AddVectoredExceptionHandler(1, mgVeh);
+    QApplication app(argc, argv);
+    QString planPath, out, revision = QStringLiteral("unknown");
+    QStringList only;
+    int runs = 3, timeoutS = 900;
+    bool countsOnly = false;
+    const QStringList args = app.arguments();
+    for (int i = 1; i < args.size(); ++i) {
+        const QString& a = args[i];
+        const bool hasNext = i + 1 < args.size();
+        if (a == "--plan" && hasNext) planPath = args[++i];
+        else if (a == "--out" && hasNext) out = args[++i];
+        else if (a == "--runs" && hasNext) runs = args[++i].toInt();
+        else if (a == "--journeys" && hasNext) only = args[++i].split(',', Qt::SkipEmptyParts);
+        else if (a == "--timeout-s" && hasNext) timeoutS = args[++i].toInt();
+        else if (a == "--revision" && hasNext) revision = args[++i];
+        else if (a == "--counts-only") countsOnly = true;
+        else {
+            std::fprintf(stderr, "ERROR usage: task_success_harness --plan PLAN.mgl --out FILE [--runs N] [--journeys a,b] [--counts-only] [--timeout-s S] [--revision SHA]\n");
+            return 2;
+        }
+    }
+    if (planPath.isEmpty() || out.isEmpty() || runs < 1 || runs > 20 || timeoutS < 10) {
+        std::fprintf(stderr, "ERROR usage: --plan and --out are required; runs 1..20; timeout >= 10 s\n");
+        return 2;
+    }
+    if (QGuiApplication::platformName() != QStringLiteral("offscreen")) {
+        std::fprintf(stderr, "ERROR the harness runs on the offscreen platform only (set QT_QPA_PLATFORM=offscreen)\n");
+        return 2;
+    }
+    if (QFile::exists(out)) {
+        std::fprintf(stderr, "ERROR %s exists\n", qPrintable(out));
+        return 3;
+    }
+    QFile pf(planPath);
+    if (!pf.open(QIODevice::ReadOnly)) {
+        std::fprintf(stderr, "ERROR cannot read the plan\n");
+        return 2;
+    }
+    std::vector<Journey> all;
+    registerBaseJourneys(all);
+    std::vector<Journey> chosen;
+    for (const auto& j : all)
+        if (only.isEmpty() || only.contains(j.id)) chosen.push_back(j);
+    for (const QString& id : only)
+        if (std::none_of(all.begin(), all.end(), [&](const Journey& j) { return j.id == id; })) {
+            std::fprintf(stderr, "ERROR unknown journey %s\n", qPrintable(id));
+            return 2;
+        }
+    double busy = -1;
+    QString loadNote;
+    if (!countsOnly) {
+        const QStringList others = otherBenchmarks();
+        if (!others.isEmpty()) {
+            std::fprintf(stderr, "ERROR another benchmark or harness process runs (%s); timed run refused\n", qPrintable(others.join(", ")));
+            return 4;
+        }
+        busy = busyFraction(1000);
+        loadNote = QStringLiteral("busy fraction of all processors over 1 s before the timed runs; other checkouts may build "
+                                  "concurrently on this host, so times carry that load");
+    }
+    QTimer::singleShot(timeoutS * 1000, [timeoutS] {
+        std::fprintf(stderr, "ERROR timeout after %d s; no report written\n", timeoutS);
+        std::fflush(stderr);
+        TerminateProcess(GetCurrentProcess(), 5);
+    });
+
+    Harness h;
+    h.setPlanText(QString::fromUtf8(pf.readAll()).remove(QLatin1Char('\r')));
+    QJsonArray journeys;
+    bool stable = true, allCompleted = true;
+    for (const auto& j : chosen) {
+        std::vector<RunRecord> recs;
+        for (int r = 0; r < runs; ++r) {
+            recs.push_back(h.runJourney(j, r, !countsOnly));
+            const auto& rec = recs.back();
+            std::printf("journey %s run %d: %s%s\n", qPrintable(j.id), r, qPrintable(rec.outcome),
+                        rec.errors.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + rec.errors.join(QStringLiteral("; ")) + QStringLiteral(")")));
+            for (const auto& o : rec.oracles)
+                if (!o.ok) std::printf("  oracle failed: %s %s\n", qPrintable(o.name), qPrintable(o.detail));
+            std::fflush(stdout);
+        }
+        journeys.append(journeyJson(j, recs, countsOnly, &stable, &allCompleted));
+    }
+    QJsonObject host{{"cpu", cpuName()},
+                     {"logical_cpus", static_cast<int>(std::thread::hardware_concurrency())},
+                     {"busy_fraction_before", busy >= 0 ? QJsonValue(busy) : QJsonValue()},
+                     {"load_note", countsOnly ? QStringLiteral("counts-only run: not timed") : loadNote}};
+    QJsonObject rep{{"schema", "mg.task.success.v1"},
+                    {"label", kLabel},
+                    {"scripted", true},
+                    {"method", kMethod},
+                    {"build_config", QStringLiteral(MG_STR(MG_BUILD_CONFIG))},
+                    {"source_revision", revision},
+                    {"platform", QGuiApplication::platformName()},
+                    {"qt_version", QString::fromLatin1(qVersion())},
+                    {"host", host},
+                    {"runs", runs},
+                    {"counts_only", countsOnly},
+                    {"journeys", journeys}};
+    QSaveFile f(out);
+    if (!f.open(QIODevice::WriteOnly) || f.write(QJsonDocument(rep).toJson(QJsonDocument::Indented)) < 0 || !f.commit()) {
+        std::fprintf(stderr, "ERROR cannot write the report\n");
+        return 1;
+    }
+    std::printf("task_success_harness: %s journeys=%lld runs=%d stable=%s (%s)\n", allCompleted && stable ? "OK" : "FAIL",
+                static_cast<long long>(journeys.size()), runs, stable ? "yes" : "no", kLabel);
+    return allCompleted && stable ? 0 : 1;
+}

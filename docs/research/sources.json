@@ -12665,6 +12665,56 @@
       "informs": [
         "MG-501"
       ]
+    },
+    {
+      "id": "S930",
+      "category": "hci",
+      "title": "10 Things To Know About Task Times",
+      "authors": "Jeff Sauro (MeasuringU)",
+      "year": "2011",
+      "venue": "MeasuringU articles",
+      "doi": "none",
+      "url": "https://measuringu.com/task-times/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.",
+      "claim": "Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.",
+      "locator": "Items on reporting task time, failed attempts, averages and relative comparison",
+      "method": "Practitioner summary of usability measurement practice with links to supporting studies.",
+      "limitations": "Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.",
+      "alternatives": "Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).",
+      "test": "scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record",
+      "decision": "MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.",
+      "informs": [
+        "MG-552"
+      ]
+    },
+    {
+      "id": "S931",
+      "category": "hci",
+      "title": "Success Rate: The Simplest Usability Metric",
+      "authors": "Jakob Nielsen and Raluca Budiu (Nielsen Norman Group)",
+      "year": "2001 (reviewed 2021)",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/success-rate-the-simplest-usability-metric/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-552 research); the definition, partial-success levels and limitations were read.",
+      "claim": "Task success is a binary measure reported as the share of users who completed a task; partial success should be reported as separate ordinal levels rather than averaged numbers; the metric is coarse and says nothing about why users fail.",
+      "locator": "Definition of success rate; partial credit; limitations",
+      "method": "Expert practitioner article.",
+      "limitations": "The rates come from people attempting tasks in studies; scripted automation shows only that a path exists and what it costs, so the same word must not suggest a human rate.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.",
+      "alternatives": "Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).",
+      "test": "scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json",
+      "decision": "MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.",
+      "informs": [
+        "MG-552"
+      ]
     }
   ],
   "feature_map": {
@@ -15147,6 +15197,12 @@
     "MG-501": {
       "sources": [
         "S884"
+      ]
+    },
+    "MG-552": {
+      "sources": [
+        "S930",
+        "S931"
       ]
     }
   },

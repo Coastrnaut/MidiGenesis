@@ -1601,6 +1601,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer_controls.cmake")
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
 
+# Round 3 usability and fault-injection testing (MG-552..): scripted journey harness, report checker and smoke.
+include("${CMAKE_CURRENT_SOURCE_DIR}/usability.cmake")
+
 # Round 3 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 

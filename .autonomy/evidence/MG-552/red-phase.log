@@ -1,0 +1,46 @@
+== red phase: checker selftest before fixtures exist (2026-12-01) ==
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad2e94b6b074f298b\scripts\task_success_check.py", line 221, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad2e94b6b074f298b\scripts\task_success_check.py", line 192, in main
+    return selftest(argv[1])
+           ^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad2e94b6b074f298b\scripts\task_success_check.py", line 169, in selftest
+    valid = json.loads((d / "task_success_valid.json").read_text(encoding="utf-8"))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tests\\fixtures\\usability\\task_success_valid.json'
+exit 1
+
+== red phase: smoke with no journeys registered (harness stub) ==
+ERROR unknown journey first_song
+
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-ad2e94b6b074f298b/tests/usability/task_success_smoke.cmake:9 (message):
+  task_success_harness exited 2
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.23 sec
+
+The following tests FAILED:
+	871 - usability.task_success_smoke (Failed)
+Errors while running CTest
+== red phase: roll rebind regression test before the fix (found by the harness edit journey) ==
+0% tests passed, 1 tests failed out of 1
+The following tests FAILED:
+
+== red phase: test_roll_commit_rebind with the studio's 500 ms debounce (pointer into the freed pending song) ==
+FAIL!  : TestRollCommitRebind::viewFollowsTheStoredSong() Compared pointers are not the same
+   Actual   (view.timeMap())     : 00000256E67BE1E0
+   Expected (&doc.comp().timeMap): 00000256E67BDCD8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ad2e94b6b074f298b\tests\gui\test_roll_commit_rebind.cpp(39) : failure location
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 561ms
