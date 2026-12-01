@@ -796,6 +796,18 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
+    # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
+    # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
+    if(NOT TARGET Qt6::GuiPrivate)
+        set(QT_NO_PRIVATE_MODULE_WARNING ON)  # test-only use; the Qt version is pinned per build
+        find_package(Qt6 QUIET COMPONENTS GuiPrivate)
+    endif()
+    if(NOT TARGET Qt6::GuiPrivate)
+        message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
+    endif()
+    target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
 
