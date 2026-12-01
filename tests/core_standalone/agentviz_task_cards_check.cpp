@@ -228,10 +228,15 @@ int main() {
               form->lastResult.candidateBranch == formCand.record.candidateBranch && form->lastResult.added == formCand.record.evaluation.added,
           "last result equals the stored candidate");
     check(form && form->lastResult.added == 1 && form->lastResult.provenance == "offline algorithmic (no model)", "offline result");
+    // The person's decision comes from the MG-473 handoff view (no decision recorded yet).
+    check(form && form->lastResult.decision == "undecided" && has(form->text(), "decision: undecided"), "decision from the handoff view");
 
     const TaskCard* motif = card(set.value(), "motif@song");
     check(motif && motif->mock && motif->modelText() == "mock provider (protocol test, not a real model)", "mock labelled");
     check(motif && !has(motif->text(), "model scripted-mock"), "mock model never shown as a model");
+    // MG-471 badges on the last-result line.
+    check(motif && has(motif->text(), "authorship:") && has(motif->lastResult.badge, "mock - scripted test result, not a real model"), "mock badge on the card");
+    check(form && has(form->lastResult.badge, "algorithmic - native algorithms (no model)"), "offline badge on the card");
 
     for (const auto& c : set.value().cards) {
         check(!containsPercentOrEstimate(c.text()), "no percent or estimate");

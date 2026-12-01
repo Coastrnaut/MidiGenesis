@@ -422,9 +422,10 @@ them to be non-empty.
 | S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
 | S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
 | S841 | Cards: UI-Component Definition | official page | 2026-12-01 | MG-468 |
-| S842 | HAX Toolkit Guideline 11: Make clear why the system did what i... | official page | 2026-12-01 | MG-468 |
+| S842 | HAX Toolkit Guideline 11: Make clear why the system did what i... | official page | 2026-12-01 | MG-468, MG-471 |
 | S843 | Guidelines for progress controls (Windows apps) | official page | 2026-12-01 | MG-469 |
 | S844 | Understanding Success Criterion 2.5.8: Target Size (Minimum) (... | official page | 2026-12-01 | MG-470 |
+| S845 | IPTC Photo Metadata User Guide: Applying Metadata to AI-genera... | official page | 2026-12-01 | MG-471 |
 
 ## URL equivalences
 
