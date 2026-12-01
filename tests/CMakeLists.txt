@@ -1045,6 +1045,10 @@ if(Python3_FOUND)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
+    # MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader (no REAPER needed)
+    add_test(NAME governance.daw_reaper_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/reaper_report_compare.py"
+             "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104")
+    set_tests_properties(governance.daw_reaper_reports PROPERTIES PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK")
     # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
     add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
     set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)
