@@ -19,6 +19,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/backup_schedule.h"
+#include "midigenesis/workspace/disk_fault.h"
 
 namespace mg::ws {
 class DocumentBridge;
@@ -169,6 +170,13 @@ public:
     std::optional<ws::BackupStatus> backupStatus() const;
     QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
     QString workspaceFolder() const;   // attached only
+
+    // ---- MG-350 disk failures ----
+    // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.
+    std::optional<ws::DiskFault> saveFault() const;
+    // Writes the music shown now (including an unsaved change) as a new .mgproj in `folder` (never the song folder,
+    // never over an existing file). Works in both modes; changes nothing in the workspace. Errors: ws.recovery.*.
+    Status saveRecoveryCopy(const QString& folder, QString* writtenPath = nullptr);
     bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
     // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
     void beginPreview(const Composition& preview);

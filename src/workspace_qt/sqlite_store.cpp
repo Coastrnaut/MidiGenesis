@@ -1815,6 +1815,19 @@ Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::ve
     return result;
 }
 
+Status SqliteWorkspaceStore::limitPagesForTest(std::int64_t maxPages) {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t;
+    if (impl_->inTransaction) return Status::fail("ws.store.busy", "this store has an open transaction");
+    if (maxPages <= 0) {
+        auto pc = pragmaInt(*impl_, "PRAGMA page_count");
+        if (!pc.ok()) return pc.error();
+        maxPages = pc.value();
+    }
+    // Test only. PRAGMA arguments cannot be bound; the statement holds nothing but this 64-bit integer, formatted here.
+    const QString pragma = QStringLiteral("PRAGMA max_page_count = ") + QString::number(static_cast<qlonglong>(maxPages));
+    return runPlain(*impl_, pragma);
+}
+
 StoreOpener sqliteStoreOpener() {
     return [](const std::string& path, bool readOnly) -> Result<std::unique_ptr<WorkspaceStore>> {
         SqliteOptions o;

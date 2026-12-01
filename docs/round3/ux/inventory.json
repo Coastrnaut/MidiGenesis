@@ -39,7 +39,8 @@
       "actions": [
         "action:actionUndo",
         "action:actionRedo",
-        "action:actionRetrySave"
+        "action:actionRetrySave",
+        "action:actionSaveRecoveryCopy"
       ]
     },
     {
@@ -294,6 +295,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSaveRecoveryCopy",
+      "menu": "menu:Edit",
+      "text": "Save Recovery Copy...",
+      "objectName": "actionSaveRecoveryCopy",
+      "mnemonic": "Y",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write the music shown now to a new project file in another folder",
       "shows_dock": ""
     },
     {
@@ -1584,6 +1597,20 @@
       ],
       "files": [
         "src/gui/instrument_preview.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Folder for the recovery copy",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Folder for the recovery copy",
+      "modal": true,
+      "entries": [
+        "action:actionSaveRecoveryCopy"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -5302,6 +5329,7 @@
       "action:actionRestoreBackup",
       "action:actionBackupStatus",
       "action:actionRetrySave",
+      "action:actionSaveRecoveryCopy",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5397,9 +5425,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 56,
+    "actions": 57,
     "docks": 16,
     "controls": 216,
-    "dialogs": 33
+    "dialogs": 34
   }
 }

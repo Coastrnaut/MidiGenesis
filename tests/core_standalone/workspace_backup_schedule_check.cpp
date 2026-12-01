@@ -305,6 +305,7 @@ int checkFailureVisibleAndQuota() {
     CHECK(sched->status().lastFailure);
     const std::string text = describeBackupStatus(sched->status(), UtcTime{kStart + 2000});
     CHECK(text.find("failed") != std::string::npos && text.find("disk_full") != std::string::npos && noPath(text));
+    CHECK(text.find("Free space on the drive") != std::string::npos);  // MG-350 classified action
     f.live->failSnapshot = false;
     auto ok = sched->tick(UtcTime{kStart + 60000});
     CHECK(ok.ok() && ok.value() && !sched->status().lastFailure);  // cleared only by a later success

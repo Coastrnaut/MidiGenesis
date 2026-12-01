@@ -29,6 +29,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
+| `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |

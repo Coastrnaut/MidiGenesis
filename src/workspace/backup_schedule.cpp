@@ -7,6 +7,7 @@
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/workspace/disk_fault.h"
 
 namespace mg::ws {
 
@@ -115,6 +116,11 @@ std::string describeBackupStatus(const BackupStatus& s, UtcTime now) {
     if (s.lastFailure) {
         out += "The last backup failed" + (s.lastFailureAt ? " at " + shortTime(*s.lastFailureAt) : std::string()) + ": " +
                s.lastFailure->message + " (" + s.lastFailure->code + "). ";
+        // MG-350: store-level causes in plain words with what to do.
+        if (s.lastFailure->code.rfind("ws.store.", 0) == 0) {
+            const DiskFault f = classifyStoreFailure(*s.lastFailure);
+            if (f.kind != DiskFaultKind::Other) out += f.action + " ";
+        }
     }
     if (s.lastSuccessAt) out += "Last backup " + shortTime(*s.lastSuccessAt) + ". ";
     else out += "No backup yet. ";

@@ -87,6 +87,9 @@ public:
     // it. Errors: ws.store.busy (a transaction is open on this store), ws.backup.exists (path exists), ws.store.invalid
     // (a table outside the export exclusions), mapped engine errors (disk full, permission, io).
     Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) override;
+    // MG-350 test only: the engine's maximum page count for this connection (0 = the current page count, so the file
+    // cannot grow and the engine itself reports "database or disk is full"). Outside transactions.
+    Status limitPagesForTest(std::int64_t maxPages);
 
     struct Impl;
 
