@@ -10,7 +10,7 @@ enum class CandidateValidation { Valid, Invalid };
 enum class ProposalStatus { Pending, Approved, Rejected, Stale, Superseded };
 enum class DecisionKind { Approve, Reject, Revise, Promote, Restore, Merge, Lock, DetachPlan };
 // name/fromName functions use the schema spellings.
-struct SessionRecord; struct TaskRecord; struct CandidateRecord; struct ProposalRecord; struct DecisionRecord;
+struct WorkspaceSessionRecord; struct TaskRecord; struct CandidateRecord; struct ProposalRecord; struct DecisionRecord;
 
 StoreReader:  session(id), task(id), candidate(id), proposal(id) -> Result<std::optional<...>>;
               decisions(limit) -> newest first

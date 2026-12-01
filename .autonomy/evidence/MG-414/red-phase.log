@@ -1,0 +1,18 @@
+# MG-414 red phase: multiTrackScope/describeScope/describeEdit/checkBulkConfirmation and selectAll/nudge/changeVelocity declared as stubs
+# date 2026-12-01T01:00:39Z revision 8dc6be7 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_multiedit" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 476: core.pianoroll_multiedit
+1/1 Test #476: core.pianoroll_multiedit .........***Failed  Required regular expression not found. Regex=[pianoroll_multiedit_check: OK
+]  0.03 sec
+CHECK failed: s.mode == EditMode::MultiTrack && (s.tracks == std::vector<StableId>{f.a, f.c}) (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3091436b3dde4677\tests\core_standalone\pianoroll_multiedit_check.cpp:40)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.11 sec
+
+The following tests FAILED:
+	476 - core.pianoroll_multiedit (Failed)
+Errors while running CTest
+exit 8

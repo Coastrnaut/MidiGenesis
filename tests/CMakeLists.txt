@@ -171,6 +171,34 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
+add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
+target_link_libraries(provider_budget_core_check PRIVATE mg_core)
+mg_apply_flags(provider_budget_core_check)
+add_test(NAME core.provider_budget_standalone COMMAND provider_budget_core_check)
+set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
+
+# MG-490: Qt-free provider audit persistence check (append, validation, result links, decorator, no text).
+add_executable(provider_audit_core_check core_standalone/provider_audit_check.cpp)
+target_link_libraries(provider_audit_core_check PRIVATE mg_core)
+mg_apply_flags(provider_audit_core_check)
+add_test(NAME core.provider_audit_standalone COMMAND provider_audit_core_check)
+set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
+
+# MG-491: Qt-free transcript vault check (default off, no plaintext path, expiry, deletion; test-only cipher).
+add_executable(transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
+target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
+mg_apply_flags(transcript_vault_core_check)
+add_test(NAME core.transcript_vault_standalone COMMAND transcript_vault_core_check)
+set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
+
+# MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
+add_executable(failover_policy_core_check core_standalone/failover_policy_check.cpp)
+target_link_libraries(failover_policy_core_check PRIVATE mg_core)
+mg_apply_flags(failover_policy_core_check)
+add_test(NAME core.failover_policy_standalone COMMAND failover_policy_core_check)
+set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
@@ -214,6 +242,12 @@ target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_inflight_core_check)
 add_test(NAME core.workspace_inflight_standalone COMMAND workspace_inflight_core_check)
 set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
+add_executable(transport_core_check core_standalone/transport_check.cpp)
+target_link_libraries(transport_core_check PRIVATE mg_core)
+mg_apply_flags(transport_core_check)
+add_test(NAME core.transport_standalone COMMAND transport_core_check)
+set_tests_properties(core.transport_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transport_check: OK")
 
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
@@ -375,6 +409,59 @@ if(Python3_EXECUTABLE)
     set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
 endif()
 
+if(Python3_EXECUTABLE)
+    # MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test).
+    add_test(NAME oracle.tempo_map COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/tempo_map_oracle.py"
+             "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
+    set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
+endif()
+
+# MG-513: Qt-free exact time and musical position check, every preset.
+add_executable(tempo_position_core_check core_standalone/tempo_position_check.cpp)
+target_link_libraries(tempo_position_core_check PRIVATE mg_core)
+mg_apply_flags(tempo_position_core_check)
+add_test(NAME core.tempo_position_standalone COMMAND tempo_position_core_check)
+set_tests_properties(core.tempo_position_standalone PROPERTIES PASS_REGULAR_EXPRESSION "tempo_position_check: OK")
+
+# MG-514: Qt-free instrument source decision check, every preset.
+add_executable(instrument_source_core_check core_standalone/instrument_source_check.cpp)
+target_link_libraries(instrument_source_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_source_core_check)
+add_test(NAME core.instrument_source_standalone COMMAND instrument_source_core_check)
+set_tests_properties(core.instrument_source_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_source_check: OK")
+
+# MG-515: Qt-free instrument browser check (GM catalogue, search, one-note audition, set rules), every preset.
+add_executable(instrument_browser_core_check core_standalone/instrument_browser_check.cpp)
+target_link_libraries(instrument_browser_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_browser_core_check)
+add_test(NAME core.instrument_browser_standalone COMMAND instrument_browser_core_check)
+set_tests_properties(core.instrument_browser_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_browser_check: OK")
+
+# MG-516: Qt-free track mixer check (solo/mute rule, CC7/CC10 song values, preview-only mix), every preset.
+add_executable(mixer_core_check core_standalone/mixer_check.cpp)
+target_link_libraries(mixer_core_check PRIVATE mg_core)
+mg_apply_flags(mixer_core_check)
+add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
+set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+# MG-517: Qt-free per-track meter check (observed stem levels, inactive tracks, logical label), every preset.
+add_executable(meters_core_check core_standalone/meters_check.cpp)
+target_link_libraries(meters_core_check PRIVATE mg_core)
+mg_apply_flags(meters_core_check)
+add_test(NAME core.meters_standalone COMMAND meters_core_check)
+set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
+# MG-518: Qt-free render cache check (content keys, hit/miss, invalidation), every preset.
+add_executable(render_cache_core_check core_standalone/render_cache_check.cpp)
+target_link_libraries(render_cache_core_check PRIVATE mg_core)
+mg_apply_flags(render_cache_core_check)
+add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
+set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
+# MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
+add_executable(streaming_core_check core_standalone/streaming_check.cpp)
+target_link_libraries(streaming_core_check PRIVATE mg_core)
+mg_apply_flags(streaming_core_check)
+add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
+set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -446,6 +533,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
+    mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
+    target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
+    mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
+    target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
+    target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
@@ -493,6 +588,18 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-512: suites that start the studio window and drive its single transport run serially.
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition PROPERTIES RUN_SERIAL TRUE)
+
+    # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
+    set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.
+    set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
+    set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
+    # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
+    target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
@@ -1124,3 +1231,9 @@ endif()
 
 # Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
+
+# Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
+
+# Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")

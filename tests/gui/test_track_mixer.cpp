@@ -1,0 +1,235 @@
+// MG-516 studio track mixer (offscreen, logical playback): song values are one undo step each and reach the score;
+// preview-only values never touch the document; the state column explains solo/mute in words; the main transport
+// renders the preview mix and is invalidated by preview changes.
+#include <QAction>
+#include <QDockWidget>
+#include <QLabel>
+#include <QPushButton>
+#include <QStatusBar>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "mainwindow.h"
+#include "track_mixer.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+Composition piece() {
+    Composition c;
+    c.timeMap.setTempo(0, 120);
+    for (int i = 0; i < 3; ++i) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = std::string("Track") + char('A' + i);
+        t.channel = i;
+        for (int n = 0; n < 8; ++n) t.notes.push_back({c.allocateId(), Tick(n) * 480, 400, 60 + i * 5, 90});
+        c.tracks.push_back(t);
+    }
+    return c;
+}
+int undoDepth(StudioDocument* doc) {  // number of available undo steps (restored afterwards)
+    int n = 0;
+    while (doc->canUndo()) { doc->undo(); ++n; }
+    for (int i = 0; i < n; ++i) doc->redo();
+    return n;
+}
+}  // namespace
+
+class TestTrackMixer : public QObject {
+    Q_OBJECT
+private slots:
+    void dockNamesAndLegend() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        auto* dock = w.findChild<QDockWidget*>("trackMixerDock");
+        QVERIFY(dock);
+        QVERIFY(!dock->accessibleName().isEmpty());
+        auto* m = w.trackMixer();
+        QVERIFY(m);
+        for (const char* n : {"mixerLegend", "mixerTable", "mixerResetPreview", "mixerStatus"}) {
+            auto* wdg = m->findChild<QWidget*>(n);
+            QVERIFY2(wdg && (!wdg->accessibleName().isEmpty() || !wdg->accessibleDescription().isEmpty()), n);  // MG-529 label policy
+        }
+        const QString legend = m->findChild<QLabel*>("mixerLegend")->text();
+        QVERIFY(legend.contains("exported MIDI"));
+        QVERIFY(legend.contains("never exported"));
+        w.document()->setComposition(piece(), "test");
+        QCoreApplication::processEvents();
+        QCOMPARE(m->table()->rowCount(), 3);
+        int unnamed = 0;  // every per-row control is named for assistive technology
+        for (int r = 0; r < 3; ++r)
+            for (int col : {TrackMixerPanel::Mute, TrackMixerPanel::Solo, TrackMixerPanel::Volume, TrackMixerPanel::Pan, TrackMixerPanel::Trim,
+                            TrackMixerPanel::PreviewMute})
+                unnamed += m->table()->cellWidget(r, col)->accessibleName().isEmpty();
+        QCOMPARE(unnamed, 0);
+        dock->hide();
+        w.findChild<QAction*>("actionTrackMixer")->trigger();
+        QVERIFY(!dock->isHidden());
+    }
+
+    void songValuesAreOneUndoStepEach() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(piece(), "test");
+        auto* m = w.trackMixer();
+        auto* doc = w.document();
+        const auto ids = std::vector<StableId>{doc->comp().tracks[0].id, doc->comp().tracks[1].id, doc->comp().tracks[2].id};
+        const int base = undoDepth(doc);
+        QVERIFY(m->setSolo(ids[1], true));
+        QCOMPARE(undoDepth(doc), base + 1);
+        QCOMPARE(m->stateText(ids[0]), QString("Silent: another track is soloed"));
+        QCOMPARE(m->stateText(ids[1]), QString("Audible"));
+        QVERIFY(m->setSolo(ids[2], true));  // solos combine
+        QCOMPARE(m->stateText(ids[2]), QString("Audible"));
+        QVERIFY(m->setMute(ids[2], true));  // mute wins over solo
+        QCOMPARE(m->stateText(ids[2]), QString("Silent: muted"));
+        QVERIFY(m->setMidiVolume(ids[0], 100));
+        QVERIFY(m->setMidiPan(ids[0], 20));
+        QCOMPARE(undoDepth(doc), base + 5);
+        QCOMPARE(exporter::midiVolumeOf(doc->comp().tracks[0]), 100);
+        doc->undo();
+        QCOMPARE(exporter::midiPanOf(doc->comp().tracks[0]), -1);
+        QCOMPARE(exporter::midiVolumeOf(doc->comp().tracks[0]), 100);
+        // Locked track: MIDI values refused with a reason, monitoring flags allowed.
+        auto c = doc->comp();
+        c.tracks[0].locked = true;
+        doc->setComposition(c, "lock");
+        QString err;
+        QVERIFY(!m->setMidiVolume(ids[0], 10, &err));
+        QVERIFY(err.contains("locked"));
+        QVERIFY(m->setMute(ids[0], true));
+        QCoreApplication::processEvents();
+        QVERIFY(m->table()->rowCount() == 3);
+    }
+
+    void previewValuesNeverTouchTheSong() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(piece(), "test");
+        auto* m = w.trackMixer();
+        auto* doc = w.document();
+        const StableId a = doc->comp().tracks[0].id;
+        const Composition before = doc->comp();
+        const int base = undoDepth(doc);
+        QSignalSpy changed(m, &TrackMixerPanel::previewMixChanged);
+        m->setPreviewTrim(a, -12.0);
+        m->setPreviewMute(doc->comp().tracks[1].id, true);
+        QCOMPARE(changed.count(), 2);
+        QCOMPARE(undoDepth(doc), base);                       // no undo step
+        QCOMPARE(toJson(doc->comp()).dump(), toJson(before).dump());  // the song is unchanged
+        QVERIFY(!doc->dirty() || toJson(doc->comp()).dump() == toJson(before).dump());
+        QCOMPARE(m->stateText(doc->comp().tracks[1].id), QString("Silent: preview mute"));
+        m->resetPreview();
+        QVERIFY(m->previewMix().neutral());
+    }
+
+    void transportRendersThePreviewMix() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(piece(), "test");
+        auto* m = w.trackMixer();
+        auto* t = w.transport();
+        auto* play = w.findChild<QAction*>("actionPlay");
+        play->trigger();
+        QVERIFY(t->isPlaying());
+        const std::string neutralKey = t->snapshot().contentKey;
+        const int renders = t->renderCount();
+        m->setPreviewTrim(w.document()->comp().tracks[0].id, -6.0);  // invalidates the song
+        QVERIFY(!t->isPlaying());
+        QVERIFY(t->snapshot().stale);
+        play->trigger();
+        QVERIFY(t->isPlaying());
+        QCOMPARE(t->renderCount(), renders + 1);
+        QVERIFY(t->snapshot().contentKey != neutralKey);  // the mix is part of what is loaded
+        w.findChild<QAction*>("actionStop")->trigger();
+        for (const auto& tr : w.document()->comp().tracks) m->setPreviewMute(tr.id, true);
+        play->trigger();  // everything preview-muted: nothing to preview, refused with a message
+        QVERIFY(!t->isPlaying());
+        QVERIFY(w.statusBar()->currentMessage().contains("Nothing to preview"));
+    }
+
+    void metersShowObservedLevelsInLogicalMode() {  // MG-517 (logical playback: no audio device in this test)
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c = piece();
+        c.tracks[1].muted = true;
+        w.document()->setComposition(c, "test");
+        QCoreApplication::processEvents();
+        auto* m = w.trackMixer();
+        for (const char* n : {"mixerMeterMode", "mixerMasterMeter", "mixerMeterReset"}) {
+            auto* wdg = m->findChild<QWidget*>(n);  // MG-529: labels speak their text and keep the caption as description
+            QVERIFY2(wdg && !(wdg->accessibleName().isEmpty() && wdg->accessibleDescription().isEmpty()), n);
+        }
+        QVERIFY(m->meterModeText().contains("No song audio loaded"));
+        const StableId a = w.document()->comp().tracks[0].id, b = w.document()->comp().tracks[1].id;
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+        const int undo = undoDepth(w.document());
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(w.transport()->isPlaying());
+        QVERIFY(w.measureMeters().ok());
+        w.transport()->seek(0.1);
+        m->refreshMeters();
+        QVERIFY2(m->meterModeText().contains("logical playhead"), qPrintable(m->meterModeText()));
+        QVERIFY(m->meterModeText().contains("not from device output"));
+        QVERIFY2(m->meterText(a).contains("dBFS peak"), qPrintable(m->meterText(a)));
+        QCOMPARE(m->meterText(b), QString("Inactive: muted"));
+        QVERIFY(m->masterMeterText().contains("dBFS peak"));
+        // Stopped: nothing is sounding, so no level is shown.
+        w.findChild<QAction*>("actionStop")->trigger();
+        m->refreshMeters();
+        QCOMPARE(m->meterText(a), QString("silent"));
+        QCOMPARE(undoDepth(w.document()), undo);  // FR-010: measuring is not an edit (undo/redo here invalidates the audio)
+        // An edit makes the audio stale: meters clear instead of showing the old levels.
+        QVERIFY(m->setMute(b, false));
+        QCoreApplication::processEvents();
+        m->refreshMeters();
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+        QCOMPARE(m->meterText(b), QString("No song audio loaded"));
+        m->findChild<QPushButton*>("mixerMeterReset")->click();  // harmless without audio
+        QCOMPARE(m->meterText(a), QString("No song audio loaded"));
+    }
+
+    void clipLatchesAndResetClears() {  // MG-517 T021: a dense loud chord drives its stem past full scale
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c;
+        c.timeMap.setTempo(0, 120);
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Loud";
+        for (int p = 0; p < 40; ++p) t.notes.push_back({c.allocateId(), 960, 480, 36 + p, 127});  // at 1.0 s
+        c.tracks.push_back(t);
+        w.document()->setComposition(c, "test");
+        QCoreApplication::processEvents();
+        auto* m = w.trackMixer();
+        const StableId id = w.document()->comp().tracks[0].id;
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(w.measureMeters().ok());
+        QVERIFY(w.transport()->isPlaying());
+        QVERIFY(w.meters()->timeline() && w.meters()->timeline()->tracks[0].clippedSamples > 0);
+        w.transport()->seek(0.2);
+        m->refreshMeters();
+        QVERIFY2(!m->meterText(id).contains("CLIP"), qPrintable(m->meterText(id)));
+        w.transport()->seek(1.9);  // the playhead passed the chord
+        m->refreshMeters();
+        QVERIFY2(m->meterText(id).contains(" CLIP"), qPrintable(m->meterText(id)));
+        m->findChild<QPushButton*>("mixerMeterReset")->click();
+        QVERIFY2(!m->meterText(id).contains("CLIP"), qPrintable(m->meterText(id)));
+    }
+};
+
+QTEST_MAIN(TestTrackMixer)
+#include "test_track_mixer.moc"

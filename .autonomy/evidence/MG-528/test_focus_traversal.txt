@@ -1,0 +1,29 @@
+********* Start testing of TestFocusTraversal *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFocusTraversal::initTestCase()
+QWARN  : TestFocusTraversal::defaultRegionsAndDocumentedOrder() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestFocusTraversal::defaultRegionsAndDocumentedOrder() This plugin does not support propagateSizeHints()
+PASS   : TestFocusTraversal::defaultRegionsAndDocumentedOrder()
+QWARN  : TestFocusTraversal::tabCycleFollowsRegionOrder() This plugin does not support propagateSizeHints()
+QINFO  : TestFocusTraversal::tabCycleFollowsRegionOrder() tab path: 38 controls, regions dockTracks > timeline > pianoRoll > dockChords > dockLibrary > dockJobs
+PASS   : TestFocusTraversal::tabCycleFollowsRegionOrder()
+QWARN  : TestFocusTraversal::f6CyclesRegions() This plugin does not support propagateSizeHints()
+QWARN  : TestFocusTraversal::f6CyclesRegions() This plugin does not support propagateSizeHints()
+QWARN  : TestFocusTraversal::f6CyclesRegions() This plugin does not support raise()
+QWARN  : TestFocusTraversal::f6CyclesRegions() This plugin does not support propagateSizeHints()
+PASS   : TestFocusTraversal::f6CyclesRegions()
+QWARN  : TestFocusTraversal::noKeyboardTrapsInWindow() This plugin does not support propagateSizeHints()
+QINFO  : TestFocusTraversal::noKeyboardTrapsInWindow() window trap scan: 265 focus stops, 0 traps
+PASS   : TestFocusTraversal::noKeyboardTrapsInWindow()
+QWARN  : TestFocusTraversal::noKeyboardTrapsInDialogs() This plugin does not support propagateSizeHints()
+QWARN  : TestFocusTraversal::noKeyboardTrapsInDialogs() This plugin does not support propagateSizeHints()
+QWARN  : TestFocusTraversal::noKeyboardTrapsInDialogs() This plugin does not support propagateSizeHints()
+QWARN  : TestFocusTraversal::noKeyboardTrapsInDialogs() This plugin does not support propagateSizeHints()
+QINFO  : TestFocusTraversal::noKeyboardTrapsInDialogs() dialog trap scan: 24 focus stops, 0 traps
+PASS   : TestFocusTraversal::noKeyboardTrapsInDialogs()
+QWARN  : TestFocusTraversal::canvasesShowFocusOutline() This plugin does not support propagateSizeHints()
+PASS   : TestFocusTraversal::canvasesShowFocusOutline()
+PASS   : TestFocusTraversal::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1029ms
+********* Finished testing of TestFocusTraversal *********

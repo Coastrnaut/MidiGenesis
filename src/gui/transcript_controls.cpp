@@ -1,0 +1,232 @@
+// MG-492 transcript controls. See transcript_controls.h.
+#include "transcript_controls.h"
+
+#include <QCheckBox>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QVBoxLayout>
+
+namespace mg::gui {
+
+namespace {
+QString qs(const std::string& s) { return QString::fromStdString(s); }
+QString utc(mg::ws::UtcTime t) { return qs(mg::ws::formatUtc(t)); }
+
+void describe(QWidget* w, const QString& accessibleName, const QString& description) {
+    w->setAccessibleName(accessibleName);
+    w->setAccessibleDescription(description);
+}
+}  // namespace
+
+TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port, QWidget* parent) : QDialog(parent), port_(port) {
+    setObjectName(QStringLiteral("transcriptControlsDialog"));
+    setWindowTitle(tr("Transcripts"));
+    setAccessibleName(tr("Transcript controls"));
+    confirm_ = [this](const QString& q) {
+        return QMessageBox::question(this, tr("Delete transcripts"), q, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
+               QMessageBox::Yes;
+    };
+
+    auto* layout = new QVBoxLayout(this);
+    info_ = new QLabel(this);
+    info_->setWordWrap(true);
+    info_->setTextFormat(Qt::PlainText);
+    info_->setText(infoText());
+    info_->setObjectName(QStringLiteral("transcriptInfoLabel"));
+    describe(info_, tr("About transcripts"), tr("What is kept, how it is encrypted and what deletion keeps"));
+    layout->addWidget(info_);
+
+    auto* form = new QFormLayout();
+    keep_ = new QCheckBox(tr("&Keep encrypted transcripts"), this);
+    keep_->setObjectName(QStringLiteral("transcriptKeepCheck"));
+    describe(keep_, tr("Keep encrypted transcripts"),
+         tr("Off by default. When on, the redacted text of each AI exchange is encrypted for your Windows account and kept"));
+    form->addRow(keep_);
+    retention_ = new QSpinBox(this);
+    retention_->setRange(1, 365);
+    retention_->setValue(30);
+    retention_->setSuffix(tr(" days"));
+    retention_->setObjectName(QStringLiteral("transcriptRetentionSpin"));
+    describe(retention_, tr("Retention in days"), tr("How long new transcripts are kept, 1 to 365 days"));
+    auto* retentionLabel = new QLabel(tr("&Retention:"), this);
+    retentionLabel->setBuddy(retention_);
+    form->addRow(retentionLabel, retention_);
+    apply_ = new QPushButton(tr("A&pply"), this);
+    apply_->setObjectName(QStringLiteral("transcriptApplyButton"));
+    describe(apply_, tr("Apply transcript settings"), tr("Stores the keep setting and the retention in the project"));
+    form->addRow(apply_);
+    layout->addLayout(form);
+
+    table_ = new QTableWidget(0, 5, this);
+    table_->setHorizontalHeaderLabels({tr("Number"), tr("Exchange"), tr("Saved (UTC)"), tr("Expires (UTC)"), tr("Encrypted size")});
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    table_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table_->setSelectionMode(QAbstractItemView::SingleSelection);
+    table_->horizontalHeader()->setStretchLastSection(true);
+    table_->verticalHeader()->setVisible(false);
+    table_->setTabKeyNavigation(false);
+    table_->setObjectName(QStringLiteral("transcriptTable"));
+    describe(table_, tr("Stored transcripts"), tr("Metadata only: the text is never shown here"));
+    layout->addWidget(table_);
+
+    auto* buttons = new QHBoxLayout();
+    deleteOne_ = new QPushButton(tr("&Delete selected"), this);
+    deleteOne_->setObjectName(QStringLiteral("transcriptDeleteButton"));
+    describe(deleteOne_, tr("Delete selected transcript"), tr("Asks first; keeps music, history, candidates and audit"));
+    deleteAll_ = new QPushButton(tr("Delete &all"), this);
+    deleteAll_->setObjectName(QStringLiteral("transcriptDeleteAllButton"));
+    describe(deleteAll_, tr("Delete all transcripts"), tr("Asks first; keeps music, history, candidates and audit"));
+    purge_ = new QPushButton(tr("Delete &expired"), this);
+    purge_->setObjectName(QStringLiteral("transcriptPurgeButton"));
+    describe(purge_, tr("Delete expired transcripts"), tr("Asks first; removes transcripts past their expiry"));
+    buttons->addWidget(deleteOne_);
+    buttons->addWidget(deleteAll_);
+    buttons->addWidget(purge_);
+    buttons->addStretch(1);
+    layout->addLayout(buttons);
+
+    status_ = new QLabel(this);
+    status_->setWordWrap(true);
+    status_->setObjectName(QStringLiteral("transcriptStatusLabel"));
+    describe(status_, tr("Transcript status"), tr("Result of the last change"));
+    layout->addWidget(status_);
+
+    auto* close = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    close->setObjectName(QStringLiteral("transcriptCloseButtons"));
+    layout->addWidget(close);
+
+    connect(apply_, &QPushButton::clicked, this, &TranscriptControlsDialog::applySettings);
+    connect(deleteOne_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteSelected);
+    connect(deleteAll_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteAll);
+    connect(purge_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteExpired);
+    connect(close, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(table_, &QTableWidget::itemSelectionChanged, this, &TranscriptControlsDialog::updateEnabled);
+
+    setTabOrder(keep_, retention_);
+    setTabOrder(retention_, apply_);
+    setTabOrder(apply_, table_);
+    setTabOrder(table_, deleteOne_);
+    setTabOrder(deleteOne_, deleteAll_);
+    setTabOrder(deleteAll_, purge_);
+    refresh();
+}
+
+QString TranscriptControlsDialog::infoText() const {
+    return tr("Transcripts are off unless you switch them on. When on, the redacted text of each AI exchange is encrypted for "
+              "your Windows account before it is saved; nothing is ever saved unencrypted. Normally only you, on this computer, "
+              "can open them (a roaming Windows profile may open them on other computers of your network); they do not move "
+              "with the project to another account or computer. Project exports never include transcripts or their settings, "
+              "but copies in backups or exports made earlier can remain. Deleting transcripts never changes the music, its "
+              "versions and history, candidates, or the short audit record of each exchange.");
+}
+
+QString TranscriptControlsDialog::statusText() const { return status_->text(); }
+int TranscriptControlsDialog::rowCount() const { return table_->rowCount(); }
+
+void TranscriptControlsDialog::setStatus(const QString& text) {
+    status_->setText(text);
+    status_->setAccessibleDescription(text);
+}
+
+void TranscriptControlsDialog::setReadOnly(bool readOnly, const QString& reason) {
+    readOnly_ = readOnly;
+    if (readOnly) setStatus(tr("Read-only: %1").arg(reason));
+    updateEnabled();
+}
+
+void TranscriptControlsDialog::updateEnabled() {
+    const bool rows = table_->rowCount() > 0;
+    keep_->setEnabled(!readOnly_);
+    retention_->setEnabled(!readOnly_);
+    apply_->setEnabled(!readOnly_);
+    deleteOne_->setEnabled(!readOnly_ && rows && table_->currentRow() >= 0 && !table_->selectedItems().isEmpty());
+    deleteAll_->setEnabled(!readOnly_ && rows);
+    purge_->setEnabled(!readOnly_ && rows);
+}
+
+void TranscriptControlsDialog::refresh() {
+    auto s = port_.settings();
+    if (s.ok()) {
+        keep_->setChecked(s->enabled);
+        if (s->retentionDays >= 1) retention_->setValue(s->retentionDays);
+    } else {
+        setStatus(tr("Could not read the transcript settings (%1).").arg(qs(s.error().code)));
+    }
+    table_->setRowCount(0);
+    auto list = port_.list();
+    if (!list.ok()) {
+        setStatus(tr("Could not list transcripts (%1).").arg(qs(list.error().code)));
+    } else {
+        for (const auto& i : list.value()) {
+            const int row = table_->rowCount();
+            table_->insertRow(row);
+            const QStringList cells{QString::number(i.seq), QString::number(i.auditSeq), utc(i.createdAt), utc(i.expiresAt),
+                                    tr("%1 bytes").arg(i.cipherBytes)};
+            for (int c = 0; c < cells.size(); ++c) table_->setItem(row, c, new QTableWidgetItem(cells[c]));
+            table_->item(row, 0)->setData(Qt::UserRole, QVariant::fromValue<qlonglong>(i.seq));
+        }
+        table_->setAccessibleDescription(list.value().empty() ? tr("No transcripts are stored")
+                                                              : tr("%1 transcripts stored; metadata only").arg(list.value().size()));
+    }
+    updateEnabled();
+}
+
+void TranscriptControlsDialog::applySettings() {
+    if (readOnly_) return;
+    const bool on = keep_->isChecked();
+    const int days = retention_->value();
+    auto r = port_.configure(on, days);
+    if (!r.ok()) {
+        setStatus(tr("The settings were not changed (%1).").arg(qs(r.error().code)));
+        return;
+    }
+    setStatus(on ? tr("Transcripts are kept for %1 days from now on.").arg(days)
+                 : tr("Transcripts are off. Existing transcripts stay until you delete them or they expire."));
+    refresh();
+}
+
+void TranscriptControlsDialog::deleteSelected() {
+    if (readOnly_) return;
+    const int row = table_->currentRow();
+    if (row < 0 || !table_->item(row, 0)) return;
+    const qlonglong seq = table_->item(row, 0)->data(Qt::UserRole).toLongLong();
+    if (!confirm_(tr("Delete transcript %1? The music, its history, candidates and the audit record are kept.").arg(seq))) {
+        setStatus(tr("Nothing was deleted."));
+        return;
+    }
+    auto r = port_.remove(seq);
+    setStatus(r.ok() ? tr("Transcript %1 was deleted.").arg(seq) : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
+    refresh();
+}
+
+void TranscriptControlsDialog::deleteAll() {
+    if (readOnly_ || table_->rowCount() == 0) return;
+    if (!confirm_(tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.")
+                      .arg(table_->rowCount()))) {
+        setStatus(tr("Nothing was deleted."));
+        return;
+    }
+    auto r = port_.removeAll();
+    setStatus(r.ok() ? tr("%1 transcripts were deleted.").arg(r.value()) : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
+    refresh();
+}
+
+void TranscriptControlsDialog::deleteExpired() {
+    if (readOnly_ || table_->rowCount() == 0) return;
+    if (!confirm_(tr("Delete every transcript past its expiry date?"))) {
+        setStatus(tr("Nothing was deleted."));
+        return;
+    }
+    auto r = port_.purgeExpired(clock_ ? clock_() : mg::ws::utcNow());
+    setStatus(r.ok() ? tr("%1 expired transcripts were deleted.").arg(r.value()) : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
+    refresh();
+}
+
+}  // namespace mg::gui

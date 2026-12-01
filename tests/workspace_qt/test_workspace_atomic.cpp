@@ -41,7 +41,7 @@ std::optional<ProposalId> seed(WorkspaceStore& store, const Snapshot& head) {
     if (!tx.ok()) return std::nullopt;
     auto& w = *tx.value();
     const UtcTime t = utcNow();
-    SessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Collaborative, std::nullopt, "{}", SessionStatus::Active, t, t};
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Collaborative, std::nullopt, "{}", SessionStatus::Active, t, t};
     TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "arranger", "", head.revision.id, "[]", "[]", "local-qwen", 1, 2,
                     TaskStatus::WaitingReview, "", t, t};
     auto blob = w.writeBlobs().put(BlobKind::Candidate, "{\"c\":1}");

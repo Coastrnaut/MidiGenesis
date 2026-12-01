@@ -57,7 +57,7 @@ std::vector<AttemptId> setup(World& w, mg::Composition base, int n) {
     auto committed = w.svc->commit(r, Actor::user()).value();
     auto tx = std::move(w.store.write()).take();
     const UtcTime t = utcNow();
-    SessionRecord s{w.ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Guided, std::nullopt, "{}", SessionStatus::Active, t, t};
+    WorkspaceSessionRecord s{w.ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Guided, std::nullopt, "{}", SessionStatus::Active, t, t};
     TaskRecord task{w.ids.next<IdKind::Task>().value(), s.id, "harmony", "bars 1-2", committed.revision, "[]", "[]", "claude-default", 4, 2,
                     TaskStatus::Running, "", t, t};
     (void)tx->insertSession(s);

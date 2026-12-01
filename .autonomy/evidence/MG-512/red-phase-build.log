@@ -1,0 +1,21 @@
+﻿# MG-512 red phase: 403f291 + uncommitted tests; 2026-11-30T18:38:31.0978778-05:00
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (3.2s)
+-- Generating done (32.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_transport_state
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/tests/CMakeLists.txt
+  test_transport_state.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\unit\test_transport_state.cpp(5,1): error C1083: Cannot open include file: 'midigenesis/core/transport.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\tests\test_transport_state.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...
+exit 1

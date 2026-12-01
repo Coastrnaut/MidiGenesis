@@ -3,7 +3,9 @@
 // OpenAI-compatible adapters (enforced by scripts/arch_check.py rule provider-adapter-factory-only, ADR 0007). Every
 // chain it builds composes, outermost first:
 //
-//   validation -> audit (MG-180) -> privacy (MG-179) -> budget (MG-176) -> consent gate (MG-171, when a store is
+//   validation -> audit (MG-180) -> [persistent audit (MG-490, when bound)] -> privacy (MG-179) -> budget (MG-176) -> [failover policy (MG-493, when bound)] ->
+//   [persistent budget (MG-485, when bound)] ->
+//   consent gate (MG-171, when a store is
 //   given) -> account failover (key-file accounts, Claude only; 401/403 only) -> optional inner guard -> adapter
 //
 // and the adapter's single guarded transport applies the MG-139/MG-170 endpoint policy. Building a chain performs no
@@ -31,6 +33,9 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/workspace/provider_audit.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/provider_pause.h"
 #include "midigenesis/qt/payload.h"
 
 namespace mg::qt {
@@ -84,6 +89,32 @@ struct ProviderChainOptions {
     // MG-489: response isolation limits for this chain (nullopt -> the defaults). Never disabled: limits out of range
     // fail the build with isolation.invalid_limits.
     std::optional<mg::ai::IsolationLimits> isolation;
+    // MG-485: workspace provider budget. When set, layer "persistent_budget" sits directly below "budget": every
+    // attempt (each retry included) is durably reserved against the session/role budget before it can be sent, and
+    // settled with its outcome. The port must outlive the chain (it is shared).
+    struct PersistentBudget {
+        std::shared_ptr<mg::ws::ProviderBudgetPort> port;
+        std::string sessionLabel;
+        std::string role;
+        std::string providerProfile;
+    };
+    std::optional<PersistentBudget> persistentBudget;
+    // MG-490: workspace audit. When set, layer "persistent_audit" sits directly inside "audit" and appends one
+    // transcript-free row per exchange (with the MG-485 attempt id when "persistent_budget" is also bound).
+    struct PersistentAudit {
+        std::shared_ptr<mg::ws::ProviderAuditPort> port;
+        std::string sessionLabel;
+        std::string role;
+        std::string providerProfile;
+    };
+    std::optional<PersistentAudit> persistentAudit;
+    // MG-493: provider failover policy. When set, layer "failover_policy" sits between "budget" and "persistent_budget":
+    // rate-limit, spend-limit and overload failures are returned not retryable (no automatic retry, no other account,
+    // no other provider) and recorded as pending pauses through `port` (may be null) with the MG-485 attempt id.
+    struct FailoverPolicy {
+        std::shared_ptr<mg::ws::ProviderPausePort> port;
+    };
+    std::optional<FailoverPolicy> failoverPolicy;
 };
 
 // What the observer sees for every built chain: no URL, credential, prompt or e-mail.
@@ -133,6 +164,16 @@ private:
     int planMaxTokens_ = 1;
     std::vector<std::string> layers_;
     std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
+    std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers
+    std::shared_ptr<mg::ws::ProviderAuditPort> auditPort_;        // MG-490; same lifetime rule
+    std::shared_ptr<mg::ws::ProviderPausePort> pausePort_;        // MG-493; same lifetime rule
+    mg::ws::PersistentAuditProvider* persistentAudit_ = nullptr;
+
+public:
+    // MG-490: the persistent audit layer (null when the chain has no workspace audit binding).
+    const mg::ws::PersistentAuditProvider* persistentAudit() const { return persistentAudit_; }
+
+private:
     mg::ai::SessionAudit* audit_ = nullptr;
     // Owned layers, innermost first (destroyed in reverse order, outermost first).
     std::vector<std::unique_ptr<mg::ai::ModelProvider>> owned_;
@@ -153,7 +194,8 @@ public:
     // Called once per successfully built chain, under a mutex (build() may run on job threads).
     void setObserver(std::function<void(const ChainRecord&)> o);
     // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
-    // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489). No I/O; nothing is sent.
+    // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
+    // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
     Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;
 
 private:

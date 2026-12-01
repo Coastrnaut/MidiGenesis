@@ -33,7 +33,7 @@ them to be non-empty.
 
 | ID | Title | Verification | Accessed | Informs |
 |---|---|---|---|---|
-| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302 |
+| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302, MG-520 |
 | S301 | QGuiApplication Class (Qt 6 documentation): supported command line ... | official page | 2026-11-30 | MG-302 |
 | S302 | QKeySequence Class (Qt 6 documentation): SequenceFormat and standar... | official page | 2026-11-30 | MG-302 |
 | S303 | Task Analysis: Support Users in Achieving Their Goals | official page | 2026-11-30 | MG-303 |
@@ -168,6 +168,46 @@ them to be non-empty.
 | S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
+| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519 |
+| S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513 |
+| S482 | FluidSynth API reference: MIDI Channel Messages | official page | 2026-11-30 | MG-514, MG-515 |
+| S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |
+| S484 | General MIDI Level 1 | official page | 2026-11-30 | MG-515 |
+| S485 | Live 12 Reference Manual, chapter 18 Mixing (18.1 The Live Mixer,... | official page | 2026-11-30 | MG-516 |
+| S490 | Access keys design guidelines (Windows apps) | official page | 2026-11-30 | MG-527 |
+| S491 | Keyboard accelerators (Windows apps) | official page | 2026-11-30 | MG-527, MG-528 |
+| S492 | QShortcut Class (Qt 6) | official page | 2026-11-30 | MG-527 |
+| S493 | QKeySequence Class (Qt 6) | official page | 2026-11-30 | MG-527 |
+| S494 | Keyboard Focus in Widgets (Qt 6) | official page | 2026-11-30 | MG-528 |
+| S495 | Keyboard accessibility (Windows apps) | official page | 2026-11-30 | MG-528 |
+| S496 | Expose basic accessibility information (Windows apps) | official page | 2026-11-30 | MG-529 |
+| S497 | QWidget Class: accessibleName and accessibleDescription (Qt 6) | official page | 2026-11-30 | MG-529 |
+| S500 | FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu... | official page | 2026-11-30 | MG-412, MG-413 |
+| S501 | Logic Pro User Guide: View multiple MIDI regions in the Piano Rol... | official page | 2026-11-30 | MG-411, MG-414 |
+| S502 | QUndoCommand Class (Qt 6): command compression (id, mergeWith) an... | official page | 2026-11-30 | MG-413, MG-414 |
+| S503 | WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Int... | official page | 2026-11-30 | MG-415 |
+| S504 | Modes in User Interfaces: When They Help and When They Hurt Users | official page | 2026-11-30 | MG-413, MG-414 |
+| S505 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-11-30 | MG-414, MG-415 |
+| S510 | Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navig... | official page | 2026-11-30 | MG-432, MG-433, MG-434, MG-435, MG-436 |
+| S511 | A review of overview+detail, zooming, and focus+context interfaces | bibliographic record | 2026-11-30 | MG-432, MG-436 |
+| S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
+| S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
+| S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
+| S520 | Optimistic Offline Lock (Patterns of Enterprise Application Archi... | official page | 2026-11-30 | MG-327 |
+| S521 | QUndoStack Class (Qt 6) | official page | 2026-11-30 | MG-327 |
+| S522 | Language Server Protocol Specification 3.17, Text Document Synchr... | official page | 2026-11-30 | MG-328 |
+| S523 | RFC 9110 HTTP Semantics, section 13.1.1 If-Match | full text | 2026-11-30 | MG-327, MG-329 |
+| S524 | Model/View Programming (Qt 6) | official page | 2026-11-30 | MG-330 |
+| S525 | Model Context Protocol specification 2026-07-28: Server Tools | official page | 2026-11-30 | MG-331 |
+| S530 | Partial Indexes | official page | 2026-11-30 | MG-485 |
+| S531 | Rate limits (Claude Platform documentation) | official page | 2026-11-30 | MG-485, MG-493 |
+| S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
+| S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
+| S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
+| S540 | Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 lo... | full text | 2026-11-30 | MG-517 |
+| S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
+| S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
+| S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
 | S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
 | S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
 | S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |

@@ -164,12 +164,12 @@ public:
     mg::Status insertRevision(const RevisionRecord& r) override { return in_->insertRevision(r); }
     mg::Status insertCheckpoint(const CheckpointRecord& c) override { return in_->insertCheckpoint(c); }
     mg::Status appendEvent(const EventRecord& e) override { return in_->appendEvent(e); }
-    mg::Result<std::optional<SessionRecord>> session(const SessionId& id) override { return in_->session(id); }
+    mg::Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return in_->session(id); }
     mg::Result<std::optional<TaskRecord>> task(const TaskId& id) override { return in_->task(id); }
     mg::Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return in_->candidate(id); }
     mg::Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return in_->proposal(id); }
     mg::Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return in_->decisions(limit); }
-    mg::Status insertSession(const SessionRecord& s) override { return in_->insertSession(s); }
+    mg::Status insertSession(const WorkspaceSessionRecord& s) override { return in_->insertSession(s); }
     mg::Status insertTask(const TaskRecord& t) override { return in_->insertTask(t); }
     mg::Status insertCandidate(const CandidateRecord& c) override { return in_->insertCandidate(c); }
     mg::Status insertProposal(const ProposalRecord& p) override { return in_->insertProposal(p); }
@@ -184,6 +184,31 @@ public:
     mg::Status insertAttempt(const AttemptRecord& a) override { return in_->insertAttempt(a); }
     mg::Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return in_->journalEntry(id); }
     mg::Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& s) override { return in_->attemptsForSession(s); }
+    // MG-485/490/491 provider persistence (forwarded unchanged).
+    mg::Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return in_->providerBudget(id); }
+    mg::Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view l) override { return in_->sessionBudget(l); }
+    mg::Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& s) override { return in_->roleBudgets(s); }
+    mg::Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override { return in_->providerAttempt(id); }
+    mg::Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& s) override { return in_->providerAttempts(s); }
+    mg::Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return in_->openProviderAttempts(); }
+    mg::Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return in_->providerAudit(seq); }
+    mg::Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t l) override { return in_->providerAuditEntries(l); }
+    mg::Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view l) override { return in_->providerAuditForSession(l); }
+    mg::Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view h) override { return in_->providerAuditForResult(h); }
+    mg::Result<bool> candidateExists(const CandidateId& id) override { return in_->candidateExists(id); }
+    mg::Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return in_->transcriptSettings(); }
+    mg::Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return in_->transcript(seq); }
+    mg::Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return in_->transcriptForAudit(a); }
+    mg::Result<std::vector<TranscriptInfo>> transcriptList() override { return in_->transcriptList(); }
+    mg::Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return in_->expiredTranscripts(now); }
+    mg::Status insertProviderBudget(const ProviderBudgetRecord& b) override { return in_->insertProviderBudget(b); }
+    mg::Status insertProviderAttempt(const ProviderAttemptRecord& a) override { return in_->insertProviderAttempt(a); }
+    mg::Status updateProviderAttempt(const ProviderAttemptRecord& a) override { return in_->updateProviderAttempt(a); }
+    mg::Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) override { return in_->appendProviderAudit(e); }
+    mg::Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) override { return in_->linkProviderAudit(seq, link, at); }
+    mg::Status putTranscriptSettings(const TranscriptSettingsRecord& s) override { return in_->putTranscriptSettings(s); }
+    mg::Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override { return in_->insertTranscript(t); }
+    mg::Status eraseTranscript(std::int64_t seq) override { return in_->eraseTranscript(seq); }
     mg::Status insertJournalEntry(const JournalEntry& e) override { return in_->insertJournalEntry(e); }
     mg::Status updateJournalEntry(const JournalEntry& e) override { return in_->updateJournalEntry(e); }
     mg::Status transitionAttempt(const AttemptId& id, DispatchState e, DispatchState n, const Usage& u, const std::optional<std::string>& h,

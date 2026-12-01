@@ -1,0 +1,163 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc
+      Start 359: ux.capability_map_negative
+      Start 273: test_composer_session
+      Start 171: test_mgl_robustness
+      Start 288: test_mgl_editor
+      Start 162: test_mgl_decompiler
+      Start 268: test_workspace_sqlite
+      Start 159: test_mgl_compiler
+      Start 160: test_mgl_corpus
+      Start 269: test_workspace_writer
+      Start 164: test_mgl_format
+      Start 169: test_mgl_patch
+      Start 156: test_mgl_arrangement
+      Start 276: test_document_workspace
+      Start 167: test_mgl_motif
+      Start 271: governance.workspace_sqlite_oracle
+      Start 333: governance.workspace_schema_oracle
+ 1/57 Test #159: test_mgl_compiler ............................   Passed    0.65 sec
+ 2/57 Test #269: test_workspace_writer ........................   Passed    0.58 sec
+ 3/57 Test #162: test_mgl_decompiler ..........................   Passed    0.78 sec
+ 4/57 Test #160: test_mgl_corpus ..............................   Passed    0.64 sec
+      Start 168: test_mgl_parser
+      Start  89: test_composer_workbench_core
+      Start 300: ux.inventory_negative
+      Start 279: test_generator_browser
+ 5/57 Test #164: test_mgl_format ..............................   Passed    0.87 sec
+ 6/57 Test #156: test_mgl_arrangement .........................   Passed    0.62 sec
+ 7/57 Test #169: test_mgl_patch ...............................   Passed    0.68 sec
+ 8/57 Test #288: test_mgl_editor ..............................   Passed    1.19 sec
+ 9/57 Test #268: test_workspace_sqlite ........................   Passed    1.09 sec
+      Start 170: test_mgl_preview
+      Start 161: test_mgl_coverage
+      Start 334: governance.workspace_envelope_oracle
+      Start 289: test_mgl_workspace
+      Start 277: test_evaluation
+10/57 Test #276: test_document_workspace ......................   Passed    1.00 sec
+11/57 Test  #89: test_composer_workbench_core .................   Passed    0.67 sec
+12/57 Test #168: test_mgl_parser ..............................   Passed    0.77 sec
+13/57 Test #167: test_mgl_motif ...............................   Passed    0.93 sec
+14/57 Test #273: test_composer_session ........................   Passed    1.76 sec
+15/57 Test #161: test_mgl_coverage ............................   Passed    0.35 sec
+16/57 Test #279: test_generator_browser .......................   Passed    0.53 sec
+      Start 332: governance.workspace_adr_negative
+      Start 264: test_studio_prefs
+      Start 331: governance.workspace_adr
+      Start 165: test_mgl_harmony
+      Start 163: test_mgl_editor_support
+      Start 335: governance.workspace_access
+      Start  23: core.workspace_identity_standalone
+17/57 Test #333: governance.workspace_schema_oracle ...........   Passed    1.18 sec
+18/57 Test #271: governance.workspace_sqlite_oracle ...........   Passed    1.19 sec
+19/57 Test #300: ux.inventory_negative ........................   Passed    0.92 sec
+20/57 Test #170: test_mgl_preview .............................   Passed    0.77 sec
+21/57 Test #171: test_mgl_robustness ..........................   Passed    2.04 sec
+22/57 Test #289: test_mgl_workspace ...........................   Passed    0.59 sec
+23/57 Test #264: test_studio_prefs ............................   Passed    0.30 sec
+      Start 337: governance.workspace_access_negative_sql
+      Start 175: test_mgl_transaction
+      Start 336: governance.workspace_access_negative
+      Start  29: core.workspace_read_model_standalone
+      Start 358: ux.capability_map
+      Start  27: core.workspace_service_standalone
+      Start 157: test_mgl_ast
+24/57 Test #334: governance.workspace_envelope_oracle .........   Passed    0.95 sec
+25/57 Test #332: governance.workspace_adr_negative ............   Passed    0.65 sec
+26/57 Test #331: governance.workspace_adr .....................   Passed    0.55 sec
+27/57 Test #163: test_mgl_editor_support ......................   Passed    0.43 sec
+28/57 Test #165: test_mgl_harmony .............................   Passed    0.50 sec
+29/57 Test #277: test_evaluation ..............................   Passed    0.76 sec
+      Start 174: test_mgl_time
+      Start 166: test_mgl_lexer
+      Start 172: test_mgl_schema
+      Start 158: test_mgl_cli
+      Start  24: core.workspace_schema_standalone
+      Start 521: core.workspace_document_bridge_standalone
+30/57 Test  #23: core.workspace_identity_standalone ...........   Passed    0.84 sec
+31/57 Test #337: governance.workspace_access_negative_sql .....   Passed    0.80 sec
+32/57 Test  #29: core.workspace_read_model_standalone .........   Passed    0.69 sec
+33/57 Test #336: governance.workspace_access_negative .........   Passed    0.73 sec
+34/57 Test  #27: core.workspace_service_standalone ............   Passed    0.59 sec
+35/57 Test #175: test_mgl_transaction .........................   Passed    0.77 sec
+36/57 Test #157: test_mgl_ast .................................   Passed    0.53 sec
+37/57 Test #174: test_mgl_time ................................   Passed    0.47 sec
+38/57 Test #166: test_mgl_lexer ...............................   Passed    0.37 sec
+39/57 Test #172: test_mgl_schema ..............................   Passed    0.29 sec
+40/57 Test #158: test_mgl_cli .................................   Passed    0.21 sec
+      Start 173: test_mgl_semantic
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start 522: core.workspace_plan_bridge_standalone
+      Start 297: test_workbench_workspace
+      Start 523: core.workspace_workbench_bridge_standalone
+41/57 Test #358: ux.capability_map ............................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  1.07 sec
+ERROR orphan overlapPickList: control in pianoroll_raster.cpp has no capability row
+MG-302 cross-check: 57 inventory names checked from inventory.json
+capability map: 306 mapped, 294 extracted, 1 orphans, 0 stale, 1 defects
+
+42/57 Test  #24: core.workspace_schema_standalone .............   Passed    0.54 sec
+43/57 Test #173: test_mgl_semantic ............................   Passed    0.39 sec
+44/57 Test #521: core.workspace_document_bridge_standalone ....   Passed    0.48 sec
+45/57 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.35 sec
+46/57 Test  #26: core.workspace_blob_standalone ...............   Passed    0.32 sec
+47/57 Test #522: core.workspace_plan_bridge_standalone ........   Passed    0.25 sec
+48/57 Test #335: governance.workspace_access ..................   Passed    1.31 sec
+49/57 Test #523: core.workspace_workbench_bridge_standalone ...   Passed    0.26 sec
+50/57 Test #297: test_workbench_workspace .....................   Passed    0.42 sec
+51/57 Test #359: ux.capability_map_negative ...................***Failed    8.22 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-adf6eb756eeebc91e\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan overlapPickList: control in pianoroll_raster.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 306 mapped, 294 extracted, 1 orphans, 0 stale, 1 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-adf6eb756eeebc91e\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan overlapPickList: control in pianoroll_raster.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 306 mapped, 294 extracted, 1 orphans, 0 stale, 1 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 8.098s
+
+FAILED (failures=2)
+
+      Start 295: test_studio
+52/57 Test #295: test_studio ..................................   Passed    5.92 sec
+      Start 301: ux.inventory_drift
+53/57 Test #301: ux.inventory_drift ...........................   Passed    1.90 sec
+      Start  28: core.workspace_writer_standalone
+54/57 Test  #28: core.workspace_writer_standalone .............   Passed    1.44 sec
+      Start 274: test_composer_workbench
+55/57 Test #274: test_composer_workbench ......................   Passed    0.71 sec
+      Start 281: test_instrument_preview
+56/57 Test #281: test_instrument_preview ......................   Passed    0.63 sec
+      Start 270: test_workspace_lock
+57/57 Test #270: test_workspace_lock ..........................   Passed    0.43 sec
+
+96% tests passed, 2 tests failed out of 57
+
+Total Test time (real) =  19.51 sec
+
+The following tests FAILED:
+	358 - ux.capability_map (Failed)
+	359 - ux.capability_map_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:335
++ ... ce/MG-329"; ctest --preset windows-msvc-release -j 16 -R "workspace_| ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

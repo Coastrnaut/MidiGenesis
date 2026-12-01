@@ -1,0 +1,21 @@
+#pragma once
+// MCP song-workspace bridge (MG-331). Contract: specs/331-mg-331-mcp-bridge/contracts/song-workspace-tools.md; decision:
+// docs/round3/adr/0001-workspace.md ("workspace-enabled MCP reads snapshots and submits candidates; approval remains
+// user-only"; front ends never touch the database).
+// Tools a host registers only when it binds a song workspace (ServerOptions::songWorkspace); they are not part of the
+// built-in registry, so the stdio server, its catalog and its documentation are unchanged:
+//   song.info, song.read, song.history  - read only, default grant score.read;
+//   song.propose                        - candidate.write (user grant at launch): stores a complete changed score as a
+//                                         candidate on a new draft branch, prepared against a revision token.
+// Every operation runs through the shared command contract or the workspace service as the assistant agent bound by the
+// host (ws::hostActor(Host::Mcp)): arguments never carry an actor, a path, a file name or database text (closed input
+// schemas refuse extra fields), and the service refuses agent commits to main, approvals, lock changes, stale tokens
+// and locked material. There is no MCP tool that approves, restores, merges, changes locks or writes main; the person
+// approves candidates in the studio (StudioDocument::acceptStoredCandidate). Toolservice layer: no Qt, no network.
+#include "midigenesis/mcp/tool_registry.h"
+
+namespace mg::mcp {
+
+void registerSongWorkspaceTools(ToolRegistry& r);
+
+}  // namespace mg::mcp

@@ -58,7 +58,7 @@ mg::Result<Fixture> seed(MemoryWorkspaceStore& store, const Snapshot& head, IdGe
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
     const UtcTime t = utcNow();
-    SessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Guided, std::nullopt, "{}", SessionStatus::Active, t, t};
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Guided, std::nullopt, "{}", SessionStatus::Active, t, t};
     TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "arranger", "bars 1-4", head.revision.id, "[]", "[]", "native", 7, 1,
                     TaskStatus::WaitingReview, "", t, t};
     auto blob = w.writeBlobs().put(BlobKind::Candidate, "{\"candidate\":1}");

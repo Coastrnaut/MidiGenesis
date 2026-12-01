@@ -137,7 +137,7 @@ struct JournalEntry {
     UtcTime createdAt, updatedAt;
 };
 
-struct SessionRecord {
+struct WorkspaceSessionRecord {
     SessionId id;
     BranchId branch;
     SessionMode mode = SessionMode::Guided;
@@ -201,6 +201,116 @@ struct EventRecord {
     UtcTime createdAt;
 };
 
+// ---------------- MG-485 provider budget ledger records (migration 0002) ----------------
+
+enum class BudgetKind { Session, Role };
+std::string_view budgetKindName(BudgetKind k);  // session | role
+std::optional<BudgetKind> budgetKindFromName(std::string_view name);
+
+enum class AttemptState { Reserved, Dispatched, Completed, FailedUnsent, FailedSent, Uncertain, Cancelled };
+// reserved | dispatched | completed | failed_unsent | failed_sent | uncertain | cancelled
+std::string_view attemptStateName(AttemptState s);
+std::optional<AttemptState> attemptStateFromName(std::string_view name);
+bool attemptStateOpen(AttemptState s);  // reserved or dispatched
+
+struct BudgetLimitValues {
+    std::int64_t maxRequests = 0;  // 0 = unlimited (every dimension)
+    std::int64_t maxInputTokens = 0;
+    std::int64_t maxOutputTokens = 0;
+    std::int64_t maxCostMicros = 0;  // integer micro-units of `currency`
+    std::string currency = "USD";    // label only, 1..8 bytes
+};
+
+struct ProviderBudgetRecord {
+    BudgetId id;
+    BudgetKind kind = BudgetKind::Session;
+    std::optional<BudgetId> parent;  // role budgets only
+    std::string sessionLabel;        // 1..64 bytes
+    std::string role;                // role budgets only, 1..32
+    BudgetLimitValues limits;
+    UtcTime createdAt;
+};
+
+struct ProviderAttemptRecord {
+    ProviderAttemptId id;
+    BudgetId sessionBudget;
+    std::optional<BudgetId> roleBudget;
+    std::string role;             // 1..32
+    std::string providerProfile;  // opaque MG-483 profile id, 1..64
+    std::string model;            // label, <= 128 bytes
+    AttemptState state = AttemptState::Reserved;
+    bool dispatched = false;
+    std::int64_t reservedInputTokens = 0;
+    std::int64_t reservedOutputTokens = 0;
+    std::optional<std::int64_t> reservedCostMicros;  // nullopt = unknown
+    bool usageKnown = false;
+    std::optional<std::int64_t> inputTokens, outputTokens;  // set only when usageKnown
+    std::optional<std::int64_t> costMicros;                 // reported-usage cost; nullopt = unknown
+    bool overrun = false;
+    std::string failureCode;  // <= 64 bytes, empty on success
+    UtcTime createdAt, updatedAt;
+};
+
+// ---------------- MG-490 provider audit records (migration 0003) ----------------
+
+enum class AuditOutcome { Completed, Failed, Refused };
+
+// One append-only, transcript-free audit row per provider exchange.
+struct ProviderAuditRecord {
+    std::int64_t seq = 0;  // assigned by the store
+    std::optional<ProviderAttemptId> attempt;
+    std::string sessionLabel, role, providerProfile;
+    std::string providerName, providerKind;
+    bool mock = false;
+    std::string model;
+    std::string requestId;  // redacted
+    std::string schemaHash, requestHash;
+    std::optional<std::string> responseHash;  // completed only
+    std::vector<std::string> tools;           // names only
+    std::string stopReason;
+    AuditOutcome outcome = AuditOutcome::Failed;
+    std::string failureKind, failureCode;
+    int httpStatus = 0;
+    bool usageKnown = false;
+    std::optional<std::int64_t> inputTokens, outputTokens;
+    // One-time link to the exact musical result.
+    std::optional<std::string> resultHash;
+    std::optional<CandidateId> candidate;
+    std::optional<RevisionId> revision;
+    UtcTime createdAt;
+    std::optional<UtcTime> linkedAt;
+};
+
+struct ResultLink {
+    std::string resultHash;  // content-addressed blob that must be stored
+    std::optional<CandidateId> candidate;
+    std::optional<RevisionId> revision;
+};
+
+// ---------------- MG-491 encrypted transcript records (migration 0004) ----------------
+
+struct TranscriptSettingsRecord {
+    bool enabled = false;
+    int retentionDays = 1;  // 1..365
+    UtcTime updatedAt;
+};
+
+// Metadata of one stored transcript (never the text).
+struct TranscriptInfo {
+    std::int64_t seq = 0;  // assigned by the store
+    std::int64_t auditSeq = 0;
+    std::string scheme;
+    std::int64_t cipherBytes = 0;
+    std::int64_t plaintextBytes = 0;
+    std::string cipherSha256;
+    UtcTime createdAt, expiresAt;
+};
+
+struct ProviderTranscriptRecord {
+    TranscriptInfo info;
+    std::string ciphertext;  // protected bytes only
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -212,7 +322,7 @@ public:
     virtual Result<std::vector<EventRecord>> events(std::size_t limit) = 0;  // newest first
     virtual const BlobStore& blobs() = 0;  // verified reads of this snapshot
     // MG-338
-    virtual Result<std::optional<SessionRecord>> session(const SessionId& id) = 0;
+    virtual Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) = 0;
     virtual Result<std::optional<TaskRecord>> task(const TaskId& id) = 0;
     virtual Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) = 0;
     virtual Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) = 0;
@@ -227,6 +337,28 @@ public:
     // MG-340
     virtual Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) = 0;
     virtual Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) = 0;  // oldest first
+
+    // MG-485 provider budget ledger.
+    virtual Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) = 0;
+    virtual Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view sessionLabel) = 0;
+    virtual Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) = 0;  // creation order
+    virtual Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) = 0;
+    virtual Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) = 0;  // creation order
+    virtual Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() = 0;  // reserved or dispatched
+
+    // MG-490 provider audit (oldest first).
+    virtual Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view sessionLabel) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view resultHash) = 0;
+    virtual Result<bool> candidateExists(const CandidateId& id) = 0;
+
+    // MG-491 encrypted transcripts. Lists return metadata only.
+    virtual Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() = 0;
+    virtual Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) = 0;
+    virtual Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t auditSeq) = 0;
+    virtual Result<std::vector<TranscriptInfo>> transcriptList() = 0;  // seq order
+    virtual Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) = 0;  // expires_at <= now
 };
 
 class StoreTransaction : public StoreReader {
@@ -239,7 +371,7 @@ public:
     virtual Status insertCheckpoint(const CheckpointRecord& c) = 0;
     virtual Status appendEvent(const EventRecord& e) = 0;
     // MG-338. Referential checks as in the schema (ws.store.constraint on violation).
-    virtual Status insertSession(const SessionRecord& s) = 0;
+    virtual Status insertSession(const WorkspaceSessionRecord& s) = 0;
     virtual Status insertTask(const TaskRecord& t) = 0;
     virtual Status insertCandidate(const CandidateRecord& c) = 0;
     virtual Status insertProposal(const ProposalRecord& p) = 0;
@@ -256,6 +388,17 @@ public:
     // MG-340: ws.store.constraint when the attempt is missing or already has an entry (insert) / has none (update).
     virtual Status insertJournalEntry(const JournalEntry& e) = 0;
     virtual Status updateJournalEntry(const JournalEntry& e) = 0;
+    // MG-485. Updates replace every mutable attempt field (state, dispatched, usage, cost, overrun, failure, updatedAt).
+    virtual Status insertProviderBudget(const ProviderBudgetRecord& b) = 0;
+    virtual Status insertProviderAttempt(const ProviderAttemptRecord& a) = 0;
+    virtual Status updateProviderAttempt(const ProviderAttemptRecord& a) = 0;
+    // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).
+    virtual Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) = 0;
+    virtual Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) = 0;
+    // MG-491. eraseTranscript overwrites the ciphertext with zeros, then deletes the row.
+    virtual Status putTranscriptSettings(const TranscriptSettingsRecord& s) = 0;
+    virtual Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) = 0;
+    virtual Status eraseTranscript(std::int64_t seq) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

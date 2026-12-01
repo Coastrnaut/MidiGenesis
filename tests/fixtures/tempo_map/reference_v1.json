@@ -1,0 +1,429 @@
+{
+  "schema": "midigenesis.tempo_fixture",
+  "version": 1,
+  "note": "MG-513 reference fixture. Expected values: exact microseconds as a reduced fraction, 1-based bar.beat and 0-based tick, floor inverse. Recomputed independently by tests/oracles/tempo_map_oracle.py.",
+  "cases": [
+    {
+      "name": "constant_120_ppq480",
+      "ppq": 480,
+      "tempos": [
+        {
+          "tick": 0,
+          "micros": 500000
+        }
+      ],
+      "meters": [
+        {
+          "bar": 0,
+          "num": 4,
+          "den": 4
+        }
+      ],
+      "probes": [
+        {
+          "tick": 0,
+          "us_num": 0,
+          "us_den": 1,
+          "pos": "1.1.0"
+        },
+        {
+          "tick": 1,
+          "us_num": 3125,
+          "us_den": 3,
+          "pos": "1.1.1"
+        },
+        {
+          "tick": 480,
+          "us_num": 500000,
+          "us_den": 1,
+          "pos": "1.2.0"
+        },
+        {
+          "tick": 1920,
+          "us_num": 2000000,
+          "us_den": 1,
+          "pos": "2.1.0"
+        },
+        {
+          "tick": 2407,
+          "us_num": 7521875,
+          "us_den": 3,
+          "pos": "2.2.7"
+        }
+      ],
+      "inverse": [
+        {
+          "us": 0,
+          "tick": 0
+        },
+        {
+          "us": 1041,
+          "tick": 0
+        },
+        {
+          "us": 1042,
+          "tick": 1
+        },
+        {
+          "us": 5000000,
+          "tick": 4800
+        }
+      ]
+    },
+    {
+      "name": "tempo_step_120_60_ppq480",
+      "ppq": 480,
+      "tempos": [
+        {
+          "tick": 0,
+          "micros": 500000
+        },
+        {
+          "tick": 960,
+          "micros": 1000000
+        }
+      ],
+      "meters": [
+        {
+          "bar": 0,
+          "num": 4,
+          "den": 4
+        }
+      ],
+      "probes": [
+        {
+          "tick": 0,
+          "us_num": 0,
+          "us_den": 1,
+          "pos": "1.1.0"
+        },
+        {
+          "tick": 959,
+          "us_num": 2996875,
+          "us_den": 3,
+          "pos": "1.2.479"
+        },
+        {
+          "tick": 960,
+          "us_num": 1000000,
+          "us_den": 1,
+          "pos": "1.3.0"
+        },
+        {
+          "tick": 1440,
+          "us_num": 2000000,
+          "us_den": 1,
+          "pos": "1.4.0"
+        },
+        {
+          "tick": 1441,
+          "us_num": 6006250,
+          "us_den": 3,
+          "pos": "1.4.1"
+        },
+        {
+          "tick": 3000,
+          "us_num": 5250000,
+          "us_den": 1,
+          "pos": "2.3.120"
+        }
+      ],
+      "inverse": [
+        {
+          "us": 999999,
+          "tick": 959
+        },
+        {
+          "us": 1000000,
+          "tick": 960
+        },
+        {
+          "us": 1999999,
+          "tick": 1439
+        },
+        {
+          "us": 2000000,
+          "tick": 1440
+        },
+        {
+          "us": 2002083,
+          "tick": 1440
+        }
+      ]
+    },
+    {
+      "name": "meters_4_4_7_8_3_4_ppq480",
+      "ppq": 480,
+      "tempos": [
+        {
+          "tick": 0,
+          "micros": 500000
+        }
+      ],
+      "meters": [
+        {
+          "bar": 0,
+          "num": 4,
+          "den": 4
+        },
+        {
+          "bar": 1,
+          "num": 7,
+          "den": 8
+        },
+        {
+          "bar": 3,
+          "num": 3,
+          "den": 4
+        }
+      ],
+      "probes": [
+        {
+          "tick": 1919,
+          "us_num": 5996875,
+          "us_den": 3,
+          "pos": "1.4.479"
+        },
+        {
+          "tick": 1920,
+          "us_num": 2000000,
+          "us_den": 1,
+          "pos": "2.1.0"
+        },
+        {
+          "tick": 2650,
+          "us_num": 8281250,
+          "us_den": 3,
+          "pos": "2.4.10"
+        },
+        {
+          "tick": 5279,
+          "us_num": 16496875,
+          "us_den": 3,
+          "pos": "3.7.239"
+        },
+        {
+          "tick": 5280,
+          "us_num": 5500000,
+          "us_den": 1,
+          "pos": "4.1.0"
+        },
+        {
+          "tick": 6245,
+          "us_num": 19515625,
+          "us_den": 3,
+          "pos": "4.3.5"
+        },
+        {
+          "tick": 9000,
+          "us_num": 9375000,
+          "us_den": 1,
+          "pos": "6.2.360"
+        }
+      ],
+      "inverse": [
+        {
+          "us": 1380208,
+          "tick": 1324
+        },
+        {
+          "us": 2760416,
+          "tick": 2649
+        }
+      ]
+    },
+    {
+      "name": "odd_tempo_ppq96",
+      "ppq": 96,
+      "tempos": [
+        {
+          "tick": 0,
+          "micros": 476190
+        },
+        {
+          "tick": 100,
+          "micros": 600000
+        }
+      ],
+      "meters": [
+        {
+          "bar": 0,
+          "num": 3,
+          "den": 4
+        }
+      ],
+      "probes": [
+        {
+          "tick": 0,
+          "us_num": 0,
+          "us_den": 1,
+          "pos": "1.1.0"
+        },
+        {
+          "tick": 50,
+          "us_num": 1984125,
+          "us_den": 8,
+          "pos": "1.1.50"
+        },
+        {
+          "tick": 99,
+          "us_num": 7857135,
+          "us_den": 16,
+          "pos": "1.2.3"
+        },
+        {
+          "tick": 100,
+          "us_num": 1984125,
+          "us_den": 4,
+          "pos": "1.2.4"
+        },
+        {
+          "tick": 101,
+          "us_num": 2009125,
+          "us_den": 4,
+          "pos": "1.2.5"
+        },
+        {
+          "tick": 288,
+          "us_num": 6684125,
+          "us_den": 4,
+          "pos": "2.1.0"
+        },
+        {
+          "tick": 1000,
+          "us_num": 24484125,
+          "us_den": 4,
+          "pos": "4.2.40"
+        }
+      ],
+      "inverse": [
+        {
+          "us": 496031,
+          "tick": 99
+        },
+        {
+          "us": 496032,
+          "tick": 100
+        },
+        {
+          "us": 6000000,
+          "tick": 980
+        }
+      ]
+    },
+    {
+      "name": "ppq960_many_changes",
+      "ppq": 960,
+      "tempos": [
+        {
+          "tick": 0,
+          "micros": 500000
+        },
+        {
+          "tick": 960,
+          "micros": 400000
+        },
+        {
+          "tick": 1920,
+          "micros": 750000
+        },
+        {
+          "tick": 4000,
+          "micros": 333333
+        }
+      ],
+      "meters": [
+        {
+          "bar": 0,
+          "num": 4,
+          "den": 4
+        },
+        {
+          "bar": 2,
+          "num": 5,
+          "den": 8
+        }
+      ],
+      "probes": [
+        {
+          "tick": 480,
+          "us_num": 250000,
+          "us_den": 1,
+          "pos": "1.1.480"
+        },
+        {
+          "tick": 960,
+          "us_num": 500000,
+          "us_den": 1,
+          "pos": "1.2.0"
+        },
+        {
+          "tick": 1500,
+          "us_num": 725000,
+          "us_den": 1,
+          "pos": "1.2.540"
+        },
+        {
+          "tick": 1920,
+          "us_num": 900000,
+          "us_den": 1,
+          "pos": "1.3.0"
+        },
+        {
+          "tick": 3840,
+          "us_num": 2400000,
+          "us_den": 1,
+          "pos": "2.1.0"
+        },
+        {
+          "tick": 4000,
+          "us_num": 2525000,
+          "us_den": 1,
+          "pos": "2.1.160"
+        },
+        {
+          "tick": 4001,
+          "us_num": 808111111,
+          "us_den": 320,
+          "pos": "2.1.161"
+        },
+        {
+          "tick": 7680,
+          "us_num": 7605553,
+          "us_den": 2,
+          "pos": "3.1.0"
+        },
+        {
+          "tick": 8160,
+          "us_num": 3969443,
+          "us_den": 1,
+          "pos": "3.2.0"
+        },
+        {
+          "tick": 12345,
+          "us_num": 347044259,
+          "us_den": 64,
+          "pos": "4.5.345"
+        }
+      ],
+      "inverse": [
+        {
+          "us": 900000,
+          "tick": 1920
+        },
+        {
+          "us": 1000000,
+          "tick": 2048
+        },
+        {
+          "us": 2525000,
+          "tick": 4000
+        },
+        {
+          "us": 4000000,
+          "tick": 8248
+        }
+      ]
+    }
+  ]
+}

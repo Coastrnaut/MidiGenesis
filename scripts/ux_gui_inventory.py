@@ -25,6 +25,7 @@ HELPERS = [
     ("generator_browser.cpp", "button", 1, "control"),
     ("composer_workbench.cpp", "named", 1, "control"),
     ("instrument_preview.cpp", "named", 1, "control"),
+    ("instrument_browser.cpp", "named", 1, "control"),  # MG-515
     ("provider_studio.cpp", "named", 1, "control"),
     ("mgl_editor.cpp", "button", 1, "control"),
     ("panels.cpp", "spin", 0, "control"),
@@ -38,6 +39,7 @@ KNOWN_DYNAMIC = {
     ("generator_browser.cpp", "b->setObjectName(name);"),
     ("generator_browser.cpp", 'box->setObjectName(qs("generatorParam_" + p.name));'),
     ("instrument_preview.cpp", "w->setObjectName(objectName);"),
+    ("instrument_browser.cpp", "w->setObjectName(objectName);"),  # MG-515 named() helper body
     ("mainwindow.cpp", "d->setObjectName(name);"),
     ("mainwindow.cpp", "a->setObjectName(name);"),
     ("mgl_editor.cpp", "b->setObjectName(name);"),

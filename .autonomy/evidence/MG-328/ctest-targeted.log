@@ -1,0 +1,135 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc
+      Start 280: ux.usability_baseline
+ 1/65 Test #280: ux.usability_baseline .......................   Passed   42.35 sec
+      Start 337: ux.capability_map_negative
+      Start 341: ux.wireframes_negative
+      Start 339: ux.glossary_negative
+      Start 345: ux.trust_language_negative
+      Start 275: test_studio
+      Start 306: ux.task_analysis_negative
+      Start 259: test_composer_session
+      Start 163: test_mgl_robustness
+      Start 268: test_mgl_editor
+      Start 260: test_composer_workbench
+      Start 255: test_workspace_sqlite
+      Start 154: test_mgl_decompiler
+      Start 265: test_instrument_preview
+      Start 151: test_mgl_compiler
+      Start 346: ux.usability_baseline_negative
+      Start 152: test_mgl_corpus
+ 2/65 Test #152: test_mgl_corpus .............................   Passed    0.95 sec
+      Start 156: test_mgl_format
+ 3/65 Test #255: test_workspace_sqlite .......................   Passed    1.13 sec
+      Start 148: test_mgl_arrangement
+ 4/65 Test #265: test_instrument_preview .....................   Passed    1.14 sec
+      Start 161: test_mgl_patch
+ 5/65 Test #151: test_mgl_compiler ...........................   Passed    1.16 sec
+      Start 256: test_workspace_writer
+ 6/65 Test #154: test_mgl_decompiler .........................   Passed    1.27 sec
+ 7/65 Test #260: test_composer_workbench .....................   Passed    1.31 sec
+ 8/65 Test #268: test_mgl_editor .............................   Passed    1.32 sec
+      Start 262: test_document_workspace
+      Start 159: test_mgl_motif
+      Start 311: governance.workspace_schema_oracle
+ 9/65 Test #346: ux.usability_baseline_negative ..............   Passed    1.59 sec
+      Start  83: test_composer_workbench_core
+10/65 Test #148: test_mgl_arrangement ........................   Passed    0.80 sec
+11/65 Test #163: test_mgl_robustness .........................   Passed    2.00 sec
+      Start 153: test_mgl_coverage
+      Start 278: ux.inventory_negative
+12/65 Test #156: test_mgl_format .............................   Passed    0.95 sec
+13/65 Test #259: test_composer_session .......................   Passed    2.04 sec
+      Start 264: test_generator_browser
+      Start 160: test_mgl_parser
+14/65 Test #311: governance.workspace_schema_oracle ..........   Passed    0.66 sec
+      Start 162: test_mgl_preview
+15/65 Test #161: test_mgl_patch ..............................   Passed    0.99 sec
+      Start 269: test_mgl_workspace
+16/65 Test  #83: test_composer_workbench_core ................   Passed    0.60 sec
+17/65 Test #159: test_mgl_motif ..............................   Passed    0.95 sec
+      Start 312: governance.workspace_envelope_oracle
+      Start 310: governance.workspace_adr_negative
+18/65 Test #262: test_document_workspace .....................   Passed    1.08 sec
+      Start 258: governance.workspace_sqlite_oracle
+19/65 Test #256: test_workspace_writer .......................   Passed    1.29 sec
+      Start 309: governance.workspace_adr
+20/65 Test #153: test_mgl_coverage ...........................   Passed    0.60 sec
+      Start 155: test_mgl_editor_support
+21/65 Test #278: ux.inventory_negative .......................   Passed    0.77 sec
+      Start 315: governance.workspace_access_negative_sql
+22/65 Test #162: test_mgl_preview ............................   Passed    0.77 sec
+23/65 Test #269: test_mgl_workspace ..........................   Passed    0.65 sec
+      Start 313: governance.workspace_access
+      Start 263: test_evaluation
+24/65 Test #160: test_mgl_parser .............................   Passed    0.86 sec
+      Start 157: test_mgl_harmony
+25/65 Test #264: test_generator_browser ......................   Passed    0.91 sec
+      Start 252: test_studio_prefs
+26/65 Test #309: governance.workspace_adr ....................   Passed    0.45 sec
+27/65 Test #155: test_mgl_editor_support .....................   Passed    0.39 sec
+28/65 Test #310: governance.workspace_adr_negative ...........   Passed    0.66 sec
+      Start  23: core.workspace_identity_standalone
+      Start 314: governance.workspace_access_negative
+      Start  29: core.workspace_read_model_standalone
+29/65 Test #312: governance.workspace_envelope_oracle ........   Passed    0.74 sec
+      Start 167: test_mgl_transaction
+30/65 Test #315: governance.workspace_access_negative_sql ....   Passed    0.33 sec
+      Start  27: core.workspace_service_standalone
+31/65 Test #314: governance.workspace_access_negative ........   Passed    0.22 sec
+      Start 344: ux.trust_language
+32/65 Test #313: governance.workspace_access .................   Passed    0.41 sec
+      Start 336: ux.capability_map
+33/65 Test  #29: core.workspace_read_model_standalone ........   Passed    0.24 sec
+      Start 305: ux.task_analysis
+34/65 Test  #27: core.workspace_service_standalone ...........   Passed    0.18 sec
+      Start 149: test_mgl_ast
+35/65 Test #157: test_mgl_harmony ............................   Passed    0.54 sec
+      Start 164: test_mgl_schema
+36/65 Test  #23: core.workspace_identity_standalone ..........   Passed    0.50 sec
+      Start 340: ux.wireframes
+37/65 Test #167: test_mgl_transaction ........................   Passed    0.44 sec
+      Start 166: test_mgl_time
+38/65 Test #149: test_mgl_ast ................................   Passed    0.23 sec
+      Start 338: ux.glossary
+39/65 Test #305: ux.task_analysis ............................   Passed    0.32 sec
+      Start 150: test_mgl_cli
+40/65 Test #164: test_mgl_schema .............................   Passed    0.16 sec
+      Start 158: test_mgl_lexer
+41/65 Test #344: ux.trust_language ...........................   Passed    0.39 sec
+      Start  24: core.workspace_schema_standalone
+42/65 Test #336: ux.capability_map ...........................   Passed    0.40 sec
+      Start  25: core.workspace_envelope_standalone
+43/65 Test  #25: core.workspace_envelope_standalone ..........   Passed    0.02 sec
+      Start 494: core.workspace_document_bridge_standalone
+44/65 Test #150: test_mgl_cli ................................   Passed    0.10 sec
+45/65 Test #340: ux.wireframes ...............................   Passed    0.24 sec
+      Start  26: core.workspace_blob_standalone
+      Start 165: test_mgl_semantic
+46/65 Test #166: test_mgl_time ...............................   Passed    0.22 sec
+      Start 495: core.workspace_plan_bridge_standalone
+47/65 Test  #24: core.workspace_schema_standalone ............   Passed    0.11 sec
+48/65 Test  #26: core.workspace_blob_standalone ..............   Passed    0.06 sec
+49/65 Test #252: test_studio_prefs ...........................   Passed    0.87 sec
+50/65 Test #494: core.workspace_document_bridge_standalone ...   Passed    0.12 sec
+51/65 Test #258: governance.workspace_sqlite_oracle ..........   Passed    1.40 sec
+52/65 Test #338: ux.glossary .................................   Passed    0.22 sec
+53/65 Test #158: test_mgl_lexer ..............................   Passed    0.24 sec
+54/65 Test #495: core.workspace_plan_bridge_standalone .......   Passed    0.11 sec
+55/65 Test #165: test_mgl_semantic ...........................   Passed    0.17 sec
+56/65 Test #263: test_evaluation .............................   Passed    1.06 sec
+57/65 Test #306: ux.task_analysis_negative ...................   Passed    4.67 sec
+58/65 Test #275: test_studio .................................   Passed    5.14 sec
+59/65 Test #345: ux.trust_language_negative ..................   Passed    5.27 sec
+60/65 Test #339: ux.glossary_negative ........................   Passed    5.78 sec
+61/65 Test #341: ux.wireframes_negative ......................   Passed    7.80 sec
+62/65 Test #337: ux.capability_map_negative ..................   Passed    9.76 sec
+      Start 279: ux.inventory_drift
+63/65 Test #279: ux.inventory_drift ..........................   Passed    2.73 sec
+      Start  28: core.workspace_writer_standalone
+64/65 Test  #28: core.workspace_writer_standalone ............   Passed    1.54 sec
+      Start 257: test_workspace_lock
+65/65 Test #257: test_workspace_lock .........................   Passed    0.94 sec
+
+100% tests passed out of 65
+
+Total Test time (real) =  57.42 sec

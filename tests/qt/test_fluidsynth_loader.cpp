@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/export/instrument_source.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
 #include "midigenesis/qt/playback.h"
@@ -239,6 +240,85 @@ private slots:
         QVERIFY(p.load(piece(), {}, r.backend.get()).ok());
         QVERIFY(p.duration() > 1.0);
         QVERIFY(p.load(piece(), {}, nullptr).ok());  // oscillator
+    }
+
+    // ---------------- MG-514 instrument source selector ----------------
+    void instrumentSourcePersists() {
+        QTemporaryDir d;
+        QSettings s(d.filePath("s.ini"), QSettings::IniFormat);
+        QCOMPARE(AudioBackendSettings::load(s).source, exporter::InstrumentSource::Automatic);  // default = MG-294 behaviour
+        AudioBackendSettings a;
+        a.source = exporter::InstrumentSource::Oscillator;
+        a.save(s);
+        QSettings s2(d.filePath("s.ini"), QSettings::IniFormat);
+        QCOMPARE(AudioBackendSettings::load(s2).source, exporter::InstrumentSource::Oscillator);
+        QCOMPARE(s2.value("audio/instrumentSource").toString(), QString("oscillator"));
+        s2.setValue("audio/instrumentSource", "cloud-synth");  // unknown value: automatic
+        QCOMPARE(AudioBackendSettings::load(s2).source, exporter::InstrumentSource::Automatic);
+    }
+
+    void oscillatorChoiceLoadsNoLibrary() {  // SC-002
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString good = writeSf(d, "good.sf2");
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(good.toStdString()).value(), "MIT", "owner").ok());
+        const bool loadedBefore = moduleLoaded(MG_FAKE_FLUIDSYNTH);
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = good;
+        s.source = exporter::InstrumentSource::Oscillator;
+        auto r = resolveBackend(s, {manifest});
+        QVERIFY(!r.usingFluidSynth);
+        QVERIFY(!r.fellBack);
+        QCOMPARE(r.code, QString("instrument.oscillator_selected"));
+        QVERIFY(r.fluidVersion.isEmpty());
+        QCOMPARE(QString::fromStdString(r.backend->name()), QString(audio::kInstrumentSetId));
+        if (!loadedBefore) QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH));  // never loaded for the oscillator
+        QVERIFY(r.banner.contains("oscillator", Qt::CaseInsensitive));
+        // Same configuration, FluidSynth requested: the substitute library is used.
+        s.source = exporter::InstrumentSource::FluidSynth;
+        auto f = resolveBackend(s, {manifest});
+        QVERIFY(f.usingFluidSynth);
+        QVERIFY(!f.fellBack);
+        QCOMPARE(f.soundFontLicense, QString("MIT"));
+        QCOMPARE(f.soundFontApprover, QString("owner"));
+    }
+
+    void explicitFluidSynthFallsBackVisibly() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString other = writeSf(d, "other.sf2", "unapproved");
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = other;
+        s.source = exporter::InstrumentSource::FluidSynth;
+        auto r = resolveBackend(s, {manifest});
+        QVERIFY(!r.usingFluidSynth);
+        QVERIFY(r.fellBack);
+        QCOMPARE(r.code, QString("soundfont.unapproved"));
+        QVERIFY(r.banner.contains("cannot be used"));
+        QVERIFY(r.banner.contains("not approved"));
+        QCOMPARE(QString::fromStdString(r.backend->name()), QString(audio::kInstrumentSetId));  // playback still works
+        // Automatic with nothing configured: neutral, not a fallback warning.
+        AudioBackendSettings none;
+        auto n = resolveBackend(none, {manifest});
+        QVERIFY(!n.fellBack);
+        QCOMPARE(n.code, QString("fluidsynth.not_configured"));
+        // Automatic with a configuration that cannot be used: a visible fallback.
+        s.source = exporter::InstrumentSource::Automatic;
+        QVERIFY(resolveBackend(s, {manifest}).fellBack);
+    }
+
+    void approvedListComesFromManifests() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QVERIFY(approvedSoundFonts({manifest}).empty());  // missing manifest: nothing approved
+        QString good = writeSf(d, "good.sf2");
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(good.toStdString()).value(), "CC-BY-4.0", "owner").ok());
+        const auto list = approvedSoundFonts({QString(MG_FIXTURE_DIR) + "/../../models/manifests/soundfonts.json", manifest, manifest});
+        QCOMPARE(list.size(), std::size_t(1));  // listed once even when two manifests repeat it
+        QCOMPARE(QString::fromStdString(list[0].license), QString("CC-BY-4.0"));
+        QCOMPARE(QString::fromStdString(list[0].sha256), sha(good));
     }
 };
 

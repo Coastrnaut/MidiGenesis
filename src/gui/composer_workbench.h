@@ -9,6 +9,8 @@
 #include <QWidget>
 #include <cstdint>
 #include <optional>
+
+#include "midigenesis/workspace/workbench_bridge.h"
 #include <vector>
 
 #include "document.h"
@@ -25,15 +27,15 @@ class QTabWidget;
 class QTableWidget;
 class QTreeWidget;
 
-namespace mg::qt { class PreviewPlayer; }
+namespace mg::qt { class TransportService; }
 
 namespace mg::gui {
 
 class ComposerWorkbench : public QWidget {
     Q_OBJECT
 public:
-    // `player` may be null (the panel then owns a logical player for audition).
-    ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* player, QWidget* parent = nullptr);
+    // `transport` is the studio's single transport (MG-512); null = the panel owns a private logical one.
+    ComposerWorkbench(StudioDocument* doc, qt::TransportService* transport, QWidget* parent = nullptr);
 
     // Plan tab
     bool loadPlanText(const QString& text, std::uint64_t seed);  // one undo step; diagnostics and no change on failure
@@ -51,6 +53,8 @@ public:
     bool auditionCurrent();
     const std::vector<orch::wb::Proposal>& proposals() const { return proposals_; }
     const std::optional<orch::wb::Preview>& currentPreview() const { return preview_; }
+    // MG-329 (workspace mode): the saved candidate behind the current preview (hash, branch, revision).
+    const std::optional<ws::WorkbenchPreview>& workspacePreview() const { return wsPreview_; }
     QListWidget* proposalList() const { return proposalList_; }
     QPlainTextEdit* compareView() const { return compareView_; }
     QPushButton* generateButton() const { return generateBtn_; }
@@ -82,7 +86,7 @@ signals:
 
 private:
     StudioDocument* doc_;
-    qt::PreviewPlayer* player_;
+    qt::TransportService* transport_;
     QTabWidget* tabs_;
     QPlainTextEdit *planView_, *planInput_, *diagnostics_, *compareView_;
     QTreeWidget* outline_;
@@ -96,11 +100,13 @@ private:
     QLabel* status_;
     std::vector<orch::wb::Proposal> proposals_;
     std::optional<orch::wb::Preview> preview_;
+    std::optional<ws::WorkbenchPreview> wsPreview_;  // MG-329
     int selected_ = -1;
     QString lastError_;
 
     void refreshPlan();
     void refreshButtons();
+    void dropCandidateAudio();  // MG-518: candidate audio leaves the render cache when proposals change
     void refreshOps();
     void showPreview();
     void populateTools();

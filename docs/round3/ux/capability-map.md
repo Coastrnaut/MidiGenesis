@@ -37,6 +37,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 
 | Object | Kind | Current location | Workspace | Level | Discovery path | Steps | Notes |
 |---|---|---|---|---|---|---|---|
+| `actionTranscriptControls` | action | Tools > Transcripts | Global | Professional | Tools menu > Transcripts; command search | 2 | MG-492: opens the transcript controls for the open workspace project |
 | `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
 | `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
 | `actionCompose` | action | Generate > Compose (Ctrl+G) | Compose | Both | Compose workspace > Create song, or Ctrl+G | 1 | Opens the composition wizard dialog |
@@ -45,22 +46,40 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
 | `actionExtensions` | action | Tools > Extensions | Global | Professional | Tools menu > Extensions; command search | 2 | Opens the extensions dialog |
 | `actionGenerateExtension` | action | Tools > Generate into selected track (extension) | Compose | Professional | Tools menu > Generate with extension; command search | 2 |  |
+| `actionInstrumentBrowser` | action | View > Instrument browser | Arrange | Both | View menu > Instrument browser; Arrange workspace > Sound panel | 2 | MG-515 |
 | `actionInstrumentPreview` | action | View > Instrument preview | Arrange | Both | View menu > Instrument preview, or Arrange workspace > Sound | 2 |  |
 | `actionMakeVariations` | action | Generate > Make variations | Compose | Both | Compose workspace > Alternatives > Make alternative; command search | 2 |  |
 | `actionNew` | action | File > New (Ctrl+N) | Global | Both | Header song menu > New song, or Ctrl+N | 1 | Today New replaces the song as one undoable step and detaches the file path without a prompt; review for MG-302/MG-313 |
 | `actionOpen` | action | File > Open (Ctrl+O) | Global | Both | Header song menu > Open, or Ctrl+O | 1 |  |
 | `actionPlay` | action | Transport > Play/Pause (Space) | Global | Both | Header transport Play button or Space | 0 | Common transport |
-| `actionQuit` | action | File > Quit (platform Quit key; none on Windows) | Global | Both | File menu > Quit; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
+| `actionQuit` | action | File > Quit (Ctrl+Q, MG-527) | Global | Both | File menu > Quit or Ctrl+Q; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
 | `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
 | `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
+| `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
+| `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |
+| `actionShowTracks` | action | View > Panels > Tracks | Edit | Both | View menu > Panels > Tracks | 3 | MG-527: shows, raises and focuses `dockTracks` |
+| `actionShowChords` | action | View > Panels > Chords | Edit | Professional | View menu > Panels > Chords | 3 | MG-527: shows, raises and focuses `dockChords` |
+| `actionShowQuality` | action | View > Panels > Quality | Analyze | Both | View menu > Panels > Quality | 3 | MG-527: shows, raises and focuses `dockQuality` |
+| `actionShowVariations` | action | View > Panels > Variations | Compose | Both | View menu > Panels > Alternatives (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockVariations` |
+| `actionShowModels` | action | View > Panels > Models | Global | Both | View menu > Panels > Models | 3 | MG-527: shows, raises and focuses `dockModels` |
+| `actionShowEvaluation` | action | View > Panels > Evaluation | Analyze | Professional | View menu > Panels > Evaluation | 3 | MG-527: shows, raises and focuses `dockEvaluation` |
+| `actionShowMgl` | action | View > Panels > MGL plan | Compose | Professional | View menu > Panels > MGL plan | 3 | MG-527: shows, raises and focuses `dockMgl` |
+| `actionShowGenerators` | action | View > Panels > Generators | Compose | Professional | View menu > Panels > Generators | 3 | MG-527: shows, raises and focuses `dockGenerators` |
+| `actionShowComposerSession` | action | View > Panels > Composer session | Compose | Both | View menu > Panels > Composer session | 3 | MG-527: shows, raises and focuses `dockComposerSession` |
+| `actionShowProviderStudio` | action | View > Panels > Provider studio | Global | Both | View menu > Panels > Provider studio | 3 | MG-527: shows, raises and focuses `dockProviderStudio` |
+| `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
+| `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
+| `actionTrackMixer` | action | View > Track mixer | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 2 | MG-516 |
 | `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
+| `approvedSoundFonts` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | MG-514: approved SoundFonts with recorded license and approver |
 | `dockChords` | dock | Right dock 'Chords' | Edit | Professional | Edit workspace > right inspector > Chords; View menu > Chords | 2 |  |
 | `dockComposerSession` | dock | Right dock 'Composer session' | Compose | Both | Compose workspace > Session panel (AI-first progress view) | 1 |  |
 | `dockComposerWorkbench` | dock | Right dock 'Composer workbench' | Compose | Both | Compose workspace (default panel); View menu > Composer workbench | 1 |  |
@@ -74,6 +93,11 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `dockQuality` | dock | Bottom dock 'Quality' | Analyze | Both | Analyze workspace (default panel); AI-first Review step | 1 | Symbolic metrics, reported separately from taste and listening |
 | `dockTracks` | dock | Left dock 'Tracks' | Edit | Both | Edit and Arrange workspaces, left region (always visible in Professional); AI-first track summary | 1 | Track visibility independent of mute/solo/lock (AutoCreator section 4) |
 | `dockVariations` | dock | Bottom dock 'Variations' | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
+| `instrumentBrowser` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 panel root |
+| `instrumentBrowserDock` | dock | Instrument browser dock (bottom) | Arrange | Both | View menu > Instrument browser; Arrange workspace > Sound panel | 1 | MG-515 |
+| `instrumentBrowserStatus` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 status |
+| `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
+| `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
 | `instrumentPreviewDock` | dock | Bottom dock 'Instrument preview' | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `accountEmail` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `accountKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Credential entry; never stored in the song or exports |
@@ -137,10 +161,22 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `generatorStatus` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Status | 3 |  |
 | `generatorTable` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Table | 3 |  |
 | `generatorTarget` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Target | 3 |  |
+| `instrumentPreviewPitch` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 audition pitch |
+| `instrumentPreviewPitchButton` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 audition (shared transport) |
+| `instrumentPreviewPitchName` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 note name of the audition pitch |
+| `instrumentResults` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 GM programs; Enter auditions |
+| `instrumentSearch` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser; command search | 1 | MG-515 search by name, family or number |
+| `instrumentSetTrack` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 one undo step |
+| `instrumentSource` | control | Instrument preview dock | Global | Both | Header transport > Instrument source; View menu > Instrument preview | 2 | MG-514: automatic, oscillator or FluidSynth |
+| `instrumentStopPreview` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 |
+| `instrumentTrack` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 target track |
 | `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
 | `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `layeredPianoRoll` | control | Not yet placed (raster widget, MG-407) | Edit | Both | Edit workspace centre once the studio shell hosts it (MG-392..406); replaces `pianoRoll` after parity | 1 | MG-407 render contract only; not added to the main window yet |
+| `overlapPickList` | control | Not yet placed (layered roll overlay, MG-415) | Edit | Both | Opens inside the layered roll when a press hits overlapping notes; keyboard Up/Down/Enter/Escape | 1 | Hosted with `layeredPianoRoll`; not in the main window yet |
+| `arrangementTimelineView` | control | Not yet placed (timeline view, MG-432..436) | Arrange | Both | Arrange workspace centre once the studio shell hosts it (MG-392..406) | 1 | Read-only arrangement view; not docked yet |
+| `timelineScrollBar` | control | Not yet placed (timeline view, MG-436) | Arrange | Both | Part of `arrangementTimelineView`; keyboard scroll and fit commands | 1 | Hosted with the timeline view |
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
@@ -153,6 +189,8 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks |
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
+| `mglSaveDraft` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: saves the editor text as a workspace draft, never the accepted plan |
 | `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglEditor` | control | MGL plan dock content | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 |  |
 | `mglFormat` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
@@ -161,6 +199,13 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglSeed` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mixerLegend` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 export meaning of every control |
+| `mixerMasterMeter` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 measured master level of the played audio |
+| `mixerMeterMode` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 what the meters measure (logical playhead label without a device) |
+| `mixerMeterReset` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-517 resets latched CLIP indicators |
+| `mixerResetPreview` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-516 resets preview-only values |
+| `mixerStatus` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 status |
+| `mixerTable` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 strips: mute, solo, state, MIDI volume/pan (exported), trim/preview mute (preview only) |
 | `modelManager` | control | Models dock content | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 |  |
 | `networkMode` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `payloadCancel` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Default button; nothing is sent |
@@ -170,7 +215,9 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `payloadSend` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Sends only the shown payload |
 | `payloadShareTitle` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
 | `payloadShareTrackNames` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
+| `pianoKeyboard` | control | Central splitter, bottom, left of the piano roll | Edit | Both | Edit workspace centre beside the roll; Tab to the strip, Up/Down choose a key, Space or Enter plays it | 1 | MG-520 key audition through the active track instrument; stops on release, focus loss, Escape |
 | `pianoRoll` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default); AI-first Review opens it read-only | 1 | Becomes the layered multi-track roll in later features |
+| `pianoRollArea` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default) | 0 | MG-520 container of the keyboard strip and the piano roll |
 | `planWithLocalLlm` | control | Composition wizard | Compose | Both | Compose workspace > Create song > Plan with local model option | 2 | Disabled with a reason when no approved local endpoint |
 | `previewApplyProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewMode` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
@@ -219,6 +266,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `soundFontBrowse` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `soundFontLicense` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `soundFontPath` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `soundFontRights` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | MG-514: rights as recorded by the musician |
 | `stopUsingKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `studioAccounts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioApplyPrices` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
@@ -250,7 +298,20 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `switchAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioSwitchAccount`; consolidate in the Provider studio (flag for MG-302/303) |
 | `testLlmConnection` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Only explicit user action contacts the local endpoint |
 | `timeline` | control | Central splitter, top | Arrange | Professional | Arrange workspace centre (default); level switch to Professional (Ctrl+Shift+L) | 1 | Arrangement timeline above the piano roll |
+| `trackMixer` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 panel root |
+| `trackMixerDock` | dock | Track mixer dock (bottom) | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 1 | MG-516 |
 | `trackPanel` | control | Tracks dock content | Edit | Both | Edit workspace left region | 1 |  |
+| `transcriptApplyButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptCloseButtons` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptControlsDialog` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-492: keep setting, retention, metadata list and deletion; never shows transcript text |
+| `transcriptDeleteAllButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first |
+| `transcriptDeleteButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first; keeps music, history, candidates and audit |
+| `transcriptInfoLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Encryption, portability, export exclusion and residual copies |
+| `transcriptKeepCheck` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Off by default |
+| `transcriptPurgeButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Asks first; deletes expired transcripts |
+| `transcriptRetentionSpin` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | 1..365 days; 30 suggested |
+| `transcriptStatusLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 |  |
+| `transcriptTable` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | Metadata only |
 | `variationBrowser` | control | Variations dock content | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
 | `wbApprove` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 | Compare is read-only until approval; approval is one undo step |
 | `wbAuditionCandidate` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
@@ -281,6 +342,13 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `wbTabs` | control | Composer workbench | Compose | Both | Compose workspace > Workbench | 1 |  |
 | `wbToolFilter` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
 | `wbTools` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
+| `keyboardShortcutsDialog` | control | Keyboard shortcuts dialog (Tools menu) | Global | Both | Tools menu > Keyboard shortcuts | 2 | MG-527 dialog |
+| `keymapTable` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Command, scope, key and keyboard path per binding |
+| `keymapEditor` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapAssign` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 | Refuses reserved and conflicting keys |
+| `keymapClear` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapReset` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapStatus` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Text reason for every refusal |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |
@@ -292,6 +360,6 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |
 | `menu:tools` | menu | Menu bar | Global | Both | Menu bar or Alt+T | 1 |  |
-| `menu:transport` | menu | Menu bar | Global | Both | Menu bar; header transport | 1 |  |
+| `menu:transport` | menu | Menu bar | Global | Both | Menu bar or Alt+N (MG-527; was Alt+T, shared with Tools); header transport | 1 |  |
 | `menu:view` | menu | Menu bar | Global | Both | Menu bar or Alt+V | 1 | Lists every panel: the AI-first route to Professional panels |
 | `menu:help` | menu | Menu bar | Global | Both | Menu bar or Alt+H | 1 |  |

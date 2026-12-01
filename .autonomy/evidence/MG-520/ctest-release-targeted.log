@@ -1,0 +1,57 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a23d41949808d7457/build/windows-msvc
+      Start 269: test_streaming_claude
+      Start  30: core.transport_standalone
+      Start  68: core.instrument_source_standalone
+      Start  69: core.instrument_browser_standalone
+      Start  71: core.meters_standalone
+      Start 115: test_instrument_idioms
+      Start  93: test_composer_workbench_core
+      Start 272: test_studio_prefs
+      Start  22: core.composer_workbench_standalone
+      Start 255: test_meter_service
+      Start 275: test_transport_service
+      Start 145: test_meters
+      Start 302: test_streaming_studio
+      Start 237: test_transport_state
+      Start 270: test_streaming_preview
+      Start 274: test_transport_cache
+ 1/26 Test #115: test_instrument_idioms ...............   Passed    0.75 sec
+ 2/26 Test  #93: test_composer_workbench_core .........   Passed    0.71 sec
+ 3/26 Test #272: test_studio_prefs ....................   Passed    0.66 sec
+ 4/26 Test #145: test_meters ..........................   Passed    0.18 sec
+ 5/26 Test #255: test_meter_service ...................   Passed    0.26 sec
+ 6/26 Test #237: test_transport_state .................   Passed    0.09 sec
+ 7/26 Test #275: test_transport_service ...............   Passed    0.22 sec
+      Start 103: test_edit
+      Start  73: core.streaming_standalone
+      Start 114: test_instrument_browser
+      Start 116: test_instrument_source
+ 8/26 Test  #30: core.transport_standalone ............   Passed    1.06 sec
+ 9/26 Test  #68: core.instrument_source_standalone ....   Passed    1.03 sec
+10/26 Test  #69: core.instrument_browser_standalone ...   Passed    0.98 sec
+11/26 Test  #71: core.meters_standalone ...............   Passed    0.94 sec
+12/26 Test  #22: core.composer_workbench_standalone ...   Passed    0.64 sec
+13/26 Test #103: test_edit ............................   Passed    0.14 sec
+14/26 Test #269: test_streaming_claude ................   Passed    1.10 sec
+15/26 Test #114: test_instrument_browser ..............   Passed    0.06 sec
+16/26 Test  #73: core.streaming_standalone ............   Passed    0.10 sec
+17/26 Test #116: test_instrument_source ...............   Passed    0.03 sec
+18/26 Test #274: test_transport_cache .................   Passed    0.19 sec
+19/26 Test #270: test_streaming_preview ...............   Passed    0.47 sec
+20/26 Test #302: test_streaming_studio ................   Passed    1.03 sec
+      Start 303: test_studio
+21/26 Test #303: test_studio ..........................   Passed    2.23 sec
+      Start 283: test_composer_workbench
+22/26 Test #283: test_composer_workbench ..............   Passed    1.98 sec
+      Start 305: test_track_mixer
+23/26 Test #305: test_track_mixer .....................   Passed    0.49 sec
+      Start 289: test_instrument_preview
+24/26 Test #289: test_instrument_preview ..............   Passed    0.54 sec
+      Start 288: test_instrument_browser_panel
+25/26 Test #288: test_instrument_browser_panel ........   Passed    0.28 sec
+      Start 290: test_key_audition
+26/26 Test #290: test_key_audition ....................   Passed    0.43 sec
+
+100% tests passed out of 26
+
+Total Test time (real) =   8.06 sec

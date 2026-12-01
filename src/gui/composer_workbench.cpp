@@ -21,7 +21,8 @@
 #include "editors.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
-#include "midigenesis/qt/playback.h"
+#include "midigenesis/qt/transport.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::gui {
 
@@ -73,8 +74,8 @@ QString criticText(const wb::CriticSummary& c) {
 }
 }  // namespace
 
-ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* player, QWidget* parent)
-    : QWidget(parent), doc_(doc), player_(player ? player : new qt::PreviewPlayer(this)) {
+ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* transport, QWidget* parent)
+    : QWidget(parent), doc_(doc), transport_(transport ? transport : new qt::TransportService(false, this)) {
     setObjectName("composerWorkbench");
     setAccessibleName(tr("Composer workbench"));
     auto* root = new QVBoxLayout(this);
@@ -213,6 +214,11 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* pla
         refreshPlan();
         refreshButtons();
     });
+    // MG-512: tell the musician when another source (song, instrument preview) took over the shared transport.
+    connect(transport_, &qt::TransportService::preempted, this, [this](int previous) {
+        if (previous == int(transport::TransportOwner::CandidateAudition))
+            setStatus(tr("Candidate audition stopped: another source took over the transport."));
+    });
     refreshPlan();
     refreshButtons();
 }
@@ -220,6 +226,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* pla
 // ---------------- plan ----------------
 
 bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
+    const QString base = doc_->revisionToken();  // MG-328: the compile is prepared against this version
     auto r = wb::loadPlan(text.toStdString(), seed, &doc_->comp());
     QStringList lines;
     for (const auto& d : r.diagnostics) lines << qs(mgl::formatDiagnostic(d));
@@ -230,12 +237,19 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     }
     const Composition next = *r.composition;
     QString err;
-    if (!doc_->apply(tr("Load MGL plan"), [&next](Composition& c) { c = next; return okStatus(); }, &err)) {
+    if (doc_->attached()) {  // MG-328: an explicit compile version with the plan attached in the workspace
+        if (!doc_->commitPlan(text, seed, base, tr("Load MGL plan"), &err)) {
+            refuse("workbench.bad_plan", err);
+            return false;
+        }
+    } else if (!doc_->apply(tr("Load MGL plan"), [&next](Composition& c) { c = next; return okStatus(); }, &err)) {
         refuse("workbench.bad_plan", err);
         return false;
     }
     proposals_.clear();
+    dropCandidateAudio();
     preview_.reset();
+    wsPreview_.reset();
     selected_ = -1;
     proposalList_->clear();
     compareView_->clear();
@@ -306,7 +320,9 @@ void ComposerWorkbench::refreshPlan() {
 bool ComposerWorkbench::generateProposals() {
     auto set = wb::offlineProposals(doc_->comp(), static_cast<std::uint64_t>(seed_->value()));
     proposals_ = std::move(set.proposals);
+    dropCandidateAudio();  // MG-518: a new proposal set replaces every earlier candidate
     preview_.reset();
+    wsPreview_.reset();
     selected_ = -1;
     proposalList_->blockSignals(true);
     proposalList_->clear();
@@ -317,6 +333,10 @@ bool ComposerWorkbench::generateProposals() {
     opsView_->clear();
     refreshButtons();
     if (proposals_.empty()) {
+        if (const auto ps = doc_->planStatus(); ps.state == "detached") {  // MG-328: say why there is no plan to work from
+            refuse("workbench.plan_detached", tr("the plan is detached (%1); compile or re-attach it first").arg(ps.detachReason));
+            return false;
+        }
         refuse("workbench.no_proposals", qs(set.note));
         return false;
     }
@@ -327,7 +347,10 @@ bool ComposerWorkbench::generateProposals() {
 
 void ComposerWorkbench::selectProposal(int row) {
     if (row < 0 || row >= static_cast<int>(proposals_.size())) row = -1;
-    if (row != selected_) preview_.reset();
+    if (row != selected_) {
+        preview_.reset();
+        wsPreview_.reset();
+    }
     selected_ = row;
     if (proposalList_->currentRow() != row) {
         proposalList_->blockSignals(true);
@@ -358,7 +381,21 @@ bool ComposerWorkbench::compareSelected() {
         refuse("workbench.no_selection", tr("Select a proposal first."));
         return false;
     }
-    preview_ = wb::preview(doc_->comp(), proposals_[static_cast<std::size_t>(selected_)]);
+    const auto& proposal = proposals_[static_cast<std::size_t>(selected_)];
+    wsPreview_.reset();
+    if (auto* svc = doc_->workspaceService()) {
+        // MG-329: the candidate is computed by the unchanged MG-293 core, hashed and saved as an agent candidate on its
+        // own draft branch before it is shown; approval later commits exactly that stored candidate.
+        auto r = ws::previewOnWorkspace(*svc, doc_->bridge()->head(), proposal);
+        if (r.ok()) {
+            wsPreview_ = std::move(r).take();
+            preview_ = wsPreview_->preview;
+        } else {
+            preview_ = wb::preview(doc_->comp(), proposal);  // shows the refusal diagnostics
+        }
+    } else {
+        preview_ = wb::preview(doc_->comp(), proposal);
+    }
     showPreview();
     refreshButtons();
     if (!preview_->ok) {
@@ -406,6 +443,11 @@ void ComposerWorkbench::showPreview() {
     s << tr("current ") + criticText(pv.currentCritic);
     s << tr("candidate ") + criticText(pv.candidateCritic);
     s << tr("Locked tracks, notes and chords are identical in the candidate.");
+    if (wsPreview_) {  // MG-329: the exact candidate approval will install
+        s << tr("Preview hash: %1").arg(qs(wsPreview_->previewHash));
+        s << (wsPreview_->saved ? tr("Saved as candidate %1 (not part of the song until you approve).").arg(qs(wsPreview_->candidateBranch))
+                                : tr("Not saved: %1. Approval is not possible.").arg(qs(wsPreview_->saveError)));
+    }
     compareView_->setPlainText(s.join('\n'));
 }
 
@@ -419,7 +461,9 @@ bool ComposerWorkbench::reviseSelected(const wb::OpRevision& r) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
-    preview_.reset();  // any revision invalidates the comparison
+    preview_.reset();
+    wsPreview_.reset();  // any revision invalidates the comparison
+    dropCandidateAudio();  // MG-518
     compareView_->clear();
     refreshOps();
     refreshButtons();
@@ -468,10 +512,30 @@ bool ComposerWorkbench::approveSelected() {
     const Composition cand = next.value();
     const QString label = tr("Approve %1: %2").arg(qs(p.role), qs(p.title));
     QString err;
+    if (doc_->attached()) {  // MG-329: commit exactly the stored, hash-verified candidate as the person's approval
+        if (!wsPreview_) {
+            refuse("workbench.no_preview", tr("Compare the proposal again before approving."));
+            return false;
+        }
+        if (!doc_->acceptWorkbenchPreview(*wsPreview_, label, &err)) {
+            refuse(doc_->lastErrorCode(), err);
+            refreshButtons();
+            return false;
+        }
+        wsPreview_.reset();
+        preview_.reset();
+        dropCandidateAudio();  // MG-518
+        lastError_.clear();
+        setStatus(tr("Approved exactly the previewed candidate as one version: %1").arg(label));
+        refreshButtons();
+        emit approved();
+        return true;
+    }
     if (!doc_->apply(label, [&cand](Composition& c) { c = cand; return okStatus(); }, &err)) {
         refuse("workbench.apply_failed", err);
         return false;
     }
+    dropCandidateAudio();  // MG-518: the approved candidate is now the song; its audition audio is dropped
     lastError_.clear();
     setStatus(tr("Approved as one undo step: %1").arg(label));
     refreshButtons();
@@ -484,25 +548,42 @@ bool ComposerWorkbench::auditionCandidate() {
         refuse("workbench.no_preview", tr("Compare a proposal before auditioning its candidate."));
         return false;
     }
-    auto st = player_->load(*preview_->candidate);
+    // MG-512: the candidate becomes the transport owner (the song or an instrument preview is preempted).
+    const QString label = qs(preview_->proposalId);
+    Composition audition = *preview_->candidate;
+    if (wsPreview_ && wsPreview_->saved) {  // MG-329: play the stored candidate that approval would install
+        auto stored = ws::loadCandidate(*doc_->workspaceService(), *wsPreview_);
+        if (!stored.ok()) {
+            refuse(qs(stored.error().code), qs(stored.error().message));
+            return false;
+        }
+        audition = stored->score;
+    }
+    auto st = transport_->claimAndLoad(transport::TransportOwner::CandidateAudition, label,
+                                       QString("candidate:%1:%2").arg(label, qs(preview_->afterRevision)), audition);
     if (!st.ok()) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
+    auto play = transport_->play();
     lastError_.clear();
-    setStatus(tr("Candidate loaded in the preview player (%1 s); the piece is unchanged.").arg(player_->duration(), 0, 'f', 1));
+    setStatus((play.ok() ? tr("Auditioning candidate %1 (%2 s); the piece is unchanged.") : tr("Candidate %1 loaded (%2 s); playback unavailable; the piece is unchanged."))
+                  .arg(label).arg(transport_->player()->duration(), 0, 'f', 1));
     emit auditionLoaded();
     return true;
 }
 
 bool ComposerWorkbench::auditionCurrent() {
-    auto st = player_->load(doc_->comp());
+    // MG-512: the current piece is song material, shared with the main transport (invalidated by document edits).
+    auto st = transport_->claimAndLoad(transport::TransportOwner::Song, "song", "song", doc_->comp());
     if (!st.ok()) {
         refuse(qs(st.error().code), qs(st.error().message));
         return false;
     }
+    auto play = transport_->play();
     lastError_.clear();
-    setStatus(tr("Current piece loaded in the preview player (%1 s).").arg(player_->duration(), 0, 'f', 1));
+    setStatus((play.ok() ? tr("Auditioning the current piece (%1 s).") : tr("Current piece loaded (%1 s); playback unavailable."))
+                  .arg(transport_->player()->duration(), 0, 'f', 1));
     emit auditionLoaded();
     return true;
 }
@@ -571,5 +652,9 @@ void ComposerWorkbench::refuse(const QString& code, const QString& message) {
 }
 
 void ComposerWorkbench::setStatus(const QString& s) { status_->setText(s); }
+
+void ComposerWorkbench::dropCandidateAudio() {
+    if (transport_) transport_->renderCache()->invalidatePrefix("candidate:");
+}
 
 }  // namespace mg::gui

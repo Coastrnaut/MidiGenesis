@@ -12,8 +12,12 @@
 
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/gesture.h"
+#include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/palette.h"
 
 class QPainter;
+class QListWidget;
 
 namespace mg::gui {
 
@@ -35,7 +39,9 @@ private:
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
 void paintDrawList(QPainter& painter, const mg::roll::DrawList& list, mg::roll::RenderBackend* tee = nullptr);
 
-// Raster (software) layered roll view: displays a scene; emits no edits (editing arrives with the workspace path).
+// Raster (software) layered roll view. MG-413: forwards pointer and key input to the Qt-free RollGesture and hands each
+// completed gesture's NoteEdit to an EditSink (LayeredRollEditor today; the workspace service later, MG-327). It never
+// changes the song itself and writes nothing while the pointer moves.
 class LayeredRollWidget : public QWidget {
     Q_OBJECT
 public:
@@ -44,14 +50,45 @@ public:
     void setLayerOrder(const mg::roll::LayerOrder& order);
     void setViewport(const mg::roll::Viewport& vp);
     void setTheme(const mg::roll::RenderTheme& theme);
+    // MG-411: the view consumes the MG-409 layer model (render order: visibility, order, active) and the MG-410 palette
+    // theme. Neither call changes the song or persists anything.
+    void setLayerModel(const mg::roll::TrackLayerModel& model);
+    void setTrackPalette(const mg::roll::TrackPalette& palette, mg::roll::Theme theme,
+                         const mg::roll::TrackLayerModel* layers = nullptr);
     const mg::roll::LayerOrder& layerOrder() const { return order_; }
     const mg::roll::Viewport& viewport() const { return vp_; }
     mg::roll::DrawList currentDrawList() const;  // what the next paint will execute
     QSize sizeHint() const override { return {900, 400}; }
 
+    // MG-413 editing.
+    void setEditSink(mg::roll::EditSink* sink) { sink_ = sink; }
+    void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
+    mg::roll::RollGesture& gesture() { return gesture_; }
+    const mg::roll::RollGesture& gesture() const { return gesture_; }
+    QString modeText() const { return modeText_; }      // e.g. "Focus mode: editing track 6 only; other tracks are context."
+    QString statusText() const { return statusText_; }  // last refusal or applied edit
+    // MG-414: scope description shown as a banner (multi-track mode) and in the accessible description.
+    void setScopeDescription(const QString& text);
+    QString scopeDescription() const { return scopeText_; }
+    // MG-415: overlap pick list ("Overlapping notes"); visible only while the gesture has an open list.
+    QListWidget* pickListWidget() const { return pickList_; }
+
+signals:
+    void editRefused(const QString& code, const QString& message);
+    void editApplied(const QString& label);
+    void selectionChanged();
+    void scopeConfirmationRequested();                       // Enter pressed (MG-414)
+    void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
+
 protected:
     void paintEvent(QPaintEvent*) override;
     void resizeEvent(QResizeEvent*) override;
+    void mousePressEvent(QMouseEvent* e) override;
+    void mouseMoveEvent(QMouseEvent* e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
+    void keyPressEvent(QKeyEvent* e) override;
+    void focusOutEvent(QFocusEvent* e) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     std::shared_ptr<const mg::roll::Scene> scene_;
@@ -59,6 +96,14 @@ private:
     mg::roll::LayerOrder order_;
     mg::roll::Viewport vp_;
     mg::roll::RenderTheme theme_;
+    mg::roll::RollGesture gesture_;
+    mg::roll::EditSink* sink_ = nullptr;
+    QString modeText_, statusText_, scopeText_;
+    void updateAccessibleText();
+    void handle(const mg::roll::GestureResult& r);
+    QListWidget* pickList_ = nullptr;
+    QPoint pickAt_;
+    void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 
 }  // namespace mg::gui
