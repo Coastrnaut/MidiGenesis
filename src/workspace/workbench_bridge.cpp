@@ -40,9 +40,24 @@ Result<std::string> freeBranchName(WorkspaceService& service, const std::string&
 
 }  // namespace
 
+std::optional<ProviderRef> makeProviderRef(std::string_view profile, std::string_view model) {
+    ProviderRef p;
+    for (char c : profile.substr(0, kMaxProviderProfileBytes)) {
+        const bool okChar = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == ':' || c == '-';
+        p.profile.push_back(okChar ? c : '-');
+    }
+    for (char c : model.substr(0, kMaxProviderModelBytes)) {
+        const auto u = static_cast<unsigned char>(c);
+        p.model.push_back(u <= 0x20 || u >= 0x7f || c == '@' || c == '\\' ? '-' : c);
+    }
+    if (p.model.empty()) p.model = "unreported";
+    if (!validateProviderRef(p).ok()) return std::nullopt;
+    return p;
+}
+
 Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& head, const std::string& stem,
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
-                                     const std::string& scope) {
+                                     const std::string& scope, const std::optional<ProviderRef>& provider) {
     const Actor agent = Actor::agent(agentRole);
     // Refuse before creating a branch what the commit would refuse anyway (MG-331: refusals leave nothing behind): an
     // invalid envelope, a lock change by an agent, or changed locked material. The commit re-checks all of it.
@@ -62,6 +77,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.kind = ChangeKind::AgentPatch;
     req.reason = clip(reason, kMaxReasonBytes);
     req.scope = clip(scope, kMaxScopeBytes);
+    req.provider = provider;  // MG-378: the software agent the role acted through (labels only)
     auto c = service.commit(req, agent);
     if (!c.ok()) return c.error();
     return SavedCandidate{branch->name, c->revision, c->token.contentHash, head.branch.id};
@@ -79,7 +95,9 @@ Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const Revisio
                                            std::string_view baseToken, std::string label, const std::optional<BranchId>& origin) {
     auto env = loadStoredCandidate(bridge.service(), revision, hash);
     if (!env.ok()) return env.error();
-    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin);
+    std::optional<ProviderRef> provider;  // MG-378: the approval names the provider of the candidate it accepts
+    if (auto meta = bridge.service().revisionMetadata(revision.str()); meta.ok()) provider = meta->provider;
+    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin, provider);
     if (!c.ok()) return c;
     if (c->token.contentHash != hash || bridge.head().revision.envelopeHash != hash)
         return Result<CommitResult>::fail("ws.workbench.hash", "the accepted version does not match the preview");
@@ -123,7 +141,8 @@ Result<WorkbenchPreview> previewOnWorkspace(WorkspaceService& service, const Sna
     }
     // Persisted before the preview is shown as available.
     auto saved = saveCandidate(service, head, std::string(kWorkbenchBranchPrefix) + proposal.id, out.candidate, kWorkbenchAgentRole,
-                               reason, "proposal " + proposal.id + " role " + proposal.role);
+                               reason, "proposal " + proposal.id + " role " + proposal.role,
+                               ProviderRef{kOfflineProviderProfile, kWorkbenchModelLabel});
     if (!saved.ok()) {
         out.saveError = saved.error().code + ": " + saved.error().message;
         return out;

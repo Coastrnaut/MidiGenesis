@@ -43,10 +43,13 @@ public:
     // MG-382: `origin` names the branch the result was prepared for; another branch is refused (ws.bridge.branch) before
     // anything is written, even when both heads are the same version. Empty = branch unknown (stale rule only).
     Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label,
-                                 const std::optional<BranchId>& origin = std::nullopt);
+                                 const std::optional<BranchId>& origin = std::nullopt,
+                                 const std::optional<ProviderRef>& provider = std::nullopt);
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
+    // MG-378: `provider` (agent_patch and approval only) is recorded with the version.
     Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
-                                        const std::optional<BranchId>& origin = std::nullopt);
+                                        const std::optional<BranchId>& origin = std::nullopt,
+                                        const std::optional<ProviderRef>& provider = std::nullopt);
 
     // MG-379: the undo/redo state is the branch's durable state (WorkspaceService::undoState), read on attach, after
     // every commit of this bridge and on refresh, so it is identical after a restart and shared by every front end.
@@ -67,7 +70,9 @@ public:
 private:
     DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head, UndoState undo)
         : service_(&service), branch_(std::move(branch)), head_(std::move(head)), undoState_(std::move(undo)) {}
-    Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label);
+    Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
+                                const std::optional<ProviderRef>& provider = std::nullopt);
+    Result<CommitResult> submitRequest(ChangeRequest req);  // as the person on this branch; maps noop to ws.bridge.noop
     Result<CommitResult> finish(Result<CommitResult> r);
     template <class T>
     Result<T> refuse(Error e) {

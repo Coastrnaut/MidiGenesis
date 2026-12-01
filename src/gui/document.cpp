@@ -267,14 +267,16 @@ Result<std::optional<ws::BranchId>> originOf(const QString& originBranch) {
 }  // namespace
 
 bool StudioDocument::approve(const Composition& c, const QString& baseToken, const QString& label, QString* error,
-                             const QString& originBranch) {
+                             const QString& originBranch, const QString& providerProfile, const QString& providerModel) {
     if (ws_) {
         auto origin = originOf(originBranch);
         if (!origin.ok()) return fail(qs(origin.error().code), qs(origin.error().message), error);
         if (auto g = ws::requireOrigin(ws_->bridge->head().branch, origin.value()); !g.ok())
             return fail(qs(g.error().code), qs(g.error().message), error);  // before the pending edit is stored
         if (!flushPending(error)) return false;
-        auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString(), origin.value());
+        auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString(), origin.value(),
+                                      providerProfile.isEmpty() ? std::nullopt
+                                                                : ws::makeProviderRef(providerProfile.toStdString(), providerModel.toStdString()));
         if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
         ok();
         emit changed();

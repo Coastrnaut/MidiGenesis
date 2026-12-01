@@ -18,3 +18,11 @@ target_link_libraries(workspace_version_diff_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_version_diff_core_check)
 add_test(NAME core.workspace_version_diff_standalone COMMAND workspace_version_diff_core_check)
 set_tests_properties(core.workspace_version_diff_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_version_diff_check: OK")
+
+# MG-378 follow-up (scoped with MG-382..MG-386): agent paths pass provider profile and model into the change request, so
+# agent versions and the person's approvals of them name their provider in the revision metadata.
+add_executable(workspace_agent_provider_core_check core_standalone/workspace_agent_provider_check.cpp)
+target_link_libraries(workspace_agent_provider_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_agent_provider_core_check)
+add_test(NAME core.workspace_agent_provider_standalone COMMAND workspace_agent_provider_core_check)
+set_tests_properties(core.workspace_agent_provider_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_agent_provider_check: OK")

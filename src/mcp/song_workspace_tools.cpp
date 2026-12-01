@@ -115,7 +115,7 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     // Stored as a candidate on its own draft branch by the assistant (the service refuses main, approvals and lock
     // changes by agents and checks locks against the base version).
     auto saved = ws::saveCandidate(svc, head.value(), "assistant/c", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
-                                   "mcp song.propose");
+                                   "mcp song.propose", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});  // MG-378 labels; the host does not report its model
     if (!saved.ok()) return fail(saved.error());
     Json out = Json::object();
     out["candidate_revision"] = Json(saved->revision.str());
