@@ -1,0 +1,33 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a96623e3bc1ab1894/build/windows-msvc
+      Start 246: test_workspace_sqlite
+      Start 297: governance.workspace_access
+      Start 295: governance.workspace_schema_oracle
+      Start  27: core.workspace_service_standalone
+      Start  23: core.workspace_identity_standalone
+      Start 298: governance.workspace_access_negative
+      Start 296: governance.workspace_envelope_oracle
+      Start  24: core.workspace_schema_standalone
+      Start 247: governance.workspace_sqlite_oracle
+      Start 294: governance.workspace_adr_negative
+      Start 293: governance.workspace_adr
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start 299: governance.workspace_access_negative_sql
+ 1/14 Test  #27: core.workspace_service_standalone ..........   Passed    0.11 sec
+ 2/14 Test  #24: core.workspace_schema_standalone ...........   Passed    0.07 sec
+ 3/14 Test  #25: core.workspace_envelope_standalone .........   Passed    0.04 sec
+ 4/14 Test  #26: core.workspace_blob_standalone .............   Passed    0.05 sec
+ 5/14 Test #298: governance.workspace_access_negative .......   Passed    0.12 sec
+ 6/14 Test  #23: core.workspace_identity_standalone .........   Passed    0.16 sec
+ 7/14 Test #297: governance.workspace_access ................   Passed    0.19 sec
+ 8/14 Test #294: governance.workspace_adr_negative ..........   Passed    0.15 sec
+ 9/14 Test #293: governance.workspace_adr ...................   Passed    0.15 sec
+10/14 Test #296: governance.workspace_envelope_oracle .......   Passed    0.20 sec
+11/14 Test #299: governance.workspace_access_negative_sql ...   Passed    0.12 sec
+12/14 Test #295: governance.workspace_schema_oracle .........   Passed    0.29 sec
+13/14 Test #247: governance.workspace_sqlite_oracle .........   Passed    0.24 sec
+14/14 Test #246: test_workspace_sqlite ......................   Passed    0.73 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =   0.79 sec

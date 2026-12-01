@@ -1,0 +1,6 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc-core\src\Debug\mg_core.lib
+  workspace_service_check.cpp
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc-core\tests\Debug\workspace_service_core_check.exe

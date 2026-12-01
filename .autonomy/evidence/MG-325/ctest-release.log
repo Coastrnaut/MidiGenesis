@@ -1,0 +1,39 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a96623e3bc1ab1894/build/windows-msvc
+      Start  28: core.workspace_writer_standalone
+ 1/17 Test  #28: core.workspace_writer_standalone ...........   Passed    1.40 sec
+      Start 247: test_workspace_sqlite
+      Start 300: governance.workspace_access
+      Start 298: governance.workspace_schema_oracle
+      Start  27: core.workspace_service_standalone
+      Start 299: governance.workspace_envelope_oracle
+      Start 250: governance.workspace_sqlite_oracle
+      Start  23: core.workspace_identity_standalone
+      Start 248: test_workspace_writer
+      Start 301: governance.workspace_access_negative
+      Start 297: governance.workspace_adr_negative
+      Start 296: governance.workspace_adr
+      Start  24: core.workspace_schema_standalone
+      Start 302: governance.workspace_access_negative_sql
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+ 2/17 Test  #27: core.workspace_service_standalone ..........   Passed    0.12 sec
+ 3/17 Test  #24: core.workspace_schema_standalone ...........   Passed    0.02 sec
+ 4/17 Test  #25: core.workspace_envelope_standalone .........   Passed    0.01 sec
+ 5/17 Test #300: governance.workspace_access ................   Passed    0.14 sec
+ 6/17 Test  #26: core.workspace_blob_standalone .............   Passed    0.03 sec
+ 7/17 Test  #23: core.workspace_identity_standalone .........   Passed    0.13 sec
+ 8/17 Test #299: governance.workspace_envelope_oracle .......   Passed    0.15 sec
+ 9/17 Test #301: governance.workspace_access_negative .......   Passed    0.09 sec
+10/17 Test #297: governance.workspace_adr_negative ..........   Passed    0.10 sec
+11/17 Test #296: governance.workspace_adr ...................   Passed    0.10 sec
+12/17 Test #302: governance.workspace_access_negative_sql ...   Passed    0.09 sec
+13/17 Test #298: governance.workspace_schema_oracle .........   Passed    0.20 sec
+14/17 Test #250: governance.workspace_sqlite_oracle .........   Passed    0.53 sec
+15/17 Test #248: test_workspace_writer ......................   Passed    0.65 sec
+16/17 Test #247: test_workspace_sqlite ......................   Passed    1.74 sec
+      Start 249: test_workspace_lock
+17/17 Test #249: test_workspace_lock ........................   Passed    0.28 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   3.54 sec
