@@ -33,3 +33,11 @@ target_link_libraries(motif_lane_check PRIVATE mg_core)
 mg_apply_flags(motif_lane_check)
 add_test(NAME core.motif_lane COMMAND motif_lane_check)
 set_tests_properties(core.motif_lane PROPERTIES PASS_REGULAR_EXPRESSION "motif_lane_check: OK" TIMEOUT 300)
+
+# MG-441: energy curve - measured values equal the MG-276 evaluation view, targets from covering sections, target-only
+# edits with exact undo and refusals, generation requests that never change the song.
+add_executable(energy_curve_check core_standalone/energy_curve_check.cpp)
+target_link_libraries(energy_curve_check PRIVATE mg_core)
+mg_apply_flags(energy_curve_check)
+add_test(NAME core.energy_curve COMMAND energy_curve_check)
+set_tests_properties(core.energy_curve PROPERTIES PASS_REGULAR_EXPRESSION "energy_curve_check: OK" TIMEOUT 300)
