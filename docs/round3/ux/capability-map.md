@@ -97,6 +97,31 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
 | `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
 | `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
+| `actionCandidateDecisions` | action | Edit > Candidate decisions... | History | Both | Edit menu > Candidate decisions: opens the candidate decisions window | 2 | MG-507..MG-510: decisions on compared candidates |
+| `candidateDecisionsWindow` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 window holding the candidate decisions panel |
+| `candidateDecisionsPanel` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 candidate decisions panel |
+| `candidateDecisionsList` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 saved candidates as text rows (branch, role, source, status, content) |
+| `candidateDecisionsName` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 name of the new alternative (suggested, editable) |
+| `candidateDecisionsKeep` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 keep selected as named alternative (Alt+K); main unchanged, origin shown |
+| `candidateDecisionsTracks` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 tracks to take (checkable list; none checked = every track) |
+| `candidateDecisionsFromBar` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 first bar to take (0 = whole song) |
+| `candidateDecisionsToBar` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 last bar to take (0 = whole song) |
+| `candidateDecisionsChords` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take chord changes in these bars |
+| `candidateDecisionsSections` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take section changes in these bars |
+| `candidateDecisionsPreview` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 preview the exact result and every safety problem (Alt+P); nothing saved |
+| `candidateDecisionsAccept` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 accept exactly the previewed part (Alt+A); disabled while unsafe |
+| `candidateDecisionsReason` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-509 reason for rejecting or restoring (optional) |
+| `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+J); music kept, options shown |
+| `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+R); history keeps both decisions |
+| `candidateDecisionsExportMidi` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a Standard MIDI File |
+| `candidateDecisionsExportWav` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export a WAV preview (built-in synthesizer) |
+| `candidateDecisionsExportBundle` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export one bundle (MIDI, WAV, manifest) |
+| `candidateDecisionsExportFolder` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 folder to export into (never overwritten) |
+| `candidateDecisionsExportName` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 base name (a free name is suggested) |
+| `candidateDecisionsExport` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-510 export the selected candidate (Alt+X); manifest ties files to the version; song unchanged |
+| `candidateDecisionsRefresh` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 re-read the saved candidates (Alt+U) |
+| `candidateDecisionsDetail` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 details of the last decision (origin, receipt) |
+| `candidateDecisionsStatus` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 status sentence of the last action |
 | `actionStorageCleanup` | action | Tools > Storage and cleanup... | History | Both | Tools menu > Storage and cleanup; budget warning in the status bar after opening | 1 | MG-389: report, budget (warning only) and explicit, previewed removal of unwanted assistant candidates |
 | `actionSearchHistory` | action | Edit > Search history... (Ctrl+Alt+H) | History | Both | Edit menu or Ctrl+Alt+H; opens the history search dialog | 1 | MG-387: filters every retained version; reads only |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |

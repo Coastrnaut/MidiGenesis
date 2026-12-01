@@ -1,0 +1,105 @@
+#pragma once
+// Candidate decisions panel (MG-507..MG-510): the person's decisions on the assistants' saved candidates after comparing
+// them. Every candidate version is a row described in words (branch, assistant role, provider and model label,
+// status, content identity) so nothing depends on colour. MG-507: "Keep as alternative" (Alt+K) keeps the selected
+// candidate as a named alternative under the suggested (editable) name; main is never changed and the origin of the new
+// alternative is shown. MG-508: choose tracks and an inclusive bar range (optionally chords and sections), "Preview"
+// (Alt+P) shows the exact result and every safety problem as text; "Accept part" (Alt+A) accepts exactly the previewed
+// version on the person's active branch (the studio supplies the person's document bridge) and is disabled while the
+// preview is unsafe. MG-509: "Reject" (Alt+J) records the person's rejection with the optional reason and keeps the music;
+// "Restore" (Alt+R) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
+// exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. MG-510: "Export" (Alt+X) writes the
+// selected candidate as MIDI, WAV and/or a bundle with a manifest into the chosen folder under a free base name; the
+// workspace is unchanged and nothing is ever overwritten; the written file names (no folders) are shown. Each action is a workspace call on the person's behalf; the list is re-read after each one.
+#include <QString>
+#include <QStringList>
+#include <QWidget>
+
+#include <functional>
+#include <optional>
+#include <vector>
+
+#include "midigenesis/orchestration/selective_acceptance.h"
+#include "midigenesis/workspace/candidate_promotion.h"
+
+class QCheckBox;
+class QLabel;
+class QListWidget;
+class QSpinBox;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QTreeWidget;
+
+namespace mg::gui {
+
+class CandidateDecisionsPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit CandidateDecisionsPanel(ws::WorkspaceService& song, QWidget* parent = nullptr);
+
+    void refresh();
+    int candidateCount() const;
+    QStringList rowTexts() const;  // spoken text of every row, in order
+    bool selectRow(int row);
+    QString alternativeName() const;  // current (suggested or edited) name
+    bool keepSelected();              // MG-507
+    // MG-508: the person's bridge on the active branch (acceptance commits through it); null disables acceptance.
+    void setPersonBridge(std::function<ws::DocumentBridge*()> bridge);
+    bool setTrackChecked(const QString& trackName, bool checked);  // track list of the selected candidate
+    void setBars(int from, int to);                                // 0/0 = whole song
+    void setIncludeChords(bool on);
+    bool previewSelected();  // MG-508: true when a preview was computed (safe or not)
+    bool acceptPreviewed();  // MG-508
+    bool rejectSelected();   // MG-509
+    bool restoreSelected();  // MG-509
+    void setReason(const QString& reason);
+    void setExportFolder(const QString& folder);  // MG-510
+    void setExportFormats(bool midi, bool wav, bool bundle);
+    bool exportSelected();
+    bool previewSafe() const { return preview_ && preview_->safe(); }
+    QString detailText() const;       // origin / preview / export details of the last action
+    QString statusText() const;
+    const std::vector<ws::CandidateVersion>& candidates() const { return candidates_; }
+
+signals:
+    void workspaceChanged();  // a branch or record was added (never main's music in MG-507)
+
+private:
+    const ws::CandidateVersion* selected() const;
+    void onSelectionChanged();
+    void updateButtons();
+    void fillTracks();
+    void suggestExportName();
+    void showOptions(const ws::RevisionId& candidate);
+    bool selectedRejected() const;
+
+    ws::WorkspaceService* song_;
+    std::vector<ws::CandidateVersion> candidates_;
+    QTreeWidget* list_ = nullptr;
+    QLineEdit* name_ = nullptr;
+    QPushButton* keep_ = nullptr;
+    QListWidget* tracks_ = nullptr;
+    QSpinBox* fromBar_ = nullptr;
+    QSpinBox* toBar_ = nullptr;
+    QCheckBox* chords_ = nullptr;
+    QCheckBox* sections_ = nullptr;
+    QPushButton* previewButton_ = nullptr;
+    QPushButton* accept_ = nullptr;
+    std::function<ws::DocumentBridge*()> bridge_;
+    std::optional<orch::SelectivePreview> preview_;
+    QLineEdit* reason_ = nullptr;
+    QPushButton* reject_ = nullptr;
+    QPushButton* restore_ = nullptr;
+    QCheckBox* exportMidi_ = nullptr;
+    QCheckBox* exportWav_ = nullptr;
+    QCheckBox* exportBundle_ = nullptr;
+    QLineEdit* exportFolder_ = nullptr;
+    QLineEdit* exportName_ = nullptr;
+    QPushButton* export_ = nullptr;
+    QPushButton* refresh_ = nullptr;
+    QPlainTextEdit* detail_ = nullptr;
+    QLabel* status_ = nullptr;
+};
+
+}  // namespace mg::gui

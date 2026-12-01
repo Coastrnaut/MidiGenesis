@@ -204,6 +204,25 @@ Result<CommitResult> DocumentBridge::promote(RevisionEnvelope merged, std::strin
     return submitRequest(std::move(req));
 }
 
+Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
+                                                   const std::string& candidateHash, const std::string& selection, std::string label,
+                                                   const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the partial acceptance has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(proposed);
+    req.kind = ChangeKind::Approval;  // one parent: the candidate is not merged as a whole (MG-508)
+    req.reason = label;
+    req.scope = bounded("partial " + candidate.str() + " " + selection, kMaxScopeBytes);
+    req.provider = provider;
+    req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
+                                 bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
+                                         kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
 Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::string label) {
     ChangeRequest req;
     req.baseToken = token();

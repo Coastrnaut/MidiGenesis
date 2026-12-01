@@ -1,0 +1,153 @@
+// Selective acceptance (MG-508). Contract: specs/508-mg-508-selective-acceptance/contracts/selective-acceptance.md.
+#include "midigenesis/orchestration/selective_acceptance.h"
+
+#include <algorithm>
+#include <map>
+#include <set>
+
+#include "midigenesis/workspace/content_hash.h"
+
+namespace mg::orch {
+namespace {
+
+std::string selectionText(const AcceptanceSelection& s) {
+    std::string t = s.fromBar > 0 ? "bars " + std::to_string(s.fromBar) + "-" + std::to_string(s.toBar) : std::string("whole song");
+    if (s.tracks.empty()) {
+        t += ", every track";
+    } else {
+        t += ", tracks";
+        for (StableId id : s.tracks) t += " " + std::to_string(id);
+    }
+    if (s.chords) t += ", chords";
+    if (s.sections) t += ", sections";
+    return t;
+}
+
+struct NoteAt {
+    Note note;
+    StableId track = 0;
+};
+std::map<StableId, NoteAt> notesOf(const Composition& c) {
+    std::map<StableId, NoteAt> out;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) out[n.id] = NoteAt{n, t.id};
+    return out;
+}
+
+}  // namespace
+
+std::string_view dependencyKindName(DependencyKind k) {
+    switch (k) {
+        case DependencyKind::Conflict: return "conflict";
+        case DependencyKind::MovedOutside: return "moved_outside";
+        case DependencyKind::ChordDependency: return "chord_dependency";
+        case DependencyKind::Nothing: return "nothing";
+    }
+    return "conflict";
+}
+
+std::string SelectivePreview::summary() const {
+    std::string s = "Taking " + std::to_string(staged.merge.applied.size()) + " change(s) from candidate " + staged.candidate.str() + " (" +
+                    selectionText(selection) + ") into " + target + ". Result: " + diff.summary();
+    if (problems.empty()) return s + " Safe to accept.";
+    s += " Not safe to accept:";
+    for (const auto& p : problems) s += " [" + std::string(dependencyKindName(p.kind)) + " " + p.identity + "] " + p.reason;
+    return s;
+}
+
+Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::string_view target, std::string_view candidate,
+                                          std::string_view candidateHash, const AcceptanceSelection& sel) {
+    using R = Result<SelectivePreview>;
+    const bool whole = sel.fromBar == 0 && sel.toBar == 0;
+    if (!whole && (sel.fromBar < 1 || sel.toBar < sel.fromBar))
+        return R::fail("cand.partial.selection", "choose bars from 1 upwards, the first not after the last");
+    auto cand = ws::verifyCandidate(service, candidate, candidateHash);
+    if (!cand.ok()) return cand.error();
+    const Composition& cs = cand->envelope.score;
+    for (StableId id : sel.tracks)
+        if (std::none_of(cs.tracks.begin(), cs.tracks.end(), [&](const Track& t) { return t.id == id; })) return R::fail("cand.partial.selection", "track " + std::to_string(id) + " is not in the candidate");
+    ws::MergeScope scope;
+    scope.tracks = sel.tracks;
+    if (!whole) {
+        scope.begin = cs.timeMap.barToTick(sel.fromBar - 1);
+        scope.end = cs.timeMap.barToTick(sel.toBar);
+    }
+    scope.chords = sel.chords;
+    scope.sections = sel.sections;
+
+    SelectivePreview out;
+    out.target = std::string(target);
+    out.selection = sel;
+    auto staged = ws::stagePromotion(service, target, candidate, candidateHash, scope);
+    if (!staged.ok()) {
+        if (staged.error().code != "ws.merge.nothing") return staged.error();
+        // Nothing of the candidate is new to the target: a preview with one problem (never an empty acceptance).
+        auto head = service.snapshot(target);
+        if (!head.ok()) return head.error();
+        out.staged.candidate = cand->revision.id;
+        out.staged.candidateHash = cand->revision.envelopeHash;
+        out.staged.author = cand->revision.author;
+        out.staged.merge.target = head->branch;
+        out.staged.merge.currentRevision = head->revision.id;
+        out.staged.merge.currentToken = head->token.str();
+        out.staged.merge.current = head->envelope;
+        out.staged.merge.proposed = head->envelope;
+        out.staged.merge.scope = scope;
+        out.previewHash = head->revision.envelopeHash;
+        out.problems.push_back({DependencyKind::Nothing, "selection", "the target already contains everything the candidate changed"});
+        return out;
+    }
+    out.staged = std::move(staged).take();
+    const ws::StagedMerge& m = out.staged.merge;
+    for (const auto& c : m.conflicts)
+        out.problems.push_back({DependencyKind::Conflict, std::string(ws::mergeItemKindName(c.kind)) + ":" + c.identity,
+                                "the candidate and the target disagree here (" + c.reason + ")"});
+    if (m.applied.empty() && m.conflicts.empty())
+        out.problems.push_back({DependencyKind::Nothing, "selection", "the selection contains no change of the candidate"});
+
+    // Dependencies of the taken notes.
+    auto base = service.snapshotAt(m.baseRevision.str());
+    if (!base.ok()) return base.error();
+    const auto inNotes = notesOf(cs);
+    std::set<StableId> renumberedTo;
+    for (const auto& [from, to] : m.renumbered) renumberedTo.insert(to);
+    auto inRegion = [&](Tick t) { return !scope.begin || (t >= *scope.begin && t < *scope.end); };
+    auto trackSelected = [&](StableId id) { return sel.tracks.empty() || std::find(sel.tracks.begin(), sel.tracks.end(), id) != sel.tracks.end(); };
+    std::size_t takenNotes = 0;
+    for (const auto& a : m.applied) {
+        if (a.rfind("note:", 0) != 0) continue;
+        ++takenNotes;
+        const StableId id = static_cast<StableId>(std::stoull(a.substr(5)));
+        if (renumberedTo.count(id)) continue;  // an independently created note, taken at its own place
+        auto it = inNotes.find(id);
+        if (it == inNotes.end()) continue;  // a removal: nothing lands outside the selection
+        if (!inRegion(it->second.note.start) || !trackSelected(it->second.track))
+            out.problems.push_back({DependencyKind::MovedOutside, "note:" + std::to_string(id),
+                                    "the candidate moves this note outside the selected bars or tracks; widen the selection"});
+    }
+    if (!sel.chords && takenNotes > 0) {
+        const auto d = ws::diffEnvelopes(base->envelope, cand->envelope);
+        for (const auto& ch : d.chords) {
+            if (!inRegion(ch.start)) continue;
+            out.problems.push_back({DependencyKind::ChordDependency, "chord:" + std::to_string(ch.start),
+                                    "the candidate's notes were written against a chord it changed in these bars; include chords"});
+        }
+    }
+    out.previewHash = ws::envelopeHash(m.proposed);
+    out.diff = ws::diffEnvelopes(m.current, m.proposed);
+    return out;
+}
+
+Result<ws::CommitResult> acceptSelection(ws::DocumentBridge& person, const SelectivePreview& preview, std::string_view confirmedHash,
+                                         std::string label) {
+    if (!preview.safe())
+        return Error{"cand.partial.unsafe", std::to_string(preview.problems.size()) + " problem(s) make this partial acceptance unsafe: " +
+                                                preview.problems.front().reason};
+    if (confirmedHash != preview.previewHash || ws::envelopeHash(preview.staged.merge.proposed) != preview.previewHash)
+        return Error{"cand.partial.preview", "the result to accept is not the one that was previewed; preview again"};
+    return person.acceptPartial(preview.staged.merge.proposed, preview.staged.merge.currentToken, preview.staged.candidate,
+                                preview.staged.candidateHash, selectionText(preview.selection) + "; preview " + preview.previewHash,
+                                std::move(label), preview.staged.merge.target.id, preview.staged.provider);
+}
+
+}  // namespace mg::orch

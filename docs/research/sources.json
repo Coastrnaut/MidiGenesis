@@ -13353,6 +13353,174 @@
       ]
     },
     {
+      "id": "S900",
+      "category": "api-spec",
+      "title": "git-branch: list, create, or delete branches",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-branch",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.",
+      "claim": "Creating a branch at a start point only adds a name for that commit: it does not switch to the branch or change HEAD or the working tree, and without --force an existing branch name is never changed.",
+      "locator": "DESCRIPTION; OPTIONS -f, --force",
+      "limitations": "Git branches name commits of text repositories; branch names are case-sensitive on most hosts, whereas MidiGenesis refuses names that differ only in ASCII case, and Git records no provenance of why a branch was made.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-507: keeping a selected candidate creates a new alternative whose head is the candidate version and changes nothing else (main token identical before and after); a colliding name is refused, never reused; the origin of the alternative is recorded with the candidate's content identity.",
+      "design_hypothesis": "Branch creation that never moves the current line of work lets musicians keep alternatives without fear of losing the song as it stands.",
+      "alternatives": "Copy the candidate content into a new version on the alternative (rejected: loses identity with the candidate); reuse an existing name by moving it (rejected: silent change).",
+      "test": "core.candidate_branch_promotion_standalone; test_candidate_decisions_panel",
+      "informs": [
+        "MG-507"
+      ]
+    },
+    {
+      "id": "S901",
+      "category": "daw-practice",
+      "title": "Logic Pro 10.1 Help: Create and save comps",
+      "authors": "Apple Inc.",
+      "year": "2015",
+      "venue": "Logic Pro Help (help.apple.com)",
+      "doi": "none",
+      "url": "https://help.apple.com/logicpro/mac/10.1/en.lproj/lgcpb193382e.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-508 research); whole page read.",
+      "claim": "With Quick Swipe Comping a musician drags across sections of takes to assemble one comp; selecting a section in one take deselects the same section in the others, and comps can be saved and named so earlier comps remain available.",
+      "locator": "Create and save comps (Quick Swipe Comping; Duplicate Comp; Create New Comp)",
+      "limitations": "Audio take folders only; the page does not say how unused takes are retained; MIDI candidate notes have identities and dependencies (tracks, chords) that audio takes do not.",
+      "provenance_license": "Apple documentation paraphrased; nothing copied.",
+      "decision": "MG-508: the person accepts candidate material by track and bar range; the exact resulting version is previewed before anything is written and the candidate itself stays unchanged.",
+      "design_hypothesis": "Section-wise selection from alternatives is a familiar studio idiom; showing the assembled result before committing prevents surprises.",
+      "alternatives": "Note-by-note picking only (slow for whole sections); whole-candidate acceptance only (MG-388; too coarse).",
+      "test": "core.selective_acceptance_standalone",
+      "informs": [
+        "MG-508"
+      ]
+    },
+    {
+      "id": "S902",
+      "category": "api-spec",
+      "title": "git-add: add file contents to the index (patch mode)",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-add",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-508 research); OPTIONS --patch, INTERACTIVE MODE (patch) and EDITING PATCHES read.",
+      "claim": "Patch mode lets a person choose individual hunks to stage after reviewing them; only the staged state changes; the manual warns that some hand edits produce a patch that cannot be applied and that partial edits can create confusing staged states.",
+      "locator": "OPTIONS -p/--patch; INTERACTIVE MODE (patch); EDITING PATCHES",
+      "limitations": "Text hunks have no musical dependencies; Git does not refuse semantically inconsistent partial staging, it only warns about edits that cannot apply.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-508: a partial acceptance is computed as an exact staged version and refused (with reasons) when it would be unsafe - a note taken without its new track, a move across the selection boundary, notes taken without the changed chord they were written against, conflicts or locked material - instead of being applied with a warning.",
+      "design_hypothesis": "Refusing unsafe partial patches up front is safer than letting a musician discover an inconsistent song later.",
+      "alternatives": "Apply and warn (Git's approach for hand edits; rejected for musical consistency); silently widen the selection (rejected: changes more than chosen).",
+      "test": "core.selective_acceptance_standalone",
+      "informs": [
+        "MG-508"
+      ]
+    },
+    {
+      "id": "S903",
+      "category": "hci",
+      "title": "User Control and Freedom (Usability Heuristic #3)",
+      "authors": "Maria Rosala (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-control-and-freedom/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-509 research); all sections read.",
+      "claim": "People should be able to back out of unwanted states and recover from mistakes quickly; undo should exist, be discoverable and cover rapid successive actions, and cancel should be available at any point.",
+      "locator": "Support Undo; Ensure Undo Is Discoverable; Allow Users to Easily Cancel an Action",
+      "limitations": "Practitioner guidance from web and app usability work, not a controlled study of music tools.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "decision": "MG-509: rejecting a candidate only records a decision; the musical material stays, the rejection can be withdrawn (restore) at any time, and removal happens only through the explicit, previewed MG-389 cleanup.",
+      "design_hypothesis": "A reversible rejection encourages musicians to triage candidates quickly without fear of losing one they later want.",
+      "alternatives": "Delete on reject (rejected: irreversible); hide without a record (rejected: not durable or auditable).",
+      "test": "core.candidate_rejection_standalone",
+      "informs": [
+        "MG-509"
+      ]
+    },
+    {
+      "id": "S904",
+      "category": "format-spec",
+      "title": "RFC 8493: The BagIt File Packaging Format (V1.0)",
+      "authors": "J. Kunze, J. Littman, E. Madden, J. Scancella, C. Adams",
+      "year": "2018",
+      "venue": "IETF RFC 8493 (Informational)",
+      "doi": "10.17487/RFC8493",
+      "url": "https://www.rfc-editor.org/rfc/rfc8493",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-510 research); sections 2.1.3, 2.2.1, 2.4 and 3 read.",
+      "claim": "A package lists every payload file exactly once in a manifest with a checksum (SHA-256 and SHA-512 must be supported); a package is complete when every listed file exists and valid when every checksum verifies.",
+      "locator": "2.1.3 Payload Manifest; 2.2.1 Tag Manifest; 2.4 Checksum Algorithms; 3 Complete and Valid Bags",
+      "limitations": "BagIt prescribes a directory layout and tag files that the MidiGenesis export does not adopt; only the manifest-with-digests and completeness ideas are used.",
+      "provenance_license": "IETF RFC paraphrased; nothing copied.",
+      "decision": "MG-510: every candidate export writes a manifest naming the workspace, version, branch, candidate and content identities and the SHA-256 of every exported file; verification recomputes the digests.",
+      "design_hypothesis": "A manifest with per-file digests ties an exported file to the exact version it came from and makes tampering or mix-ups detectable.",
+      "alternatives": "Embed identities in MIDI meta events only (not verifiable for WAV); no manifest (rejected: no provenance).",
+      "test": "core.candidate_export_standalone",
+      "informs": [
+        "MG-510"
+      ]
+    },
+    {
+      "id": "S905",
+      "category": "api-spec",
+      "title": "CreateHardLinkW function (winbase.h)",
+      "authors": "Microsoft",
+      "year": "2025 (page updated 2025-07-01)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-510 research); Parameters, Return value and Remarks read.",
+      "claim": "A hard link is a new directory entry (lpFileName names the new file) for an existing file on the same volume; supported on NTFS for files only; not supported by ReFS or some SMB configurations.",
+      "locator": "Parameters (lpFileName); Remarks; supported technologies table",
+      "limitations": "The page does not state the exact error for an existing lpFileName (verified by test on the build host instead); hard links need the same volume and NTFS, so a fallback is needed elsewhere.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.",
+      "design_hypothesis": "Publishing a finished file under a new name without a replace path guarantees an export never overwrites an existing file.",
+      "alternatives": "Check-then-write (race window); MoveFileEx without replace flag (Win32-only in core).",
+      "test": "core.candidate_export_standalone",
+      "informs": [
+        "MG-510"
+      ]
+    },
+    {
+      "id": "S906",
+      "category": "hci",
+      "title": "Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy",
+      "authors": "Ben Shneiderman",
+      "year": "2020",
+      "venue": "arXiv:2002.04087 [cs.HC] (UMD HCIL-2020-01)",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2002.04087",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-511 research); arXiv abstract page read; the journal version was not retrievable (403).",
+      "claim": "Designs can combine high human control with high automation; the framework argues this yields reliable, safe and trustworthy systems that support people's self-efficacy, creativity and responsibility.",
+      "locator": "Abstract",
+      "limitations": "Conceptual framework, not an empirical study; only the abstract was verified.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "decision": "MG-511: the comparison journey keeps every candidate, approval and preference under the person's control across restart: assistants only propose, the person promotes or accepts, and nothing is sent on reopen.",
+      "design_hypothesis": "Keeping automation high (many candidates) while the person retains every decision supports creative ownership.",
+      "alternatives": "Automatic promotion of the best-ranked candidate (rejected: removes control).",
+      "test": "test_comparison_journey_sqlite",
+      "informs": [
+        "MG-511"
+      ]
+    },
+    {
       "id": "S940",
       "category": "api-spec",
       "title": "ctest(1) command-line reference",
@@ -16061,6 +16229,33 @@
         "S940",
         "S941",
         "S942"
+      ]
+    },
+    "MG-507": {
+      "sources": [
+        "S900"
+      ]
+    },
+    "MG-508": {
+      "sources": [
+        "S901",
+        "S902"
+      ]
+    },
+    "MG-509": {
+      "sources": [
+        "S903"
+      ]
+    },
+    "MG-510": {
+      "sources": [
+        "S904",
+        "S905"
+      ]
+    },
+    "MG-511": {
+      "sources": [
+        "S906"
       ]
     }
   },
