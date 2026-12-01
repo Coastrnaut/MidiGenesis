@@ -123,12 +123,17 @@ public:
     QString state(int id) const;   // queued, running, done, failed, cancelled, timeout
     int progress(int id) const;
     bool waitFor(int id, int ms);
+    // MG-400 (read-only): job name, last error text and the states of all jobs (actual states, no estimate).
+    QString name(int id) const;
+    QString errorText(int id) const;
+    QStringList states() const;
 
 signals:
     void jobFinished(int id, const QString& state);
+    void jobStarted(int id);  // MG-400
 
 private:
-    struct Job { QString name; JobFn fn; std::shared_ptr<std::atomic<bool>> cancel; std::shared_ptr<std::atomic<int>> progress; QString state; int retries; int timeoutMs; QFutureWatcher<QString>* watcher = nullptr; };
+    struct Job { QString name; JobFn fn; std::shared_ptr<std::atomic<bool>> cancel; std::shared_ptr<std::atomic<int>> progress; QString state; int retries; int timeoutMs; QFutureWatcher<QString>* watcher = nullptr; QString error; };
     std::map<int, Job> jobs_;
     int next_ = 1;
     QTableWidget* table_;
