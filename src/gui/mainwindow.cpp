@@ -64,6 +64,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && !doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
             const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
             doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
+            if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
         }
         updateSaveBadge();
     }
@@ -271,6 +272,8 @@ void MainWindow::build() {
         transport_->renderCache()->invalidatePrefix("stem:");  // and the meter stems of earlier versions
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
+        if (doc_->attached() && !doc_->workspaceReadOnly())  // MG-343: studio view kept as session data
+            (void)doc_->setDraftDirty(QStringLiteral("session.view"), QStringLiteral("{\"track\":%1}").arg(roll_->track()));
     });
     statusBar()->showMessage(tr("Ready. Offline algorithmic engine; no network used."));
     // MG-342: save status badge; "saved" only after the version is stored and names that version.
@@ -906,6 +909,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 return;
             }
         }
+        if (!doc_->workspaceReadOnly()) (void)doc_->checkpointClose();  // MG-343: drafts and the close boundary
         saveLayout();
         e->accept();
         return;

@@ -7,6 +7,7 @@
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -27,7 +28,9 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::DocumentBridge> bridge;
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
+    std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
     ~WorkspaceLink() {
+        checkpoints.reset();
         autosave.reset();
         bridge.reset();
         service.reset();
@@ -47,6 +50,9 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     saveTimer_ = new QTimer(this);
     saveTimer_->setSingleShot(true);
     connect(saveTimer_, &QTimer::timeout, this, &StudioDocument::onSaveTimer);
+    checkpointTimer_ = new QTimer(this);
+    checkpointTimer_->setInterval(1000);
+    connect(checkpointTimer_, &QTimer::timeout, this, &StudioDocument::onCheckpointTimer);
 }
 
 StudioDocument::~StudioDocument() = default;
@@ -397,20 +403,61 @@ bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const
     return true;
 }
 
-Status StudioDocument::saveDraft(const QString& key, const QString& text) {
+Status StudioDocument::saveDraft(const QString& key, const QString& text, bool stage) {
     if (!ws_) return Status::fail("doc.ws.no_workspace", "drafts are kept only in a song workspace");
-    auto r = ws::saveDraft(*ws_->service, ws_->bridge->branch(), key.toStdString(), text.toStdString());
+    auto& cp = *ws_->checkpoints;
+    if (auto st = cp.setDraft(key.toStdString(), text.toStdString()); !st) return st;
+    auto r = stage ? cp.stage(clock_.elapsed()) : cp.saveNow(clock_.elapsed());
+    emit saveStateChanged();
     if (!r.ok()) return r.error();
     return okStatus();
 }
 
 std::optional<QString> StudioDocument::draft(const QString& key) const {
     if (!ws_) return std::nullopt;
-    auto b = ws::latestDrafts(*ws_->service, ws_->bridge->branch());
-    if (!b.ok()) return std::nullopt;
-    auto d = b->get(key.toStdString());
+    auto d = ws_->checkpoints->draft(key.toStdString());
     if (!d) return std::nullopt;
     return qs(*d);
+}
+
+Status StudioDocument::setDraftDirty(const QString& key, const QString& text) {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "drafts are kept only in a song workspace");
+    return ws_->checkpoints->setDraft(key.toStdString(), text.toStdString());
+}
+
+Status StudioDocument::setCheckpointInterval(qint64 intervalMs) {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "checkpoints apply to a song workspace");
+    ws::CheckpointOptions o{intervalMs};
+    if (auto st = ws::validateCheckpointOptions(o); !st) return st;
+    auto next = ws::CheckpointScheduler::create(*ws_->service, ws_->bridge->branch(), &ws_->tracker, o, clock_.elapsed());
+    if (!next.ok()) return next.error();
+    for (const auto& [k, v] : ws_->checkpoints->bundle().all()) (void)next->setDraft(k, v);  // keep unsaved changes dirty
+    ws_->checkpoints.reset();
+    ws_->checkpoints.emplace(std::move(next).take());
+    return okStatus();
+}
+
+Status StudioDocument::checkpointStage() {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "checkpoints apply to a song workspace");
+    auto r = ws_->checkpoints->stage(clock_.elapsed());
+    emit saveStateChanged();
+    return r.ok() ? okStatus() : Status(r.error());
+}
+
+Status StudioDocument::checkpointClose() {
+    if (!ws_) return Status::fail("doc.ws.no_workspace", "checkpoints apply to a song workspace");
+    auto r = ws_->checkpoints->close(clock_.elapsed());
+    emit saveStateChanged();
+    return r.ok() ? okStatus() : Status(r.error());
+}
+
+const ws::CheckpointView* StudioDocument::checkpointView() const { return ws_ ? &ws_->checkpoints->view() : nullptr; }
+
+void StudioDocument::onCheckpointTimer() {
+    if (!ws_ || ws_->bridge->readOnly()) return;
+    const bool hadError = ws_->checkpoints->view().error.has_value();
+    auto r = ws_->checkpoints->tick(clock_.elapsed());
+    if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) {
@@ -437,7 +484,13 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title)
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());
+    // MG-343: periodic checkpoint of drafts and session data; the stage checkpoint marks the start of this session.
+    auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
+    if (!cps.ok()) return cps.error();
+    link->checkpoints.emplace(std::move(cps).take());
+    if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
     ws_ = std::move(link);
+    checkpointTimer_->start();
     path_.clear();
     dirty_ = false;
     ok();

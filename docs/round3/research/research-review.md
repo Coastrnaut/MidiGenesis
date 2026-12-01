@@ -232,6 +232,8 @@ them to be non-empty.
 | S557 | Streaming messages (Claude API documentation) | official page | 2026-11-30 | MG-341 |
 | S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342 |
 | S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
+| S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
+| S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |
 
 ## URL equivalences
 

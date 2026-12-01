@@ -1,0 +1,211 @@
+// Qt-free periodic checkpoint check (MG-343): links only mg_core and runs in every preset including core-only.
+// Simulated milliseconds throughout. Oracles are read back from the store independently of the scheduler: the latest
+// checkpoint record (reason, draft bundle) and the version count / head sequence.
+// Covers: interval bounds; a clean scheduler never writes; a dirty one writes exactly at last attempt + 10 s (not
+// before) and then nothing until dirty again; unchanged text is not dirty; stage and close write at once (dirty or
+// not) with their reasons; 1 minute of continuous draft typing yields 6 timer checkpoints, not one per change; failures
+// are sticky in the view, keep the data dirty, mark critical persistence unavailable and are cleared by the next
+// success; read-only stores refuse without pausing paid work; reserved AI-outcome keys are refused; checkpoints never
+// create versions while accepted edits (MG-342 autosave) still commit on their own event-driven schedule; a new
+// scheduler restores the stored bundle.
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg::ws;
+
+static_assert(kDefaultCheckpointIntervalMs == 10000);
+static_assert(kMinCheckpointIntervalMs == 2000 && kMaxCheckpointIntervalMs == 60000);
+
+mg::Composition seed() {
+    mg::Composition c;
+    c.title = "Checkpoint";
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = mg::TrackRole::Lead;
+    mg::Note n;
+    n.id = c.allocateId();
+    n.duration = 480;
+    n.pitch = 60;
+    t.notes.push_back(n);
+    c.tracks.push_back(t);
+    return c;
+}
+
+struct Fixture {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    SaveTracker tracker;
+    bool init() {
+        auto s = WorkspaceService::create(store, "song");
+        if (!s.ok()) return false;
+        svc.emplace(std::move(s).take());
+        return true;
+    }
+    std::optional<CheckpointInfo> latest() {
+        auto c = svc->latestCheckpoint("main");
+        return c.ok() ? c.value() : std::nullopt;
+    }
+    std::size_t versions() {
+        auto h = svc->history("main", kMaxHistoryLimit);
+        return h.ok() ? h->size() : 0;
+    }
+    std::optional<std::string> storedDraft(std::string_view key) {
+        auto b = latestDrafts(*svc, "main");
+        return b.ok() ? b->get(key) : std::nullopt;
+    }
+};
+
+int checkOptions() {
+    Fixture f;
+    CHECK(f.init());
+    CHECK(validateCheckpointOptions({}).ok());
+    for (std::int64_t bad : {0LL, 1999LL, 60001LL}) {
+        auto st = validateCheckpointOptions({bad});
+        CHECK(!st.ok() && st.error().code == "ws.checkpoint.options");
+        CHECK(!CheckpointScheduler::create(*f.svc, "main", &f.tracker, {bad}, 0).ok());
+    }
+    return 0;
+}
+
+int checkTimer() {
+    Fixture f;
+    CHECK(f.init());
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    CHECK(s.ok());
+    for (std::int64_t t = 0; t <= 120000; t += 1000) {  // clean for 2 minutes: nothing written
+        auto r = s->tick(t);
+        CHECK(r.ok() && !r.value());
+    }
+    CHECK(!f.latest() && s->view().checkpoints == 0);
+    CHECK(s->setDraft("mgl.source", "MGL 1").ok());
+    CHECK(s->view().dirty && s->nextDue() && *s->nextDue() == 10000);
+    CHECK(!s->tick(9999).value());
+    auto r = s->tick(10000);
+    CHECK(r.ok() && r.value() && r.value()->reason == CheckpointReason::Timer);
+    auto l = f.latest();
+    CHECK(l && l->record.reason == CheckpointReason::Timer && f.storedDraft("mgl.source") == std::string("MGL 1"));
+    CHECK(!s->view().dirty && !s->nextDue());
+    CHECK(!s->tick(30000).value());  // clean again: nothing
+    CHECK(s->setDraft("mgl.source", "MGL 1").ok() && !s->view().dirty);  // same text: not dirty
+    CHECK(s->setDraft("mgl.source", "MGL 1 changed").ok() && *s->nextDue() == 20000);
+    CHECK(s->tick(30000).value());  // overdue: written at the next tick
+
+    // One minute of typing (a change every 100 ms) produces one timer checkpoint per 10 s, not one per change.
+    Fixture g;
+    CHECK(g.init());
+    auto t2 = CheckpointScheduler::create(*g.svc, "main", &g.tracker, {}, 0);
+    std::size_t written = 0;
+    for (std::int64_t t = 0; t < 60000; t += 100) {
+        CHECK(t2->setDraft("mgl.source", "text " + std::to_string(t)).ok());
+        auto w = t2->tick(t);
+        CHECK(w.ok());
+        if (w.value()) ++written;
+    }
+    CHECK(written == 5 && t2->view().checkpoints == 5);  // at 10, 20, 30, 40, 50 s
+    CHECK(t2->tick(60000).value() && t2->view().checkpoints == 6);
+    return 0;
+}
+
+int checkStageCloseManual() {
+    Fixture f;
+    CHECK(f.init());
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    auto st = s->stage(500);  // clean: still recorded (the boundary)
+    CHECK(st.ok() && st->reason == CheckpointReason::Stage && f.latest()->record.reason == CheckpointReason::Stage);
+    CHECK(s->setDraft("session.view", "{\"track\":1}").ok());
+    auto cl = s->close(600);
+    CHECK(cl.ok() && f.latest()->record.reason == CheckpointReason::Close && f.storedDraft("session.view"));
+    CHECK(!s->view().dirty);
+    auto m = s->saveNow(700);
+    CHECK(m.ok() && m->reason == CheckpointReason::Manual && s->view().checkpoints == 3);
+    // The stored bundle is restored by a new scheduler; erasing a key is a change.
+    auto again = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 1000);
+    CHECK(again.ok() && again->draft("session.view") == std::string("{\"track\":1}") && !again->view().dirty);
+    again->eraseDraft("session.view");
+    CHECK(again->view().dirty);
+    again->eraseDraft("absent");
+    return 0;
+}
+
+int checkFailuresAndReadOnly() {
+    Fixture f;
+    CHECK(f.init());
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    CHECK(s->setDraft("mgl.source", "draft").ok());
+    f.store.failNextCommitForTest();
+    auto r = s->tick(10000);
+    CHECK(!r.ok() && s->view().error && s->view().failures == 1 && s->view().dirty);
+    CHECK(!f.latest());
+    CHECK(!f.tracker.criticalPersistenceAvailable());  // paid work pauses
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed);
+    CHECK(!s->tick(15000).value());  // next attempt only one interval after the failed one
+    auto ok = s->tick(20000);
+    CHECK(ok.ok() && ok.value() && !s->view().error && !s->view().dirty);
+    CHECK(f.tracker.criticalPersistenceAvailable());  // the scheduler's own failure is cleared by its next success
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Clean);
+    CHECK(f.storedDraft("mgl.source") == std::string("draft"));
+
+    Fixture ro;
+    CHECK(ro.init());
+    auto t = CheckpointScheduler::create(*ro.svc, "main", &ro.tracker, {}, 0);
+    CHECK(t->setDraft("mgl.source", "x").ok());
+    ro.store.setReadOnly(true);
+    auto rr = t->tick(10000);
+    CHECK(!rr.ok() && rr.error().code == "ws.service.read_only");
+    CHECK(ro.tracker.criticalPersistenceAvailable());  // a read-only opener is not a storage failure
+
+    // FR-009: a checkpoint success never claims a pending manual edit saved.
+    Fixture pe;
+    CHECK(pe.init());
+    auto u = CheckpointScheduler::create(*pe.svc, "main", &pe.tracker, {}, 0);
+    pe.tracker.markPending();
+    CHECK(u->setDraft("mgl.source", "y").ok() && u->tick(10000).value());
+    CHECK(saveBadge(pe.tracker.view()).state == BadgeState::Pending);
+    return 0;
+}
+
+int checkReservedAndEventDriven() {
+    Fixture f;
+    CHECK(f.init());
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    for (const char* k : {"candidate.lead", "proposal.p1", "result.x"}) {
+        auto st = s->setDraft(k, "{}");
+        CHECK(!st.ok() && st.error().code == "ws.checkpoint.kind");
+        CHECK(isReservedOutcomeKey(k));
+    }
+    CHECK(!s->view().dirty && !isReservedOutcomeKey("mgl.source"));
+    CHECK(!s->setDraft("Bad Key", "x").ok());
+
+    // Accepted edits stay event-driven: the autosave stores at 500 ms; checkpoints never add versions.
+    auto bridge = DocumentBridge::attach(*f.svc);
+    CHECK(bridge.ok());
+    auto a = EditAutosave::create(bridge.value(), f.tracker);
+    const std::size_t v0 = f.versions();
+    a->completed(seed(), "seed", 0);
+    CHECK(s->setDraft("mgl.source", "y").ok());
+    CHECK(a->tick(500).outcome == FlushOutcome::Committed && f.versions() == v0 + 1);  // long before the 10 s checkpoint
+    CHECK(!s->tick(500).value());
+    for (std::int64_t t = 1000; t <= 60000; t += 1000) CHECK(s->tick(t).ok());
+    CHECK(f.versions() == v0 + 1 && s->view().checkpoints == 1);
+    CHECK(f.latest()->record.revision == bridge->head().revision.id);  // the checkpoint names the stored head
+    return 0;
+}
+
+}  // namespace
+
+int main() {
+    if (checkOptions()) return 1;
+    if (checkTimer()) return 1;
+    if (checkStageCloseManual()) return 1;
+    if (checkFailuresAndReadOnly()) return 1;
+    if (checkReservedAndEventDriven()) return 1;
+    std::puts("workspace_checkpoint_check: OK");
+    return 0;
+}
