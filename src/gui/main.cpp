@@ -1,8 +1,12 @@
 #include <QApplication>
+#include <QStatusBar>
 #include <QStringList>
 #include <QTimer>
+#include <string>
+#include <vector>
 
 #include "mainwindow.h"
+#include "midigenesis/shell/integration.h"
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
@@ -16,12 +20,14 @@ int main(int argc, char** argv) {
     // MG-327 migration flag: --workspace <folder> opens (or creates) a song workspace instead of the legacy document.
     const QStringList args = QApplication::arguments();
     if (const auto i = args.indexOf("--workspace"); i >= 0 && i + 1 < args.size()) opt.workspaceDir = args.at(i + 1);
-    // MG-393 migration flag: --shell=studio2 (or --shell studio2) opens the Studio 2.0 shell; classic is the default.
-    for (int i = 1; i < args.size(); ++i) {
-        if (args.at(i).startsWith(QStringLiteral("--shell="))) opt.shell = args.at(i).mid(8);
-        else if (args.at(i) == QStringLiteral("--shell") && i + 1 < args.size()) opt.shell = args.at(i + 1);
-    }
+    // MG-406: the shell. Studio 2.0 by default since the parity gate passed (docs/round3/ux/shell-parity.md);
+    // --shell=classic (or --shell classic) starts the classic studio; an unknown name starts the default and says so.
+    std::vector<std::string> rest;
+    for (int i = 1; i < args.size(); ++i) rest.push_back(args.at(i).toStdString());
+    const mg::shell::ShellChoice choice = mg::shell::chooseShell(rest);
+    opt.shell = QString::fromStdString(choice.shell);
     auto w = mg::gui::MainWindow::launch(opt, smokeTest);
+    if (choice.unknown && w) w->statusBar()->showMessage(QString::fromStdString(mg::shell::unknownShellMessage(choice)));
     if (smokeTest) QTimer::singleShot(200, &app, &QApplication::quit);
     return app.exec();
 }

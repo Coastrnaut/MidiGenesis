@@ -1,0 +1,13 @@
+﻿********* Start testing of TestShellParity *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestShellParity::initTestCase()
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QINFO  : TestShellParity::everyClassicCommandAndPanelIsReachable() parity: 87 objects (71 commands, 16 docks), 0 missing, 0 key differences
+PASS   : TestShellParity::everyClassicCommandAndPanelIsReachable()
+PASS   : TestShellParity::preferencesCarryOverBothWays()
+PASS   : TestShellParity::dockArrangementIsKeptPerShell()
+PASS   : TestShellParity::providerEntryPointsUseTheOneFactory()
+PASS   : TestShellParity::endToEndInStudio2()
+PASS   : TestShellParity::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 1854ms
+********* Finished testing of TestShellParity *********

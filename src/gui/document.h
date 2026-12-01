@@ -93,6 +93,9 @@ public:
     QString displayToken() const;
     // MG-397: the committed head token observed now, WITHOUT storing pending edits first (a read for status displays;
     // pending edits are not part of it). Legacy: the same as revisionToken().
+    // MG-406: displayToken() and committedRevisionToken() are the two non-flushing reads and answer different
+    // questions (what the view shows, including unsaved edits, versus the stored head); displayToken() is derived
+    // from committedRevisionToken(), so there is one source.
     QString committedRevisionToken() const;
     // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
     // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
@@ -245,6 +248,7 @@ public:
 signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
+    void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
     void backupStatusChanged();       // MG-348
 

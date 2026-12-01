@@ -4414,6 +4414,93 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
 - Informs: MG-401
 
+**S760** The Qt Company (2026). *QSplitter Class (Qt 6)*. Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qsplitter.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.).
+
+- Claim (Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)): Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.
+- Limitations / opposing findings: API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.
+- Alternatives: Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).
+- Test: tests/gui/test_responsive_layout.cpp (editSplitter)
+- Decision: MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.
+- Informs: MG-402
+
+**S761** Microsoft (2026). *Screen sizes and breakpoints for responsive design (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-13). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.).
+
+- Claim (Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)): Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.
+- Limitations / opposing findings: Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.
+- Alternatives: A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.
+- Test: tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)
+- Decision: MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.
+- Informs: MG-402
+
+**S762** Microsoft (2026). *Icons in Windows apps*. Microsoft Learn, Windows apps development guidance (page dated 2026-09-19). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.).
+
+- Claim (Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label): Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.
+- Limitations / opposing findings: Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.
+- Design hypothesis: Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.
+- Alternatives: Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).
+- Test: tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp
+- Decision: MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.
+- Informs: MG-403
+
+**S763** The Qt Company (2026). *QIconEngine Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qiconengine.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.).
+
+- Claim (Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)): A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.
+- Limitations / opposing findings: API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.
+- Alternatives: Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).
+- Test: tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)
+- Decision: MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).
+- Informs: MG-403
+
+**S764** SQLite project (2026). *UPSERT (SQLite SQL language)*. SQLite documentation, SQL As Understood By SQLite. No DOI; <https://www.sqlite.org/lang_upsert.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); sections 2 Description, 2.1 Examples, 3 Limitations and 4 History read.).
+
+- Claim (2 Description (ON CONFLICT DO UPDATE, excluded. qualifier, uniqueness constraints only); 3 Limitations (DO UPDATE uses ABORT); 4 History (3.24.0, 2018-06-04)): An INSERT with ON CONFLICT(target) DO UPDATE SET col = excluded.col updates the existing row when a uniqueness or primary-key constraint would fail; it applies to uniqueness constraints only, and any violation inside the update aborts the whole statement.
+- Limitations / opposing findings: Reference documentation; the project's own CHECK constraints (value at most 4096 bytes) still apply and abort the statement, which the service turns into an error.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: A single-row upsert keeps view saving cheap and idempotent and cannot touch the song history.
+- Alternatives: DELETE then INSERT (two statements); a view revision in the history (rejected: fills the history with view noise and changes the head).
+- Test: tests/core_standalone/shell_view_session_check.cpp; tests/gui/test_session_view_restore.cpp
+- Decision: MG-404: one view preference row per (scope, key) is written with a single UPSERT on the view_preferences primary key inside a write transaction; no revision, event or decision row is written.
+- Informs: MG-404
+
+**S765** Microsoft (2026). *Store and retrieve settings and other app data (Windows apps)*. Microsoft Learn, Windows apps development guidance (page dated 2026-04-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/data/store-and-retrieve-app-data>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); introduction (app data vs user data), Settings, Local app data and Versioning your app data read.).
+
+- Claim (Introduction (app data: runtime state, settings, preferences; user data: documents the user values); Settings (store user preferences and application state); Local app data; Versioning your app data): Runtime state and user preferences are app data, distinct from user data such as documents; app data should not hold anything the user would see as irreplaceable, and its format should carry a version so a later app can migrate or ignore it.
+- Limitations / opposing findings: Written for packaged apps and their ApplicationData API; the studio is unpackaged and uses QSettings and the workspace's view_preferences table instead; the guidance is applied by analogy.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping view state out of the song keeps the music revision unchanged by any view change and lets a damaged view be discarded safely.
+- Alternatives: Saving the view inside the song file or revision (rejected: changes the music revision and the history on every scroll).
+- Test: tests/core_standalone/shell_view_session_check.cpp (version, damaged text, no revision)
+- Decision: MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.
+- Informs: MG-404
+
+**S766** Microsoft (2018). *Positioning Objects on Multiple Display Monitors (Win32 apps)*. Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11). No DOI; <https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.).
+
+- Claim (Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area): A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.
+- Limitations / opposing findings: Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.
+- Alternatives: Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).
+- Test: tests/core_standalone/shell_aux_windows_check.cpp (placement table)
+- Decision: MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.
+- Informs: MG-405
+
+**S767** The Qt Company (2026). *QScreen Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qscreen.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.).
+
+- Claim (Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()): Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.
+- Limitations / opposing findings: On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Using available geometry keeps reopened windows clear of the task bar on every monitor.
+- Alternatives: Full screen geometry (a title strip could land under the task bar).
+- Test: tests/gui/test_aux_windows.cpp (placement on the offscreen screens)
+- Decision: MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.
+- Informs: MG-405
 ### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
 
 **S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
@@ -4910,6 +4997,27 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
 - Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
 - Informs: MG-355
+**S768** The Qt Company (2026). *QSettings Class (Qt 6)*. Qt 6 documentation, Qt Core module. No DOI; <https://doc.qt.io/qt-6/qsettings.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.).
+
+- Claim (Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)): Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.
+- Limitations / opposing findings: Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: One store with shared keys cannot drift between shells, and absent keys never break startup.
+- Alternatives: Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).
+- Test: tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)
+- Decision: MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.
+- Informs: MG-406
+
+**S769** The Qt Company (2026). *QMainWindow Class (Qt 6)*. Qt 6 documentation, Qt Widgets module. No DOI; <https://doc.qt.io/qt-6/qmainwindow.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.).
+
+- Claim (saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()): A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.
+- Limitations / opposing findings: The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Separate keys per panel set make switching shells in either direction harmless.
+- Alternatives: One shared key (Studio 2.0 would show consolidated classic docks or hide its own).
+- Test: tests/gui/test_shell_parity.cpp (arrangement per shell)
+- Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
+- Informs: MG-406
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5424,6 +5532,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-402 | S760, S761 |
+| MG-403 | S762, S763 |
+| MG-404 | S764, S765 |
+| MG-405 | S766, S767 |
 | MG-530 | S710, S711 |
 | MG-535 | S712 |
 | MG-536 | S713 |
@@ -5441,6 +5553,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-354 | S772, S773, S771 |
 | MG-355 | S774, S454 |
 | MG-356 | S459 |
+| MG-406 | S768, S769 |
 
 ## Excluded candidates (not counted)
 

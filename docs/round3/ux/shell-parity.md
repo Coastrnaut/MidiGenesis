@@ -1,0 +1,54 @@
+# Shell parity and default shell (MG-406)
+
+**Decision (2026-12-01): the parity gate passed; the studio starts in the Studio 2.0 shell.** The classic studio
+stays available: start it with `--shell=classic` (or `--shell classic`). `--shell=studio2` still works; an unknown
+value starts the default shell and the status bar names it. Windows built in code (tests, tools) stay classic unless
+they ask for Studio 2.0, so every classic test still tests the classic studio. The recorded outcome is
+`shell::kStudio2IsDefault` (include/midigenesis/shell/integration.h); `test_shell_parity` fails if it disagrees with
+the live comparison.
+
+## Evidence (automated, offscreen; not a usability study)
+
+CTest `test_shell_parity` builds a classic and a Studio 2.0 window on the same per-user settings and compares them:
+
+| Check | Result |
+|---|---|
+| Named commands of the classic menu bar found in a Studio 2.0 menu | 71 of 71 |
+| Key sequences differing (defaults, plus an override saved before start) | 0 |
+| Classic panels shown in Studio 2.0 (directly, or in the MG-399 merged dock and tab) | 16 of 16 |
+| Theme choice, reduced motion and key overrides carried classic to Studio 2.0 and back | pass |
+| Every settings key either shell wrote classified by the preference table | pass |
+| Dock arrangement kept per shell (neither overwrites the other; consolidated docks never come back) | pass |
+| Provider entry points from Studio 2.0 through the window's single provider factory (mock adapters; offline builds nothing) | 4 of 4 (`studio_compose_local`, `models_connection_test`, `provider_studio_check`, `composer_session`) |
+| End to end on a song workspace: compose offline, edit (one undo step), Arrange, Analyze, History, undo, reopen | pass |
+
+Summary line printed by the test: `parity: 87 objects (71 commands, 16 docks), 0 missing, 0 key differences`.
+Logs: `.autonomy/evidence/MG-406/`. Startup choices: CTest `core.shell_integration` (10 command lines);
+`studio.startup` (default shell) and `studio.startup_classic`.
+
+Found and fixed by the gate: a panel requested right after the window appeared could be folded away again by the
+pending MG-402 automatic fit; the area holding a requested panel is now kept open until the window has room again.
+
+## Preferences
+
+One per-user settings store for both shells (no copies):
+
+| Settings | Shared | Note |
+|---|---|---|
+| `keymap/` | yes | key overrides (MG-527 editor) |
+| `ui/` | yes | theme choice, reduced motion, follow playhead, text scale |
+| `midi/`, `export/` | yes | MIDI devices, export assistant |
+| `network/`, `consent/`, `studio/` | yes | network mode and endpoints, consent, provider and model choices |
+| `window/geometry` | yes | the same main window |
+| `window/state` | classic only | classic dock arrangement |
+| `window/studio2/state` | Studio 2.0 only | Studio 2.0 dock arrangement (beside its per-workspace layouts) |
+| `shell/`, `viewSession/` | Studio 2.0 only | workspace, level, layouts, folds, splitters, undocked windows, per-song views |
+
+Settings written by older builds keep working: a missing key means the default. Credentials are never part of these
+settings, and nothing here enters a song.
+
+## Limits
+
+- Reachability and key equality are checked automatically on the live windows; comfort and discoverability for people
+  are not measured (no participant study in scope).
+- Real-monitor and real-provider runs remain owner-pending as recorded by MG-402, MG-405 and the provider features.
