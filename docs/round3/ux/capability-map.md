@@ -91,6 +91,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
 | `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
 | `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
+| `actionStorageCleanup` | action | Tools > Storage and cleanup... | History | Both | Tools menu > Storage and cleanup; budget warning in the status bar after opening | 1 | MG-389: report, budget (warning only) and explicit, previewed removal of unwanted assistant candidates |
 | `actionSearchHistory` | action | Edit > Search history... (Ctrl+Alt+H) | History | Both | Edit menu or Ctrl+Alt+H; opens the history search dialog | 1 | MG-387: filters every retained version; reads only |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
@@ -191,6 +192,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mergeScope` | control | Merge dialog: Scope (whole song, active track, bar range) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeSource` | control | Merge dialog: Merge from (branch or named version) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeStatus` | control | Merge dialog: Status text (changes taken, conflicts left) | History | Both | Edit menu > Merge from branch | 0 | MG-385 |
+| `storageApplyBudget` | control | Storage dialog: Apply budget button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: person only |
+| `storageBudget` | control | Storage dialog: Storage budget in MiB | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 2048 MiB |
+| `storageCandidates` | control | Storage dialog: Assistant candidates with eligibility and reasons (checkable when removable) | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: rejected candidates marked; kept until removed here |
+| `storageDialog` | control | Storage dialog: Storage and cleanup dialog root | History | Both | Tools menu > Storage and cleanup | 1 | MG-389 |
+| `storageLevel` | control | Storage dialog: Budget level text (within budget, approaching, over) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389: warning only |
+| `storagePreview` | control | Storage dialog: Preview removal button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: reads only |
+| `storageRemove` | control | Storage dialog: Remove previewed button (confirmation) | History | Both | Tools menu > Storage and cleanup | 2 | MG-389: exactly the previewed plan; cannot be undone |
+| `storageReport` | control | Storage dialog: What the history stores (kinds, versions, candidates, shared content, growth) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageStatus` | control | Storage dialog: Status text | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageWarnPercent` | control | Storage dialog: Warn from this percentage of the budget | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 80 |
 | `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
 | `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
 | `instrumentPreviewDock` | dock | Bottom dock 'Instrument preview' | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |

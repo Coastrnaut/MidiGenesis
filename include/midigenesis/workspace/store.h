@@ -442,6 +442,24 @@ public:
     virtual Status updateSession(const WorkspaceSessionRecord& s) = 0;
     virtual Status updateTask(const TaskRecord& t) = 0;
     virtual Status insertTaskDependency(const TaskDependencyRow& d) = 0;
+    // MG-389 explicit cleanup (called only by WorkspaceService::cleanupCandidates, which checks eligibility first and
+    // records the cleanup). Each refuses with ws.store.constraint while anything still references the row: a branch used
+    // by sessions or checkpoints; a revision that is another revision's parent, another branch's head or fork point, or
+    // named by a decision, task, candidate row or checkpoint (its parent links are removed and its own branch's pointers
+    // cleared with it, so the caller removes that branch next); a blob referenced by any
+    // row. Stores without these operations report ws.store.not_supported (default).
+    virtual Status deleteBranch(const BranchId& id) {
+        (void)id;
+        return Status::fail("ws.store.not_supported", "this store cannot remove branches");
+    }
+    virtual Status deleteRevision(const RevisionId& id) {
+        (void)id;
+        return Status::fail("ws.store.not_supported", "this store cannot remove versions");
+    }
+    virtual Status deleteBlob(const std::string& hash) {
+        (void)hash;
+        return Status::fail("ws.store.not_supported", "this store cannot remove content");
+    }
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

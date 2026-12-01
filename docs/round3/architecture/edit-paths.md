@@ -35,6 +35,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | workspace | New workspace (midigenesis_ws create and import) | src/cli_ws/ws_cli.cpp | WorkspaceService::create | create | user |
 | merge | Acceptance of a staged candidate promotion (MG-388; candidate as second parent, promote decision) | src/workspace/document_bridge.cpp | DocumentBridge::promote | commit | user |
 | branch | Candidate promotion to a named alternative (MG-388; branch, name, promote decision and record in one save) | src/workspace/service.cpp | promoteCandidate | promoteCandidate | user |
+| branch | Explicit cleanup of unreferenced assistant candidates (MG-389; previewed plan, confirmation code, one save, history.cleanup record) | src/workspace/service.cpp | cleanupCandidates | cleanupCandidates | user |
 | any | Serialized execution of the above on the writer thread | src/workspace/writer_queue.cpp | WriterQueue::enqueue | commit | as submitted |
 
 Not edit paths: the MG-382 branch switch (StudioDocument::switchBranch, resolveSwitchTarget) writes nothing itself; it

@@ -178,6 +178,8 @@ struct PromotionResult {
     std::string candidateHash;
 };
 
+struct CleanupPlan;  // MG-389, storage_budget.h
+
 struct CheckpointInfo {
     CheckpointRecord record;
     std::optional<std::string> draft;
@@ -259,6 +261,12 @@ public:
     // ws.service.revision, ws.promote.candidate, ws.promote.hash, ws.promote.record, ws.service.name, ws.version.name,
     // ws.version.exists, ws.blob.*, ws.envelope.*, ws.store.*. Any error stores nothing.
     Result<PromotionResult> promoteCandidate(const PromotionRequest& request, const Actor& caller);
+
+    // MG-389 explicit cleanup: removes exactly the plan previewCleanup (storage_budget.h) computes for `revisions` - their
+    // draft branches, versions and the content only they use - when its code equals `code`, and appends one
+    // history.cleanup record, all in one transaction. Returns the removed plan. Errors: ws.service.read_only,
+    // ws.service.not_permitted, ws.cleanup.empty, ws.cleanup.ineligible, ws.cleanup.changed, ws.store.*.
+    Result<CleanupPlan> cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller);
 
     WorkspaceStore& store() { return *store_; }
 

@@ -825,6 +825,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_studio_history_search PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-388: the promotion test starts the studio window (Edit > Promote candidate).
     set_tests_properties(test_studio_promotion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-389: the storage test starts the studio window (Tools > Storage and cleanup).
+    set_tests_properties(test_studio_storage PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

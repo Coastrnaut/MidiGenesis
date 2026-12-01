@@ -49,6 +49,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
 #include "history_search_dialog.h"
+#include "storage_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
@@ -106,6 +107,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         }
         if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
             statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
+        if (st) {  // MG-389: a warning only; nothing is ever removed automatically
+            const QString warning = storageWarningText(doc_);
+            if (!warning.isEmpty()) statusBar()->showMessage(warning);
+        }
         updateSaveBadge();
         if (st) startBackups();  // MG-348
     }
@@ -704,6 +709,15 @@ void MainWindow::buildMenus() {
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
     });
     // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
+    // MG-389: what the history stores, the storage budget and explicit removal of unwanted assistant candidates.
+    act(tools, tr("&Storage and cleanup..."), "actionStorageCleanup", QKeySequence(), [this] {
+        if (!doc_->attached()) {
+            statusBar()->showMessage(tr("Storage information needs a song workspace."));
+            return;
+        }
+        StorageDialog dlg(doc_, this);
+        dlg.exec();
+    });
     act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
         if (!palette_) palette_ = new CommandPalette(this);
         palette_->open();

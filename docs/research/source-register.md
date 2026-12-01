@@ -4984,6 +4984,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-388: an assistant's candidate stays on its own draft branch; the person promotes it either to a named alternative (a new branch head at the very candidate version) or as a staged three-way patch against the target from the common ancestor; the target changes only on the person's acceptance, with the candidate as merge parent.
 - Informs: MG-388
 
+**S802** SQLite project (living document). *SQLite: VACUUM*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-389 research); Description, VACUUM with an INTO clause and How VACUUM works read.).
+
+- Claim (Section 2 Description; Section 2.1 VACUUM with an INTO clause; Section 3 How VACUUM works): Deleting content usually does not shrink the database file: freed pages are kept for reuse unless auto_vacuum is enabled; VACUUM rebuilds the database into minimal space, and VACUUM INTO writes a vacuumed copy to a new file without changing the original.
+- Limitations / opposing findings: Engine documentation; says nothing about which data an application may delete.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Reporting removed content rather than file size keeps the space figures honest.
+- Alternatives: Run VACUUM after every cleanup (rejected: long exclusive rebuild of the live file); claim the file shrank (rejected: false).
+- Test: core.workspace_storage_budget_standalone; test_studio_storage
+- Decision: MG-389: the storage report states freed bytes as the removed content items, not as a smaller file; no automatic VACUUM after cleanup (backups already use VACUUM INTO).
+- Informs: MG-389
+
+**S803** Git project (living document). *git-gc: cleanup unnecessary files and optimize the local repository*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-gc>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-389 research); DESCRIPTION, NOTES and CONFIGURATION (gc.pruneExpire) read.).
+
+- Claim (DESCRIPTION; NOTES; CONFIGURATION gc.pruneExpire): Housekeeping compresses revisions and removes only unreachable objects; anything referenced from branches, tags, the index, remote-tracking branches or reflogs is kept, and a grace period (default two weeks) protects recently created unreachable objects.
+- Limitations / opposing findings: Git prunes unreachable objects automatically after a grace period; MidiGenesis deliberately never deletes automatically (section 5), so only the reachability rule is adopted.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Removing only unreferenced candidates, explicitly, cannot lose accepted history.
+- Alternatives: Automatic expiry after a grace period (rejected: no silent deletion of unique history); hiding candidates instead of removing them (rejected: frees no space).
+- Test: core.workspace_storage_budget_standalone (ineligibility reasons, exact preview)
+- Decision: MG-389: cleanup offers only assistant candidates that no version, branch, decision, name, checkpoint or kept content references, and removes them only on the person's confirmation of an exact preview.
+- Informs: MG-389
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5145,6 +5167,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-387 | S800 |
 | MG-388 | S801 |
+| MG-389 | S802, S803 |
 
 ## Excluded candidates (not counted)
 

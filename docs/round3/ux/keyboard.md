@@ -44,6 +44,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
+| `actionStorageCleanup` | Tools > Storage and cleanup... | window | none | Alt+T, S |
 | `actionCommandPalette` | Tools > Command palette... | window | Ctrl+K | Ctrl+K or Alt+T, P |
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
