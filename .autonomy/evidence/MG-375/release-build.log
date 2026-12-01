@@ -1,0 +1,22 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target full_song_core_check
+  full_song_check.cpp
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\full_song_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\parallel_roles_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\durable_critique_core_check.exe

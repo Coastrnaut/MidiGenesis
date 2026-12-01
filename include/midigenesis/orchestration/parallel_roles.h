@@ -137,6 +137,9 @@ struct BatchReport {
 
 struct ParallelOptions {
     int workers = kDefaultParallelWorkers;
+    // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
+    // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
+    bool storeJobCandidates = true;
 };
 
 // Errors before any work: orch.parallel.workers, orch.parallel.duplicate, orch.parallel.unknown_key,

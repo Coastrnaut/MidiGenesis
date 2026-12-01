@@ -4571,6 +4571,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.
 - Informs: MG-374
 
+**S745** Anthropic (engineering blog) (2025). *Writing effective tools for agents - with agents*. anthropic.com engineering. No DOI; <https://www.anthropic.com/engineering/writing-tools-for-agents>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-375 research))
+
+- Claim (How to write tools: Running an evaluation; Principles: Choosing the right tools for agents; Optimizing tool responses for token efficiency): Tools should be evaluated programmatically on realistic multi-step tasks with verifiable outcomes, tracking accuracy, runtime, number of tool calls, token consumption and tool errors; too many or overlapping tools can distract agents, so fewer consolidated tools and token-efficient responses are recommended.
+- Method: Practitioner guidance from a model provider (engineering article).
+- Limitations / opposing findings: Vendor guidance without published experimental data for music tasks; MidiGenesis measures only scripted mocks here, so no claim about real model accuracy follows.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A harness that runs the same full-song study as plan-only and curated tool-use variants and reports symbolic metrics, repair turns, calls, tool calls, tokens and cost makes the benefit of tool use measurable before it is assumed.
+- Alternatives: Enable tools by default (rejected: unmeasured token cost and selection risk); offer the full registry (rejected: owner amendment caps a role at 20 curated tools).
+- Test: tests/core_standalone/full_song_check.cpp checkMockVariants (plan-only vs tool-use comparison).
+- Decision: MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.
+- Informs: MG-375
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -4604,6 +4616,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-372 | S740, S741, S742 |
 | MG-373 | S743 |
 | MG-374 | S744 |
+| MG-375 | S745 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

@@ -10093,6 +10093,31 @@
       "informs": [
         "MG-374"
       ]
+    },
+    {
+      "id": "S745",
+      "category": "orchestration",
+      "title": "Writing effective tools for agents - with agents",
+      "authors": "Anthropic (engineering blog)",
+      "year": "2025",
+      "venue": "anthropic.com engineering",
+      "doi": "none",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-375 research)",
+      "claim": "Tools should be evaluated programmatically on realistic multi-step tasks with verifiable outcomes, tracking accuracy, runtime, number of tool calls, token consumption and tool errors; too many or overlapping tools can distract agents, so fewer consolidated tools and token-efficient responses are recommended.",
+      "locator": "How to write tools: Running an evaluation; Principles: Choosing the right tools for agents; Optimizing tool responses for token efficiency",
+      "method": "Practitioner guidance from a model provider (engineering article).",
+      "limitations": "Vendor guidance without published experimental data for music tasks; MidiGenesis measures only scripted mocks here, so no claim about real model accuracy follows.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A harness that runs the same full-song study as plan-only and curated tool-use variants and reports symbolic metrics, repair turns, calls, tool calls, tokens and cost makes the benefit of tool use measurable before it is assumed.",
+      "alternatives": "Enable tools by default (rejected: unmeasured token cost and selection risk); offer the full registry (rejected: owner amendment caps a role at 20 curated tools).",
+      "test": "tests/core_standalone/full_song_check.cpp checkMockVariants (plan-only vs tool-use comparison).",
+      "decision": "MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.",
+      "informs": [
+        "MG-375"
+      ]
     }
   ],
   "feature_map": {
@@ -12150,6 +12175,11 @@
     "MG-374": {
       "sources": [
         "S744"
+      ]
+    },
+    "MG-375": {
+      "sources": [
+        "S745"
       ]
     }
   },

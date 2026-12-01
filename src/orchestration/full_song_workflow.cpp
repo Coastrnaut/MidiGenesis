@@ -1,0 +1,464 @@
+// Full song workflow (MG-375). Contract: specs/375-mg-375-full-song-workflow/contracts/full-song.md.
+#include "midigenesis/orchestration/full_song_workflow.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cctype>
+#include <cmath>
+#include <utility>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/orchestration/durable_critique.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+
+namespace mg::orch {
+
+namespace ai = mg::ai;
+
+std::string_view workflowVariantName(WorkflowVariant v) {
+    switch (v) {
+        case WorkflowVariant::Offline: return "offline";
+        case WorkflowVariant::PlanOnly: return "plan_only";
+        case WorkflowVariant::ToolUse: return "tool_use";
+    }
+    return "offline";
+}
+
+gen::ComposeRequest referenceStudyRequest() {
+    gen::ComposeRequest req;
+    req.title = "Five-minute seven-track study";
+    req.preset = "progressive_trance";
+    req.tempo = 128;
+    req.key = KeySignature{2, "minor"};
+    req.seed = 2026;
+    req.roles = {TrackRole::Drums, TrackRole::Bass, TrackRole::Piano, TrackRole::Lead, TrackRole::Strings, TrackRole::Pad, TrackRole::Arpeggio};
+    return req;
+}
+
+Result<Composition> offlineReference() { return gen::composeSong(referenceStudyRequest()); }
+
+Composition studySkeleton(const Composition& reference) {
+    Composition c = reference;
+    for (auto& t : c.tracks) t.notes.clear();
+    return c;
+}
+
+namespace {
+
+TaskKind kindOf(TrackRole r) {
+    switch (r) {
+        case TrackRole::Drums: return TaskKind::Rhythm;
+        case TrackRole::Bass: return TaskKind::Bass;
+        case TrackRole::Piano: return TaskKind::Harmony;
+        case TrackRole::Lead: return TaskKind::Motif;
+        default: return TaskKind::Orchestration;
+    }
+}
+
+std::string keyName(const std::string& track) {
+    std::string out;
+    for (char c : track) {
+        const unsigned char u = static_cast<unsigned char>(c);
+        out.push_back(std::isalnum(u) ? static_cast<char>(std::tolower(u)) : '_');
+    }
+    return out.empty() ? std::string("track") : out;
+}
+
+const Track* trackNamed(const Composition& c, const std::string& name) {
+    for (const auto& t : c.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+std::string sectionLabel(const Section& s, int index) {
+    std::string l = s.label.empty() ? "section" + std::to_string(index + 1) : s.label;
+    if (l.size() > 64) l.resize(64);
+    return l;
+}
+
+}  // namespace
+
+std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars) {
+    std::vector<StudyWindow> out;
+    if (windowBars < 1) return out;
+    // Piano windows first: the other kinds depend on them in the plan.
+    std::vector<const Track*> order;
+    for (const auto& t : reference.tracks)
+        if (t.role == TrackRole::Piano) order.push_back(&t);
+    for (const auto& t : reference.tracks)
+        if (t.role != TrackRole::Piano) order.push_back(&t);
+    for (const Track* t : order) {
+        int index = 0;
+        for (std::size_t s = 0; s < reference.sections.size(); ++s) {
+            const Section& sec = reference.sections[s];
+            for (int from = sec.startBar + 1; from <= sec.startBar + sec.bars; from += windowBars) {
+                StudyWindow w;
+                w.track = t->name;
+                w.kind = kindOf(t->role);
+                w.role = std::string(roleForTaskKind(w.kind));
+                w.section = static_cast<int>(s);
+                w.index = index++;
+                w.fromBar = from;
+                w.toBar = std::min(from + windowBars - 1, sec.startBar + sec.bars);
+                w.key = keyName(t->name) + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
+                out.push_back(std::move(w));
+            }
+        }
+    }
+    return out;
+}
+
+Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows) {
+    TaskGraph g;
+    std::map<std::pair<int, int>, std::string> pianoByBars;
+    for (const auto& w : windows)
+        if (w.kind == TaskKind::Harmony) pianoByBars[{w.fromBar, w.toBar}] = w.key;
+    for (const auto& w : windows) {
+        PlannedTask t;
+        t.key = w.key;
+        t.kind = w.kind;
+        t.region = TaskRegion::section("w" + std::to_string(w.section + 1), w.fromBar, w.toBar);
+        t.role = w.role;
+        if (w.kind == TaskKind::Bass || w.kind == TaskKind::Rhythm || w.kind == TaskKind::Orchestration) {
+            auto it = pianoByBars.find({w.fromBar, w.toBar});
+            if (it != pianoByBars.end()) t.prerequisites.push_back(it->second);
+        }
+        if (auto s = g.addTask(std::move(t)); !s.ok()) return s.error();
+    }
+    return g;
+}
+
+NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped) {
+    NotePatch p;
+    const Track* t = trackNamed(reference, w.track);
+    if (!t || w.section < 0 || w.section >= static_cast<int>(reference.sections.size())) return p;
+    const Section& sec = reference.sections[static_cast<std::size_t>(w.section)];
+    const Tick from = reference.timeMap.barToTick(w.fromBar - 1);
+    const Tick to = reference.timeMap.barToTick(w.toBar);
+    const Tick sectionEnd = reference.timeMap.barToTick(sec.startBar + sec.bars);
+    for (const auto& n : t->notes) {
+        if (n.start < from || n.start >= to) continue;
+        Tick dur = n.duration;
+        if (n.start + dur > sectionEnd) {
+            dur = sectionEnd - n.start;
+            if (clipped) ++*clipped;
+        }
+        p.add.push_back(NoteAdd{w.track, n.pitch, n.start, dur, n.velocity});
+    }
+    return p;
+}
+
+IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
+    int last = w.toBar;
+    if (w.section >= 0 && w.section < static_cast<int>(reference.sections.size())) {
+        const Section& sec = reference.sections[static_cast<std::size_t>(w.section)];
+        for (const auto& a : windowPatch(reference, w).add) {
+            const int bar = reference.timeMap.tickToBar(std::max<Tick>(a.start, a.start + a.duration - 1)).bar + 1;
+            last = std::max(last, bar);
+        }
+        last = std::min(last, sec.startBar + sec.bars);
+    }
+    return IngestScope::bars(w.role, w.fromBar, last, {w.track});
+}
+
+std::string windowRequestText(const StudyWindow& w, int repair, const std::vector<std::string>& issues) {
+    Json j = Json::object();
+    j["task"] = w.key;
+    j["track"] = w.track;
+    j["role"] = w.role;
+    j["section"] = w.section;
+    j["from_bar"] = w.fromBar;
+    j["to_bar"] = w.toBar;
+    j["instruction"] = "Return one mg.role.result/1 document adding this track's notes for these bars only.";
+    if (repair > 0) {
+        j["repair"] = repair;
+        Json is = Json::array();
+        for (const auto& i : issues) is.push(Json(i));
+        j["issues"] = is;
+    }
+    return j.dump();
+}
+
+Json FullSongReport::toJson() const {
+    Json j = Json::object();
+    j["schema"] = "mg.fullsong.report/1";
+    j["variant"] = std::string(workflowVariantName(variant));
+    j["mock"] = mock;
+    if (mock) j["mock_statement"] = kMockStatement;
+    j["real_run"] = realRun;
+    Json st = Json::array();
+    for (const auto& s : stages) {
+        Json o = Json::object();
+        o["name"] = s.name;
+        o["jobs"] = static_cast<std::int64_t>(s.jobs);
+        o["merged"] = static_cast<std::int64_t>(s.merged);
+        o["conflicts"] = static_cast<std::int64_t>(s.conflicts);
+        o["quarantined"] = static_cast<std::int64_t>(s.quarantined);
+        o["failed"] = static_cast<std::int64_t>(s.failed);
+        o["budget_exhausted"] = static_cast<std::int64_t>(s.budgetExhausted);
+        o["cancelled"] = static_cast<std::int64_t>(s.cancelled);
+        o["analysis"] = static_cast<std::int64_t>(s.analysis);
+        o["draft_branch"] = s.draftBranch;
+        o["draft_hash"] = s.draftHash;
+        st.push(o);
+    }
+    j["stages"] = st;
+    Json fin = Json::object();
+    fin["branch"] = finalBranch;
+    fin["revision"] = finalRevision;
+    fin["hash"] = finalHash;
+    j["final"] = fin;
+    j["critique_stop"] = critiqueStop;
+    j["tracks"] = static_cast<std::int64_t>(tracks);
+    j["bars"] = bars;
+    j["seconds"] = seconds;
+    Json sb = Json::array();
+    for (int b : sectionBars) sb.push(Json(b));
+    j["section_bars"] = sb;
+    j["notes"] = static_cast<std::int64_t>(notes);
+    j["notes_outside_section"] = static_cast<std::int64_t>(notesOutsideSection);
+    j["clipped_notes"] = static_cast<std::int64_t>(clippedNotes);
+    j["calls"] = calls;
+    j["tool_calls"] = toolCalls;
+    j["repair_turns"] = repairTurns;
+    j["tokens"] = tokens;
+    j["cost_estimate_micros"] = costEstimateMicros;
+    j["cost_basis"] = kCostBasis;
+    Json m = Json::object();
+    for (const auto& [k, v] : metrics) m[k] = v;
+    j["metrics"] = m;
+    j["basis"] = kMeasurementBasis;
+    return j;
+}
+
+Json compareReports(const FullSongReport& a, const FullSongReport& b) {
+    Json j = Json::object();
+    j["schema"] = "mg.fullsong.compare/1";
+    j["a"] = std::string(workflowVariantName(a.variant));
+    j["b"] = std::string(workflowVariantName(b.variant));
+    j["mock"] = a.mock || b.mock;
+    if (a.mock || b.mock) j["mock_statement"] = kMockStatement;
+    j["real_run"] = kRealRunStatus;
+    Json deltas = Json::object();
+    for (const auto& [k, va] : a.metrics) {
+        auto it = b.metrics.find(k);
+        if (it != b.metrics.end()) deltas[k] = it->second - va;
+    }
+    j["metric_deltas"] = deltas;
+    j["metrics_compared"] = static_cast<std::int64_t>(deltas.size());
+    j["calls_delta"] = b.calls - a.calls;
+    j["tool_calls_delta"] = b.toolCalls - a.toolCalls;
+    j["repair_turns_delta"] = b.repairTurns - a.repairTurns;
+    j["tokens_delta"] = b.tokens - a.tokens;
+    j["cost_estimate_micros_delta"] = b.costEstimateMicros - a.costEstimateMicros;
+    j["cost_basis"] = kCostBasis;
+    j["final_hash_equal"] = a.finalHash == b.finalHash;
+    j["basis"] = kMeasurementBasis;
+    return j;
+}
+
+namespace {
+
+struct Stage {
+    const char* name;
+    std::vector<TaskKind> kinds;
+};
+
+void tally(StageReport& sr, const BatchReport& br) {
+    for (const auto& j : br.jobs) {
+        ++sr.jobs;
+        switch (j.outcome) {
+            case JobOutcome::Merged: ++sr.merged; break;
+            case JobOutcome::Conflict: ++sr.conflicts; break;
+            case JobOutcome::Quarantined: ++sr.quarantined; break;
+            case JobOutcome::Failed: ++sr.failed; break;
+            case JobOutcome::BudgetExhausted: ++sr.budgetExhausted; break;
+            case JobOutcome::Cancelled: ++sr.cancelled; break;
+            case JobOutcome::Analysis: ++sr.analysis; break;
+        }
+    }
+}
+
+}  // namespace
+
+Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
+    using R = Result<FullSongReport>;
+    if (options.workers < 1 || options.workers > kMaxParallelWorkers || options.maxRepairs < 0 || options.maxRepairs > kMaxWorkflowRepairs ||
+        options.critiqueRounds < 0 || options.critiqueRounds > kMaxWorkflowCritiqueRounds || options.maxOutputTokens < 1 ||
+        options.inputTokenEstimate < 0)
+        return R::fail("orch.fullsong.options", "workers 1..16, repairs 0..4, critique rounds 0..3, positive token limits");
+    if (options.variant != WorkflowVariant::Offline && !options.providers)
+        return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
+    auto ref = offlineReference();
+    if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
+    const Composition reference = std::move(ref).take();
+    const std::vector<StudyWindow> windows = studyWindows(reference);
+    auto plan = studyPlan(windows);
+    if (!plan.ok()) return plan.error();
+    ws::IdGenerator& ids = ws::processIdGenerator();
+
+    FullSongReport report;
+    report.variant = options.variant;
+    report.mock = options.variant != WorkflowVariant::Offline && options.providersAreMocks;
+
+    // ---- plan: the skeleton draft (never main) ----
+    auto mainHead = service.snapshot("main");
+    if (!mainHead.ok()) return mainHead.error();
+    auto skeletonEnv = ws::envelopeFromScore(studySkeleton(reference), mainHead.value().envelope.constraints);
+    if (!skeletonEnv.ok()) return skeletonEnv.error();
+    auto skeleton = ws::saveCandidate(service, mainHead.value(), "song/plan", skeletonEnv.value(), "lead_composer", "five-minute study: plan skeleton");
+    if (!skeleton.ok()) return skeleton.error();
+    StageReport planStage;
+    planStage.name = "plan";
+    planStage.draftBranch = skeleton.value().branch;
+    planStage.draftHash = skeleton.value().hash;
+    report.stages.push_back(planStage);
+    auto base = service.snapshot(skeleton.value().branch);
+    if (!base.ok()) return base.error();
+
+    SharedBudget budget(options.budget);
+    std::atomic<std::int64_t> toolCalls{0}, repairs{0};
+    int clipped = 0;
+    for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
+    report.clippedNotes = static_cast<std::size_t>(clipped);
+
+    const std::vector<Stage> stages{{"foundation", {TaskKind::Harmony, TaskKind::Motif}},
+                                    {"rhythm", {TaskKind::Bass, TaskKind::Rhythm}},
+                                    {"orchestration", {TaskKind::Orchestration}}};
+    for (const auto& stage : stages) {
+        StageReport sr;
+        sr.name = stage.name;
+        for (int parity = 0; parity < 2; ++parity) {
+            std::vector<RoleJob> jobs;
+            for (const auto& w : windows) {
+                if (w.index % 2 != parity || std::find(stage.kinds.begin(), stage.kinds.end(), w.kind) == stage.kinds.end()) continue;
+                RoleJob job;
+                job.key = w.key;
+                job.task = ids.next<ws::IdKind::Task>().take();
+                job.role = w.role;
+                job.kind = JobKind::Generation;
+                job.scope = windowScope(reference, w);
+                job.mock = report.mock;
+                if (options.variant == WorkflowVariant::Offline) {
+                    job.providerProfile = "offline";
+                    job.model = "native";
+                    job.work = [&reference, w](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
+                        return roleResultDocument("native engine window", {}, windowPatch(reference, w));
+                    };
+                } else {
+                    job.providerProfile = report.mock ? "mock" : "provider";
+                    job.model = report.mock ? "scripted-mock" : "provider";
+                    const IngestScope scope = job.scope;
+                    job.work = [&options, &toolCalls, &repairs, w, scope](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        std::unique_ptr<ai::ModelProvider> provider = options.providers();
+                        if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
+                        SharedBudgetProvider guarded(*provider, shared, options.inputTokenEstimate);
+                        std::vector<std::string> issues;
+                        Json last;
+                        for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {
+                            if (attempt > 0) ++repairs;
+                            ai::StructuredRequest req;
+                            req.maxTokens = options.maxOutputTokens;
+                            req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
+                            std::string text;
+                            if (options.variant == WorkflowVariant::PlanOnly) {
+                                auto r = guarded.send(req);
+                                if (!r.ok) return Error{r.failure.code, "the provider request failed"};
+                                text = r.text;
+                            } else {
+                                const auto tools = critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
+                                auto lr = ai::runToolLoop(guarded, req, tools);
+                                toolCalls += lr.toolCallsExecuted;
+                                if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
+                                text = lr.text;
+                            }
+                            auto doc = Json::parse(text);
+                            if (!doc.ok()) {
+                                issues = {"ingest.json"};
+                                continue;
+                            }
+                            last = doc.value();
+                            const IngestResult check = ingestRoleResultJson(b.envelope.score, scope, last);
+                            if (check.ok()) return last;
+                            issues.clear();
+                            for (const auto& i : check.issues) issues.push_back(i.code);
+                        }
+                        if (last.isObject()) return last;  // still invalid: the batch quarantines it and reports it
+                        return Error{"ingest.json", "no parsable answer after the repairs"};
+                    };
+                }
+                jobs.push_back(std::move(job));
+            }
+            if (jobs.empty()) continue;
+            ParallelOptions po;
+            po.workers = options.workers;
+            po.storeJobCandidates = false;  // the merged draft is the stage's durable result
+            auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
+            if (!br.ok()) return br.error();
+            tally(sr, br.value());
+            if (br.value().mergedBranch) {
+                auto next = service.snapshot(*br.value().mergedBranch);
+                if (!next.ok()) return next.error();
+                base = std::move(next);
+            }
+        }
+        sr.draftBranch = base.value().branch.name;
+        sr.draftHash = base.value().revision.envelopeHash;
+        report.stages.push_back(sr);
+    }
+
+    // ---- final draft and review ----
+    const ws::Snapshot finalDraft = base.value();
+    report.finalBranch = finalDraft.branch.name;
+    report.finalRevision = finalDraft.revision.id.str();
+    report.finalHash = finalDraft.revision.envelopeHash;
+    if (options.critiqueRounds > 0) {
+        CritiqueLoopConfig cc;
+        cc.loop = "study-review";
+        cc.task = ids.next<ws::IdKind::Task>().take();
+        cc.base = finalDraft;
+        cc.options.maxRounds = options.critiqueRounds;
+        cc.options.patience = 1;
+        cc.options.margin = 0.0;
+        cc.options.seed = 1;
+        auto cr = DurableCritiqueLoop(service).run(cc);
+        if (!cr.ok()) return cr.error();
+        report.critiqueStop = cr.value().stop ? cr.value().stop->stop : std::string("unfinished");
+        StageReport rv;
+        rv.name = "review";
+        rv.jobs = cr.value().rounds.size();
+        for (const auto& r : cr.value().rounds) rv.merged += r.kept ? 1 : 0;
+        report.stages.push_back(rv);
+    }
+
+    const Composition& c = finalDraft.envelope.score;
+    report.tracks = c.tracks.size();
+    report.bars = c.totalBars();
+    report.seconds = c.timeMap.tickToSeconds(c.timeMap.barToTick(report.bars));
+    for (const auto& s : c.sections) report.sectionBars.push_back(s.bars);
+    for (const auto& t : c.tracks) {
+        for (const auto& n : t.notes) {
+            ++report.notes;
+            for (const auto& s : c.sections) {
+                const Tick from = c.timeMap.barToTick(s.startBar), to = c.timeMap.barToTick(s.startBar + s.bars);
+                if (n.start >= from && n.start < to) {
+                    if (n.start + n.duration > to) ++report.notesOutsideSection;
+                    break;
+                }
+            }
+        }
+    }
+    for (const auto& v : analysis::computeSymbolicMetrics(c))
+        if (!v.unknown && std::isfinite(v.value)) report.metrics[v.id] = v.value;
+    const SharedBudgetUsage u = budget.usage();
+    report.calls = u.calls;
+    report.tokens = u.tokens + u.reservedTokens;
+    report.costEstimateMicros = report.tokens;  // illustrative: 1 micro-unit per token
+    report.toolCalls = toolCalls.load();
+    report.repairTurns = repairs.load();
+    return report;
+}
+
+}  // namespace mg::orch

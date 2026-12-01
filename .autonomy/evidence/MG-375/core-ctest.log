@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc-core
+    Start 45: core.full_song_standalone
+    Start 43: core.parallel_roles_standalone
+1/2 Test #43: core.parallel_roles_standalone ...   Passed    6.35 sec
+2/2 Test #45: core.full_song_standalone ........   Passed  175.63 sec
+
+100% tests passed out of 2
+
+Total Test time (real) = 175.69 sec
