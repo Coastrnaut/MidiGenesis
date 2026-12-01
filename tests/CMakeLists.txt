@@ -480,6 +480,13 @@ target_link_libraries(streaming_core_check PRIVATE mg_core)
 mg_apply_flags(streaming_core_check)
 add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
 set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
+# MG-526: audio integration gate, Qt-free part (tempo-map oracle, actual render fingerprints, transport rules,
+# streaming, guided export, MIDI schedule and safe reset), every preset including core-only. Writes a temp folder.
+add_executable(audio_integration_check core_standalone/audio_integration_check.cpp)
+target_link_libraries(audio_integration_check PRIVATE mg_core)
+mg_apply_flags(audio_integration_check)
+add_test(NAME core.audio_integration COMMAND audio_integration_check)
+set_tests_properties(core.audio_integration PROPERTIES PASS_REGULAR_EXPRESSION "audio_integration_check: OK" TIMEOUT 300)
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
