@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+    Start 723: core.workspace_migration_safety_standalone
+1/2 Test #723: core.workspace_migration_safety_standalone ...   Passed    0.11 sec
+    Start 724: test_workspace_migration
+2/2 Test #724: test_workspace_migration .....................   Passed    2.75 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   3.00 sec

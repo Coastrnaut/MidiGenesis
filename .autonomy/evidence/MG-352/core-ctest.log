@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc-core
+    Start 373: core.workspace_restore_standalone
+    Start 374: core.workspace_backup_schedule_standalone
+    Start 375: core.workspace_backup_standalone
+    Start 376: core.workspace_migration_safety_standalone
+1/4 Test #373: core.workspace_restore_standalone ............   Passed    0.15 sec
+2/4 Test #376: core.workspace_migration_safety_standalone ...   Passed    0.05 sec
+3/4 Test #375: core.workspace_backup_standalone .............   Passed    0.11 sec
+4/4 Test #374: core.workspace_backup_schedule_standalone ....   Passed    0.57 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.67 sec
