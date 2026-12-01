@@ -2,6 +2,8 @@
 // provider, and only after the gate and the consent prompt.
 #include "provider_studio.h"
 
+#include "payload_inspector.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
@@ -196,12 +198,16 @@ void ProviderStudio::build() {
     retention_->setSpecialValueText(tr("Off"));
     shareTitle_ = named(new QCheckBox(tr("Share the title"), trBox), "studioShareTitle", tr("Share the composition title with the provider"));
     shareTracks_ = named(new QCheckBox(tr("Share track names"), trBox), "studioShareTracks", tr("Share track names with the provider"));
+    // MG-487: show the exact payload (after redaction) and approve it before each request; only that payload is sent.
+    inspectPayload_ = named(new QCheckBox(tr("Show the payload before sending"), trBox), "providerStudioInspectPayload",
+                            tr("Show the exact payload and approve it before each request"));
     deleteTranscripts_ = named(new QPushButton(tr("Delete all transcripts"), trBox), "studioDeleteTranscripts", tr("Delete all stored transcripts"));
     transcriptNote_ = named(new QLabel(trBox), "studioTranscriptNote", tr("Transcript storage note"));
     transcriptNote_->setWordWrap(true);
     trForm->addRow(tr("Keep transcripts"), retention_);
     trForm->addRow(shareTitle_);
     trForm->addRow(shareTracks_);
+    trForm->addRow(inspectPayload_);
     trForm->addRow(deleteTranscripts_);
     trForm->addRow(transcriptNote_);
     root->addWidget(trBox);
@@ -222,6 +228,7 @@ void ProviderStudio::build() {
     connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
     connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
     connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
+    connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
 }
 
@@ -357,7 +364,7 @@ void ProviderStudio::refresh() {
     }
     {
         QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
-            b8(retention_), b9(shareTitle_), b10(shareTracks_);
+            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_);
         priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
         inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
         outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
@@ -368,6 +375,7 @@ void ProviderStudio::refresh() {
         retention_->setValue(prefs_.transcriptRetentionDays);
         shareTitle_->setChecked(prefs_.shareTitle);
         shareTracks_->setChecked(prefs_.shareTrackNames);
+        inspectPayload_->setChecked(prefs_.inspectPayload);
     }
     cost_->setText(costText());
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
@@ -427,6 +435,12 @@ bool ProviderStudio::setTranscriptRetention(int days) {
 void ProviderStudio::setSharing(bool title, bool trackNames) {
     prefs_.shareTitle = title;
     prefs_.shareTrackNames = trackNames;
+    persist();
+    refresh();
+}
+
+void ProviderStudio::setInspectPayload(bool on) {
+    prefs_.inspectPayload = on;
     persist();
     refresh();
 }
@@ -583,12 +597,39 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         cfg.maxTokens = kCheckMaxTokens;
         o.local = cfg;
     }
+    // MG-487: with "Show the payload before sending", only the payload the musician approved can be transmitted.
+    std::shared_ptr<qt::PayloadApproval> approval;
+    if (prefs_.inspectPayload) {
+        approval = std::make_shared<qt::PayloadApproval>();
+        o.payloadApproval = approval;
+    }
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
         return Outcome::Gated;
     }
     qt::ProviderChain& chain = *built.value();
+    if (approval) {
+        // The check request carries no song data, so the sharing choices do not change this payload; they are still
+        // offered (and saved) so the musician sees what they govern.
+        const PayloadRenderer render = [&chain, &req](bool, bool) { return chain.previewPayload(req); };
+        const InspectorDecision d = inspector_ ? inspector_(render, prefs_.shareTitle, prefs_.shareTrackNames) : [&] {
+            PayloadInspectorDialog dlg(this);
+            dlg.setRenderer(render);
+            dlg.setSharing(prefs_.shareTitle, prefs_.shareTrackNames);
+            dlg.exec();
+            return InspectorDecision{dlg.sendChosen(), dlg.shareTitle(), dlg.shareTrackNames()};
+        }();
+        if (d.shareTitle != prefs_.shareTitle || d.shareTrackNames != prefs_.shareTrackNames) setSharing(d.shareTitle, d.shareTrackNames);
+        if (!d.send) {
+            setLastCheck(tr("Not sent: the payload was not approved."));
+            return Outcome::PayloadDeclined;
+        }
+        if (auto a = approval->approve(chain.previewPayload(req)); !a) {
+            setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(a.error().message)));
+            return Outcome::Gated;
+        }
+    }
     const mg::ai::StructuredResponse r = chain.send(req);
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();

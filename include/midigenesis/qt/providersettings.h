@@ -9,6 +9,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
@@ -60,6 +61,9 @@ struct ProviderSettings {
     // first key-file account, else the Credential Manager key). Never a key.
     QString keyFilePath;
     QString selectedAccount;
+    // MG-486: explicit consent policy for servers on this computer (default exempt, the MG-171 rule; "require" asks
+    // before contacting loopback endpoints too). Persisted as providers/consent/loopback.
+    mg::ai::LoopbackConsent loopbackConsent = mg::ai::LoopbackConsent::Exempt;
 };
 inline constexpr int kMaxKeyFilePathLength = 1024;
 // Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.
