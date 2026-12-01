@@ -216,6 +216,8 @@ them to be non-empty.
 | S604 | midiOutReset function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
 | S606 | Confirmations (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
 | S607 | Wizards (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S608 | Understanding SC 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-11-30 | MG-525 |
+| S609 | QAccessible Class (Qt 6) | official page | 2026-11-30 | MG-525 |
 
 ## URL equivalences
 

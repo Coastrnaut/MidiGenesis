@@ -33,6 +33,10 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |
+| `actionReturnToStart` | Transport > Return to start | window | Ctrl+Home | Ctrl+Home or Alt+N, T |
+| `actionPreviousBar` | Transport > Previous bar | window | [ | [ or Alt+N, V |
+| `actionNextBar` | Transport > Next bar | window | ] | ] or Alt+N, E |
+| `actionAnnouncePosition` | Transport > Announce position | window | Ctrl+Shift+Space | Ctrl+Shift+Space or Alt+N, O |
 | `actionRecordArm` | Transport > Record arm active track | window | none | Alt+N, A |
 | `actionRecord` | Transport > Record | window | Ctrl+Shift+R | Ctrl+Shift+R or Alt+N, R |
 | `actionPlayExternal` | Transport > Play on external MIDI device | window | none | Alt+N, X |

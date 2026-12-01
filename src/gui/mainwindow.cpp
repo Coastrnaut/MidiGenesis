@@ -87,6 +87,45 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
+Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
+    using transport::TransportOwner;
+    const Composition c = exporter::applyPreviewMix(doc_->comp(), mixer_->previewMix());
+    if (!qt::hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
+    if (transport_->isOwner(TransportOwner::Song) && !transport_->snapshot().stale) return okStatus();  // current material
+    if (midiOutput_->playing()) midiOutput_->stop();  // one sound source (MG-523)
+    const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
+    return transport_->claimAndLoad(transport::TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());
+}
+
+Status MainWindow::stepBar(int delta) {  // MG-525
+    auto st = loadSongPaused();
+    if (!st) {
+        statusBar()->showMessage(tr("Nothing to play: no unmuted track has notes"));
+        transportStatus_->refresh();
+        return st;
+    }
+    const Composition& c = doc_->comp();
+    const int bars = std::max(1, c.totalBars());
+    const int bar = std::clamp(transport_->musicalPosition().bar + delta, 0, bars - 1);
+    transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(bar)));  // keeps playing when it was playing
+    transportStatus_->refresh();
+    return okStatus();
+}
+
+void MainWindow::returnToStart() {  // MG-525
+    if (!loadSongPaused()) {
+        transportStatus_->refresh();
+        return;
+    }
+    transport_->seek(0.0);
+    transportStatus_->refresh();
+}
+
+void MainWindow::announcePosition() {  // MG-525: one announcement on demand; focus stays where it is
+    transportStatus_->announceNow();
+    statusBar()->showMessage(transportStatus_->text());
+}
+
 Status MainWindow::playExternal() {  // MG-523
     // One sound source (FR-007): the in-app transport stops before the external device plays.
     if (transport_->isPlaying()) transport_->stop();
@@ -268,6 +307,9 @@ void MainWindow::build() {
             }
             statusBar()->showMessage(midiInput_->statusText());
         });
+        // MG-525: an accessible transport status (never focusable; text is its spoken name; throttled announcements).
+        transportStatus_ = new TransportStatusLabel(transport_, doc_, [this] { return roll_->track(); }, this);
+        statusBar()->addPermanentWidget(transportStatus_);
         // MG-523: external MIDI output; opened only on an explicit choice; every stop sends the safe reset.
         midiOutput_ = new qt::MidiOutputService(opt_.midiOutputPortFactory ? opt_.midiOutputPortFactory() : qt::makeWinMmOutputPort(), this);
         connect(midiOutput_, &qt::MidiOutputService::stateChanged, this, [this] {
@@ -459,6 +501,11 @@ void MainWindow::buildMenus() {
     auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
     act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
     act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    // MG-525: keyboard transport (S608: status announced without moving focus). [ and ] stay typable in text fields.
+    act(transport, tr("Return to s&tart"), "actionReturnToStart", QKeySequence(Qt::CTRL | Qt::Key_Home), [this] { returnToStart(); });
+    act(transport, tr("Pre&vious bar"), "actionPreviousBar", QKeySequence(Qt::Key_BracketLeft), [this] { stepBar(-1); });
+    act(transport, tr("N&ext bar"), "actionNextBar", QKeySequence(Qt::Key_BracketRight), [this] { stepBar(1); });
+    act(transport, tr("Announce p&osition"), "actionAnnouncePosition", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space), [this] { announcePosition(); });
     transport->addSeparator();
     // MG-522: explicit record arm (the piano roll's active track) and Record start/stop (Ctrl+R is Regenerate).
     auto* arm = act(transport, tr("Record &arm active track"), "actionRecordArm", QKeySequence(), [this] {

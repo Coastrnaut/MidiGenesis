@@ -86,6 +86,11 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
 | `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
+| `actionReturnToStart` | action | Transport > Return to start (Ctrl+Home) | Global | Both | Transport menu or Ctrl+Home | 0 | MG-525 keyboard transport |
+| `actionPreviousBar` | action | Transport > Previous bar ([) | Global | Both | Transport menu or [ | 0 | MG-525: one bar back; keeps playing |
+| `actionNextBar` | action | Transport > Next bar (]) | Global | Both | Transport menu or ] | 0 | MG-525: one bar forward; keeps playing |
+| `actionAnnouncePosition` | action | Transport > Announce position (Ctrl+Shift+Space) | Global | Both | Transport menu or Ctrl+Shift+Space | 0 | MG-525: announces the status once without moving focus |
+| `transportStatus` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-525: state, bar and beat of total, track; never focusable; throttled announcements |
 | `actionRecordArm` | action | Transport > Record arm active track | Edit | Both | Transport menu > Record arm active track; command search | 2 | MG-522: explicit arm of the piano roll's active track; locked tracks refused |
 | `actionRecord` | action | Transport > Record (Ctrl+Shift+R) | Edit | Both | Transport menu > Record or Ctrl+Shift+R | 1 | MG-522: start/stop recording into the armed track; stop opens the recording review |
 | `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
