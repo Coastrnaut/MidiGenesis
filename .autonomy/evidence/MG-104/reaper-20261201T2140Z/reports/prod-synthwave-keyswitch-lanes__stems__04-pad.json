@@ -1,0 +1,90 @@
+{
+  "import_seconds": 0.218992,
+  "input": "prod-synthwave-keyswitch-lanes__stems__04-pad.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "intro",
+      "qn": 0,
+      "region": false,
+      "sec": 0
+    },
+    {
+      "name": "verse",
+      "qn": 16,
+      "region": false,
+      "sec": 9.6
+    },
+    {
+      "name": "chorus",
+      "qn": 48,
+      "region": false,
+      "sec": 28.8
+    },
+    {
+      "name": "outro",
+      "qn": 80,
+      "region": false,
+      "sec": 48
+    }
+  ],
+  "reaper_version": "7.86/x64",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0,
+      "bpm": 100,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0,
+      "sec": 0,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 1,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 96,
+          "is_midi": true,
+          "length_sec": 57.6,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 0,
+            "first_note_sec": 0,
+            "last_note_end_qn": 96,
+            "last_note_end_sec": 57.6,
+            "note_channels": [
+              2
+            ],
+            "notes": 49,
+            "other_channel_events": {},
+            "pitch_max": 71,
+            "pitch_min": 24,
+            "program_changes": [
+              {
+                "channel": 2,
+                "program": 89,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "-2": 1,
+              "3": 2,
+              "6": 4
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "pad",
+          "takes": 1
+        }
+      ],
+      "name": "pad"
+    }
+  ]
+}

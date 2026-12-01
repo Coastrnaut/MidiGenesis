@@ -26,3 +26,7 @@ Observed differences:
 
 Details and limits are in the MG-104 run README. This is not a listening check. The owner's Ableton Live 12 check
 (`daw-import-record.json`) is a separate item and is still pending.
+
+Update (2026-12-01): the owner decided "Fix both, versioned". The version 2 re-import
+(`.autonomy/evidence/MG-104/reaper-20261201T2140Z/`) shows stems named after their part and no shortened notes. See
+`smf-export-v2.md`.
