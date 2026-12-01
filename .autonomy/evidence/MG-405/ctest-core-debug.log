@@ -1,0 +1,35 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc-core
+      Start 371: core.shell_presentation
+      Start 372: core.shell_switcher
+      Start 373: core.shell_simple
+      Start 382: core.shell_icons
+      Start 374: core.shell_layout
+      Start 375: core.shell_transport
+      Start 376: core.shell_header
+      Start 377: core.shell_inspector
+      Start 378: core.shell_consolidation
+      Start 379: core.shell_notifications
+      Start 380: core.shell_palette
+      Start 383: core.shell_theme
+      Start 381: core.shell_responsive
+      Start 385: core.shell_view_session
+      Start 386: core.shell_aux_windows
+ 1/15 Test #371: core.shell_presentation ..........   Passed    0.65 sec
+ 2/15 Test #372: core.shell_switcher ..............   Passed    0.60 sec
+ 3/15 Test #373: core.shell_simple ................   Passed    0.56 sec
+ 4/15 Test #382: core.shell_icons .................   Passed    0.49 sec
+ 5/15 Test #374: core.shell_layout ................   Passed    0.44 sec
+ 6/15 Test #378: core.shell_consolidation .........   Passed    0.26 sec
+ 7/15 Test #377: core.shell_inspector .............   Passed    0.30 sec
+ 8/15 Test #376: core.shell_header ................   Passed    0.35 sec
+ 9/15 Test #379: core.shell_notifications .........   Passed    0.22 sec
+10/15 Test #375: core.shell_transport .............   Passed    0.39 sec
+11/15 Test #380: core.shell_palette ...............   Passed    0.18 sec
+12/15 Test #383: core.shell_theme .................   Passed    0.14 sec
+13/15 Test #381: core.shell_responsive ............   Passed    0.11 sec
+14/15 Test #385: core.shell_view_session ..........   Passed    0.07 sec
+15/15 Test #386: core.shell_aux_windows ...........   Passed    0.03 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   0.71 sec

@@ -538,6 +538,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `menuPanelAreas` | control | View > Panel areas (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-402 submenu of the fold commands |
 | `editSplitter` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab; drag the dividers | 1 | MG-402 strip, roll and lanes; roll never collapses; sizes per level |
 | `headerSaveIcon` | control | Studio 2.0 shell header, beside the save state | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-403 icon of the save state; the word stays beside it |
+| `actionOpenEditorWindow` | action | View > Undocked views > Editor window (Studio 2.0 shell) | Edit | Both | View menu > Undocked views; command palette | 2 | MG-405 another view of the song in its own window (second monitor); at most two |
+| `actionOpenAnalysisWindow` | action | View > Undocked views > Analysis window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views; command palette | 2 | MG-405 at most two |
+| `menuUndockedViews` | control | View > Undocked views (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-405 submenu |
+| `auxEditorWindow` | control | Separate window (Studio 2.0 shell) | Edit | Both | View menu > Undocked views > Editor window | 2 | MG-405 layered roll and keyboard editing the one song; closing stops nothing |
+| `auxAnalysisWindow` | control | Separate window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views > Analysis window | 2 | MG-405 summary of the current revision |
+| `auxAnalysisSummary` | control | Analysis window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views > Analysis window | 2 | MG-405 follows every published revision |
 | `transportRow` | control | Studio 2.0 shell header, under the workspace tabs | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-402 row of the global transport (`globalTransport`) |
 | `rollRow` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab | 1 | MG-402 hosts `pianoKeyboard` and `layeredPianoRoll` in the splitter |
 | `actionShowTrackManager` | action | View > Panels > Track manager (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |

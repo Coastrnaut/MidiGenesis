@@ -19,6 +19,7 @@
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
 #include "midigenesis/shell/view_session.h"
+#include "midigenesis/shell/aux_windows.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
 
@@ -51,6 +52,7 @@ class NotificationHub;
 class NotificationBanner;
 class VelocityLaneWidget;
 class TrackManagerPanel;
+class AuxWindow;
 class ExpressionLaneWidget;
 
 class StudioShell : public QObject {
@@ -128,6 +130,12 @@ public:
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
     QString lastViewMessage() const { return viewMessage_; }
 
+    // ---- MG-405 auxiliary windows ----
+    // Detached editor and analysis views of the one song (at most kMaxAuxPerKind each). Null when the limit is reached
+    // (a status message says so). Closing one stops nothing but that view.
+    AuxWindow* openAuxWindow(mg::shell::AuxKind kind);
+    std::vector<AuxWindow*> auxWindows(mg::shell::AuxKind kind) const;
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -175,6 +183,9 @@ private:
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
     mg::roll::Theme theme_ = mg::roll::Theme::Light;  // MG-403
+    // MG-405
+    mg::shell::AuxRegistry aux_;
+    std::vector<QPointer<AuxWindow>> auxWins_;
     // MG-404
     QTimer* viewSave_ = nullptr;
     bool viewRestoring_ = false;

@@ -10401,6 +10401,56 @@
       "informs": [
         "MG-404"
       ]
+    },
+    {
+      "id": "S766",
+      "category": "design-system",
+      "title": "Positioning Objects on Multiple Display Monitors (Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2018",
+      "venue": "Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.",
+      "method": "Platform guidance read; implemented as a Qt-free placement rule with a table test.",
+      "locator": "Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area",
+      "claim": "A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.",
+      "limitations": "Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.",
+      "design_hypothesis": "Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.",
+      "alternatives": "Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).",
+      "test": "tests/core_standalone/shell_aux_windows_check.cpp (placement table)",
+      "informs": [
+        "MG-405"
+      ]
+    },
+    {
+      "id": "S767",
+      "category": "api-spec",
+      "title": "QScreen Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qscreen.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.",
+      "method": "Official API documentation read; used to feed the placement rule with the screens' available areas.",
+      "locator": "Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()",
+      "claim": "Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.",
+      "limitations": "On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.",
+      "design_hypothesis": "Using available geometry keeps reopened windows clear of the task bar on every monitor.",
+      "alternatives": "Full screen geometry (a title strip could land under the task bar).",
+      "test": "tests/gui/test_aux_windows.cpp (placement on the offscreen screens)",
+      "informs": [
+        "MG-405"
+      ]
     }
   ],
   "feature_map": {
@@ -12518,6 +12568,12 @@
       "sources": [
         "S764",
         "S765"
+      ]
+    },
+    "MG-405": {
+      "sources": [
+        "S766",
+        "S767"
       ]
     }
   },

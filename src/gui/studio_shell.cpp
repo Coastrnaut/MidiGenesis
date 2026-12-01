@@ -1,4 +1,5 @@
 #include "studio_shell.h"
+#include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
 #include "notification_area.h"
@@ -151,6 +152,15 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 }
 
 StudioShell::~StudioShell() {
+    // MG-405: auxiliary windows are views of this song; they close with the main window (placement saved).
+    const auto wins = auxWins_;
+    auxWins_.clear();
+    for (const auto& a : wins)
+        if (a) {
+            disconnect(a.data(), nullptr, this, nullptr);
+            a->close();
+            delete a.data();
+        }
     // Detach the hosted views from the shared selection/playhead and the audition output before they go away.
     for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()}) {
         if (!tl) continue;
@@ -574,6 +584,14 @@ void StudioShell::registerCommands() {
         if (transportBar_) transportBar_->refresh();
         return okStatus();
     });
+    // MG-405: auxiliary windows (views only).
+    for (shell::AuxKind k : shell::kAuxKinds) {
+        (void)disp.add({std::string(shell::auxActionId(k)), "Open " + std::string(shell::auxKindLabel(k)) + " window", false, false},
+                       [this, k](const shell::CommandContext&) -> Status {
+                           if (!openAuxWindow(k)) return Status::fail("shell.aux.limit", "window limit reached");
+                           return okStatus();
+                       });
+    }
     // MG-402: panel area folds (view state only).
     for (const auto& c : shell::foldCommands()) {
         const auto area = c.area;
@@ -644,6 +662,17 @@ void StudioShell::installMenus() {
     auto* reset = shellAction(view, "actionResetLayout", tr("R&eset layout"));
     reset->setStatusTip(tr("Forget the saved layout of this workspace and level and show the default panels"));
     connect(reset, &QAction::triggered, this, [this] { resetLayout(); });
+    // MG-405: detached editor and analysis windows (View > Undocked views).
+    auto* undocked = new QMenu(tr("&Undocked views"), view);
+    undocked->setObjectName(QStringLiteral("menuUndockedViews"));
+    view->addMenu(undocked);
+    QAction* auxActions[] = {shellAction(undocked, "actionOpenEditorWindow", tr("&Editor window")),
+                             shellAction(undocked, "actionOpenAnalysisWindow", tr("&Analysis window"))};
+    for (QAction* a : auxActions) {
+        a->setStatusTip(tr("Open another view of this song in its own window (for a second monitor); closing it stops nothing"));
+        const QString id = a->objectName();
+        connect(a, &QAction::triggered, this, [this, id] { (void)w_->presentation()->dispatch(id, triggerSource()); });
+    }
     // MG-402: fold and unfold panel areas (keys from the core table; checked while folded).
     auto* areas = new QMenu(tr("Pa&nel areas"), view);
     areas->setObjectName(QStringLiteral("menuPanelAreas"));
@@ -789,6 +818,34 @@ void StudioShell::refreshHistory() {
     }
     if (historyUndo_) historyUndo_->setEnabled(doc->canUndo());
     if (historyRedo_) historyRedo_->setEnabled(doc->canRedo());
+}
+
+// ---- MG-405 auxiliary windows ----
+
+AuxWindow* StudioShell::openAuxWindow(shell::AuxKind kind) {
+    const auto slot = aux_.open(kind);
+    if (!slot.ok()) {
+        w_->statusBar()->showMessage(tr("At most %1 %2 windows can be open at once.").arg(shell::kMaxAuxPerKind)
+                                         .arg(QString::fromUtf8(shell::auxKindId(kind).data(), int(shell::auxKindId(kind).size()))));
+        return nullptr;
+    }
+    auto* win = new AuxWindow(w_, this, kind, slot.value(), w_->opt_.settingsFile);
+    auxWins_.push_back(win);
+    connect(win, &AuxWindow::closed, this, [this](int k, int s) {
+        (void)aux_.close(static_cast<shell::AuxKind>(k), s);
+        auxWins_.erase(std::remove_if(auxWins_.begin(), auxWins_.end(),
+                                      [k, s](const QPointer<AuxWindow>& a) { return !a || (int(a->kind()) == k && a->slot() == s); }),
+                       auxWins_.end());
+    });
+    win->show();
+    return win;
+}
+
+std::vector<AuxWindow*> StudioShell::auxWindows(shell::AuxKind kind) const {
+    std::vector<AuxWindow*> out;
+    for (const auto& a : auxWins_)
+        if (a && a->kind() == kind) out.push_back(a.data());
+    return out;
 }
 
 // ---- MG-404 session view restore ----

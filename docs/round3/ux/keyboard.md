@@ -138,6 +138,8 @@ transport stay as they are.
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
+| `actionOpenAnalysisWindow` | View > Undocked views > Analysis window | window | none | Alt+V, U, A |
 | `actionFoldLeft` | View > Panel areas > Fold left panels | window | Ctrl+F7 | Ctrl+F7 or Alt+V, N, L |
 | `actionFoldRight` | View > Panel areas > Fold right panels | window | Ctrl+F8 | Ctrl+F8 or Alt+V, N, R |
 | `actionFoldBottom` | View > Panel areas > Fold bottom panels | window | Ctrl+F9 | Ctrl+F9 or Alt+V, N, B |
@@ -164,3 +166,5 @@ View > Panel areas (MG-402) folds the left, right or bottom panel area (Ctrl+F7,
 (Focus on editor, Ctrl+F11); the same command again brings back exactly the panels that were open. Opening a panel
 of a folded area from View > Panels unfolds that area. The Edit page dividers between the arrangement strip, the roll
 and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.
+View > Undocked views (MG-405) opens another editor or analysis window of the same song (at most two of each); a
+window is reached with Alt+Tab and closed with Alt+F4, which stops nothing but that view.
