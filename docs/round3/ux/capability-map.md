@@ -173,6 +173,9 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `layeredPianoRoll` | control | Not yet placed (raster widget, MG-407) | Edit | Both | Edit workspace centre once the studio shell hosts it (MG-392..406); replaces `pianoRoll` after parity | 1 | MG-407 render contract only; not added to the main window yet |
+| `overlapPickList` | control | Not yet placed (layered roll overlay, MG-415) | Edit | Both | Opens inside the layered roll when a press hits overlapping notes; keyboard Up/Down/Enter/Escape | 1 | Hosted with `layeredPianoRoll`; not in the main window yet |
+| `arrangementTimelineView` | control | Not yet placed (timeline view, MG-432..436) | Arrange | Both | Arrange workspace centre once the studio shell hosts it (MG-392..406) | 1 | Read-only arrangement view; not docked yet |
+| `timelineScrollBar` | control | Not yet placed (timeline view, MG-436) | Arrange | Both | Part of `arrangementTimelineView`; keyboard scroll and fit commands | 1 | Hosted with the timeline view |
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |

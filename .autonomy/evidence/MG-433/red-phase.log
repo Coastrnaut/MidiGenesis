@@ -1,0 +1,54 @@
+﻿MG-433 red phase (stubs src/timeline/markers.cpp, src/timeline/render.cpp, src/gui/timeline_view.cpp), base 85c7d4cc5f58538b1853e81ef34c5591443413dc + uncommitted tests/stubs, 2026-11-30T19:38:35.0462004-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad5b164d6783183bb/build/windows-msvc
+    Start 259: test_timeline_view
+    Start 475: core.timeline_markers
+1/2 Test #475: core.timeline_markers ............***Failed  Required regular expression not found. Regex=[timeline_markers_check: OK
+]  0.03 sec
+CHECK failed: sectionKindOf(e.w) == e.k (C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\tests\core_standalone\timeline_markers_check.cpp:54)
+
+2/2 Test #259: test_timeline_view ...............***Exception: SegFault  0.14 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\build\windows-msvc\Release\test_timeline_view.exe.
+While testing clickSelectsSection
+Function time: 0ms Total time: 1ms
+
+Exception address: 0x00007FF6A9237F30
+Exception code   : 0xc0000005
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD200A9F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: KiUserExceptionDispatcher() - 0x00007FFD8237A450
+#  8: Unable to obtain symbol
+#  9: QMetaMethodInvoker::invokeImpl() - 0x00007FFCD1F170E0
+# 10: QMetaMethod::invokeImpl() - 0x00007FFCD1F16EC0
+# 11: QTest::ignoreMessage() - 0x00007FFD200861D0
+# 12: QTest::ignoreMessage() - 0x00007FFD200861D0
+# 13: QTest::ignoreMessage() - 0x00007FFD200861D0
+# 14: QTest::ignoreMessage() - 0x00007FFD200861D0
+# 15: QTest::qRun() - 0x00007FFD2008B5B0
+# 16: QTest::qExec() - 0x00007FFD20088B60
+# 17: Unable to obtain symbol
+# 18: Unable to obtain symbol
+# 19: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 20: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.26 sec
+
+The following tests FAILED:
+	259 - test_timeline_view (SEGFAULT)
+	475 - core.timeline_markers (Failed)
+ctest : Errors while running CTest
+At line:1 char:639
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "core\.timeline_ma ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
