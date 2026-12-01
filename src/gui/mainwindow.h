@@ -76,6 +76,8 @@ public:
         bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
         // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
         // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
+        // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
+        // built in code without this option stays classic, so classic tests keep testing the classic studio.
         QString shell;
     };
     explicit MainWindow(QWidget* parent = nullptr);

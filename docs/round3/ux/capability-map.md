@@ -4,6 +4,10 @@ Status: design artifact, not built UI. Every named action, dock and control of t
 the Round 3 baseline, `src/gui/*.cpp`) has exactly one row giving its future workspace, presentation level and a
 discovery path. Companion document: [information-architecture.md](information-architecture.md).
 
+MG-406: the Studio 2.0 shell is the default (classic behind `--shell=classic`). CTest `test_shell_parity` checks on
+the live windows that every named classic menu command and panel in this map is reachable in Studio 2.0 with the same
+keys; see [shell-parity.md](shell-parity.md).
+
 Checker: `python -I scripts/ux_capability_check.py` (CTest `ux.capability_map`) extracts named objects with
 `scripts/ux_gui_inventory.py` and fails on any orphan (object without a row), stale row, duplicate, invalid field or
 Professional-only row without an AI-first route. Negative self-test: `tests/scripts/test_ux_capability_check.py`.

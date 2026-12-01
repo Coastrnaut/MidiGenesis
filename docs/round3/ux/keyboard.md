@@ -180,8 +180,10 @@ Automated evidence only. The table shows that the key paths exist and work in Qt
 
 ## Studio 2.0 shell (`--shell=studio2`)
 
-The Studio 2.0 shell (migration flag, MG-393 onward; the classic studio above stays the default) has every binding of
-the table above, unchanged, plus the commands below. CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
+The Studio 2.0 shell (MG-393 onward; the default since the MG-406 parity gate, with the classic studio behind
+`--shell=classic`) has every binding of the table above, unchanged, plus the commands below. Key overrides are one map
+for both shells (`keymap/` settings); CTest `test_shell_parity` compares every classic menu command's keys, default
+and overridden, with the Studio 2.0 window (docs/round3/ux/shell-parity.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
 compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
 transport stay as they are.
 

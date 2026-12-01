@@ -379,6 +379,8 @@ them to be non-empty.
 | S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
+| S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
 
 ## URL equivalences
 

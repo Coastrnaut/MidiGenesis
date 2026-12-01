@@ -1091,8 +1091,12 @@ void StudioShell::unfoldForPanel(const QString& dockName) {
     if (const auto r = shell::redirectFor(dockName.toStdString())) name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
     for (auto a : shell::kPanelAreas) {
         const auto& f = fold_.at(a);
-        if (f.mode == shell::FoldMode::None) continue;
         auto* d = w_->findChild<QDockWidget*>(name);
+        if (f.mode == shell::FoldMode::None) {
+            // MG-406: an open area holding a panel the person asked for is never folded away by a pending automatic fit.
+            if (d && !d->isFloating() && w_->dockWidgetArea(d) == qtArea(a)) pinned_[static_cast<std::size_t>(a)] = true;
+            continue;
+        }
         const bool listed = std::find(f.panels.begin(), f.panels.end(), name.toStdString()) != f.panels.end();
         if (listed || (d && !d->isFloating() && w_->dockWidgetArea(d) == qtArea(a))) {
             if (f.mode == shell::FoldMode::Automatic) pinned_[static_cast<std::size_t>(a)] = true;
