@@ -3644,6 +3644,82 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+**S650** Git project (living document). *git-merge-base: find as good common ancestors as possible for a merge*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-merge-base>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); DESCRIPTION, OPERATION MODES and DISCUSSION read.).
+
+- Claim (DESCRIPTION; OPERATION MODES (--is-ancestor); DISCUSSION (criss-cross example)): A merge base is a best common ancestor of two commits: a common ancestor is better than another when the other is its ancestor, and a pair can have several best common ancestors after criss-cross merges, in which case the plain command does not specify which one it prints; --is-ancestor tests whether one commit is an ancestor of another.
+- Limitations / opposing findings: Describes Git's text-file history, not structured music versions; it does not prescribe how to choose among several best common ancestors.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A unique, deterministic common ancestor is enough for version diff fixtures and avoids unspecified choices.
+- Alternatives: Return every best common ancestor now (deferred: no consumer yet); pick by creation time (rejected: clocks may be equal or skewed).
+- Test: core.workspace_revision_graph_standalone checkNavigation (hand-computed oracle)
+- Decision: MG-377: the revision graph answers isAncestor (a version is its own ancestor) and a deterministic nearest common ancestor (the common ancestor with the highest sequence); richer merge-base rules for criss-cross histories are left to MG-384/MG-385.
+- Informs: MG-377
+
+**S651** SQLite project (D. R. Hipp et al.) (living document). *Atomic Commit In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/atomiccommit.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); sections 1-4 and 9 read.).
+
+- Claim (Sections 1 (Introduction), 2 (Hardware Assumptions), 3 (Single File Commit), 4 (Rollback), 9 (Things That Can Go Wrong)): SQLite makes the changes of one transaction appear all or nothing even when the operating system crashes or power fails during the commit, under stated assumptions about sector writes, working flush calls, file deletion and locking; broken locking, flushes that do not reach the disk and removed hot journals can defeat it.
+- Limitations / opposing findings: The article describes the rollback-journal mode; the workspace uses WAL mode, whose mechanism differs. Guarantees depend on hardware and file system honesty and are not tested here.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: One transaction per commit gives atomic head updates without a second recovery mechanism.
+- Alternatives: Write the head in a separate step with a repair pass on open (rejected: a window where the head names a missing version).
+- Test: core.workspace_revision_graph_standalone checkAtomicHead; test_workspace_versions graphGuardAndReopen
+- Decision: MG-377: a new version, its parent links, the branch head change and its event stay in one write transaction, so the head moves atomically; storage additionally refuses head moves that are not forward. Power-loss behaviour is not claimed beyond the engine's documented assumptions.
+- Informs: MG-377
+
+**S652** S. Chacon and B. Straub (2014 (2nd edition, online)). *Pro Git, section 10.2 Git Internals - Git Objects*. git-scm.com book. No DOI; <https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); Git Objects, Tree Objects, Commit Objects and Object Storage read.).
+
+- Claim (Section 10.2: Git Objects (introduction), Commit Objects, Object Storage): Git is a content-addressable store: an object's name is the hash of a type header plus its content, so equal content has the same name and changed content a new one; commit objects name a top-level tree and their parent commits, forming the history graph.
+- Limitations / opposing findings: Immutability and deduplication follow from the design but are not stated in these words; Git uses SHA-1 while the workspace uses SHA-256 over canonical bytes.
+- Provenance / licence: Pro Git is CC BY-NC-SA 3.0; paraphrased, nothing copied.
+- Design hypothesis: Content addressing makes silent alteration of a stored version detectable and lets alternatives share unchanged material.
+- Alternatives: Store a mutable current score plus a change log (rejected: rewrites possible, no content identity).
+- Test: core.workspace_revision_graph_standalone checkDamagedRecordSets (content); core.workspace_branch_creation_standalone (shared blobs)
+- Decision: MG-377: revision nodes are immutable records named by the content hash of their canonical envelope with ordered parent links; the graph check recomputes every component hash and compares it with the record. MG-381: a new branch only adds a head that names an existing version, so all content blobs stay shared.
+- Informs: MG-377, MG-381
+
+**S653** L. Moreau and P. Missier (eds.), W3C Provenance Working Group (2013 (Recommendation of 30 April 2013)). *PROV-DM: The PROV Data Model (W3C Recommendation)*. W3C Technical Report. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-378 research); sections 2.1 and 5.1-5.3 read (the first two thirds of the page).).
+
+- Claim (Sections 2.1.1-2.1.3 (overview); 5.1.3 Generation; 5.2.1 Derivation; 5.3.1 Agent types; 5.3.2 Attribution; 5.3.3 Association; 5.3.4 Delegation): Provenance is modelled with entities, activities that generate or use them, and agents that bear responsibility; generation, derivation (an update yielding a new entity), attribution of an entity to an agent and association of an agent with an activity are distinct relations, and agents may be persons, organizations or software agents, possibly acting on behalf of another agent.
+- Limitations / opposing findings: A general provenance vocabulary, not a music or version-control standard; MidiGenesis does not emit PROV serializations, it borrows the distinctions. The last third of the page was not read.
+- Provenance / licence: W3C document (W3C document licence) paraphrased; nothing copied.
+- Design hypothesis: Separating attribution (who), activity (operation) and derivation (base and result) lets every accepted change be traced without a raw provider transcript.
+- Alternatives: Free-text author strings only (rejected: not machine-checkable); store the provider transcript as provenance (rejected: transcripts are optional, off by default and private).
+- Test: core.workspace_revision_metadata_standalone
+- Decision: MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.
+- Informs: MG-378
+
+**S654** Free Software Foundation (living document). *GNU Emacs Manual, section Undo*. gnu.org (GNU Emacs Manual). No DOI; <https://www.gnu.org/software/emacs/manual/html_node/emacs/Undo.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-379 research); the Undo node only.).
+
+- Claim (Undo node: undo, undo-only, undo-redo, undo-limit / undo-strong-limit / undo-outer-limit): Emacs records undo as changes in the buffer's history: undo commands themselves become undoable once another command breaks the sequence, undo-only continues undoing without redoing, undo-redo undoes previous undos, and the record is bounded by byte limits.
+- Limitations / opposing findings: A text editor's in-memory undo of one buffer, not a persistent multi-user song history; its limits discard old records, which the workspace history never does.
+- Provenance / licence: GNU Emacs Manual (GNU FDL) paraphrased; nothing copied.
+- Design hypothesis: Append-only undo keeps every state recoverable while explicit undo/redo stacks preserve the expected redo behaviour.
+- Alternatives: Emacs-style undo of undos without a redo stack (rejected: unfamiliar to musicians used to DAW undo/redo); moving the branch head back (rejected: rewrites history).
+- Test: core.workspace_persistent_undo_standalone; test_workspace_versions undoAfterReopen
+- Decision: MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.
+- Informs: MG-379
+
+**S655** Git project (living document). *git-tag: create, list, delete or verify tags*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-tag>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); DESCRIPTION and DISCUSSION (On Re-tagging) read.).
+
+- Claim (DESCRIPTION; DISCUSSION - On Re-tagging): A tag is a reference that names a specific object, usually a commit; lightweight tags are plain names while annotated tags store tagger, date and message; the manual advises against moving a tag others may have seen and recommends a new name instead.
+- Limitations / opposing findings: Git tags are shared references in distributed repositories; a local song workspace has a single owner, so the re-tagging social problem is weaker.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Names that always resolve to the same verified content are trustworthy reference points for restore and comparison.
+- Alternatives: Mutable labels that follow the branch head (rejected: a name could silently change meaning); names stored only in view preferences (rejected: not part of history, lost in exports).
+- Test: core.workspace_named_versions_standalone
+- Decision: MG-380: a named version is a bookmark naming one immutable revision together with its content hash; a name is never silently moved to other content - renaming or re-pointing is an explicit remove-then-name recorded in history.
+- Informs: MG-380
+
+**S657** Git project (living document). *git-check-ref-format: ensures that a reference name is well formed*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-check-ref-format>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); the numbered rules in DESCRIPTION read.).
+
+- Claim (DESCRIPTION, rules 1-10): Reference names follow explicit rules: no ASCII control characters, no space, tilde, caret, colon, question mark, asterisk, open bracket or backslash, no consecutive dots or slashes, no leading or trailing slash, no trailing dot and no '@{' sequence.
+- Limitations / opposing findings: The rules protect Git's revision syntax and file-system storage of refs; musicians' version names need readable Unicode and spaces, so only the control-character and length aspects carry over.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A small, explicit validity rule avoids confusable or invisible names without forcing technical naming on musicians.
+- Alternatives: Git ref rules verbatim (rejected: forbid spaces and readable names); no rule (rejected: control characters and invisible duplicates).
+- Test: core.workspace_named_versions_standalone (name validation)
+- Decision: MG-380: version names are 1..128 bytes of valid UTF-8 without control characters, trimmed of surrounding spaces and unique ignoring ASCII case; spaces and non-ASCII letters are allowed because names are labels, never file names or query syntax.
+- Informs: MG-380
 ### Round 3 MIDI device, recording, export and playback accessibility sources (MG-521..MG-525)
 
 **S600** Microsoft (2024). *midiInOpen function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
@@ -3991,6 +4067,139 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.
 - Informs: MG-430
 
+### Round 3 studio shell sources (MG-392..MG-396)
+
+**S670** Martin Fowler (2004). *Presentation Model*. martinfowler.com, Development of Further Patterns of Enterprise Application Architecture (author's site). No DOI; <https://martinfowler.com/eaaDev/PresentationModel.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-392).)
+
+- Claim (Whole article: How it Works; When to Use It): A presentation model pulls the state and behaviour of a view (control contents, enablement, selection) into a model class so the view becomes a simple projection; views synchronise with it in coarse-grained updates while the domain model keeps the underlying data; drawbacks are repetitive synchronisation code and coupling.
+- Method: Practitioner design-pattern description (architecture essay).
+- Limitations / opposing findings: Pattern description, not an empirical study; written for form-based enterprise UIs; does not address multiple workspaces or revision tokens.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A Qt-free presentation model that holds view state and a reference to the one song owner lets every workspace show the same revision and makes that property testable without widgets.
+- Alternatives: Each workspace observing the document directly; a full immutable copy of the song per publish.
+- Test: core.shell_presentation (five-view revision oracle); test_shell_presentation.
+- Decision: mg::shell::PresentationModel keeps the revision token, a non-owning song reference, the read state of each workspace view and the workspace/level view state; it never copies music.
+- Informs: MG-392
+
+**S671** The Qt Company (2026 (Qt 6 documentation, current)). *QAction Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qaction.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-392).)
+
+- Claim (Detailed Description): One QAction represents a command that can be inserted in menus, toolbars and keyboard shortcuts so it behaves the same whichever interface triggers it; the action keeps its text, shortcut and checked state in sync wherever it appears.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes widget-level actions only; says nothing about revision checks, read-only songs or command logs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Routing every entry point of a command through one dispatcher keyed by the action's object name keeps behaviour and refusals identical from menu, shortcut, button and command search.
+- Alternatives: Separate slots per widget (current state for most actions).
+- Test: core.shell_presentation (refusal table x five sources); test_shell_presentation (undo via menu and button identical).
+- Decision: mg::shell::CommandDispatcher registers commands by the existing action object names; Undo and Redo dispatch through it from the menu actions.
+- Informs: MG-392
+
+**S672** Evan Sunwall (Nielsen Norman Group) (2024 (reviewed 2026)). *Tabs, Used Right*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/tabs-used-right/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-393).)
+
+- Claim (Guidelines on when to use tabs, indicating the selected tab, labels and single-row layout): Tabs suit a small number of clearly grouped views that users do not need to compare at once; the selected tab should be shown with more than one cue; labels should be one or two plain words; tabs should stay in one row directly above the panel they control.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Web and app guidance, not a study of DAW workspaces; no task data for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Five one-word workspace tabs in one row under the header, with the current tab marked by selection, bold text and its accessible state, make switching a single interaction.
+- Alternatives: A drop-down workspace selector; separate windows per workspace.
+- Test: test_workspace_switcher (one click or one key switches; accessible names; persisted selection).
+- Decision: The shell shows Compose, Edit, Arrange, Analyze and History as a single-row tab bar with one-word labels and Ctrl+1..Ctrl+5 keys.
+- Informs: MG-393
+
+**S673** The Qt Company (2026 (Qt 6 documentation, current)). *QTabBar Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qtabbar.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-393).)
+
+- Claim (Detailed Description; currentChanged; setTabData; setAccessibleTabName): QTabBar emits currentChanged with the new index whenever the current tab changes, stores per-tab data, supports an accessible name per tab and mnemonic keyboard navigation.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: API behaviour only; the page does not state whether the bar owns page widgets (it does not hold pages, unlike QTabWidget).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A bare tab bar bound to the shared view state (not a tab widget that owns pages) keeps the workspace selection in one place and lets page widgets stay owned by the shell.
+- Alternatives: QTabWidget owning the workspace pages.
+- Test: test_workspace_switcher (tab data equals workspace id; accessible tab names).
+- Decision: The switcher is a QTabBar whose tab data is the workspace id; currentChanged sets the shared model's workspace; pages live in a separate stacked widget.
+- Informs: MG-393
+
+**S674** Raluca Budiu (Nielsen Norman Group) (2017). *Wizards: Definition and Design Recommendations*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/wizards/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Recommendations: when to use wizards, showing steps, naming the next step): Wizards help novices with infrequent processes but add clicks for repeated use, block other work when modal and make resumption hard; show the steps with the current one highlighted and label the next action by name rather than a generic Next.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: General guidance without a step-count limit; not specific to music software; no measurement for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A non-modal Simple-mode page that names the single next action (Create song, Listen, Open in Edit) keeps the first song within three primary actions without blocking the rest of the studio.
+- Alternatives: The modal composition wizard (Generate > Compose) as the only route.
+- Test: ux.studio2_first_song (MG-314 harness: primary actions <= 3); test_simple_mode (next action per state).
+- Decision: Simple mode is an inline page with prompt, settings, actual job state and a next-action button labelled by its action; the modal wizard stays available for advanced options.
+- Informs: MG-394
+
+**S675** Kate Kaplan (Nielsen Norman Group) (2021). *Designing Empty States in Complex Applications: 3 Guidelines*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/empty-state-interface-design/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-394).)
+
+- Claim (Guidelines 1-3: communicate system status, increase learnability, provide direct pathways): Empty states should say what state the system is in, teach briefly in context how to fill the area, and offer direct pathways (buttons or links) to start the key task.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Guidance, not an experiment; examples are business applications, not music tools.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: An empty song opens on a Compose page that states that the song is empty, shows one sentence of guidance and offers the prompt and Create song directly.
+- Alternatives: An empty piano roll with no guidance.
+- Test: test_simple_mode (empty-song state text and next action).
+- Decision: When the song has no notes the Simple Compose page shows its state, a short instruction and the prompt with Create song as the primary action.
+- Informs: MG-394
+
+**S676** The Qt Company (2026 (Qt 6 documentation, current)). *QDockWidget Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qdockwidget.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-395).)
+
+- Claim (Detailed Description; features; toggleViewAction): Dock widgets can be docked in a main window's areas or floated, their features control moving, floating and closing, and toggleViewAction returns a checkable action to show or close the dock.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: The fetched page does not describe saveState/restoreState; layout persistence relies on the QMainWindow documentation (S383).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Keeping every existing panel as the same dock object and only changing its visibility per workspace and level keeps every function reachable and lets the musician rearrange panels.
+- Alternatives: Rebuilding panels per workspace (duplicated state).
+- Test: test_professional_mode (every dock reachable; layouts saved per workspace and level; no new document on switch).
+- Decision: Professional mode shows track manager, arrangement, roll, inspector and analysis docks per workspace; layouts are saved per workspace and level; View > Panels still opens any dock.
+- Informs: MG-395
+
+**S677** Amy Schade (Nielsen Norman Group) (2016). *Customization vs. Personalization in the User Experience*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/customization-personalization/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-395).)
+
+- Claim (Customization: user control, interaction cost; build on a good base design): Customization lets users configure layout and content themselves, which gives control but costs effort; many users do not customise, so customization should build on a well-designed default rather than repair a weak one.
+- Method: Practitioner usability guidance drawn from NN/g research.
+- Limitations / opposing findings: General guidance; no data about professional music users; no statement on defaults for DAWs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A complete default professional layout per workspace, with optional saved changes and a reset, serves musicians who never rearrange panels as well as those who do.
+- Alternatives: An empty layout the user must assemble; a single fixed layout.
+- Test: test_professional_mode (default layout per workspace; saved layout restored; reset restores the default).
+- Decision: Each workspace has a default professional layout; Save layout stores the current arrangement for the current workspace and level; Reset layout returns to the default.
+- Informs: MG-395
+
+**S678** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and 3.6 Arrangement and Session*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/live-manual/12/live-concepts/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the manual chapter on 2026-12-01 (MG-396); sections 3.1 and 3.6 read.)
+
+- Claim (3.1 The Control Bar; 3.6 Arrangement and Session): A single control bar holds the transport, tempo and view selector; switching between the two main views during playback changes only the interface, not what is playing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; no study of usability; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: One transport in the global header, shared by all workspaces, keeps playback running and the position, loop, tempo, key and meter visible across workspace switches.
+- Alternatives: A transport per workspace page; transport only in a menu.
+- Test: test_global_transport (switching workspaces keeps play state and position; one transport object).
+- Decision: The shell header holds one transport bar (play/pause, stop, return to start, loop, position, tempo, key, meter) bound to the single TransportService; workspace switches never stop or reset it.
+- Informs: MG-396
+
+**S679** W3C Web Accessibility Initiative (2023 (WCAG 2.2 Understanding document, current)). *Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2)*. W3C WAI Understanding WCAG 2.2 (official). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the Understanding page on 2026-12-01 (MG-396).)
+
+- Claim (Success Criterion 1.4.2 Audio Control (Level A): intent): Audio that plays automatically for more than three seconds must be pausable or stoppable, or have its own volume control, so that it does not interfere with screen-reader speech.
+- Method: Standards body guidance (accessibility success criterion).
+- Limitations / opposing findings: Web content guidance applied to a desktop application by analogy; it does not prescribe transport design.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Playback never starts by itself on workspace switch or reopen, and Stop and Play/Pause stay reachable by key and button in every workspace.
+- Alternatives: Auto-play after generation (rejected).
+- Test: test_global_transport (no playback after switching or composing; Space and period work in every workspace).
+- Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
+- Informs: MG-396
+
+**S656** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-381 research); DESCRIPTION and OPTIONS (-f, --track) read.).
+
+- Claim (DESCRIPTION (second synopsis form); OPTIONS -f/--force): Creating a branch makes a new branch head that points at the current commit or at a given start point (a branch, a commit or a tag) without switching to it; an existing branch is only reset with an explicit force option.
+- Limitations / opposing findings: Git branches are references in a repository of text files; the page does not state explicitly that other branches are untouched (it follows from adding only a new reference).
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that only adds a pointer cannot damage the source and costs no content storage.
+- Alternatives: Copy the version's content into new blobs (rejected: duplicates storage, no shared identity); allow forced reset of an existing branch (rejected: would move a head sideways).
+- Test: core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision
+- Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
+- Informs: MG-381
+
 **S710** Microsoft (2025). *ListItem Control Type (UI Automation)*. Microsoft Learn, Win32 UI Automation documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-supportlistitemcontroltype>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-530 research).).
 
 - Claim (Relevant Properties; Required Control Patterns; Required Events; Remarks): A list item's Name comes from its text label; IsOffscreen must say whether the item is scrolled into view; a selectable list item implements the SelectionItem pattern; focus-changed, name-changed and structure-changed events are required; a container hosting list items should navigate between the items with the arrow keys.
@@ -4335,16 +4544,21 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-377 | S650, S651, S652 |
+| MG-381 | S652, S656 |
+| MG-378 | S653 |
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-379 | S654 |
 | MG-362 | S630, S631 |
 | MG-363 | S372 |
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-380 | S655, S657 |
 | MG-521 | S600, S601, S602, S151 |
 | MG-522 | S605, S601 |
 | MG-523 | S603, S604, S602, S151 |
@@ -4355,6 +4569,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-428 | S664, S665 |
 | MG-429 | S666, S667 |
 | MG-430 | S668, S669 |
+| MG-392 | S670, S671 |
+| MG-393 | S672, S673 |
+| MG-394 | S674, S675 |
+| MG-395 | S676, S677 |
+| MG-396 | S678, S679 |
 | MG-530 | S710, S711 |
 
 ## Excluded candidates (not counted)

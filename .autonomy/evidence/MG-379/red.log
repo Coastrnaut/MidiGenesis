@@ -1,0 +1,157 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  bass_specialist.cpp
+  context_compression.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  genre_specialist.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  lead_composer.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  percussion_specialist.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  role_context.cpp
+  role_tools.cpp
+  routing.cpp
+  Generating Code...
+  Compiling...
+  session_service.cpp
+  specialist_util.cpp
+  state.cpp
+  task_assignment.cpp
+  task_dag.cpp
+  task_lifecycle.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  workbench.cpp
+  commands.cpp
+  document_bridge.cpp
+  durability.cpp
+  envelope.cpp
+  health.cpp
+  legacy_import.cpp
+  library_index.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  Generating Code...
+  Compiling...
+  read_model.cpp
+  request_journal.cpp
+  revision_graph.cpp
+  service.cpp
+  store.cpp
+  transcripts.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  clipboard.cpp
+  drawlist.cpp
+  expression.cpp
+  gesture.cpp
+  guides.cpp
+  hittest.cpp
+  layers.cpp
+  naming.cpp
+  palette.cpp
+  select.cpp
+  snap.cpp
+  velocity.cpp
+  Generating Code...
+  Compiling...
+  hierarchy.cpp
+  lanes.cpp
+  render.cpp
+  selection.cpp
+  agent_overlay.cpp
+  template_alternative.cpp
+  templates.cpp
+  timeline_compare.cpp
+  track_ops.cpp
+  Generating Code...
+  region_locks.cpp
+  edit.cpp
+  region_locks.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_persistent_undo_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  workspace_persistent_undo_check.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(47,17): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(48,10): error C3536: 'st': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(49,30): warning C4473: 'fprintf' : not enough arguments passed for format string [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(49,30):
+      placeholders and their parameters expect 2 variadic arguments, but 1 were provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(49,30):
+      the missing variadic argument 2 is required by format string '%s'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(56,30): warning C4473: 'fprintf' : not enough arguments passed for format string [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(56,30):
+      placeholders and their parameters expect 5 variadic arguments, but 3 were provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(56,30):
+      the missing variadic argument 4 is required by format string '%zu'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(85,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(89,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(93,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(100,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(107,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(113,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(119,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(125,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(137,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(143,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(149,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(155,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(164,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(171,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(187,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(193,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(199,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(205,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(214,9): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(226,5): error C2100: you cannot dereference an operand of type 'mg::Result<mg::ws::DocumentBridge>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(230,17): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(231,5): error C3536: 'st': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(259,27): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(259,16): error C2737: 'before': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(262,20): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(263,5): error C3536: 'after': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(263,5): error C3536: 'before': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(270,19): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(271,5): error C3536: 'side': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(272,5): error C2039: 'undoState': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(138,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(272,5): error C3889: call to object of class type '`anonymous-namespace'::checkRefusals::<lambda_9>': no matching call operator found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_persistent_undo_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_persistent_undo_check.cpp(272,5):
+      could be 'auto `anonymous-namespace'::checkRefusals::<lambda_9>::operator ()(const _T1 &) const'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...

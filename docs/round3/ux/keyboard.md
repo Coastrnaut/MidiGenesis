@@ -120,3 +120,33 @@ is always listed). Moving the cursor announces the cursor note as the focused it
 CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
 
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.
+
+## Studio 2.0 shell (`--shell=studio2`)
+
+The Studio 2.0 shell (migration flag, MG-393 onward; the classic studio above stays the default) has every binding of
+the table above, unchanged, plus the commands below. CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
+compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
+transport stay as they are.
+
+| Id | Command | Scope | Default key | Keyboard path |
+|---|---|---|---|---|
+| `actionWorkspaceCompose` | View > Workspaces > Compose | window | Ctrl+1 | Ctrl+1 or Alt+V, O, C |
+| `actionWorkspaceEdit` | View > Workspaces > Edit | window | Ctrl+2 | Ctrl+2 or Alt+V, O, E |
+| `actionWorkspaceArrange` | View > Workspaces > Arrange | window | Ctrl+3 | Ctrl+3 or Alt+V, O, A |
+| `actionWorkspaceAnalyze` | View > Workspaces > Analyze | window | Ctrl+4 | Ctrl+4 or Alt+V, O, N |
+| `actionWorkspaceHistory` | View > Workspaces > History | window | Ctrl+5 | Ctrl+5 or Alt+V, O, H |
+| `actionTransportToStart` | Transport > Return to start | window | none | Alt+N, T |
+| `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
+| `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
+| `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionShowTrackManager` | View > Panels > Track manager | window | none | Alt+V, P, R |
+| `actionShowSectionEdit` | View > Panels > Section inspector | window | none | Alt+V, P, I |
+| `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
+| `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
+| `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
+
+The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
+workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
+Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.
+The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
+to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.

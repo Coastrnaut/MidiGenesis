@@ -283,6 +283,14 @@ them to be non-empty.
 | S647 | QGuiApplication Class (Qt 6): session management, commitDataRequest | official page | 2026-12-01 | MG-345 |
 | S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
 | S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
+| S650 | git-merge-base: find as good common ancestors as possible for a m... | official page | 2026-11-30 | MG-377 |
+| S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
+| S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
+| S653 | PROV-DM: The PROV Data Model (W3C Recommendation) | official page | 2026-11-30 | MG-378 |
+| S654 | GNU Emacs Manual, section Undo | official page | 2026-11-30 | MG-379 |
+| S655 | git-tag: create, list, delete or verify tags | official page | 2026-11-30 | MG-380 |
+| S656 | git-branch: list, create, or delete branches | official page | 2026-11-30 | MG-381 |
+| S657 | git-check-ref-format: ensures that a reference name is well formed | official page | 2026-11-30 | MG-380 |
 | S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
 | S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
 | S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
@@ -293,6 +301,16 @@ them to be non-empty.
 | S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
 | S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
+| S670 | Presentation Model | official page | 2026-12-01 | MG-392 |
+| S671 | QAction Class (Qt 6 documentation) | official page | 2026-12-01 | MG-392 |
+| S672 | Tabs, Used Right | official page | 2026-12-01 | MG-393 |
+| S673 | QTabBar Class (Qt 6 documentation) | official page | 2026-12-01 | MG-393 |
+| S674 | Wizards: Definition and Design Recommendations | official page | 2026-12-01 | MG-394 |
+| S675 | Designing Empty States in Complex Applications: 3 Guidelines | official page | 2026-12-01 | MG-394 |
+| S676 | QDockWidget Class (Qt 6 documentation) | official page | 2026-12-01 | MG-395 |
+| S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
+| S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
+| S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
 | S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
 | S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
 

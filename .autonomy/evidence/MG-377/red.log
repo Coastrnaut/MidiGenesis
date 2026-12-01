@@ -1,0 +1,105 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  store.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_revision_graph_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/tests/CMakeLists.txt
+  workspace_revision_graph_check.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(97,23): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(98,5): error C3536: 'rep': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,22): error C2530: 'x': references must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,22): error C3531: 'x': a symbol whose type contains 'auto' must have an initializer [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,24): error C2143: syntax error: missing ';' before ':' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,39): error C2143: syntax error: missing ';' before ')' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,62): warning C4473: 'fprintf' : not enough arguments passed for format string [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,62):
+      placeholders and their parameters expect 3 variadic arguments, but 0 were provided
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(99,62):
+      the missing variadic argument 1 is required by format string '%s'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(102,21): error C2039: 'graph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(103,5): error C3536: 'g': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(106,5): error C3536: 'order': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(107,52): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(110,5): error C3536: 'kids': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(110,5): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(114,22): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(115,5): error C3536: 'ro': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(121,19): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(122,5): error C3536: 'r2': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(129,21): error C2039: 'graph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(130,5): error C3536: 'g': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(147,22): error C2039: 'graph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(148,5): error C3536: 'g2': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(158,21): error C2039: 'graph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(159,5): error C3536: 'g': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(160,16): error C2737: 'base': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(161,16): error C2737: 'branches': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(171,5): error C3536: 'base': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(171,5): error C3536: 'branches': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(176,13): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(178,9): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(234,13): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(235,9): error C2109: subscript requires array or pointer type [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(238,25): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(239,5): error C3536: 'again': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(243,30): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(244,5): error C3536: 'structural': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(245,27): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(246,5): error C3536: 'content': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(292,23): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(293,5): error C3536: 'rep': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(307,21): error C2039: 'graph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(308,5): error C3536: 'g': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(309,23): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(310,5): error C3536: 'rep': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\tests\core_standalone\workspace_revision_graph_check.cpp(314,5): error C2039: 'verifyGraph': is not a member of 'mg::ws::WorkspaceService' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc\tests\workspace_revision_graph_core_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\include\midigenesis\workspace\service.h(92,7):
+      see declaration of 'mg::ws::WorkspaceService'
+  
+  mocs_compilation_Release.cpp
+  Generating Code...

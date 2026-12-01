@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bcd5c1937cd151c/build/windows-msvc
+    Start 318: test_document_workspace
+    Start 617: core.workspace_persistent_undo_standalone
+    Start 299: test_workspace_versions
+    Start 607: core.workspace_document_bridge_standalone
+1/4 Test #617: core.workspace_persistent_undo_standalone ...   Passed    0.15 sec
+2/4 Test #607: core.workspace_document_bridge_standalone ...   Passed    0.07 sec
+3/4 Test #299: test_workspace_versions .....................   Passed    0.29 sec
+4/4 Test #318: test_document_workspace .....................   Passed    0.62 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.85 sec

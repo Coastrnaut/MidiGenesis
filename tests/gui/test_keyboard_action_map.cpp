@@ -330,11 +330,19 @@ private slots:
         settle();
         QCOMPARE(w.pianoRoll()->track(), tracks[1].id);
     }
-    void referenceTableMatchesLiveMap() {
+    void referenceTableMatchesLiveMap() { compareTable(QString(), false); }
+    // MG-393: the Studio 2.0 shell (--shell=studio2) has every classic binding plus the shell section of keyboard.md.
+    void studio2TableMatchesLiveMap() { compareTable(QStringLiteral("studio2"), true); }
+
+private:
+    void compareTable(const QString& shellName, bool withShellSection) {
         QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/round3/ux/keyboard.md");
         QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), "docs/round3/ux/keyboard.md missing");
         QMap<QString, QStringList> rows;
+        bool inShellSection = false;
         for (const QString& line : QString::fromUtf8(f.readAll()).split('\n')) {
+            if (line.startsWith("## ")) inShellSection = line.startsWith("## Studio 2.0 shell");
+            if (inShellSection && !withShellSection) continue;
             if (!line.startsWith("| `")) continue;
             QStringList cells = line.split('|');
             for (auto& c : cells) c = c.trimmed();
@@ -345,7 +353,10 @@ private slots:
             rows[id] = {cells[3], cells[4], cells[5]};
         }
         QTemporaryDir d;
-        MainWindow w(opts(d));
+        MainWindow::Options o = opts(d);
+        o.shell = shellName;
+        MainWindow w(o);
+        QCOMPARE(w.shellName(), shellName.isEmpty() ? QString("classic") : shellName);
         KeyActionMap* m = w.keyActionMap();
         QStringList live;
         for (const auto& b : m->bindings()) {
