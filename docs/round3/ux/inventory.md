@@ -134,7 +134,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QFileDialog:New song workspace folder` | source-scan | yes | action:actionRestoreBackup | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:Open project` | live | yes | action:actionOpen | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:Save alternative as new song` | source-scan | yes | function:ArrangementTemplatePanel::createAlternative | src/gui/arrangement_template_panel.cpp | 0 |
-| `dialog:QFileDialog:Save project` | live | yes | action:actionSave, function:MainWindow::closeEvent | src/gui/mainwindow.cpp | 0 |
+| `dialog:QFileDialog:Save project` | live | yes | action:actionSave, function:MainWindow::askSavePath | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:SoundFont` | source-scan | yes | dock:instrumentPreviewDock | src/gui/instrument_preview.cpp | 0 |
 | `dialog:QInputDialog:Generate with extension` | source-scan | yes | action:actionGenerateExtension | src/gui/mainwindow.cpp | 0 |
 | `dialog:QInputDialog:Named backup` | live | yes | action:actionBackupNamed | src/gui/mainwindow.cpp | 0 |

@@ -33,6 +33,11 @@ public:
     QPushButton* createButton() const { return create_; }
     QPushButton* nextButton() const { return next_; }
     QPushButton* cancelButton() const { return cancel_; }
+    QPushButton* altNextButton() const { return alt_; }  // MG-539: the alternative next action (Open in Edit next to Listen)
+    QPushButton* saveButton() const { return saveBtn_; }  // MG-539: runs File > Save
+    QLabel* keyboardGuideLabel() const { return guide_; }  // MG-539: keys from the live key map
+    // MG-539 first run: the description gets keyboard focus the next time the page is shown (once).
+    void focusDescriptionOnShow();
     QLabel* stateLabel() const { return state_; }
     QLabel* progressLabel() const { return progress_; }
     QLabel* saveLabel() const { return save_; }
@@ -43,6 +48,12 @@ public slots:
     bool create();     // compiles the brief and starts one compose job; false (with the reason shown) when refused
     void runNext();    // performs the named next action
     void cancelJob();
+    void runAlternative();  // MG-539: performs the alternative next action
+    void refreshGuide();    // MG-539: rebuilds the keyboard guide from the window's key map
+
+protected:
+    void showEvent(QShowEvent* e) override;
+    bool eventFilter(QObject* watched, QEvent* e) override;
 
 private:
     MainWindow* w_;
@@ -57,6 +68,11 @@ private:
     QPushButton* cancel_;
     QPushButton* next_;
     QPushButton* more_;
+    QPushButton* alt_;
+    QPushButton* saveBtn_;
+    QLabel* guide_;
+    bool focusOnShow_ = false;
+    QString lastState_;
     QLabel* progress_;
     QLabel* save_;
     QTimer* poll_;
@@ -65,6 +81,8 @@ private:
     void briefChanged();
     void jobFinished(int id, const QString& state);
     void refresh();
+    void perform(const std::string& id);
+    bool guideConnected_ = false;
 };
 
 }  // namespace mg::gui

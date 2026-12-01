@@ -162,6 +162,12 @@ public:
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
+    // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
+    // answer is a cancelled dialog). The save command itself is unchanged.
+    void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
+    // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
+    // the document's file, or the path chosen in the save dialog. False when nothing was saved.
+    bool saveCommand();
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
@@ -290,6 +296,8 @@ private:
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
+    std::function<QString()> savePathProvider_;  // MG-539
+    QString askSavePath();
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
