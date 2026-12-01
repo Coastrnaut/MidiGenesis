@@ -453,6 +453,91 @@ Result<std::vector<DecisionRecord>> readDecisions(const Impl& impl, std::size_t 
     return out;
 }
 
+// ---------------- MG-339 attempt reads ----------------
+
+QVariant optInt(const std::optional<std::int64_t>& v) { return v ? integer(*v) : QVariant(QMetaType::fromType<qlonglong>()); }
+std::optional<std::int64_t> optIntOf(const QVariant& v) {
+    if (v.isNull()) return std::nullopt;
+    return static_cast<std::int64_t>(v.toLongLong());
+}
+
+Result<AttemptRecord> attemptRow(const QSqlQuery& r) {
+    auto id = idOf<IdKind::Attempt>(r.value(0));
+    auto task = idOf<IdKind::Task>(r.value(1));
+    auto state = enumOf(dispatchStateFromName(str(r.value(2))), "dispatch state");
+    auto c = timeOf(r.value(9));
+    auto u = timeOf(r.value(10));
+    for (const Error* e : {id.ok() ? nullptr : &id.error(), task.ok() ? nullptr : &task.error(), state.ok() ? nullptr : &state.error(),
+                           c.ok() ? nullptr : &c.error(), u.ok() ? nullptr : &u.error()})
+        if (e) return *e;
+    AttemptRecord a{id.value(), task.value(), state.value(), r.value(3).toLongLong(),
+                    Usage{r.value(4).toLongLong() == 1, optIntOf(r.value(5)), optIntOf(r.value(6)), optIntOf(r.value(7))},
+                    std::nullopt, c.value(), u.value()};
+    if (!r.value(8).isNull()) a.responseHash = str(r.value(8));
+    return a;
+}
+
+Result<std::optional<AttemptRecord>> readAttempt(const Impl& impl, const AttemptId& id) {
+    auto q = runSql(impl,
+                    "SELECT id, task_id, dispatch_state, reserved_budget_micros, usage_known, input_tokens, output_tokens, cost_micros, "
+                    "response_hash, created_at, updated_at FROM attempts WHERE id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<AttemptRecord>{};
+    auto a = attemptRow(q.value());
+    if (!a.ok()) return a.error();
+    return std::optional<AttemptRecord>(std::move(a).take());
+}
+
+Result<std::vector<AttemptRecord>> readAttempts(const Impl& impl, std::optional<DispatchState> state, std::size_t limit) {
+    auto q = state ? runSql(impl,
+                            "SELECT id, task_id, dispatch_state, reserved_budget_micros, usage_known, input_tokens, output_tokens, "
+                            "cost_micros, response_hash, created_at, updated_at FROM attempts WHERE dispatch_state = ? "
+                            "ORDER BY rowid LIMIT ?",
+                            {text(std::string(dispatchStateName(*state))), integer(static_cast<long long>(limit))})
+                   : runSql(impl,
+                            "SELECT id, task_id, dispatch_state, reserved_budget_micros, usage_known, input_tokens, output_tokens, "
+                            "cost_micros, response_hash, created_at, updated_at FROM attempts ORDER BY rowid LIMIT ?",
+                            {integer(static_cast<long long>(limit))});
+    if (!q.ok()) return q.error();
+    std::vector<AttemptRecord> out;
+    while (q.value().next()) {
+        auto a = attemptRow(q.value());
+        if (!a.ok()) return a.error();
+        out.push_back(std::move(a).take());
+    }
+    return out;
+}
+
+Result<std::optional<CandidateRecord>> readCandidateForAttempt(const Impl& impl, const AttemptId& id) {
+    auto q = runSql(impl, "SELECT id FROM candidates WHERE attempt_id = ? ORDER BY rowid LIMIT 1", {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<CandidateRecord>{};
+    auto cid = idOf<IdKind::Candidate>(q.value().value(0));
+    if (!cid.ok()) return cid.error();
+    return readCandidate(impl, cid.value());
+}
+
+Result<std::vector<ProposalRecord>> readProposals(const Impl& impl, std::optional<ProposalStatus> status, std::size_t limit) {
+    auto q = status ? runSql(impl, "SELECT id FROM proposals WHERE status = ? ORDER BY rowid LIMIT ?",
+                             {text(std::string(proposalStatusName(*status))), integer(static_cast<long long>(limit))})
+                    : runSql(impl, "SELECT id FROM proposals ORDER BY rowid LIMIT ?", {integer(static_cast<long long>(limit))});
+    if (!q.ok()) return q.error();
+    std::vector<ProposalId> ids;
+    while (q.value().next()) {
+        auto pid = idOf<IdKind::Proposal>(q.value().value(0));
+        if (!pid.ok()) return pid.error();
+        ids.push_back(pid.value());
+    }
+    std::vector<ProposalRecord> out;
+    for (const auto& pid : ids) {
+        auto p = readProposal(impl, pid);
+        if (!p.ok()) return p.error();
+        if (p.value()) out.push_back(*p.value());
+    }
+    return out;
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -472,6 +557,15 @@ public:
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return readDecisions(impl_, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return readAttempt(impl_, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        return readAttempts(impl_, state, limit);
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        return readProposals(impl_, status, limit);
+    }
 
     ~SqlReader() override {
         (void)runPlain(impl_, QStringLiteral("COMMIT"));
@@ -504,6 +598,47 @@ public:
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return readDecisions(impl_, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return readAttempt(impl_, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        return readAttempts(impl_, state, limit);
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        return readProposals(impl_, status, limit);
+    }
+    Status insertAttempt(const AttemptRecord& a) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO attempts (id, task_id, dispatch_state, reserved_budget_micros, usage_known, input_tokens, "
+                               "output_tokens, cost_micros, response_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(a.id.str()), text(a.task.str()), text(std::string(dispatchStateName(a.state))),
+                                integer(a.reservedBudgetMicros), integer(a.usage.known ? 1 : 0), optInt(a.usage.inputTokens),
+                                optInt(a.usage.outputTokens), optInt(a.usage.costMicros), optText(a.responseHash), timeText(a.createdAt),
+                                timeText(a.updatedAt)}));
+    }
+    Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
+                             const std::optional<std::string>& responseHash, UtcTime at) override {
+        if (done_) return closed();
+        auto q = runSql(impl_,
+                        "UPDATE attempts SET dispatch_state = ?, usage_known = ?, input_tokens = ?, output_tokens = ?, cost_micros = ?, "
+                        "response_hash = COALESCE(?, response_hash), updated_at = ? WHERE id = ? AND dispatch_state = ?",
+                        {text(std::string(dispatchStateName(next))), integer(usage.known ? 1 : 0), optInt(usage.inputTokens),
+                         optInt(usage.outputTokens), optInt(usage.costMicros), optText(responseHash), timeText(at), text(id.str()),
+                         text(std::string(dispatchStateName(expected)))});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1)
+            return Status::fail("ws.store.constraint", "attempt is missing or not " + std::string(dispatchStateName(expected)));
+        return okStatus();
+    }
+    Status setTaskStatus(const TaskId& id, TaskStatus status, const std::string& reason, UtcTime at) override {
+        if (done_) return closed();
+        auto q = runSql(impl_, "UPDATE tasks SET status = ?, reason = ?, updated_at = ? WHERE id = ?",
+                        {text(std::string(taskStatusName(status))), text(reason), timeText(at), text(id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown task " + id.str());
+        return okStatus();
+    }
     // MG-338: bound parameters only; foreign keys and CHECKs are enforced by the schema.
     Status insertSession(const SessionRecord& s) override {
         if (done_) return closed();

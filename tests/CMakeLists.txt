@@ -193,6 +193,13 @@ mg_apply_flags(workspace_atomic_core_check)
 add_test(NAME core.workspace_atomic_standalone COMMAND workspace_atomic_core_check)
 set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
 
+# MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
+add_executable(workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
+target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_receipt_core_check)
+add_test(NAME core.workspace_receipt_standalone COMMAND workspace_receipt_core_check)
+set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -407,6 +414,14 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
     mg_add_qtest(test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
+    add_executable(workspace_crash_child tools/workspace_crash_child.cpp)
+    target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_crash_child)
+    mg_add_qtest(test_workspace_crash workspace_qt/test_workspace_crash.cpp)
+    target_link_libraries(test_workspace_crash PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_crash PRIVATE MG_CRASH_CHILD="$<TARGET_FILE:workspace_crash_child>")
+    add_dependencies(test_workspace_crash workspace_crash_child)
     add_executable(workspace_fault_fixture tools/workspace_fault_fixture.cpp)
     target_link_libraries(workspace_fault_fixture PRIVATE mg_workspace_qt)
     mg_apply_flags(workspace_fault_fixture)

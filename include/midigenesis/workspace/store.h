@@ -96,6 +96,27 @@ std::optional<CandidateValidation> candidateValidationFromName(std::string_view 
 std::optional<ProposalStatus> proposalStatusFromName(std::string_view n);
 std::optional<DecisionKind> decisionKindFromName(std::string_view n);
 
+// MG-339: request attempts (schema 0001 attempts).
+enum class DispatchState { Intent, Dispatched, Completed, Failed, Uncertain, Cancelled };
+std::string_view dispatchStateName(DispatchState v);  // intent | dispatched | completed | failed | uncertain | cancelled
+std::optional<DispatchState> dispatchStateFromName(std::string_view n);
+
+// Reported usage. Unknown usage stays unknown (all fields empty); it is never estimated.
+struct Usage {
+    bool known = false;
+    std::optional<std::int64_t> inputTokens, outputTokens, costMicros;  // >= 0, only when known
+};
+
+struct AttemptRecord {
+    AttemptId id;
+    TaskId task;
+    DispatchState state = DispatchState::Intent;
+    std::int64_t reservedBudgetMicros = 0;  // >= 0
+    Usage usage;
+    std::optional<std::string> responseHash;  // blob of kind response (raw provider response, opt-in only)
+    UtcTime createdAt, updatedAt;
+};
+
 struct SessionRecord {
     SessionId id;
     BranchId branch;
@@ -176,6 +197,13 @@ public:
     virtual Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) = 0;
     virtual Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) = 0;
     virtual Result<std::vector<DecisionRecord>> decisions(std::size_t limit) = 0;  // newest first
+    // MG-339
+    virtual Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) = 0;
+    // Oldest first; all states when `state` is empty.
+    virtual Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) = 0;
+    virtual Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) = 0;
+    // Oldest first; all statuses when `status` is empty.
+    virtual Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) = 0;
 };
 
 class StoreTransaction : public StoreReader {
@@ -195,6 +223,13 @@ public:
     virtual Status insertDecision(const DecisionRecord& d) = 0;
     // Compare-and-set: ws.store.constraint when the proposal is missing or its status is not `expected`.
     virtual Status setProposalStatus(const ProposalId& id, ProposalStatus expected, ProposalStatus next, UtcTime at) = 0;
+    // MG-339
+    virtual Status insertAttempt(const AttemptRecord& a) = 0;
+    // Compare-and-set: ws.store.constraint when the attempt is missing or not in `expected`. Sets state, usage and the
+    // optional response hash (an empty optional keeps the stored one).
+    virtual Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
+                                     const std::optional<std::string>& responseHash, UtcTime at) = 0;
+    virtual Status setTaskStatus(const TaskId& id, TaskStatus status, const std::string& reason, UtcTime at) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

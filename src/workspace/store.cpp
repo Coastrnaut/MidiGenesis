@@ -71,6 +71,23 @@ constexpr std::pair<DecisionKind, std::string_view> kDecisionKinds[] = {
     {DecisionKind::Lock, "lock"}, {DecisionKind::DetachPlan, "detach_plan"}};
 }  // namespace
 
+std::string_view dispatchStateName(DispatchState v) {
+    switch (v) {
+        case DispatchState::Intent: return "intent";
+        case DispatchState::Dispatched: return "dispatched";
+        case DispatchState::Completed: return "completed";
+        case DispatchState::Failed: return "failed";
+        case DispatchState::Uncertain: return "uncertain";
+        case DispatchState::Cancelled: return "cancelled";
+    }
+    return "intent";
+}
+std::optional<DispatchState> dispatchStateFromName(std::string_view n) {
+    for (DispatchState v : {DispatchState::Intent, DispatchState::Dispatched, DispatchState::Completed, DispatchState::Failed,
+                            DispatchState::Uncertain, DispatchState::Cancelled})
+        if (dispatchStateName(v) == n) return v;
+    return std::nullopt;
+}
 std::string_view sessionModeName(SessionMode v) { return toTable(kSessionModes, v); }
 std::string_view sessionStatusName(SessionStatus v) { return toTable(kSessionStatuses, v); }
 std::string_view taskStatusName(TaskStatus v) { return toTable(kTaskStatuses, v); }
@@ -106,6 +123,10 @@ struct MemoryWorkspaceStore::State {
     std::map<CandidateId, CandidateRecord> candidates;
     std::map<ProposalId, ProposalRecord> proposals;
     std::vector<DecisionRecord> decisions;  // insertion order
+    // MG-339
+    std::map<AttemptId, AttemptRecord> attempts;
+    std::vector<AttemptId> attemptOrder;
+    std::vector<ProposalId> proposalOrder;
 };
 
 namespace {
@@ -212,6 +233,31 @@ public:
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().attempts, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            if (out.size() >= limit) break;
+            const auto& a = st().attempts.at(id);
+            if (!state || a.state == *state) out.push_back(a);
+        }
+        return out;
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
+        for (const auto& [cid, c] : st().candidates)
+            if (c.attempt && *c.attempt == id) return std::optional<CandidateRecord>(c);
+        return std::optional<CandidateRecord>{};
+    }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        std::vector<ProposalRecord> out;
+        for (const auto& id : st().proposalOrder) {
+            if (out.size() >= limit) break;
+            const auto& p = st().proposals.at(id);
+            if (!status || p.status == *status) out.push_back(p);
+        }
+        return out;
+    }
 
     const BlobStore& blobs() override { return blobs_; }
 
@@ -236,6 +282,63 @@ public:
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
     Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().attempts, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            if (out.size() >= limit) break;
+            const auto& a = st().attempts.at(id);
+            if (!state || a.state == *state) out.push_back(a);
+        }
+        return out;
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
+        for (const auto& [cid, c] : st().candidates)
+            if (c.attempt && *c.attempt == id) return std::optional<CandidateRecord>(c);
+        return std::optional<CandidateRecord>{};
+    }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        std::vector<ProposalRecord> out;
+        for (const auto& id : st().proposalOrder) {
+            if (out.size() >= limit) break;
+            const auto& p = st().proposals.at(id);
+            if (!status || p.status == *status) out.push_back(p);
+        }
+        return out;
+    }
+    Status insertAttempt(const AttemptRecord& a) override {
+        if (done_) return closed();
+        if (s_.attempts.count(a.id)) return fail("ws.store.constraint", "attempt id exists");
+        if (!s_.tasks.count(a.task)) return fail("ws.store.constraint", "attempt task does not exist");
+        if (auto s = checkAttemptFields(a.reservedBudgetMicros, a.usage, a.responseHash); !s.ok()) return s;
+        s_.attempts.emplace(a.id, a);
+        s_.attemptOrder.push_back(a.id);
+        return okStatus();
+    }
+    Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
+                             const std::optional<std::string>& responseHash, UtcTime at) override {
+        if (done_) return closed();
+        auto it = s_.attempts.find(id);
+        if (it == s_.attempts.end() || it->second.state != expected)
+            return fail("ws.store.constraint", "attempt is missing or not " + std::string(dispatchStateName(expected)));
+        if (auto s = checkAttemptFields(it->second.reservedBudgetMicros, usage, responseHash); !s.ok()) return s;
+        it->second.state = next;
+        it->second.usage = usage;
+        if (responseHash) it->second.responseHash = responseHash;
+        it->second.updatedAt = at;
+        return okStatus();
+    }
+    Status setTaskStatus(const TaskId& id, TaskStatus status, const std::string& reason, UtcTime at) override {
+        if (done_) return closed();
+        auto it = s_.tasks.find(id);
+        if (it == s_.tasks.end()) return fail("ws.store.constraint", "unknown task");
+        if (reason.size() > 2000) return fail("ws.store.constraint", "task reason too long");
+        it->second.status = status;
+        it->second.reason = reason;
+        it->second.updatedAt = at;
+        return okStatus();
+    }
     // MG-338: the same referential and size rules as schema 0001.
     Status insertSession(const SessionRecord& s) override {
         if (done_) return closed();
@@ -274,6 +377,7 @@ public:
         if (s_.proposals.count(p.id)) return fail("ws.store.constraint", "proposal id exists");
         if (!s_.candidates.count(p.candidate)) return fail("ws.store.constraint", "proposal candidate does not exist");
         s_.proposals.emplace(p.id, p);
+        s_.proposalOrder.push_back(p.id);
         return okStatus();
     }
     Status insertDecision(const DecisionRecord& d) override {
@@ -369,7 +473,16 @@ private:
             if (x.id == b) return true;
         return false;
     }
-    bool attemptExists(const AttemptId&) const { return false; }  // attempts arrive with MG-340
+    bool attemptExists(const AttemptId& id) const { return s_.attempts.count(id) != 0; }
+    Status checkAttemptFields(std::int64_t reserved, const Usage& u, const std::optional<std::string>& responseHash) const {
+        if (reserved < 0) return fail("ws.store.constraint", "reserved budget must be >= 0");
+        const bool anyUsage = u.inputTokens || u.outputTokens || u.costMicros;
+        if (!u.known && anyUsage) return fail("ws.store.constraint", "unknown usage carries no numbers");
+        for (const auto& v : {u.inputTokens, u.outputTokens, u.costMicros})
+            if (v && *v < 0) return fail("ws.store.constraint", "usage must be >= 0");
+        if (responseHash && !s_.blobs.count(*responseHash)) return fail("ws.store.constraint", "attempt response blob missing");
+        return okStatus();
+    }
     MemoryWorkspaceStore& owner_;
     std::unique_lock<std::timed_mutex> lock_;
     State s_;

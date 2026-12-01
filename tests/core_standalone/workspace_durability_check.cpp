@@ -177,6 +177,18 @@ public:
     mg::Status setProposalStatus(const ProposalId& id, ProposalStatus e, ProposalStatus n, UtcTime at) override {
         return in_->setProposalStatus(id, e, n, at);
     }
+    mg::Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return in_->attempt(id); }
+    mg::Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> s, std::size_t l) override { return in_->attempts(s, l); }
+    mg::Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return in_->candidateForAttempt(id); }
+    mg::Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> s, std::size_t l) override { return in_->proposals(s, l); }
+    mg::Status insertAttempt(const AttemptRecord& a) override { return in_->insertAttempt(a); }
+    mg::Status transitionAttempt(const AttemptId& id, DispatchState e, DispatchState n, const Usage& u, const std::optional<std::string>& h,
+                                 UtcTime at) override {
+        return in_->transitionAttempt(id, e, n, u, h, at);
+    }
+    mg::Status setTaskStatus(const TaskId& id, TaskStatus st, const std::string& reason, UtcTime at) override {
+        return in_->setTaskStatus(id, st, reason, at);
+    }
     mg::Status commit() override {
         on_();
         return in_->commit();

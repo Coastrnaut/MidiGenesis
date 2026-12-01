@@ -6331,6 +6331,56 @@
         "MG-338",
         "MG-339"
       ]
+    },
+    {
+      "id": "S554",
+      "category": "api-spec",
+      "title": "TerminateProcess function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-12-30)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-339 research)",
+      "claim": "TerminateProcess unconditionally makes a process exit: it stops all its threads and requests cancellation of pending I/O, the process cannot prevent it, DLL global state may be left inconsistent (unlike ExitProcess), and when called on another process it is asynchronous, so the caller waits on the process handle to be sure it ended.",
+      "locator": "Remarks",
+      "limitations": "Describes process termination only; says nothing about what the file system or drive has persisted, so it models an application crash, not a power cut.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-339/MG-340: crash tests kill a child process with TerminateProcess (via QProcess::kill) at a printed marker and wait for it to finish before reopening the workspace; results are reported as process-kill evidence only.",
+      "design_hypothesis": "An external, unconditional kill at an exact point reproduces the worst-case application crash without any cleanup code running in the victim.",
+      "alternatives": "abort() or an exception inside the process (rejected: CRT handlers and destructors may run); killing at random times (rejected: not exact).",
+      "test": "tests/workspace_qt/test_workspace_crash.cpp; tests/tools/workspace_crash_child.cpp",
+      "informs": [
+        "MG-339",
+        "MG-340"
+      ]
+    },
+    {
+      "id": "S555",
+      "category": "api-spec",
+      "title": "QProcess Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qprocess.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-339 research)",
+      "claim": "QProcess::kill() makes the process exit immediately and uses TerminateProcess on Windows (SIGKILL on Unix), whereas terminate() only posts WM_CLOSE (or SIGTERM) and may not end a console process; waitForReadyRead blocks until output is available.",
+      "locator": "Public Slots: kill(), terminate(); waitForReadyRead(); readyReadStandardOutput()",
+      "limitations": "Living document; describes the wrapper, the termination semantics are those of S554.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+      "decision": "MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().",
+      "design_hypothesis": "Using kill() guarantees the child runs no shutdown code after the marker.",
+      "alternatives": "terminate() (rejected: a console child without an event loop may ignore it; it is also a graceful path).",
+      "test": "tests/workspace_qt/test_workspace_crash.cpp",
+      "informs": [
+        "MG-339",
+        "MG-340"
+      ]
     }
   ],
   "feature_map": {
@@ -7782,7 +7832,15 @@
     },
     "MG-339": {
       "sources": [
-        "S553"
+        "S553",
+        "S554",
+        "S555"
+      ]
+    },
+    "MG-340": {
+      "sources": [
+        "S554",
+        "S555"
       ]
     }
   },
