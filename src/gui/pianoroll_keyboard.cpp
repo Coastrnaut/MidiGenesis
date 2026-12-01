@@ -54,9 +54,28 @@ PianoKeyboardWidget::~PianoKeyboardWidget() {
 
 void PianoKeyboardWidget::attachRoll(LayeredRollWidget* roll) {
     if (rollConn_) disconnect(rollConn_);
+    if (laneConn_) disconnect(laneConn_);
     roll_ = roll;
-    if (roll_) rollConn_ = connect(roll_, &LayeredRollWidget::viewportChanged, this, &PianoKeyboardWidget::onRollViewportChanged);
+    if (roll_) {
+        rollConn_ = connect(roll_, &LayeredRollWidget::viewportChanged, this, &PianoKeyboardWidget::onRollViewportChanged);
+        laneConn_ = connect(roll_, &LayeredRollWidget::lanePresentationChanged, this,
+                            [this] { setLanePresentation(roll_->lanePresentation()); });
+        setLanePresentation(roll_->lanePresentation());
+    } else {
+        setLanePresentation({});
+    }
     update();
+}
+
+void PianoKeyboardWidget::setLanePresentation(const LanePresentation& p) {
+    lanes_ = p;
+    setAccessibleName(drumLanes() ? tr("Drum lanes") : tr("Piano keyboard"));
+    updateAccessibleText();
+    update();
+}
+
+QString PianoKeyboardWidget::rowName(int pitch) const {
+    return QString::fromStdString(drumLanes() ? laneLabel(pitch) : keyLabel(pitch, middleC_));
 }
 
 void PianoKeyboardWidget::setAuditionOutput(AuditionOutput* out) {
@@ -86,9 +105,17 @@ void PianoKeyboardWidget::setStatus(const QString& s) {
 }
 
 void PianoKeyboardWidget::updateAccessibleText() {
-    QString d = tr("Shows the pitch of each roll row. Up and Down choose a key, Page Up and Page Down move an octave, "
-                   "hold Space to hear it.");
-    d += QLatin1Char(' ') + QString::fromStdString(keyDescription(focused_, middleC_));
+    QString d;
+    if (drumLanes()) {
+        d = tr("Shows the General MIDI drum sound of each roll row (percussion channel 10). Up and Down choose a lane, "
+               "Page Up and Page Down move twelve lanes, hold Space to hear it.");
+        d += QLatin1Char(' ') + QString::fromStdString(laneDescription(focused_));
+    } else {
+        d = tr("Shows the pitch of each roll row. Up and Down choose a key, Page Up and Page Down move an octave, "
+               "hold Space to hear it.");
+        d += QLatin1Char(' ') + QString::fromStdString(keyDescription(focused_, middleC_));
+        if (!lanes_.noticeText.empty()) d += QLatin1Char(' ') + QString::fromStdString(lanes_.noticeText) + QLatin1Char('.');
+    }
     if (audition_.sounding() >= 0) d += tr(", sounding");
     setAccessibleDescription(d);
 }
@@ -103,7 +130,7 @@ void PianoKeyboardWidget::startAudition(int pitch, Source src) {
         return;
     }
     source_ = src;
-    setStatus(tr("Playing %1").arg(QString::fromStdString(keyLabel(pitch, middleC_))));
+    setStatus(tr("Playing %1").arg(rowName(pitch)));
     updateAccessibleText();
     update();
 }
@@ -142,8 +169,48 @@ void PianoKeyboardWidget::setFocusedPitch(int pitch) {
     update();
 }
 
+void PianoKeyboardWidget::paintDrumLanes(QPainter& p) {
+    // MG-426: flat lanes (no black/white key pattern), alternating shade for readability, GM name per lane.
+    const DrumLaneLayout l = currentLaneLayout();
+    const int w = width();
+    const QColor laneA(0xF5, 0xF5, 0xF2), laneB(0xE8, 0xE8, 0xE4), line(0x9A, 0x9A, 0x9A), ink(0x10, 0x10, 0x10),
+        unnamedInk(0x60, 0x60, 0x60), sounding(0x5B, 0x8D, 0xEF);
+    p.fillRect(rect(), palette().window());
+    QFont f = font();
+    f.setPixelSize(std::max(6, std::min(int(l.rows.empty() ? 11 : l.rows.front().h) - 2, 11)));
+    p.setFont(f);
+    for (const LaneRow& r : l.rows) {
+        const QRect row(0, int(r.y), w, int(r.h));
+        p.fillRect(row, r.pitch % 2 ? laneA : laneB);
+        if (r.pitch == audition_.sounding()) {
+            p.fillRect(row, sounding);
+            p.setPen(QPen(ink, 1));
+            p.drawRect(row.adjusted(0, 0, -1, -1));
+        }
+        p.setPen(QPen(line, 1));
+        p.drawLine(0, int(r.y + r.h - 1), w, int(r.y + r.h - 1));
+        if (r.labelled) {
+            p.save();
+            p.setClipRect(row);
+            p.setPen(r.named ? ink : unnamedInk);
+            p.drawText(row.adjusted(3, 0, -3, 0), Qt::AlignLeft | Qt::AlignVCenter, QString::fromStdString(r.label));
+            p.restore();
+        }
+        if (hasFocus() && r.pitch == focused_) {
+            p.setPen(QPen(palette().highlight().color(), 2, Qt::DashLine));
+            p.drawRect(row.adjusted(1, 1, -2, -2));
+        }
+    }
+    p.setPen(QPen(line, 1));
+    p.drawLine(w - 1, 0, w - 1, height());
+}
+
 void PianoKeyboardWidget::paintEvent(QPaintEvent*) {
     QPainter p(this);
+    if (drumLanes()) {
+        paintDrumLanes(p);
+        return;
+    }
     const KeyboardLayout l = currentLayout();
     const int w = width();
     const int blackW = std::max(1, w * 3 / 5);

@@ -125,6 +125,7 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     quantizeText_.clear();
     syncPickList();
+    refreshLanes();  // MG-426: the active track's channel may have changed
     updateAccessibleText();
     emit sceneChanged();
 }
@@ -157,6 +158,7 @@ void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
 
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
     order_ = order;
+    refreshLanes();
     update();
 }
 
@@ -176,7 +178,42 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
 
 void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
+    refreshLanes();
     update();
+}
+
+// MG-426 drum lanes ------------------------------------------------------------------------------------------------
+
+LanePresentation LayeredRollWidget::lanePresentation() const {
+    if (!scene_) {
+        LanePresentation p;
+        p.trackId = order_.active;
+        return p;
+    }
+    return mg::roll::lanePresentation(*scene_, order_.active, pitchView_);
+}
+
+void LayeredRollWidget::refreshLanes() {
+    const LanePresentation p = lanePresentation();
+    if (p == lanes_) return;
+    lanes_ = p;
+    updateAccessibleText();
+    emit lanePresentationChanged();
+}
+
+void LayeredRollWidget::setPitchView(bool on) {
+    if (pitchView_ == on) return;
+    pitchView_ = on;
+    refreshLanes();
+    update();
+}
+
+QString LayeredRollWidget::modeText() const {
+    QString t = modeText_;
+    const LanePresentation p = lanePresentation();
+    if (!p.modeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.modeText) + QLatin1Char('.');
+    if (!p.noticeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.noticeText) + QLatin1Char('.');
+    return t;
 }
 
 void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
@@ -189,7 +226,19 @@ DrawList LayeredRollWidget::currentDrawList() const {
         static const Scene empty = Scene::build(Composition{}).value();
         return buildDrawList(empty, {}, vp_, theme_, timeMap_);
     }
-    DrawList dl = buildDrawList(*scene_, order_, vp_, theme_, timeMap_, gesture_.selectedIds());
+    // MG-426: outside pitch view, labels of notes on percussion-channel tracks end with the GM drum name.
+    RenderTheme theme = theme_;
+    if (!pitchView_ && theme_.noteLabel) {
+        const Scene* sc = scene_.get();
+        auto base = theme_.noteLabel;
+        theme.noteLabel = [sc, base](const NoteItem& n, bool active) {
+            std::string label = base(n, active);
+            const TrackItems* t = sc->track(n.trackId);
+            if (t && isPercussionChannel(t->channel)) label += " " + laneLabel(n.pitch);
+            return label;
+        };
+    }
+    DrawList dl = buildDrawList(*scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());
     // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
     const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());
     if (!preview.empty()) {
@@ -381,7 +430,7 @@ void LayeredRollWidget::setScopeDescription(const QString& text) {
 }
 
 void LayeredRollWidget::updateAccessibleText() {
-    QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_;
+    QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
@@ -760,6 +809,13 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             updateAccessibleText();
             return;
         }
+    }
+    // MG-426: Ctrl+Shift+D toggles pitch view for percussion tracks (view state; Ctrl+D stays duplicate).
+    if (e->key() == Qt::Key_D && e->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
+        setPitchView(!pitchView_);
+        statusText_ = pitchView_ ? tr("Pitch view on for percussion tracks.") : tr("Drum lanes on for percussion tracks.");
+        updateAccessibleText();
+        return;
     }
     if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         handle(gesture_.deleteSelection());

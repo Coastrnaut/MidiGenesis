@@ -69,6 +69,8 @@ Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) {
         TrackItems ti;
         ti.trackId = t.id;
         ti.trackLocked = t.locked;
+        ti.channel = t.channel;  // MG-426
+        ti.role = t.role;
         ti.items.reserve(t.notes.size());
         for (const auto& n : t.notes) {
             if (n.duration <= 0 || n.pitch < kMinPitch || n.pitch > kMaxPitch || n.start < 0 || n.start > kMaxTick - n.duration) {

@@ -1,7 +1,7 @@
 # Data model: MG-426 Drum lanes
 
 - **TrackItems** (scene, derived): + `channel` (int, copied from Track::channel), + `role` (TrackRole).
-- **LaneKind**: PianoKeys | DrumLanes | PercussionPitchView.
+- **LaneMode**: PianoKeys | DrumLanes | PercussionPitchView.
 - **ChannelNotice**: None | DrumRoleOffChannel | InvalidChannel.
 - **LanePresentation**: trackId, kind, notice, auditionChannel (0..15; 9 for percussion), modeText, noticeText.
   Derived from (track channel, role, pitchView flag). PercussionPitchView only when the track is percussion.
