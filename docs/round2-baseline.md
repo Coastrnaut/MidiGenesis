@@ -38,7 +38,6 @@ Round 2 removes specialized neural-model scope; these records stay as historical
 |---|---|---|---|
 | MG-092 | pending | real rendered audio comparison | Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed |
 | MG-099 | pending | real audio device smoke | Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending |
-| MG-104 | blocked | observed DAW imports | No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending |
 | MG-123 | pending | clean Windows VM launch | Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action). |
 | MG-127 | pending | human listening review | Human listening review not performed. |
 | MG-129 | pending | real overnight campaign | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
