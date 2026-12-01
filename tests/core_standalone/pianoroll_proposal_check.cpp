@@ -457,7 +457,9 @@ int timing() {
     CHECK(changes == 10000);
     std::printf("timing: diff of 100000 x 100000 notes (10000 changes), 5 runs: min %.1f ms, max %.1f ms (target < 1000 ms)\n",
                 best, worst);
-    CHECK(worst < 1000.0);
+#if defined(NDEBUG)
+    CHECK(worst < 1000.0);  // NFR-002 bound in optimized builds; Debug builds (core-only preset) only report the time
+#endif
     return 0;
 }
 
