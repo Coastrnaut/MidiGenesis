@@ -11353,6 +11353,31 @@
       "informs": [
         "MG-453"
       ]
+    },
+    {
+      "id": "S812",
+      "category": "hci",
+      "title": "Reviewing proposed changes in a pull request (GitHub Docs)",
+      "authors": "GitHub, Inc.",
+      "year": "2026 (living documentation)",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-454 research)",
+      "claim": "Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.",
+      "locator": "About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review",
+      "method": "Vendor documentation of a code review workflow; no usability study.",
+      "limitations": "Software code review, not music; describes one platform's conventions.",
+      "provenance_license": "GitHub documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.",
+      "alternatives": "Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).",
+      "test": "tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp",
+      "decision": "MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.",
+      "informs": [
+        "MG-454"
+      ]
     }
   ],
   "feature_map": {
@@ -13610,6 +13635,11 @@
     "MG-453": {
       "sources": [
         "S811"
+      ]
+    },
+    "MG-454": {
+      "sources": [
+        "S812"
       ]
     }
   },

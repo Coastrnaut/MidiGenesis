@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 358: test_approval_inbox_panel
+    Start 738: core.approval_inbox
+1/2 Test #358: test_approval_inbox_panel ........   Passed    0.05 sec
+2/2 Test #738: core.approval_inbox ..............   Passed    0.06 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.12 sec

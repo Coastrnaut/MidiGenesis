@@ -18,3 +18,12 @@ target_link_libraries(region_instructions_check PRIVATE mg_core)
 mg_apply_flags(region_instructions_check)
 add_test(NAME core.region_instructions COMMAND region_instructions_check)
 set_tests_properties(core.region_instructions PROPERTIES PASS_REGULAR_EXPRESSION "region_instructions_check: OK" TIMEOUT 300)
+
+# MG-454: approval inbox - plans, undecided candidates and milestones across sessions sorted by stage and scope (oracle),
+# person-only durable decisions through the mode decisions, gone and stale refusals, exact compare that stores nothing,
+# reopen identical, no provider attempts.
+add_executable(approval_inbox_check core_standalone/approval_inbox_check.cpp)
+target_link_libraries(approval_inbox_check PRIVATE mg_core)
+mg_apply_flags(approval_inbox_check)
+add_test(NAME core.approval_inbox COMMAND approval_inbox_check)
+set_tests_properties(core.approval_inbox PROPERTIES PASS_REGULAR_EXPRESSION "approval_inbox_check: OK" TIMEOUT 300)
