@@ -9097,6 +9097,256 @@
       ]
     },
     {
+      "id": "S660",
+      "category": "format-spec",
+      "title": "General MIDI Level 1 (GM1) specification page",
+      "authors": "The MIDI Association (MIDI Manufacturers Association)",
+      "year": "1991 (GM1, RP-003); web page current",
+      "venue": "midi.org specifications",
+      "doi": "none",
+      "url": "https://midi.org/general-midi-level-1",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-426 research); the page describes the specification and links the RP-003 PDF, which was not downloaded or read.",
+      "claim": "General MIDI Level 1 is the MIDI association's baseline specification for interoperable instrument sounds and note mapping across GM devices; the full sound set and percussion key map are in the linked RP-003 document.",
+      "locator": "General MIDI Level 1 page (overview and specification download link)",
+      "method": "Standards body web page (overview).",
+      "limitations": "The overview page itself does not list the percussion key map; the names used here were verified through S661; the RP-003 PDF was not read.",
+      "provenance_license": "Cited and paraphrased only; the 47 percussion names are factual identifiers; no document text copied.",
+      "design_hypothesis": "Naming rows with the GM1 percussion map matches what any GM synthesizer plays on the percussion channel, so names and sounds agree.",
+      "alternatives": "GM2 extended map; vendor kit maps; user-defined maps (later features).",
+      "test": "core.pianoroll_drums; core.pianoroll_drums_oracle",
+      "decision": "MG-426: drum lanes use the GM1 percussion key map (notes 35..81) and treat only channel 10 (zero-based 9) as percussion.",
+      "informs": [
+        "MG-426"
+      ]
+    },
+    {
+      "id": "S661",
+      "category": "format-spec",
+      "title": "MIDI Chapter Three: Non-code MIDI Extensions (General MIDI)",
+      "authors": "Jeffrey Hass (Indiana University Jacobs School of Music)",
+      "year": "living document (Introduction to Computer Music, current edition)",
+      "venue": "cmtext.com, Introduction to Computer Music (Indiana University)",
+      "doi": "none",
+      "url": "https://cmtext.com/MIDI/chapter3_non-code_MIDI_extensions.php",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-426 research); the General MIDI section and its percussion table were read.",
+      "claim": "The General MIDI section lists the percussion key map of 47 sounds on notes 35 (Acoustic Bass Drum) to 81 (Open Triangle), for example 36 Bass Drum 1, 38 Acoustic Snare and 42 Closed Hi Hat, played on channel 10.",
+      "locator": "Section 9 Non-code MIDI Extensions, General MIDI (GM), percussion table",
+      "method": "University course text reproducing the GM1 table (secondary source).",
+      "limitations": "Secondary reproduction of the standard; spelling of a few names varies between reproductions (e.g. hyphenation of Hi-Hat); the table here is taken as the spelling of record.",
+      "provenance_license": "Cited; the 47 names are factual identifiers of the standard, written into an independent oracle table; no prose copied.",
+      "design_hypothesis": "An independent oracle table written from a second source catches typos in the implementation's table.",
+      "alternatives": "Rely on the implementation table only (rejected: no oracle).",
+      "test": "core.pianoroll_drums (committed oracle tests/fixtures/pianoroll/gm_percussion_oracle.txt); core.pianoroll_drums_oracle",
+      "decision": "MG-426: lane labels use these exact 47 names; other notes read 'Note N'.",
+      "informs": [
+        "MG-426"
+      ]
+    },
+    {
+      "id": "S662",
+      "category": "api-spec",
+      "title": "Qt Namespace (Qt 6): Qt::BrushStyle enum",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6 documentation, current)",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qt.html#BrushStyle-enum",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-427 research); the BrushStyle enum section was read.",
+      "claim": "QPainter fills shapes with brush patterns beyond solid colour: dense dot patterns of decreasing density, horizontal, vertical and crossing lines, backward and forward diagonal lines and crossing diagonals, gradients and textures.",
+      "locator": "Qt namespace, enum Qt::BrushStyle",
+      "method": "Toolkit API reference.",
+      "limitations": "Describes the available patterns, not their legibility at small sizes or for users with low vision; legibility is not evaluated here.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Distinct fill patterns (diagonal, cross-hatch, dots) plus outline styles let the overlay distinguish added, removed and changed notes without relying on colour.",
+      "alternatives": "Colour-only overlay (fails the non-colour rule); text-only badges (lost when notes are small).",
+      "test": "core.pianoroll_proposal (pattern and outline per change kind); test_layered_roll_proposal (real raster paint)",
+      "decision": "MG-427: added = diagonal hatch + thick outline + '+', removed = cross-hatch + dashed outline + 'x', changed = dashed outline at the old place and dots + thick outline at the new place + '~', all in the track colour.",
+      "informs": [
+        "MG-427"
+      ]
+    },
+    {
+      "id": "S663",
+      "category": "hci",
+      "title": "Track changes in Word",
+      "authors": "Microsoft",
+      "year": "living document (no update date shown)",
+      "venue": "Microsoft Support (Office)",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/office/track-changes-in-word-197ba630-0f5f-4a8e-9a77-3712475e806a",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-427 research).",
+      "claim": "Tracked changes mark insertions with underlining and deletions with strikethrough (colour distinguishes authors), offer views with full markup, simple markup, no markup and the original, and let the reviewer step through and accept or reject each change or all of them.",
+      "locator": "Page 'Track changes in Word' (markup views; accept or reject changes)",
+      "method": "Vendor product documentation (behaviour description) from a text domain, used as an analogy.",
+      "limitations": "Word processing, not music editing; no usability evidence; the analogy covers marking and review, not musical semantics.",
+      "provenance_license": "Cited and paraphrased only; no text or UI assets copied.",
+      "design_hypothesis": "Marking additions and removals with distinct non-colour decorations over the unchanged original, plus a step-through list of changes, lets musicians review a proposal before accepting it.",
+      "alternatives": "Side-by-side before/after only (comparison phase MG-497..); showing only the candidate (hides what is removed).",
+      "test": "core.pianoroll_proposal (textual diff fixture, order); test_layered_roll_proposal (accessible summary and lines, stale removal)",
+      "decision": "MG-427: the overlay shows changes over the current song read-only with a textual change list; accept/reject stays with the approval path.",
+      "informs": [
+        "MG-427"
+      ]
+    },
+    {
+      "id": "S664",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop",
+      "authors": "Ableton AG",
+      "year": "living document (Live 12 manual, current)",
+      "venue": "Ableton Live 12 Reference Manual (official)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/arrangement-view/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-428 research); sections 6.2, 6.3 and 6.6 read (the same chapter page is registered as S570 for other sections).",
+      "claim": "Follow scrolls the arrangement to keep the song position in view; it pauses when the user edits, scrolls the view horizontally or clicks the ruler, and resumes when playback is stopped or restarted or when the user clicks in the arrangement or scrub area; clicking sets a new play position; a loop brace defines the looped region.",
+      "locator": "Sections 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop",
+      "method": "Vendor product documentation (behaviour description).",
+      "limitations": "One commercial DAW; continuous versus paged scrolling is not specified in the read text; no usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Suspending follow on manual horizontal navigation and resuming it on an explicit action, a seek or a new playback start avoids fighting the musician while keeping the playhead in view by default.",
+      "alternatives": "Always follow (fights manual scrolling); timed automatic resume (surprising).",
+      "test": "core.pianoroll_playhead (follow simulation and resume rules); test_layered_roll_playhead (Shift+wheel suspends, F resumes)",
+      "decision": "MG-428: follow is on by default and pages the view; manual horizontal scroll, zoom, page or fit while playing suspends it; F, a seek or a playback start resumes it; G and Shift+double-click seek; Ctrl+L loops the selection.",
+      "informs": [
+        "MG-428"
+      ]
+    },
+    {
+      "id": "S665",
+      "category": "daw-practice",
+      "title": "Logic Pro X User Guide: Control how windows change as the playhead moves (Catch, Scroll in Play)",
+      "authors": "Apple Inc.",
+      "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+      "venue": "Apple Logic Pro User Guide (official help)",
+      "doi": "none",
+      "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcp5cbf1727.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-428 research).",
+      "claim": "Catch makes a window's visible section follow the playhead during playback; with Catch off the display stays put when the playhead passes the edge; preferences can turn Catch on automatically when playback starts or the playhead is moved; Scroll in Play keeps the playhead centred while the content scrolls.",
+      "locator": "Page 'Control how windows change as the playhead moves' (Catch modes; Scroll in Play)",
+      "method": "Vendor product documentation (behaviour description).",
+      "limitations": "Older (10.2.1) help page of one commercial DAW; does not state what turns Catch off; no usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Re-arming follow when playback starts or the playhead is moved (seek) matches the common expectation that the view catches up with new playback.",
+      "alternatives": "Centred continuous scrolling (Scroll in Play) - more repaint and harder reading while editing; not adopted as default.",
+      "test": "core.pianoroll_playhead (resume on playback start and seek, jump into view)",
+      "decision": "MG-428: playback start and seek re-arm follow and bring an off-screen playhead into view; paging, not centred continuous scrolling, is the default.",
+      "informs": [
+        "MG-428"
+      ]
+    },
+    {
+      "id": "S666",
+      "category": "api-spec",
+      "title": "GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_REMOTECONTROL",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-07-01)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsystemmetrics",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-429 research); the SM_REMOTESESSION and SM_REMOTECONTROL rows were read.",
+      "claim": "GetSystemMetrics(SM_REMOTESESSION) returns nonzero when the calling process belongs to a Terminal Services client session and zero for the console session; SM_REMOTECONTROL reports whether the session is being remotely controlled (shadowed).",
+      "locator": "nIndex table rows SM_REMOTESESSION (0x1000) and SM_REMOTECONTROL (0x2001)",
+      "method": "Platform API reference.",
+      "limitations": "Detects Remote Desktop client sessions, not every remoting product (third-party remote control of the console session reports 0); says nothing about GPU availability in such sessions.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Refusing the accelerated path in remote client sessions avoids GPU paths that are commonly unavailable or slow there, keeping the predictable raster path.",
+      "alternatives": "Probe GL only (may succeed with a software GL inside the session); ask the user (adds a decision without data).",
+      "test": "core.pianoroll_backend (remote_session reason); test_layered_roll_accel (injected remote probe falls back); real remote desktop run is owner-pending",
+      "decision": "MG-429: probeRendering() sets remoteSession from SM_REMOTESESSION; decideBackend() refuses acceleration there with reason remote_session.",
+      "informs": [
+        "MG-429"
+      ]
+    },
+    {
+      "id": "S667",
+      "category": "api-spec",
+      "title": "Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, software OpenGL fallback)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6 documentation, current)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/windows-graphics.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-429 research).",
+      "claim": "Qt on Windows loads the OpenGL implementation at run time; when the system opengl32.dll lacks OpenGL 2 or the environment cannot provide a proper OpenGL 2.0, Qt loads opengl32sw.dll, which pre-built packages ship as Mesa llvmpipe (a software rasterizer); QT_OPENGL and application attributes select desktop or software OpenGL, and a driver blocklist can disable desktop OpenGL for specific GPUs.",
+      "locator": "Page 'Qt for Windows - Graphics Acceleration' (dynamic loading; software fallback; QT_OPENGL; blocklist)",
+      "method": "Toolkit platform documentation.",
+      "limitations": "Does not discuss remote desktop for the OpenGL path; behaviour of specific drivers is not covered.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "An OpenGL context backed by llvmpipe or another software rasterizer gives no acceleration, so Auto must treat it as software and keep the raster path.",
+      "alternatives": "Treat any GL context as accelerated (would route the roll through a slower software GL).",
+      "test": "core.pianoroll_backend (software renderer names: llvmpipe, GDI Generic, Basic Render Driver, SwiftShader); roll_render_bench reports the probed renderer",
+      "decision": "MG-429: OpenGL below 2.0 -> gl_too_old; software renderers -> software_renderer for Auto; On may still choose them explicitly.",
+      "informs": [
+        "MG-429"
+      ]
+    },
+    {
+      "id": "S668",
+      "category": "api-spec",
+      "title": "QPainter Class (Qt 6): Performance section",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6 documentation, current)",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qpainter.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-430 research); the Performance section was read (the same class page is registered elsewhere for other sections).",
+      "claim": "The raster (software) engine is the default for widgets and is fastest with premultiplied ARGB32 or RGB32 images; Qt guarantees fast paths for simple transforms, solid and two-colour gradient rectangle fills, rectangular clipping and source/source-over composition, recommends benchmarking other operations on the target, and notes that expensive results can be cached.",
+      "locator": "QPainter class reference, section Performance (Raster engine; list of fast operations; caching advice)",
+      "method": "Toolkit API reference.",
+      "limitations": "Lists guaranteed-fast operations only; does not quantify costs of patterns, antialiasing or text.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Batching solid rectangles per style, culling to the view and caching the note-independent background/grid keep the raster path within frame budgets for large scores.",
+      "alternatives": "Pixmap cache of the grid (raster-only, breaks command equality with the GL path); per-note items (unbounded objects).",
+      "test": "core.pianoroll_stress (brute-force equality, examined fraction, cache equivalence); roll_render_bench (measured raster paint)",
+      "decision": "MG-430: bounded GridCache (16 entries, LRU) of the background and grid commands; frame preparation and raster paint are measured on this host and compared to the design targets, not assumed.",
+      "informs": [
+        "MG-430"
+      ]
+    },
+    {
+      "id": "S669",
+      "category": "algorithmic",
+      "title": "Nested Containment List (NCList): a new algorithm for accelerating interval query of genome alignment and interval databases",
+      "authors": "Alexander V. Alekseyenko, Christopher J. Lee",
+      "year": "2007",
+      "venue": "Bioinformatics 23(11), 1386-1393",
+      "doi": "10.1093/bioinformatics/btl647",
+      "url": "https://doi.org/10.1093/bioinformatics/btl647",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "Read-only fetch of the publisher article page on 2026-12-01 (MG-430 research); abstract and citation read, full text not read.",
+      "claim": "Storing intervals sorted by start in nested sublists makes the intervals overlapping a query contiguous so a scan can stop at the first non-overlapping one; the authors report O(n + log N) query time and large speedups over binning and R-tree indexing for genome interval databases.",
+      "locator": "Abstract (method, complexity claim, comparison)",
+      "method": "Algorithm paper with benchmarks on genome databases.",
+      "limitations": "Genomics workloads, not music; interval trees are only related work there; this project uses a simpler static start-sorted index with block summaries and pitch bands, not NCList itself.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A start-sorted static index bounded by the longest interval (here per pitch band) gives output-sensitive range queries without per-node pointers, adequate for an immutable scene rebuilt per song change.",
+      "alternatives": "Centred interval tree; NCList; R-tree; uniform binning.",
+      "test": "core.pianoroll_stress (examined <= 6% of notes and <= 2x the notes found per view; equality with brute force); core.pianoroll_scene (index oracle)",
+      "decision": "MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.",
+      "informs": [
+        "MG-430"
+      ]
+    },
+    {
       "id": "S700",
       "category": "api-spec",
       "title": "VACUUM (SQLite SQL language reference): VACUUM with an INTO clause",
@@ -11034,24 +11284,24 @@
     },
     "MG-342": {
       "sources": [
+        "S463",
         "S640",
-        "S641",
-        "S463"
+        "S641"
       ]
     },
     "MG-343": {
       "sources": [
+        "S640",
         "S642",
-        "S643",
-        "S640"
+        "S643"
       ]
     },
     "MG-344": {
       "sources": [
-        "S644",
-        "S645",
         "S360",
-        "S361"
+        "S361",
+        "S644",
+        "S645"
       ]
     },
     "MG-345": {
@@ -11064,6 +11314,36 @@
       "sources": [
         "S648",
         "S649"
+      ]
+    },
+    "MG-426": {
+      "sources": [
+        "S660",
+        "S661"
+      ]
+    },
+    "MG-427": {
+      "sources": [
+        "S662",
+        "S663"
+      ]
+    },
+    "MG-428": {
+      "sources": [
+        "S664",
+        "S665"
+      ]
+    },
+    "MG-429": {
+      "sources": [
+        "S666",
+        "S667"
+      ]
+    },
+    "MG-430": {
+      "sources": [
+        "S668",
+        "S669"
       ]
     },
     "MG-347": {

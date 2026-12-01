@@ -62,6 +62,7 @@ public:
         std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
         // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
         std::function<std::unique_ptr<qt::MidiOutputPort>()> midiOutputPortFactory;
+
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
         int checkpointIntervalMs = 10000;
         bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)

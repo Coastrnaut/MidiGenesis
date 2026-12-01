@@ -275,14 +275,24 @@ them to be non-empty.
 | S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 | S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342, MG-343 |
 | S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
-| S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
+| S642 | Help protect your files in case of a crash (Microsoft 365 support) | official page | 2026-11-30 | MG-343 |
 | S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |
 | S644 | Checkpoint a database (sqlite3_wal_checkpoint_v2) | official page | 2026-11-30 | MG-344 |
 | S645 | PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragm... | official page | 2026-11-30 | MG-344 |
 | S646 | WM_QUERYENDSESSION message (WinUser.h) | official page | 2026-12-01 | MG-345 |
-| S647 | QGuiApplication Class (Qt 6): session management, commitDataReque... | official page | 2026-12-01 | MG-345 |
+| S647 | QGuiApplication Class (Qt 6): session management, commitDataRequest | official page | 2026-12-01 | MG-345 |
 | S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
 | S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
+| S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
+| S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
+| S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
+| S663 | Track changes in Word | official page | 2026-12-01 | MG-427 |
+| S664 | Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zo... | official page | 2026-12-01 | MG-428 |
+| S665 | Logic Pro X User Guide: Control how windows change as the playhea... | official page | 2026-12-01 | MG-428 |
+| S666 | GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_RE... | official page | 2026-12-01 | MG-429 |
+| S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
+| S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
+| S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
 | S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 

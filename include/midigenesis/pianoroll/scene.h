@@ -4,6 +4,7 @@
 // and it is never persisted. A song change produces a new scene.
 #include <cstddef>
 #include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -32,6 +33,7 @@ struct TickRange {  // half-open [begin, end)
     Tick begin = 0;
     Tick end = 0;
     bool empty() const { return end <= begin; }
+    bool operator==(const TickRange&) const = default;  // MG-428
 };
 
 struct PitchRange {  // inclusive
@@ -39,11 +41,15 @@ struct PitchRange {  // inclusive
     int high = kMaxPitch;
 };
 
-// Static interval index over one track's items: items sorted by (start, pitch, noteId), blocks of kBlock items
-// with their maximum end, and the maximum duration as a lower bound on candidate starts. Queries are exact.
+// Static interval index over one track's items (items sorted by (start, pitch, noteId)). MG-430: the items are
+// partitioned into pitch bands of kBandPitches rows; within a band the item indices stay in start order, grouped in
+// blocks of kBlock with their maximum end, and the band's longest duration bounds the earliest candidate start. A
+// query visits only the bands intersecting the pitch range and, in each, only the start window
+// (r.begin - longest, r.end), skipping blocks that end before r.begin. Results are exact and ascending.
 class IntervalIndex {
 public:
     static constexpr std::size_t kBlock = 64;
+    static constexpr int kBandPitches = 8;  // MG-430: 16 bands over 0..127
     void build(const std::vector<NoteItem>& sortedItems);
     // Appends to `out` the indices (ascending) of items with start < r.end, end > r.begin and pitch in p.
     // `examined`, when given, receives the number of items whose fields were inspected.
@@ -52,13 +58,20 @@ public:
     Tick maxDuration() const { return maxDuration_; }
 
 private:
-    std::vector<Tick> blockMaxEnd_;
+    struct Band {
+        std::vector<std::uint32_t> idx;  // item indices of this band, ascending (= start order)
+        std::vector<Tick> blockMaxEnd;   // per kBlock entries of idx
+        Tick maxDuration = 0;
+    };
+    std::vector<Band> bands_;  // (kMaxPitch + 1) / kBandPitches
     Tick maxDuration_ = 0;
 };
 
 struct TrackItems {
     StableId trackId = 0;
     bool trackLocked = false;
+    int channel = 0;                    // MG-426: copied from Track::channel (percussion classification)
+    TrackRole role = TrackRole::Other;  // MG-426: copied from Track::role (channel-mismatch notice only)
     std::vector<NoteItem> items;  // sorted by (start, pitch, noteId): also the draw order (later = on top)
     IntervalIndex index;
     void query(TickRange r, PitchRange p, std::vector<std::uint32_t>& out, std::size_t* examined = nullptr) const {
@@ -73,14 +86,19 @@ public:
     static Result<Scene> build(const Composition& song, std::size_t maxNotes = kMaxSceneNotes);
 
     const std::vector<TrackItems>& tracks() const { return tracks_; }  // song order
-    const TrackItems* track(StableId trackId) const;
-    const NoteItem* findNote(StableId noteId) const;
+    const TrackItems* track(StableId trackId) const;     // MG-430: O(1) expected
+    const NoteItem* findNote(StableId noteId) const;     // MG-430: O(1) expected
     std::size_t noteCount() const { return noteCount_; }
     std::size_t rejected() const { return rejected_; }
     Tick endTick() const { return endTick_; }
 
 private:
     std::vector<TrackItems> tracks_;
+    struct NoteLoc {
+        std::uint32_t track = 0, index = 0;
+    };
+    std::unordered_map<StableId, NoteLoc> noteIndex_;        // MG-430
+    std::unordered_map<StableId, std::uint32_t> trackIndex_;  // MG-430
     std::size_t noteCount_ = 0;
     std::size_t rejected_ = 0;
     Tick endTick_ = 0;

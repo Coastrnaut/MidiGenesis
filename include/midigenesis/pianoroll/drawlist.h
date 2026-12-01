@@ -105,6 +105,13 @@ inline Rgba blendOver(Rgba over, Rgba under) {
 DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
                        const TimeMap* timeMap = nullptr, const std::vector<StableId>& selectedNotes = {});
 
+// MG-430: the note-independent prefix of buildDrawList (background, black-key rows, bar/beat grid; cacheable, see
+// render_cache.h) and the continuation that appends notes, selection outlines and labels to a copy of such a prefix.
+// buildDrawList(...) == buildDrawListAfter(buildDrawListBackground(vp, theme, timeMap), scene, order, vp, theme, sel).
+DrawList buildDrawListBackground(const Viewport& vp, const RenderTheme& theme, const TimeMap* timeMap = nullptr);
+DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, const LayerOrder& order, const Viewport& vp,
+                            const RenderTheme& theme, const std::vector<StableId>& selectedNotes = {});
+
 // MG-411 note identity over a draw list. Every note rectangle of the Ghost and Active layers in paint order, with the
 // owning track from the scene (0 if the scene does not know the note).
 struct DrawnNote {
