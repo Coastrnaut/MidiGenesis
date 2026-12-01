@@ -2540,6 +2540,18 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.
 - Informs: MG-438
 
+**S572** W3C Music Notation Community Group (2021 (MusicXML 4.0)). *MusicXML 4.0 Reference: the <harmony> element*. w3.org MusicXML 4.0 reference. No DOI; <https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-439 research))
+
+- Claim (Element page '<harmony>' (description, content model: root or numeral, kind, inversion, bass, degree, offset; attributes type, default-x)): The harmony element represents harmony analysis, covering pop chord symbols and classical functional harmony; each harmony-chord carries either a root pitch or a scale-degree numeral plus a required kind, optional inversion, bass and degrees; the element is placed within a measure (horizontal position relative to the measure start) independently of notes, and its type attribute distinguishes explicit, implied and alternate analyses.
+- Method: Format specification (community group reference).
+- Limitations / opposing findings: Describes notation interchange, not interaction design; MidiGenesis stores chords with tick start and duration rather than measure-relative placement, and does not export MusicXML harmony in this feature.
+- Provenance / licence: W3C community group reference paraphrased; nothing copied.
+- Design hypothesis: Harmony is a bar-positioned annotation layer separate from notes, so a lane that lists chords by bar and beat with symbol, numeral and bass matches how notation formats model it.
+- Alternatives: Deriving displayed chords from the notes (rejected: a second authority; analysis is a separate feature).
+- Test: tests/core_standalone/harmony_lane_check.cpp checkLane (positions and keys vs hand-computed bar/beat values with a meter change).
+- Decision: MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.
+- Informs: MG-439
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -3102,6 +3114,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-436 | S510, S511, S512, S514 |
 | MG-437 | S570 |
 | MG-438 | S571, S505 |
+| MG-439 | S572 |
 
 ## Excluded candidates (not counted)
 

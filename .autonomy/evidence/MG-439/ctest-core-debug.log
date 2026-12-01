@@ -1,0 +1,23 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc-core
+    Start 285: core.timeline_hierarchy
+    Start 290: core.timeline_navigation
+    Start 289: core.timeline_range
+    Start 291: core.section_edit
+    Start 287: core.timeline_markers
+    Start 286: core.timeline_readonly
+    Start 288: core.timeline_lanes
+    Start 293: core.harmony_lane
+    Start 292: core.track_ops
+1/9 Test #286: core.timeline_readonly ...........   Passed    0.14 sec
+2/9 Test #288: core.timeline_lanes ..............   Passed    0.13 sec
+3/9 Test #292: core.track_ops ...................   Passed    0.05 sec
+4/9 Test #293: core.harmony_lane ................   Passed    0.12 sec
+5/9 Test #287: core.timeline_markers ............   Passed    0.24 sec
+6/9 Test #291: core.section_edit ................   Passed    0.32 sec
+7/9 Test #289: core.timeline_range ..............   Passed    0.76 sec
+8/9 Test #285: core.timeline_hierarchy ..........   Passed    2.89 sec
+9/9 Test #290: core.timeline_navigation .........   Passed    2.89 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   2.96 sec
