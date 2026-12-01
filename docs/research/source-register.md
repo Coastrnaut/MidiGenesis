@@ -5490,6 +5490,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-473: per task the input version, hand-off history, outputs with decisions, stored dependency edges with upstream and downstream traces, and recorded stale labels; no reasoning text.
 - Informs: MG-473
 
+### Round 3 task conflict view source (MG-474)
+
+**S853** GitHub (2026). *About merge conflicts (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-474 research))
+
+- Claim (Merge conflicts; Resolving merge conflicts): Merges usually happen automatically, but when competing changes touch the same lines (or one side deletes what the other edits) the tool cannot safely decide which version to keep; the merge stays blocked until a person resolves every conflict by choosing the content that remains.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files and version control, not music; describes one product's workflow.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Listing each collision of specialist proposals with its exact overlap and offering only compare, rebase (replay when nothing overlaps) and reject keeps the person in charge of conflicting music and never combines it silently.
+- Alternatives: Automatic merge of both proposals (rejected: AutoCreator section 5 forbids automatic merging of conflicting notes); last-writer-wins (rejected: silently drops work).
+- Test: tests/core_standalone/task_conflicts_check.cpp (exactly compare/rebase/reject, conflict recorded instead of merged); tests/gui/test_task_conflict_panel.cpp (no merge button)
+- Decision: MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.
+- Informs: MG-474
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5671,6 +5685,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-456 | S814 (reused: S811) |
 | MG-472 | S850, S851 (reused: S310, S744) |
 | MG-473 | S852 (reused: S813, S814) |
+| MG-474 | S853 (reused: S812) |
 
 ## Excluded candidates (not counted)
 

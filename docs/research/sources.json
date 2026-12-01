@@ -12035,6 +12035,31 @@
       "informs": [
         "MG-473"
       ]
+    },
+    {
+      "id": "S853",
+      "category": "daw-practice",
+      "title": "About merge conflicts (GitHub Docs)",
+      "authors": "GitHub",
+      "year": "2026",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-474 research)",
+      "claim": "Merges usually happen automatically, but when competing changes touch the same lines (or one side deletes what the other edits) the tool cannot safely decide which version to keep; the merge stays blocked until a person resolves every conflict by choosing the content that remains.",
+      "locator": "Merge conflicts; Resolving merge conflicts",
+      "method": "Official product documentation.",
+      "limitations": "Text files and version control, not music; describes one product's workflow.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Listing each collision of specialist proposals with its exact overlap and offering only compare, rebase (replay when nothing overlaps) and reject keeps the person in charge of conflicting music and never combines it silently.",
+      "alternatives": "Automatic merge of both proposals (rejected: AutoCreator section 5 forbids automatic merging of conflicting notes); last-writer-wins (rejected: silently drops work).",
+      "test": "tests/core_standalone/task_conflicts_check.cpp (exactly compare/rebase/reject, conflict recorded instead of merged); tests/gui/test_task_conflict_panel.cpp (no merge button)",
+      "decision": "MG-474: overlapping scopes and conflicting proposals with exact overlaps; actions are exactly compare, rebase and reject; nothing is merged automatically.",
+      "informs": [
+        "MG-474"
+      ]
     }
   ],
   "feature_map": {
@@ -14398,6 +14423,11 @@
     "MG-473": {
       "sources": [
         "S852"
+      ]
+    },
+    "MG-474": {
+      "sources": [
+        "S853"
       ]
     }
   },

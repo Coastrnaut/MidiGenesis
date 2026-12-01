@@ -19,3 +19,12 @@ target_link_libraries(agent_handoff_check PRIVATE mg_core)
 mg_apply_flags(agent_handoff_check)
 add_test(NAME core.agent_handoff COMMAND agent_handoff_check)
 set_tests_properties(core.agent_handoff PROPERTIES PASS_REGULAR_EXPRESSION "agent_handoff_check: OK" TIMEOUT 300)
+
+# MG-474: task conflict view - scope overlap oracle over the stored graph, one proposal conflict with its exact overlap,
+# exactly compare/rebase/reject (no merge), compare stores nothing, rebase unchanged/rebased/conflict through MG-365,
+# person-only reject through the mode decision, read-only refusals, damaged records as notes, timing smoke.
+add_executable(task_conflicts_check core_standalone/task_conflicts_check.cpp)
+target_link_libraries(task_conflicts_check PRIVATE mg_core)
+mg_apply_flags(task_conflicts_check)
+add_test(NAME core.task_conflicts COMMAND task_conflicts_check)
+set_tests_properties(core.task_conflicts PROPERTIES PASS_REGULAR_EXPRESSION "task_conflicts_check: OK" TIMEOUT 300)

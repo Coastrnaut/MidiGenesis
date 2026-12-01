@@ -1,0 +1,8 @@
+command: ctest --preset windows-msvc-core-release -R ^core.task_conflicts$ (exit 0)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa230ad7124b2003a/build/windows-msvc-core
+    Start 389: core.task_conflicts
+1/1 Test #389: core.task_conflicts ..............   Passed    0.45 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.49 sec
