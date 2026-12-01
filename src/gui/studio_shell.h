@@ -127,6 +127,8 @@ private:
     mg::roll::TrackLayerModel layers_;  // track manager colours (view preferences), mirrored into the roll editor
     int appliedWorkspace_ = -1, appliedLevel_ = -1;
     void buildShellDocks();
+    void consolidateDocks();                     // MG-399
+    bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
     // Edit
     QTabWidget* editViews_ = nullptr;

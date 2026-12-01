@@ -306,6 +306,7 @@ them to be non-empty.
 | S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
 | S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
 | S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
+| S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 
 ## URL equivalences
 

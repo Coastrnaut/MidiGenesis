@@ -1,7 +1,8 @@
 // Qt-free workspace layout check (MG-395): links only mg_core; runs in every preset.
 // Acceptance: all advanced existing functions available; no new project on mode switch.
-// - catalog: the 16 classic docks (object names as in the classic studio) plus the shell's 5 arrangement docks and
-//   the MG-398 Inspector, unique;
+// - catalog: 12 classic docks (object names as in the classic studio; MG-399 merged Models, Provider studio, Composer
+//   session and Composer workbench into the shell's AI providers and AI composer docks) plus the shell's 8 docks
+//   (5 arrangement docks, MG-398 Inspector, MG-399 AI providers and AI composer), unique;
 // - every default layout names only catalog docks, without duplicates;
 // - Simple layout of each workspace is a subset of its Professional layout;
 // - the union of the Professional layouts is the whole catalog (every panel has a professional home);
@@ -18,28 +19,29 @@
 
 using namespace mg::shell;
 
-static_assert(kLayoutVersion == 392);
+static_assert(kLayoutVersion == 399);  // MG-399 consolidated docks
 
 int main() {
-    const char* classic[] = {"dockTracks", "dockChords", "dockQuality", "dockVariations", "dockJobs", "dockModels",
-                             "dockEvaluation", "dockLibrary", "dockMgl", "dockGenerators", "dockComposerSession",
-                             "dockProviderStudio", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock",
-                             "dockComposerWorkbench"};
+    const char* classic[] = {"dockTracks", "dockChords", "dockQuality", "dockVariations", "dockJobs",
+                             "dockEvaluation", "dockLibrary", "dockMgl", "dockGenerators",
+                             "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
+    const char* merged[] = {"dockModels", "dockProviderStudio", "dockComposerSession", "dockComposerWorkbench"};
     std::set<std::string> all;
     for (const auto& p : panelCatalog()) {
         CHECK(all.insert(std::string(p.dock)).second);
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 22);
-    CHECK(findPanel("dockInspector") && findPanel("dockInspector")->shellOnly);
+    CHECK(all.size() == 20);
+    for (const char* m : merged) CHECK(!findPanel(m));  // MG-399: shown only through dockProviders / dockComposer
+    for (const char* s : {"dockInspector", "dockProviders", "dockComposer"}) CHECK(findPanel(s) && findPanel(s)->shellOnly);
     int classicCount = 0;
     for (const char* c : classic) {
         const PanelInfo* p = findPanel(c);
         CHECK(p && !p->shellOnly);
         ++classicCount;
     }
-    CHECK(classicCount == 16);
+    CHECK(classicCount == 12);
     CHECK(!findPanel("dockNope"));
     std::set<std::string> proUnion, pages, keys;
     for (Workspace w : kWorkspaces) {
@@ -73,6 +75,7 @@ int main() {
     CHECK(has(Workspace::Arrange, "dockSectionEdit") && has(Workspace::Arrange, "dockHarmonyLane"));   // arrangement
     CHECK(has(Workspace::Edit, "dockChords") && has(Workspace::Edit, "dockSectionEdit"));             // inspector
     CHECK(has(Workspace::Edit, "dockInspector") && has(Workspace::Arrange, "dockInspector"));         // MG-398
+    CHECK(has(Workspace::Compose, "dockProviders") && has(Workspace::Compose, "dockComposer"));       // MG-399
     CHECK(has(Workspace::Analyze, "dockQuality") && has(Workspace::Analyze, "dockEvaluation"));       // analysis
     CHECK(centralPage(Workspace::Edit) == "editPage" && centralPage(Workspace::Arrange) == "arrangePage");  // roll, timeline
     CHECK(showsProfessionalParts(Level::Professional) && !showsProfessionalParts(Level::Simple));

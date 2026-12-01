@@ -135,6 +135,8 @@ public:
     StudioShell* studioShell() { return shell_; }
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
+    // MG-399: the Studio 2.0 shell redirects requests for consolidated docks to their merged dock and tab (classic: none).
+    void setPanelRedirect(std::function<bool(const QString&)> r) { panelRedirect_ = std::move(r); }
     void togglePlayback();
     void stopPlayback();
     // MG-525 keyboard transport. The song is loaded paused when it does not hold the transport, so nothing sounds;
@@ -271,6 +273,7 @@ private:
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
     int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
     std::set<int> providerJobs_;
+    std::function<bool(const QString&)> panelRedirect_;  // MG-399
     QStringList enabledExtensionIds();
     void build();
     void buildMenus();

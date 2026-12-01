@@ -4148,6 +4148,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-398: the Studio 2.0 Inspector dock shows the selected notes, else the selected range, else the active track, with lock state as text; its edits are committed through the document/workspace path.
 - Informs: MG-398
 
+**S723** Rachel Krause, Nielsen Norman Group (2021). *Maintain Consistency and Adhere to Standards (Usability Heuristic #4)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/consistency-and-standards/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-399 research)).
+
+- Claim (A Continuum of Consistency (Internal Consistency); The Impact of Consistency): Internal consistency means using the same patterns everywhere inside a product so a task is done the same way throughout; consistency meets expectations and lowers the learning curve; a design system gives one source of truth for components.
+- Limitations / opposing findings: General guidance; no measurement of docked desktop panels; does not address removing duplicated controls specifically.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: One provider panel and one AI composer panel, each reusing the existing widgets, remove two ways of doing the same account and key-file tasks without removing any capability.
+- Alternatives: Keep four overlapping docks; rewrite a new provider panel.
+- Test: core.shell_consolidation; test_dock_consolidation (parity tests for hidden twins)
+- Decision: MG-399: studio2 merges Models + Provider studio into AI providers (Setup, Provider studio tabs) and Composer session + workbench into AI composer; only parity-proven duplicate controls are hidden.
+- Informs: MG-399
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4386,6 +4397,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-313 | S380, S327, S310, S396, S397, S398 |
 | MG-397 | S720, S721 |
 | MG-398 | S722 |
+| MG-399 | S723 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
