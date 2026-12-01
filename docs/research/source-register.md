@@ -2972,7 +2972,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
 - Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
 - Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
-- Informs: MG-327
+- Informs: MG-327, MG-366
 
 **S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
 
@@ -3589,7 +3589,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-363 | S372 |
 | MG-364 | S633 |
 | MG-365 | S634 |
-| MG-366 | S634 |
+| MG-366 | S634, S520 |
 
 ## Excluded candidates (not counted)
 

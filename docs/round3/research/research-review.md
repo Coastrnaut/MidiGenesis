@@ -193,7 +193,7 @@ them to be non-empty.
 | S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
-| S520 | Optimistic Offline Lock (Patterns of Enterprise Application Archi... | official page | 2026-11-30 | MG-327 |
+| S520 | Optimistic Offline Lock (Patterns of Enterprise Application Archi... | official page | 2026-11-30 | MG-327, MG-366 |
 | S521 | QUndoStack Class (Qt 6) | official page | 2026-11-30 | MG-327 |
 | S522 | Language Server Protocol Specification 3.17, Text Document Synchr... | official page | 2026-11-30 | MG-328 |
 | S523 | RFC 9110 HTTP Semantics, section 13.1.1 If-Match | full text | 2026-11-30 | MG-327, MG-329 |
