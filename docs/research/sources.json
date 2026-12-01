@@ -9863,6 +9863,31 @@
       "informs": [
         "MG-372"
       ]
+    },
+    {
+      "id": "S743",
+      "category": "format-spec",
+      "title": "File Locking And Concurrency In SQLite Version 3",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "2026 (living documentation)",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lockingv3.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-373 research)",
+      "claim": "Only one connection can hold the RESERVED lock (the intent to write) at a time while readers continue; before changes reach the file the writer needs the PENDING and then the EXCLUSIVE lock, which excludes every other lock until commit; a second writer gets SQLITE_BUSY.",
+      "locator": "Sections 3.0 Locking and 5.0 Writing to a database file",
+      "method": "Official engine documentation (behaviour description).",
+      "limitations": "Describes the rollback-journal mode; WAL mode locking is documented separately (readers and one writer proceed concurrently, still one writer at a time). Says nothing about application-level ordering.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "design_hypothesis": "Letting workers only compute and recording every result from one writer after they joined, in plan order, avoids writer contention and makes the stored order independent of thread scheduling.",
+      "alternatives": "Each worker commits its own candidate (rejected: busy contention and an order that depends on timing).",
+      "test": "tests/core_standalone/parallel_roles_check.cpp checkMergeAndDeterminism (30 runs over 1/2/8 workers, equal digests, plan-order reports).",
+      "decision": "MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.",
+      "informs": [
+        "MG-373"
+      ]
     }
   ],
   "feature_map": {
@@ -11878,6 +11903,11 @@
         "S740",
         "S741",
         "S742"
+      ]
+    },
+    "MG-373": {
+      "sources": [
+        "S743"
       ]
     }
   },

@@ -4461,6 +4461,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.
 - Informs: MG-372
 
+**S743** SQLite Consortium / D. Richard Hipp (sqlite.org) (2026 (living documentation)). *File Locking And Concurrency In SQLite Version 3*. sqlite.org. No DOI; <https://www.sqlite.org/lockingv3.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-373 research))
+
+- Claim (Sections 3.0 Locking and 5.0 Writing to a database file): Only one connection can hold the RESERVED lock (the intent to write) at a time while readers continue; before changes reach the file the writer needs the PENDING and then the EXCLUSIVE lock, which excludes every other lock until commit; a second writer gets SQLITE_BUSY.
+- Method: Official engine documentation (behaviour description).
+- Limitations / opposing findings: Describes the rollback-journal mode; WAL mode locking is documented separately (readers and one writer proceed concurrently, still one writer at a time). Says nothing about application-level ordering.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Letting workers only compute and recording every result from one writer after they joined, in plan order, avoids writer contention and makes the stored order independent of thread scheduling.
+- Alternatives: Each worker commits its own candidate (rejected: busy contention and an order that depends on timing).
+- Test: tests/core_standalone/parallel_roles_check.cpp checkMergeAndDeterminism (30 runs over 1/2/8 workers, equal digests, plan-order reports).
+- Decision: MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.
+- Informs: MG-373
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -4492,6 +4504,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
 | MG-372 | S740, S741, S742 |
+| MG-373 | S743 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
