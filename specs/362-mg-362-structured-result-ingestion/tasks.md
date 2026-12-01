@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main until the MG-357..361 headers exist (`include/midigenesis/orchestration/task_assignment.h`, `include/midigenesis/mcp/role_tools.h`) in the worktree
+- [X] T001 Merge main until the MG-357..361 headers exist (`include/midigenesis/orchestration/task_assignment.h`, `include/midigenesis/mcp/role_tools.h`) in the worktree
 - [X] T002 Declare the contract API (types, constants, function signatures, no bodies beyond stubs returning quarantine) in include/midigenesis/orchestration/result_ingestion.h and src/orchestration/result_ingestion.cpp so tests compile
 
 ## Phase 2: Foundational
@@ -30,9 +30,9 @@
 **Goal**: tool runs verified; staged proposals stay staged. **Independent test**: scripted mock tool loop with the MG-361 bridge.
 
 - [X] T012 [P] [US2] Add tool-run tests to tests/unit/test_result_ingestion.cpp: unoffered call, schema-invalid input, injection in a tool result, staged candidate on main, wrong hash, other base, lock-breaking candidate (quarantines the run and withholds every candidate), valid candidate staged with derived patch and hash; branch heads unchanged
-- [ ] T013 [P] [US2] Write tests/unit/test_mcp_role_ingestion.cpp: ScriptedModelProvider (mock) drives the MG-361 role tools; one valid song.propose staged; a second run proposing a locked-note change quarantined; mainChanged quarantines
+- [X] T013 [P] [US2] Write tests/unit/test_mcp_role_ingestion.cpp: ScriptedModelProvider (mock) drives the MG-361 role tools; one valid song.propose staged; a second run proposing a locked-note change quarantined; mainChanged quarantines
 - [X] T014 [US2] Implement patchBetween and ingestToolRun (isolation for calls/results with the offered tools as allowlist, ws::loadStoredCandidate, draft-branch, first-parent and base-token checks, same semantics) in src/orchestration/result_ingestion.cpp
-- [ ] T015 [US2] Implement the adapter ingestRoleToolRun in include/midigenesis/mcp/role_ingestion.h and src/mcp/role_ingestion.cpp
+- [X] T015 [US2] Implement the adapter ingestRoleToolRun in include/midigenesis/mcp/role_ingestion.h and src/mcp/role_ingestion.cpp
 
 ## Phase 5: User Story 3 - Quarantine or summarize, never execute (P2)
 
@@ -43,7 +43,7 @@
 
 - [X] T018 [P] Research note docs/round3/research/mg-362-structured-result-ingestion.md; sources S630, S631 in docs/research/sources.json and docs/research/source-register.md; research-review inventory rows; run scripts/research_check.py and scripts/research_review_check.py
 - [X] T019 Build Release (-j 16) and the Qt-free core preset; run targeted tests; save logs under .autonomy/evidence/MG-362/
-- [ ] T020 Commit implementation and evidence (no attribution trailers)
+- [X] T020 Commit implementation and evidence (no attribution trailers)
 
 ## Dependencies
 
@@ -52,3 +52,8 @@ T001 -> T002 -> T003 -> US1 (T004..T011) -> US2 (T012..T015) -> US3 (T016..T017)
 ## Implementation strategy
 
 MVP = US1 (single structured answer). US2 adds tool runs, US3 recording. Each story's tests stay green before the next.
+
+## Phase 7: Convergence
+
+- [X] T021 Derive the ingestion scope from an MG-360 task assignment (ingestScopeOf) in include/midigenesis/orchestration/result_ingestion.h with a test in tests/unit/test_result_ingestion.cpp, per plan: IngestScope from the task scope (partial)
+- [X] T022 Refuse to record an outcome for a task that has no durable task row (MG-359 rows now on main), as recordTaskContext does, in src/orchestration/result_ingestion.cpp with the recording test using a real session task, per FR-012 (partial)
