@@ -141,3 +141,11 @@ target_link_libraries(pianoroll_clipboard_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_clipboard_check)
 add_test(NAME core.pianoroll_clipboard COMMAND pianoroll_clipboard_check)
 set_tests_properties(core.pianoroll_clipboard PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_clipboard_check: OK" TIMEOUT 300)
+
+# MG-423: velocity lane - VelocityValues edit (range, pairing, locks, identity, undo), lane mapping, bars against a
+# brute-force oracle, randomized group/per-note drags and ramps against an independent oracle, audition sequences.
+add_executable(pianoroll_velocity_check core_standalone/pianoroll_velocity_check.cpp)
+target_link_libraries(pianoroll_velocity_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_velocity_check)
+add_test(NAME core.pianoroll_velocity COMMAND pianoroll_velocity_check)
+set_tests_properties(core.pianoroll_velocity PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_velocity_check: OK" TIMEOUT 300)

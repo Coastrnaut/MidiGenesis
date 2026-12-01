@@ -3250,6 +3250,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Pastes use an explicit TrackMapping (same tracks by default, Ctrl+Shift+V into the active track, or per-track pairs); a source track without a usable target refuses the whole paste with pianoroll.paste_unmapped_track; pasting merges (overlaps allowed), never replaces.
 - Informs: MG-422
 
+**S614** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.12 Editing Velocities*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-423); section 10.5.12 read.)
+
+- Claim (10.5.12 Editing Velocities (Velocity Editor markers, multi-selection, keyboard steps, Ramp Start/Ramp End, drawing)): Velocities are edited in a lane below the notes by dragging markers vertically, with the value shown while dragging; several selected markers move together and dragging a group to the minimum or maximum then back sets a shared value; values can be typed or stepped with keys; Ramp Start and Ramp End set the first and last selected notes with the notes in between spaced evenly; drawing can set velocities along a straight line.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; even spacing in the manual is by note order, whereas this roll interpolates by start time; the 1..127 range is implied rather than stated; no usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A velocity lane aligned with the note grid, with group drags, a ramp gesture and keyboard steps, lets musicians shape dynamics directly instead of one note at a time.
+- Alternatives: Velocity only through an inspector field; index-even ramps; velocity encoded only as note colour.
+- Test: core.pianoroll_velocity (bars, group/per-note drags, ramps against an independent oracle, keyboard steps and ramp); test_velocity_lane.
+- Decision: A velocity lane under the layered roll shows one bar per note at its start; dragging a bar (or the selection) changes velocity with a live description; Shift-drag draws a time-linear ramp and R ramps first-to-last; Up/Down step by 1 (Shift 10); each gesture or key is one VelocityValues edit.
+- Informs: MG-423
+
+**S615** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa8fee137.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-423).)
+
+- Claim (Page 'Edit note velocity in the Piano Roll Editor' (Velocity slider and tool; help tag; MIDI Out; multiple notes; Option and Option-Shift)): Velocity is changed by a slider or by dragging vertically over a note with the Velocity tool; a help tag shows the value while dragging and the note is heard as it changes when MIDI out is active; with several notes the velocity differences are kept and editing stops when any note reaches the lowest or highest value; a modifier lets each note continue to its own limit, another sets all to the same value.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; states a 0..127 range whereas the song model uses 1..127 (0 is a note-off in MIDI); not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Keeping relative velocities by default protects a phrase's internal dynamics, an explicit modifier for per-note limits avoids silent flattening, and hearing the note while the value changes helps choose a level by ear.
+- Alternatives: Always clamp per note (loses shape silently); no audition while editing.
+- Test: core.pianoroll_velocity (group drags stop at a limit, per-note mode clamps, audition re-trigger sequences); test_velocity_lane (Alt per-note drag, recording audition).
+- Decision: Group drags keep differences and stop when a note reaches 1 or 127; Alt continues each note to its own limit; the dragged note is auditioned at its previewed velocity through the roll's audition output, re-sounded on every change, silent at the end.
+- Informs: MG-423
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3476,6 +3500,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-415 | S503, S505 |
 | MG-421 | S610, S611 |
 | MG-422 | S612, S613 |
+| MG-423 | S614, S615 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |

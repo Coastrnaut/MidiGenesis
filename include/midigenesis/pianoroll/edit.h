@@ -46,7 +46,8 @@ inline constexpr std::size_t kMaxEditTargets = 100'000;
 // Timing (MG-417): sets each target's start and length to explicit values (quantize); one NoteTiming per target.
 // Create (MG-420): adds new notes (`creations`, no targets); IDs are allocated from the song when applied.
 // ResizeStart (MG-421): adds `deltaTick` to each target's start and subtracts it from its length (end fixed).
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart };
+// VelocityValues (MG-423): sets each target's velocity to an explicit value (velocities[i] pairs with targets[i]).
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues };
 
 struct NoteTarget {
     StableId noteId = 0;
@@ -59,6 +60,12 @@ struct NoteTiming {
     Tick start = 0;
     Tick duration = 0;
     bool operator==(const NoteTiming&) const = default;
+};
+
+struct NoteVelocity {
+    StableId noteId = 0;
+    int velocity = 100;  // 1..127
+    bool operator==(const NoteVelocity&) const = default;
 };
 
 struct NewNote {
@@ -80,6 +87,7 @@ struct NoteEdit {
     int deltaVelocity = 0;    // Velocity
     std::vector<NoteTiming> timings;  // Timing: timings[i].noteId == targets[i].noteId
     std::vector<NewNote> creations;    // Create: notes to add (targets empty)
+    std::vector<NoteVelocity> velocities;  // VelocityValues: velocities[i].noteId == targets[i].noteId
     std::string scopeToken;   // EditScope::token() the gesture was made in
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
@@ -91,7 +99,8 @@ struct NoteEdit {
 // pianoroll.scope_changed (token differs), pianoroll.out_of_scope, pianoroll.note_missing,
 // pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range,
 // pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets),
-// pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick).
+// pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick),
+// pianoroll.edit_velocity_mismatch / pianoroll.velocity_out_of_range (MG-423 VelocityValues: pairing, 1..127).
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);

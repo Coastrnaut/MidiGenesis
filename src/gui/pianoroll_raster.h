@@ -50,6 +50,11 @@ class LayeredRollWidget : public QWidget {
 public:
     explicit LayeredRollWidget(QWidget* parent = nullptr);
     void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr);
+    // MG-423 companion views (velocity lane): the current scene and theme, and the single edit path. submitEdit hands a
+    // NoteEdit made elsewhere to the same handling as a roll gesture (EditSink -> one undo step; status and signals).
+    std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
+    const mg::roll::RenderTheme& theme() const { return theme_; }
+    void submitEdit(const mg::roll::NoteEdit& edit);
     void setLayerOrder(const mg::roll::LayerOrder& order);
     void setViewport(const mg::roll::Viewport& vp);
     void setTheme(const mg::roll::RenderTheme& theme);
@@ -133,6 +138,7 @@ signals:
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
+    void sceneChanged();  // MG-423: emitted after setScene (song change)
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 

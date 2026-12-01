@@ -126,6 +126,14 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizeText_.clear();
     syncPickList();
     updateAccessibleText();
+    emit sceneChanged();
+}
+
+void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
+    GestureResult r;
+    r.kind = GestureResult::Kind::Edit;
+    r.edit = edit;
+    handle(r);
 }
 
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
