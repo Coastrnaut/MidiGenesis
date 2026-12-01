@@ -890,6 +890,15 @@ QString StudioDocument::backupStatusText() const {
     return qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
 }
 
+Result<ws::ArchiveReport> StudioDocument::exportArchive(const QString& target) {
+    if (!ws_ || !ws_->store) return Error{"doc.ws.no_workspace", "portable archives are made from a song workspace"};
+    QString error;
+    if (!flushPending(&error)) return Error{lastErrorCode_.toStdString(), "pending edits could not be stored; nothing was exported"};
+    ws::ArchiveRequest request;
+    request.target = target.toUtf8().toStdString();
+    return ws::exportArchive(*ws_->store, request, ws::sqliteStoreOpener());
+}
+
 QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }
 
 // ---------------- MG-350 disk failures ----------------

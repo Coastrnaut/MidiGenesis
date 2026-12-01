@@ -5815,6 +5815,7 @@
       "decision": "Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.",
       "informs": [
         "MG-316",
+        "MG-355",
         "MG-491",
         "MG-492"
       ]
@@ -5918,7 +5919,9 @@
       "test": "MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.",
       "decision": "Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.",
       "informs": [
-        "MG-316"
+        "MG-316",
+        "MG-352",
+        "MG-356"
       ]
     },
     {
@@ -10124,7 +10127,9 @@
       "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
       "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
       "informs": [
-        "MG-347"
+        "MG-347",
+        "MG-352",
+        "MG-353"
       ]
     },
     {
@@ -10925,6 +10930,660 @@
       "decision": "MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.",
       "informs": [
         "MG-375"
+      ]
+    },
+    {
+      "id": "S750",
+      "category": "api-spec",
+      "title": "PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2024-02-22)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.",
+      "claim": "PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.",
+      "locator": "Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage",
+      "method": "Platform API reference.",
+      "limitations": "Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.",
+      "alternatives": "In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).",
+      "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
+      "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S751",
+      "category": "api-spec",
+      "title": "GetSystemTimes function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-08-15)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.",
+      "claim": "GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.",
+      "locator": "Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks",
+      "method": "Platform API reference.",
+      "limitations": "System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.",
+      "alternatives": "PDH processor counters (more setup, same information); no load record (hides noise).",
+      "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
+      "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S752",
+      "category": "format-spec",
+      "title": "Standard MIDI File (SMF) Format Description (fdd000119)",
+      "authors": "Library of Congress, Sustainability of Digital Formats",
+      "year": "living document (page updated 2025-06-10; description updated 2024-03-01)",
+      "venue": "Library of Congress, Digital Formats",
+      "doi": "none",
+      "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.",
+      "claim": "The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.",
+      "locator": "Identification and description; Relationship to other formats (MIDI_SD)",
+      "method": "Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).",
+      "limitations": "Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.",
+      "alternatives": "Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).",
+      "test": "core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write",
+      "decision": "MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S753",
+      "category": "algorithmic",
+      "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation",
+      "authors": "Melissa E. O'Neill",
+      "year": "2014",
+      "venue": "Harvey Mudd College technical report HMC-CS-2014-0905",
+      "doi": "none",
+      "url": "https://www.pcg-random.org/paper.html",
+      "access_date": "2026-12-01",
+      "verification_level": "publisher page",
+      "verified_via": "One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.",
+      "claim": "PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.",
+      "locator": "Paper page: description and errata note",
+      "method": "Technical report proposing a generator family with empirical statistical testing.",
+      "limitations": "Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.",
+      "alternatives": "PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.",
+      "test": "core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)",
+      "decision": "MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S754",
+      "category": "hci",
+      "title": "Measure performance with the RAIL model",
+      "authors": "Google, web.dev",
+      "year": "living document (no date shown on the page)",
+      "venue": "web.dev articles",
+      "doi": "none",
+      "url": "https://web.dev/articles/rail",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.",
+      "claim": "At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).",
+      "locator": "Animation (frame budget) and Response sections",
+      "method": "Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.",
+      "limitations": "Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.",
+      "alternatives": "Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).",
+      "test": "perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report",
+      "decision": "MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S755",
+      "category": "api-spec",
+      "title": "Acquiring high-resolution time stamps",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-12-13)",
+      "venue": "Microsoft Learn, Win32 system information",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.",
+      "claim": "QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.",
+      "locator": "Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability",
+      "method": "Platform documentation.",
+      "limitations": "Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.",
+      "alternatives": "GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).",
+      "test": "perf.frame_budget_smoke; recorded report",
+      "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S756",
+      "category": "hci",
+      "title": "Response Times: The 3 Important Limits",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1993 (excerpt from Usability Engineering; page updated 2014)",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.",
+      "claim": "About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.",
+      "locator": "The three response-time limits (0.1 s, 1 s, 10 s)",
+      "method": "Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.",
+      "limitations": "Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.",
+      "alternatives": "50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).",
+      "test": "perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report",
+      "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S757",
+      "category": "api-spec",
+      "title": "QCoreApplication Class (Qt 6): sendEvent and postEvent",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.",
+      "claim": "sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.",
+      "locator": "QCoreApplication::sendEvent; QCoreApplication::postEvent",
+      "method": "Framework API documentation.",
+      "limitations": "Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.",
+      "alternatives": "OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).",
+      "test": "perf.interaction_latency_smoke; recorded report (effect checks)",
+      "decision": "MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S758",
+      "category": "api-spec",
+      "title": "EXPLAIN QUERY PLAN",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/eqp.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.",
+      "claim": "EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.",
+      "locator": "Sections on table and index scans, temporary sorting B-trees; introductory caveat",
+      "method": "Engine documentation.",
+      "limitations": "Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.",
+      "alternatives": "Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).",
+      "test": "perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes",
+      "decision": "MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.",
+      "informs": [
+        "MG-546"
+      ]
+    },
+    {
+      "id": "S759",
+      "category": "api-spec",
+      "title": "The SQLite Query Optimizer Overview",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/optoverview.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.",
+      "claim": "Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.",
+      "locator": "Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)",
+      "method": "Engine documentation.",
+      "limitations": "Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.",
+      "alternatives": "Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).",
+      "test": "test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)",
+      "decision": "MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).",
+      "informs": [
+        "MG-546"
+      ]
+    },
+    {
+      "id": "S770",
+      "category": "format-spec",
+      "title": "ALTER TABLE",
+      "authors": "SQLite project",
+      "year": "living page",
+      "venue": "SQLite documentation (lang_altertable.html)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_altertable.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.",
+      "method": "Engine documentation read; reproduced by failure injection at every migration statement.",
+      "locator": "8. Making Other Kinds Of Table Schema Changes",
+      "claim": "The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.",
+      "limitations": "The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.",
+      "design_hypothesis": "If a failure is injected before any migration statement, the database stays at the starting version with every row.",
+      "alternatives": "One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).",
+      "test": "tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)",
+      "informs": [
+        "MG-352"
+      ]
+    },
+    {
+      "id": "S771",
+      "category": "format-spec",
+      "title": "APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10",
+      "authors": "PKWARE Inc.",
+      "year": "2022",
+      "venue": "PKWARE application note (revised 2022-11-01)",
+      "doi": "none",
+      "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.",
+      "method": "Format specification read; reproduced by writing and independently re-reading archives and by crafted malformed archives in the tests.",
+      "locator": "4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name",
+      "claim": "A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.",
+      "limitations": "The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.",
+      "provenance_license": "PKWARE specification paraphrased; nothing copied.",
+      "decision": "MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.",
+      "design_hypothesis": "If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.",
+      "alternatives": "Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).",
+      "test": "tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp",
+      "informs": [
+        "MG-353",
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S772",
+      "category": "security",
+      "title": "Naming Files, Paths, and Namespaces",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.",
+      "method": "Platform documentation read; reproduced as an entry-name rule table and crafted hostile archive names in the tests.",
+      "locator": "File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths",
+      "claim": "Windows names must not contain the reserved characters < > : \" / \\ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.",
+      "limitations": "Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.",
+      "design_hypothesis": "If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.",
+      "alternatives": "Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).",
+      "test": "tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)",
+      "informs": [
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S773",
+      "category": "security",
+      "title": "A better zip bomb",
+      "authors": "David Fifield",
+      "year": "2019",
+      "venue": "13th USENIX Workshop on Offensive Technologies (WOOT 19)",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/woot19/presentation/fifield",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.",
+      "method": "Abstract read; reproduced by crafted archives with overlapping entries and declared expansion ratios in the tests.",
+      "locator": "Abstract",
+      "claim": "Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.",
+      "limitations": "Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "decision": "MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.",
+      "design_hypothesis": "If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.",
+      "alternatives": "Streaming decompression with an output cap (not needed: compressed entries are refused).",
+      "test": "tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)",
+      "informs": [
+        "MG-354"
+      ]
+    },
+    {
+      "id": "S774",
+      "category": "security",
+      "title": "Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)",
+      "authors": "M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST)",
+      "year": "2010",
+      "venue": "NIST Special Publication 800-132",
+      "doi": "none",
+      "url": "https://csrc.nist.gov/pubs/sp/800/132/final",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.",
+      "method": "Abstract read; informs a deferred design only (no implementation).",
+      "locator": "Abstract; keywords (salt, iteration count)",
+      "claim": "Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.",
+      "limitations": "Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.",
+      "provenance_license": "NIST publication page paraphrased; nothing copied.",
+      "decision": "MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.",
+      "design_hypothesis": "A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.",
+      "alternatives": "DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).",
+      "test": "none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)",
+      "informs": [
+        "MG-355"
+      ]
+    },
+    {
+      "id": "S780",
+      "category": "api-spec",
+      "title": "Keyboard accessibility - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-11-10)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.",
+      "locator": "Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.",
+      "alternatives": "Keys documented only in the F1 reference; a modal onboarding wizard.",
+      "test": "core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)",
+      "decision": "MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S781",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.",
+      "locator": "Intent; Benefits",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content; used here as a desktop design target, not a conformance claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.",
+      "alternatives": "Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.",
+      "test": "test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)",
+      "decision": "MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.",
+      "informs": [
+        "MG-539",
+        "MG-541"
+      ]
+    },
+    {
+      "id": "S782",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.",
+      "locator": "Intent",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.",
+      "alternatives": "Listen as the only next action; a sound when the song is ready.",
+      "test": "core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)",
+      "decision": "MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S783",
+      "category": "accessibility",
+      "title": "Contrast themes - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.",
+      "locator": "Introduction; Contrast colors; Best practices; Hard-coded colors",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.",
+      "alternatives": "Checking only the studio's own High contrast theme; automated palette checks only.",
+      "test": "governance.accessibility_review (HC1..HC3 present, pending, limitations listed)",
+      "decision": "MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S784",
+      "category": "accessibility",
+      "title": "Change color contrast in Windows",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support, Windows accessibility",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.",
+      "locator": "Turn contrast themes on or off (Windows 11)",
+      "method": "Vendor end-user help page.",
+      "limitations": "Describes the user procedure only; no design guidance.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.",
+      "alternatives": "Linking to general help only.",
+      "test": "governance.accessibility_review (How to start section references S784)",
+      "decision": "MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S785",
+      "category": "api-spec",
+      "title": "QEvent Class (Qt 6): QEvent::ShortcutOverride",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6.12 documentation)",
+      "venue": "Qt documentation, Qt Core",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qevent.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-541 research)",
+      "claim": "Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.",
+      "locator": "enum QEvent::Type, ShortcutOverride",
+      "method": "Vendor API reference.",
+      "limitations": "Describes the mechanism only; it does not say which keys a widget should claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.",
+      "alternatives": "Moving Play/Pause off Space; per-widget key handlers.",
+      "test": "test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)",
+      "decision": "MG-541: application-wide ButtonSpaceGuard installed by the studio window.",
+      "informs": [
+        "MG-541"
+      ]
+    },
+    {
+      "id": "S790",
+      "category": "orchestration",
+      "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+      "authors": "Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin",
+      "year": "2024 (v5 2025)",
+      "venue": "arXiv preprint 2408.04667",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2408.04667",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research)",
+      "claim": "Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.",
+      "locator": "Abstract",
+      "method": "Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).",
+      "limitations": "Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.",
+      "alternatives": "Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).",
+      "decision": "MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S791",
+      "category": "orchestration",
+      "title": "Idempotent requests (Stripe API reference)",
+      "authors": "Stripe",
+      "year": "2026 (living documentation)",
+      "venue": "docs.stripe.com",
+      "doi": "none",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.",
+      "locator": "Idempotent requests",
+      "method": "Official API reference of a payment provider (behaviour description).",
+      "limitations": "Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.",
+      "alternatives": "Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.",
+      "decision": "MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S792",
+      "category": "orchestration",
+      "title": "Events and Event History (Temporal documentation)",
+      "authors": "Temporal Technologies",
+      "year": "2026 (living documentation)",
+      "venue": "docs.temporal.io",
+      "doi": "none",
+      "url": "https://docs.temporal.io/workflow-execution/event",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+      "claim": "The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).",
+      "locator": "What is an Event History?; Activity Events; What is a Side Effect?",
+      "method": "Official product documentation of a durable-execution engine.",
+      "limitations": "Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.",
+      "alternatives": "Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).",
+      "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).",
+      "decision": "MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.",
+      "informs": [
+        "MG-494"
+      ]
+    },
+    {
+      "id": "S793",
+      "category": "orchestration",
+      "title": "Parallel tool use (Claude Platform documentation)",
+      "authors": "Anthropic",
+      "year": "2026 (living documentation)",
+      "venue": "platform.claude.com",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).",
+      "locator": "Execution semantics; Disable parallel tool use",
+      "method": "Official API documentation (behaviour description).",
+      "limitations": "Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.",
+      "alternatives": "Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).",
+      "test": "tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).",
+      "decision": "MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.",
+      "informs": [
+        "MG-496"
+      ]
+    },
+    {
+      "id": "S794",
+      "category": "orchestration",
+      "title": "Mocks Aren't Stubs",
+      "authors": "Martin Fowler",
+      "year": "2007",
+      "venue": "martinfowler.com",
+      "doi": "none",
+      "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+      "claim": "Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.",
+      "locator": "Test Doubles; State vs. Behavior Verification",
+      "method": "Practitioner article (terminology after Meszaros).",
+      "limitations": "Terminology and testing style; no statement about language models.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.",
+      "alternatives": "Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).",
+      "test": "tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).",
+      "decision": "MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.",
+      "informs": [
+        "MG-496"
       ]
     },
     {
@@ -13224,6 +13883,101 @@
     "MG-386": {
       "sources": [
         "S734"
+      ]
+    },
+    "MG-542": {
+      "sources": [
+        "S750",
+        "S751"
+      ]
+    },
+    "MG-543": {
+      "sources": [
+        "S752",
+        "S753"
+      ]
+    },
+    "MG-544": {
+      "sources": [
+        "S754",
+        "S755"
+      ]
+    },
+    "MG-545": {
+      "sources": [
+        "S754",
+        "S755",
+        "S756",
+        "S757"
+      ]
+    },
+    "MG-546": {
+      "sources": [
+        "S758",
+        "S759"
+      ]
+    },
+    "MG-494": {
+      "sources": [
+        "S790",
+        "S791",
+        "S792"
+      ]
+    },
+    "MG-496": {
+      "sources": [
+        "S793",
+        "S794"
+      ]
+    },
+    "MG-539": {
+      "sources": [
+        "S780",
+        "S781",
+        "S782"
+      ]
+    },
+    "MG-541": {
+      "sources": [
+        "S781",
+        "S785"
+      ]
+    },
+    "MG-540": {
+      "sources": [
+        "S783",
+        "S784"
+      ]
+    },
+    "MG-352": {
+      "sources": [
+        "S459",
+        "S700",
+        "S770"
+      ]
+    },
+    "MG-353": {
+      "sources": [
+        "S700",
+        "S771"
+      ]
+    },
+    "MG-354": {
+      "sources": [
+        "S771",
+        "S772",
+        "S773"
+      ]
+    },
+    "MG-355": {
+      "sources": [
+        "S454",
+        "S774"
+      ]
+    },
+    "MG-356": {
+      "sources": [
+        "S459"
       ]
     },
     "MG-387": {

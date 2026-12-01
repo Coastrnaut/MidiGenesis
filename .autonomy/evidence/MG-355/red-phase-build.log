@@ -1,0 +1,33 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_workspace_portable_transcripts
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/tests/CMakeLists.txt
+  test_workspace_portable_transcripts.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_workspace_portable_transcripts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\Release\test_workspace_portable_transcripts.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target workspace_archive_core_check
+  workspace_archive_check.cpp
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\Release\workspace_archive_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_workspace_archive
+  test_workspace_archive.cpp
+  test_workspace_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a603427acd7d46769\build\windows-msvc\Release\test_workspace_archive.exe

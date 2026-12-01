@@ -1,0 +1,12 @@
+﻿# MG-429 T012 verification 2026-12-01T02:52:39.8832450-05:00
+release build exit 0
+57/59 Test #352: test_layered_roll_gate ..................   Passed    3.55 sec
+58/59 Test #636: core.pianoroll_stress ...................   Passed   10.99 sec
+      Start 347: test_layered_roll_audition_bridge
+59/59 Test #347: test_layered_roll_audition_bridge .......   Passed    1.38 sec
+
+100% tests passed out of 59
+
+Total Test time (real) =  12.97 sec
+## Qt-free core: cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16 -> exit 0; ctest -R pianoroll (core, Debug): 100% tests passed out of 27
+## native test_layered_roll_accel (offscreen): 9 passed, 0 failed incl. axisLinesFillRasterPixels (21 cases)

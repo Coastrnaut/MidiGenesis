@@ -1,0 +1,25 @@
+﻿# MG-429 T012 native re-run 2026-12-01T02:51:00.3358862-05:00 - roll_render_bench --frames 60 on the real Windows platform plugin after the axis-line fix (raw output below); source revision c97225d1 plus the T012 working-tree change
+roll_render_bench: platform windows
+host: Intel(R) Core(TM) i9-14900K, 32 hardware threads
+probe: OpenGL 3.0, renderer Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits), vendor VMware, Inc.; remote session yes
+auto decision: Software rendering (remote session)
+prep     10000 notes: n=60 median 0.181 ms, p95 0.207 ms, max 2.321 ms, mean 0.225 ms
+raster   10000 notes: n=60 median 3.024 ms, p95 16.563 ms, max 22.746 ms, mean 4.222 ms
+gl       10000 notes: n=60 median 6.998 ms, p95 32.176 ms, max 219.228 ms, mean 14.067 ms
+gl-vs-raster image: 2.9676% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (20.66% of the frame are text boxes): 0.0004% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0018% of pixels differ by more than 48 in luminance (whole frame)
+prep     50000 notes: n=60 median 0.584 ms, p95 0.851 ms, max 3.368 ms, mean 0.653 ms
+raster   50000 notes: n=60 median 16.607 ms, p95 25.445 ms, max 40.365 ms, mean 17.591 ms
+gl       50000 notes: n=60 median 34.207 ms, p95 56.929 ms, max 93.086 ms, mean 37.652 ms
+gl-vs-raster image: 12.0229% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (66.33% of the frame are text boxes): 0.0016% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0026% of pixels differ by more than 48 in luminance (whole frame)
+prep    100000 notes: n=60 median 0.895 ms, p95 1.347 ms, max 16.674 ms, mean 1.177 ms
+raster  100000 notes: n=60 median 39.048 ms, p95 63.065 ms, max 72.689 ms, mean 36.758 ms
+gl      100000 notes: n=60 median 73.678 ms, p95 119.336 ms, max 145.229 ms, mean 75.172 ms
+gl-vs-raster image: 11.9610% of pixels differ by more than 48 in a channel (first frame)
+gl-vs-raster outside label text boxes (61.09% of the frame are text boxes): 0.0011% of pixels differ by more than 48 in a channel; parity within tolerance (tolerance 2%)
+gl-vs-raster luminance: 0.0004% of pixels differ by more than 48 in luminance (whole frame)
+roll_render_bench: done
+## Host load note: right after this run Win32_Processor LoadPercentage was 100% with 17 cl.exe compiler processes of other concurrent agent builds; the timings above are therefore NOT comparable with benchmark.log (idle host) and are not a timing result. The image-comparison lines are deterministic (same seeds; identical values were obtained in three separate runs today) and are the T012 evidence.

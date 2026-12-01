@@ -4,7 +4,9 @@
 
 #include <cmath>
 #include <limits>
+#include <utility>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/workspace/writer_queue.h"
 
 namespace mg::ws {
@@ -288,6 +290,66 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::settle(const ProviderAttempt
     return rec;
 }
 
+Result<ProviderBudgetRecord> ProviderBudgetLedger::renewSession(std::string_view from, std::string to, BudgetLimitValues limits,
+                                                               const Actor& actor) {
+    using R = Result<ProviderBudgetRecord>;
+    if (actor.kind != ActorKind::User)
+        return fail<ProviderBudgetRecord>("ws.budget.not_permitted", "only the person can renew a provider budget; nothing was changed");
+    if (!cleanLabel(to, 64)) return fail<ProviderBudgetRecord>("ws.budget.label", "the session label must be 1..64 printable characters without '@', '/' or '\\'");
+    if (auto v = validateLimits(limits); !v.ok()) return v.error();
+    auto budgetId = ids_->next<IdKind::Budget>();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!budgetId.ok()) return budgetId.error();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto old = w.sessionBudget(from);
+    if (!old.ok()) return old.error();
+    if (!old.value()) return fail<ProviderBudgetRecord>("ws.budget.no_session", "no session budget '" + std::string(from) + "'");
+    auto exists = w.sessionBudget(to);
+    if (!exists.ok()) return exists.error();
+    if (exists.value()) return fail<ProviderBudgetRecord>("ws.budget.exists", "a budget period '" + to + "' already exists");
+    auto roles = w.roleBudgets(old.value()->id);
+    if (!roles.ok()) return roles.error();
+    const UtcTime t = now();
+    ProviderBudgetRecord b;
+    b.id = budgetId.value();
+    b.kind = BudgetKind::Session;
+    b.sessionLabel = to;
+    b.limits = limits;
+    b.createdAt = t;
+    if (auto s = w.insertProviderBudget(b); !s.ok()) return s.error();
+    for (const auto& role : roles.value()) {
+        auto rid = ids_->next<IdKind::Budget>();
+        if (!rid.ok()) return rid.error();
+        ProviderBudgetRecord rb;
+        rb.id = rid.value();
+        rb.kind = BudgetKind::Role;
+        rb.parent = b.id;
+        rb.sessionLabel = to;
+        rb.role = role.role;
+        rb.limits = role.limits;
+        rb.createdAt = t;
+        if (auto s = w.insertProviderBudget(rb); !s.ok()) return s.error();
+    }
+    Json p = Json::object();
+    p["actor"] = actor.label();
+    p["from"] = std::string(from);
+    p["to"] = to;
+    p["roles"] = static_cast<std::int64_t>(roles.value().size());
+    Json l = Json::object();
+    l["currency"] = limits.currency;
+    l["max_cost_micros"] = limits.maxCostMicros;
+    l["max_input_tokens"] = limits.maxInputTokens;
+    l["max_output_tokens"] = limits.maxOutputTokens;
+    l["max_requests"] = limits.maxRequests;
+    p["limits"] = l;
+    if (auto s = w.appendEvent(EventRecord{evtId.value(), "budget.renewed", b.id.str(), p.dump(), t}); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return R(std::move(b));
+}
+
 Result<int> ProviderBudgetLedger::recoverInterrupted() {
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
@@ -364,9 +426,8 @@ PersistentBudgetProvider::PersistentBudgetProvider(mg::ai::ModelProvider& inner,
                                                    mg::ai::PriceTable prices)
     : inner_(inner), port_(port), binding_(std::move(binding)), prices_(std::move(prices)) {}
 
-mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::StructuredRequest& req) {
+ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::StructuredRequest& req) const {
     using namespace mg::ai;
-    last_.reset();
     const std::string model = req.model.empty() ? binding_.defaultModel : req.model;
     TokenUsage worst;
     worst.inputTokens = estimateInputTokensUpperBound(req);
@@ -380,6 +441,35 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     r.inputTokens = worst.inputTokens;
     r.outputTokens = worst.outputTokens;
     r.costMicros = costToMicros(estimateCost(worst, prices_, model), true);
+    return r;
+}
+
+Status PersistentBudgetProvider::adoptReservation(const ProviderAttemptId& id) {
+    adopted_ = id;
+    return okStatus();
+}
+
+mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::StructuredRequest& req) {
+    using namespace mg::ai;
+    last_.reset();
+    const std::string model = req.model.empty() ? binding_.defaultModel : req.model;
+    const ReservationRequest r = reservationFor(req);
+    // MG-494: an adopted reservation (single use) replaces the reservation this layer would make.
+    const std::optional<ProviderAttemptId> adopted = std::exchange(adopted_, std::nullopt);
+    if (adopted) {
+        auto d = port_.markDispatched(*adopted);
+        if (!d.ok())
+            return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "budget.adopt_state",
+                                                      "the reserved provider attempt cannot be used (" + d.error().code +
+                                                          "); nothing was sent"));
+        if (d.value().role != binding_.role || d.value().providerProfile != binding_.providerProfile) {
+            (void)port_.settle(*adopted, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "budget.adopt_binding"});
+            return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "budget.adopt_binding",
+                                                      "the reserved provider attempt belongs to another role or provider profile; nothing was sent"));
+        }
+        last_ = *adopted;
+        return forward(req, *adopted, model);
+    }
     auto reserved = port_.reserve(r);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
@@ -397,6 +487,12 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
                                                   "the dispatch could not be recorded in the workspace (" + d.error().code +
                                                       "); nothing was sent"));
     }
+    return forward(req, reserved->id, model);
+}
+
+mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::StructuredRequest& req, const ProviderAttemptId& attempt,
+                                                             const std::string& model) {
+    using namespace mg::ai;
     StructuredResponse resp = inner_.send(req);
     Settlement st;
     if (resp.ok) {
@@ -413,8 +509,24 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
         st.costMicros = costToMicros(estimateCost(resp.usage, prices_, resp.model.empty() ? model : resp.model), false);
     }
     st.failureCode = resp.ok ? std::string() : resp.failure.code.substr(0, 64);
-    (void)port_.settle(reserved->id, st);  // a failure leaves the attempt dispatched: recovered as uncertain, never under-charged
+    (void)port_.settle(attempt, st);  // a failure leaves the attempt dispatched: recovered as uncertain, never under-charged
     return resp;
+}
+
+Result<LinkedIntent> recordLinkedIntent(RequestJournal& journal, ProviderBudgetPort& port, const ReservationRequest& reservation,
+                                        IntentInput intent) {
+    if (intent.reserveMicros != 0)
+        return Result<LinkedIntent>::fail("ws.journal.invalid", "a request linked to a provider ledger attempt keeps no reservation of its own");
+    auto reserved = port.reserve(reservation);
+    if (!reserved.ok()) return reserved.error();
+    intent.providerAttempt = reserved.value().id;
+    auto recorded = journal.recordIntent(intent);
+    if (!recorded.ok()) {
+        // Released: never dispatched, no charge.
+        (void)port.settle(reserved.value().id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "journal.refused"});
+        return recorded.error();
+    }
+    return LinkedIntent{std::move(reserved).take(), std::move(recorded).take()};
 }
 
 }  // namespace mg::ws

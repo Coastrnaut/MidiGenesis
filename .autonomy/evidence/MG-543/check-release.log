@@ -1,0 +1,11 @@
+﻿stressSong(431, 7000, 160) fingerprint d6e0daa38cbb2fdf07c3caaf790c181e78e4d81bce6434c59746c8c632be6c5d
+stressSong(542, 7000, 160) fingerprint c514daeaa077e177233f981585923a99645f25c1f2915313f5f1086117000470
+case song160: seed 543001, 7000 notes, 160 bars, created in 0.7 ms (optimized build)
+case song160 fingerprint 88ba3e636330fbe235cf6ad1e3b6442252686ae97e29e44cdcaa871a5d55228b
+case notes100k: seed 543100, 100000 notes, 160 bars, created in 10.2 ms (optimized build)
+case notes100k fingerprint d5a4f255fde946539568361b0d89ff012d6e684f5962065443c25354591d4394
+case notes100k SMF: 800311 bytes, round trip 67.8 ms, unmatched note-offs 0, dangling note-ons 0
+case notes1m: seed 543999, 1000000 notes, 160 bars, created in 148.5 ms (optimized build)
+case notes1m fingerprint 484323dc2241ea0ff0b97124892341b441b82f90f2612a5cc30e997265ef6fd7
+case notes1m SMF: 8000240 bytes, round trip 860.4 ms, unmatched note-offs 0, dangling note-ons 0
+stress_fixtures_check: OK

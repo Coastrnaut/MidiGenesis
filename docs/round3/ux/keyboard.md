@@ -12,6 +12,13 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
   or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
   its menu does; Escape closes and returns focus. Unavailable commands are listed with the reason and never run.
+- Space on a focused button (MG-541): Space presses the button that has focus (push, tool, check and radio buttons)
+  in every studio window and dock instead of running Play/Pause; with focus anywhere else Space is Play/Pause.
+- First song with the keyboard only (MG-539, Studio 2.0 Compose page): on a first run (no stored workspace) focus starts in
+  the song description; type, press Ctrl+Enter to create (Enter keeps typing line breaks, Tab and Shift+Tab leave the
+  field), then Tab to Listen, Open in Edit or Save song, or press Ctrl+S. Listening is optional: if playback does not
+  start the page says so and offers Open in Edit. The page shows these keys as text, built from this map. Ctrl+Enter
+  belongs to the description field only and is not a window command.
 - Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
 
 ## Bindings
@@ -27,6 +34,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
 | `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
+| `actionExportArchive` | File > Export Portable Archive... | window | none | Alt+F, A |
+| `actionImportArchive` | File > Import Portable Archive as New Workspace... | window | none | Alt+F, I |
 | `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |

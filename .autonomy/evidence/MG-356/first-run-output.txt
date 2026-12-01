@@ -1,0 +1,14 @@
+********* Start testing of TestWorkspacePersistenceE2e *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspacePersistenceE2e::initTestCase()
+PASS   : TestWorkspacePersistenceE2e::brief()
+PASS   : TestWorkspacePersistenceE2e::intent()
+PASS   : TestWorkspacePersistenceE2e::dispatched()
+PASS   : TestWorkspacePersistenceE2e::receipt()
+PASS   : TestWorkspacePersistenceE2e::candidate()
+PASS   : TestWorkspacePersistenceE2e::approved()
+PASS   : TestWorkspacePersistenceE2e::undone()
+PASS   : TestWorkspacePersistenceE2e::edited()
+PASS   : TestWorkspacePersistenceE2e::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 2821ms
+********* Finished testing of TestWorkspacePersistenceE2e *********

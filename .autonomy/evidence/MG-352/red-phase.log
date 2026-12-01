@@ -1,0 +1,22 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+    Start 707: core.workspace_migration_safety_standalone
+1/2 Test #707: core.workspace_migration_safety_standalone ...Exit code 0xc0000409***Exception:   2.20 sec
+
+    Start 708: test_workspace_migration
+2/2 Test #708: test_workspace_migration .....................***Failed    0.29 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.63 sec
+
+The following tests FAILED:
+	707 - core.workspace_migration_safety_standalone (Exit code 0xc0000409)
+	708 - test_workspace_migration (Failed)
+ctest : Errors while running CTest
+At line:1 char:376
++ ... | Out-Null; ctest --preset windows-msvc-release -R "workspace_migrati ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

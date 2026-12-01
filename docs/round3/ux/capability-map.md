@@ -60,6 +60,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
 | `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
 | `actionRestoreBackup` | action | File > Restore Backup as New Workspace... | Global | Both | File menu > Restore Backup as New Workspace | 2 | MG-349: complete check before opening; restores into a new folder only, the open song is unchanged |
+| `actionExportArchive` | action | File > Export Portable Archive... | Global | Both | File menu > Export Portable Archive | 2 | MG-353: one verified .mgarchive of the whole song (snapshot, manifest, hashes); transcripts excluded; never replaces a file |
+| `actionImportArchive` | action | File > Import Portable Archive as New Workspace... | Global | Both | File menu > Import Portable Archive as New Workspace | 2 | MG-354: every entry, name, size, type and hash checked before anything is written; imports into a new folder only, the open song is unchanged |
 | `actionBackupStatus` | action | File > Backup Status... | Global | Both | File menu > Backup Status; backup status label tooltip | 1 | MG-348: last success, sticky failure, next scheduled backup, space |
 | `backupStatusLabel` | control | Status bar (backup status) | Global | Both | Always visible with a song workspace; Tab focus reads "Backup status: ..." | 0 | MG-348: backup ok / backup failed / no backup yet |
 | `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |
@@ -576,8 +578,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `historyList` | control | Studio 2.0 shell, History workspace | History | Both | History tab | 1 | Revisions shown this session; revision graph in later features |
 | `velocityLane` | control | Studio 2.0 shell, Edit workspace under the layered roll, Professional level (velocity lane, MG-423) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Velocity bars of the roll's notes; one undo step per gesture |
 | `expressionLane` | control | Studio 2.0 shell, Edit workspace under the layered roll, Professional level (controller/expression lane, MG-424) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Sustain, CC, pitch bend, pressure, articulation lanes |
+| `simpleKeyboardGuide` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-539 keyboard guide from the live key map (Ctrl+Enter, Save key, F1) |
 | `simpleState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-394 state of the first-song flow in words |
-| `simplePrompt` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; the description field | 1 | MG-394 description in the musician's words |
+| `simplePrompt` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; the description field (focused on a first run; Ctrl+Enter creates) | 1 | MG-394 description in the musician's words; MG-539 keyboard start |
 | `simpleStyle` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Style | 1 | Optional; From the description by default |
 | `simpleTempo` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Tempo | 1 | Optional; 40-200 BPM |
 | `simpleLength` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Length | 1 | Optional; 60-1,200 seconds |
@@ -585,6 +588,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleCreate` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Create song | 1 | MG-394 primary action 1; offline engine, one job |
 | `simpleCancel` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab while a song is being created | 1 | Cancels the job; the song is unchanged |
 | `simpleNext` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; labelled Listen, Open in Edit or Try again | 1 | MG-394 named next action |
+| `simpleAltNext` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab; labelled Open in Edit or Try listening again | 1 | MG-539 alternative next action; listening is never required |
+| `simpleSave` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Save song; also Ctrl+S | 1 | MG-539 runs File > Save (attached: stores pending edits and names the version) |
 | `simpleProgress` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Actual job state; no percentage or estimate |
 | `simpleSaveState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | Saved version, read-only or not saved to a file |
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |

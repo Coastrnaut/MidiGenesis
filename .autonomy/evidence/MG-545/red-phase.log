@@ -1,0 +1,5 @@
+﻿# MG-545 red phase 2026-12-01T03:43:12.3485208-05:00 (source 740e2d94 + working tree): checker and fixtures written before the benchmark was built
+interaction_latency_bench.exe exists: False
+interaction_latency_check: selftest OK cases=10
+ERROR latency.json: unreadable (FileNotFoundError)
+exit 2 (expected 2: no recorded report yet -> perf.interaction_latency_record red)

@@ -1,0 +1,71 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a40334e59af1ad4fa/build/windows-msvc
+      Start 424: test_studio
+ 1/33 Test #424: test_studio ......................   Passed    2.29 sec
+      Start 412: test_project_header
+ 2/33 Test #412: test_project_header ..............   Passed    1.15 sec
+      Start 371: test_first_run_accessibility
+ 3/33 Test #371: test_first_run_accessibility .....   Passed    1.07 sec
+      Start 365: test_document_workspace
+      Start 750: core.shell_first_run
+      Start 390: test_layered_roll_keyboard
+      Start 676: core.pianoroll_keyboard
+      Start 749: core.shell_simple
+      Start 748: core.shell_switcher
+      Start 677: core.pianoroll_keyboard_oracle
+      Start 747: core.shell_presentation
+      Start 751: core.shell_layout
+      Start 757: core.shell_palette
+      Start 752: core.shell_transport
+      Start 753: core.shell_header
+      Start 754: core.shell_inspector
+      Start 755: core.shell_consolidation
+      Start 756: core.shell_notifications
+ 4/33 Test #390: test_layered_roll_keyboard .......   Passed    1.76 sec
+ 5/33 Test #365: test_document_workspace ..........   Passed    1.88 sec
+ 6/33 Test #750: core.shell_first_run .............   Passed    1.82 sec
+ 7/33 Test #676: core.pianoroll_keyboard ..........   Passed    1.59 sec
+ 8/33 Test #748: core.shell_switcher ..............   Passed    0.93 sec
+ 9/33 Test #677: core.pianoroll_keyboard_oracle ...   Passed    0.88 sec
+10/33 Test #749: core.shell_simple ................   Passed    1.02 sec
+11/33 Test #747: core.shell_presentation ..........   Passed    0.79 sec
+12/33 Test #751: core.shell_layout ................   Passed    0.68 sec
+13/33 Test #757: core.shell_palette ...............   Passed    0.63 sec
+14/33 Test #752: core.shell_transport .............   Passed    0.57 sec
+15/33 Test #753: core.shell_header ................   Passed    0.51 sec
+16/33 Test #754: core.shell_inspector .............   Passed    0.43 sec
+17/33 Test #755: core.shell_consolidation .........   Passed    0.37 sec
+18/33 Test #756: core.shell_notifications .........   Passed    0.18 sec
+      Start 372: test_focus_traversal
+19/33 Test #372: test_focus_traversal .............   Passed    1.06 sec
+      Start 416: test_reduced_motion
+20/33 Test #416: test_reduced_motion ..............   Passed    0.94 sec
+      Start 380: test_keyboard_action_map
+21/33 Test #380: test_keyboard_action_map .........   Passed    2.85 sec
+      Start 444: test_dpi_scaling_125
+22/33 Test #444: test_dpi_scaling_125 .............   Passed    1.74 sec
+      Start 358: test_command_palette
+23/33 Test #358: test_command_palette .............   Passed    0.87 sec
+      Start 408: test_notifications
+24/33 Test #408: test_notifications ...............   Passed    0.73 sec
+      Start 353: test_accessible_naming
+25/33 Test #353: test_accessible_naming ...........   Passed    0.55 sec
+      Start 422: test_simple_mode
+26/33 Test #422: test_simple_mode .................   Passed    1.61 sec
+      Start 434: test_system_prefs
+27/33 Test #434: test_system_prefs ................   Passed    0.33 sec
+      Start 421: test_shortcut_help
+28/33 Test #421: test_shortcut_help ...............   Passed    0.83 sec
+      Start 445: test_dpi_scaling_150
+29/33 Test #445: test_dpi_scaling_150 .............   Passed    0.70 sec
+      Start 366: test_dpi_scaling
+30/33 Test #366: test_dpi_scaling .................   Passed    0.54 sec
+      Start 435: test_text_scale
+31/33 Test #435: test_text_scale ..................   Passed    0.60 sec
+      Start 446: test_dpi_scaling_200
+32/33 Test #446: test_dpi_scaling_200 .............   Passed    0.64 sec
+      Start 351: test_accessible_alerts
+33/33 Test #351: test_accessible_alerts ...........   Passed    1.01 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =  23.10 sec

@@ -2056,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316, MG-491, MG-492
+- Informs: MG-316, MG-491, MG-492, MG-355
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2106,7 +2106,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Promise zero data loss (unsupported).
 - Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
 - Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
-- Informs: MG-316
+- Informs: MG-316, MG-352, MG-356
 
 **S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
 
@@ -4425,7 +4425,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
 - Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
 - Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
-- Informs: MG-347
+- Informs: MG-347, MG-352, MG-353
 
 **S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
 
@@ -4663,6 +4663,254 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp
 - Decision: MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.
 - Informs: MG-386
+**S750** Microsoft (living document (page updated 2024-02-22)). *PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.)
+
+- Claim (Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage): PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.
+- Method: Platform API reference.
+- Limitations / opposing findings: Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.
+- Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
+- Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
+- Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
+- Informs: MG-542
+
+**S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
+
+- Claim (Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks): GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.
+- Method: Platform API reference.
+- Limitations / opposing findings: System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.
+- Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
+- Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
+- Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
+- Informs: MG-542
+
+**S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
+
+- Claim (Identification and description; Relationship to other formats (MIDI_SD)): The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.
+- Method: Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).
+- Limitations / opposing findings: Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.
+- Alternatives: Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).
+- Test: core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write
+- Decision: MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.
+- Informs: MG-543
+
+**S753** Melissa E. O'Neill (2014). *PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation*. Harvey Mudd College technical report HMC-CS-2014-0905. DOI none; <https://www.pcg-random.org/paper.html>. Accessed 2026-12-01; verification: publisher page (One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.)
+
+- Claim (Paper page: description and errata note): PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.
+- Method: Technical report proposing a generator family with empirical statistical testing.
+- Limitations / opposing findings: Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.
+- Alternatives: PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.
+- Test: core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)
+- Decision: MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.
+- Informs: MG-543
+
+**S754** Google, web.dev (living document (no date shown on the page)). *Measure performance with the RAIL model*. web.dev articles. DOI none; <https://web.dev/articles/rail>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.)
+
+- Claim (Animation (frame budget) and Response sections): At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).
+- Method: Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.
+- Limitations / opposing findings: Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.
+- Alternatives: Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).
+- Test: perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report
+- Decision: MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.
+- Informs: MG-544, MG-545
+
+**S755** Microsoft (living document (page updated 2025-12-13)). *Acquiring high-resolution time stamps*. Microsoft Learn, Win32 system information. DOI none; <https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.)
+
+- Claim (Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability): QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.
+- Method: Platform documentation.
+- Limitations / opposing findings: Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.
+- Alternatives: GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).
+- Test: perf.frame_budget_smoke; recorded report
+- Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
+- Informs: MG-544, MG-545
+
+**S756** Jakob Nielsen (Nielsen Norman Group) (1993 (excerpt from Usability Engineering; page updated 2014)). *Response Times: The 3 Important Limits*. Nielsen Norman Group articles. DOI none; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.)
+
+- Claim (The three response-time limits (0.1 s, 1 s, 10 s)): About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.
+- Method: Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.
+- Limitations / opposing findings: Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.
+- Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
+- Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
+- Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
+- Informs: MG-545
+
+**S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
+
+- Claim (QCoreApplication::sendEvent; QCoreApplication::postEvent): sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.
+- Alternatives: OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).
+- Test: perf.interaction_latency_smoke; recorded report (effect checks)
+- Decision: MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.
+- Informs: MG-545
+
+**S758** SQLite project (living document). *EXPLAIN QUERY PLAN*. sqlite.org documentation. DOI none; <https://www.sqlite.org/eqp.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.)
+
+- Claim (Sections on table and index scans, temporary sorting B-trees; introductory caveat): EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.
+- Method: Engine documentation.
+- Limitations / opposing findings: Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.
+- Alternatives: Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).
+- Test: perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes
+- Decision: MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.
+- Informs: MG-546
+
+**S759** SQLite project (living document). *The SQLite Query Optimizer Overview*. sqlite.org documentation. DOI none; <https://www.sqlite.org/optoverview.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.)
+
+- Claim (Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)): Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.
+- Method: Engine documentation.
+- Limitations / opposing findings: Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.
+- Alternatives: Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).
+- Test: test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)
+- Decision: MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).
+- Informs: MG-546
+
+**S780** Microsoft (living document (page dated 2026-11-10)). *Keyboard accessibility - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts): Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.
+- Limitations / opposing findings: Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.
+- Alternatives: Keys documented only in the F1 reference; a modal onboarding wizard.
+- Test: core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)
+- Decision: MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.
+- Informs: MG-539
+
+**S781** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent; Benefits): Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.
+- Limitations / opposing findings: Targets web content; used here as a desktop design target, not a conformance claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.
+- Alternatives: Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.
+- Test: test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)
+- Decision: MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.
+- Informs: MG-539, MG-541
+
+**S782** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent): Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.
+- Limitations / opposing findings: Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.
+- Alternatives: Listen as the only next action; a sound when the song is ready.
+- Test: core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)
+- Decision: MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.
+- Informs: MG-539
+
+**S783** Microsoft (living document (page dated 2026-08-29)). *Contrast themes - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Introduction; Contrast colors; Best practices; Hard-coded colors): Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.
+- Limitations / opposing findings: Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.
+- Alternatives: Checking only the studio's own High contrast theme; automated palette checks only.
+- Test: governance.accessibility_review (HC1..HC3 present, pending, limitations listed)
+- Decision: MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.
+- Informs: MG-540
+
+**S784** Microsoft (living document). *Change color contrast in Windows*. Microsoft Support, Windows accessibility. No DOI; <https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-540 research)).
+
+- Claim (Turn contrast themes on or off (Windows 11)): In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.
+- Limitations / opposing findings: Describes the user procedure only; no design guidance.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.
+- Alternatives: Linking to general help only.
+- Test: governance.accessibility_review (How to start section references S784)
+- Decision: MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.
+- Informs: MG-540
+
+**S785** The Qt Company (living document (Qt 6.12 documentation)). *QEvent Class (Qt 6): QEvent::ShortcutOverride*. Qt documentation, Qt Core. No DOI; <https://doc.qt.io/qt-6/qevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-541 research)).
+
+- Claim (enum QEvent::Type, ShortcutOverride): Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.
+- Limitations / opposing findings: Describes the mechanism only; it does not say which keys a widget should claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.
+- Alternatives: Moving Play/Pause off Space; per-widget key handlers.
+- Test: test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)
+- Decision: MG-541: application-wide ButtonSpaceGuard installed by the studio window.
+- Informs: MG-541
+### Round 3 migration safety sources (MG-352)
+
+**S770** SQLite project (living page). *ALTER TABLE*. SQLite documentation (lang_altertable.html). No DOI; <https://www.sqlite.org/lang_altertable.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.).
+
+- Claim (8. Making Other Kinds Of Table Schema Changes): The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.
+- Limitations / opposing findings: The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: If a failure is injected before any migration statement, the database stays at the starting version with every row.
+- Alternatives: One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).
+- Test: tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)
+- Decision: MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.
+- Informs: MG-352
+
+### Round 3 portable archive sources (MG-353)
+
+**S771** PKWARE Inc. (2022). *APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10*. PKWARE application note (revised 2022-11-01). No DOI; <https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.).
+
+- Claim (4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name): A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.
+- Limitations / opposing findings: The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.
+- Provenance / licence: PKWARE specification paraphrased; nothing copied.
+- Design hypothesis: If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.
+- Alternatives: Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).
+- Test: tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp
+- Decision: MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.
+- Informs: MG-353, MG-354
+
+### Round 3 archive import sources (MG-354)
+
+**S772** Microsoft (2024). *Naming Files, Paths, and Namespaces*. Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28). No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.).
+
+- Claim (File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths): Windows names must not contain the reserved characters < > : " / \ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.
+- Limitations / opposing findings: Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.
+- Alternatives: Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)
+- Decision: MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.
+- Informs: MG-354
+
+**S773** David Fifield (2019). *A better zip bomb*. 13th USENIX Workshop on Offensive Technologies (WOOT 19). No DOI; <https://www.usenix.org/conference/woot19/presentation/fifield>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.).
+
+- Claim (Abstract): Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.
+- Limitations / opposing findings: Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.
+- Alternatives: Streaming decompression with an output cap (not needed: compressed entries are refused).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)
+- Decision: MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.
+- Informs: MG-354
+
+### Round 3 portable transcript sources (MG-355)
+
+**S774** M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST) (2010). *Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)*. NIST Special Publication 800-132. No DOI; <https://csrc.nist.gov/pubs/sp/800/132/final>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.).
+
+- Claim (Abstract; keywords (salt, iteration count)): Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.
+- Limitations / opposing findings: Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.
+- Provenance / licence: NIST publication page paraphrased; nothing copied.
+- Design hypothesis: A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.
+- Alternatives: DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).
+- Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
+- Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
+- Informs: MG-355
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4960,6 +5208,70 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.
 - Informs: MG-375
 
+### Round 3 resume/retry routing sources (MG-494)
+
+**S790** Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin (2024 (v5 2025)). *Non-Determinism of "Deterministic" LLM Settings*. arXiv preprint 2408.04667. No DOI; <https://arxiv.org/abs/2408.04667>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research))
+
+- Claim (Abstract): Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.
+- Method: Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).
+- Limitations / opposing findings: Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.
+- Alternatives: Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).
+- Decision: MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.
+- Informs: MG-494
+
+**S791** Stripe (2026 (living documentation)). *Idempotent requests (Stripe API reference)*. docs.stripe.com. No DOI; <https://docs.stripe.com/api/idempotent_requests>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
+
+- Claim (Idempotent requests): A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.
+- Method: Official API reference of a payment provider (behaviour description).
+- Limitations / opposing findings: Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.
+- Alternatives: Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.
+- Decision: MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.
+- Informs: MG-494
+
+**S792** Temporal Technologies (2026 (living documentation)). *Events and Event History (Temporal documentation)*. docs.temporal.io. No DOI; <https://docs.temporal.io/workflow-execution/event>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
+
+- Claim (What is an Event History?; Activity Events; What is a Side Effect?): The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).
+- Method: Official product documentation of a durable-execution engine.
+- Limitations / opposing findings: Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.
+- Alternatives: Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).
+- Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).
+- Decision: MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.
+- Informs: MG-494
+
+### Round 3 provider integration gate sources (MG-496)
+
+**S793** Anthropic (2026 (living documentation)). *Parallel tool use (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Execution semantics; Disable parallel tool use): By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).
+- Method: Official API documentation (behaviour description).
+- Limitations / opposing findings: Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.
+- Alternatives: Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).
+- Test: tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).
+- Decision: MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.
+- Informs: MG-496
+
+**S794** Martin Fowler (2007). *Mocks Aren't Stubs*. martinfowler.com. No DOI; <https://martinfowler.com/articles/mocksArentStubs.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Test Doubles; State vs. Behavior Verification): Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.
+- Method: Practitioner article (terminology after Meszaros).
+- Limitations / opposing findings: Terminology and testing style; no statement about language models.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.
+- Alternatives: Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).
+- Test: tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).
+- Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
+- Informs: MG-496
+
 ### Round 3 persistent history sources (MG-387..MG-391)
 
 **S800** Git project (living document). *git-log: show commit logs*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-log>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-387 research); Commit Limiting, Commit Ordering and History Simplification read.).
@@ -5009,6 +5321,9 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
+| MG-539 | S780, S781, S782 |
+| MG-540 | S783, S784 |
+| MG-541 | S781, S785 |
 |---|---|
 | MG-302 | S300, S301, S302 |
 | MG-303 | S303 |
@@ -5165,6 +5480,13 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-384 | S732 |
 | MG-385 | S733 |
 | MG-386 | S734 |
+| MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
+| MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-352 | S770, S700, S459 |
+| MG-353 | S771, S700 |
+| MG-354 | S772, S773, S771 |
+| MG-355 | S774, S454 |
+| MG-356 | S459 |
 | MG-387 | S800 |
 | MG-388 | S801 |
 | MG-389 | S802, S803 |
