@@ -8,3 +8,12 @@ target_link_libraries(candidate_browser_check PRIVATE mg_core)
 mg_apply_flags(candidate_browser_check)
 add_test(NAME core.candidate_browser COMMAND candidate_browser_check)
 set_tests_properties(core.candidate_browser PROPERTIES PASS_REGULAR_EXPRESSION "candidate_browser_check: OK" TIMEOUT 300)
+
+# MG-498: before/after note diff - independent exact-note fixture with literal expectations (kinds, IDs, changed fields,
+# bar and beat across a meter change, cues, labels), identity and swap, out-of-range refusal; stored candidates (counts
+# equal the record, candidate pair vs an independent ID-keyed oracle, different-base refusal, no writes).
+add_executable(note_diff_check core_standalone/note_diff_check.cpp)
+target_link_libraries(note_diff_check PRIVATE mg_core)
+mg_apply_flags(note_diff_check)
+add_test(NAME core.note_diff COMMAND note_diff_check)
+set_tests_properties(core.note_diff PROPERTIES PASS_REGULAR_EXPRESSION "note_diff_check: OK" TIMEOUT 300)

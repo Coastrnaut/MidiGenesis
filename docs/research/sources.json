@@ -12195,6 +12195,31 @@
       "informs": [
         "MG-497"
       ]
+    },
+    {
+      "id": "S881",
+      "category": "hci",
+      "title": "git-diff Documentation (--color-moved)",
+      "authors": "Git project",
+      "year": "2025",
+      "venue": "Git reference manual",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-diff",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-498 research)",
+      "claim": "With --color-moved, lines that were moved are shown differently from ordinary added and removed lines so a reviewer can see that content was relocated rather than rewritten; several modes trade completeness against block-level readability.",
+      "locator": "OPTIONS: --color-moved[=<mode>], --color-moved-ws",
+      "method": "Official tool documentation.",
+      "limitations": "Text lines of source code, colour-based presentation; no music semantics and no accessibility guidance.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reporting a note that keeps its identity but changes start or track as one labelled change (with the changed fields) instead of a removal plus an addition makes relocations readable, and words plus symbols carry the distinction without colour.",
+      "alternatives": "Positional comparison (rejected: every timing change reads as delete + insert); colour-only move marking (rejected: not accessible).",
+      "test": "tests/core_standalone/note_diff_check.cpp (track move and start move are single 'Changed' entries with exact fields); tests/gui/test_candidate_diff_panel.cpp",
+      "decision": "MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.",
+      "informs": [
+        "MG-498"
+      ]
     }
   ],
   "feature_map": {
@@ -14590,6 +14615,11 @@
     "MG-497": {
       "sources": [
         "S880"
+      ]
+    },
+    "MG-498": {
+      "sources": [
+        "S881"
       ]
     }
   },

@@ -5565,6 +5565,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.
 - Informs: MG-497
 
+### Round 3 before/after note diff source (MG-498)
+
+**S881** Git project (2025). *git-diff Documentation (--color-moved)*. Git reference manual. No DOI; <https://git-scm.com/docs/git-diff>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-498 research))
+
+- Claim (OPTIONS: --color-moved[=<mode>], --color-moved-ws): With --color-moved, lines that were moved are shown differently from ordinary added and removed lines so a reviewer can see that content was relocated rather than rewritten; several modes trade completeness against block-level readability.
+- Method: Official tool documentation.
+- Limitations / opposing findings: Text lines of source code, colour-based presentation; no music semantics and no accessibility guidance.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reporting a note that keeps its identity but changes start or track as one labelled change (with the changed fields) instead of a removal plus an addition makes relocations readable, and words plus symbols carry the distinction without colour.
+- Alternatives: Positional comparison (rejected: every timing change reads as delete + insert); colour-only move marking (rejected: not accessible).
+- Test: tests/core_standalone/note_diff_check.cpp (track move and start move are single 'Changed' entries with exact fields); tests/gui/test_candidate_diff_panel.cpp
+- Decision: MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.
+- Informs: MG-498
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5750,6 +5764,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-450 | S804, S805 (reused: S534) |
 | MG-451 | S806, S807 (reused: S310) |
 | MG-497 | S880 (reused: S812) |
+| MG-498 | S881 (reused: S427) |
 
 ## Excluded candidates (not counted)
 
