@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc
+    Start 438: test_template_panel
+1/2 Test #438: test_template_panel ..............Exit code 0xc0000409***Exception:   0.20 sec
+
+    Start 778: core.composer_templates
+2/2 Test #778: core.composer_templates ..........***Failed  Required regular expression not found. Regex=[composer_templates_check: OK
+]  0.04 sec
+composer.template.stub: stub
+CHECK failed: t.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\core_standalone\composer_templates_check.cpp:70)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.36 sec
+
+The following tests FAILED:
+	438 - test_template_panel (Exit code 0xc0000409)
+	778 - core.composer_templates (Failed)
+Errors while running CTest

@@ -1,0 +1,446 @@
+// Qt-free MG-457 variant job check: links only mg_core, runs in every preset including core-only. Over the MG-367
+// session fixture (memory store): the person's request is stored before any variant runs, seeds are base + index,
+// accepted variants become MG-363 candidates (loadable, hash-verified), refused / failed / identical variants are
+// recorded honestly, cumulative request and token limits stop a provider-like job (unknown usage counted at the
+// reservation), cancel, interrupted variants (native rerun; provider rerun only with the acknowledgement), reload from
+// records with zero generator calls, and the accepted song (main head) and the task state never change. Scripted and
+// mock generators only: nothing is sent to any provider.
+#include <cstdio>
+#include <functional>
+#include <string>
+
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/variant_jobs.h"
+#include "session_mode_fixture.h"
+
+using namespace mg;
+using namespace mg::orch;
+using namespace mg::ws;
+
+#define VJ_CHECK(x) do { if (!(x)) return std::string("check failed: ") + #x + " (line " + std::to_string(__LINE__) + ")"; } while (0)
+
+namespace {
+
+Composition variantSong() {
+    Composition c = mgtest::modeSong();
+    Track keys;
+    keys.id = c.allocateId();
+    keys.name = "Keys";
+    keys.role = TrackRole::Chords;
+    keys.locked = true;
+    Note n;
+    n.id = c.allocateId();
+    n.start = 0;
+    n.duration = mgtest::kModeBar;
+    n.pitch = 60;
+    keys.notes.push_back(n);
+    c.tracks.push_back(keys);
+    return c;
+}
+
+struct World {
+    MemoryWorkspaceStore store;
+    IdGenerator ids;
+    std::optional<WorkspaceService> song;
+    std::optional<SessionService> sessions;
+    std::optional<VariantJobService> jobs;
+    SessionId sid;
+    std::string error;
+    explicit World(SessionMode mode = SessionMode::Guided) {
+        song.emplace(WorkspaceService::create(store, "variants", ids).take());
+        auto person = DocumentBridge::attach(*song).take();
+        if (!person.edit(variantSong(), "seed").ok()) error = "seed edit";
+        sessions.emplace(store, ids, mgtest::StepClock{});
+        auto s = mgtest::createModeSession(*sessions, mode, "main");
+        if (!s.ok()) error = s.error().code;
+        else sid = s.value();
+        jobs.emplace(*song, *sessions, ids, mgtest::StepClock{});
+    }
+    TaskId task(const std::string& key) { return mgtest::taskId(*sessions, sid, key); }
+    std::string mainHead() { return song->snapshot("main").value().revision.id.str(); }
+};
+
+VariantJobSpec bassSpec(const TaskId& t, int count = 3, std::uint64_t seed = 11) {
+    VariantJobSpec s;
+    s.task = t;
+    s.count = count;
+    s.baseSeed = seed;
+    s.tracks = {"Bass"};
+    return s;
+}
+
+VariantJobSpec providerSpec(const TaskId& t, int count) {
+    VariantJobSpec s = bassSpec(t, count, 100);
+    s.engine = "mock:claude";
+    s.providerProfile = "pp_0011223344556677";
+    s.model = "mock-model";
+    s.mock = true;
+    s.tokensPerVariant = 100;
+    s.limits.maxRequests = 2;
+    return s;
+}
+
+// A provider-like scripted generator: one counted "request" per variant, one added note in the task's first bar.
+VariantGenerator scripted(int& calls, std::optional<std::int64_t> tokens) {
+    return [&calls, tokens](const VariantWork& w) -> Result<VariantProduct> {
+        ++calls;
+        NotePatch p;
+        const int bar = w.scope.wholeSong ? 1 : w.scope.fromBar;
+        p.add = {NoteAdd{"Bass", 40 + static_cast<int>(w.seed % 12), (bar - 1) * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        VariantProduct out;
+        out.roleResult = roleResultDocument("scripted", {}, p);
+        out.requests = 1;
+        out.tokens = tokens;
+        return out;
+    };
+}
+
+std::string validation() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    auto code = [&](VariantJobSpec s) { return validateVariantSpec(s).ok() ? std::string("ok") : validateVariantSpec(s).error().code; };
+    VJ_CHECK(code(bassSpec(t)) == "ok");
+    VJ_CHECK(code(bassSpec(t, 0)) == "orch.variant.count");
+    VJ_CHECK(code(bassSpec(t, 9)) == "orch.variant.count");
+    VJ_CHECK(code(bassSpec(t, 2, kMaxVariantSeed)) == "orch.variant.seed");
+    VJ_CHECK(code(bassSpec(t, 1, kMaxVariantSeed)) == "ok");
+    auto s = bassSpec(t);
+    s.tracks = {};
+    VJ_CHECK(code(s) == "orch.variant.tracks");
+    s.tracks = {"Bass", "Bass"};
+    VJ_CHECK(code(s) == "orch.variant.tracks");
+    s = bassSpec(t);
+    s.engine = "Bad Engine";
+    VJ_CHECK(code(s) == "orch.variant.engine");
+    s = bassSpec(t);
+    s.providerProfile = "pp_0011223344556677";
+    VJ_CHECK(code(s) == "orch.variant.profile");
+    s = providerSpec(t, 2);
+    s.providerProfile = "offline";
+    VJ_CHECK(code(s) == "orch.variant.profile");
+    s = providerSpec(t, 2);
+    s.providerProfile = "sk-ant-fake-not-a-profile";
+    VJ_CHECK(code(s) == "orch.variant.profile");
+    s = bassSpec(t);
+    s.limits.maxSeconds = -1;
+    VJ_CHECK(code(s) == "orch.variant.limits");
+
+    // Store-aware refusals: nothing is stored for any of them.
+    auto eventsBefore = w.store.read().take()->eventsFor(t.str()).value().size();
+    auto agent = w.jobs->request(bassSpec(t), TaskActor::agent("bass_specialist"));
+    VJ_CHECK(!agent.ok() && agent.error().code == "orch.variant.not_permitted");
+    s = bassSpec(t);
+    s.tracks = {"Lead"};
+    auto unknown = w.jobs->request(s, TaskActor::user());
+    VJ_CHECK(!unknown.ok() && unknown.error().code == "orch.variant.tracks");
+    s.tracks = {"Keys"};
+    auto locked = w.jobs->request(s, TaskActor::user());
+    VJ_CHECK(!locked.ok() && locked.error().code == "orch.variant.tracks" && locked.error().message.find("locked") != std::string::npos);
+    VJ_CHECK(w.store.read().take()->eventsFor(t.str()).value().size() == eventsBefore);
+
+    // Final task, paused session, read-only project.
+    VJ_CHECK(mgtest::moveTask(*w.sessions, w.sid, "bass@s03", TaskState::Cancelled, TaskActor::user()).ok());
+    auto final = w.jobs->request(bassSpec(w.task("bass@s03")), TaskActor::user());
+    VJ_CHECK(!final.ok() && final.error().code == "orch.variant.task_final");
+    VJ_CHECK(w.sessions->pause(w.sid, TaskActor::user()).ok());
+    auto paused = w.jobs->request(bassSpec(t), TaskActor::user());
+    VJ_CHECK(!paused.ok() && paused.error().code == "orch.session.paused");
+    VJ_CHECK(w.sessions->resume(w.sid, TaskActor::user()).ok());
+    w.store.setReadOnly(true);
+    auto ro = w.jobs->request(bassSpec(t), TaskActor::user());
+    VJ_CHECK(!ro.ok() && ro.error().code == "ws.service.read_only");
+    w.store.setReadOnly(false);
+    return {};
+}
+
+std::string threeOfflineVariants() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    const auto headBefore = w.mainHead();
+    const auto taskBefore = w.sessions->load(w.sid).value().task(t)->transitionCount();
+    auto job = w.jobs->request(bassSpec(t, 3, 11), TaskActor::user());
+    VJ_CHECK(job.ok());
+    VJ_CHECK(job->state == VariantJobState::Requested && job->rows.size() == 3);
+    VJ_CHECK(job->rows[0].seed == 11 && job->rows[1].seed == 12 && job->rows[2].seed == 13);
+    VJ_CHECK(variantLimitsText(job->spec).find("no provider request") != std::string::npos);
+
+    // The generator sees the job record and the variant's start record already stored (saved before work).
+    const auto native = nativeVariantGenerator();
+    int observed = 0;
+    VariantGenerator watching = [&](const VariantWork& work) -> Result<VariantProduct> {
+        auto evs = w.store.read().take()->eventsFor(t.str()).value();
+        bool jobSeen = false, startSeen = false;
+        for (const auto& e : evs) {
+            if (e.kind == kVariantJobEvent && e.id == job->id) jobSeen = true;
+            if (e.kind == kVariantStartEvent && e.payload.find("\"index\":" + std::to_string(work.index)) != std::string::npos) startSeen = true;
+        }
+        if (jobSeen && startSeen && work.seed == 11 + static_cast<std::uint64_t>(work.index)) ++observed;
+        return native(work);
+    };
+    auto done = w.jobs->run(job->id, watching, TaskActor::user());
+    VJ_CHECK(done.ok());
+    VJ_CHECK(observed == 3);
+    VJ_CHECK(done->state == VariantJobState::Complete && done->remaining() == 0);
+    int stored = 0;
+    for (const auto& row : done->rows) {
+        VJ_CHECK(row.result.has_value());
+        if (row.state == VariantRowState::Stored) {
+            ++stored;
+            auto loaded = loadCandidate(*w.song, row.result->candidate);
+            VJ_CHECK(loaded.ok());
+            VJ_CHECK(loaded->record.task == t && loaded->record.provenance.providerProfile == "offline");
+            VJ_CHECK(!row.result->created == row.result->sameAs.has_value());
+            VJ_CHECK(row.result->tokens.has_value() && *row.result->tokens == 0 && row.result->requests == 0);
+        } else {
+            VJ_CHECK(row.state == VariantRowState::Refused && row.result->code == "ingest.no_change");
+        }
+    }
+    VJ_CHECK(stored >= 1);
+    auto cands = listCandidates(*w.song, t);
+    VJ_CHECK(cands.ok());
+    // Determinism: the same request on a fresh project yields the same candidate hashes.
+    World w2;
+    auto job2 = w2.jobs->request(bassSpec(w2.task("bass@s02"), 3, 11), TaskActor::user());
+    auto done2 = w2.jobs->run(job2->id, nativeVariantGenerator(), TaskActor::user());
+    VJ_CHECK(done2.ok());
+    for (std::size_t i = 0; i < 3; ++i) {
+        VJ_CHECK(done2->rows[i].state == done->rows[i].state);
+        if (done->rows[i].result->outcome == VariantOutcome::Stored) {
+            auto a = loadCandidate(*w.song, done->rows[i].result->candidate).take();
+            auto b = loadCandidate(*w2.song, done2->rows[i].result->candidate).take();
+            VJ_CHECK(a.record.resultHash == b.record.resultHash);
+        }
+    }
+    // The accepted song and the task did not change.
+    VJ_CHECK(w.mainHead() == headBefore);
+    VJ_CHECK(w.sessions->load(w.sid).value().task(t)->transitionCount() == taskBefore);
+    VJ_CHECK(variantLimitsText(done.value()).find("of 3 variants stored") != std::string::npos);
+    return {};
+}
+
+std::string refusedFailedSame() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    auto job = w.jobs->request(bassSpec(t, 4, 7), TaskActor::user());
+    VJ_CHECK(job.ok());
+    int k = 0;
+    VariantGenerator g = [&](const VariantWork& work) -> Result<VariantProduct> {
+        ++k;
+        NotePatch p;
+        if (work.index == 0 || work.index == 1) {  // identical scripted note
+            p.add = {NoteAdd{"Bass", 41, 4 * mgtest::kModeBar + 240, 240, 90}};
+        } else if (work.index == 2) {  // outside the task's bars 5-12
+            p.add = {NoteAdd{"Bass", 41, 0, 240, 90}};
+        } else {
+            return Error{"test.generator_failed", "scripted failure"};
+        }
+        VariantProduct out;
+        out.roleResult = roleResultDocument("s", {}, p);
+        out.tokens = 0;
+        return out;
+    };
+    auto done = w.jobs->run(job->id, g, TaskActor::user());
+    VJ_CHECK(done.ok() && k == 4);
+    VJ_CHECK(done->rows[0].state == VariantRowState::Stored && done->rows[0].result->created);
+    VJ_CHECK(done->rows[1].state == VariantRowState::Stored && !done->rows[1].result->created && done->rows[1].result->sameAs == 0);
+    VJ_CHECK(done->rows[1].result->candidate == done->rows[0].result->candidate);
+    VJ_CHECK(done->rows[2].state == VariantRowState::Refused && done->rows[2].result->code.rfind("ingest.", 0) == 0);
+    VJ_CHECK(done->rows[3].state == VariantRowState::Failed && done->rows[3].result->code == "test.generator_failed");
+    VJ_CHECK(listCandidates(*w.song, t).value().size() == 1);
+    return {};
+}
+
+std::string limits() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    // Request limit 2 on four provider variants.
+    auto job = w.jobs->request(providerSpec(t, 4), TaskActor::user());
+    VJ_CHECK(job.ok());
+    VJ_CHECK(variantLimitsText(job->spec).find("Requests: at most 2") != std::string::npos);
+    int calls = 0;
+    auto done = w.jobs->run(job->id, scripted(calls, 50), TaskActor::user());
+    VJ_CHECK(done.ok());
+    VJ_CHECK(calls == 2);
+    VJ_CHECK(done->rows[2].state == VariantRowState::NotRun && done->rows[2].result->code == "limit.requests");
+    VJ_CHECK(done->rows[3].state == VariantRowState::NotRun && done->rows[3].result->code == "limit.requests");
+    VJ_CHECK(done->state == VariantJobState::Stopped && done->stopCode == "limit.requests");
+    const auto text = variantLimitsText(done.value());
+    VJ_CHECK(text.find("Requests 2 of 2") != std::string::npos && text.find("request limit") != std::string::npos);
+    VJ_CHECK(done->usage.countedTokens == 100);
+
+    // Token limit 250 with unknown usage: each variant counts at its reservation (100); the third would exceed.
+    auto s = providerSpec(w.task("bass@s01"), 4);
+    s.limits.maxRequests = 10;
+    s.limits.maxTokens = 250;
+    auto job2 = w.jobs->request(s, TaskActor::user());
+    VJ_CHECK(job2.ok());
+    int calls2 = 0;
+    auto done2 = w.jobs->run(job2->id, scripted(calls2, std::nullopt), TaskActor::user());
+    VJ_CHECK(done2.ok() && calls2 == 2);
+    VJ_CHECK(done2->usage.countedTokens == 200 && done2->usage.unknownTokenVariants == 2);
+    VJ_CHECK(done2->rows[2].result->code == "limit.tokens");
+    const auto text2 = variantLimitsText(done2.value());
+    VJ_CHECK(text2.find("unknown for 2 variant(s)") != std::string::npos);
+    VJ_CHECK(text2.find("Tokens counted 0") == std::string::npos);
+
+    // Cancel during a job, and cancelRemaining.
+    auto job3 = w.jobs->request(bassSpec(w.task("bass@s03"), 3, 1), TaskActor::user());
+    VJ_CHECK(job3.ok());
+    int seen = 0;
+    VariantRunOptions o;
+    o.cancelled = [&] { return seen >= 1; };
+    const auto native = nativeVariantGenerator();
+    auto done3 = w.jobs->run(job3->id, [&](const VariantWork& wk) { ++seen; return native(wk); }, TaskActor::user(), o);
+    VJ_CHECK(done3.ok() && seen == 1);
+    VJ_CHECK(done3->rows[1].result->code == "cancelled" && done3->rows[2].result->code == "cancelled");
+    auto job4 = w.jobs->request(bassSpec(w.task("bass@s03"), 2, 1), TaskActor::user());
+    VJ_CHECK(!w.jobs->cancelRemaining(job4->id, TaskActor::agent("bass_specialist")).ok());
+    VJ_CHECK(w.jobs->cancelRemaining(job4->id, TaskActor::user()).ok());
+    auto view4 = w.jobs->load(job4->id);
+    VJ_CHECK(view4.ok() && view4->state == VariantJobState::Stopped && view4->stopCode == "cancelled");
+    return {};
+}
+
+std::string interruptedAndReload() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    // Native job: the first variant starts, then the process "dies" (no result).
+    auto job = w.jobs->request(bassSpec(t, 3, 21), TaskActor::user());
+    VJ_CHECK(job.ok());
+    auto first = w.jobs->next(job->id, TaskActor::user());
+    VJ_CHECK(first.ok() && first.value().has_value() && first.value()->index == 0);
+    // Reopen: new service objects over the same store; records only, no generator involved.
+    auto song2 = WorkspaceService::open(w.store, w.ids).take();
+    SessionService sessions2(w.store, w.ids, mgtest::StepClock{});
+    VariantJobService jobs2(song2, sessions2, w.ids, mgtest::StepClock{});
+    auto listed = jobs2.list(t);
+    VJ_CHECK(listed.ok() && listed->size() == 1);
+    const auto& v = listed->front();
+    VJ_CHECK(v.state == VariantJobState::Interrupted);
+    VJ_CHECK(v.rows[0].state == VariantRowState::Interrupted && v.rows[1].state == VariantRowState::NotRunYet);
+    int calls = 0;
+    const auto native = nativeVariantGenerator();
+    VariantGenerator counting = [&](const VariantWork& wk) { ++calls; return native(wk); };
+    // Continue: the interrupted native variant runs again (no charge possible), then the others.
+    auto cont = jobs2.run(job->id, counting, TaskActor::user());
+    VJ_CHECK(cont.ok() && calls == 3 && cont->remaining() == 0);
+    // Continuing a finished job runs nothing.
+    auto again = jobs2.run(job->id, counting, TaskActor::user());
+    VJ_CHECK(again.ok() && calls == 3);
+
+    // Provider-backed: an interrupted variant reruns only with the acknowledgement.
+    auto ps = providerSpec(w.task("bass@s01"), 3);
+    ps.limits.maxRequests = 10;
+    auto pjob = jobs2.request(ps, TaskActor::user());
+    VJ_CHECK(pjob.ok());
+    auto pfirst = jobs2.next(pjob->id, TaskActor::user());
+    VJ_CHECK(pfirst.ok() && pfirst.value().has_value());
+    int pcalls = 0;
+    auto noAck = jobs2.run(pjob->id, scripted(pcalls, 10), TaskActor::user());
+    VJ_CHECK(noAck.ok() && pcalls == 2);
+    VJ_CHECK(noAck->rows[0].state == VariantRowState::Interrupted && noAck->state == VariantJobState::Interrupted);
+    VariantRunOptions ack;
+    ack.acknowledgeCharged = true;
+    auto withAck = jobs2.run(pjob->id, scripted(pcalls, 10), TaskActor::user(), ack);
+    VJ_CHECK(withAck.ok() && pcalls == 3 && withAck->rows[0].state == VariantRowState::Stored);
+    VJ_CHECK(withAck->state == VariantJobState::Complete);
+    // An agent cannot continue a job.
+    auto agentNext = jobs2.next(pjob->id, TaskActor::agent("bass_specialist"));
+    VJ_CHECK(!agentNext.ok() && agentNext.error().code == "orch.variant.not_permitted");
+    auto unknown = jobs2.load(ws::EventId{});
+    VJ_CHECK(!unknown.ok() && unknown.error().code == "orch.variant.unknown_job");
+    return {};
+}
+
+std::string convergence() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    // Storage failure in finish: nothing is recorded, the variant stays interrupted, the error is returned.
+    auto job = w.jobs->request(bassSpec(t, 2, 3), TaskActor::user());
+    VJ_CHECK(job.ok());
+    auto work = w.jobs->next(job->id, TaskActor::user());
+    VJ_CHECK(work.ok() && work.value().has_value());
+    auto product = nativeVariantGenerator()(*work.value());
+    VJ_CHECK(product.ok());
+    w.store.setReadOnly(true);
+    auto failed = w.jobs->finish(*work.value(), product, 5);
+    VJ_CHECK(!failed.ok());
+    w.store.setReadOnly(false);
+    auto after = w.jobs->load(job->id);
+    VJ_CHECK(after.ok() && after->rows[0].state == VariantRowState::Interrupted && !after->rows[0].result);
+    VJ_CHECK(listCandidates(*w.song, t).value().empty());
+
+    // Cumulative time limit: the elapsed time of earlier runs counts; the job stops with limit.time.
+    auto spec = bassSpec(w.task("bass@s03"), 3, 9);
+    spec.limits.maxSeconds = 2;
+    auto tj = w.jobs->request(spec, TaskActor::user());
+    VJ_CHECK(tj.ok());
+    auto w1 = w.jobs->next(tj->id, TaskActor::user());
+    VJ_CHECK(w1.ok() && w1.value().has_value());
+    VJ_CHECK(w.jobs->finish(*w1.value(), nativeVariantGenerator()(*w1.value()), 2500).ok());
+    auto w2 = w.jobs->next(tj->id, TaskActor::user());  // 2.5 s already used of 2 s
+    VJ_CHECK(w2.ok() && !w2.value().has_value());
+    auto tv = w.jobs->load(tj->id);
+    VJ_CHECK(tv.ok() && tv->state == VariantJobState::Stopped && tv->stopCode == "limit.time");
+    VJ_CHECK(tv->rows[1].result->code == "limit.time" && tv->rows[2].result->code == "limit.time");
+    VJ_CHECK(variantLimitsText(tv.value()).find("time limit") != std::string::npos);
+
+    // The branch head moves after the task was assigned: variants still use the assigned base.
+    const TaskId t1 = w.task("bass@s01");
+    const auto assignedBase = w.sessions->load(w.sid).value().task(t1)->assignment.baseRevision;
+    auto person = DocumentBridge::attach(*w.song).take();
+    Composition moved = person.score();
+    moved.title = "Moved";
+    VJ_CHECK(person.edit(moved, "move main").ok());
+    VJ_CHECK(w.song->snapshot("main").value().revision.id != assignedBase);
+    auto bj = w.jobs->request(bassSpec(t1, 1, 4), TaskActor::user());
+    VJ_CHECK(bj.ok());
+    auto bw = w.jobs->next(bj->id, TaskActor::user());
+    VJ_CHECK(bw.ok() && bw.value().has_value() && bw.value()->base.revision.id == assignedBase);
+    auto br = w.jobs->finish(*bw.value(), nativeVariantGenerator()(*bw.value()), 1);
+    VJ_CHECK(br.ok());
+    if (br->outcome == VariantOutcome::Stored) {
+        auto lc = loadCandidate(*w.song, br->candidate);
+        VJ_CHECK(lc.ok() && lc->record.baseRevision == assignedBase);
+    }
+    return {};
+}
+
+}  // namespace
+
+int main() {
+    struct Case {
+        const char* name;
+        std::string (*run)();
+    };
+    static const Case cases[] = {
+        {"validation and refusals", validation},
+        {"three offline variants", threeOfflineVariants},
+        {"refused, failed and identical variants", refusedFailedSame},
+        {"limits and cancel", limits},
+        {"interrupted jobs and reload", interruptedAndReload},
+        {"storage failure, time limit and assigned base", convergence},
+    };
+    for (const auto& c : cases) {
+        std::string err;
+        try {
+            err = c.run();
+        } catch (const std::exception& e) {
+            err = std::string("exception: ") + e.what();
+        }
+        if (!err.empty()) {
+            std::fprintf(stderr, "variant_jobs_check: %s: %s\n", c.name, err.c_str());
+            return 1;
+        }
+        std::printf("variant_jobs_check: %s passed\n", c.name);
+    }
+    std::printf("variant_jobs_check: OK\n");
+    return 0;
+}
