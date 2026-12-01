@@ -8,3 +8,11 @@ target_link_libraries(workspace_document_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_document_bridge_core_check)
 add_test(NAME core.workspace_document_bridge_standalone COMMAND workspace_document_bridge_core_check)
 set_tests_properties(core.workspace_document_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_document_bridge_check: OK")
+
+# MG-328: MGL bridge - manual edits detach the plan and remove its mirror (no destructive recompile), lock-only changes
+# keep it attached, explicit compiles with stale/invalid refusals and undo, bounded draft bundles.
+add_executable(workspace_plan_bridge_core_check core_standalone/workspace_plan_bridge_check.cpp)
+target_link_libraries(workspace_plan_bridge_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_plan_bridge_core_check)
+add_test(NAME core.workspace_plan_bridge_standalone COMMAND workspace_plan_bridge_core_check)
+set_tests_properties(core.workspace_plan_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_bridge_check: OK")

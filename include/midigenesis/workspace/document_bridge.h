@@ -77,8 +77,11 @@ private:
 
 // Kind a studio gesture commits as: lock_change when the lock summaries differ, manual_edit otherwise.
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited);
-// The envelope of `base` with `score` replacing the music: locks recomputed, an attached plan detached with `reason`,
-// constraints kept. Performs no lock check (the service does). Errors: ws.envelope.*.
+// The envelope of `base` with `score` replacing the music: locks recomputed, constraints kept. MG-328 plan rules: an
+// attached plan is detached with `reason` (and the score's "mgl.plan" mirror removed) only when the music changed, so a
+// lock-only change keeps it attached; a detached plan never keeps a mirror; a plan mirror carried by imported material
+// in state none becomes a detached reference on the first music change. Never compiles. No lock check (the service
+// does). Errors: ws.envelope.*.
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason);
 
 }  // namespace mg::ws

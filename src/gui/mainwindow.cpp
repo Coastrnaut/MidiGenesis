@@ -56,6 +56,8 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
                                     : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
                                                                                     QString::fromStdString(st.error().message)));
+        if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
+            if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
     }
     // ---- end MG-327 ----
 }

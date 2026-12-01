@@ -4,6 +4,9 @@
 
 #include <set>
 
+#include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
 namespace mg::ws {
 
 namespace {
@@ -35,11 +38,28 @@ ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {
     RevisionEnvelope e = base;
     e.locks = orch::lockSummaryOf(score);
+    const bool musicChanged = !sameMusic(base.score, score);
     e.score = std::move(score);
-    if (e.planState == PlanState::Attached) {
+    std::string why = bounded(std::move(reason), kMaxDetachReasonBytes);
+    if (why.empty()) why = "manual edit";
+    if (e.planState == PlanState::Attached && musicChanged) {
+        // MG-328: the plan no longer describes the music. Keep it as a reference, never recompile, and remove the
+        // score's plan mirror so no plan-driven path can rebuild music from it.
         e.planState = PlanState::Detached;
-        e.detachReason = bounded(std::move(reason), kMaxDetachReasonBytes);
-        if (e.detachReason.empty()) e.detachReason = "manual edit";
+        e.detachReason = why;
+        e.score.metadata.erase(kPlanMirrorKey);
+    } else if (e.planState == PlanState::Detached) {
+        e.score.metadata.erase(kPlanMirrorKey);
+    } else if (e.planState == PlanState::None && musicChanged && e.score.metadata.count(kPlanMirrorKey)) {
+        // A plan carried by imported material (v1 .mgproj, workbench metadata) was never compiled in this workspace:
+        // keep its text as a detached reference and remove the mirror.
+        auto st = orch::wb::planState(e.score);
+        if (st.project) {
+            e.plan = st.project->plan;
+            e.planState = PlanState::Detached;
+            e.detachReason = bounded(why + " (plan imported with the score, not compiled in this workspace)", kMaxDetachReasonBytes);
+            e.score.metadata.erase(kPlanMirrorKey);
+        }
     }
     if (auto v = validateEnvelope(e); !v.ok()) return v.error();
     return e;

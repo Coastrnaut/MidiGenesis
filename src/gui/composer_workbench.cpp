@@ -220,6 +220,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* pla
 // ---------------- plan ----------------
 
 bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
+    const QString base = doc_->revisionToken();  // MG-328: the compile is prepared against this version
     auto r = wb::loadPlan(text.toStdString(), seed, &doc_->comp());
     QStringList lines;
     for (const auto& d : r.diagnostics) lines << qs(mgl::formatDiagnostic(d));
@@ -230,7 +231,12 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     }
     const Composition next = *r.composition;
     QString err;
-    if (!doc_->apply(tr("Load MGL plan"), [&next](Composition& c) { c = next; return okStatus(); }, &err)) {
+    if (doc_->attached()) {  // MG-328: an explicit compile version with the plan attached in the workspace
+        if (!doc_->commitPlan(text, seed, base, tr("Load MGL plan"), &err)) {
+            refuse("workbench.bad_plan", err);
+            return false;
+        }
+    } else if (!doc_->apply(tr("Load MGL plan"), [&next](Composition& c) { c = next; return okStatus(); }, &err)) {
         refuse("workbench.bad_plan", err);
         return false;
     }
@@ -317,6 +323,10 @@ bool ComposerWorkbench::generateProposals() {
     opsView_->clear();
     refreshButtons();
     if (proposals_.empty()) {
+        if (const auto ps = doc_->planStatus(); ps.state == "detached") {  // MG-328: say why there is no plan to work from
+            refuse("workbench.plan_detached", tr("the plan is detached (%1); compile or re-attach it first").arg(ps.detachReason));
+            return false;
+        }
         refuse("workbench.no_proposals", qs(set.note));
         return false;
     }
