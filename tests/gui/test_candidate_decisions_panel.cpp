@@ -2,7 +2,10 @@
 // role, source, status, content) without relying on colour; MG-507 Alt+K keeps the selected candidate as an alternative
 // under the suggested name, main's token is unchanged, the origin is shown and a second panel over the same store reads
 // the candidate as kept.
+#include <QDir>
+#include <QFile>
 #include <QLineEdit>
+#include <QTemporaryDir>
 #include <QPushButton>
 #include <QTreeWidget>
 #include <QtTest>
@@ -152,6 +155,40 @@ private slots:
         QVERIFY2(panel.statusText().contains("withdrawn"), qPrintable(panel.statusText()));
         QVERIFY(panel.rowTexts().front().contains("open"));
         QVERIFY(!orch::candidateDisposition(s, c.record.candidateRevision)->rejected);
+    }
+
+    // MG-510: Alt+X exports MIDI and a WAV preview with a manifest into a temporary folder; the song is unchanged; a second
+    // export suggests a free name and never overwrites.
+    void exportByKeyboard() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "export").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        QVERIFY(person.edit(song(), "seed").ok());
+        (void)storeOne(s, 43);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        CandidateDecisionsPanel panel(s);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QVERIFY(namingDefects(&panel).isEmpty());
+        panel.setExportFormats(true, true, false);
+        panel.setExportFolder(dir.path());
+        const auto name = panel.findChild<QLineEdit*>("candidateDecisionsExportName")->text();
+        const std::string token = s.snapshot("main")->token.str();
+        panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_X, Qt::AltModifier);
+        QVERIFY2(panel.statusText().contains("Exported 3"), qPrintable(panel.statusText()));
+        QVERIFY(QFile::exists(QDir(dir.path()).filePath(name + ".mid")) && QFile::exists(QDir(dir.path()).filePath(name + ".wav")));
+        QVERIFY(QFile::exists(QDir(dir.path()).filePath(name + ".manifest.json")));
+        QVERIFY(!panel.detailText().contains(dir.path()));  // file names only
+        QCOMPARE(s.snapshot("main")->token.str(), token);
+        const auto next = panel.findChild<QLineEdit*>("candidateDecisionsExportName")->text();
+        QCOMPARE(next, name + "-2");  // the free name for the next export
+        panel.findChild<QLineEdit*>("candidateDecisionsExportName")->setText(name);  // force a collision
+        QVERIFY(!panel.exportSelected());
+        QVERIFY(panel.statusText().contains("cand.export.exists"));
     }
 };
 

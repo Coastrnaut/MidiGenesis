@@ -5703,6 +5703,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-509: rejecting a candidate only records a decision; the musical material stays, the rejection can be withdrawn (restore) at any time, and removal happens only through the explicit, previewed MG-389 cleanup.
 - Informs: MG-509
 
+**S904** J. Kunze, J. Littman, E. Madden, J. Scancella, C. Adams (2018). *RFC 8493: The BagIt File Packaging Format (V1.0)*. IETF RFC 8493 (Informational). DOI 10.17487/RFC8493; <https://www.rfc-editor.org/rfc/rfc8493>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-510 research); sections 2.1.3, 2.2.1, 2.4 and 3 read.).
+
+- Claim (2.1.3 Payload Manifest; 2.2.1 Tag Manifest; 2.4 Checksum Algorithms; 3 Complete and Valid Bags): A package lists every payload file exactly once in a manifest with a checksum (SHA-256 and SHA-512 must be supported); a package is complete when every listed file exists and valid when every checksum verifies.
+- Limitations / opposing findings: BagIt prescribes a directory layout and tag files that the MidiGenesis export does not adopt; only the manifest-with-digests and completeness ideas are used.
+- Provenance / licence: IETF RFC paraphrased; nothing copied.
+- Design hypothesis: A manifest with per-file digests ties an exported file to the exact version it came from and makes tampering or mix-ups detectable.
+- Alternatives: Embed identities in MIDI meta events only (not verifiable for WAV); no manifest (rejected: no provenance).
+- Test: core.candidate_export_standalone
+- Decision: MG-510: every candidate export writes a manifest naming the workspace, version, branch, candidate and content identities and the SHA-256 of every exported file; verification recomputes the digests.
+- Informs: MG-510
+
+**S905** Microsoft (2025 (page updated 2025-07-01)). *CreateHardLinkW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-510 research); Parameters, Return value and Remarks read.).
+
+- Claim (Parameters (lpFileName); Remarks; supported technologies table): A hard link is a new directory entry (lpFileName names the new file) for an existing file on the same volume; supported on NTFS for files only; not supported by ReFS or some SMB configurations.
+- Limitations / opposing findings: The page does not state the exact error for an existing lpFileName (verified by test on the build host instead); hard links need the same volume and NTFS, so a fallback is needed elsewhere.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Publishing a finished file under a new name without a replace path guarantees an export never overwrites an existing file.
+- Alternatives: Check-then-write (race window); MoveFileEx without replace flag (Win32-only in core).
+- Test: core.candidate_export_standalone
+- Decision: MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.
+- Informs: MG-510
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5899,6 +5921,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-507 | S900 |
 | MG-508 | S901, S902 |
 | MG-509 | S903 |
+| MG-510 | S904, S905 |
 
 ## Excluded candidates (not counted)
 
