@@ -55,3 +55,7 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy&, mg::ai::ModelProvider&, const 
 
 Invariants: nothing is sent by the policy itself; every send consumes a dispatch permit of a recorded intent; no
 attempt has two successors; no chain exceeds `maxAttempts`; paused and ambiguous never produce `RetryNow`.
+
+Session integration (after MG-367..371): `RetryPolicy::setKeepTaskStatus(bool)` leaves `tasks.status` to the MG-359
+lifecycle (also passed to `ResolveOptions::keepTaskStatus`); `runWithRetryPolicy(..., RetryRunOptions{admit, stop})`
+checks MG-370 admission and the MG-371 stop token before every dispatch and reports `stoppedBy` instead of sending.

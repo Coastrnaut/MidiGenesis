@@ -12,7 +12,9 @@
 //   numbers come from those links; a chain never forks and never exceeds the hard maximum.
 // - Nothing here sends or waits: a granted retry is dispatched by the caller through the journal's dispatch mark.
 // Part of mg_core: no Qt, no network.
+#include <functional>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -75,6 +77,11 @@ public:
     explicit RetryPolicy(RequestJournal& journal, RetryLimits limits = {});
 
     const RetryLimits& limits() const { return limits_; }
+    // MG-359/370/371 integration: when the task belongs to a session whose lifecycle owns tasks.status (with its
+    // replayable transition history), the policy leaves the task row alone (and passes ResolveOptions::keepTaskStatus
+    // to MG-341 resolutions); the session moves the task itself from the returned step.
+    void setKeepTaskStatus(bool keep) { keepTaskStatus_ = keep; }
+    bool keepTaskStatus() const { return keepTaskStatus_; }
     // The chain ending at `attempt`, oldest first. Errors: ws.retry.not_found, ws.retry.chain (longer than the limit
     // or cyclic), ws.store.*.
     Result<std::vector<AttemptId>> chain(const AttemptId& attempt);
@@ -109,6 +116,7 @@ private:
     Status checkRetryable(const AttemptId& attempt, const Actor& actor, int* number);
     RequestJournal* journal_;
     RetryLimits limits_;
+    bool keepTaskStatus_ = false;
 };
 
 struct RetryRun {
@@ -117,11 +125,20 @@ struct RetryRun {
     std::optional<mg::ai::StructuredResponse> response;  // success only; the caller records the receipt
     std::optional<AttemptId> succeeded;
     int requestsSent = 0;  // provider.send calls
+    std::optional<Error> stoppedBy;  // a granted retry was not dispatched: admission refused or cancellation requested
+};
+
+struct RetryRunOptions {
+    // Checked before every dispatch (e.g. MG-370 PauseControl::admitTask): a refusal stops the run; the recorded intent
+    // stays never-sent for the person (MG-370 pause abandons such requests itself).
+    std::function<Status()> admit;
+    // MG-371 cancellation: once stop is requested no further request is dispatched (code orch.retry.cancelled).
+    std::optional<std::stop_token> stop;
 };
 // The caller-side loop: record `first` -> dispatch (one send per permit) -> on failure onFailure; repeats only for
 // RetryNow, reusing first's digest/reservation/limit/billable for every successor. Never sleeps. Errors: journal and
 // policy errors that prevent recording (the run stops; what was recorded stays recorded).
 Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, mg::ai::ModelProvider& provider, const mg::ai::StructuredRequest& request,
-                                    const IntentInput& first);
+                                    const IntentInput& first, const RetryRunOptions& options = {});
 
 }  // namespace mg::ws

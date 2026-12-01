@@ -62,3 +62,7 @@ shared.
 ## Phase 9: Convergence
 
 - [X] T022 Add a scenario in tests/core_standalone/retry_policy_scenario.h where the journal save tracker reports a persistence failure: a transient failure is recorded, the automatic successor intent is refused (ws.journal.persistence recorded in attempt.retry_refused), the task ends failed and no further send happens per Spec Edge Cases / FR-011 (partial)
+
+## Phase 10: Convergence (after merging MG-367..371)
+
+- [X] T023 Leave session-owned task status to the MG-359 lifecycle (RetryPolicy::setKeepTaskStatus, forwarded to ResolveOptions::keepTaskStatus) and stop runWithRetryPolicy before any dispatch refused by MG-370 admission or MG-371 cancellation (RetryRunOptions admit / stop) per FR-008, FR-012 and the MG-370/MG-371 integration (partial)

@@ -1,0 +1,7 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc-core
+    Start 42: core.retry_policy_standalone
+1/1 Test #42: core.retry_policy_standalone .....   Passed    0.09 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.13 sec

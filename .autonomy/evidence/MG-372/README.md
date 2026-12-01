@@ -7,3 +7,4 @@
 - Debug (Qt) build not run by the agent (owner speed rule); the lead gate and CI compile Debug.
 - Mock providers only; no real provider was contacted.
 - core-configure.log: the local user-profile path of the Python interpreter is redacted as <user-profile>.
+- release-ctest-session.log / core-ctest-session.log: after merging MG-367..371, session integration (keepTaskStatus, admission, cancellation) added: 7/7 Release and 1/1 core passed.
