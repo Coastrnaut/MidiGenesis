@@ -712,6 +712,7 @@
         "control:instrumentPreviewDock/previewPlay",
         "control:instrumentPreviewDock/previewStop",
         "control:instrumentPreviewDock/previewApplyProgram",
+        "control:instrumentPreviewDock/instrumentSource",
         "control:instrumentPreviewDock/fluidLibraryPath",
         "control:instrumentPreviewDock/fluidLibraryBrowse",
         "control:instrumentPreviewDock/soundFontPath",
@@ -719,7 +720,8 @@
         "control:instrumentPreviewDock/soundFontLicense",
         "control:instrumentPreviewDock/soundFontApprover",
         "control:instrumentPreviewDock/soundFontApprove",
-        "control:instrumentPreviewDock/backendApply"
+        "control:instrumentPreviewDock/backendApply",
+        "control:instrumentPreviewDock/approvedSoundFonts"
       ]
     },
     {
@@ -2771,6 +2773,20 @@
       "focusable": true
     },
     {
+      "id": "control:instrumentPreviewDock/instrumentSource",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "Automatic: original oscillator instruments (FluidSynth is not configured).",
+      "accessible_name": "Instrument source for previews and playback",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:instrumentPreviewDock/fluidLibraryPath",
       "owner": "dock:instrumentPreviewDock",
       "type": "QLineEdit",
@@ -2876,6 +2892,20 @@
       "text": "Apply",
       "tool_tip": "",
       "accessible_name": "Apply audio backend settings",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentPreviewDock/approvedSoundFonts",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Approved SoundFonts with license and approver",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -3854,7 +3884,7 @@
     "menus": 7,
     "actions": 23,
     "docks": 14,
-    "controls": 179,
+    "controls": 181,
     "dialogs": 17
   }
 }

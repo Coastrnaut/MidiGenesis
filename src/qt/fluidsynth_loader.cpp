@@ -108,6 +108,8 @@ AudioBackendSettings AudioBackendSettings::load(QSettings& s) {
     a.library = s.value("audio/fluidsynthLibrary").toString();
     a.soundFont = s.value("audio/soundFont").toString();
     a.gain = std::clamp(s.value("audio/fluidsynthGain", 0.6).toDouble(), 0.05, 2.0);
+    auto src = exporter::instrumentSourceFromName(s.value("audio/instrumentSource", "automatic").toString().toStdString());
+    a.source = src ? src.value() : exporter::InstrumentSource::Automatic;  // unknown values read as automatic
     return a;
 }
 
@@ -115,6 +117,7 @@ void AudioBackendSettings::save(QSettings& s) const {
     s.setValue("audio/fluidsynthLibrary", library);
     s.setValue("audio/soundFont", soundFont);
     s.setValue("audio/fluidsynthGain", std::clamp(gain, 0.05, 2.0));
+    s.setValue("audio/instrumentSource", QString::fromLatin1(exporter::instrumentSourceName(source)));
     s.sync();
 }
 
@@ -184,12 +187,25 @@ BackendResolution fallback(const QString& code, const QString& reason) {
     BackendResolution r;
     r.backend = std::make_shared<exporter::OscillatorBackend>();
     r.code = code;
+    r.cause = reason;
     r.reason = reason + " - using the original oscillator instruments";
     return r;
 }
-}  // namespace
 
-BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringList& manifestFiles) {
+std::vector<exporter::SoundFontEntry> manifestEntries(const QStringList& manifestFiles) {
+    std::vector<exporter::SoundFontEntry> entries;
+    for (const auto& mf : manifestFiles) {
+        if (!QFile::exists(mf)) continue;
+        auto text = readText(mf.toStdString());
+        if (!text) continue;
+        auto parsed = exporter::parseSoundFontManifest(text.value());
+        if (parsed) entries.insert(entries.end(), parsed.value().begin(), parsed.value().end());
+    }
+    return entries;
+}
+
+// The MG-294 resolution (FluidSynth when configured, loadable, present, approved and loadable; else the oscillator).
+BackendResolution resolveFluid(const AudioBackendSettings& s, const QStringList& manifestFiles) {
     if (s.library.trimmed().isEmpty())
         return fallback("fluidsynth.not_configured", "FluidSynth is not configured");
     auto lib = FluidSynthLibrary::load(s.library);
@@ -199,14 +215,7 @@ BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringLis
     auto info = fingerprint(s.soundFont);
     if (!info) return fallback(QString::fromStdString(info.error().code), QString::fromStdString(info.error().message));
 
-    std::vector<exporter::SoundFontEntry> entries;
-    for (const auto& mf : manifestFiles) {
-        if (!QFile::exists(mf)) continue;
-        auto text = readText(mf.toStdString());
-        if (!text) continue;
-        auto parsed = exporter::parseSoundFontManifest(text.value());
-        if (parsed) entries.insert(entries.end(), parsed.value().begin(), parsed.value().end());
-    }
+    const std::vector<exporter::SoundFontEntry> entries = manifestEntries(manifestFiles);
     const QString sha = QString::fromStdString(info.value().sha256);
     const auto* approval = exporter::findApproval(entries, info.value().sha256);
     if (!approval)
@@ -226,10 +235,39 @@ BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringLis
     r.code = "fluidsynth.ok";
     r.fluidVersion = lib.value()->version();
     r.soundFontSha256 = sha;
+    r.soundFontLicense = QString::fromStdString(approval->license);
+    r.soundFontApprover = QString::fromStdString(approval->approver);
     r.reason = QString("FluidSynth %1 with %2 (approved by %3, license %4)")
                    .arg(r.fluidVersion, QFileInfo(s.soundFont).fileName(), QString::fromStdString(approval->approver),
                         QString::fromStdString(approval->license));
     return r;
+}
+}  // namespace
+
+BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringList& manifestFiles) {
+    BackendResolution r;
+    if (s.source == exporter::InstrumentSource::Oscillator) {
+        // MG-514: nothing external is loaded or read when the musician chose the built-in oscillator.
+        r.backend = std::make_shared<exporter::OscillatorBackend>();
+        r.code = "instrument.oscillator_selected";
+        r.reason = "the original oscillator instruments are selected (FluidSynth is not used)";
+    } else {
+        r = resolveFluid(s, manifestFiles);
+    }
+    exporter::FluidAvailability f;
+    f.configured = s.configured();
+    f.usable = r.usingFluidSynth;
+    f.code = r.code.toStdString();
+    f.reason = (r.cause.isEmpty() ? r.reason : r.cause).toStdString();
+    const auto d = exporter::decideInstrumentSource(s.source, f);
+    r.requested = s.source;
+    r.fellBack = d.fellBack;
+    r.banner = QString::fromStdString(d.banner);
+    return r;
+}
+
+std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& manifestFiles) {
+    return exporter::approvedSoundFonts(manifestEntries(manifestFiles));
 }
 
 }  // namespace mg::qt

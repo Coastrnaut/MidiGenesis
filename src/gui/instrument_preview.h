@@ -15,6 +15,7 @@
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QListWidget;
 class QPushButton;
 
 namespace mg::gui {
@@ -43,6 +44,7 @@ private:
     void refreshTracks();
     void syncProgram();
     void resolve();
+    void refreshRights();  // MG-514 rights label, approved list and fallback banner
     const Track* selectedTrack() const;
 
     StudioDocument* doc_;
@@ -56,6 +58,9 @@ private:
     QLineEdit *lib_, *sf_, *license_, *approver_;
     QPushButton *libBrowse_, *sfBrowse_, *approve_, *backendApply_;
     QLabel* status_;
+    QComboBox* source_;          // MG-514 instrument source
+    QLabel *fallback_, *rights_;  // visible fallback banner, SoundFont rights
+    QListWidget* approvedList_;  // approved SoundFonts (rights as recorded)
 };
 
 }  // namespace mg::gui

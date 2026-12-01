@@ -337,6 +337,13 @@ mg_apply_flags(tempo_position_core_check)
 add_test(NAME core.tempo_position_standalone COMMAND tempo_position_core_check)
 set_tests_properties(core.tempo_position_standalone PROPERTIES PASS_REGULAR_EXPRESSION "tempo_position_check: OK")
 
+# MG-514: Qt-free instrument source decision check, every preset.
+add_executable(instrument_source_core_check core_standalone/instrument_source_check.cpp)
+target_link_libraries(instrument_source_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_source_core_check)
+add_test(NAME core.instrument_source_standalone COMMAND instrument_source_core_check)
+set_tests_properties(core.instrument_source_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_source_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)

@@ -1,0 +1,27 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc-core
+      Start 115: ux.capability_map
+      Start 116: ux.capability_map_negative
+      Start 120: ux.wireframes_negative
+      Start 124: ux.trust_language_negative
+      Start 118: ux.glossary_negative
+      Start  92: ux.task_analysis_negative
+      Start 119: ux.wireframes
+      Start 117: ux.glossary
+      Start  91: ux.task_analysis
+      Start 123: ux.trust_language
+      Start  65: core.instrument_source_standalone
+ 1/11 Test  #65: core.instrument_source_standalone ...   Passed    0.05 sec
+ 2/11 Test #115: ux.capability_map ...................   Passed    0.23 sec
+ 3/11 Test  #91: ux.task_analysis ....................   Passed    0.17 sec
+ 4/11 Test #119: ux.wireframes .......................   Passed    0.23 sec
+ 5/11 Test #123: ux.trust_language ...................   Passed    0.21 sec
+ 6/11 Test #117: ux.glossary .........................   Passed    0.28 sec
+ 7/11 Test  #92: ux.task_analysis_negative ...........   Passed    2.80 sec
+ 8/11 Test #124: ux.trust_language_negative ..........   Passed    3.71 sec
+ 9/11 Test #118: ux.glossary_negative ................   Passed    3.78 sec
+10/11 Test #120: ux.wireframes_negative ..............   Passed    5.27 sec
+11/11 Test #116: ux.capability_map_negative ..........   Passed    6.28 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   6.31 sec
