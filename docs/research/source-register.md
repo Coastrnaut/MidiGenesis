@@ -4015,6 +4015,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-347: backups are staged in <root>/.staging-<name>/ (same volume as the root) and published by renaming to <root>/<name>/; staging folders are never listed and are removed on any failure.
 - Informs: MG-347
 
+**S702** restic authors (living document (stable docs)). *Removing backup snapshots (restic documentation)*. restic documentation (restic.readthedocs.io). No DOI; <https://restic.readthedocs.io/en/stable/060_forget.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-348 research)).
+
+- Claim (Removing snapshots according to a policy; Removing backup snapshots (forget vs prune); Security considerations in append-only mode): forget removes snapshot references by id or by a retention policy, while prune deletes only data that no remaining snapshot references; keep options (last n, hourly, daily, weekly, monthly, yearly, within a duration, tags) are combined so that a snapshot is kept when any option keeps it; the documentation recommends a dry run before forgetting and a repository check afterwards, and refuses policies that would remove everything.
+- Limitations / opposing findings: Describes a deduplicating repository of many snapshots, not a song workspace; its retention semantics are a design reference, not a standard. Calendar-period options are not adopted here.
+- Provenance / licence: restic documentation (BSD-2-Clause project) paraphrased; nothing copied or committed.
+- Design hypothesis: Separating 'which backups to keep' (keep-last count, quota) from 'which data may disappear' (only data held elsewhere) prevents a retention policy from silently deleting unique history.
+- Alternatives: Calendar tiers (hourly/daily/weekly) as in restic or Time Machine (deferred); deleting by age only (rejected: may delete unique history).
+- Test: tests/core_standalone/workspace_backup_schedule_check.cpp checkPolicyAndPlan (independent no-version-lost oracle) and checkUniqueHistoryKept
+- Decision: MG-348: scheduled backups rotate by keep-last count (default 7) and a byte quota, oldest first; a backup is removed only when every version id it lists is in the live song or in a backup that stays; named, manual and unreadable backups are never removed.
+- Informs: MG-348
+
+**S703** Apple (living document). *Back up your Mac with Time Machine (Apple Support)*. Apple Support (support.apple.com). No DOI; <https://support.apple.com/en-us/104984>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-348 research)).
+
+- Claim (Learn about backup frequency and duration): Time Machine keeps hourly backups for the past 24 hours, daily backups for the past month and weekly backups for all previous months, and deletes the oldest backups when the backup disk is full.
+- Limitations / opposing findings: Consumer whole-disk backup; the page states behavior without design rationale or failure reporting details.
+- Provenance / licence: Apple documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Musicians expect daily automatic backups without configuration; deleting the oldest backups when space runs out is the familiar behavior that this project deliberately replaces with a visible over-quota status when the oldest backups hold unique history.
+- Alternatives: Delete oldest when full like Time Machine (rejected: autocreator.md section 5 forbids silent deletion of unique history); no automatic backups (rejected: daily safety net expected).
+- Test: tests/core_standalone/workspace_backup_schedule_check.cpp checkSchedulerOverDays (one per day, catch-up) and checkFailureVisibleAndQuota (over quota shown, nothing unknown deleted)
+- Decision: MG-348: a scheduled backup is due 24 hours after the newest scheduled backup (1..168 h), caught up at the next tick after a missed day; when over the quota and nothing may be removed, the status says so and nothing is deleted.
+- Informs: MG-348
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4268,6 +4290,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-345 | S646, S647 |
 | MG-346 | S648, S649 |
 | MG-347 | S700, S701 |
+| MG-348 | S702, S703 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

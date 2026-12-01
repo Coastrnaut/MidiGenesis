@@ -25,6 +25,9 @@
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
         "action:actionExportAssistant",
+        "action:actionBackupNow",
+        "action:actionBackupNamed",
+        "action:actionBackupStatus",
         "action:actionQuit"
       ]
     },
@@ -194,6 +197,42 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupNow",
+      "menu": "menu:File",
+      "text": "Back Up Now",
+      "objectName": "actionBackupNow",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write a verified copy of the song's whole history to its backup folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupNamed",
+      "menu": "menu:File",
+      "text": "Create Named Backup...",
+      "objectName": "actionBackupNamed",
+      "mnemonic": "N",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Keep a named backup that is never removed automatically",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupStatus",
+      "menu": "menu:File",
+      "text": "Backup Status...",
+      "objectName": "actionBackupStatus",
+      "mnemonic": "S",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
       "shows_dock": ""
     },
     {
@@ -1607,6 +1646,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Named backup",
+      "kind": "live",
+      "class": "QInputDialog",
+      "title": "Named backup",
+      "modal": true,
+      "entries": [
+        "action:actionBackupNamed"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1632,6 +1685,20 @@
       "modal": true,
       "entries": [
         "action:actionAbout"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Backup status",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Backup status",
+      "modal": true,
+      "entries": [
+        "action:actionBackupStatus"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5175,6 +5242,9 @@
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionExportAssistant",
+      "action:actionBackupNow",
+      "action:actionBackupNamed",
+      "action:actionBackupStatus",
       "action:actionRetrySave",
       "action:actionMakeVariations",
       "action:actionExtensions",
@@ -5244,7 +5314,24 @@
       "control:MidiDevicesDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
-    "duplicate_mnemonics": [],
+    "duplicate_mnemonics": [
+      {
+        "scope": "menu:File",
+        "mnemonic": "N",
+        "ids": [
+          "action:actionNew",
+          "action:actionBackupNamed"
+        ]
+      },
+      {
+        "scope": "menu:File",
+        "mnemonic": "S",
+        "ids": [
+          "action:actionSave",
+          "action:actionBackupStatus"
+        ]
+      }
+    ],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
@@ -5269,9 +5356,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 52,
+    "actions": 55,
     "docks": 16,
     "controls": 216,
-    "dialogs": 28
+    "dialogs": 30
   }
 }

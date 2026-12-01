@@ -92,6 +92,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
             statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
         updateSaveBadge();
+        if (st) startBackups();  // MG-348
     }
     // ---- end MG-327 ----
 }
@@ -447,6 +448,16 @@ void MainWindow::build() {
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
     updateSaveBadge();
+    // MG-348: backup status and the scheduled backup check (only with an attached song workspace).
+    backupLabel_ = new QLabel(this);
+    backupLabel_->setObjectName("backupStatusLabel");
+    backupLabel_->setFocusPolicy(Qt::TabFocus);
+    statusBar()->addPermanentWidget(backupLabel_);
+    connect(doc_, &StudioDocument::backupStatusChanged, this, &MainWindow::updateBackupStatus);
+    backupTimer_ = new QTimer(this);
+    backupTimer_->setInterval(60000);
+    connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });
+    updateBackupStatus();
     autosave_ = new QTimer(this);
     connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
@@ -496,6 +507,23 @@ void MainWindow::buildMenus() {
         d->raise();
         d->activateWindow();
     })->setStatusTip(tr("Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking"));
+    file->addSeparator();
+    // MG-348: backups of the song workspace (verified snapshot copies; named backups are never removed automatically).
+    act(file, tr("Back &Up Now"), "actionBackupNow", QKeySequence(), [this] {
+        auto r = doc_->backupNow(ws::BackupReason::Manual, QString());
+        statusBar()->showMessage(r.ok() ? tr("Backup created and verified.") : tr("Backup failed: %1").arg(doc_->backupStatusText()));
+    })->setStatusTip(tr("Write a verified copy of the song's whole history to its backup folder"));
+    act(file, tr("Create Named Ba&ckup..."), "actionBackupNamed", QKeySequence(), [this] {
+        bool ok = false;
+        const QString label = QInputDialog::getText(this, tr("Named backup"), tr("Name for this backup:"), QLineEdit::Normal, QString(), &ok);
+        if (!ok || label.trimmed().isEmpty()) return;
+        auto r = doc_->backupNow(ws::BackupReason::Named, label.trimmed());
+        statusBar()->showMessage(r.ok() ? tr("Named backup created and verified.") : tr("Backup failed: %1").arg(doc_->backupStatusText()));
+    })->setStatusTip(tr("Keep a named backup that is never removed automatically"));
+    act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
+        const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
+        QMessageBox::information(this, tr("Backup status"), text);
+    });
     file->addSeparator();
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
@@ -1088,6 +1116,41 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
         return r ? okStatus() : Status(r.error());
     }, &err);
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+}
+
+// MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.
+void MainWindow::startBackups() {
+    if (!doc_->attached() || !backupTimer_) return;
+    std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
+    ws::BackupPolicy bp;
+    bp.enabled = st->value("backup/enabled", true).toBool() && !doc_->workspaceReadOnly();
+    bp.intervalHours = st->value("backup/intervalHours", bp.intervalHours).toInt();
+    bp.keepScheduled = st->value("backup/keep", bp.keepScheduled).toInt();
+    bp.quotaBytes = static_cast<std::uint64_t>(st->value("backup/quotaMiB", 1024).toLongLong()) << 20;
+    bp.root = st->value("backup/root").toString().toStdString();
+    if (!doc_->configureBackups(bp)) {  // invalid settings: the documented defaults
+        ws::BackupPolicy defaults;
+        defaults.enabled = !doc_->workspaceReadOnly();
+        (void)doc_->configureBackups(defaults);
+    }
+    (void)doc_->tickBackups();
+    backupTimer_->start();
+    updateBackupStatus();
+}
+
+void MainWindow::updateBackupStatus() {
+    if (!backupLabel_) return;
+    const auto s = doc_->backupStatus();
+    if (!s) {
+        backupLabel_->setVisible(false);
+        return;
+    }
+    backupLabel_->setVisible(true);
+    const QString full = doc_->backupStatusText();
+    const QString shortText = s->lastFailure ? tr("Backup failed") : s->lastSuccessAt ? tr("Backup ok") : tr("No backup yet");
+    backupLabel_->setText(shortText);
+    backupLabel_->setToolTip(full);
+    backupLabel_->setAccessibleName(tr("Backup status: %1").arg(full));
 }
 
 void MainWindow::updateSaveBadge() {

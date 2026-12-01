@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/backup_schedule.h"
 
 namespace mg::ws {
 class DocumentBridge;
@@ -154,6 +155,16 @@ public:
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
+
+    // ---- MG-348 backups (attached workspace only; doc.ws.no_workspace in legacy mode) ----
+    // The scheduler is created at attach with the default policy (root <workspace>/backups; scheduled backups off for a
+    // read-only opener). An empty root in `policy` means the default. Backups never write the live song.
+    Status configureBackups(ws::BackupPolicy policy);
+    Result<std::optional<ws::BackupInfo>> tickBackups();  // a scheduled backup when due (the studio calls it every 60 s)
+    Result<ws::BackupInfo> backupNow(ws::BackupReason reason, const QString& label);
+    std::optional<ws::BackupStatus> backupStatus() const;
+    QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
+    QString workspaceFolder() const;   // attached only
     bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
     // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
     void beginPreview(const Composition& preview);
@@ -164,6 +175,7 @@ signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
+    void backupStatusChanged();       // MG-348
 
 private:
     struct WorkspaceLink;

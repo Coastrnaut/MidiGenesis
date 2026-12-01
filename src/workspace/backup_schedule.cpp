@@ -1,0 +1,271 @@
+// Backup scheduling (MG-348). See include/midigenesis/workspace/backup_schedule.h and
+// specs/348-mg-348-backup-scheduling/contracts/backup-schedule.md.
+#include "midigenesis/workspace/backup_schedule.h"
+
+#include <algorithm>
+#include <filesystem>
+#include <system_error>
+
+#include "midigenesis/core/fs.h"
+
+namespace mg::ws {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+constexpr std::int64_t kHourMs = 3600LL * 1000LL;
+
+bool isScheduled(const BackupListing& l) { return l.manifest && l.manifest->reason == BackupReason::Scheduled; }
+
+std::uint64_t folderSize(const fs::path& dir) {
+    std::uint64_t n = 0;
+    std::error_code ec;
+    for (const auto& e : fs::recursive_directory_iterator(dir, ec)) {
+        std::error_code ec2;
+        if (e.is_regular_file(ec2)) n += e.file_size(ec2);
+    }
+    return n;
+}
+
+// Short UTC text for status sentences: 2026-12-01 12:34 UTC.
+std::string shortTime(UtcTime t) {
+    const std::string s = formatUtc(t);  // 2026-12-01T12:34:56.789Z
+    return s.substr(0, 10) + " " + s.substr(11, 5) + " UTC";
+}
+
+std::string megabytes(std::uint64_t b) { return std::to_string((b + (1u << 19)) >> 20) + " MB"; }
+
+}  // namespace
+
+Status validateBackupPolicy(const BackupPolicy& p) {
+    if (p.intervalHours < kMinBackupIntervalHours || p.intervalHours > kMaxBackupIntervalHours)
+        return Status::fail("ws.backup.policy", "the backup interval must be 1..168 hours");
+    if (p.keepScheduled < kMinBackupKeep || p.keepScheduled > kMaxBackupKeep)
+        return Status::fail("ws.backup.policy", "the number of kept scheduled backups must be 1..365");
+    if (p.quotaBytes < kMinBackupQuotaBytes || p.quotaBytes > kMaxBackupQuotaBytes)
+        return Status::fail("ws.backup.policy", "the backup space limit must be 16 MiB..1 TiB");
+    if (p.root.empty()) return Status::fail("ws.backup.policy", "no backup folder was chosen");
+    return okStatus();
+}
+
+RotationPlan planRotation(const RotationInput& in) {
+    RotationPlan plan;
+    const auto bytesOf = [&](const BackupListing& l) {
+        auto it = in.folderBytes.find(l.directory);
+        return it == in.folderBytes.end() ? std::uint64_t{0} : it->second;
+    };
+    // Scheduled backups with readable manifests, newest first.
+    std::vector<const BackupListing*> scheduled;
+    for (const auto& l : in.backups)
+        if (isScheduled(l)) scheduled.push_back(&l);
+    std::sort(scheduled.begin(), scheduled.end(), [](const BackupListing* a, const BackupListing* b) {
+        if (a->manifest->createdAt.ms != b->manifest->createdAt.ms) return a->manifest->createdAt.ms > b->manifest->createdAt.ms;
+        return a->directory > b->directory;
+    });
+    std::set<std::string> removed;
+    std::set<std::string> counted;  // keptUnique counted once per backup
+    // A backup may go only when every version it holds is in the live song or in a backup that stays.
+    const auto removable = [&](const BackupListing& c) {
+        for (const auto& rev : c.manifest->snapshot.revisions) {
+            if (in.liveRevisions.count(rev)) continue;
+            bool elsewhere = false;
+            for (const auto& o : in.backups) {
+                if (&o == &c || removed.count(o.directory) || !o.manifest) continue;
+                const auto& rs = o.manifest->snapshot.revisions;
+                if (std::find(rs.begin(), rs.end(), rev) != rs.end()) {
+                    elsewhere = true;
+                    break;
+                }
+            }
+            if (!elsewhere) return false;
+        }
+        return true;
+    };
+    const auto tryRemove = [&](const BackupListing& c) {
+        if (removed.count(c.directory)) return true;
+        if (removable(c)) {
+            removed.insert(c.directory);
+            plan.remove.push_back(c.directory);
+            return true;
+        }
+        if (counted.insert(c.directory).second) ++plan.keptUnique;
+        return false;
+    };
+    const std::size_t keep = static_cast<std::size_t>(std::max(1, in.policy.keepScheduled));
+    // 1. Beyond the keep count, oldest first.
+    for (std::size_t i = scheduled.size(); i > keep; --i) (void)tryRemove(*scheduled[i - 1]);
+    // 2. Over the quota: oldest staying scheduled backups first, never the newest one.
+    std::uint64_t total = 0;
+    for (const auto& l : in.backups)
+        if (!removed.count(l.directory)) total += bytesOf(l);
+    for (std::size_t i = scheduled.size(); i > 1 && total > in.policy.quotaBytes; --i) {
+        const BackupListing& c = *scheduled[i - 1];
+        if (removed.count(c.directory)) continue;
+        if (tryRemove(c)) total -= std::min(total, bytesOf(c));
+    }
+    plan.bytesAfter = total;
+    plan.overQuota = total > in.policy.quotaBytes;
+    return plan;
+}
+
+std::string describeBackupStatus(const BackupStatus& s, UtcTime now) {
+    (void)now;
+    std::string out;
+    if (s.lastFailure) {
+        out += "The last backup failed" + (s.lastFailureAt ? " at " + shortTime(*s.lastFailureAt) : std::string()) + ": " +
+               s.lastFailure->message + " (" + s.lastFailure->code + "). ";
+    }
+    if (s.lastSuccessAt) out += "Last backup " + shortTime(*s.lastSuccessAt) + ". ";
+    else out += "No backup yet. ";
+    out += std::to_string(s.backups) + " backup(s), " + megabytes(s.bytesUsed) + " of " + megabytes(s.quotaBytes) + ". ";
+    if (s.invalid) out += std::to_string(s.invalid) + " unreadable backup folder(s) are kept untouched. ";
+    if (s.nextDue) out += "Next scheduled backup " + shortTime(*s.nextDue) + ".";
+    else out += "Scheduled backups are off.";
+    if (s.overQuota)
+        out += " Over the space limit: the remaining backups hold versions found nowhere else or are named, so nothing more was deleted.";
+    return out;
+}
+
+BackupScheduler::BackupScheduler(WorkspaceStore& live, StoreOpener open, BackupPolicy policy)
+    : live_(&live), open_(std::move(open)), policy_(std::move(policy)) {
+    status_.quotaBytes = policy_.quotaBytes;
+}
+
+Result<BackupScheduler> BackupScheduler::create(WorkspaceStore& live, StoreOpener open, BackupPolicy policy) {
+    if (auto s = validateBackupPolicy(policy); !s.ok()) return s.error();
+    if (!open) return Result<BackupScheduler>::fail("ws.backup.policy", "no store opener");
+    return BackupScheduler(live, std::move(open), std::move(policy));
+}
+
+Status BackupScheduler::setPolicy(BackupPolicy policy) {
+    if (auto s = validateBackupPolicy(policy); !s.ok()) return s;
+    policy_ = std::move(policy);
+    status_.quotaBytes = policy_.quotaBytes;
+    return okStatus();
+}
+
+void BackupScheduler::recordFailure(const Error& e, UtcTime now) {
+    status_.lastFailure = e;
+    status_.lastFailureAt = now;
+}
+
+Status BackupScheduler::refresh(UtcTime now) {
+    auto list = listBackups(policy_.root);
+    if (!list.ok()) return list.error();
+    status_.backups = 0;
+    status_.invalid = 0;
+    status_.bytesUsed = 0;
+    newestScheduled_.reset();
+    std::optional<UtcTime> newestAny;
+    std::string newestAnyId;
+    for (const auto& l : list.value()) {
+        ++status_.backups;
+        if (!l.manifest) ++status_.invalid;
+        status_.bytesUsed += folderSize(pathFromUtf8(l.directory));
+        if (!l.manifest) continue;
+        if (!newestAny || l.manifest->createdAt.ms > newestAny->ms) {
+            newestAny = l.manifest->createdAt;
+            newestAnyId = l.manifest->backupId;
+        }
+        if (l.manifest->reason == BackupReason::Scheduled && (!newestScheduled_ || l.manifest->createdAt.ms > newestScheduled_->ms))
+            newestScheduled_ = l.manifest->createdAt;
+    }
+    if (!status_.lastSuccessAt && newestAny) {
+        status_.lastSuccessAt = newestAny;
+        status_.lastSuccessId = newestAnyId;
+    }
+    status_.quotaBytes = policy_.quotaBytes;
+    status_.overQuota = status_.bytesUsed > policy_.quotaBytes;
+    if (!policy_.enabled) status_.nextDue.reset();
+    else status_.nextDue = newestScheduled_ ? UtcTime{newestScheduled_->ms + policy_.intervalHours * kHourMs} : now;
+    return okStatus();
+}
+
+Status BackupScheduler::rotate(UtcTime now) {
+    auto list = listBackups(policy_.root);
+    if (!list.ok()) return list.error();
+    RotationInput in;
+    in.policy = policy_;
+    for (const auto& l : list.value()) in.folderBytes[l.directory] = folderSize(pathFromUtf8(l.directory));
+    in.backups = std::move(list).take();
+    {
+        auto rd = live_->read();
+        if (!rd.ok()) return rd.error();
+        auto inv = rd.value()->inventory();
+        if (!inv.ok()) return inv.error();
+        for (const auto& r : inv->revisions) in.liveRevisions.insert(r.str());
+    }
+    const RotationPlan plan = planRotation(in);
+    status_.prunedLastRun.clear();
+    status_.keptUnique = plan.keptUnique;
+    fs::path root = pathFromUtf8(policy_.root).lexically_normal();
+    if (!root.has_filename()) root = root.parent_path();
+    for (const auto& dir : plan.remove) {
+        const fs::path p = pathFromUtf8(dir).lexically_normal();
+        const std::string name = pathToUtf8(p.filename());
+        std::error_code ec;
+        // Only a published backup folder directly under the policy root.
+        if (p.parent_path() != root || name.empty() || name.front() == '.' || !fs::is_directory(p, ec))
+            return Status::fail("ws.backup.prune", "a backup folder outside the backup location was not removed");
+        fs::remove_all(p, ec);
+        if (ec) return Status::fail("ws.backup.prune", "an old backup could not be removed; it is kept and listed again");
+        status_.prunedLastRun.push_back(name);
+    }
+    return refresh(now);
+}
+
+Result<std::optional<BackupInfo>> BackupScheduler::tick(UtcTime now) {
+    using R = Result<std::optional<BackupInfo>>;
+    if (!policy_.enabled) {
+        status_.nextDue.reset();
+        return std::optional<BackupInfo>{};
+    }
+    if (auto s = refresh(now); !s.ok()) {
+        recordFailure(s.error(), now);
+        return s.error();
+    }
+    if (status_.nextDue && now.ms < status_.nextDue->ms) return std::optional<BackupInfo>{};
+    BackupRequest req;
+    req.root = policy_.root;
+    req.reason = BackupReason::Scheduled;
+    req.now = now;
+    auto info = createBackup(*live_, req, open_);
+    if (!info.ok()) {
+        recordFailure(info.error(), now);
+        return info.error();
+    }
+    status_.lastFailure.reset();
+    status_.lastFailureAt.reset();
+    status_.lastSuccessAt = now;
+    status_.lastSuccessId = info->manifest.backupId;
+    if (auto s = rotate(now); !s.ok()) {
+        recordFailure(s.error(), now);
+        return R(std::optional<BackupInfo>(std::move(info).take()));  // the backup itself exists
+    }
+    return R(std::optional<BackupInfo>(std::move(info).take()));
+}
+
+Result<BackupInfo> BackupScheduler::backupNow(UtcTime now, BackupReason reason, std::string label) {
+    using R = Result<BackupInfo>;
+    if (reason == BackupReason::Scheduled) return R::fail("ws.backup.reason", "scheduled backups are created by the schedule");
+    if (reason == BackupReason::Named && label.empty()) return R::fail("ws.backup.label", "a named backup needs a name");
+    BackupRequest req;
+    req.root = policy_.root;
+    req.reason = reason;
+    req.label = std::move(label);
+    req.now = now;
+    auto info = createBackup(*live_, req, open_);
+    if (!info.ok()) {
+        recordFailure(info.error(), now);
+        return info.error();
+    }
+    status_.lastFailure.reset();
+    status_.lastFailureAt.reset();
+    status_.lastSuccessAt = now;
+    status_.lastSuccessId = info->manifest.backupId;
+    if (auto s = rotate(now); !s.ok()) recordFailure(s.error(), now);
+    return info;
+}
+
+}  // namespace mg::ws
