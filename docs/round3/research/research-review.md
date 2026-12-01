@@ -375,6 +375,8 @@ them to be non-empty.
 | S801 | Naming Files, Paths, and Namespaces (Win32 apps) | official page | 2026-12-01 | MG-448 |
 | S802 | Trojan Source: Invisible Vulnerabilities | abstract | 2026-12-01 | MG-449 |
 | S803 | UTS #55: Unicode Source Code Handling (Version 2, Revision 5) | official page | 2026-12-01 | MG-449 |
+| S804 | Right to erasure (UK GDPR guidance) | official page | 2026-12-01 | MG-450 |
+| S805 | SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators | official page | 2026-12-01 | MG-450 |
 
 ## URL equivalences
 

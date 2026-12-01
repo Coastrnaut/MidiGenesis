@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -244,6 +245,11 @@ bool BriefPanel::planSong() {
             !msg.contains(QStringLiteral("Nothing was"), Qt::CaseInsensitive))
             msg += tr(" The brief was not sent; nothing was started.");
         status_->setText(msg);
+        return false;
+    }
+    // MG-450: the request is recorded in the song's prompt history before it is handed on; no record, no request.
+    if (auto rec = composer::recordPrompt(*doc_->workspaceService(), branch, brief(), "plan"); !rec.ok()) {
+        status_->setText(tr("The brief is saved, but the request could not be recorded (%1); nothing was started.").arg(qs(rec.error().message)));
         return false;
     }
     status_->setText(tr("Brief saved; planning requested."));

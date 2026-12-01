@@ -7166,7 +7166,8 @@
       "alternatives": "VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).",
       "test": "tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).",
       "informs": [
-        "MG-491"
+        "MG-491",
+        "MG-450"
       ]
     },
     {
@@ -11411,6 +11412,56 @@
       "informs": [
         "MG-449"
       ]
+    },
+    {
+      "id": "S804",
+      "category": "legal-license",
+      "title": "Right to erasure (UK GDPR guidance)",
+      "authors": "Information Commissioner's Office (ICO)",
+      "year": "2026 (living guidance)",
+      "venue": "ico.org.uk, UK GDPR guidance and resources, individual rights",
+      "doi": "none",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-450 research)",
+      "method": "Regulator guidance (data-protection practice); used as a design reference, not as legal advice.",
+      "locator": "When does the right to erasure apply?; Do we have to erase personal data from backup systems?",
+      "claim": "Erasure requests extend to live systems and backups, but data in backups may remain until overwritten on the normal schedule provided it is put beyond use, and people must be told clearly what happens to their data in backups.",
+      "limitations": "Concerns organisations processing personal data under UK law; MidiGenesis is a local application and this is a design reference only, not a compliance claim.",
+      "provenance_license": "Guidance paraphrased; nothing copied.",
+      "design_hypothesis": "Deleting a prompt should erase its words from the live song workspace immediately and tell the musician plainly that earlier backups, exported archives and saved checkpoint drafts may still hold copies, instead of silently rewriting verified backups.",
+      "alternatives": "Rewrite backups and archives (rejected: breaks verified snapshots and the no-history-rewrite rule); delete without a notice (rejected: misleading).",
+      "test": "tests/core_standalone/composer_history_check.cpp (erase notice mentions backups; record cleared); tests/workspace_qt/test_prompt_history_sqlite.cpp (erased words absent from the database file).",
+      "decision": "MG-450: erasePrompt clears the entry's texts in the workspace (overwritten, secure_delete on), keeps a dated marker and returns a notice about copies in backups, archives and earlier drafts.",
+      "informs": [
+        "MG-450"
+      ]
+    },
+    {
+      "id": "S805",
+      "category": "api-spec",
+      "title": "SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators",
+      "authors": "SQLite",
+      "year": "2026 (living documentation)",
+      "venue": "sqlite.org, SQL language documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_expr.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-450 research)",
+      "method": "Official engine documentation.",
+      "locator": "Section 5: The LIKE, GLOB, REGEXP, MATCH, and extract operators",
+      "claim": "By default SQLite's LIKE folds case only for ASCII characters (non-ASCII comparisons are case-sensitive unless the ICU extension is loaded); % matches any sequence, _ one character, and an ESCAPE character makes them literal.",
+      "limitations": "Describes the SQL operator; MidiGenesis searches in the core so both stores behave identically.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A substring search with ASCII-only case folding, implemented once in the Qt-free core, gives the memory and SQLite stores identical results and avoids wildcard-escaping mistakes.",
+      "alternatives": "SQL LIKE in the SQLite store (rejected: wildcard escaping and divergence from the memory store); a full-text index (unnecessary at 5,000 entries).",
+      "test": "tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).",
+      "decision": "MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.",
+      "informs": [
+        "MG-450"
+      ]
     }
   ],
   "feature_map": {
@@ -13682,6 +13733,13 @@
         "S439",
         "S441",
         "S800"
+      ]
+    },
+    "MG-450": {
+      "sources": [
+        "S804",
+        "S805",
+        "S534"
       ]
     }
   },

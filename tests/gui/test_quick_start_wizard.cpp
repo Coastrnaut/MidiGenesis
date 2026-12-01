@@ -18,6 +18,7 @@
 #include "brief_panel.h"
 #include "document.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/transport_counters.h"
@@ -120,6 +121,9 @@ private slots:
             auto bundle = ws::latestDrafts(*doc.workspaceService(), doc.bridge()->branch());
             persistedFirst = db && !createdSignal.isEmpty() && bundle.ok() && bundle.value().get(composer::kBriefDraftKey) == t.text &&
                              sha256Hex(t.text) == t.hash && bundle.value().get(composer::kProviderDraftKey).has_value();
+            // MG-450: the request is in the new song's prompt history before it is handed on
+            auto history = composer::listPrompts(*doc.workspaceService());
+            persistedFirst = persistedFirst && history.ok() && history.value().size() == 1 && history.value()[0].source == "quick_start";
         });
         QVERIFY(w.next());
         QVERIFY(w.next());

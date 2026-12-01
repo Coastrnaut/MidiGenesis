@@ -25,9 +25,20 @@ mg_apply_flags(composer_templates_check)
 add_test(NAME core.composer_templates COMMAND composer_templates_check)
 set_tests_properties(core.composer_templates PROPERTIES PASS_REGULAR_EXPRESSION "composer_templates_check: OK" TIMEOUT 300)
 
+# MG-450: prompt history (record with the branch head, reopen, search oracle, reuse, erase without touching the song,
+# refusals, saved and recorded before dispatch).
+add_executable(composer_history_check core_standalone/composer_history_check.cpp)
+target_link_libraries(composer_history_check PRIVATE mg_core)
+mg_apply_flags(composer_history_check)
+add_test(NAME core.composer_history COMMAND composer_history_check)
+set_tests_properties(core.composer_history PROPERTIES PASS_REGULAR_EXPRESSION "composer_history_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
+    # MG-450: prompt history on a real SQLite file (reopen, erased words absent from the file, schema 8, upgrade from 7).
+    mg_add_qtest(test_prompt_history_sqlite workspace_qt/test_prompt_history_sqlite.cpp)
+    target_link_libraries(test_prompt_history_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
-    foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel)
+    foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel test_prompt_history_panel)
         if(TEST ${_mg_composer_test})
             set_tests_properties(${_mg_composer_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

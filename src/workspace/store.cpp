@@ -190,6 +190,8 @@ struct MemoryWorkspaceStore::State {
     std::vector<WorkspaceSessionRecord> sessions;  // MG-338/MG-359, insertion order
     std::vector<TaskRecord> tasks;                 // MG-338/MG-359, insertion order
     std::vector<TaskDependencyRow> dependencies;  // MG-359, insertion order
+    std::vector<PromptRecord> prompts;            // MG-450, seq order
+    std::int64_t lastPromptSeq = 0;
 };
 
 namespace {
@@ -471,7 +473,13 @@ std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject)
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override {                            \
         return sessionDependencies(st(), id);                                                                          \
     }                                                                                                                  \
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); } \
+    Result<std::vector<PromptRecord>> promptHistory() override { return st().prompts; } /* MG-450 */                    \
+    Result<std::optional<PromptRecord>> promptEntry(std::int64_t seq) override {                                       \
+        for (const auto& p : st().prompts)                                                                             \
+            if (p.seq == seq) return std::optional<PromptRecord>(p);                                                   \
+        return std::optional<PromptRecord>{};                                                                          \
+    }
 
 class MemoryReader final : public StoreReader {
 public:
@@ -882,6 +890,35 @@ public:
             if (x.task == d.task && x.dependsOn == d.dependsOn) return fail("ws.store.constraint", "dependency exists");
         s_.dependencies.push_back(d);
         return okStatus();
+    }
+    // MG-450: the same rules as migration 0008.
+    Result<std::int64_t> insertPrompt(const PromptRecord& r) override {
+        if (done_) return closed().error();
+        if (r.source != "plan" && r.source != "quick_start" && r.source != "reuse")
+            return fail("ws.store.constraint", "unknown prompt source").error();
+        if (r.promptText.size() > 16384 || r.briefJson.size() > 65536 || r.erasedAt)
+            return fail("ws.store.constraint", "prompt out of bounds").error();
+        bool branch = false;
+        for (const auto& b : s_.branches) branch = branch || b.id == r.branch;
+        if (!branch || !s_.revisions.count(r.revision)) return fail("ws.store.constraint", "prompt references a missing branch or version").error();
+        PromptRecord row = r;
+        row.seq = ++s_.lastPromptSeq;
+        s_.prompts.push_back(std::move(row));
+        return s_.lastPromptSeq;
+    }
+    Status erasePrompt(std::int64_t seq, UtcTime at) override {
+        if (done_) return closed();
+        for (auto& p : s_.prompts)
+            if (p.seq == seq) {
+                if (p.erasedAt) return fail("ws.store.constraint", "prompt already erased");
+                std::fill(p.promptText.begin(), p.promptText.end(), '\0');
+                std::fill(p.briefJson.begin(), p.briefJson.end(), '\0');
+                p.promptText.clear();
+                p.briefJson.clear();
+                p.erasedAt = at;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown prompt");
     }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();
