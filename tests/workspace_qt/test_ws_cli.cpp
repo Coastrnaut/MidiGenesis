@@ -397,6 +397,141 @@ private slots:
         QVERIFY(!QFileInfo::exists(tmp_.filePath("w3")));
     }
 
+    // MG-334: workspace library on real folders.
+    void libraryRebuildResolveAndInterrupted() {
+        const QString r1 = tmp_.filePath("lib-root1"), r2 = tmp_.filePath("lib-root2");
+        QVERIFY(QDir().mkpath(r1) && QDir().mkpath(QDir(r2).filePath("sub")));
+        const QString a = QDir(r1).filePath("a.mgworkspace"), b = QDir(r2).filePath("sub/b.mgworkspace");
+        QCOMPARE(runCli({"create", u8(a), "--title", "Alpha"}).code, 0);
+        QCOMPARE(runCli({"create", u8(b), "--title", "Beta"}).code, 0);
+        const std::string idA = runCli({"info", u8(a), "--json"}).json()["workspace"]["id"].asString();
+        const std::string idB = runCli({"info", u8(b), "--json"}).json()["workspace"]["id"].asString();
+        const QString index = tmp_.filePath("songs.library.json");
+        auto hashes = [&]() {
+            QStringList all;
+            for (const QString& d : {a, b})
+                for (const QString& f : {QStringLiteral("workspace.sqlite"), QStringLiteral("workspace.lock")})
+                    all << QString::fromLatin1(fileHash(QDir(d).filePath(f)).toHex());
+            return all;
+        };
+        const QStringList before = hashes();
+
+        // Rebuild over two roots (one missing) while another session holds Alpha.
+        {
+            auto held = ProjectLock::tryAcquire(u8(a), "studio-under-test");
+            QVERIFY(held.ok() && held->lock);
+            const Out r = runCli({"library", "rebuild", "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--root",
+                                  u8(tmp_.filePath("no-such-root")), "--json"});
+            QVERIFY2(r.code == 0, r.out.c_str());
+            QCOMPARE(r.json()["entries"].asInt(), std::int64_t(2));
+            QCOMPARE(r.json()["absentRoots"].size(), std::size_t(1));
+        }
+        QCOMPARE(runCli({"library", "opened", u8(b), "--index", u8(index)}).code, 0);
+        const mg::Json recent = runCli({"library", "list", "--index", u8(index), "--recent", "5", "--json"}).json();
+        QCOMPARE(recent["entries"].size(), std::size_t(1));
+        QCOMPARE(recent["entries"].asArray()[0]["id"].asString(), idB);
+        QCOMPARE(hashes().mid(2), before.mid(2));  // Beta untouched (Alpha's lock description changed by the held lock above)
+        QCOMPARE(hashes()[0], before[0]);
+
+        // Delete the library: rebuild lists every song again. Damage it: reported, then replaced.
+        QVERIFY(QFile::remove(index));
+        QCOMPARE(runCli({"library", "list", "--index", u8(index)}).code, mg::wscli::kExitIo);
+        QCOMPARE(runCli({"library", "rebuild", "--index", u8(index), "--root", u8(r1), "--root", u8(r2)}).code, 0);
+        QCOMPARE(runCli({"library", "list", "--index", u8(index), "--json"}).json()["entries"].size(), std::size_t(2));
+        {
+            QFile f(index);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write("{\"schema\":\"mg.workspace.library/1\",\"entries\":[");
+        }
+        const Out damaged = runCli({"library", "list", "--index", u8(index)});
+        QCOMPARE(damaged.code, mg::wscli::kExitIo);
+        QVERIFY(damaged.err.find("library rebuild") != std::string::npos);
+        const Out rebuilt = runCli({"library", "rebuild", "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(rebuilt.code, 0);
+        QVERIFY(rebuilt.json()["note"].asString().find("replaced") != std::string::npos);
+        QCOMPARE(runCli({"library", "list", "--index", u8(index), "--json"}).json()["entries"].size(), std::size_t(2));
+        QCOMPARE(hashes()[0], before[0]);
+        QCOMPARE(hashes()[2], before[2]);
+
+        // Moved: found at the single new location and recorded.
+        QVERIFY(QDir().mkpath(QDir(r1).filePath("moved")));
+        const QString moved = QDir(r1).filePath("moved/a.mgworkspace");
+        QVERIFY(QDir().rename(a, moved));
+        Out res = runCli({"library", "resolve", idA, "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(res.code, 0);
+        QCOMPARE(QString::fromStdString(res.json()["kind"].asString()), QStringLiteral("moved"));
+        QVERIFY(res.json()["path"].asString().find("moved") != std::string::npos);
+
+        // Copied: while the remembered location still holds the song it is used (copies listed); once it is gone, two
+        // locations remain and no choice is made.
+        const QString copy = QDir(r2).filePath("copy.mgworkspace");
+        QVERIFY(QDir().mkpath(copy));
+        for (const QString& f : QDir(moved).entryList(QDir::Files)) QVERIFY(QFile::copy(QDir(moved).filePath(f), QDir(copy).filePath(f)));
+        res = runCli({"library", "resolve", idA, "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(res.code, 0);
+        QCOMPARE(QString::fromStdString(res.json()["kind"].asString()), QStringLiteral("found"));
+        QCOMPARE(res.json()["candidates"].size(), std::size_t(1));
+        const QString moved2 = QDir(r1).filePath("moved2.mgworkspace");
+        QVERIFY(QDir().rename(moved, moved2));
+        res = runCli({"library", "resolve", idA, "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(res.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(res.json()["kind"].asString()), QStringLiteral("ambiguous"));
+        QCOMPARE(res.json()["candidates"].size(), std::size_t(2));
+        QVERIFY(QDir(copy).removeRecursively());
+        QVERIFY(QDir().rename(moved2, moved));
+
+        // Replaced: another song now lives at the remembered location; it is rejected, the real one is found.
+        const QString elsewhere = QDir(r2).filePath("elsewhere.mgworkspace");
+        QVERIFY(QDir().rename(moved, elsewhere));
+        QCOMPARE(runCli({"create", u8(moved), "--title", "Impostor"}).code, 0);
+        res = runCli({"library", "resolve", idA, "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(res.code, 0);
+        QVERIFY(res.json()["oldPathRejected"].asBool());
+        QVERIFY(res.json()["path"].asString().find("elsewhere") != std::string::npos);
+
+        // Crashed session description (state "held" with no holder) and a damaged workspace.
+        {
+            QFile lock(QDir(b).filePath("workspace.lock"));
+            QVERIFY(lock.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            lock.write(R"({"schema":"mg.workspace.lock/1","pid":4242,"app":"MidiGenesis","appVersion":"test","startedAt":"2026-11-30T10:00:00.000Z","session":"00000000000000000000000000000000","state":"held"})");
+        }
+        const QString broken = QDir(r2).filePath("broken.mgworkspace");
+        QVERIFY(QDir().mkpath(broken));
+        {
+            QFile db(QDir(broken).filePath("workspace.sqlite"));
+            QVERIFY(db.open(QIODevice::WriteOnly));
+            db.write(QByteArray(8192, 'x'));
+        }
+        const QByteArray brokenHash = fileHash(QDir(broken).filePath("workspace.sqlite"));
+        const Out last = runCli({"library", "rebuild", "--index", u8(index), "--root", u8(r1), "--root", u8(r2), "--json"});
+        QCOMPARE(last.code, 0);
+        QCOMPARE(last.json()["unreadable"].asInt(), std::int64_t(1));
+        QCOMPARE(fileHash(QDir(broken).filePath("workspace.sqlite")), brokenHash);
+        const mg::Json all = runCli({"library", "list", "--index", u8(index), "--json"}).json();
+        bool betaInterrupted = false, alphaInterrupted = true;
+        for (const auto& e : all["entries"].asArray()) {
+            if (e["id"].asString() == idB) betaInterrupted = e["interrupted"].asBool();
+            if (e["id"].asString() == idA) alphaInterrupted = e["interrupted"].asBool();
+        }
+        QVERIFY(betaInterrupted);
+        QVERIFY(!alphaInterrupted);
+        // Forget removes the entry only.
+        QCOMPARE(runCli({"library", "forget", idB, "--index", u8(index)}).code, 0);
+        QVERIFY(QFileInfo::exists(QDir(b).filePath("workspace.sqlite")));
+        QCOMPARE(runCli({"library", "forget", idB, "--index", u8(index)}).code, mg::wscli::kExitRefused);
+
+        // Scan depth bound: five levels below the root is beyond the default depth 4.
+        const QString deepRoot = tmp_.filePath("lib-deep");
+        const QString deep = QDir(deepRoot).filePath("1/2/3/4/deep.mgworkspace");
+        QVERIFY(QDir().mkpath(QDir(deepRoot).filePath("1/2/3/4")));
+        QCOMPARE(runCli({"create", u8(deep), "--title", "Deep"}).code, 0);
+        const QString deepIndex = tmp_.filePath("deep.library.json");
+        QCOMPARE(runCli({"library", "rebuild", "--index", u8(deepIndex), "--root", u8(deepRoot), "--json"}).json()["entries"].asInt(), std::int64_t(0));
+        QCOMPARE(runCli({"library", "rebuild", "--index", u8(deepIndex), "--root", u8(deepRoot), "--depth", "6", "--json"}).json()["entries"].asInt(),
+                 std::int64_t(1));
+        QCOMPARE(runCli({"library", "rebuild", "--index", u8(deepIndex), "--root", u8(deepRoot), "--depth", "9"}).code, mg::wscli::kExitUsage);
+    }
+
     void usageAndVersion() {
         QCOMPARE(runCli({}).code, mg::wscli::kExitUsage);
         QCOMPARE(runCli({"frobnicate"}).code, mg::wscli::kExitUsage);
