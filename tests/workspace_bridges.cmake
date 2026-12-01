@@ -16,3 +16,11 @@ target_link_libraries(workspace_plan_bridge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_plan_bridge_core_check)
 add_test(NAME core.workspace_plan_bridge_standalone COMMAND workspace_plan_bridge_core_check)
 set_tests_properties(core.workspace_plan_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_bridge_check: OK")
+
+# MG-329: workbench bridge - every preview saved as an agent candidate on its own draft branch, the accepted head equals
+# the preview hash for every offline proposal, stale/tampered/unsaved/read-only refusals, no agent commit to main.
+add_executable(workspace_workbench_bridge_core_check core_standalone/workspace_workbench_bridge_check.cpp)
+target_link_libraries(workspace_workbench_bridge_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_workbench_bridge_core_check)
+add_test(NAME core.workspace_workbench_bridge_standalone COMMAND workspace_workbench_bridge_core_check)
+set_tests_properties(core.workspace_workbench_bridge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_workbench_bridge_check: OK")

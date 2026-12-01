@@ -31,6 +31,7 @@ public:
     std::string token() const { return head_.token.str(); }
     const std::string& branch() const { return branch_; }
     bool readOnly() const { return service_->readOnly(); }
+    WorkspaceService& service() { return *service_; }  // MG-329..MG-331 bridges reuse the same service
 
     // A completed gesture of the person, computed from score(). Kind lock_change when the lock summary differs from
     // the head, otherwise manual_edit; an attached plan becomes detached ("manual edit: <label>"), never recompiled.
