@@ -1,0 +1,199 @@
+// MG-447 brief panel (offscreen, real SQLite workspace in a temporary folder): spoken names on every control; typing
+// and field edits never emit planRequested and never touch the transport counters (no request on typing); edits only
+// mark the workspace draft dirty; Plan song stores the brief first - the slot receiving planRequested re-reads the
+// workspace and finds the identical text and hash; invalid fields, the legacy (no workspace) document and a read-only
+// second instance refuse with nothing emitted; the brief is restored after reopening the workspace.
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "accessible_naming.h"
+#include "brief_panel.h"
+#include "document.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/service.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+template <class T>
+T* child(QWidget& w, const char* name) {
+    T* c = w.findChild<T*>(QString::fromLatin1(name));
+    if (!c) qFatal("missing child %s", name);
+    return c;
+}
+bool sameCounters(const mg::qt::TransportCounters& a, const mg::qt::TransportCounters& b) {
+    return a.attempts == b.attempts && a.hostLookups == b.hostLookups && a.networkObjects == b.networkObjects;
+}
+std::optional<std::string> storedBrief(StudioDocument& doc) {
+    auto d = ws::latestDrafts(*doc.workspaceService(), doc.bridge()->branch());
+    if (!d.ok()) return std::nullopt;
+    return d.value().get(composer::kBriefDraftKey);
+}
+}  // namespace
+
+class TestBriefPanel : public QObject {
+    Q_OBJECT
+private slots:
+    void namesAndKeyboard() {
+        StudioDocument doc;
+        BriefPanel panel(&doc);
+        panel.show();
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+        for (QWidget* w : panel.findChildren<QWidget*>()) {
+            if (qobject_cast<QPlainTextEdit*>(w) || qobject_cast<QLineEdit*>(w) || qobject_cast<QComboBox*>(w) ||
+                qobject_cast<QAbstractSpinBox*>(w) || qobject_cast<QPushButton*>(w)) {
+                if (qobject_cast<QLineEdit*>(w) && qobject_cast<QAbstractSpinBox*>(w->parentWidget())) continue;
+                if (qobject_cast<QLineEdit*>(w) && qobject_cast<QComboBox*>(w->parentWidget())) continue;
+                QVERIFY2(w->focusPolicy() & Qt::TabFocus, qPrintable(w->objectName()));
+            }
+        }
+    }
+
+    void typingSendsNothing() {
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path(), "Brief").ok());
+        BriefPanel panel(&doc);
+        panel.show();
+        int emitted = 0;
+        connect(&panel, &BriefPanel::planRequested, this, [&](const composer::BriefTicket&) { ++emitted; });
+        const auto counters = mg::qt::transportCounters();
+        auto* prompt = child<QPlainTextEdit>(panel, "briefPrompt");
+        prompt->setFocus();
+        QTest::keyClicks(prompt, QString(200, QLatin1Char('a')) + " slow warm ballad");
+        auto* mood = child<QLineEdit>(panel, "briefMood");
+        QTest::keyClicks(mood, "hopeful");
+        child<QDoubleSpinBox>(panel, "briefTempo")->setValue(72);
+        child<QComboBox>(panel, "briefGenre")->setCurrentIndex(1);
+        child<QSpinBox>(panel, "briefMeterNumerator")->setValue(6);
+        child<QComboBox>(panel, "briefMeterDenominator")->setCurrentText("8");
+        child<QDoubleSpinBox>(panel, "briefSeconds")->setValue(180);
+        auto* instruments = child<QPlainTextEdit>(panel, "briefInstruments");
+        QTest::keyClicks(instruments, "piano");
+        QTest::keyClick(instruments, Qt::Key_Return);
+        QTest::keyClicks(instruments, "strings");
+        QTest::keyClicks(child<QPlainTextEdit>(panel, "briefConstraints"), "no drums in the intro");
+        QCOMPARE(emitted, 0);
+        QVERIFY(sameCounters(counters, mg::qt::transportCounters()));
+        // the edit is a dirty draft, not yet stored by typing
+        QVERIFY(doc.draft(composer::kBriefDraftKey).has_value());
+        QVERIFY(doc.checkpointView() && doc.checkpointView()->dirty);
+        const auto b = panel.brief();
+        QCOMPARE(QString::fromStdString(composer::canonicalBriefText(b)), *doc.draft(composer::kBriefDraftKey));
+        QVERIFY(b.tempo && *b.tempo == 72.0);
+        QVERIFY(b.meter && b.meter->numerator == 6 && b.meter->denominator == 8);
+        QCOMPARE(int(b.instruments.size()), 2);
+    }
+
+    void planStoresFirst() {
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path(), "Brief").ok());
+        BriefPanel panel(&doc);
+        composer::SongBrief b;
+        b.prompt = "A slow, warm piano ballad";
+        b.genre = "ambient";
+        b.tempo = 70;
+        b.instruments = {"piano"};
+        panel.setBrief(b);
+        int emitted = 0;
+        bool storedAtReceipt = false;
+        connect(&panel, &BriefPanel::planRequested, this, [&](const composer::BriefTicket& t) {
+            ++emitted;
+            const auto s = storedBrief(doc);
+            storedAtReceipt = s && *s == t.text && sha256Hex(*s) == t.hash;
+        });
+        const auto counters = mg::qt::transportCounters();
+        QTest::mouseClick(child<QPushButton>(panel, "briefPlan"), Qt::LeftButton);
+        QCOMPARE(emitted, 1);
+        QVERIFY(storedAtReceipt);
+        QVERIFY(sameCounters(counters, mg::qt::transportCounters()));
+        // busy: the action is disabled, no second ticket
+        panel.setDispatchBusy(true);
+        QVERIFY(!child<QPushButton>(panel, "briefPlan")->isEnabled());
+        QVERIFY(!panel.planSong());
+        QCOMPARE(emitted, 1);
+        panel.setDispatchBusy(false);
+        // invalid tempo: refused, nothing emitted, issue shown
+        child<QDoubleSpinBox>(panel, "briefTempo")->setValue(10);
+        QVERIFY(panel.issueCount() > 0);
+        QVERIFY(!panel.planSong());
+        QCOMPARE(emitted, 1);
+        QVERIFY(panel.statusText().contains("nothing was started"));
+    }
+
+    void legacyAndReadOnlyRefuse() {
+        {
+            StudioDocument legacy;
+            BriefPanel panel(&legacy);
+            composer::SongBrief b;
+            b.prompt = "ballad";
+            panel.setBrief(b);
+            int emitted = 0;
+            connect(&panel, &BriefPanel::planRequested, this, [&](const composer::BriefTicket&) { ++emitted; });
+            QVERIFY(!panel.planSong());
+            QCOMPARE(emitted, 0);
+            QVERIFY(panel.statusText().contains("workspace"));
+            composer::SongBrief imitation;
+            imitation.prompt = "make it sound like a famous band";
+            panel.setBrief(imitation);
+            QCOMPARE(panel.issueCount(), 1);  // flagged while editing, text kept as typed
+            QCOMPARE(panel.brief().prompt, imitation.prompt);
+        }
+        QTemporaryDir dir;
+        StudioDocument writer;
+        QVERIFY(writer.attachWorkspace(dir.path(), "Brief").ok());
+        StudioDocument reader;
+        QVERIFY(reader.attachWorkspace(dir.path(), "Brief").ok());
+        QVERIFY(reader.bridge()->readOnly());
+        BriefPanel panel(&reader);
+        composer::SongBrief b;
+        b.prompt = "ballad";
+        panel.setBrief(b);
+        int emitted = 0;
+        connect(&panel, &BriefPanel::planRequested, this, [&](const composer::BriefTicket&) { ++emitted; });
+        QVERIFY(!panel.planSong());
+        QCOMPARE(emitted, 0);
+        QVERIFY(panel.statusText().contains("not saved"));
+    }
+
+    void reopenRestores() {
+        QTemporaryDir dir;
+        composer::SongBrief b;
+        b.prompt = "Bright synth pop with a long build";
+        b.genre = "ambient";
+        b.mood = "bright";
+        b.tempo = 118;
+        b.meter = composer::Meter{4, 4};
+        b.durationSeconds = 200;
+        b.instruments = {"synth", "bass", "drums"};
+        b.constraints = {"no vocals"};
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), "Brief").ok());
+            BriefPanel panel(&doc);
+            panel.setBrief(b);
+            QVERIFY(doc.checkpointStage().ok());  // what the periodic checkpoint does after 10 s
+        }
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path(), "Brief").ok());
+        BriefPanel panel(&doc);
+        QVERIFY(panel.brief() == b);
+        QCOMPARE(child<QDoubleSpinBox>(panel, "briefTempo")->value(), 118.0);
+    }
+};
+
+QTEST_MAIN(TestBriefPanel)
+#include "test_brief_panel.moc"

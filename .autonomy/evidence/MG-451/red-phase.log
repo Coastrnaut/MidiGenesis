@@ -1,0 +1,18 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc
+    Start 413: test_plan_card_panel
+1/2 Test #413: test_plan_card_panel .............***Failed    2.71 sec
+
+    Start 782: core.composer_plan_card
+2/2 Test #782: core.composer_plan_card ..........***Failed  Required regular expression not found. Regex=[composer_plan_card_check: OK
+]  0.19 sec
+CHECK failed: card.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\core_standalone\composer_plan_card_check.cpp:78)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.40 sec
+
+The following tests FAILED:
+	413 - test_plan_card_panel (Failed)
+	782 - core.composer_plan_card (Failed)
+Errors while running CTest

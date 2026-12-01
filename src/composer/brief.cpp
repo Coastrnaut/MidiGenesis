@@ -1,0 +1,301 @@
+// Natural-language song brief (MG-447). Contract: specs/447-mg-447-natural-language-brief/contracts/brief.md.
+#include "midigenesis/composer/brief.h"
+
+#include <cctype>
+#include <cmath>
+#include <set>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/orchestration/genre_specialist.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+namespace mg::composer {
+
+namespace {
+
+Error err(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+std::string lowerAscii(std::string s) {
+    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+// Control characters other than tab, CR and LF (C0 and DEL).
+bool hasControl(std::string_view s, bool allowLines) {
+    for (unsigned char c : s) {
+        if (c == 0x7F) return true;
+        if (c < 0x20) {
+            if (allowLines && (c == '\t' || c == '\n' || c == '\r')) continue;
+            return true;
+        }
+    }
+    return false;
+}
+
+// A token that looks like an API key: starts with "sk-" (any case) followed by at least 8 key characters.
+bool hasKeyShape(std::string_view s) {
+    for (std::size_t i = 0; i + 3 <= s.size(); ++i) {
+        if (i > 0) {
+            const unsigned char p = static_cast<unsigned char>(s[i - 1]);
+            if (std::isalnum(p) || p == '-' || p == '_') continue;
+        }
+        if (std::tolower(static_cast<unsigned char>(s[i])) != 's' || std::tolower(static_cast<unsigned char>(s[i + 1])) != 'k' || s[i + 2] != '-')
+            continue;
+        std::size_t n = 0;
+        for (std::size_t j = i + 3; j < s.size(); ++j) {
+            const unsigned char c = static_cast<unsigned char>(s[j]);
+            if (std::isalnum(c) || c == '-' || c == '_') ++n;
+            else break;
+        }
+        if (n >= 8) return true;
+    }
+    return false;
+}
+
+bool knownGenre(const std::string& g) {
+    const std::string want = lowerAscii(g);
+    for (const auto& p : gen::genrePresets())
+        if (lowerAscii(p.id) == want) return true;
+    return false;
+}
+
+bool validDenominator(int d) { return d == 1 || d == 2 || d == 4 || d == 8 || d == 16 || d == 32; }
+
+Result<std::string> textField(const Json& v, const char* name, std::size_t limit) {
+    if (!v.isString()) return err("composer.brief.field", std::string("field '") + name + "' must be text");
+    std::string s = v.asString();
+    if (s.size() > limit) return err("composer.brief.limit", std::string("field '") + name + "' is longer than " + std::to_string(limit) + " bytes");
+    if (!mgl::isValidUtf8(s)) return err("composer.brief.limit", std::string("field '") + name + "' is not valid UTF-8");
+    return s;
+}
+
+Result<std::vector<std::string>> listField(const Json& v, const char* name, std::size_t maxItems, std::size_t itemLimit) {
+    if (!v.isArray()) return err("composer.brief.field", std::string("field '") + name + "' must be a list of texts");
+    if (v.asArray().size() > maxItems)
+        return err("composer.brief.limit", std::string("field '") + name + "' has more than " + std::to_string(maxItems) + " entries");
+    std::vector<std::string> out;
+    for (const auto& e : v.asArray()) {
+        auto t = textField(e, name, itemLimit);
+        if (!t.ok()) return t.error();
+        out.push_back(std::move(t).take());
+    }
+    return out;
+}
+
+Result<double> numberField(const Json& v, const char* name) {
+    if (!v.isNumber()) return err("composer.brief.field", std::string("field '") + name + "' must be a number");
+    return v.asDouble();
+}
+
+}  // namespace
+
+bool briefIsEmpty(const SongBrief& b) {
+    const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
+    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty();
+}
+
+Json briefToJson(const SongBrief& b) {
+    Json j = Json::object();
+    j["schema"] = kBriefSchema;
+    j["prompt"] = b.prompt;
+    if (b.genre) j["genre"] = *b.genre;
+    if (b.mood) j["mood"] = *b.mood;
+    if (b.tempo) j["tempo"] = *b.tempo;
+    if (b.meter) {
+        Json m = Json::object();
+        m["numerator"] = b.meter->numerator;
+        m["denominator"] = b.meter->denominator;
+        j["meter"] = m;
+    }
+    if (b.durationSeconds) j["duration_seconds"] = *b.durationSeconds;
+    Json ins = Json::array();
+    for (const auto& s : b.instruments) ins.push(s);
+    j["instruments"] = ins;
+    Json con = Json::array();
+    for (const auto& s : b.constraints) con.push(s);
+    j["constraints"] = con;
+    return j;
+}
+
+std::string canonicalBriefText(const SongBrief& b) { return briefToJson(b).dump(); }
+std::string briefHash(const SongBrief& b) { return sha256Hex(canonicalBriefText(b)); }
+
+Result<SongBrief> parseBrief(std::string_view text) {
+    Json::Limits lim;
+    lim.maxBytes = 256u * 1024u;
+    lim.maxDepth = 8;
+    auto parsed = Json::parse(text, lim);
+    if (!parsed.ok()) return err("composer.brief.json", "the brief is not readable JSON: " + parsed.error().message);
+    const Json& j = parsed.value();
+    if (!j.isObject()) return err("composer.brief.json", "the brief must be a JSON object");
+    if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
+        return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
+    static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
+                                                              "duration_seconds", "instruments", "constraints"};
+    for (const auto& [k, v] : j.asObject()) {
+        (void)v;
+        if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
+    }
+    SongBrief b;
+    if (!j.contains("prompt")) return err("composer.brief.field", "the brief has no prompt field");
+    auto p = textField(j["prompt"], "prompt", kMaxPromptBytes);
+    if (!p.ok()) return p.error();
+    b.prompt = std::move(p).take();
+    if (j.contains("genre")) {
+        auto g = textField(j["genre"], "genre", kMaxGenreBytes);
+        if (!g.ok()) return g.error();
+        b.genre = std::move(g).take();
+    }
+    if (j.contains("mood")) {
+        auto m = textField(j["mood"], "mood", kMaxMoodBytes);
+        if (!m.ok()) return m.error();
+        b.mood = std::move(m).take();
+    }
+    if (j.contains("tempo")) {
+        auto t = numberField(j["tempo"], "tempo");
+        if (!t.ok()) return t.error();
+        b.tempo = t.value();
+    }
+    if (j.contains("meter")) {
+        const Json& m = j["meter"];
+        if (!m.isObject() || !m["numerator"].isInt() || !m["denominator"].isInt() || m.size() != 2)
+            return err("composer.brief.field", "field 'meter' must be {numerator, denominator} integers");
+        const double n = m["numerator"].asDouble(), d = m["denominator"].asDouble();
+        if (std::abs(n) > 1e6 || std::abs(d) > 1e6) return err("composer.brief.limit", "field 'meter' is out of bounds");
+        b.meter = Meter{static_cast<int>(n), static_cast<int>(d)};
+    }
+    if (j.contains("duration_seconds")) {
+        auto t = numberField(j["duration_seconds"], "duration_seconds");
+        if (!t.ok()) return t.error();
+        b.durationSeconds = t.value();
+    }
+    if (j.contains("instruments")) {
+        auto l = listField(j["instruments"], "instruments", kMaxInstruments, kMaxInstrumentBytes);
+        if (!l.ok()) return l.error();
+        b.instruments = std::move(l).take();
+    }
+    if (j.contains("constraints")) {
+        auto l = listField(j["constraints"], "constraints", kMaxConstraints, kMaxConstraintBytes);
+        if (!l.ok()) return l.error();
+        b.constraints = std::move(l).take();
+    }
+    return b;
+}
+
+std::vector<BriefIssue> briefIssues(const SongBrief& b) {
+    std::vector<BriefIssue> out;
+    auto add = [&](const char* field, std::string message) {
+        out.push_back({field, std::string("composer.brief.") + field, std::move(message)});
+    };
+    if (b.prompt.size() > kMaxPromptBytes) add("prompt", "The description is longer than 16 KiB.");
+    else if (!mgl::isValidUtf8(b.prompt) || hasControl(b.prompt, true)) add("prompt", "The description contains control characters.");
+    else if (hasKeyShape(b.prompt)) add("prompt", "The description contains something that looks like an access key; remove it.");
+    if (b.genre) {
+        if (b.genre->empty()) add("genre", "Choose a genre or leave it unset.");
+        else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile.");
+    }
+    if (b.mood) {
+        if (b.mood->empty() || b.mood->size() > kMaxMoodBytes || !mgl::isValidUtf8(*b.mood) || hasControl(*b.mood, false))
+            add("mood", "The mood must be 1 to 128 characters without control characters.");
+        else if (hasKeyShape(*b.mood)) add("mood", "The mood contains something that looks like an access key; remove it.");
+    }
+    if (b.tempo && !(std::isfinite(*b.tempo) && *b.tempo >= kMinBriefTempo && *b.tempo <= kMaxBriefTempo))
+        add("tempo", "The tempo must be between 20 and 300 BPM.");
+    if (b.meter && !(b.meter->numerator >= 1 && b.meter->numerator <= 32 && validDenominator(b.meter->denominator)))
+        add("meter", "The meter must be 1 to 32 beats of 1, 2, 4, 8, 16 or 32.");
+    if (b.durationSeconds && !(std::isfinite(*b.durationSeconds) && *b.durationSeconds >= kMinBriefSeconds && *b.durationSeconds <= kMaxBriefSeconds))
+        add("duration_seconds", "The duration must be between 2 seconds and 20 minutes.");
+    auto checkList = [&](const char* field, const std::vector<std::string>& l, std::size_t maxItems, std::size_t itemLimit, const char* what) {
+        if (l.size() > maxItems) {
+            add(field, std::string("At most ") + std::to_string(maxItems) + " " + what + " are allowed.");
+            return;
+        }
+        for (const auto& s : l) {
+            if (s.empty() || s.size() > itemLimit || !mgl::isValidUtf8(s) || hasControl(s, false)) {
+                add(field, std::string("Each of the ") + what + " must be 1 to " + std::to_string(itemLimit) + " characters without control characters.");
+                return;
+            }
+            if (hasKeyShape(s)) {
+                add(field, std::string("One of the ") + what + " looks like an access key; remove it.");
+                return;
+            }
+        }
+    };
+    checkList("instruments", b.instruments, kMaxInstruments, kMaxInstrumentBytes, "instruments");
+    checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
+    return out;
+}
+
+Status validateBrief(const SongBrief& b) {
+    auto is = briefIssues(b);
+    if (is.empty()) return okStatus();
+    return Status::fail(is.front().code, is.front().message);
+}
+
+std::optional<std::string> briefArtistReference(const SongBrief& b) {
+    if (auto r = orch::artistReference(b.prompt)) return r;
+    if (b.mood)
+        if (auto r = orch::artistReference(*b.mood)) return r;
+    for (const auto& c : b.constraints)
+        if (auto r = orch::artistReference(c)) return r;
+    return std::nullopt;
+}
+
+orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
+    orch::CompositionBrief c;
+    c.text = b.prompt;
+    c.genre = b.genre;
+    c.mood = b.mood;
+    c.tempo = b.tempo;
+    if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
+    c.durationSeconds = b.durationSeconds;
+    return c;
+}
+
+Result<BriefTicket> saveForDispatch(const SongBrief& b, std::string branch, const BriefSaver& save, const BriefReader& reread) {
+    if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
+    if (auto st = validateBrief(b); !st.ok()) return st.error();
+    if (auto ref = briefArtistReference(b))
+        return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) +
+                                                          "'); describe genre, mood and form instead. Nothing was saved or started.");
+    const std::string text = canonicalBriefText(b);
+    auto rec = save(kBriefDraftKey, text);
+    if (!rec.ok())
+        return err("composer.brief.save", "The brief was not saved (" + rec.error().code + ": " + rec.error().message + "); nothing was started.");
+    auto back = reread(kBriefDraftKey);
+    if (!back.ok())
+        return err("composer.brief.verify", "The saved brief could not be read back (" + back.error().code + "); nothing was started.");
+    if (!back.value() || *back.value() != text)
+        return err("composer.brief.verify", "The saved brief does not match what is shown; nothing was started.");
+    BriefTicket t;
+    t.text = text;
+    t.hash = sha256Hex(text);
+    t.branch = std::move(branch);
+    t.checkpoint = rec.value().id;
+    return t;
+}
+
+Result<BriefTicket> saveForDispatch(ws::WorkspaceService& service, std::string_view branch, const SongBrief& b) {
+    const std::string br(branch);
+    auto saver = [&](const std::string& key, const std::string& text) { return ws::saveDraft(service, br, key, text); };
+    auto reader = [&](const std::string& key) -> Result<std::optional<std::string>> {
+        auto d = ws::latestDrafts(service, br);
+        if (!d.ok()) return d.error();
+        return d.value().get(key);
+    };
+    return saveForDispatch(b, br, saver, reader);
+}
+
+Result<std::optional<SongBrief>> loadBriefDraft(ws::WorkspaceService& service, std::string_view branch) {
+    auto d = ws::latestDrafts(service, branch);
+    if (!d.ok()) return d.error();
+    auto text = d.value().get(kBriefDraftKey);
+    if (!text) return std::optional<SongBrief>{};
+    auto b = parseBrief(*text);
+    if (!b.ok()) return err("composer.brief.stored", "The stored brief could not be read (" + b.error().code + "); it was left unchanged.");
+    return std::optional<SongBrief>(std::move(b).take());
+}
+
+}  // namespace mg::composer

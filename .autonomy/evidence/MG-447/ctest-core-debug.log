@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc-core
+    Start 350: core.workspace_plan_bridge_standalone
+    Start 380: core.workspace_checkpoint_standalone
+    Start 391: core.shell_simple
+    Start 410: core.composer_brief
+1/4 Test #380: core.workspace_checkpoint_standalone ....   Passed    0.12 sec
+2/4 Test #391: core.shell_simple .......................   Passed    0.13 sec
+3/4 Test #410: core.composer_brief .....................   Passed    0.09 sec
+4/4 Test #350: core.workspace_plan_bridge_standalone ...   Passed    0.29 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.56 sec

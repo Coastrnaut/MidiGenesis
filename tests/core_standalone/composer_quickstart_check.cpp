@@ -1,0 +1,260 @@
+// Qt-free quick-start check (MG-448): links only mg_core and runs in every preset incl. core-only.
+// Draft round trip and refusals; folder-name and location tables (Windows naming rules, network-share and synchronised
+// folder warnings, occupied targets); provider options over the profile registry with offline first and default; a
+// missing profile is reported, never substituted; the step machine; the new song's brief and provider choice are
+// stored in ONE checkpoint, and a failing store leaves nothing to generate from.
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/composer/quickstart.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::composer;
+
+namespace {
+
+bool hasCode(const std::vector<LocationNote>& v, const char* code) {
+    for (const auto& n : v)
+        if (n.code == code) return true;
+    return false;
+}
+
+ai::ProviderProfile claudeLike() {
+    ai::ProfileCapabilities caps;
+    caps.remote = true;
+    return ai::makeProviderProfile(ai::ProviderKind::Claude, "https://api.anthropic.com", "claude-test-model", caps, "Claude").value();
+}
+ai::ProviderProfile qwenLike() {
+    return ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://127.0.0.1:1234", "qwen-test-27b", {}, "Local Qwen").value();
+}
+
+QuickStartDraft sample() {
+    QuickStartDraft d;
+    d.title = "Morning song";
+    d.brief.prompt = "A bright acoustic morning song";
+    d.brief.tempo = 100;
+    d.parent = "C:\\Music\\Songs";
+    return d;
+}
+
+}  // namespace
+
+int main() {
+    // ---- draft text form ----
+    {
+        QuickStartDraft d = sample();
+        d.provider = ai::referenceTo(qwenLike());
+        d.planNow = false;
+        const std::string t = quickStartToText(d);
+        auto back = parseQuickStart(t);
+        CHECK(back.ok());
+        CHECK(back.value() == d);
+        CHECK(quickStartToText(back.value()) == t);
+        QuickStartDraft def;
+        CHECK(def.provider.id == ai::offlineProviderProfile().id);
+        CHECK(def.planNow);
+        auto defBack = parseQuickStart(quickStartToText(def));
+        CHECK(defBack.ok() && defBack.value() == def);
+        CHECK(!parseQuickStart("nope").ok());
+        CHECK(parseQuickStart("{\"schema\":\"other\"}").error().code == "composer.quickstart.schema");
+        std::string withKey = t;
+        withKey.insert(1, "\"api_key\":\"x\",");
+        CHECK(parseQuickStart(withKey).error().code == "composer.quickstart.unknown");
+        QuickStartDraft longTitle = sample();
+        longTitle.title = std::string(kMaxTitleBytes + 1, 't');
+        CHECK(parseQuickStart(quickStartToText(longTitle)).error().code == "composer.quickstart.limit");
+        // a secret-looking field in the provider reference is refused by the profile parser
+        std::string secret = quickStartToText(sample());
+        const auto pos = secret.find("\"provider\":{");
+        CHECK(pos != std::string::npos);
+        secret.insert(pos + 12, "\"token\":\"abc\",");
+        CHECK(!parseQuickStart(secret).ok());
+    }
+    // ---- folder names ----
+    {
+        CHECK(proposeFolderName("Morning song") == "Morning song");
+        CHECK(proposeFolderName("a<b>c:d\"e/f\\g|h?i*j") == "a-b-c-d-e-f-g-h-i-j");
+        CHECK(proposeFolderName("tab\there") == "tab-here");
+        CHECK(proposeFolderName("") == kUntitledFolder);
+        CHECK(proposeFolderName("   ") == kUntitledFolder);
+        CHECK(proposeFolderName("...") == kUntitledFolder);
+        CHECK(proposeFolderName("Song. ") == "Song");
+        CHECK(proposeFolderName("  Song  ") == "Song");
+        CHECK(proposeFolderName("CON") == "CON song");
+        CHECK(proposeFolderName("con") == "con song");
+        CHECK(proposeFolderName("NUL.txt") == "NUL song.txt");
+        CHECK(checkLocation("C:\\Music", proposeFolderName("NUL.txt"), {}).ok());
+        CHECK(proposeFolderName("COM1") == "COM1 song");
+        CHECK(proposeFolderName("LPT9") == "LPT9 song");
+        CHECK(proposeFolderName("Console") == "Console");
+        const std::string longest = proposeFolderName(std::string(200, 'x'));
+        CHECK(longest.size() == kMaxFolderChars);
+        CHECK(proposeFolderName("Caf\xC3\xA9 song") == "Caf\xC3\xA9 song");
+        const std::string uni = proposeFolderName(std::string(100, 'a') + "\xC3\xA9");  // cut on a code point boundary
+        CHECK(uni.size() == kMaxFolderChars);
+    }
+    // ---- locations ----
+    {
+        LocationFacts none;
+        auto ok = checkLocation("C:\\Music", "Song", none);
+        CHECK(ok.ok() && ok.warnings.empty());
+        CHECK(ok.path == "C:\\Music\\Song");
+        CHECK(checkLocation("C:\\Music\\", "Song", none).path == "C:\\Music\\Song");
+        CHECK(checkLocation("C:\\", "Song", none).path == "C:\\Song");
+        CHECK(checkLocation("C:/Music/", "Song", none).path == "C:/Music\\Song");
+        CHECK(hasCode(checkLocation("songs", "Song", none).problems, "composer.location.relative"));
+        CHECK(hasCode(checkLocation("C:songs", "Song", none).problems, "composer.location.relative"));
+        CHECK(hasCode(checkLocation("", "Song", none).problems, "composer.location.relative"));
+        CHECK(hasCode(checkLocation("C:\\Music", "", none).problems, "composer.location.empty"));
+        CHECK(hasCode(checkLocation("C:\\Music", "a?b", none).problems, "composer.location.chars"));
+        CHECK(hasCode(checkLocation("C:\\Music", "Song.", none).problems, "composer.location.chars"));
+        CHECK(hasCode(checkLocation("C:\\Music", "AUX", none).problems, "composer.location.reserved"));
+        CHECK(hasCode(checkLocation("C:\\NUL\\x", "Song", none).problems, "composer.location.reserved"));
+        CHECK(hasCode(checkLocation("C:\\Music\\..\\x", "Song", none).problems, "composer.location.relative"));
+        auto unc = checkLocation("\\\\server\\share\\music", "Song", none);
+        CHECK(unc.ok() && hasCode(unc.warnings, "composer.location.network_share"));
+        for (const char* p : {"C:\\Users\\me\\OneDrive\\Music", "C:\\Users\\me\\OneDrive - Contoso\\Music", "D:\\Dropbox\\x",
+                              "C:\\Users\\me\\Google Drive\\x", "C:\\Users\\me\\iCloudDrive\\x", "C:\\Box\\x", "C:\\users\\me\\onedrive\\m"}) {
+            auto s = checkLocation(p, "Song", none);
+            if (!(s.ok() && hasCode(s.warnings, "composer.location.sync_folder"))) {
+                std::fprintf(stderr, "no sync warning for %s\n", p);
+                return 1;
+            }
+        }
+        CHECK(checkLocation("C:\\Boxes\\x", "Song", none).warnings.empty());
+        const std::string longParent = "C:\\" + std::string(kMaxWorkspacePathBytes - 4, 'p');
+        CHECK(hasCode(checkLocation(longParent, "Song", none).problems, "composer.location.too_long"));
+        CHECK(checkLocation("C:\\" + std::string(kMaxWorkspacePathBytes - 10, 'p'), "So", none).ok());
+        LocationFacts emptyDir{true, false, false};
+        CHECK(checkLocation("C:\\Music", "Song", emptyDir).ok());
+        LocationFacts occupied{true, true, false};
+        CHECK(hasCode(checkLocation("C:\\Music", "Song", occupied).problems, "composer.location.occupied"));
+        LocationFacts workspace{true, true, true};
+        CHECK(hasCode(checkLocation("C:\\Music", "Song", workspace).problems, "composer.location.workspace_exists"));
+    }
+    // ---- providers ----
+    ai::ProviderProfileRegistry reg;
+    CHECK(reg.add(claudeLike()).ok());
+    CHECK(reg.add(qwenLike()).ok());
+    {
+        auto opts = providerOptions(reg);
+        CHECK(opts.size() == reg.all().size());
+        CHECK(opts.front().id == ai::offlineProviderProfile().id && opts.front().isDefault && !opts.front().remote);
+        int defaults = 0;
+        for (const auto& o : opts) defaults += o.isDefault ? 1 : 0;
+        CHECK(defaults == 1);
+        bool sawClaude = false, sawQwen = false;
+        for (const auto& o : opts) {
+            if (o.id == claudeLike().id) sawClaude = o.remote && o.model == "claude-test-model" && o.kind == "claude";
+            if (o.id == qwenLike().id) sawQwen = o.model == "qwen-test-27b" && o.kind == "local-compatible";
+        }
+        CHECK(sawClaude && sawQwen);
+        auto r = resolveProvider(ai::referenceTo(qwenLike()), reg);
+        CHECK(r.ok() && r.value().id == qwenLike().id);
+        ai::ProviderProfileRegistry onlyOffline;
+        auto miss = resolveProvider(ai::referenceTo(qwenLike()), onlyOffline);
+        CHECK(!miss.ok() && miss.error().code == "composer.provider.missing");
+        CHECK(miss.error().message == ai::describeMissingProfile(ai::referenceTo(qwenLike())));
+        const std::string pc = providerChoiceText(ai::referenceTo(claudeLike()));
+        CHECK(pc.find(kProviderChoiceSchema) != std::string::npos);
+        CHECK(pc.find("sk-") == std::string::npos);
+        auto pcb = parseProviderChoice(pc);
+        CHECK(pcb.ok() && pcb.value().id == claudeLike().id && pcb.value().model == "claude-test-model");
+        CHECK(parseProviderChoice("{\"schema\":\"x\"}").error().code == "composer.provider.schema");
+        CHECK(!parseProviderChoice("{").ok());
+    }
+    // ---- steps ----
+    {
+        QuickStartFlow f;
+        LocationFacts none;
+        QuickStartDraft d = sample();
+        CHECK(f.step() == QuickStartStep::Brief);
+        CHECK(!f.canCreate());
+        QuickStartDraft empty = d;
+        empty.brief = SongBrief{};
+        CHECK(f.next(empty, reg, none).error().code == "composer.brief.empty");
+        QuickStartDraft bad = d;
+        bad.brief.tempo = 5;
+        CHECK(f.next(bad, reg, none).error().code == "composer.brief.tempo");
+        QuickStartDraft badTitle = d;
+        badTitle.title = "a\x01";
+        CHECK(f.next(badTitle, reg, none).error().code == "composer.quickstart.title");
+        CHECK(f.step() == QuickStartStep::Brief);
+        CHECK(f.next(d, reg, none).ok());
+        CHECK(f.step() == QuickStartStep::Provider);
+        QuickStartDraft missing = d;
+        missing.provider = ai::referenceTo(qwenLike());
+        ai::ProviderProfileRegistry onlyOffline;
+        CHECK(f.next(missing, onlyOffline, none).error().code == "composer.provider.missing");
+        CHECK(f.next(d, reg, none).ok());
+        CHECK(f.step() == QuickStartStep::Location);
+        QuickStartDraft rel = d;
+        rel.parent = "relative";
+        CHECK(f.next(rel, reg, none).error().code == "composer.location.relative");
+        LocationFacts occupied{true, true, false};
+        CHECK(f.next(d, reg, occupied).error().code == "composer.location.occupied");
+        CHECK(f.next(d, reg, none).ok());
+        CHECK(f.step() == QuickStartStep::Review && f.canCreate());
+        CHECK(f.next(d, reg, none).error().code == "composer.quickstart.state");
+        f.back();
+        CHECK(f.step() == QuickStartStep::Location && !f.canCreate());
+        f.back();
+        f.back();
+        f.back();
+        CHECK(f.step() == QuickStartStep::Brief);
+        f.cancel();
+        CHECK(f.state() == QuickStartState::Cancelled && !f.canCreate());
+        CHECK(f.next(d, reg, none).error().code == "composer.quickstart.state");
+        CHECK(quickStartStepName(QuickStartStep::Review) == "review");
+    }
+    // ---- new song drafts: one checkpoint, before any generation ----
+    {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "Morning song");
+        CHECK(svc.ok());
+        ws::WorkspaceService& s = svc.value();
+        QuickStartDraft d = sample();
+        d.provider = ai::referenceTo(claudeLike());
+        int generations = 0;
+        auto before = s.latestCheckpoint("main");
+        CHECK(before.ok() && !before.value().has_value());
+        auto rec = storeNewSongDrafts(s, "main", d);
+        CHECK(rec.ok());
+        auto latest = s.latestCheckpoint("main");
+        CHECK(latest.ok() && latest.value().has_value() && latest.value()->record.id == rec.value().id);
+        auto bundle = ws::latestDrafts(s, "main");
+        CHECK(bundle.ok());
+        CHECK(bundle.value().get(kBriefDraftKey) == canonicalBriefText(d.brief));
+        CHECK(bundle.value().get(kProviderDraftKey) == providerChoiceText(d.provider));
+        // generation would start only now, from a ticket over the stored brief
+        auto ticket = saveForDispatch(s, "main", d.brief);
+        CHECK(ticket.ok());
+        ++generations;
+        CHECK(generations == 1);
+        // a failing store: error, nothing to generate from
+        auto failing = [](const std::vector<std::pair<std::string, std::string>>&) -> Result<ws::CheckpointRecord> {
+            return Result<ws::CheckpointRecord>::fail("ws.store.io", "permission denied");
+        };
+        auto bad = storeNewSongDrafts(d, failing);
+        CHECK(!bad.ok() && bad.error().code == "composer.quickstart.save");
+        // the generic saver receives both keys at once
+        std::size_t pairs = 0;
+        auto counting = [&](const std::vector<std::pair<std::string, std::string>>& kv) -> Result<ws::CheckpointRecord> {
+            pairs = kv.size();
+            return rec.value();
+        };
+        CHECK(storeNewSongDrafts(d, counting).ok() && pairs == 2);
+        QuickStartDraft invalid = d;
+        invalid.brief.tempo = 1000;
+        CHECK(storeNewSongDrafts(invalid, counting).error().code == "composer.brief.tempo");
+        store.setReadOnly(true);
+        CHECK(storeNewSongDrafts(s, "main", d).error().code == "composer.quickstart.save");
+        store.setReadOnly(false);
+    }
+    std::printf("composer_quickstart_check: OK\n");
+    return 0;
+}
