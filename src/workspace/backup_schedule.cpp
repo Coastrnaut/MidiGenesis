@@ -201,6 +201,14 @@ Status BackupScheduler::rotate(UtcTime now) {
     status_.keptUnique = plan.keptUnique;
     fs::path root = pathFromUtf8(policy_.root).lexically_normal();
     if (!root.has_filename()) root = root.parent_path();
+    {  // leftovers of earlier removals (already hidden, never listed)
+        std::error_code lec;
+        for (const auto& e : fs::directory_iterator(root, lec)) {
+            const std::string n = pathToUtf8(e.path().filename());
+            std::error_code rec;
+            if (n.rfind(".removing-", 0) == 0) fs::remove_all(e.path(), rec);
+        }
+    }
     for (const auto& dir : plan.remove) {
         const fs::path p = pathFromUtf8(dir).lexically_normal();
         const std::string name = pathToUtf8(p.filename());
@@ -208,8 +216,12 @@ Status BackupScheduler::rotate(UtcTime now) {
         // Only a published backup folder directly under the policy root.
         if (p.parent_path() != root || name.empty() || name.front() == '.' || !fs::is_directory(p, ec))
             return Status::fail("ws.backup.prune", "a backup folder outside the backup location was not removed");
-        fs::remove_all(p, ec);
-        if (ec) return Status::fail("ws.backup.prune", "an old backup could not be removed; it is kept and listed again");
+        // Hide it first with one rename (fails as a whole while a file inside is in use), then delete the hidden copy:
+        // a half-deleted backup is never left looking like a backup with a missing manifest.
+        const fs::path hidden = root / pathFromUtf8(".removing-" + name);
+        fs::rename(p, hidden, ec);
+        if (ec) return Status::fail("ws.backup.prune", "an old backup could not be removed (a file in it is in use); it is kept and listed again");
+        fs::remove_all(hidden, ec);  // leftovers are hidden and retried at the next rotation
         status_.prunedLastRun.push_back(name);
     }
     return refresh(now);

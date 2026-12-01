@@ -263,6 +263,34 @@ int checkUniqueHistoryKept() {
     return 0;
 }
 
+// FR-010: a backup that cannot be removed (a file in it is in use) is kept whole and listed again; the status shows it.
+int checkRemovalFailureKeepsBackup() {
+    Fixture f;
+    CHECK(f.init("prune"));
+    auto sched = BackupScheduler::create(*f.live, f.opener(), f.policy(1));
+    CHECK(sched.ok());
+    auto first = sched->tick(UtcTime{kStart});
+    CHECK(first.ok() && first.value());
+    const fs::path held = fs::path(first.value()->directory) / kBackupDatabaseFile;
+    {
+        std::ifstream open(held, std::ios::binary);  // in use: Windows refuses to rename or delete the folder
+        CHECK(open.good());
+        auto second = sched->tick(UtcTime{kStart + kDay});
+        CHECK(second.ok() && second.value());  // the new backup exists; only the rotation failed
+        CHECK(sched->status().lastFailure && sched->status().lastFailure->code == "ws.backup.prune");
+        CHECK(fs::exists(held) && fs::exists(fs::path(first.value()->directory) / kBackupManifestFile));  // whole
+        CHECK(f.scheduledCount() == 2);
+    }
+    auto third = sched->tick(UtcTime{kStart + 2 * kDay});  // released: the next rotation removes it
+    CHECK(third.ok() && third.value());
+    CHECK(!fs::exists(fs::path(first.value()->directory)) && f.scheduledCount() == 1);
+    CHECK(!sched->status().lastFailure);
+    for (const auto& e : fs::directory_iterator(f.root)) CHECK(e.path().filename().string().rfind(".removing-", 0) != 0);
+    std::error_code ec;
+    fs::remove_all(f.root, ec);
+    return 0;
+}
+
 int checkFailureVisibleAndQuota() {
     Fixture f;
     CHECK(f.init("fail"));
@@ -313,6 +341,7 @@ int main() {
     if (checkPolicyAndPlan()) return 1;
     if (checkSchedulerOverDays()) return 1;
     if (checkUniqueHistoryKept()) return 1;
+    if (checkRemovalFailureKeepsBackup()) return 1;
     if (checkFailureVisibleAndQuota()) return 1;
     std::puts("workspace_backup_schedule_check: OK");
     return 0;
