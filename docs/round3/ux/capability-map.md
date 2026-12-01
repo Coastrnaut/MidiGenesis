@@ -599,6 +599,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `notificationAction` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | The notice's actions, e.g. Retry save (same command as Edit > Retry save) |
 | `notificationDetailsButton` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | Opens View > Panels > Notifications on this notice |
 | `notificationDismiss` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | Marks the notice resolved; kept in the history |
+| `actionCommandPalette` | action | Tools > Command palette... | Global | Both | Ctrl+K or Tools menu | 1 | MG-401 both shells |
+| `commandPalette` | control | Command palette popup | Global | Both | Ctrl+K | 1 | MG-401 every window command; unavailable ones listed with a reason, never run |
+| `commandPaletteQuery` | control | Command palette popup | Global | Both | Ctrl+K, then type | 1 | Names, music terms and menu paths |
+| `commandPaletteResults` | control | Command palette popup | Global | Both | Ctrl+K, arrow keys, Enter | 1 | Rows with menu path, keys and availability |
+| `commandPaletteStatus` | control | Command palette popup | Global | Both | Ctrl+K | 1 | Match count or why a command is unavailable |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

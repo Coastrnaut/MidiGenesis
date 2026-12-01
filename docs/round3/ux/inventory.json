@@ -56,6 +56,7 @@
         "action:actionExtensions",
         "action:actionTranscriptControls",
         "action:actionGenerateExtension",
+        "action:actionCommandPalette",
         "action:actionKeyboardShortcuts"
       ]
     },
@@ -312,6 +313,18 @@
       "mnemonic": "G",
       "shortcut": "",
       "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCommandPalette",
+      "menu": "menu:Tools",
+      "text": "Command palette...",
+      "objectName": "actionCommandPalette",
+      "mnemonic": "P",
+      "shortcut": "Ctrl+K",
+      "shortcut_native": "Ctrl+K",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -5085,6 +5098,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+K",
+      "ids": [
+        "action:actionCommandPalette"
+      ]
+    },
+    {
       "sequence": "Ctrl+N",
       "ids": [
         "action:actionNew"
@@ -5269,7 +5288,7 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 52,
+    "actions": 53,
     "docks": 16,
     "controls": 216,
     "dialogs": 28

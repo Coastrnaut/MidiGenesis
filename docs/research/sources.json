@@ -9720,6 +9720,31 @@
       "informs": [
         "MG-400"
       ]
+    },
+    {
+      "id": "S725",
+      "category": "api-spec",
+      "title": "Windows Terminal Command Palette",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-11-10)",
+      "venue": "Microsoft Learn, Windows Terminal documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/terminal/command-palette",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-401 research)",
+      "claim": "The command palette shows the actions that can be run in the application; it opens with a keyboard shortcut (Ctrl+Shift+P by default) that can be rebound; palette entries come from the application's action and key-binding definitions, can be grouped, and an action can stay bound to a key while hidden from the palette.",
+      "locator": "Invoking the command palette; Nested commands; Hiding a command",
+      "method": "Vendor product documentation.",
+      "limitations": "Describes one product's palette; no usability measurement; it does not discuss showing unavailable commands.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A palette built from the same action objects as the menus and key bindings lists every runnable command and runs it exactly as its menu would, so there is no second command path.",
+      "alternatives": "A separate command list maintained by hand; menu-only discovery.",
+      "test": "core.shell_palette; test_command_palette",
+      "decision": "MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.",
+      "informs": [
+        "MG-401"
+      ]
     }
   ],
   "feature_map": {
@@ -11720,6 +11745,11 @@
     "MG-400": {
       "sources": [
         "S724"
+      ]
+    },
+    "MG-401": {
+      "sources": [
+        "S725"
       ]
     }
   },

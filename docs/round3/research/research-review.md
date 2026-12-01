@@ -308,6 +308,7 @@ them to be non-empty.
 | S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
+| S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
 
 ## URL equivalences
 

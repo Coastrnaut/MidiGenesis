@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "command_palette.h"
 
 #include "midigenesis/export/production_midi.h"
 
@@ -579,6 +580,11 @@ void MainWindow::buildMenus() {
         }
         auto st = generateFromExtension(id);
         statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
+    });
+    // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
+        if (!palette_) palette_ = new CommandPalette(this);
+        palette_->open();
     });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
