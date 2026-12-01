@@ -825,6 +825,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # Host-independent system preferences: builds studio windows and changes the application font.
+    set_tests_properties(test_system_prefs PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # MG-535: starts the studio window and changes the application font (text size).
     set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-536: starts studio windows and changes application-wide widget effects.
@@ -833,6 +835,13 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-538: starts studio windows and installs a Qt translator (application-wide).
     set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-539: activates studio windows and drives the first-song journey with key events only.
+    set_tests_properties(test_first_run_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-540: builds both shells and compares the review document's expected announcements with the live studio.
+    set_tests_properties(test_accessibility_review PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
+    set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
@@ -1017,6 +1026,16 @@ if(Python3_FOUND)
     set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
     add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
     set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-540: owner Narrator and high-contrast walkthrough (scripts, records, limitations; results only when recorded).
+    add_test(NAME governance.accessibility_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py")
+    set_tests_properties(governance.accessibility_review PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review: OK")
+    add_test(NAME governance.accessibility_review_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py" --self-test)
+    set_tests_properties(governance.accessibility_review_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review selftest: all [0-9]+ defects detected")
+    # MG-541: no unsupported accessibility claim in docs, accessibility specs or user-visible studio strings.
+    add_test(NAME governance.accessibility_claims COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py")
+    set_tests_properties(governance.accessibility_claims PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims: OK")
+    add_test(NAME governance.accessibility_claims_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py" --self-test)
+    set_tests_properties(governance.accessibility_claims_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims selftest: all [0-9]+ claims detected")
     # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
     # zero-retention claims) and its negative self-test.
     add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
@@ -1512,3 +1531,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
 
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
+
+# Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
+# size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
+# (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following
+# inject values or call setSystemPrefsModeForTest(Follow) (src/gui/system_prefs.h). Keep this block last.
+get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
+if(_mg_all_tests)
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+endif()

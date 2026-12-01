@@ -22,6 +22,13 @@ mg_apply_flags(shell_simple_check)
 add_test(NAME core.shell_simple COMMAND shell_simple_check)
 set_tests_properties(core.shell_simple PROPERTIES PASS_REGULAR_EXPRESSION "shell_simple_check: OK" TIMEOUT 300)
 
+# MG-539: first-run accessibility (alternative next action, playback unavailable, keyboard guide, first run).
+add_executable(shell_first_run_check core_standalone/shell_first_run_check.cpp)
+target_link_libraries(shell_first_run_check PRIVATE mg_core)
+mg_apply_flags(shell_first_run_check)
+add_test(NAME core.shell_first_run COMMAND shell_first_run_check)
+set_tests_properties(core.shell_first_run PROPERTIES PASS_REGULAR_EXPRESSION "shell_first_run_check: OK" TIMEOUT 300)
+
 # MG-395: workspace layouts (panel catalog, Simple subset of Professional, Professional union = catalog, keys).
 add_executable(shell_layout_check core_standalone/shell_layout_check.cpp)
 target_link_libraries(shell_layout_check PRIVATE mg_core)
