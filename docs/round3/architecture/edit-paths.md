@@ -21,6 +21,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | agent_patch | Assistant proposal over local MCP (song.propose) | src/mcp/song_workspace_tools.cpp | ws::saveCandidate | commit | agent:assistant |
 | approval | Studio approval of a session proposal (origin branch checked, MG-382) | src/workspace/document_bridge.cpp | DocumentBridge::approve | commit | user |
 | approval | Studio acceptance of a stored candidate (origin branch checked, MG-382) | src/workspace/workbench_bridge.cpp | acceptStoredCandidate | commit | user |
+| merge | Selective merge committed by the person (MG-384; conflicts resolved first, MG-385) | src/workspace/document_bridge.cpp | DocumentBridge::merge | commit | user |
 | merge | Merge (shared command change.commit with merge parents) | src/workspace/commands.cpp | mergeParents | commit | bound by host |
 | constraints | Constraint edit (shared command change.commit) | src/workspace/commands.cpp | withConstraints | commit | bound by host |
 | manual_edit | Command-line request (midigenesis_ws command) | src/cli_ws/ws_cli.cpp | executeCommand | commit | user |

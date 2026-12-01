@@ -313,6 +313,7 @@ them to be non-empty.
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity inde... | official page | 2026-12-01 | MG-383 |
+| S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
 
 ## URL equivalences
 
