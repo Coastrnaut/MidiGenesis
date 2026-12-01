@@ -30,6 +30,8 @@ constexpr const char* kLocalStructured = "providers/local/supportsStructuredOutp
 // MG-169/MG-172 amendment: key-file path and selected account (e-mail); never a key.
 constexpr const char* kClaudeKeyFile = "providers/claude/keyFile";
 constexpr const char* kClaudeAccount = "providers/claude/account";
+// MG-486: explicit loopback consent policy ("exempt" | "require"); absent = exempt (MG-171), anything else = require.
+constexpr const char* kLoopbackConsent = "providers/consent/loopback";
 
 bool inRange(int v, int lo, int hi) { return v >= lo && v <= hi; }
 
@@ -71,7 +73,7 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured, kClaudeKeyFile, kClaudeAccount})
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
@@ -151,6 +153,7 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
     p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
     p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
+    if (s.contains(kLoopbackConsent)) p.loopbackConsent = mg::ai::parseLoopbackConsent(s.value(kLoopbackConsent).toString().toStdString());
     return p;
 }
 
@@ -177,6 +180,7 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLocalStructured, lv.supportsStructuredOutput ? "true" : "false");
     s.setValue(kClaudeKeyFile, sanitizeKeyFilePath(p.keyFilePath));
     s.setValue(kClaudeAccount, sanitizeAccountSelection(p.selectedAccount));
+    s.setValue(kLoopbackConsent, QString::fromStdString(mg::ai::loopbackConsentName(p.loopbackConsent)));
     s.sync();
 }
 
@@ -231,7 +235,9 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
     mg::ai::ProviderCapabilities c;
     switch (p.provider) {
         case ProviderChoice::Claude: c = mg::ai::claudeCapabilities(); break;
-        case ProviderChoice::LocalCompatible: c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(p.localEndpoint)); break;
+        case ProviderChoice::LocalCompatible:  // MG-486: requiresConsent follows the explicit loopback policy
+            c = mg::ai::applyConsentPolicy(mg::ai::localCompatibleCapabilities(!hostIsLoopback(p.localEndpoint)), {p.loopbackConsent});
+            break;
         case ProviderChoice::Offline: return mg::ai::offlineCapabilities();
     }
     c.maxOutputTokens = p.limits.maxOutputTokens;
@@ -285,6 +291,7 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.supportsTools = l.supportsTools;
     c.supportsStructuredOutput = l.supportsStructuredOutput;
     c.apiToken = std::move(apiToken);
+    c.consentPolicy.loopback = p.loopbackConsent;  // MG-486
     return c;
 }
 

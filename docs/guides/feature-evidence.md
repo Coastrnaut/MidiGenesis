@@ -342,11 +342,11 @@ Ledger updated 2026-12-01T00:16:53+00:00; current feature MG-301.
 | MG-319 | [Workspace schema](../../specs/319-mg-319-workspace-schema) | pass | `.*` | [MG-313/20261130T232644Z](../../.autonomy/evidence/MG-313/20261130T232644Z/manifest.json) | n/a | - |
 | MG-320 | [Canonical revision envelope](../../specs/320-mg-320-canonical-revision-envelope) | pass | `.*` | [MG-313/20261130T232644Z](../../.autonomy/evidence/MG-313/20261130T232644Z/manifest.json) | n/a | - |
 | MG-321 | [Content-addressed storage](../../specs/321-mg-321-content-addressed-storage) | pass | `.*` | [MG-313/20261130T232644Z](../../.autonomy/evidence/MG-313/20261130T232644Z/manifest.json) | n/a | - |
-| MG-322 | Workspace service API | pending | - | - | n/a | - |
-| MG-323 | SQLite adapter | pending | - | - | n/a | - |
-| MG-324 | Single writer queue | pending | - | - | n/a | - |
-| MG-325 | Per-project locking | pending | - | - | n/a | - |
-| MG-326 | Read models | pending | - | - | n/a | - |
+| MG-322 | [Workspace service API](../../specs/322-mg-322-workspace-service-api) | pending | - | - | n/a | - |
+| MG-323 | [SQLite adapter](../../specs/323-mg-323-sqlite-adapter) | pending | - | - | n/a | - |
+| MG-324 | [Single writer queue](../../specs/324-mg-324-single-writer-queue) | pending | - | - | n/a | - |
+| MG-325 | [Per-project locking](../../specs/325-mg-325-per-project-locking) | pending | - | - | n/a | - |
+| MG-326 | [Read models](../../specs/326-mg-326-read-models) | pending | - | - | n/a | - |
 | MG-327 | Document bridge | pending | - | - | n/a | - |
 | MG-328 | MGL bridge | pending | - | - | n/a | - |
 | MG-329 | Workbench bridge | pending | - | - | n/a | - |
@@ -506,10 +506,10 @@ Ledger updated 2026-12-01T00:16:53+00:00; current feature MG-301.
 | MG-483 | [Provider profile IDs](../../specs/483-mg-483-provider-profile-ids) | pass | `.*` | [MG-313/20261130T232644Z](../../.autonomy/evidence/MG-313/20261130T232644Z/manifest.json) | n/a | - |
 | MG-484 | [Role routing](../../specs/484-mg-484-role-routing) | pass | `.*` | [MG-313/20261130T232644Z](../../.autonomy/evidence/MG-313/20261130T232644Z/manifest.json) | n/a | - |
 | MG-485 | Provider budget ledger | pending | - | - | n/a | - |
-| MG-486 | Consent gate | pending | - | - | n/a | - |
-| MG-487 | Payload inspector | pending | - | - | n/a | - |
-| MG-488 | Context minimization | pending | - | - | n/a | - |
-| MG-489 | Provider response isolation | pending | - | - | n/a | - |
+| MG-486 | [Consent gate](../../specs/486-mg-486-consent-gate) | pending | - | - | n/a | - |
+| MG-487 | [Payload inspector](../../specs/487-mg-487-payload-inspector) | pending | - | - | n/a | - |
+| MG-488 | [Context minimization](../../specs/488-mg-488-context-minimization) | pending | - | - | n/a | - |
+| MG-489 | [Provider response isolation](../../specs/489-mg-489-provider-response-isolation) | pending | - | - | n/a | - |
 | MG-490 | Audit persistence | pending | - | - | n/a | - |
 | MG-491 | Optional encrypted transcripts | pending | - | - | n/a | - |
 | MG-492 | Transcript controls | pending | - | - | n/a | - |

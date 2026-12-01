@@ -8,8 +8,10 @@
 //
 // and the adapter's single guarded transport applies the MG-139/MG-170 endpoint policy. Building a chain performs no
 // I/O and opens no connection. An adapter that requires consent is refused (factory.consent_missing) unless a consent
-// gate (store + request) or an embedded consent check in its configuration is present; loopback local endpoints need
-// none (MG-171). Chains built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
+// gate (store + request) or an embedded consent check in its configuration is present. Whether consent is required is
+// decided by the single MG-486 rule (mg::ai::consentRequired): loopback local endpoints need none under the default
+// "exempt" loopback policy (MG-171) and need it under "require"; status-check entry points get no exemption. Chains
+// built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
 #include <QtGlobal>
 #include <functional>
 #include <memory>
@@ -24,10 +26,12 @@
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/payload.h"
 
 namespace mg::qt {
 
@@ -74,6 +78,12 @@ struct ProviderChainOptions {
     mg::ai::SessionAudit* audit = nullptr;
     bool auditTranscript = false;
     InnerGuard innerGuard;
+    // MG-487: when set, every transmission needs an approval armed from this chain's previewPayload(); the adapter
+    // checks the exact body digest and URL immediately before sending (payload.not_approved / payload.mismatch).
+    std::shared_ptr<PayloadApproval> payloadApproval;
+    // MG-489: response isolation limits for this chain (nullopt -> the defaults). Never disabled: limits out of range
+    // fail the build with isolation.invalid_limits.
+    std::optional<mg::ai::IsolationLimits> isolation;
 };
 
 // What the observer sees for every built chain: no URL, credential, prompt or e-mail.
@@ -82,6 +92,11 @@ struct ChainRecord {
     mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
     std::vector<std::string> layers;  // outermost first
     bool mockAdapter = false;
+    // MG-486: whether the consent rule (adapter capabilities or mg::ai::consentRequired under the configured policy)
+    // requires consent, and what enforces it: "gate" (consent store), "embedded" (configuration check) or "none".
+    bool consentRequired = false;
+    std::string consentSource = "none";
+    bool payloadBound = false;  // MG-487: built with a payload approval
 };
 
 class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
@@ -106,6 +121,9 @@ public:
     const mg::ai::SessionAudit& audit() const { return *audit_; }
     // Last OpenAI-compatible exchange as measured by the adapter; otherwise the wall time of the last send.
     qint64 adapterElapsedMs() const;
+    // MG-487: the exact wire payload this chain would transmit for `req` (same configuration, same privacy policy, same
+    // body builder); no I/O, no credential read.
+    PayloadPreview previewPayload(const mg::ai::StructuredRequest& req) const;
 
 private:
     friend class ProviderFactory;
@@ -122,6 +140,9 @@ private:
     mg::ai::BudgetedProvider* budget_ = nullptr;
     mg::ai::ModelProvider* top_ = nullptr;
     qint64 lastWallMs_ = 0;
+    std::optional<ClaudeConfig> claudeCfg_;  // MG-487: the adapter configuration, for previews
+    std::optional<LlmEndpointConfig> localCfg_;
+    mg::ai::PrivacyPolicy policy_;
 };
 
 class ProviderFactory {
@@ -132,7 +153,7 @@ public:
     // Called once per successfully built chain, under a mutex (build() may run on job threads).
     void setObserver(std::function<void(const ChainRecord&)> o);
     // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
-    // factory.adapter_null, budget.invalid_limits. No I/O; nothing is sent.
+    // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489). No I/O; nothing is sent.
     Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;
 
 private:

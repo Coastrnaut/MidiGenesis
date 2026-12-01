@@ -6,9 +6,13 @@
 #include <QHostAddress>
 #include <QList>
 #include <QString>
+#include <QByteArray>
 #include <QUrl>
 #include <functional>
+#include <optional>
 #include <vector>
+
+#include "midigenesis/ai/provider.h"
 
 class QSettings;
 
@@ -58,6 +62,9 @@ using HostResolver = std::function<QList<QHostAddress>(const QString& host)>;
 // MG-171: answers "has the user affirmatively allowed this destination, provider and model?" (see consent.h).
 // An empty check means no consent: remote providers refuse with consent_required and send nothing.
 using ConsentCheck = std::function<bool()>;
+// MG-487: called by both adapters with the exact body bytes and URL immediately before transmission; a returned
+// failure is returned to the caller and nothing is sent. Empty = no payload binding.
+using PayloadGate = std::function<std::optional<mg::ai::ProviderFailure>(const QByteArray& body, const QString& url)>;
 HostResolver systemHostResolver();               // blocking OS lookup
 bool isNonPublicAddress(const QHostAddress& a);  // loopback, private, CGNAT, link-local, ULA, multicast, unspecified, mapped
 // For an allowed decision whose host is a name: every resolved address must be loopback (loopback names) or

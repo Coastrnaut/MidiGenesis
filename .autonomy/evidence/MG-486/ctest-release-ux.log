@@ -1,0 +1,51 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+      Start 264: ux.inventory_negative
+      Start 290: ux.task_analysis
+      Start 291: ux.task_analysis_negative
+      Start 314: ux.capability_map
+      Start 315: ux.capability_map_negative
+      Start 316: ux.glossary
+      Start 317: ux.glossary_negative
+      Start 318: ux.wireframes
+ 1/14 Test #290: ux.task_analysis .................   Passed    0.37 sec
+      Start 319: ux.wireframes_negative
+ 2/14 Test #314: ux.capability_map ................   Passed    0.39 sec
+      Start 320: design.tokens
+ 3/14 Test #318: ux.wireframes ....................   Passed    0.33 sec
+      Start 321: design.tokens_negative
+ 4/14 Test #316: ux.glossary ......................   Passed    0.45 sec
+      Start 322: ux.trust_language
+ 5/14 Test #264: ux.inventory_negative ............   Passed    0.74 sec
+      Start 323: ux.trust_language_negative
+ 6/14 Test #322: ux.trust_language ................   Passed    0.37 sec
+ 7/14 Test #320: design.tokens ....................   Passed    0.49 sec
+ 8/14 Test #291: ux.task_analysis_negative ........   Passed    4.32 sec
+ 9/14 Test #321: design.tokens_negative ...........   Passed    4.24 sec
+10/14 Test #323: ux.trust_language_negative .......   Passed    4.27 sec
+11/14 Test #317: ux.glossary_negative .............   Passed    4.99 sec
+12/14 Test #319: ux.wireframes_negative ...........   Passed    8.65 sec
+13/14 Test #315: ux.capability_map_negative .......   Passed    9.89 sec
+      Start 265: ux.inventory_drift
+14/14 Test #265: ux.inventory_drift ...............***Failed    1.36 sec
+DRIFT changed dock:dockModels
+DRIFT added control:dockModels/loopbackConsentRequired
+DRIFT changed dialog:ConsentDialog
+DRIFT changed counts
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering
+FAIL: 6 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+
+
+93% tests passed, 1 tests failed out of 14
+
+Total Test time (real) =  11.44 sec
+
+The following tests FAILED:
+	265 - ux.inventory_drift (Failed)
+ctest : Errors while running CTest
+At line:1 char:627
++ ... tor.cpp $s; ctest --preset windows-msvc-release -j 8 -R "^(ux|design) ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
