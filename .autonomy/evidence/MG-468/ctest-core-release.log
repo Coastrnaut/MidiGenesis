@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc-core
+    Start 371: core.agentviz_role_catalog
+    Start 372: core.agentviz_task_cards
+1/2 Test #371: core.agentviz_role_catalog .......   Passed    0.80 sec
+2/2 Test #372: core.agentviz_task_cards .........   Passed    0.16 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.28 sec

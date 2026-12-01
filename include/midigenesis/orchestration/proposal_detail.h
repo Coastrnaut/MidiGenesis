@@ -89,6 +89,8 @@ struct ProposalDetail {
     bool metricsAvailable = false;
     std::vector<MetricRow> metrics;
     std::vector<std::string> audit;  // linked provider audit rows, one line each (no request text)
+    // MG-471: the same linked rows as records (sequence order), so provenance badges reuse this lookup.
+    std::vector<ws::ProviderAuditRecord> auditRecords;
     std::string text() const;        // full readable detail
 };
 // Errors: cand.*, ws.blob.*, ws.service.*, ws.store.*.

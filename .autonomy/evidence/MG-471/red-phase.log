@@ -1,0 +1,56 @@
+﻿MG-471 red phase 2026-12-01T13:39:16.6578449-05:00 source d1a28a6f + uncommitted MG-471 tests; provenance_badges.cpp, provenance_badge_label.cpp are stubs; ProposalDetail::auditRecords declared but not filled
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 430: test_provenance_badge_label
+    Start 781: core.agentviz_provenance_badges
+1/2 Test #430: test_provenance_badge_label .......***Failed    0.10 sec
+
+2/2 Test #781: core.agentviz_provenance_badges ...***Failed  Required regular expression not found. Regex=[agentviz_provenance_badges_check: OK
+]  0.05 sec
+FAIL detail keeps audit records
+FAIL records match the text lines
+FAIL offline -> algorithmic
+FAIL Claude with version
+FAIL Claude text
+FAIL Qwen from the recorded label
+FAIL other local model
+FAIL no row -> unknown provider
+FAIL mock/replay kind
+FAIL mock/replay kind
+FAIL mock/replay kind
+FAIL mock/replay kind
+FAIL replay wording
+FAIL mock wording
+FAIL user -> person
+FAIL system
+FAIL agent version names only its role
+FAIL dated suffix
+FAIL iso date suffix
+FAIL colon suffix
+FAIL at suffix
+FAIL no version
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL cue for each author kind
+FAIL unknown candidate refused
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.28 sec
+
+The following tests FAILED:
+	430 - test_provenance_badge_label (Failed)
+	781 - core.agentviz_provenance_badges (Failed)
+ctest : Errors while running CTest
+At line:1 char:980
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.agentviz_pro ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

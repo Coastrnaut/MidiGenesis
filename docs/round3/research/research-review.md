@@ -418,6 +418,12 @@ them to be non-empty.
 | S831 | Token counting (Claude Platform documentation) | official page | 2026-12-01 | MG-463 |
 | S832 | Confirmation Dialogs Can Prevent User Errors (If Not Overused) | official page | 2026-12-01 | MG-464 |
 | S833 | Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2 | official page | 2026-12-01 | MG-465 |
+| S840 | HAX Toolkit Guideline 1: Make clear what the system can do | official page | 2026-12-01 | MG-467 |
+| S841 | Cards: UI-Component Definition | official page | 2026-12-01 | MG-468 |
+| S842 | HAX Toolkit Guideline 11: Make clear why the system did what it did | official page | 2026-12-01 | MG-468, MG-471 |
+| S843 | Guidelines for progress controls (Windows apps) | official page | 2026-12-01 | MG-469 |
+| S844 | Understanding Success Criterion 2.5.8: Target Size (Minimum) (WCA... | official page | 2026-12-01 | MG-470 |
+| S845 | IPTC Photo Metadata User Guide: Applying Metadata to AI-generated... | official page | 2026-12-01 | MG-471 |
 | S850 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-472 |
 | S851 | Visual Studio Code documentation: Code navigation and editing (Er... | official page | 2026-12-01 | MG-472 |
 | S852 | PROV-O: The PROV Ontology | official page | 2026-12-01 | MG-473 |

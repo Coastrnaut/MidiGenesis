@@ -298,6 +298,7 @@ Result<ProposalDetail> proposalDetail(ws::WorkspaceService& song, std::string_vi
                 if (seen.insert(a.seq).second) linked.push_back(std::move(a));
         }
         std::sort(linked.begin(), linked.end(), [](const ws::ProviderAuditRecord& x, const ws::ProviderAuditRecord& y) { return x.seq < y.seq; });
+        d.auditRecords = linked;  // MG-471: the same rows as records, reused by provenance badges
         for (const auto& a : linked) {
             std::string line = "audit " + std::to_string(a.seq) + ": " + (a.mock ? "mock " : "") + a.providerKind + " via profile " +
                                a.providerProfile + ", model " + a.model + ", outcome " +

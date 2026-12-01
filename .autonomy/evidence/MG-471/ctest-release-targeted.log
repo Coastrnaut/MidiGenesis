@@ -1,0 +1,550 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+      Start 519: governance.round2_audit
+      Start 708: governance.quality_gate_negative
+      Start 546: governance.final_reconcile_negative
+      Start 506: governance.baseline_negative
+      Start 707: governance.quality_gate
+      Start 505: governance.distribution
+      Start 524: governance.round3_migration
+      Start 504: governance.sbom
+      Start 515: governance.threat_model_negative
+      Start 517: governance.protocol_negative
+      Start 512: governance.architecture
+      Start 511: governance.architecture_negative
+      Start 526: governance.research_register
+      Start 525: governance.round3_migration_negative
+      Start 539: governance.evaluation_protocol_negative
+      Start 554: docs.check
+ 1/98 Test #539: governance.evaluation_protocol_negative ....   Passed    6.36 sec
+      Start 509: governance.active_scope
+ 2/98 Test #526: governance.research_register ...............   Passed    7.32 sec
+      Start 545: governance.provider_privacy_negative
+ 3/98 Test #511: governance.architecture_negative ...........   Passed    9.19 sec
+      Start 530: governance.research_backlog_negative
+ 4/98 Test #517: governance.protocol_negative ...............   Passed   12.24 sec
+      Start 542: governance.accessibility_claims
+ 5/98 Test #515: governance.threat_model_negative ...........   Passed   13.33 sec
+      Start 555: docs.check_negative
+ 6/98 Test #545: governance.provider_privacy_negative .......   Passed    7.12 sec
+      Start 337: governance.workspace_fault_oracle
+ 7/98 Test #509: governance.active_scope ....................   Passed    8.76 sec
+      Start 508: governance.active_scope_negative
+ 8/98 Test #530: governance.research_backlog_negative .......   Passed    7.28 sec
+      Start 710: governance.offline_probe_negative
+ 9/98 Test #554: docs.check .................................   Passed   17.77 sec
+      Start 516: governance.threat_model
+10/98 Test #508: governance.active_scope_negative ...........   Passed    3.16 sec
+      Start 547: governance.final_reconcile
+11/98 Test #337: governance.workspace_fault_oracle ..........   Passed    4.23 sec
+      Start 711: governance.evidence_map_negative
+12/98 Test #542: governance.accessibility_claims ............   Passed    7.95 sec
+      Start 353: governance.workspace_sqlite_oracle
+13/98 Test #555: docs.check_negative ........................   Passed    7.01 sec
+      Start 510: governance.ci_evidence
+14/98 Test #353: governance.workspace_sqlite_oracle .........   Passed    0.40 sec
+      Start 513: governance.edit_paths_negative
+15/98 Test #525: governance.round3_migration_negative .......***Failed   21.68 sec
+test_activation_record_differs_from_manifest (__main__.AuditTest.test_activation_record_differs_from_manifest) ... ok
+test_activation_record_not_pending (__main__.AuditTest.test_activation_record_not_pending) ... ok
+test_documented_wording_edit_requires_migration_note (__main__.AuditTest.test_documented_wording_edit_requires_migration_note) ... ok
+test_duplicate_id (__main__.AuditTest.test_duplicate_id) ... ok
+test_lead_annotation_only_is_allowed (__main__.AuditTest.test_lead_annotation_only_is_allowed) ... FAIL
+test_ledger_must_follow_current_manifest (__main__.AuditTest.test_ledger_must_follow_current_manifest) ... ok
+test_live_repository_passes (__main__.AuditTest.test_live_repository_passes) ... FAIL
+test_manifest_header_tampered (__main__.AuditTest.test_manifest_header_tampered) ... ok
+test_mg301_identity_change_fails (__main__.AuditTest.test_mg301_identity_change_fails) ... ok
+test_mg301_progress_is_allowed_and_reported (__main__.AuditTest.test_mg301_progress_is_allowed_and_reported) ... FAIL
+test_missing_id (__main__.AuditTest.test_missing_id) ... ok
+test_out_of_order (__main__.AuditTest.test_out_of_order) ... ok
+test_plan_entry_in_wrong_document (__main__.AuditTest.test_plan_entry_in_wrong_document) ... ok
+test_plan_entry_without_dependency_line (__main__.AuditTest.test_plan_entry_without_dependency_line) ... ok
+test_plan_scope_drift (__main__.AuditTest.test_plan_scope_drift) ... ok
+test_reappended_manifest (__main__.AuditTest.test_reappended_manifest) ... ok
+test_regate_from_unrelated_revision_fails (__main__.AuditTest.test_regate_from_unrelated_revision_fails) ... ok
+test_regate_with_failed_check_fails (__main__.AuditTest.test_regate_with_failed_check_fails) ... ok
+test_round3_predecessor_drift (__main__.AuditTest.test_round3_predecessor_drift) ... ok
+test_round3_progress_passes (__main__.AuditTest.test_round3_progress_passes) ... FAIL
+test_round3_slug_drift (__main__.AuditTest.test_round3_slug_drift) ... ok
+test_state_change_dropping_baseline_evidence_fails (__main__.AuditTest.test_state_change_dropping_baseline_evidence_fails) ... ok
+test_state_change_with_extended_evidence_is_allowed (__main__.AuditTest.test_state_change_with_extended_evidence_is_allowed) ... FAIL
+test_state_change_without_new_evidence_fails (__main__.AuditTest.test_state_change_without_new_evidence_fails) ... ok
+test_status_reset_blocked_to_pending (__main__.AuditTest.test_status_reset_blocked_to_pending) ... ok
+test_status_reset_pass_to_pending (__main__.AuditTest.test_status_reset_pass_to_pending) ... ok
+test_tampered_historical_record (__main__.AuditTest.test_tampered_historical_record) ... ok
+test_tampered_progress_field_without_state_change (__main__.AuditTest.test_tampered_progress_field_without_state_change) ... ok
+test_undocumented_wording_edit_on_other_record_fails (__main__.AuditTest.test_undocumented_wording_edit_on_other_record_fails) ... ok
+test_wording_edit_allowance_is_limited_to_text_fields (__main__.AuditTest.test_wording_edit_allowance_is_limited_to_text_fields) ... ok
+test_cli_ok (__main__.CliTest.test_cli_ok) ... FAIL
+test_cli_tampered_exits_1 (__main__.CliTest.test_cli_tampered_exits_1) ... ok
+test_cli_unknown_revision_exits_2 (__main__.CliTest.test_cli_unknown_revision_exits_2) ... ok
+test_cli_unreadable_input_exits_2 (__main__.CliTest.test_cli_unreadable_input_exits_2) ... ok
+test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (__main__.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not) ... ok
+test_new_non_mock_kinds_present (__main__.Round3LedgerChangesTest.test_new_non_mock_kinds_present) ... ok
+test_owner_review_title_is_cumulative (__main__.Round3LedgerChangesTest.test_owner_review_title_is_cumulative) ... ok
+test_round3_real_gates_match_ledger_records (__main__.Round3LedgerChangesTest.test_round3_real_gates_match_ledger_records) ... ok
+
+======================================================================
+FAIL: test_lead_annotation_only_is_allowed (__main__.AuditTest.test_lead_annotation_only_is_allowed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 140, in test_lead_annotation_only_is_allowed
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 75, in assertPasses
+    self.assertEqual(r.problems, [], "\n".join(r.problems))
+AssertionError: Lists differ: ['MG-123 real_validation: changed without [45 chars]ed)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'MG-123 real_validation: changed without a state change backed by new evidence (tampered)'
+
++ []
+- ['MG-123 real_validation: changed without a state change backed by new '
+-  'evidence (tampered)'] : MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+
+======================================================================
+FAIL: test_live_repository_passes (__main__.AuditTest.test_live_repository_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 86, in test_live_repository_passes
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 75, in assertPasses
+    self.assertEqual(r.problems, [], "\n".join(r.problems))
+AssertionError: Lists differ: ['MG-123 real_validation: changed without [45 chars]ed)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'MG-123 real_validation: changed without a state change backed by new evidence (tampered)'
+
++ []
+- ['MG-123 real_validation: changed without a state change backed by new '
+-  'evidence (tampered)'] : MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+
+======================================================================
+FAIL: test_mg301_progress_is_allowed_and_reported (__main__.AuditTest.test_mg301_progress_is_allowed_and_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 168, in test_mg301_progress_is_allowed_and_reported
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 75, in assertPasses
+    self.assertEqual(r.problems, [], "\n".join(r.problems))
+AssertionError: Lists differ: ['MG-123 real_validation: changed without [45 chars]ed)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'MG-123 real_validation: changed without a state change backed by new evidence (tampered)'
+
++ []
+- ['MG-123 real_validation: changed without a state change backed by new '
+-  'evidence (tampered)'] : MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+
+======================================================================
+FAIL: test_round3_progress_passes (__main__.AuditTest.test_round3_progress_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 247, in test_round3_progress_passes
+    self.assertPasses()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 75, in assertPasses
+    self.assertEqual(r.problems, [], "\n".join(r.problems))
+AssertionError: Lists differ: ['MG-123 real_validation: changed without [45 chars]ed)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'MG-123 real_validation: changed without a state change backed by new evidence (tampered)'
+
++ []
+- ['MG-123 real_validation: changed without a state change backed by new '
+-  'evidence (tampered)'] : MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+
+======================================================================
+FAIL: test_state_change_with_extended_evidence_is_allowed (__main__.AuditTest.test_state_change_with_extended_evidence_is_allowed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 179, in test_state_change_with_extended_evidence_is_allowed
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 75, in assertPasses
+    self.assertEqual(r.problems, [], "\n".join(r.problems))
+AssertionError: Lists differ: ['MG-123 real_validation: changed without [45 chars]ed)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'MG-123 real_validation: changed without a state change backed by new evidence (tampered)'
+
++ []
+- ['MG-123 real_validation: changed without a state change backed by new '
+-  'evidence (tampered)'] : MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+
+======================================================================
+FAIL: test_cli_ok (__main__.CliTest.test_cli_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_round3_migration.py", line 318, in test_cli_ok
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 296 unchanged, 4 allowed, 1 not accepted
+round3: 8 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: skipped
+allowed: MG-142 re-gated pass: newer gate at a1aa918261 descends from a1aa918261, all checks exit 0 (changed: real_validation)
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, real_validation, source_revision, updated_utc)
+allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
+allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+allowed: MG-361 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-362 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-373 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-374 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-375 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+FAIL: MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+round3 migration: FAILED (1 problem)
+
+
+----------------------------------------------------------------------
+Ran 38 tests in 21.285s
+
+FAILED (failures=6)
+
+      Start 361: test_agent_overlay_panel
+16/98 Test #513: governance.edit_paths_negative .............   Passed    1.30 sec
+      Start 541: governance.accessibility_review_negative
+17/98 Test #510: governance.ci_evidence .....................   Passed    1.57 sec
+      Start 507: governance.baseline_integrity
+18/98 Test #507: governance.baseline_integrity ..............***Failed    0.30 sec
+HISTORY MG-123 real_validation
+135/136 historical records unchanged; evidence 1159 checked, 0 missing, 0 mismatched; snapshot comparison ok; 0.16s
+
+      Start 709: governance.offline_probe_selftest
+19/98 Test #361: test_agent_overlay_panel ...................   Passed    0.52 sec
+      Start 518: governance.protocol
+20/98 Test #541: governance.accessibility_review_negative ...   Passed    0.63 sec
+      Start 543: governance.accessibility_claims_negative
+21/98 Test #711: governance.evidence_map_negative ...........   Passed    3.86 sec
+      Start 533: governance.workspace_schema_oracle
+22/98 Test #543: governance.accessibility_claims_negative ...   Passed    0.28 sec
+      Start 441: test_role_catalog_panel
+23/98 Test #547: governance.final_reconcile .................***Failed  Required regular expression not found. Regex=[final reconciliation: (incomplete|complete)
+]  4.66 sec
+plan IDs: 301 (MG-001..MG-301); ledger entries: 301; round-2 spec directories: 165
+states: blocked=2, pass=299
+later records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pass=206, pending=74
+not passed: MG-010 (blocked), MG-135 (blocked)
+evidence: passed=299 checks verified=2157 logs hashed=243 real passes=9 round-1 revisions outside history=15
+blocked: MG-010 - Withdrawn by owner decision.
+blocked: MG-135 - Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation).
+Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.
+history: revision d1a28a6f4e, commits: 674, attribution findings: 0, wording findings: 0
+ERROR [R7] MG-142: mock evidence labelled real: kind 'ci+xsd' is not a real evidence kind
+next actions:
+  1. Lead: fix the 1 integrity error(s) in this report, then re-run `python -I scripts/final_reconcile.py verify`.
+  2. Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.
+  3. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
+  4. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
+  5. Owner: MG-104 real-validation sub-gate 'observed DAW imports' is blocked: No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending
+  6. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+  7. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
+  8. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
+  9. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
+  10. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
+  11. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+  12. Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).
+  13. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+  14. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+  15. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+  16. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical quality; a complete result is not a listening verdict.
+final reconciliation: fail
+
+      Start 534: governance.workspace_envelope_oracle
+24/98 Test #533: governance.workspace_schema_oracle .........   Passed    0.48 sec
+      Start 529: governance.research_backlog
+25/98 Test #518: governance.protocol ........................   Passed    0.85 sec
+      Start 430: test_provenance_badge_label
+26/98 Test #441: test_role_catalog_panel ....................   Passed    0.35 sec
+      Start 781: core.agentviz_provenance_badges
+27/98 Test #430: test_provenance_badge_label ................   Passed    0.09 sec
+      Start 469: test_task_event_strip
+28/98 Test #534: governance.workspace_envelope_oracle .......   Passed    0.32 sec
+29/98 Test #781: core.agentviz_provenance_badges ............   Passed    0.40 sec
+      Start 779: core.agentviz_progress_map
+      Start 535: governance.workspace_access
+30/98 Test #710: governance.offline_probe_negative ..........   Passed    7.18 sec
+      Start 745: core.timeline_hierarchy
+31/98 Test #529: governance.research_backlog ................   Passed    0.75 sec
+32/98 Test #709: governance.offline_probe_selftest ..........   Passed    1.58 sec
+      Start 746: core.timeline_readonly
+      Start 540: governance.accessibility_review
+33/98 Test #779: core.agentviz_progress_map .................   Passed    0.17 sec
+      Start 747: core.timeline_markers
+34/98 Test #746: core.timeline_readonly .....................   Passed    0.08 sec
+      Start 748: core.timeline_lanes
+35/98 Test #469: test_task_event_strip ......................   Passed    0.83 sec
+      Start 523: governance.baseline_report
+36/98 Test #535: governance.workspace_access ................   Passed    0.43 sec
+37/98 Test #540: governance.accessibility_review ............   Passed    0.29 sec
+38/98 Test #747: core.timeline_markers ......................   Passed    0.26 sec
+39/98 Test #516: governance.threat_model ....................   Passed    6.28 sec
+      Start 712: governance.evidence_map
+      Start 426: test_progress_map_panel
+      Start 544: governance.provider_privacy
+      Start 777: core.agentviz_role_catalog
+40/98 Test #748: core.timeline_lanes ........................   Passed    0.32 sec
+41/98 Test #745: core.timeline_hierarchy ....................   Passed    0.54 sec
+      Start 842: docs.artwork
+      Start 749: core.timeline_range
+42/98 Test #523: governance.baseline_report .................***Failed    0.41 sec
+STALE reconciliation report: run `python -I scripts/baseline_check.py report`
+
+43/98 Test #426: test_progress_map_panel ....................   Passed    0.35 sec
+      Start 780: core.agentviz_timeline_events
+      Start 520: governance.owner_review
+44/98 Test #777: core.agentviz_role_catalog .................   Passed    0.36 sec
+45/98 Test #544: governance.provider_privacy ................   Passed    0.37 sec
+46/98 Test #712: governance.evidence_map ....................   Passed    0.48 sec
+      Start 750: core.timeline_navigation
+      Start 778: core.agentviz_task_cards
+      Start 531: governance.workspace_adr
+47/98 Test #842: docs.artwork ...............................   Passed    0.86 sec
+      Start 532: governance.workspace_adr_negative
+48/98 Test #749: core.timeline_range ........................   Passed    0.87 sec
+49/98 Test #780: core.agentviz_timeline_events ..............   Passed    0.72 sec
+50/98 Test #520: governance.owner_review ....................   Passed    0.68 sec
+      Start 442: test_role_task_cards_panel
+      Start 514: governance.edit_paths
+      Start 536: governance.workspace_access_negative
+51/98 Test #778: core.agentviz_task_cards ...................   Passed    0.14 sec
+52/98 Test #531: governance.workspace_adr ...................   Passed    0.13 sec
+      Start 537: governance.workspace_access_negative_sql
+      Start 538: governance.evaluation_protocol
+53/98 Test #532: governance.workspace_adr_negative ..........   Passed    0.10 sec
+      Start 429: test_proposal_detail_panel
+54/98 Test #514: governance.edit_paths ......................   Passed    0.18 sec
+55/98 Test #536: governance.workspace_access_negative .......   Passed    0.17 sec
+56/98 Test #537: governance.workspace_access_negative_sql ...   Passed    0.16 sec
+57/98 Test #538: governance.evaluation_protocol .............   Passed    0.15 sec
+      Start 474: test_timeline_view
+      Start 473: test_timeline_compare_panel
+      Start 796: core.proposal_detail
+      Start 789: core.agent_overlay
+58/98 Test #750: core.timeline_navigation ...................   Passed    0.84 sec
+59/98 Test #429: test_proposal_detail_panel .................   Passed    0.28 sec
+60/98 Test #474: test_timeline_view .........................   Passed    0.21 sec
+61/98 Test #442: test_role_task_cards_panel .................   Passed    0.42 sec
+      Start 790: core.timeline_compare
+      Start 360: test_agent_handoff_panel
+      Start 440: test_result_summary_panel
+      Start 452: test_stage_history_panel
+62/98 Test #796: core.proposal_detail .......................   Passed    0.42 sec
+63/98 Test #473: test_timeline_compare_panel ................   Passed    0.47 sec
+64/98 Test #360: test_agent_handoff_panel ...................   Passed    0.24 sec
+65/98 Test #440: test_result_summary_panel ..................   Passed    0.15 sec
+      Start 493: ux.inventory_negative
+      Start 521: governance.owner_scripts
+      Start 522: governance.owner_scripts_selftest
+      Start 527: ux.task_analysis
+66/98 Test #789: core.agent_overlay .........................   Passed    0.43 sec
+67/98 Test #790: core.timeline_compare ......................   Passed    0.36 sec
+      Start 528: ux.task_analysis_negative
+      Start 562: ux.capability_map
+68/98 Test #452: test_stage_history_panel ...................   Passed    0.17 sec
+      Start 563: ux.capability_map_negative
+69/98 Test #522: governance.owner_scripts_selftest ..........   Passed    0.20 sec
+      Start 564: ux.glossary
+70/98 Test #527: ux.task_analysis ...........................   Passed    0.22 sec
+      Start 565: ux.glossary_negative
+71/98 Test #505: governance.distribution ....................   Passed   26.35 sec
+      Start 566: ux.wireframes
+72/98 Test #493: ux.inventory_negative ......................   Passed    0.42 sec
+      Start 567: ux.wireframes_negative
+73/98 Test #564: ux.glossary ................................   Passed    0.39 sec
+      Start 570: ux.trust_language
+74/98 Test #562: ux.capability_map ..........................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.60 sec
+ERROR orphan progressMapDetail: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapGrid: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapPanel: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapRefresh: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapSession: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapStatus: control in progress_map_panel.cpp has no capability row
+ERROR orphan provenanceBadge: control in provenance_badge_label.cpp has no capability row
+ERROR orphan roleCatalogDetail: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogList: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogPanel: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogRefresh: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogSource: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogStatus: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleTaskCardsPanel: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsList: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRefresh: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRole: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsSession: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsStatus: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskEventStrip: control in task_event_strip.cpp has no capability row
+MG-302 cross-check: 93 inventory names checked from inventory.json
+capability map: 869 mapped, 876 extracted, 20 orphans, 0 stale, 20 defects
+
+      Start 571: ux.trust_language_negative
+75/98 Test #570: ux.trust_language ..........................   Passed    0.34 sec
+      Start 572: ux.usability_baseline_negative
+76/98 Test #566: ux.wireframes ..............................   Passed    0.75 sec
+      Start 799: core.agent_handoff
+77/98 Test #799: core.agent_handoff .........................   Passed    0.09 sec
+      Start 801: core.result_summaries
+78/98 Test #504: governance.sbom ............................   Passed   27.48 sec
+      Start 802: core.stage_history
+79/98 Test #802: core.stage_history .........................   Passed    0.09 sec
+80/98 Test #801: core.result_summaries ......................   Passed    0.49 sec
+81/98 Test #572: ux.usability_baseline_negative .............   Passed    0.81 sec
+82/98 Test #528: ux.task_analysis_negative ..................   Passed    2.56 sec
+83/98 Test #571: ux.trust_language_negative .................   Passed    6.24 sec
+84/98 Test #512: governance.architecture ....................   Passed   33.18 sec
+85/98 Test #565: ux.glossary_negative .......................   Passed    7.04 sec
+86/98 Test #521: governance.owner_scripts ...................   Passed    7.60 sec
+87/98 Test #524: governance.round3_migration ................***Failed  Required regular expression not found. Regex=[round3 migration: OK
+] 33.64 sec
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 296 unchanged, 4 allowed, 1 not accepted
+round3: 8 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check FAILED; ledger validate ok
+allowed: MG-142 re-gated pass: newer gate at a1aa918261 descends from a1aa918261, all checks exit 0 (changed: real_validation)
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, real_validation, source_revision, updated_utc)
+allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
+allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+allowed: MG-361 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-362 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-373 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-374 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-375 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/round3/migration.md)
+FAIL: MG-123 real_validation: changed without a state change backed by new evidence (tampered)
+FAIL: validator baseline_check: exit 1: 135/136 historical records unchanged; evidence 1159 checked, 0 missing, 0 mismatched; snapshot comparison ok; 0.88s
+round3 migration: FAILED (2 problems)
+
+88/98 Test #567: ux.wireframes_negative .....................   Passed    7.51 sec
+89/98 Test #563: ux.capability_map_negative .................***Failed   29.39 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan progressMapDetail: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapGrid: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapPanel: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapRefresh: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapSession: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapStatus: control in progress_map_panel.cpp has no capability row
+ERROR orphan provenanceBadge: control in provenance_badge_label.cpp has no capability row
+ERROR orphan roleCatalogDetail: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogList: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogPanel: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogRefresh: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogSource: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogStatus: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleTaskCardsPanel: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsList: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRefresh: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRole: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsSession: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsStatus: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskEventStrip: control in task_event_strip.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 869 mapped, 876 extracted, 20 orphans, 0 stale, 20 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan progressMapDetail: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapGrid: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapPanel: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapRefresh: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapSession: control in progress_map_panel.cpp has no capability row
+ERROR orphan progressMapStatus: control in progress_map_panel.cpp has no capability row
+ERROR orphan provenanceBadge: control in provenance_badge_label.cpp has no capability row
+ERROR orphan roleCatalogDetail: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogList: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogPanel: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogRefresh: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogSource: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleCatalogStatus: control in role_catalog_panel.cpp has no capability row
+ERROR orphan roleTaskCardsPanel: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsList: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRefresh: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsRole: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsSession: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskCardsStatus: control in role_task_cards_panel.cpp has no capability row
+ERROR orphan taskEventStrip: control in task_event_strip.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 869 mapped, 876 extracted, 20 orphans, 0 stale, 20 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 29.052s
+
+FAILED (failures=2)
+
+90/98 Test #707: governance.quality_gate ....................   Passed   70.42 sec
+91/98 Test #506: governance.baseline_negative ...............***Failed  107.61 sec
+...F........
+======================================================================
+FAIL: test_clean_copy_passes (__main__.BaselineCheckTest.test_clean_copy_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a0a1c2bec0e2554d8\tests\scripts\test_baseline_check.py", line 51, in test_clean_copy_passes
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : HISTORY MG-123 record differs from frozen digest
+EVIDENCE-MISSING docs/guides/owner-validation.md
+135/136 historical records unchanged; evidence 1159 checked, 1 missing, 0 mismatched; snapshot comparison skipped (--no-git); 0.72s
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 107.304s
+
+FAILED (failures=1)
+
+92/98 Test #546: governance.final_reconcile_negative ........   Passed  144.37 sec
+93/98 Test #519: governance.round2_audit ....................   Passed  154.55 sec
+94/98 Test #708: governance.quality_gate_negative ...........   Passed  182.54 sec
+      Start 503: governance.ledger_validator
+95/98 Test #503: governance.ledger_validator ................   Passed    3.43 sec
+      Start 494: ux.inventory_drift
+96/98 Test #494: ux.inventory_drift .........................   Passed   37.33 sec
+      Start 495: ux.usability_baseline
+97/98 Test #495: ux.usability_baseline ......................   Passed   14.45 sec
+      Start 496: ux.studio2_first_song
+98/98 Test #496: ux.studio2_first_song ......................   Passed    2.14 sec
+
+92% tests passed, 8 tests failed out of 98
+
+Total Test time (real) = 239.97 sec
+
+The following tests FAILED:
+	506 - governance.baseline_negative (Failed)
+	507 - governance.baseline_integrity (Failed)
+	523 - governance.baseline_report (Failed)
+	524 - governance.round3_migration (Failed)
+	525 - governance.round3_migration_negative (Failed)
+	547 - governance.final_reconcile (Failed)
+	562 - ux.capability_map (Failed)
+	563 - ux.capability_map_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:434
++ ... TEXITCODE"; ctest --preset windows-msvc-release -R "agentviz|provenan ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
