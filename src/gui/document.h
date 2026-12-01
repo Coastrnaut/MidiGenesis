@@ -1,13 +1,28 @@
 #pragma once
-// Studio document model (MG-107, MG-122): owns the composition, undo history, file path, dirty state and the
-// recovery journal. Widgets observe it through the changed() signal and mutate it through apply().
+// Studio document model (MG-107, MG-122, MG-327): the studio's view of the open song. Widgets observe it through the
+// changed() signal and mutate it through apply().
+// Two modes (migration flag, autocreator.md section 7):
+// - legacy (default): owns the composition, undo history, file path, dirty state and the recovery journal (.mgproj);
+// - attached (MG-327, attachWorkspace): the song workspace is the only authority. comp() is the committed head version
+//   observed through mg::ws::DocumentBridge; every successful gesture is exactly one committed version prepared against
+//   the observed revision token (stale requests refused, locks checked by the workspace service); undo/redo append
+//   versions; .mgproj save/open are export/import of the head, never a second master.
+// approve() is the single path for results prepared elsewhere (composer session, workbench): it names the revision
+// token the result was prepared against and is refused when the song changed since (both modes).
 #include <QObject>
 #include <QString>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+
+namespace mg::ws {
+class DocumentBridge;
+class WorkspaceService;
+struct WorkbenchPreview;
+}
 
 namespace mg::gui {
 
@@ -15,15 +30,16 @@ class StudioDocument : public QObject {
     Q_OBJECT
 public:
     explicit StudioDocument(QObject* parent = nullptr);
-    const Composition& comp() const { return comp_; }
+    ~StudioDocument() override;
+    const Composition& comp() const;
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
     void setComposition(const Composition& c, const QString& label);
-    bool canUndo() const { return history_.canUndo(); }
-    bool canRedo() const { return history_.canRedo(); }
+    bool canUndo() const;
+    bool canRedo() const;
     void undo();
     void redo();
-    bool dirty() const { return dirty_; }
+    bool dirty() const;
     QString path() const { return path_; }
     // Forgets the file path so the next Save asks for a location (New, or material opened from a bundle).
     void detachPath() { path_.clear(); }
@@ -32,7 +48,7 @@ public:
     std::optional<gen::ComposeRequest> composeRequest() const;
     Status save(const QString& path);
     Status load(const QString& path);
-    // Recovery journal (autosave). Cleared on successful save and on clean shutdown.
+    // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
     void setJournalPath(const QString& p) { journalPath_ = p; }
     QString journalPath() const { return journalPath_; }
     Status autosave();
@@ -40,14 +56,63 @@ public:
     Status recover();
     void clearJournal();
 
+    // ---- MG-327 workspace attachment ----
+    // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
+    // branch. When another instance holds the project lock the workspace is opened read-only. Errors: ws.lock.*,
+    // ws.store.*, ws.schema.*, ws.service.*; the document is unchanged on error.
+    Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"));
+    bool attached() const;
+    bool workspaceReadOnly() const;
+    // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
+    QString revisionToken() const;
+    // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
+    // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
+    // token is malformed.
+    bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // Code of the last refusal ("" after a success).
+    QString lastErrorCode() const { return lastErrorCode_; }
+    // The bridge while attached (MG-328..MG-331 reuse it), else null.
+    ws::DocumentBridge* bridge();
+    ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
+
+    // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
+    // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.
+    bool acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error = nullptr);
+    // MG-329/330/331: commits a stored candidate revision (workbench, composer session or assistant) exactly, verified
+    // against `hash`, as the person's approval prepared against `baseToken`. Same refusals as above.
+    bool acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
+                               QString* error = nullptr);
+
+    // ---- MG-328 plan semantics ----
+    struct PlanStatus {
+        QString state;         // none | attached | detached (workspace), legacy (plan text stored with the piece) | ""
+        QString planText;      // accepted (attached), reference (detached) or stored (legacy) plan text
+        QString detachReason;  // detached only
+    };
+    PlanStatus planStatus() const;
+    // Explicit compile of `source` prepared against `baseToken` (attached mode only): one mgl_compile version with the
+    // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
+    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
+    Status saveDraft(const QString& key, const QString& text);
+    std::optional<QString> draft(const QString& key) const;
+
 signals:
     void changed();
 
 private:
+    struct WorkspaceLink;
+    bool fail(const QString& code, const QString& message, QString* error);
+    void ok();
+    bool commitEdit(const Composition& next, const QString& label, QString* error);
+
     Composition comp_;
     UndoHistory history_{200};
     QString path_, journalPath_;
     bool dirty_ = false;
+    std::uint64_t legacySeq_ = 1;
+    QString lastErrorCode_;
+    std::unique_ptr<WorkspaceLink> ws_;
 };
 
 }  // namespace mg::gui

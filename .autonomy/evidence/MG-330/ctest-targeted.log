@@ -1,0 +1,163 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-adf6eb756eeebc91e/build/windows-msvc
+      Start 302: ux.inventory_drift
+ 1/79 Test #302: ux.inventory_drift ...........................   Passed    1.60 sec
+      Start 191: test_orch_iteration
+      Start 196: test_orch_revision
+      Start 188: test_orch_form
+      Start 194: test_orch_orchestrator
+      Start 185: test_orch_counterpoint
+      Start 200: test_orch_transition
+      Start 183: test_orch_context
+      Start 291: test_provider_entrypoints
+      Start 184: test_orch_coordination
+      Start 273: test_composer_session
+      Start 189: test_orch_genre
+      Start 171: test_mgl_robustness
+      Start  21: core.orchestration_standalone
+      Start 288: test_mgl_editor
+      Start 268: test_workspace_sqlite
+      Start 162: test_mgl_decompiler
+ 2/79 Test #162: test_mgl_decompiler ..........................   Passed    0.53 sec
+      Start 159: test_mgl_compiler
+ 3/79 Test #268: test_workspace_sqlite ........................   Passed    0.68 sec
+      Start 160: test_mgl_corpus
+ 4/79 Test #159: test_mgl_compiler ............................   Passed    0.48 sec
+      Start 276: test_document_workspace
+ 5/79 Test #288: test_mgl_editor ..............................   Passed    1.07 sec
+      Start 169: test_mgl_patch
+ 6/79 Test #171: test_mgl_robustness ..........................   Passed    1.14 sec
+      Start 164: test_mgl_format
+ 7/79 Test #160: test_mgl_corpus ..............................   Passed    0.56 sec
+      Start 269: test_workspace_writer
+ 8/79 Test  #21: core.orchestration_standalone ................   Passed    1.31 sec
+      Start 294: test_session_workspace
+ 9/79 Test #169: test_mgl_patch ...............................   Passed    0.44 sec
+      Start 167: test_mgl_motif
+10/79 Test #164: test_mgl_format ..............................   Passed    0.39 sec
+      Start 156: test_mgl_arrangement
+11/79 Test #269: test_workspace_writer ........................   Passed    0.42 sec
+      Start 334: governance.workspace_schema_oracle
+12/79 Test #189: test_orch_genre ..............................   Passed    1.69 sec
+      Start 271: governance.workspace_sqlite_oracle
+13/79 Test #184: test_orch_coordination .......................   Passed    1.72 sec
+      Start 190: test_orch_harmony
+14/79 Test #276: test_document_workspace ......................   Passed    0.68 sec
+      Start 279: test_generator_browser
+15/79 Test #273: test_composer_session ........................   Passed    1.75 sec
+      Start 301: ux.inventory_negative
+16/79 Test #291: test_provider_entrypoints ....................   Passed    1.80 sec
+      Start 524: core.workspace_workbench_bridge_standalone
+17/79 Test #167: test_mgl_motif ...............................   Passed    0.30 sec
+      Start 277: test_evaluation
+18/79 Test #271: governance.workspace_sqlite_oracle ...........   Passed    0.21 sec
+      Start 289: test_mgl_workspace
+19/79 Test #524: core.workspace_workbench_bridge_standalone ...   Passed    0.15 sec
+      Start 168: test_mgl_parser
+20/79 Test #183: test_orch_context ............................   Passed    1.97 sec
+      Start 170: test_mgl_preview
+21/79 Test #334: governance.workspace_schema_oracle ...........   Passed    0.26 sec
+      Start 335: governance.workspace_envelope_oracle
+22/79 Test #156: test_mgl_arrangement .........................   Passed    0.34 sec
+      Start 336: governance.workspace_access
+23/79 Test #301: ux.inventory_negative ........................   Passed    0.26 sec
+      Start  89: test_composer_workbench_core
+24/79 Test #279: test_generator_browser .......................   Passed    0.32 sec
+      Start 337: governance.workspace_access_negative
+25/79 Test #277: test_evaluation ..............................   Passed    0.26 sec
+      Start  23: core.workspace_identity_standalone
+26/79 Test #335: governance.workspace_envelope_oracle .........   Passed    0.15 sec
+      Start  29: core.workspace_read_model_standalone
+27/79 Test  #89: test_composer_workbench_core .................   Passed    0.10 sec
+      Start 333: governance.workspace_adr_negative
+28/79 Test #289: test_mgl_workspace ...........................   Passed    0.24 sec
+      Start 332: governance.workspace_adr
+29/79 Test  #29: core.workspace_read_model_standalone .........   Passed    0.06 sec
+      Start 338: governance.workspace_access_negative_sql
+30/79 Test #168: test_mgl_parser ..............................   Passed    0.25 sec
+      Start 161: test_mgl_coverage
+31/79 Test #337: governance.workspace_access_negative .........   Passed    0.13 sec
+      Start 192: test_orch_lead_composer
+32/79 Test #336: governance.workspace_access ..................   Passed    0.19 sec
+      Start  27: core.workspace_service_standalone
+33/79 Test #170: test_mgl_preview .............................   Passed    0.26 sec
+      Start 264: test_studio_prefs
+34/79 Test  #27: core.workspace_service_standalone ............   Passed    0.02 sec
+      Start 165: test_mgl_harmony
+35/79 Test #333: governance.workspace_adr_negative ............   Passed    0.12 sec
+      Start 175: test_mgl_transaction
+36/79 Test #294: test_session_workspace .......................   Passed    0.92 sec
+      Start 182: test_orch_bass
+37/79 Test #264: test_studio_prefs ............................   Passed    0.06 sec
+      Start  24: core.workspace_schema_standalone
+38/79 Test  #23: core.workspace_identity_standalone ...........   Passed    0.17 sec
+      Start 166: test_mgl_lexer
+39/79 Test #338: governance.workspace_access_negative_sql .....   Passed    0.11 sec
+40/79 Test #332: governance.workspace_adr .....................   Passed    0.12 sec
+      Start 163: test_mgl_editor_support
+      Start 298: test_workbench_workspace
+41/79 Test  #24: core.workspace_schema_standalone .............   Passed    0.03 sec
+      Start 522: core.workspace_document_bridge_standalone
+42/79 Test #161: test_mgl_coverage ............................   Passed    0.13 sec
+      Start 172: test_mgl_schema
+43/79 Test #163: test_mgl_editor_support ......................   Passed    0.03 sec
+      Start  25: core.workspace_envelope_standalone
+44/79 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.02 sec
+      Start 197: test_orch_rhythm
+45/79 Test #522: core.workspace_document_bridge_standalone ....   Passed    0.04 sec
+      Start  26: core.workspace_blob_standalone
+46/79 Test #165: test_mgl_harmony .............................   Passed    0.15 sec
+      Start 173: test_mgl_semantic
+47/79 Test #190: test_orch_harmony ............................   Passed    0.64 sec
+      Start 195: test_orch_percussion
+48/79 Test  #26: core.workspace_blob_standalone ...............   Passed    0.04 sec
+      Start 198: test_orch_state
+49/79 Test #172: test_mgl_schema ..............................   Passed    0.08 sec
+      Start 523: core.workspace_plan_bridge_standalone
+50/79 Test #523: core.workspace_plan_bridge_standalone ........   Passed    0.04 sec
+      Start 158: test_mgl_cli
+51/79 Test #175: test_mgl_transaction .........................   Passed    0.18 sec
+      Start 157: test_mgl_ast
+52/79 Test #192: test_orch_lead_composer ......................   Passed    0.27 sec
+      Start 174: test_mgl_time
+53/79 Test #158: test_mgl_cli .................................   Passed    0.04 sec
+      Start 193: test_orch_melody
+54/79 Test #182: test_orch_bass ...............................   Passed    0.22 sec
+      Start 187: test_orch_expression
+55/79 Test #157: test_mgl_ast .................................   Passed    0.05 sec
+      Start 199: test_orch_theorist
+56/79 Test #193: test_orch_melody .............................   Passed    0.04 sec
+      Start 201: test_orchestration_textures
+57/79 Test #174: test_mgl_time ................................   Passed    0.06 sec
+      Start 186: test_orch_critic
+58/79 Test #166: test_mgl_lexer ...............................   Passed    0.24 sec
+      Start 525: core.workspace_session_record_standalone
+59/79 Test #173: test_mgl_semantic ............................   Passed    0.16 sec
+60/79 Test #185: test_orch_counterpoint .......................   Passed    2.57 sec
+61/79 Test #197: test_orch_rhythm .............................   Passed    0.20 sec
+62/79 Test #525: core.workspace_session_record_standalone .....   Passed    0.02 sec
+63/79 Test #199: test_orch_theorist ...........................   Passed    0.07 sec
+64/79 Test #200: test_orch_transition .........................   Passed    2.60 sec
+65/79 Test #198: test_orch_state ..............................   Passed    0.19 sec
+66/79 Test #186: test_orch_critic .............................   Passed    0.08 sec
+67/79 Test #195: test_orch_percussion .........................   Passed    0.24 sec
+68/79 Test #187: test_orch_expression .........................   Passed    0.14 sec
+69/79 Test #201: test_orchestration_textures ..................   Passed    0.13 sec
+70/79 Test #298: test_workbench_workspace .....................   Passed    0.35 sec
+71/79 Test #194: test_orch_orchestrator .......................   Passed    2.84 sec
+72/79 Test #188: test_orch_form ...............................   Passed    2.99 sec
+73/79 Test #196: test_orch_revision ...........................   Passed    3.90 sec
+74/79 Test #191: test_orch_iteration ..........................   Passed   14.67 sec
+      Start 296: test_studio
+75/79 Test #296: test_studio ..................................   Passed    2.19 sec
+      Start  28: core.workspace_writer_standalone
+76/79 Test  #28: core.workspace_writer_standalone .............   Passed    1.38 sec
+      Start 274: test_composer_workbench
+77/79 Test #274: test_composer_workbench ......................   Passed    0.49 sec
+      Start 281: test_instrument_preview
+78/79 Test #281: test_instrument_preview ......................   Passed    0.47 sec
+      Start 270: test_workspace_lock
+79/79 Test #270: test_workspace_lock ..........................   Passed    0.30 sec
+
+100% tests passed out of 79
+
+Total Test time (real) =  21.14 sec

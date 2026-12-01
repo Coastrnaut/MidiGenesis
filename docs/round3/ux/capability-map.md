@@ -189,6 +189,8 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks |
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
+| `mglSaveDraft` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: saves the editor text as a workspace draft, never the accepted plan |
 | `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglEditor` | control | MGL plan dock content | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 |  |
 | `mglFormat` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
