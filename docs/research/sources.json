@@ -3760,7 +3760,8 @@
       "alternatives": "Apply WCAG literally to the desktop app (CSS and web page terms do not map).",
       "test": "Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).",
       "informs": [
-        "MG-308"
+        "MG-308",
+        "MG-531"
       ]
     },
     {
@@ -8504,6 +8505,56 @@
       "informs": [
         "MG-446"
       ]
+    },
+    {
+      "id": "S690",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+      "year": "2024",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.",
+      "method": "Normative guidance read for the requirement and its exceptions; no conformance claim made.",
+      "locator": "Success Criterion text with Note 1 (path-dependent exception); Intent section",
+      "claim": "All functionality should be operable through a keyboard interface without requiring specific timings for individual keystrokes; the keyboard should be able to perform the same or comparable actions as the pointer, except where the function depends on the path of the pointer's movement rather than its end points.",
+      "limitations": "Web guidance applied to a desktop application as a design target (WCAG2ICT, S336, informs the transfer); passing the automated parity test is not a conformance claim and not a usability result.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-531: every pointer gesture of the arrangement timeline (marker, lane header, Ctrl+click, bar click, Shift+click, overview, wheel, Ctrl+wheel, tooltip) has keys that reach the same end state; none of the gestures is path-dependent, so none is exempt.",
+      "design_hypothesis": "Comparing the end state reached by pointer and by keys on two views of the same song proves the 'same actions' acceptance better than a list of keys.",
+      "alternatives": "A key reference only (rejected: does not show equivalence); a separate accessible list view instead of keys in the timeline (rejected: two places to keep consistent).",
+      "test": "tests/gui/test_accessible_arrangement.cpp (pointer vs key end states); tests/core_standalone/accessible_arrangement_check.cpp (parity table)",
+      "informs": [
+        "MG-531"
+      ]
+    },
+    {
+      "id": "S691",
+      "category": "accessibility",
+      "title": "WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard interaction)",
+      "authors": "W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force)",
+      "year": "2024",
+      "venue": "W3C WAI, ARIA Authoring Practices Guide",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-531 research); data grid keyboard interaction read.",
+      "method": "Interaction pattern read; keys adapted to a desktop custom-painted widget.",
+      "locator": "Data Grids For Presenting Tabular Information: Keyboard Interaction For Data Grids; Keyboard Interaction - Setting Focus and Navigating Inside Cells",
+      "claim": "In a grid, arrow keys move focus one cell in their direction and stop at the edges, Home/End and Page Up/Down move further, Shift plus an arrow extends the selection by one cell, and the grid is a single stop in the tab sequence.",
+      "limitations": "A web pattern for ARIA grids, not a Windows desktop standard; MidiGenesis uses it as a convention for a custom-painted Qt widget and does not expose an ARIA grid role.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-531: in the arrangement timeline Left/Right move between sections and Up/Down between lanes (both stop at the edges), Shift+Left/Right extend the bar range by one bar, Ctrl+arrows add lanes or move a bar cursor, Enter/Space activate, and Tab leaves the widget; the agent overlay grid uses the native table keys.",
+      "design_hypothesis": "Following a widely used grid convention lets keyboard users predict the timeline keys without a manual.",
+      "alternatives": "One focusable widget per cell (rejected: per-item widgets are excluded for the timeline and do not scale to large songs).",
+      "test": "tests/gui/test_accessible_arrangement.cpp (edges clamp, Tab leaves the view, panel keyboard selection equals click)",
+      "informs": [
+        "MG-531"
+      ]
     }
   ],
   "feature_map": {
@@ -10328,6 +10379,13 @@
       "sources": [
         "S085",
         "S624"
+      ]
+    },
+    "MG-531": {
+      "sources": [
+        "S690",
+        "S691",
+        "S336"
       ]
     }
   },

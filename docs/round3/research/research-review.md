@@ -59,7 +59,7 @@ them to be non-empty.
 | S331 | Evaluating Human-AI Interaction via Usability, User Experience and ... | full text | 2026-11-30 | MG-307 |
 | S332 | Expressive Communication: Evaluating Developments in Generative Mod... | full text | 2026-11-30 | MG-307 |
 | S335 | Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation... | full text | 2026-11-30 | MG-308 |
-| S336 | Guidance on Applying WCAG 2 to Non-Web Information and Communicatio... | official page | 2026-11-30 | MG-308 |
+| S336 | Guidance on Applying WCAG 2 to Non-Web Information and Communicatio... | official page | 2026-11-30 | MG-308, MG-531 |
 | S337 | Qt 6 documentation: Accessibility for QWidget Applications | official page | 2026-11-30 | MG-308 |
 | S338 | Qt 6 documentation: Accessibility (overview) | official page | 2026-11-30 | MG-308 |
 | S339 | Qt 6 documentation: QStyleHints (colorScheme, accessibility) and QA... | official page | 2026-11-30 | MG-308 |
@@ -259,6 +259,8 @@ them to be non-empty.
 | S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
 | S623 | Considerations for Visualizing Comparison | official page | 2026-11-30 | MG-445 |
 | S624 | PROV-DM: The PROV Data Model | official page | 2026-11-30 | MG-446 |
+| S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
+| S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard inter... | official page | 2026-12-01 | MG-531 |
 
 ## URL equivalences
 
