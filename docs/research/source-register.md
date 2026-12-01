@@ -5224,6 +5224,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.
 - Informs: MG-457
 
+**S821** Maria Rosala (Nielsen Norman Group) (2020). *User Control and Freedom (Usability Heuristic #3)*. nngroup.com article (published 2020-11-29). No DOI; <https://www.nngroup.com/articles/user-control-and-freedom/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-459 research))
+
+- Claim (Article body (clear exits; cancellation; undo and redo; do not trap users)): Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.
+- Method: Practitioner guidance (usability heuristic with examples).
+- Limitations / opposing findings: General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.
+- Alternatives: Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).
+- Test: tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).
+- Decision: MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.
+- Informs: MG-459
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5390,6 +5402,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-457 | S820 (reused: S326, S327, S398, S622) |
 | MG-458 | (reused: S310, S311, S680) |
+| MG-459 | S821 (reused: S310, S398, S622) |
 
 ## Excluded candidates (not counted)
 
