@@ -45,6 +45,112 @@ GUIDES = {
     },
 }
 
+# ---- MG-576: privacy and security guide (threat model alignment, retention promises) ----
+REGISTER = "docs/security/threat-register.json"
+THREAT_HEADER = ["Threat", "What could go wrong", "Tests"]
+REQUIRED_OLD_THREATS = ("T09", "T10", "T11", "T25")
+ROUND3_FIRST_THREAT = 26
+RETENTION_PROMISES = ("permanently deleted", "permanently erased", "completely erased", "cannot be recovered",
+                      "no copies remain", "no copy remains", "gone forever", "securely erased", "erased everywhere",
+                      "deleted everywhere")
+RETENTION_QUALIFIERS = ("not", "can remain", "may remain", "cannot reach")
+
+
+def _section_table(lines, heading):
+    """(header, rows) of the first table under `heading`; header None when the section or table is missing."""
+    start = next((i for i, ln in enumerate(lines) if ln.strip() == heading), None)
+    if start is None:
+        return None, []
+    header, rows = None, []
+    for i in range(start + 1, len(lines)):
+        if lines[i].startswith("## "):
+            break
+        s = lines[i].strip()
+        if s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if header is None:
+                header = cells
+            elif not all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+                rows.append((i + 1, cells))
+    return header, rows
+
+
+def threat_rule(text, repo):
+    findings = []
+    try:
+        reg = json.loads(repo.text(REGISTER) or "")
+    except ValueError:
+        return [(0, "threat", f"{REGISTER} unreadable")]
+    tests_of = {}
+    for t in reg.get("threats", []):
+        tests_of[t["id"]] = {x for m in t.get("mitigations", []) for x in m.get("tests", [])}
+    header, rows = _section_table(text.splitlines(), "## Threat model alignment")
+    if header != THREAT_HEADER:
+        return [(0, "threat", f"threat table header {header} != {THREAT_HEADER}")]
+    seen = set()
+    for ln, cells in rows:
+        if len(cells) != 3:
+            findings.append((ln, "threat", "threat row needs 3 cells"))
+            continue
+        tid = cells[0].strip("` ")
+        seen.add(tid)
+        if tid not in tests_of:
+            findings.append((ln, "threat", f"{tid} is not in {REGISTER}"))
+            continue
+        cited = TICK_RE.findall(cells[2])
+        if not cited:
+            findings.append((ln, "threat", f"{tid} cites no test"))
+        for test in cited:
+            if test not in tests_of[tid]:
+                findings.append((ln, "threat", f"{test} is not a register test of {tid}"))
+    required = set(REQUIRED_OLD_THREATS) | {t for t in tests_of if re.fullmatch(r"T\d+", t) and int(t[1:]) >= ROUND3_FIRST_THREAT}
+    for tid in sorted(required - seen):
+        findings.append((0, "threat", f"register threat {tid} has no row in the threat table"))
+    return findings
+
+
+def retention_rule(text, repo):
+    findings = []
+    for i, ln in enumerate(text.splitlines(), 1):
+        low = ln.lower()
+        for p in RETENTION_PROMISES:
+            if p in low and not any(re.search(r"\b" + re.escape(q) + r"\b", low) for q in RETENTION_QUALIFIERS):
+                findings.append((i, "retention", f"retention promise '{p}' without a qualifier"))
+    return findings
+
+
+def _drop_threat_row(text, tid):
+    return "\n".join(ln for ln in text.splitlines() if not ln.startswith(f"| {tid} |")) + "\n"
+
+
+def _replace_threat_cell(text, tid, col, new):
+    out = []
+    for ln in text.splitlines():
+        if ln.startswith(f"| {tid} |"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            cells[col] = new
+            ln = "| " + " | ".join(cells) + " |"
+        out.append(ln)
+    return "\n".join(out) + "\n"
+
+
+GUIDES["privacy-security"] = {
+    "path": "docs/guides/privacy-security.md",
+    "sections": ["## Provider data flow", "## What is sent and what is not", "## Transcripts and retention",
+                 "## Archives, backups and exports", "## Credentials", "## Audit records", "## Threat model alignment",
+                 "## Limitations", "## Related documents", "## Source facts"],
+    "min_facts": 30,
+    "required_codes": ["privacy.raw_media", "payload.mismatch", "response.injection", "response.unexpected_tool",
+                       "consent.revoked", "net.offline"],
+    "extra": [threat_rule, retention_rule],
+    "mutations": [
+        ("threat", lambda t: t.replace("| T26 |", "| T99 |", 1)),
+        ("threat", lambda t: _replace_threat_cell(t, "T27", 2, "`core.not_a_register_test_mg576`")),
+        ("threat", lambda t: _drop_threat_row(t, "T28")),
+        ("retention", lambda t: t + "\nDeleted transcripts are permanently deleted.\n"),
+    ],
+}
+
 FACT_HEADER = ["Claim", "File", "Symbol", "Test", "Code"]
 PATH_PREFIXES = ("src/", "include/", "tests/", "scripts/", "docs/", "specs/", ".autonomy/")
 SRC_SUFFIXES = {".cpp", ".h", ".hpp", ".cc", ".cxx", ".inl"}
