@@ -15,3 +15,11 @@ if(Python3_EXECUTABLE)
              COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/timeline_readonly_check.py" "${PROJECT_SOURCE_DIR}")
     set_tests_properties(core.timeline_readonly PROPERTIES PASS_REGULAR_EXPRESSION "timeline readonly: OK" TIMEOUT 60)
 endif()
+
+# MG-433: section markers - exact microsecond times (tick-by-tick oracle), kind table, every-pixel click oracle,
+# draw list geometry shared with hit testing. The Qt view test (tests/gui/test_timeline_view.cpp) uses the same model.
+add_executable(timeline_markers_check core_standalone/timeline_markers_check.cpp)
+target_link_libraries(timeline_markers_check PRIVATE mg_core)
+mg_apply_flags(timeline_markers_check)
+add_test(NAME core.timeline_markers COMMAND timeline_markers_check)
+set_tests_properties(core.timeline_markers PROPERTIES PASS_REGULAR_EXPRESSION "timeline_markers_check: OK" TIMEOUT 300)

@@ -1,0 +1,61 @@
+#pragma once
+// Arrangement timeline view (MG-433..MG-436): a raster QWidget that shows the Qt-free timeline read model
+// (include/midigenesis/timeline) through the MG-407 draw-list path (paintDrawList). It never edits the song: it
+// rebuilds its read model from the StudioDocument snapshot on every change and reports user intent through signals.
+// Optional advanced view; the existing studio TimelineWidget and layout are unchanged.
+#include <QWidget>
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/viewport.h"
+#include "midigenesis/timeline/hierarchy.h"
+#include "midigenesis/timeline/markers.h"
+#include "midigenesis/timeline/render.h"
+
+namespace mg::gui {
+
+class StudioDocument;
+
+class ArrangementTimelineView : public QWidget {
+    Q_OBJECT
+public:
+    explicit ArrangementTimelineView(StudioDocument* doc, QWidget* parent = nullptr);
+
+    const mg::tl::Timeline* timeline() const { return timeline_.get(); }
+    const std::vector<mg::tl::SectionMarker>& markers() const { return markers_; }
+    const mg::tl::TimelineLayout& layout() const { return layout_; }
+    const mg::roll::Viewport& viewport() const { return vp_; }
+    void setViewport(const mg::roll::Viewport& vp);
+    std::optional<std::size_t> focusedMarker() const { return focused_; }
+    mg::roll::DrawList currentDrawList() const;  // what the next paint executes
+    QString statusText() const;                   // description of the focused marker, or a model status
+    QSize sizeHint() const override { return {900, 220}; }
+
+signals:
+    void sectionActivated(int section, qint64 begin, qint64 end);
+
+protected:
+    void paintEvent(QPaintEvent*) override;
+    void resizeEvent(QResizeEvent*) override;
+    void mousePressEvent(QMouseEvent*) override;
+    void keyPressEvent(QKeyEvent*) override;
+    bool event(QEvent*) override;
+
+private:
+    void rebuild();
+    void focusMarker(std::optional<std::size_t> m, bool emitSignal);
+    void updateAccessibility();
+
+    StudioDocument* doc_;
+    std::unique_ptr<mg::tl::Timeline> timeline_;
+    std::vector<mg::tl::SectionMarker> markers_;
+    QString modelError_;
+    mg::tl::TimelineLayout layout_;
+    mg::roll::Viewport vp_;
+    mg::tl::TimelineTheme theme_;
+    std::optional<std::size_t> focused_;
+};
+
+}  // namespace mg::gui
