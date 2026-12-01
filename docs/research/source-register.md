@@ -5380,6 +5380,76 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 plan editing source (MG-452)
+
+**S810** Page Laubheimer, Nielsen Norman Group (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-452 research))
+
+- Claim (Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions): Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.
+- Method: Practitioner usability guidance from a research consultancy; no new study reported.
+- Limitations / opposing findings: General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.
+- Alternatives: Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).
+- Test: tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)
+- Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
+- Informs: MG-452
+
+### Round 3 region instruction source (MG-453)
+
+**S811** Ableton AG (2024 (living manual, version 12)). *Ableton Live 12 Reference Manual: MIDI Tools*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/midi-tools/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-453 research))
+
+- Claim (11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools): Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.
+- Method: Vendor documentation read for interaction conventions; no product testing.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.
+- Provenance / licence: Ableton documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.
+- Alternatives: Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).
+- Test: tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp
+- Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
+- Informs: MG-453
+
+### Round 3 approval inbox source (MG-454)
+
+**S812** GitHub, Inc. (2026 (living documentation)). *Reviewing proposed changes in a pull request (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-454 research))
+
+- Claim (About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review): Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.
+- Method: Vendor documentation of a code review workflow; no usability study.
+- Limitations / opposing findings: Software code review, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.
+- Alternatives: Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).
+- Test: tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp
+- Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
+- Informs: MG-454
+
+### Round 3 proposal detail source (MG-455)
+
+**S813** Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman (2023). *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS 2023 (arXiv:2305.04388). No DOI; <https://arxiv.org/abs/2305.04388>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research))
+
+- Claim (Abstract): Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.
+- Method: Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).
+- Limitations / opposing findings: Older models and specific biasing setups; read at abstract level only; says nothing about music.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.
+- Alternatives: Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).
+- Test: tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp
+- Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
+- Informs: MG-455
+
+### Round 3 inline correction source (MG-456)
+
+**S814** Luc Moreau, Paolo Missier (editors), W3C (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-456 research))
+
+- Claim (Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)): A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.
+- Method: Standards document (provenance data model).
+- Limitations / opposing findings: A generic provenance model; it prescribes no storage format or music semantics.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.
+- Alternatives: Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).
+- Test: tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp
+- Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
+- Informs: MG-456
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5554,6 +5624,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-355 | S774, S454 |
 | MG-356 | S459 |
 | MG-406 | S768, S769 |
+| MG-452 | S810 (reused: S310, S680) |
+| MG-453 | S811 (reused: S560) |
+| MG-454 | S812 (reused: S310) |
+| MG-455 | S813 (reused: S310) |
+| MG-456 | S814 (reused: S811) |
 
 ## Excluded candidates (not counted)
 

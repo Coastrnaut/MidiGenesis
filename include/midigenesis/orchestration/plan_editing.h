@@ -1,0 +1,182 @@
+#pragma once
+// Plan editing (MG-452). Contract: specs/452-mg-452-plan-editing/contracts/plan-editing.md.
+// Before any song session or task exists, the person edits a plan draft: the structured musical brief (prompt, genre,
+// mood, key, tempo, metre, target duration, instruments, constraints), the ordered song sections (label, length in bars)
+// and which kinds of work run song-wide and per section. Validation reports every problem as a field diagnostic;
+// the preview derives - without storing anything - the section bar ranges, the duration estimate and exactly the MG-358
+// task graph a session would receive (the default song plan filtered by the enabled kinds, remaining tasks inheriting
+// the prerequisites of removed ones transitively). Plans are durable in the workspace store as an append-only history:
+// canonical drafts in content-addressed brief blobs plus plan.revision / plan.decision events whose subject is the
+// workspace id (no schema migration). Only the person saves (stale-checked against the head revision inside the write
+// transaction), rejects, creates alternatives or starts a plan; starting creates one MG-359 session with the previewed
+// graph. Nothing here sends, queues or dispatches provider work. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kPlanDraftSchema = "mg.plan.draft/1";
+inline constexpr const char* kPlanEventSchema = "mg.plan.event/1";
+inline constexpr const char* kPlanRevisionEvent = "plan.revision";
+inline constexpr const char* kPlanDecisionEvent = "plan.decision";
+inline constexpr std::size_t kMaxPlanNameBytes = 64;
+inline constexpr std::size_t kMaxPlanFieldBytes = 64;      // genre, mood, key
+inline constexpr std::size_t kMaxPlanListItems = 32;       // instruments, constraints
+inline constexpr std::size_t kMaxPlanConstraintBytes = 500;
+inline constexpr std::size_t kMaxPlanRationaleBytes = 2000;
+inline constexpr int kMinPlanTempo = 20;
+inline constexpr int kMaxPlanTempo = 300;
+inline constexpr int kMaxPlanTargetSeconds = 3600;
+inline constexpr double kPlanDurationWarnRatio = 0.25;
+inline constexpr std::size_t kMaxPlanEventsScanned = 100000;
+
+struct PlanBrief {
+    std::string prompt;  // <= kMaxBriefBytes
+    std::string genre, mood, key;
+    int tempoBpm = 120;
+    int meterNumerator = 4, meterDenominator = 4;
+    int targetSeconds = 0;  // 0 = unspecified
+    std::vector<std::string> instruments;
+    std::vector<std::string> constraints;
+    bool operator==(const PlanBrief&) const = default;
+};
+
+struct PlanSection {
+    std::string label;
+    int bars = 4;
+    bool operator==(const PlanSection&) const = default;
+};
+
+struct PlanDraft {
+    std::string name = "Plan";
+    PlanBrief brief;
+    std::vector<PlanSection> sections;
+    std::vector<TaskKind> songKinds;     // subset of form, harmony, motif, review (stored in that order)
+    std::vector<TaskKind> sectionKinds;  // subset of bass, rhythm, orchestration, expression
+    bool operator==(const PlanDraft&) const = default;
+};
+// intro 4 / verse 8 / chorus 8, 120 BPM 4/4, every kind enabled, empty prompt.
+PlanDraft defaultPlanDraft();
+bool isSongKind(TaskKind k);  // form, harmony, motif, review
+
+enum class PlanSeverity { Error, Warning };
+struct PlanDiagnostic {
+    std::string code;   // plan.<field>
+    std::string field;  // e.g. "brief.tempoBpm", "sections[2].label"
+    std::string message;
+    PlanSeverity severity = PlanSeverity::Error;
+    bool operator==(const PlanDiagnostic&) const = default;
+};
+std::vector<PlanDiagnostic> validatePlanDraft(const PlanDraft& draft);
+bool hasPlanErrors(const std::vector<PlanDiagnostic>& diagnostics);
+// Only text-shape problems (lengths, control characters, list sizes); a draft may be saved while musically incomplete.
+std::vector<PlanDiagnostic> planTextProblems(const PlanDraft& draft);
+
+struct PlanRange {
+    std::string label;
+    int fromBar = 1, toBar = 1;
+};
+struct PlanPreview {
+    bool valid = false;
+    std::vector<PlanDiagnostic> diagnostics;
+    std::vector<PlanRange> ranges;
+    int totalBars = 0;
+    double estimatedSeconds = 0.0;  // estimate from the plan, not a measurement of music
+    TaskGraph graph;                // empty when invalid
+    std::string text;               // plain-language description
+};
+PlanPreview previewPlan(const PlanDraft& draft);
+// The graph a start would create. Error orch.plan.invalid (first error in the message).
+Result<TaskGraph> planGraphFor(const PlanDraft& draft);
+// Estimated seconds = bars x numerator x 4 / denominator x 60 / tempo.
+double estimatePlanSeconds(int totalBars, int tempoBpm, int numerator, int denominator);
+// The brief text a started session stores (prompt plus the structured fields, one per line).
+std::string planBriefText(const PlanDraft& draft);
+
+Json planDraftToJson(const PlanDraft& draft);
+Result<PlanDraft> planDraftFromJson(const Json& j);  // orch.plan.record
+std::string planDraftHash(const PlanDraft& draft);   // content hash (brief kind) of the canonical bytes
+
+enum class PlanStatus { Draft, Rejected, Started, Damaged };
+std::string_view planStatusName(PlanStatus s);  // draft | rejected | started | damaged
+
+struct PlanRevisionInfo {
+    int number = 1;
+    std::string hash;
+    std::optional<std::string> parent;
+    std::string name;
+    ws::EventId event;
+    ws::UtcTime at;
+};
+struct PlanDecisionInfo {
+    std::string choice;  // reject | start
+    std::string revisionHash;
+    std::string rationale;
+    std::optional<ws::SessionId> session;
+    ws::EventId event;
+    ws::UtcTime at;
+};
+struct PlanRecord {
+    std::string id;  // event id of the first revision
+    std::string name;
+    PlanStatus status = PlanStatus::Draft;
+    std::string headHash;
+    std::vector<PlanRevisionInfo> revisions;  // oldest first
+    std::vector<PlanDecisionInfo> decisions;  // oldest first
+    std::optional<std::string> sourcePlan, sourceHash;  // alternatives only
+    std::optional<ws::SessionId> session;              // started only
+    std::string damage;                                // damaged only
+};
+struct LoadedPlan {
+    PlanRecord record;
+    PlanDraft draft;  // head revision, hash verified
+};
+struct PlanStart {
+    PlanRecord record;
+    SessionView session;
+};
+
+class PlanEditor {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    // The service (and its store) must outlive the editor.
+    explicit PlanEditor(ws::WorkspaceService& song, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    // New plan when `plan` is empty (then `expectedHead` must be empty). Errors: orch.plan.not_permitted,
+    // orch.plan.invalid_text, orch.plan.unknown, orch.plan.stale, orch.plan.started, orch.plan.damaged,
+    // ws.service.read_only, ws.store.*.
+    Result<PlanRecord> save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor);
+    // Errors: orch.plan.not_permitted, orch.plan.rationale, orch.plan.unknown, orch.plan.stale, orch.plan.started,
+    // orch.plan.rejected (already rejected), ws.service.read_only, ws.store.*.
+    Result<PlanRecord> reject(std::string_view plan, std::string_view expectedHead, std::string rationale, const TaskActor& actor);
+    // A new plan whose first revision is the head content of `plan` under `name`, linked to its source.
+    Result<PlanRecord> createAlternative(std::string_view plan, std::string name, const TaskActor& actor);
+    Result<std::vector<PlanRecord>> list();
+    // Errors: orch.plan.unknown, orch.plan.damaged.
+    Result<LoadedPlan> load(std::string_view plan);
+    // Errors: orch.plan.not_permitted, orch.plan.unknown, orch.plan.stale, orch.plan.started, orch.plan.rejected,
+    // orch.plan.invalid, orch.plan.damaged, SessionService::create errors, orch.plan.start_record (the session was
+    // created but the decision could not be recorded; the message names the session).
+    Result<PlanStart> start(std::string_view plan, std::string_view expectedHead, DurableSessionConfig config, SessionService& sessions,
+                            const TaskActor& actor);
+
+private:
+    ws::UtcTime now() const;
+    ws::WorkspaceService* song_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+}  // namespace mg::orch
