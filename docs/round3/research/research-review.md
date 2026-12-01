@@ -210,6 +210,7 @@ them to be non-empty.
 | S593 | Distributed Link Tracking and Object Identifiers | official page | 2026-11-30 | MG-334 |
 | S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
 | S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
+| S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
 
 ## URL equivalences
 

@@ -630,6 +630,10 @@ if(Python3_FOUND)
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
+    # MG-336: every edit path is listed and ends in the workspace service (inventory checked against the tree).
+    add_test(NAME governance.edit_paths_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_edit_paths_check.py")
+    add_test(NAME governance.edit_paths COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/edit_paths_check.py")
+    set_tests_properties(governance.edit_paths PROPERTIES PASS_REGULAR_EXPRESSION "edit_paths_check: OK")
     # MG-144: threat register traceability, generated threat model and tool-surface policy
     add_test(NAME governance.threat_model_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_threat_check.py")
     add_test(NAME governance.threat_model COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/threat_check.py")
