@@ -11835,6 +11835,131 @@
       "informs": [
         "MG-496"
       ]
+    },
+    {
+      "id": "S810",
+      "category": "hci",
+      "title": "Preventing User Errors: Avoiding Conscious Mistakes",
+      "authors": "Page Laubheimer, Nielsen Norman Group",
+      "year": "2015",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-mistakes/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-452 research)",
+      "claim": "Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.",
+      "locator": "Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions",
+      "method": "Practitioner usability guidance from a research consultancy; no new study reported.",
+      "limitations": "General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.",
+      "alternatives": "Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).",
+      "test": "tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)",
+      "decision": "MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.",
+      "informs": [
+        "MG-452"
+      ]
+    },
+    {
+      "id": "S811",
+      "category": "daw-practice",
+      "title": "Ableton Live 12 Reference Manual: MIDI Tools",
+      "authors": "Ableton AG",
+      "year": "2024 (living manual, version 12)",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-453 research)",
+      "claim": "Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.",
+      "locator": "11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "limitations": "Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.",
+      "provenance_license": "Ableton documentation paraphrased; no text, artwork or UI copied.",
+      "design_hypothesis": "A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.",
+      "alternatives": "Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).",
+      "test": "tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp",
+      "decision": "MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.",
+      "informs": [
+        "MG-453"
+      ]
+    },
+    {
+      "id": "S812",
+      "category": "hci",
+      "title": "Reviewing proposed changes in a pull request (GitHub Docs)",
+      "authors": "GitHub, Inc.",
+      "year": "2026 (living documentation)",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-454 research)",
+      "claim": "Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.",
+      "locator": "About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review",
+      "method": "Vendor documentation of a code review workflow; no usability study.",
+      "limitations": "Software code review, not music; describes one platform's conventions.",
+      "provenance_license": "GitHub documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.",
+      "alternatives": "Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).",
+      "test": "tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp",
+      "decision": "MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.",
+      "informs": [
+        "MG-454"
+      ]
+    },
+    {
+      "id": "S813",
+      "category": "hci",
+      "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+      "authors": "Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman",
+      "year": "2023",
+      "venue": "NeurIPS 2023 (arXiv:2305.04388)",
+      "doi": "none",
+      "url": "https://arxiv.org/abs/2305.04388",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research)",
+      "claim": "Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.",
+      "locator": "Abstract",
+      "method": "Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).",
+      "limitations": "Older models and specific biasing setups; read at abstract level only; says nothing about music.",
+      "provenance_license": "Abstract paraphrased; nothing copied.",
+      "design_hypothesis": "Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.",
+      "alternatives": "Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).",
+      "test": "tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp",
+      "decision": "MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.",
+      "informs": [
+        "MG-455"
+      ]
+    },
+    {
+      "id": "S814",
+      "category": "format-spec",
+      "title": "PROV-DM: The PROV Data Model",
+      "authors": "Luc Moreau, Paolo Missier (editors), W3C",
+      "year": "2013",
+      "venue": "W3C Recommendation",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-456 research)",
+      "claim": "A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.",
+      "locator": "Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)",
+      "method": "Standards document (provenance data model).",
+      "limitations": "A generic provenance model; it prescribes no storage format or music semantics.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.",
+      "alternatives": "Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).",
+      "test": "tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp",
+      "decision": "MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.",
+      "informs": [
+        "MG-456"
+      ]
     }
   ],
   "feature_map": {
@@ -14162,6 +14287,31 @@
       "sources": [
         "S768",
         "S769"
+      ]
+    },
+    "MG-452": {
+      "sources": [
+        "S810"
+      ]
+    },
+    "MG-453": {
+      "sources": [
+        "S811"
+      ]
+    },
+    "MG-454": {
+      "sources": [
+        "S812"
+      ]
+    },
+    "MG-455": {
+      "sources": [
+        "S813"
+      ]
+    },
+    "MG-456": {
+      "sources": [
+        "S814"
       ]
     }
   },

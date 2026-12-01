@@ -1,0 +1,17 @@
+8c2a738ed0130b83e7096b095bbfe8b51b9185e5
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 358: test_approval_inbox_panel
+    Start 738: core.approval_inbox
+1/2 Test #358: test_approval_inbox_panel ........***Failed    0.26 sec
+
+2/2 Test #738: core.approval_inbox ..............Exit code 0xc0000409***Exception:   4.49 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   4.81 sec
+
+The following tests FAILED:
+	358 - test_approval_inbox_panel (Failed)
+	738 - core.approval_inbox (Exit code 0xc0000409)
+Errors while running CTest
