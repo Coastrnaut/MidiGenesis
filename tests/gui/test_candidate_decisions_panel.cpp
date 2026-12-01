@@ -3,6 +3,7 @@
 // under the suggested name, main's token is unchanged, the origin is shown and a second panel over the same store reads
 // the candidate as kept.
 #include <QLineEdit>
+#include <QPushButton>
 #include <QTreeWidget>
 #include <QtTest>
 
@@ -82,6 +83,42 @@ private slots:
         CandidateDecisionsPanel again(s);  // durable: a new panel reads the candidate as kept
         QVERIFY(again.rowTexts().front().contains("kept as 1 alternative"));
         QCOMPARE(again.alternativeName(), QStringLiteral("bass_specialist alternative 2"));
+    }
+
+    // MG-508: choose Bass bars 1-2 (no candidate change there): the preview is unsafe and Accept part stays disabled;
+    // bars 3-3 preview safely (Alt+P) and Alt+A accepts exactly the previewed version through the person's bridge.
+    void acceptPartByKeyboard() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "part").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        QVERIFY(person.edit(song(), "seed").ok());
+        (void)storeOne(s, 43);
+        CandidateDecisionsPanel panel(s);
+        panel.setPersonBridge([&person] { return &person; });
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QVERIFY(namingDefects(&panel).isEmpty());
+        auto* accept = panel.findChild<QPushButton*>("candidateDecisionsAccept");
+        QVERIFY(accept && !accept->isEnabled());
+        QVERIFY(panel.setTrackChecked("Bass", true));
+        panel.setBars(1, 2);
+        panel.findChild<QTreeWidget*>("candidateDecisionsList")->setFocus();
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_P, Qt::AltModifier);
+        QVERIFY2(!panel.previewSafe() && panel.detailText().contains("Not safe"), qPrintable(panel.detailText()));
+        QVERIFY(!accept->isEnabled());
+        const std::string before = s.snapshot("main")->token.str();
+        panel.setBars(3, 3);
+        QVERIFY(!accept->isEnabled());  // a changed selection invalidates the preview
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_P, Qt::AltModifier);
+        QVERIFY2(panel.previewSafe(), qPrintable(panel.detailText()));
+        QCOMPARE(s.snapshot("main")->token.str(), before);  // preview writes nothing
+        QVERIFY(accept->isEnabled());
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_A, Qt::AltModifier);
+        QVERIFY2(panel.statusText().contains("Part accepted"), qPrintable(panel.statusText()));
+        QVERIFY(s.snapshot("main")->token.str() != before);
+        QCOMPARE(static_cast<int>(s.snapshot("main")->envelope.score.tracks.front().notes.size()), 9);
     }
 };
 

@@ -3,7 +3,12 @@
 
 #include <utility>
 
+#include <QCheckBox>
 #include <QFormLayout>
+#include <QGroupBox>
+#include <QListWidget>
+#include <QSignalBlocker>
+#include <QSpinBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -44,14 +49,47 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     name_->setAccessibleName(tr("Name of the new alternative"));
     form->addRow(tr("Alternative &name"), name_);
     root->addLayout(form);
+    // MG-508: part of the candidate (tracks and bars).
+    auto* part = new QGroupBox(tr("Accept part of the candidate"), this);
+    auto* partForm = new QFormLayout(part);
+    tracks_ = new QListWidget(part);
+    tracks_->setObjectName("candidateDecisionsTracks");
+    tracks_->setAccessibleName(tr("Tracks to take from the candidate (none checked means every track)"));
+    tracks_->setMaximumHeight(110);
+    partForm->addRow(tr("&Tracks"), tracks_);
+    fromBar_ = new QSpinBox(part);
+    fromBar_->setObjectName("candidateDecisionsFromBar");
+    fromBar_->setAccessibleName(tr("First bar to take (0 means the whole song)"));
+    fromBar_->setRange(0, 9999);
+    partForm->addRow(tr("&From bar"), fromBar_);
+    toBar_ = new QSpinBox(part);
+    toBar_->setObjectName("candidateDecisionsToBar");
+    toBar_->setAccessibleName(tr("Last bar to take (0 means the whole song)"));
+    toBar_->setRange(0, 9999);
+    partForm->addRow(tr("T&o bar"), toBar_);
+    chords_ = new QCheckBox(tr("Also take &chord changes in these bars"), part);
+    chords_->setObjectName("candidateDecisionsChords");
+    chords_->setAccessibleName(tr("Also take chord changes in these bars"));
+    partForm->addRow(chords_);
+    sections_ = new QCheckBox(tr("Also take s&ection changes in these bars"), part);
+    sections_->setObjectName("candidateDecisionsSections");
+    sections_->setAccessibleName(tr("Also take section changes in these bars"));
+    partForm->addRow(sections_);
+    root->addWidget(part);
     auto* buttons = new QHBoxLayout();
     keep_ = new QPushButton(tr("Keep as alternative (Alt+K)"), this);
     keep_->setObjectName("candidateDecisionsKeep");
     keep_->setAccessibleName(tr("Keep the selected candidate as a named alternative; the song is not changed"));
+    previewButton_ = new QPushButton(tr("Preview part (Alt+P)"), this);
+    previewButton_->setObjectName("candidateDecisionsPreview");
+    previewButton_->setAccessibleName(tr("Preview the exact result of taking the chosen tracks and bars; nothing is saved"));
+    accept_ = new QPushButton(tr("Accept part (Alt+A)"), this);
+    accept_->setObjectName("candidateDecisionsAccept");
+    accept_->setAccessibleName(tr("Accept exactly the previewed part into the active branch"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("candidateDecisionsRefresh");
     refresh_->setAccessibleName(tr("Read the saved candidates again"));
-    for (auto* b : {keep_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {keep_, previewButton_, accept_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     detail_ = new QPlainTextEdit(this);
@@ -68,6 +106,8 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
 
     // Explicit panel shortcuts (as in the approval inbox): they never clash with the main menu access keys.
     const std::pair<QPushButton*, QKeySequence> keys[] = {{keep_, QKeySequence(Qt::ALT | Qt::Key_K)},
+                                                          {previewButton_, QKeySequence(Qt::ALT | Qt::Key_P)},
+                                                          {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -76,7 +116,19 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
     connect(keep_, &QPushButton::clicked, this, [this] { keepSelected(); });
+    connect(previewButton_, &QPushButton::clicked, this, [this] { previewSelected(); });
+    connect(accept_, &QPushButton::clicked, this, [this] { acceptPreviewed(); });
     connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
+    // Any change of the selection invalidates the preview (accept only what was previewed).
+    auto invalidate = [this] {
+        preview_.reset();
+        updateButtons();
+    };
+    connect(tracks_, &QListWidget::itemChanged, this, invalidate);
+    connect(fromBar_, &QSpinBox::valueChanged, this, invalidate);
+    connect(toBar_, &QSpinBox::valueChanged, this, invalidate);
+    connect(chords_, &QCheckBox::toggled, this, invalidate);
+    connect(sections_, &QCheckBox::toggled, this, invalidate);
     connect(list_, &QTreeWidget::currentItemChanged, this, [this] { onSelectionChanged(); });
     exposeLabelTextTree(this);
     refresh();
@@ -137,7 +189,91 @@ void CandidateDecisionsPanel::onSelectionChanged() {
     } else {
         name_->clear();
     }
+    preview_.reset();
+    fillTracks();
     updateButtons();
+}
+
+void CandidateDecisionsPanel::fillTracks() {
+    const QSignalBlocker block(tracks_);
+    tracks_->clear();
+    const auto* c = selected();
+    if (!c) return;
+    auto snap = song_->snapshotAt(c->revision.str());
+    if (!snap.ok()) return;
+    for (const auto& t : snap->envelope.score.tracks) {
+        auto* it = new QListWidgetItem(q(t.name), tracks_);
+        it->setFlags(it->flags() | Qt::ItemIsUserCheckable);
+        it->setCheckState(Qt::Unchecked);
+        it->setData(Qt::UserRole, QVariant::fromValue<qulonglong>(t.id));
+        it->setData(Qt::AccessibleTextRole, tr("Track %1").arg(q(t.name)));
+    }
+}
+
+void CandidateDecisionsPanel::setPersonBridge(std::function<ws::DocumentBridge*()> bridge) {
+    bridge_ = std::move(bridge);
+    updateButtons();
+}
+
+bool CandidateDecisionsPanel::setTrackChecked(const QString& trackName, bool checked) {
+    for (int i = 0; i < tracks_->count(); ++i)
+        if (tracks_->item(i)->text() == trackName) {
+            tracks_->item(i)->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+            return true;
+        }
+    return false;
+}
+
+void CandidateDecisionsPanel::setBars(int from, int to) {
+    fromBar_->setValue(from);
+    toBar_->setValue(to);
+}
+
+void CandidateDecisionsPanel::setIncludeChords(bool on) { chords_->setChecked(on); }
+
+bool CandidateDecisionsPanel::previewSelected() {
+    const auto* c = selected();
+    if (!c) return false;
+    orch::AcceptanceSelection sel;
+    for (int i = 0; i < tracks_->count(); ++i)
+        if (tracks_->item(i)->checkState() == Qt::Checked)
+            sel.tracks.push_back(static_cast<StableId>(tracks_->item(i)->data(Qt::UserRole).toULongLong()));
+    sel.fromBar = fromBar_->value();
+    sel.toBar = toBar_->value();
+    sel.chords = chords_->isChecked();
+    sel.sections = sections_->isChecked();
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    const std::string target = person ? person->branchId().str() : std::string("main");
+    auto p = orch::previewSelection(*song_, target, c->revision.str(), c->hash, sel);
+    if (!p.ok()) {
+        preview_.reset();
+        status_->setText(tr("No preview (%1): %2").arg(q(p.error().code), q(p.error().message)));
+        updateButtons();
+        return false;
+    }
+    preview_ = std::move(p).take();
+    detail_->setPlainText(q(preview_->summary()));
+    status_->setText(preview_->safe() ? tr("Preview ready: nothing has been saved. Accept part (Alt+A) to take exactly this.")
+                                      : tr("This part cannot be accepted safely; see the problems in the details."));
+    updateButtons();
+    return true;
+}
+
+bool CandidateDecisionsPanel::acceptPreviewed() {
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    if (!preview_ || !person) return false;
+    auto r = orch::acceptSelection(*person, *preview_, preview_->previewHash, "accept part of candidate");
+    if (!r.ok()) {
+        status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    detail_->setPlainText(tr("Accepted part of candidate %1 as version %2 (content %3). The candidate itself is unchanged.")
+                              .arg(q(preview_->staged.candidate.str()), q(r->revision.str()), q(preview_->previewHash)));
+    preview_.reset();
+    status_->setText(tr("Part accepted as a new version; the rest of the candidate is still available."));
+    updateButtons();
+    emit workspaceChanged();
+    return true;
 }
 
 bool CandidateDecisionsPanel::keepSelected() {
@@ -177,6 +313,8 @@ QString CandidateDecisionsPanel::statusText() const { return status_->text(); }
 void CandidateDecisionsPanel::updateButtons() {
     const bool any = selected() != nullptr;
     keep_->setEnabled(any && !song_->readOnly());
+    previewButton_->setEnabled(any);
+    accept_->setEnabled(any && !song_->readOnly() && bridge_ && preview_ && preview_->safe());
 }
 
 }  // namespace mg::gui

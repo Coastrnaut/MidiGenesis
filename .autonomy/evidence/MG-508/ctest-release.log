@@ -1,0 +1,33 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc
+      Start 554: ux.capability_map_negative
+      Start 504: governance.edit_paths_negative
+      Start 553: ux.capability_map
+      Start 484: ux.inventory_negative
+      Start 505: governance.edit_paths
+      Start 366: test_candidate_decisions_panel
+      Start 768: core.candidate_branch_promotion_standalone
+      Start 763: core.workspace_candidate_promotion_standalone
+      Start 743: core.workspace_document_bridge_standalone
+      Start 759: core.workspace_selective_merge_standalone
+      Start 760: core.workspace_merge_conflicts_standalone
+      Start 769: core.selective_acceptance_standalone
+ 1/14 Test #366: test_candidate_decisions_panel ..................   Passed    0.73 sec
+ 2/14 Test #505: governance.edit_paths ...........................   Passed    0.79 sec
+ 3/14 Test #768: core.candidate_branch_promotion_standalone ......   Passed    0.63 sec
+ 4/14 Test #484: ux.inventory_negative ...........................   Passed    0.80 sec
+ 5/14 Test #763: core.workspace_candidate_promotion_standalone ...   Passed    0.52 sec
+ 6/14 Test #553: ux.capability_map ...............................   Passed    0.81 sec
+ 7/14 Test #743: core.workspace_document_bridge_standalone .......   Passed    0.43 sec
+ 8/14 Test #759: core.workspace_selective_merge_standalone .......   Passed    0.31 sec
+ 9/14 Test #769: core.selective_acceptance_standalone ............   Passed    0.05 sec
+10/14 Test #760: core.workspace_merge_conflicts_standalone .......   Passed    0.30 sec
+11/14 Test #504: governance.edit_paths_negative ..................   Passed    1.15 sec
+12/14 Test #554: ux.capability_map_negative ......................   Passed   31.19 sec
+      Start 485: ux.inventory_drift
+13/14 Test #485: ux.inventory_drift ..............................   Passed    3.87 sec
+      Start 455: test_studio_promotion
+14/14 Test #455: test_studio_promotion ...........................   Passed    1.10 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  36.40 sec

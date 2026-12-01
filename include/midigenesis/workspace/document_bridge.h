@@ -61,6 +61,16 @@ public:
     Result<CommitResult> promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
                                  const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin = std::nullopt);
 
+    // MG-508: the person's acceptance of PART of a candidate (a previewed selection): kind approval, ONE parent (the candidate
+    // is not a merge parent, so its other changes stay mergeable), an approve decision whose rationale names the candidate
+    // version, its content hash and `selection` (bars, tracks, preview hash), the candidate's provider label; prepared
+    // against `baseToken`; `origin` is the branch the preview was made for (MG-382). Errors: ws.bridge.branch,
+    // ws.bridge.token, ws.bridge.noop, ws.service.*.
+    Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
+                                       const std::string& candidateHash, const std::string& selection, std::string label,
+                                       const std::optional<BranchId>& origin = std::nullopt,
+                                       const std::optional<ProviderRef>& provider = std::nullopt);
+
     // MG-386: appends a version equal to `target` (a verified snapshot of any retained version) as the person, kind
     // restore with the target recorded and a restore decision, prepared against this bridge's observed head.
     Result<CommitResult> restoreTo(const Snapshot& target, std::string label);

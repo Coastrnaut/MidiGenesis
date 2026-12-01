@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc-core
+    Start 375: core.workspace_candidate_promotion_standalone
+    Start 380: core.candidate_branch_promotion_standalone
+    Start 355: core.workspace_document_bridge_standalone
+    Start 356: core.workspace_plan_bridge_standalone
+    Start 357: core.workspace_workbench_bridge_standalone
+    Start 371: core.workspace_selective_merge_standalone
+    Start 381: core.selective_acceptance_standalone
+1/7 Test #375: core.workspace_candidate_promotion_standalone ...   Passed    1.82 sec
+2/7 Test #380: core.candidate_branch_promotion_standalone ......   Passed    1.60 sec
+3/7 Test #355: core.workspace_document_bridge_standalone .......   Passed    1.30 sec
+4/7 Test #356: core.workspace_plan_bridge_standalone ...........   Passed    1.11 sec
+5/7 Test #357: core.workspace_workbench_bridge_standalone ......   Passed    0.92 sec
+6/7 Test #371: core.workspace_selective_merge_standalone .......   Passed    0.77 sec
+7/7 Test #381: core.selective_acceptance_standalone ............   Passed    0.45 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   2.46 sec
