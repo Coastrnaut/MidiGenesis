@@ -25,6 +25,10 @@
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
         "action:actionExportAssistant",
+        "action:actionBackupNow",
+        "action:actionBackupNamed",
+        "action:actionRestoreBackup",
+        "action:actionBackupStatus",
         "action:actionQuit"
       ]
     },
@@ -35,7 +39,11 @@
       "actions": [
         "action:actionUndo",
         "action:actionRedo",
-        "action:actionRetrySave"
+        "action:actionRetrySave",
+        "action:actionSaveRecoveryCopy",
+        "action:actionSwitchBranch",
+        "action:actionRestoreVersion",
+        "action:actionMergeFromBranch"
       ]
     },
     {
@@ -79,6 +87,20 @@
       ]
     },
     {
+      "id": "menu:View/Text size",
+      "title": "View/Text size",
+      "mnemonic": "Z",
+      "actions": [
+        "action:actionTextSizeFollowSystem",
+        "action:actionTextSize100",
+        "action:actionTextSize125",
+        "action:actionTextSize150",
+        "action:actionTextSize175",
+        "action:actionTextSize200",
+        "action:actionTextSize225"
+      ]
+    },
+    {
       "id": "menu:View/Panels",
       "title": "View/Panels",
       "mnemonic": "P",
@@ -107,6 +129,7 @@
         "action:actionThemeDark",
         "action:actionThemeHighContrast",
         "action:actionReducedMotion",
+        "action:actionFollowPlayhead",
         "action:actionInstrumentPreview",
         "action:actionInstrumentBrowser",
         "action:actionTrackMixer",
@@ -121,6 +144,7 @@
       "title": "Help",
       "mnemonic": "H",
       "actions": [
+        "action:actionKeyboardReference",
         "action:actionAbout"
       ]
     }
@@ -199,6 +223,54 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionBackupNow",
+      "menu": "menu:File",
+      "text": "Back Up Now",
+      "objectName": "actionBackupNow",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write a verified copy of the song's whole history to its backup folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupNamed",
+      "menu": "menu:File",
+      "text": "Create Named Backup...",
+      "objectName": "actionBackupNamed",
+      "mnemonic": "C",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Keep a named backup that is never removed automatically",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRestoreBackup",
+      "menu": "menu:File",
+      "text": "Restore Backup as New Workspace...",
+      "objectName": "actionRestoreBackup",
+      "mnemonic": "R",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Check a backup completely and restore it into a new song workspace folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupStatus",
+      "menu": "menu:File",
+      "text": "Backup Status...",
+      "objectName": "actionBackupStatus",
+      "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionQuit",
       "menu": "menu:File",
       "text": "Quit",
@@ -240,6 +312,54 @@
       "text": "Retry save",
       "objectName": "actionRetrySave",
       "mnemonic": "V",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSaveRecoveryCopy",
+      "menu": "menu:Edit",
+      "text": "Save Recovery Copy...",
+      "objectName": "actionSaveRecoveryCopy",
+      "mnemonic": "Y",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write the music shown now to a new project file in another folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSwitchBranch",
+      "menu": "menu:Edit",
+      "text": "Switch branch...",
+      "objectName": "actionSwitchBranch",
+      "mnemonic": "B",
+      "shortcut": "Ctrl+Alt+B",
+      "shortcut_native": "Ctrl+Alt+B",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRestoreVersion",
+      "menu": "menu:Edit",
+      "text": "Restore version...",
+      "objectName": "actionRestoreVersion",
+      "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMergeFromBranch",
+      "menu": "menu:Edit",
+      "text": "Merge from branch...",
+      "objectName": "actionMergeFromBranch",
+      "mnemonic": "M",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -535,6 +655,102 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionFollowPlayhead",
+      "menu": "menu:View",
+      "text": "Follow playhead",
+      "objectName": "actionFollowPlayhead",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSizeFollowSystem",
+      "menu": "menu:View/Text size",
+      "text": "Follow Windows text size (100 %)",
+      "objectName": "actionTextSizeFollowSystem",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize100",
+      "menu": "menu:View/Text size",
+      "text": "1 100 %",
+      "objectName": "actionTextSize100",
+      "mnemonic": "1",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize125",
+      "menu": "menu:View/Text size",
+      "text": "2 125 %",
+      "objectName": "actionTextSize125",
+      "mnemonic": "2",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize150",
+      "menu": "menu:View/Text size",
+      "text": "3 150 %",
+      "objectName": "actionTextSize150",
+      "mnemonic": "3",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize175",
+      "menu": "menu:View/Text size",
+      "text": "4 175 %",
+      "objectName": "actionTextSize175",
+      "mnemonic": "4",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize200",
+      "menu": "menu:View/Text size",
+      "text": "5 200 %",
+      "objectName": "actionTextSize200",
+      "mnemonic": "5",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize225",
+      "menu": "menu:View/Text size",
+      "text": "6 225 %",
+      "objectName": "actionTextSize225",
+      "mnemonic": "6",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionInstrumentPreview",
       "menu": "menu:View",
       "text": "Instrument preview",
@@ -761,6 +977,18 @@
       "checkable": false,
       "status_tip": "",
       "shows_dock": "dock:dockLibrary"
+    },
+    {
+      "id": "action:actionKeyboardReference",
+      "menu": "menu:Help",
+      "text": "Keyboard reference",
+      "objectName": "actionKeyboardReference",
+      "mnemonic": "K",
+      "shortcut": "F1",
+      "shortcut_native": "F1",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
     },
     {
       "id": "action:actionAbout",
@@ -1319,7 +1547,7 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": [
-        "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+        "control:CompositionWizard/wizardPrompt",
         "control:CompositionWizard/QComboBox:Genre",
         "control:CompositionWizard/QComboBox:Key",
         "control:CompositionWizard/QComboBox:Scale",
@@ -1398,6 +1626,22 @@
       ]
     },
     {
+      "id": "dialog:KeyboardReferenceDialog",
+      "kind": "live",
+      "class": "mg::gui::KeyboardReferenceDialog",
+      "title": "Keyboard reference",
+      "modal": false,
+      "entries": [
+        "action:actionKeyboardReference"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+        "control:KeyboardReferenceDialog/keyboardReferenceTable",
+        "control:KeyboardReferenceDialog/QPushButton:Close"
+      ]
+    },
+    {
       "id": "dialog:KeyboardShortcutsDialog",
       "kind": "live",
       "class": "mg::gui::KeyboardShortcutsDialog",
@@ -1417,6 +1661,20 @@
         "control:KeyboardShortcutsDialog/keymapReset",
         "control:KeyboardShortcutsDialog/QPushButton:Close"
       ]
+    },
+    {
+      "id": "dialog:MergeDialog",
+      "kind": "source-scan",
+      "class": "MergeDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionMergeFromBranch"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:MidiDevicesDialog",
@@ -1446,6 +1704,20 @@
       ],
       "files": [
         "src/gui/provider_studio.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Choose a backup folder",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Choose a backup folder",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -1548,6 +1820,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for the recovery copy",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Folder for the recovery copy",
+      "modal": true,
+      "entries": [
+        "action:actionSaveRecoveryCopy"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Load key file",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1558,6 +1844,20 @@
       ],
       "files": [
         "src/gui/panels.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:New song workspace folder",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "New song workspace folder",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -1633,6 +1933,48 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Named backup",
+      "kind": "live",
+      "class": "QInputDialog",
+      "title": "Named backup",
+      "modal": true,
+      "entries": [
+        "action:actionBackupNamed"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QInputDialog:Restore version",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Restore version",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::restoreVersionInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QInputDialog:Switch branch",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Switch branch",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::switchBranchInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1658,6 +2000,20 @@
       "modal": true,
       "entries": [
         "action:actionAbout"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Backup status",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Backup status",
+      "modal": true,
+      "entries": [
+        "action:actionBackupStatus"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -1700,6 +2056,34 @@
       "modal": true,
       "entries": [
         "startup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Restore backup",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Restore backup",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Restore version",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Restore version",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::restoreVersionInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -4556,7 +4940,7 @@
       "focusable": true
     },
     {
-      "id": "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+      "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
       "kind": "text",
@@ -4564,7 +4948,7 @@
       "tool_tip": "",
       "accessible_name": "Prompt",
       "spoken_name": "Prompt",
-      "has_object_name": false,
+      "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
@@ -4989,6 +5373,51 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Search commands and keys",
+      "spoken_name": "Search commands and keys",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceTable",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Keyboard reference",
+      "spoken_name": "Keyboard reference",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/QPushButton:Close",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -5093,6 +5522,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+B",
+      "ids": [
+        "action:actionSwitchBranch"
+      ]
+    },
+    {
       "sequence": "Ctrl+F",
       "ids": [
         "shortcut:dock:dockGenerators/Ctrl+F"
@@ -5171,6 +5606,12 @@
       ]
     },
     {
+      "sequence": "F1",
+      "ids": [
+        "action:actionKeyboardReference"
+      ]
+    },
+    {
       "sequence": "F6",
       "ids": [
         "action:actionNextPanel"
@@ -5207,7 +5648,14 @@
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionExportAssistant",
+      "action:actionBackupNow",
+      "action:actionBackupNamed",
+      "action:actionRestoreBackup",
+      "action:actionBackupStatus",
       "action:actionRetrySave",
+      "action:actionSaveRecoveryCopy",
+      "action:actionRestoreVersion",
+      "action:actionMergeFromBranch",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5222,6 +5670,14 @@
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
+      "action:actionFollowPlayhead",
+      "action:actionTextSizeFollowSystem",
+      "action:actionTextSize100",
+      "action:actionTextSize125",
+      "action:actionTextSize150",
+      "action:actionTextSize175",
+      "action:actionTextSize200",
+      "action:actionTextSize225",
       "action:actionInstrumentPreview",
       "action:actionInstrumentBrowser",
       "action:actionTrackMixer",
@@ -5258,7 +5714,6 @@
       "control:dockLibrary/QLineEdit:Search library",
       "control:dockLibrary/QTableWidget:Library results",
       "control:ExportAssistantDialog/QPushButton:Close",
-      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "control:CompositionWizard/QComboBox:Genre",
       "control:CompositionWizard/QComboBox:Key",
       "control:CompositionWizard/QComboBox:Scale",
@@ -5274,13 +5729,15 @@
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
-      "control:MidiDevicesDialog/QPushButton:Close"
+      "control:MidiDevicesDialog/QPushButton:Close",
+      "control:KeyboardReferenceDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
+      "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
@@ -5288,23 +5745,28 @@
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
+      "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QInputDialog:Restore version",
+      "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Restore backup",
+      "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
-    "menus": 8,
-    "actions": 54,
+    "menus": 9,
+    "actions": 71,
     "docks": 16,
-    "controls": 216,
-    "dialogs": 28
+    "controls": 219,
+    "dialogs": 39
   }
 }

@@ -2,6 +2,8 @@
 // specs/327-mg-327-document-bridge/contracts/document-bridge.md.
 #include "midigenesis/workspace/document_bridge.h"
 
+#include "midigenesis/workspace/branch_switch.h"
+
 #include <set>
 
 #include "midigenesis/orchestration/workbench.h"
@@ -94,13 +96,20 @@ Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
     return r;
 }
 
-Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label) {
+Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
+                                            const std::optional<ProviderRef>& provider) {
     ChangeRequest req;
-    req.branch = branch_;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
     req.kind = kind;
-    req.reason = bounded(std::move(label), kMaxReasonBytes);
+    req.reason = std::move(label);
+    req.provider = provider;
+    return submitRequest(std::move(req));
+}
+
+Result<CommitResult> DocumentBridge::submitRequest(ChangeRequest req) {
+    req.branch = branch_;
+    req.reason = bounded(std::move(req.reason), kMaxReasonBytes);
     auto r = service_->commit(req, Actor::user());
     if (!r.ok() && r.error().code == "ws.service.noop") return refuse<CommitResult>(Error{"ws.bridge.noop", "nothing changed"});
     return finish(std::move(r));
@@ -113,18 +122,50 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     return submit(std::move(env).take(), kind, token(), std::move(label));
 }
 
-Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label) {
+Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
+                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label));
+    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider);
 }
 
-Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label) {
+Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
+                                                    const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label));
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider);
+}
+
+Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents,
+                                           std::string label, const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the merge has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(merged);
+    req.kind = ChangeKind::Merge;
+    req.mergeParents = std::move(parents);
+    req.reason = label;
+    req.scope = "merge";
+    req.decision = DecisionInput{DecisionKind::Merge, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
+Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::string label) {
+    ChangeRequest req;
+    req.baseToken = token();
+    req.proposed = target.envelope;
+    req.kind = ChangeKind::Restore;
+    req.restoreTarget = target.revision.id;
+    req.scope = "restore " + target.revision.id.str();
+    req.reason = label;
+    req.decision = DecisionInput{DecisionKind::Restore, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    return submitRequest(std::move(req));
 }
 
 Result<CommitResult> DocumentBridge::undo() {

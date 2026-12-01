@@ -143,7 +143,8 @@ private slots:
         QCOMPARE(noteAt(now, "Bass", 10)->velocity, 70);
     }
 
-    void branchSwitchReevaluatesAgainstTheNewHead() {
+    // MG-382: the session's work belongs to its own branch; switching to another branch runs no pass there.
+    void branchSwitchKeepsSessionWorkOnItsBranch() {
         Fixture f;
         const auto seed = f.head();
         QVERIFY(f.svc->createBranch("alt", ws::BranchKind::Alternative, seed.revision.id.str(), ws::Actor::user()).ok());
@@ -152,7 +153,7 @@ private slots:
         QVERIFY(f.doc->edit(edited, "lead").ok());
         auto sw = f.doc->switchBranch("alt");
         QVERIFY2(sw.ok(), sw.ok() ? "" : sw.error().message.c_str());
-        QVERIFY(sw.value().ran);
+        QVERIFY(!sw.value().ran);
         QCOMPARE(f.doc->bridge().branch(), std::string("alt"));
         QCOMPARE(sw.value().headToken, f.svc->snapshot("alt").take().token.str());
     }

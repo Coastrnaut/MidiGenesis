@@ -68,7 +68,7 @@ flowchart TD
 |---|---|---|---|---|
 | N1 | Open the Generate menu | `menu:Generate` | menu | no |
 | N2 | Choose Compose... | `action:actionCompose` | menu | yes |
-| N3 | Describe the music in the prompt box | `control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi` | typing | no |
+| N3 | Describe the music in the prompt box | `control:CompositionWizard/wizardPrompt` | typing | no |
 | N4 | Press Apply prompt to see the fields it sets | `control:CompositionWizard/QPushButton:Apply prompt` | button | yes |
 | N5 | Review genre, tempo and duration | `control:CompositionWizard/QComboBox:Genre` `control:CompositionWizard/QSpinBox:Tempo (BPM)` `control:CompositionWizard/QSpinBox:Duration (seconds)` | view | no |
 | N6 | Press OK | `control:CompositionWizard/QPushButton:OK` | button | yes |
@@ -83,7 +83,7 @@ flowchart TD
 | Step | Action | References | Method | Primary |
 |---|---|---|---|---|
 | E1 | Ctrl+G opens the wizard | `action:actionCompose` | shortcut | yes |
-| E2 | Type the description | `control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi` | typing | no |
+| E2 | Type the description | `control:CompositionWizard/wizardPrompt` | typing | no |
 | E3 | Accept with OK | `control:CompositionWizard/QPushButton:OK` | button | yes |
 | E4 | Space to listen | `action:actionPlay` | shortcut | yes |
 | E5 | Ctrl+S to save | `action:actionSave` | shortcut | yes |

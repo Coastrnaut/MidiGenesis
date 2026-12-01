@@ -12,7 +12,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
   or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
   its menu does; Escape closes and returns focus. Unavailable commands are listed with the reason and never run.
-- Not covered here: piano-roll note creation and selection without a pointer (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter.
+- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
 
 ## Bindings
 
@@ -24,10 +24,18 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExportBundle` | File > Export bundle... | window | none | Alt+F, B |
 | `actionExportProductionMidi` | File > Export production MIDI... | window | none | Alt+F, M |
 | `actionExportAssistant` | File > Guided export... | window | none | Alt+F, G |
+| `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
+| `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
+| `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
+| `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
+| `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
+| `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |
+| `actionRestoreVersion` | Edit > Restore version... | window | none | Alt+E, T |
+| `actionMergeFromBranch` | Edit > Merge from branch... | window | none | Alt+E, M |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |
@@ -52,11 +60,19 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |
 | `actionReducedMotion` | View > Reduce motion | window | none | Alt+V, M |
+| `actionFollowPlayhead` | View > Follow playhead | window | none | Alt+V, F |
 | `actionInstrumentPreview` | View > Instrument preview | window | none | Alt+V, I |
 | `actionInstrumentBrowser` | View > Instrument browser | window | none | Alt+V, B |
 | `actionTrackMixer` | View > Track mixer | window | none | Alt+V, K |
 | `actionComposerWorkbench` | View > Composer workbench | window | none | Alt+V, W |
 | `actionSaveLayout` | View > Save layout | window | none | Alt+V, Y |
+| `actionTextSizeFollowSystem` | View > Text size > Follow Windows text size | window | none | Alt+V, Z, F |
+| `actionTextSize100` | View > Text size > 100 % | window | none | Alt+V, Z, 1 |
+| `actionTextSize125` | View > Text size > 125 % | window | none | Alt+V, Z, 2 |
+| `actionTextSize150` | View > Text size > 150 % | window | none | Alt+V, Z, 3 |
+| `actionTextSize175` | View > Text size > 175 % | window | none | Alt+V, Z, 4 |
+| `actionTextSize200` | View > Text size > 200 % | window | none | Alt+V, Z, 5 |
+| `actionTextSize225` | View > Text size > 225 % | window | none | Alt+V, Z, 6 |
 | `actionNextPanel` | View > Next panel | window | F6 | F6 or Alt+V, X |
 | `actionPreviousPanel` | View > Previous panel | window | Shift+F6 | Shift+F6 or Alt+V, V |
 | `actionShowTracks` | View > Panels > Tracks | window | none | Alt+V, P, T |
@@ -71,6 +87,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionShowProviderStudio` | View > Panels > Provider studio | window | none | Alt+V, P, P |
 | `actionShowJobs` | View > Panels > Jobs | window | none | Alt+V, P, J |
 | `actionShowLibrary` | View > Panels > Library | window | none | Alt+V, P, L |
+| `actionKeyboardReference` | Help > Keyboard reference | window | F1 | F1 or Alt+H, K |
 | `actionAbout` | Help > About | window | none | Alt+H, A |
 | `generators.preview` | Generators panel: Preview | panel:dockGenerators | Alt+P | Alt+P |
 | `generators.keepA` | Generators panel: Keep as A | panel:dockGenerators | Alt+K | Alt+K |
@@ -117,6 +134,47 @@ Automated evidence only: a Narrator walkthrough of these keys is owner-pending (
 ## Spoken names (MG-529)
 
 Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).
+
+## Layered piano roll (MG-530)
+
+These keys work while the layered piano roll has focus (they are scoped to it, so they never fire elsewhere). Every
+note operation has a key; each press is at most one edit through the same lock and scope checks as the mouse.
+
+| Operation | Keys | Feature |
+|---|---|---|
+| Move the note cursor (selects it) | Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord | MG-419 |
+| Extend or toggle the selection | Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all | MG-419, MG-414 |
+| Clear the selection, cancel a gesture | Esc | MG-419, MG-421 |
+| Create a note after the cursor | Ctrl+Enter (B toggles the draw tool for the pointer) | MG-420 |
+| Move pitch | Up, Down (Shift: one octave) | MG-413 |
+| Move in time | Right, Left (one grid step with snap, else one beat) | MG-413, MG-417 |
+| Resize the end edge, the start edge | Alt+Shift+Right or Left; Alt+Ctrl+Right or Left | MG-421 |
+| Velocity | + or =, - (8 steps) | MG-413 |
+| Delete | Delete, Backspace | MG-413 |
+| Copy, paste, duplicate | Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D | MG-422 |
+| Switch the active track | Alt+Down next, Alt+Up previous visible, editable track (wraps) | MG-530 |
+| Zoom, scroll, fit | Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X | MG-418 |
+
+Screen readers: the roll is a list. Each note in view is a list item named with its pitch name and number, bar and
+beat, length in beats and ticks, velocity, track number and name, and its states (note cursor, selected, locked,
+context and not editable, outside the view). Drum tracks add the General MIDI drum name. The roll's value states the
+note cursor, the selection count, the active track and how many notes are in view (at most 512 items; the cursor note
+is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
+CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
+
+## Keyboard reference in the studio (MG-538)
+
+Help > Keyboard reference (F1) opens a searchable list of every command above with its current key (your own keys
+included) and menu path, plus the piano-roll and focus keys. Keys are shown with the names Qt uses for the current
+language. Type words to filter; a line says how many rows are shown. Each command's tooltip also names its current key
+and follows changes made in Tools > Keyboard shortcuts. CTest `test_shortcut_help`.
+
+## Alerts without focus changes (MG-537)
+
+Save failures, provider and network problems of the composer session, and the number of changes waiting for approval
+appear as status bar text (in full in its tooltip and accessible description) and are announced to screen readers:
+errors assertively, recovery and approval counts politely. Focus stays where it is and no window opens; a repeated
+identical alert is not announced again. CTest `test_accessible_alerts`. No screen reader was run (MG-540).
 
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.
 

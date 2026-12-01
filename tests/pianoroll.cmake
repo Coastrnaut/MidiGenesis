@@ -226,3 +226,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(perf.roll_render_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "roll_render_bench: done" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-530: accessible notes of the layered roll (wording with a literal oracle, view list vs brute-force scan, order,
+# cap, cursor outside the view, track switching).
+add_executable(pianoroll_accessible_notes_check core_standalone/pianoroll_accessible_notes_check.cpp)
+target_link_libraries(pianoroll_accessible_notes_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_accessible_notes_check)
+add_test(NAME core.pianoroll_accessible_notes COMMAND pianoroll_accessible_notes_check)
+set_tests_properties(core.pianoroll_accessible_notes PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_accessible_notes_check: OK" TIMEOUT 300)

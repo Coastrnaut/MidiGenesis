@@ -26,7 +26,8 @@ DDLS = [ROOT / "src" / "workspace" / "schema" / "0001_initial.sql",
         ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql",  # MG-490
         ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql",  # MG-491
         ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql",  # MG-340
-        ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql"]  # MG-340/MG-485 link
+        ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql",  # MG-340/MG-485 link
+        ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"]  # MG-546 history lookup indexes
 SCHEMA_DIR = ROOT / "src" / "workspace" / "schema"
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",

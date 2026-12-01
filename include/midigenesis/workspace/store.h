@@ -327,6 +327,14 @@ struct ProviderTranscriptRecord {
     std::string ciphertext;  // protected bytes only
 };
 
+// ---------------- MG-347 backup inventory ----------------
+struct SnapshotInventory {
+    int schemaVersion = 0;
+    std::vector<RevisionId> revisions;    // sequence order
+    std::vector<std::string> blobHashes;  // sorted
+    std::size_t events = 0, candidates = 0, proposals = 0, decisions = 0, sessions = 0, tasks = 0;
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -389,6 +397,12 @@ public:
         (void)scope;
         (void)key;
         return Error{"ws.store.unsupported", "this store keeps no view preferences"};
+    }
+
+    // MG-347: what a backup manifest describes (version ids, sorted blob hashes, record counts, schema version).
+    // Stores without an inventory report ws.store.not_supported.
+    virtual Result<SnapshotInventory> inventory() {
+        return Result<SnapshotInventory>::fail("ws.store.not_supported", "this store cannot list its contents");
     }
 };
 
@@ -485,6 +499,18 @@ public:
         JournalCheckpointResult r;
         r.mode = mode;
         return r;
+    }
+    // MG-347: writes a consistent snapshot of the committed state into the new file `path` (never by copying the live
+    // file), then removes the rows of `scrubTables` (only names from workspaceExportExclusions()) from the copy alone.
+    // Outside any transaction on this store. Stores without a file format report ws.store.not_supported (default).
+    virtual Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
+        (void)path;
+        (void)scrubTables;
+        return Status::fail("ws.store.not_supported", "this store cannot write a snapshot file");
+    }
+    // MG-347: the engine's integrity report (integrity check, foreign keys, blob re-hash); empty when clean.
+    virtual Result<std::vector<std::string>> integrityProblems() {
+        return Result<std::vector<std::string>>::fail("ws.store.not_supported", "this store has no integrity report");
     }
 };
 
