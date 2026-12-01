@@ -1367,6 +1367,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:TrackManagerPanel::confirmRemoval"
+      ],
+      "files": [
+        "src/gui/track_manager_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:About MidiGenesis",
       "kind": "live",
       "class": "QMessageBox",
@@ -4661,6 +4675,7 @@
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Unsaved changes"
@@ -4671,6 +4686,6 @@
     "actions": 40,
     "docks": 16,
     "controls": 199,
-    "dialogs": 19
+    "dialogs": 20
   }
 }

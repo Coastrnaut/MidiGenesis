@@ -187,13 +187,14 @@ them to be non-empty.
 | S502 | QUndoCommand Class (Qt 6): command compression (id, mergeWith) an... | official page | 2026-11-30 | MG-413, MG-414 |
 | S503 | WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Int... | official page | 2026-11-30 | MG-415 |
 | S504 | Modes in User Interfaces: When They Help and When They Hurt Users | official page | 2026-11-30 | MG-413, MG-414 |
-| S505 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-11-30 | MG-414, MG-415 |
+| S505 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-11-30 | MG-414, MG-415, MG-438 |
 | S510 | Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navig... | official page | 2026-11-30 | MG-432, MG-433, MG-434, MG-435, MG-436 |
 | S511 | A review of overview+detail, zooming, and focus+context interfaces | bibliographic record | 2026-11-30 | MG-432, MG-436 |
 | S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
 | S570 | Live 12 Reference Manual: Arrangement View (6.11 Using the ...Tim... | official page | 2026-11-30 | MG-437 |
+| S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 
 ## URL equivalences
 
