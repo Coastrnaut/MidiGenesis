@@ -1,0 +1,5 @@
+Red phase (MG-384): core.workspace_selective_merge_standalone against the stub merge (build ok, test failed).
+1/1 Test #668: core.workspace_selective_merge_standalone ...***Failed  Required regular expression not found. Regex=[workspace_selective_merge_check: OK
+668 - core.workspace_selective_merge_standalone (Failed)
+CHECK failed: CODE(m, "ws.merge.no_ancestor") (tests\core_standalone\workspace_selective_merge_check.cpp:77)
+The following tests FAILED:

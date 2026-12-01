@@ -1,0 +1,8 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target workspace_merge_conflicts_core_check
+  workspace_merge_conflicts_check.cpp
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\build\windows-msvc\Release\workspace_merge_conflicts_core_check.exe

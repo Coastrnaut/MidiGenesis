@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc
+    Start 668: core.workspace_selective_merge_standalone
+1/1 Test #668: core.workspace_selective_merge_standalone ...***Failed  Required regular expression not found. Regex=[workspace_selective_merge_check: OK
+]  0.05 sec
+CHECK failed: CODE(m, "ws.merge.no_ancestor") (C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\tests\core_standalone\workspace_selective_merge_check.cpp:77)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	668 - core.workspace_selective_merge_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:723
++ ... Length)) }; ctest --preset windows-msvc-release -R "workspace_selecti ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

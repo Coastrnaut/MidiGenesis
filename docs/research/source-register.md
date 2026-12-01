@@ -4598,6 +4598,71 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.
 - Informs: MG-538
 
+### Round 3 persistent versions and alternatives sources (MG-382..MG-386)
+
+**S730** Git project (living document (current at access)). *git-switch documentation (DESCRIPTION, OPTIONS --merge and --discard-changes)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-switch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-382 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--merge, --conflict, --discard-changes)): Switching updates the working tree and index to the target branch so that new commits go to that branch's tip; the switch is aborted when it would lose local changes; explicit options either carry local changes over with a merge (conflicts kept for resolution) or discard them.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Describes file-based source control, not musical versions; the carry-over option is a merge, which this feature deliberately does not offer.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Saving the person's pending edit to its own branch before switching (or refusing the switch when that fails) prevents work from silently landing on the target branch.
+- Alternatives: Carrying unsaved edits to the target (a merge, MG-384 territory); discarding them (rejected: data loss).
+- Test: tests/core_standalone/workspace_branch_switch_check.cpp; tests/gui/test_studio_branch_switch.cpp
+- Decision: MG-382: a switch writes no history record; the pending edit is stored on the leaving branch first and a failed save refuses the switch; pending work of another branch is refused by one origin guard.
+- Informs: MG-382
+### Round 3 version diff source (MG-383)
+
+**S731** Git project (living document (current at access)). *git-diff documentation (OPTIONS -M/--find-renames similarity index)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-diff>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-383 research)).
+
+- Claim (OPTIONS: -M[<n>], --find-renames[=<n>]): Rename detection pairs a deleted and an added file as a rename when their content is similar enough; the similarity threshold is configurable with a default of 50 percent, and 100 percent limits detection to exact renames.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Applies to text files without identities; says nothing about musical material; the page does not call the method heuristic but defines it by a similarity threshold.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Because song notes and tracks already carry stable IDs, a move can be reported exactly by identity instead of being inferred from similarity, avoiding ambiguous matches between repeated notes.
+- Alternatives: Similarity-based matching of notes (rejected: ambiguous); position-only matching (used only for chords and sections, which have no IDs).
+- Test: tests/core_standalone/workspace_version_diff_check.cpp
+- Decision: MG-383: notes and tracks are compared by stable ID (a changed start or track is one move); chords by start tick and sections by start bar; locks reported apart from content.
+- Informs: MG-383
+### Round 3 selective merge source (MG-384)
+
+**S732** Git project (living document (current at access)). *git-merge-file documentation (DESCRIPTION, OPTIONS)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-merge-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-384 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--ours, --theirs, --union, --diff3, --zdiff3)): A three-way file merge applies the changes from a common base to the other version onto the current version; when both sides change the same lines, the conflict is marked in the output and counted in the exit status (0 = clean); options exist to resolve conflicts automatically in favour of one side or by union, and to change the conflict marker style.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Line-based text merge; musical items here are merged by stable identity instead of lines; the page does not explicitly describe what the diff3 style shows.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Applying only the changes made since the common ancestor, and stopping on items both sides changed, keeps every independent edit and never silently overwrites the person's work.
+- Alternatives: Automatic side-wins options such as ours/theirs/union (rejected for conflicts: the plan forbids automatic merge of conflicting material).
+- Test: tests/core_standalone/workspace_selective_merge_check.cpp
+- Decision: MG-384: per item, incoming-only changes are taken, current-only changes kept, differing changes on both sides are conflicts with base/current/incoming values; the commit is refused while conflicts remain.
+- Informs: MG-384
+### Round 3 three-way conflict contract source (MG-385)
+
+**S733** Microsoft (living document (current at access)). *Visual Studio Code documentation: Merge conflicts (3-way merge editor)*. code.visualstudio.com documentation. No DOI; <https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-385 research)).
+
+- Claim (Use the 3-way merge editor; Accept changes in the merge editor; Manual edits in the merge editor; Alternative layouts): The 3-way merge editor shows the incoming and current versions side by side with the result below; the common ancestor (base) can be shown through an alternative layout; per conflict the user accepts one side or combines both, may edit the result by hand, and an unresolved-conflict count guides the user to what remains.
+- Method: Product documentation of a widely used editor (describes features, not measured usability).
+- Limitations / opposing findings: Text files and a pointer-driven editor; no evidence that the layout suits musical material; no user study.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed; no UI code or artwork reused.
+- Design hypothesis: Showing base, current and incoming for every conflict, with explicit per-conflict choices (keep current, take incoming, take base, manual) and a remaining-conflict count, lets the person decide without automatic overwrites.
+- Alternatives: Two-way view without the base (rejected: the reason for a conflict is invisible); automatic resolution (rejected by the plan).
+- Test: tests/core_standalone/workspace_merge_conflicts_check.cpp; tests/gui/test_studio_merge.cpp
+- Decision: MG-385: every conflict row carries base/current/incoming text and allowed choices; keep current is the default; rows are deterministic; no rows without a common ancestor.
+- Informs: MG-385
+### Round 3 revision restore source (MG-386)
+
+**S734** Git project (living document (current at access)). *git-revert documentation (DESCRIPTION, EXAMPLES)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-revert>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-386 research)).
+
+- Claim (DESCRIPTION; EXAMPLES): Reverting records new commits that reverse earlier changes so the original history stays intact; the page contrasts this with resetting or restoring, which discard uncommitted work or move the branch instead of adding to it.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Reverts individual commits rather than restoring a whole earlier state; file-based.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Restoring an earlier state as a new version (never moving the head back or deleting versions) keeps every intervening version restorable and makes the restore itself undoable.
+- Alternatives: Moving the branch head back (rejected: rewrites history and loses intervening work from the branch).
+- Test: tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp
+- Decision: MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.
+- Informs: MG-386
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5062,6 +5127,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-536 | S713 |
 | MG-537 | S714 |
 | MG-538 | S715 |
+| MG-382 | S730 |
+| MG-383 | S731 |
+| MG-384 | S732 |
+| MG-385 | S733 |
+| MG-386 | S734 |
 | MG-387 | S800 |
 
 ## Excluded candidates (not counted)

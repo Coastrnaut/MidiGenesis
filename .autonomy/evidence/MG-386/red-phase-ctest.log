@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc
+    Start 671: core.workspace_revision_restore_standalone
+1/1 Test #671: core.workspace_revision_restore_standalone ...***Failed  Required regular expression not found. Regex=[workspace_revision_restore_check: OK
+]  0.03 sec
+CHECK failed: preview.ok() && !preview->nothingToRestore (C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\tests\core_standalone\workspace_revision_restore_check.cpp:65)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	671 - core.workspace_revision_restore_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:762
++ ... Length)) }; ctest --preset windows-msvc-release -R "workspace_revisio ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

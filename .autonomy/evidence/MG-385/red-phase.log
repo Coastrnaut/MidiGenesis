@@ -1,0 +1,5 @@
+Red phase (MG-385): core.workspace_merge_conflicts_standalone against the stub contract (build ok, test failed).
+1/1 Test #669: core.workspace_merge_conflicts_standalone ...***Failed  Required regular expression not found. Regex=[workspace_merge_conflicts_check: OK
+669 - core.workspace_merge_conflicts_standalone (Failed)
+CHECK failed: rows.size() == 5 (tests\core_standalone\workspace_merge_conflicts_check.cpp:82)
+The following tests FAILED:

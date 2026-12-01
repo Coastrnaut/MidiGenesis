@@ -1,0 +1,94 @@
+#pragma once
+// Selective merge (MG-384). Contract: specs/384-mg-384-selective-merge/contracts/selective-merge.md.
+// Stages a region and/or track merge from an alternative (incoming) into a target branch (current) using their common
+// ancestor (MG-377 nearest common ancestor) as the base of a three-way comparison by stable identity (notes and tracks by
+// ID, chords by start tick, sections by start bar, constraints by ID; the same identities as MG-383). Per item:
+// unchanged on both sides -> kept; changed only on the incoming side -> taken; changed only on the current side -> kept;
+// changed identically on both -> kept; changed differently -> a conflict (never merged automatically). An incoming change
+// to material that is locked in the current version (note, its track, chord, section) is always a conflict ("locked").
+// The plan is never merged: an incoming plan change is reported as a plan conflict. Incoming notes whose ID was taken on
+// the current branch after the fork get fresh IDs (reported). Staging writes nothing; committing is the person's
+// compare-and-commit of exactly the staged envelope with kind merge and the incoming version as second parent, refused
+// while conflicts remain (MG-385 resolves them) and refused by the service when it would change locked material or the
+// target moved. No history is rewritten. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::ws {
+
+struct MergeScope {
+    std::vector<StableId> tracks;   // incoming-side track ids to merge; empty = every track
+    std::optional<Tick> begin, end; // region [begin, end); none = whole song. A note is in scope when its start on any side is inside.
+    bool chords = false;            // also chords starting in the region
+    bool sections = false;          // also sections starting in the region (bars)
+    bool constraints = false;       // also intent constraints
+};
+inline constexpr std::size_t kMaxMergeScopeTracks = 256;
+Status validateMergeScope(const MergeScope& s);  // ws.merge.scope
+
+enum class MergeItemKind { Track, Note, Chord, Section, Constraint, Plan };
+std::string_view mergeItemKindName(MergeItemKind k);  // track | note | chord | section | constraint | plan
+
+// One side of an item; every optional empty = the item does not exist on that side.
+struct MergeValue {
+    std::optional<Note> note;
+    StableId noteTrack = 0;              // track of `note`
+    std::optional<Track> track;          // header only (notes cleared)
+    std::optional<ChordEvent> chord;
+    std::optional<Section> section;
+    std::optional<orch::IntentConstraint> constraint;
+    std::optional<std::string> planHash; // plan items only ("" = no plan)
+    bool present() const;
+    bool operator==(const MergeValue&) const = default;
+};
+
+struct MergeConflict {
+    MergeItemKind kind = MergeItemKind::Note;
+    std::string identity;  // note/track id, chord start tick, section start bar, constraint id, "plan"
+    std::string reason;    // both_changed | delete_modify | add_add | locked | plan_not_merged | missing_track
+    MergeValue base, current, incoming;
+    bool operator==(const MergeConflict&) const = default;
+};
+
+struct StagedMerge {
+    BranchRecord target;
+    RevisionId baseRevision, currentRevision, incomingRevision;
+    std::string currentToken;                      // the commit is prepared against this version of the target
+    MergeScope scope;
+    RevisionEnvelope current;                      // the target version the merge was prepared on
+    RevisionEnvelope proposed;                     // current + every non-conflicting incoming change in scope
+    std::vector<MergeConflict> conflicts;          // sorted by kind, then identity
+    std::vector<std::string> applied;              // "<kind>:<identity>" taken from incoming, sorted
+    std::vector<std::pair<StableId, StableId>> renumbered;  // incoming note id -> new id
+    std::vector<std::string> resolved;             // MG-385: "<key>=<choice>" after resolveConflicts
+    bool clean() const { return conflicts.empty(); }
+};
+
+// Writes `value` as the item `identity` of `kind` into `e` (absent value = remove the item). Plan items are never
+// applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).
+Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::string& identity, const MergeValue& value);
+
+// Pure three-way merge of envelopes (no store). `base` empty -> ws.merge.no_ancestor; a result that would still change
+// locked material of `current` -> ws.merge.locked.
+Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionEnvelope& current, const RevisionEnvelope& incoming,
+                                   const MergeScope& scope);
+
+// Target branch (name or id) <- incoming (branch, revision id or named version). Reads only. Errors: ws.merge.scope,
+// ws.merge.unknown, ws.merge.no_ancestor (no common ancestor or its content cannot be read), ws.merge.nothing (incoming
+// is already contained in the target), ws.blob.*, ws.envelope.*, ws.store.*.
+Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope);
+
+// The person's commit of the staged merge on the bridge's branch (must be the target: ws.bridge.branch). Refused with
+// ws.merge.conflicts while conflicts remain; the service refuses stale (ws.service.stale) and locked (ws.service.locked).
+Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label);
+
+}  // namespace mg::ws

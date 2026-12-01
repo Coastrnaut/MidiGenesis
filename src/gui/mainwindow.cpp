@@ -47,6 +47,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
+#include "merge_dialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
 
@@ -493,6 +494,12 @@ void MainWindow::build() {
             alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
         });
     }
+
+    // MG-382: the active branch, as text (never colour only); shown for song workspaces.
+    branchBadge_ = new QLabel(this);
+    branchBadge_->setObjectName("branchBadge");
+    branchBadge_->setFocusPolicy(Qt::TabFocus);
+    statusBar()->addPermanentWidget(branchBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
@@ -625,6 +632,20 @@ void MainWindow::buildMenus() {
                                     : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
     })->setStatusTip(tr("Write the music shown now to a new project file in another folder"));
     updateSaveBadge();
+    // MG-382: make another branch (alternative, draft or main) the active one; pending work stays with its branch.
+    act(edit, tr("Switch &branch..."), "actionSwitchBranch", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B),
+        [this] { (void)switchBranchInteractive(); });
+    // MG-386: restore an earlier version as a new version of the active branch (list, preview, confirm).
+    act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(), [this] { (void)restoreVersionInteractive(); });
+    // MG-385: merge another branch or a named version into the active branch (prepare, review conflicts, merge).
+    act(edit, tr("&Merge from branch..."), "actionMergeFromBranch", QKeySequence(), [this] {
+        if (!doc_->attached()) {
+            statusBar()->showMessage(tr("Merging needs a song workspace."));
+            return;
+        }
+        MergeDialog dlg(doc_, roll_ ? static_cast<StableId>(roll_->track()) : StableId{0}, this);
+        if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -1319,6 +1340,67 @@ void MainWindow::updateSaveBadge() {
         saveBadge_->setToolTip(text);
     }
     if (retrySave_) retrySave_->setEnabled(b.retryOffered);
+    if (branchBadge_) {
+        const QString name = doc_->activeBranch();
+        branchBadge_->setVisible(!name.isEmpty());
+        branchBadge_->setText(tr("Branch: %1").arg(name));
+        branchBadge_->setAccessibleName(tr("Active branch: %1").arg(name));
+    }
+}
+
+bool MainWindow::restoreVersionInteractive(const QString& chosen) {
+    if (!doc_->attached()) {
+        statusBar()->showMessage(tr("Restoring needs a song workspace."));
+        return false;
+    }
+    QString target = chosen;
+    if (target.isEmpty()) {
+        const auto entries = doc_->historyEntries();
+        QStringList labels;
+        for (const auto& e : entries) labels << e.text;
+        bool okPressed = false;
+        const QString picked = QInputDialog::getItem(this, tr("Restore version"),
+                                                     tr("Restore this version as a new version (nothing is deleted):"), labels, 0, false, &okPressed);
+        if (!okPressed || picked.isEmpty()) return false;
+        target = entries.at(labels.indexOf(picked)).revision;
+        QString summary, why;
+        if (!doc_->previewRestore(target, &summary, &why)) {
+            statusBar()->showMessage(tr("Cannot restore (%1): %2").arg(doc_->lastErrorCode(), why));
+            return false;
+        }
+        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary)) != QMessageBox::Yes)
+            return false;
+    }
+    QString why;
+    if (!doc_->restoreVersion(target, &why)) {
+        statusBar()->showMessage(tr("Not restored (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    statusBar()->showMessage(tr("Restored as a new version; every earlier version is still in the history."));
+    return true;
+}
+
+bool MainWindow::switchBranchInteractive(const QString& chosen) {
+    if (!doc_->attached()) {
+        statusBar()->showMessage(tr("Branches exist only in a song workspace."));
+        return false;
+    }
+    QString target = chosen;
+    if (target.isEmpty()) {
+        const QStringList names = doc_->branchNames();
+        bool okPressed = false;
+        target = QInputDialog::getItem(this, tr("Switch branch"), tr("Make this branch active (its own versions, undo and pending work):"),
+                                       names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
+        if (!okPressed || target.isEmpty()) return false;
+    }
+    QString why;
+    if (!doc_->switchBranch(target, nullptr, &why)) {
+        statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
+    updateSaveBadge();
+    return true;
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
