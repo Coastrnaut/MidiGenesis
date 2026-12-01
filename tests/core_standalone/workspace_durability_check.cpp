@@ -209,6 +209,14 @@ public:
     mg::Status putTranscriptSettings(const TranscriptSettingsRecord& s) override { return in_->putTranscriptSettings(s); }
     mg::Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override { return in_->insertTranscript(t); }
     mg::Status eraseTranscript(std::int64_t seq) override { return in_->eraseTranscript(seq); }
+    // MG-359 orchestration sessions (forwarded unchanged).
+    mg::Result<std::vector<WorkspaceSessionRecord>> sessions() override { return in_->sessions(); }
+    mg::Result<std::vector<TaskRecord>> tasks(const SessionId& s) override { return in_->tasks(s); }
+    mg::Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& s) override { return in_->taskDependencies(s); }
+    mg::Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return in_->eventsFor(subject); }
+    mg::Status updateSession(const WorkspaceSessionRecord& s) override { return in_->updateSession(s); }
+    mg::Status updateTask(const TaskRecord& t) override { return in_->updateTask(t); }
+    mg::Status insertTaskDependency(const TaskDependencyRow& d) override { return in_->insertTaskDependency(d); }
     mg::Status insertJournalEntry(const JournalEntry& e) override { return in_->insertJournalEntry(e); }
     mg::Status updateJournalEntry(const JournalEntry& e) override { return in_->updateJournalEntry(e); }
     mg::Status transitionAttempt(const AttemptId& id, DispatchState e, DispatchState n, const Usage& u, const std::optional<std::string>& h,

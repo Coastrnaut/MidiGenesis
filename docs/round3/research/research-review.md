@@ -230,6 +230,13 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
+| S580 | Tool use with Claude (section: Pricing) | official page | 2026-11-30 | MG-361 |
+| S581 | Tool search tool | official page | 2026-11-30 | MG-361 |
+| S582 | Structured outputs (sections: JSON Schema limitations; Schema com... | official page | 2026-11-30 | MG-361 |
+| S583 | Strict tool use | official page | 2026-11-30 | MG-361 |
+| S584 | Tool Use (LM Studio OpenAI-compatible API) | official page | 2026-11-30 | MG-361 |
+| S585 | Model Context Protocol specification 2025-06-18: Server features ... | official page | 2026-11-30 | MG-361 |
+| S586 | Less is More: Optimizing Function Calling for LLM Execution on Ed... | abstract | 2026-11-30 | MG-361 |
 
 ## URL equivalences
 

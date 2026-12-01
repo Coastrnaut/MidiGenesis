@@ -3294,6 +3294,90 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.
 - Informs: MG-341
 
+**S580** Anthropic (living document). *Tool use with Claude (section: Pricing)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Pricing): Tool use requests are billed on all input tokens, which include the tools parameter (tool names, descriptions and schemas), the tool_use and tool_result blocks, and an automatically added tool-use system prompt whose size depends on the model.
+- Limitations / opposing findings: Living vendor page; token counts per tool are not given and vary by model; says nothing about local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the offered definitions small bounds the per-request token overhead of tool use for Claude roles.
+- Alternatives: Offer the whole registry on every request (rejected: definition tokens on every call); a server-side tool search (rejected for now: not available for the local Qwen path and adds a second mechanism).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: each role is offered a small curated tool subset (at most 12 tools), never the whole registry, because every offered definition is sent and billed on every request of the tool loop.
+- Informs: MG-361
+
+
+**S581** Anthropic (living document). *Tool search tool*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction (context bloat; tool selection accuracy); Limits and best practices): Loading every tool definition up front causes context bloat, and the vendor reports that tool selection accuracy degrades once more than about 30 to 50 tools are available; it recommends loading only the few tools a request needs.
+- Limitations / opposing findings: Vendor statement without a published method or dataset in the page; concerns Claude models, not local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Small role-specific sets keep tool selection accurate and focused on the role's musical task.
+- Alternatives: Deferred loading with tool search (rejected for now: Claude-only server tool, not usable for local Qwen).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: per-role sets are capped at 12 tools, well below the range where the vendor reports degradation; the cap is checked by validation.
+- Informs: MG-361
+
+
+**S582** Anthropic (living document). *Structured outputs (sections: JSON Schema limitations; Schema complexity limits)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>. Accessed 2026-11-30; verification: official page (Two read-only page fetches on 2026-11-30 (MG-361 research)).
+
+- Claim (JSON Schema limitations (Not supported); Schema complexity limits (Explicit limits)): Strict schemas do not support numeric and string bound keywords, oneOf, not, recursion or array constraints beyond minItems 0 or 1, and objects must set additionalProperties to false; per request at most 20 strict tools, 24 optional parameters in total and 16 union-typed parameters are allowed, summed across all strict schemas.
+- Limitations / opposing findings: Living vendor page; additional internal grammar-size limits are not quantified; applies to the Claude API, not to local servers.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Projected schemas let roles use strict tool calls without exceeding the documented limits, while the registry's full schema keeps the exact bounds.
+- Alternatives: Non-strict tools (rejected: MG-174 requires strict tools); sending registry schemas unchanged (rejected: unsupported keywords).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the bridge projects each registry input schema to the strict subset (unsupported keywords dropped, additionalProperties false everywhere, only listed optional parameters kept) and validation checks the 20 / 24 / 16 limits per role; full registry validation still runs in the tool handler.
+- Informs: MG-361
+
+
+**S583** Anthropic (living document). *Strict tool use*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction; How it works; Data retention): With strict set on a tool definition, the model's tool inputs are constrained to the input schema and the tool name is always one of the provided tools; the compiled schema is cached for up to 24 hours.
+- Limitations / opposing findings: Living vendor page; guarantees hold for the Claude API only.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Constrained tool inputs plus bridge-bound context make a model unable to redirect a tool to another workspace, file or branch.
+- Alternatives: Letting the model pass session or project ids (rejected: confused-deputy risk).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: offered tools are strict; schemas carry no identity, path, session or project fields (the bridge binds those), so a schema-valid call cannot name a target the role was not given.
+- Informs: MG-361
+
+
+**S584** LM Studio (living document). *Tool Use (LM Studio OpenAI-compatible API)*. lmstudio.ai documentation. No DOI; <https://lmstudio.ai/docs/developer/openai-compat/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Tool use overview; native versus default support): LM Studio accepts OpenAI-style tool definitions; models with native tool support use their chat template, others get a default system prompt; tool definitions are placed into the prompt, and smaller or untrained models can emit malformed calls that cannot be parsed.
+- Limitations / opposing findings: Living product page; no quantitative accuracy data; behavior depends on the loaded model and template.
+- Provenance / licence: LM Studio documentation paraphrased; nothing copied.
+- Design hypothesis: A short, role-specific tool list leaves more of a local model's context for the music and lowers the chance of malformed or wrong calls.
+- Alternatives: A separate, larger tool list for Claude only (rejected for now: two behaviors to test; MG-375 may revisit).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the same small role sets serve the local Qwen path; malformed or unknown calls are refused by the MG-174 loop and never execute a handler.
+- Informs: MG-361
+
+
+**S585** Model Context Protocol project (2025). *Model Context Protocol specification 2025-06-18: Server features - Tools*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (User Interaction Model; Data Types (annotations warning); Security Considerations): The specification recommends a human in the loop who can deny tool invocations, a UI showing which tools are exposed, validation of all tool inputs, treating tool annotations as untrusted, and logging tool usage for audit.
+- Limitations / opposing findings: Normative for MCP clients and servers; this is the 2025-06-18 revision (S525 cites the newer 2026-07-28 revision of the same page, used by MG-331); the in-app bridge reuses the tool registry but not the transport.
+- Provenance / licence: Specification paraphrased; nothing copied.
+- Design hypothesis: Recording exposed tools and staging every change keeps the person in control of what a role could do and did.
+- Alternatives: Trusting tool annotations for classification (rejected: the specification says they are untrusted).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: tools are classified from the registry's own side-effect and capability metadata (never from free-text annotations), every input is validated twice (offered strict schema, full registry schema), the exposed tool names are recorded per task, and propose results become staged proposals that only the person approves.
+- Informs: MG-361
+
+
+**S586** V. Paramanayakam, A. Karatzas, I. Anagnostopoulos, D. Stamoulis (2024). *Less is More: Optimizing Function Calling for LLM Execution on Edge Devices*. arXiv 2411.15399 (accepted at DATE 2025). No DOI; <https://arxiv.org/abs/2411.15399>. Accessed 2026-11-30; verification: abstract (Read-only fetch of the arXiv abstract page on 2026-11-30 (MG-361 research)).
+
+- Claim (Abstract): Offering a model fewer, dynamically selected tools improved function-calling success on edge hardware and reduced execution time (up to about 70 percent) and power (up to about 40 percent), without fine-tuning.
+- Limitations / opposing findings: Abstract only; general function-calling benchmarks, not music; hardware and model set differ from a local 27B Qwen server.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Role-specific subsets improve tool-call success for the local model compared with the full registry.
+- Alternatives: Full registry with a larger local context window (rejected for now; MG-375 can compare).
+- Test: MG-375 (planned comparison of plan-only and tool-use variants); here only the structural bounds are tested.
+- Decision: MG-361: supports curated per-role subsets for the local model path; the benefit for MidiGenesis is not claimed and is measured by MG-375.
+- Informs: MG-361
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3533,6 +3617,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-491 | S533, S534, S454 |
 | MG-492 | S454, S337 |
 | MG-493 | S400, S531 |
+| MG-361 | S580, S581, S582, S583, S584, S585, S586 |
 
 | MG-327 | S520, S521, S523 |
 | MG-329 | S523 |
