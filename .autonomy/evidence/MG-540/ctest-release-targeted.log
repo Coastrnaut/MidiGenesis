@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a40334e59af1ad4fa/build/windows-msvc
+    Start 495: governance.evaluation_protocol_negative
+    Start 494: governance.evaluation_protocol
+    Start 496: governance.accessibility_review
+    Start 497: governance.accessibility_review_negative
+1/5 Test #494: governance.evaluation_protocol .............   Passed    0.13 sec
+2/5 Test #496: governance.accessibility_review ............   Passed    0.14 sec
+3/5 Test #497: governance.accessibility_review_negative ...   Passed    0.50 sec
+4/5 Test #495: governance.evaluation_protocol_negative ....   Passed    4.55 sec
+    Start 351: test_accessibility_review
+5/5 Test #351: test_accessibility_review ..................   Passed    0.84 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   5.57 sec

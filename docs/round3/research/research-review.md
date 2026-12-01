@@ -359,6 +359,8 @@ them to be non-empty.
 | S780 | Keyboard accessibility - Windows apps | official page | 2026-12-01 | MG-539 |
 | S781 | Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2... | official page | 2026-12-01 | MG-539, MG-541 |
 | S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |
+| S783 | Contrast themes - Windows apps | official page | 2026-12-01 | MG-540 |
+| S784 | Change color contrast in Windows | official page | 2026-12-01 | MG-540 |
 
 ## URL equivalences
 
