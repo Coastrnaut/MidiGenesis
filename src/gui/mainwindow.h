@@ -166,6 +166,12 @@ public:
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
     KeyboardReferenceDialog* keyboardReference() const { return keyRef_; }  // MG-538 (null until first opened)
+
+    QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
+    // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
+    bool switchBranchInteractive(const QString& chosen = {});
+    // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
+    bool restoreVersionInteractive(const QString& chosen = {});
     QAction* retrySaveAction() { return retrySave_; }
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
@@ -243,6 +249,7 @@ private:
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
     class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    class QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
     void updateSaveBadge();
     class QLabel* backupLabel_ = nullptr;  // MG-348: backup status (last success, sticky failure, next due, space)
