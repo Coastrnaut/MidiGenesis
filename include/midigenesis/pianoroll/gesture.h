@@ -49,6 +49,10 @@ public:
     GestureResult release(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
     void cancel();  // abandons a press or drag; no edit
     GestureResult deleteSelection();
+    // MG-414 keyboard paths: each call yields at most one edit (clamped like drags); None when it would change nothing.
+    GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks
+    GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
+    GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
     bool pressed() const { return state_ != State::Idle; }
     bool dragging() const { return state_ == State::Dragging; }

@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -69,6 +70,19 @@ struct NoteEdit {
 // pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range.
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);
 Status applyEdit(Composition& song, const NoteEdit& edit, const EditScope& scope);
+
+// MG-414 explicit multi-track editing.
+// Scope = the chosen tracks that exist, are visible, editable and unlocked; every other track is listed with a reason
+// (not_chosen, hidden, not_editable, track_locked, unknown_track). Token "multi:<id>,<id>,..." ("multi:" when empty).
+EditScope multiTrackScope(const Composition& song, const LayerOrder& order, const std::vector<StableId>& chosen);
+// "Multi-track edit: 2 tracks: 1 A, 10 C. Not included: 6 B (not chosen), 15 D (hidden)." /
+// "Focus edit: track 6 B." / "Nothing can be edited: <reason>."
+std::string describeScope(const Composition& song, const EditScope& scope);
+// "<label>: 3 in track 1 A, 2 in track 10 C" (tracks ascending).
+std::string describeEdit(const Composition& song, const NoteEdit& edit);
+// Error pianoroll.scope_unconfirmed when scope is MultiTrack, the edit touches more than one track and
+// confirmedToken != scope.token(). Focus-mode and single-track edits never need confirmation.
+Status checkBulkConfirmation(const NoteEdit& edit, const EditScope& scope, std::string_view confirmedToken);
 
 // Seam for the durable workspace path (MG-327): the roll hands each completed gesture's edit to a sink. Today's GUI
 // sink applies it through StudioDocument::apply (one undo step); the workspace service will implement the same

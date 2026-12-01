@@ -60,3 +60,11 @@ target_link_libraries(pianoroll_focus_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_focus_check)
 add_test(NAME core.pianoroll_focus COMMAND pianoroll_focus_check)
 set_tests_properties(core.pianoroll_focus PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_focus_check: OK" TIMEOUT 300)
+
+# MG-414: explicit multi-track edit - scope rules and texts, confirmation rule, randomized bulk edits with injected
+# stale targets (all-or-nothing, tracks outside the scope unchanged) and exact undo through the core UndoHistory.
+add_executable(pianoroll_multiedit_check core_standalone/pianoroll_multiedit_check.cpp)
+target_link_libraries(pianoroll_multiedit_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_multiedit_check)
+add_test(NAME core.pianoroll_multiedit COMMAND pianoroll_multiedit_check)
+set_tests_properties(core.pianoroll_multiedit PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multiedit_check: OK" TIMEOUT 300)
