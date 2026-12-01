@@ -71,7 +71,7 @@ struct Fixture {
         if (!checkpoints->stage(0).ok()) return false;
         sessions.emplace(store);
         journal.emplace(store);
-        mg::orch::SessionConfig cfg;
+        mg::orch::DurableSessionConfig cfg;
         cfg.branch = "main";
         auto plan = mg::orch::planSongDag({{"a", 1, 8}});
         if (!plan.ok()) return false;
