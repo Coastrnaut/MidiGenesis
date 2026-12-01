@@ -333,6 +333,12 @@ them to be non-empty.
 | S707 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-350 |
 | S708 | TerminateProcess function (processthreadsapi.h) | official page | 2026-12-01 | MG-351 |
 | S709 | FlushFileBuffers function (fileapi.h) | official page | 2026-12-01 | MG-351 |
+| S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
+| S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
+| S712 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-535 |
+| S713 | SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIM... | official page | 2026-12-01 | MG-536 |
+| S714 | QAccessibleAnnouncementEvent Class (Qt 6) | official page | 2026-12-01 | MG-537 |
+| S715 | Keyboard (Windows UX guidelines for Win32 apps) | official page | 2026-12-01 | MG-538 |
 | S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
 | S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
 | S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |

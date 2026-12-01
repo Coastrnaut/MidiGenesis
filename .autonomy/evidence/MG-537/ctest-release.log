@@ -1,0 +1,93 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/build/windows-msvc
+      Start 434: ux.usability_baseline
+ 1/44 Test #434: ux.usability_baseline .............   Passed   12.19 sec
+      Start 484: research.round3_negative
+      Start 494: ux.capability_map_negative
+      Start 412: test_studio_checkpoint
+      Start 498: ux.wireframes_negative
+      Start 496: ux.glossary_negative
+      Start 502: ux.trust_language_negative
+      Start 411: test_studio_autosave
+      Start 463: ux.task_analysis_negative
+      Start 503: ux.usability_baseline_negative
+      Start 505: research.review_gate_negative
+      Start 317: test_studio_prefs
+      Start 712: core.shell_presentation
+      Start 497: ux.wireframes
+      Start 432: ux.inventory_negative
+      Start 371: test_layered_roll_accessibility
+      Start 479: research.round3_mg304
+ 2/44 Test #317: test_studio_prefs .................   Passed    0.26 sec
+      Start 714: core.shell_simple
+ 3/44 Test #712: core.shell_presentation ...........   Passed    0.23 sec
+ 4/44 Test #505: research.review_gate_negative .....   Passed    0.34 sec
+      Start 493: ux.capability_map
+      Start 495: ux.glossary
+ 5/44 Test #503: ux.usability_baseline_negative ....   Passed    0.36 sec
+      Start 481: research.round3_mg306
+ 6/44 Test #714: core.shell_simple .................   Passed    0.05 sec
+      Start 713: core.shell_switcher
+ 7/44 Test #479: research.round3_mg304 .............   Passed    0.13 sec
+      Start 462: ux.task_analysis
+ 8/44 Test #432: ux.inventory_negative .............   Passed    0.21 sec
+ 9/44 Test #497: ux.wireframes .....................   Passed    0.22 sec
+10/44 Test #371: test_layered_roll_accessibility ...   Passed    0.18 sec
+      Start 480: research.round3_mg305
+      Start 715: core.shell_layout
+      Start 716: core.shell_transport
+11/44 Test #713: core.shell_switcher ...............   Passed    0.13 sec
+      Start 504: research.review_gate
+12/44 Test #481: research.round3_mg306 .............   Passed    0.17 sec
+13/44 Test #715: core.shell_layout .................   Passed    0.10 sec
+14/44 Test #462: ux.task_analysis ..................   Passed    0.13 sec
+15/44 Test #495: ux.glossary .......................   Passed    0.20 sec
+16/44 Test #480: research.round3_mg305 .............   Passed    0.13 sec
+      Start 483: research.round3_mg308
+      Start 501: ux.trust_language
+      Start 482: research.round3_mg307
+      Start 351: test_composer_session
+17/44 Test #716: core.shell_transport ..............   Passed    0.19 sec
+18/44 Test #504: research.review_gate ..............   Passed    0.16 sec
+19/44 Test #483: research.round3_mg308 .............   Passed    0.13 sec
+20/44 Test #482: research.round3_mg307 .............   Passed    0.08 sec
+21/44 Test #493: ux.capability_map .................   Passed    0.35 sec
+22/44 Test #501: ux.trust_language .................   Passed    0.11 sec
+23/44 Test #463: ux.task_analysis_negative .........   Passed    1.11 sec
+24/44 Test #351: test_composer_session .............   Passed    1.17 sec
+25/44 Test #502: ux.trust_language_negative ........   Passed    2.15 sec
+26/44 Test #411: test_studio_autosave ..............   Passed    2.15 sec
+27/44 Test #496: ux.glossary_negative ..............   Passed    2.92 sec
+28/44 Test #498: ux.wireframes_negative ............   Passed    3.56 sec
+29/44 Test #412: test_studio_checkpoint ............   Passed    6.17 sec
+30/44 Test #494: ux.capability_map_negative ........   Passed   10.74 sec
+31/44 Test #484: research.round3_negative ..........   Passed   13.52 sec
+      Start 435: ux.studio2_first_song
+32/44 Test #435: ux.studio2_first_song .............   Passed    2.90 sec
+      Start 410: test_studio
+33/44 Test #410: test_studio .......................   Passed    4.64 sec
+      Start 433: ux.inventory_drift
+34/44 Test #433: ux.inventory_drift ................   Passed    1.98 sec
+      Start 361: test_focus_traversal
+35/44 Test #361: test_focus_traversal ..............   Passed    1.58 sec
+      Start 414: test_studio_shutdown
+36/44 Test #414: test_studio_shutdown ..............   Passed    0.47 sec
+      Start 369: test_keyboard_action_map
+37/44 Test #369: test_keyboard_action_map ..........   Passed    0.97 sec
+      Start 346: test_accessible_naming
+38/44 Test #346: test_accessible_naming ............   Passed    0.42 sec
+      Start 403: test_reduced_motion
+39/44 Test #403: test_reduced_motion ...............   Passed    0.60 sec
+      Start 398: test_playback_accessibility
+40/44 Test #398: test_playback_accessibility .......   Passed    0.54 sec
+      Start 415: test_text_scale
+41/44 Test #415: test_text_scale ...................   Passed    0.36 sec
+      Start 407: test_shell_presentation
+42/44 Test #407: test_shell_presentation ...........   Passed    1.90 sec
+      Start 413: test_studio_recovery
+43/44 Test #413: test_studio_recovery ..............   Passed    0.32 sec
+      Start 344: test_accessible_alerts
+44/44 Test #344: test_accessible_alerts ............   Passed    0.24 sec
+
+100% tests passed out of 44
+
+Total Test time (real) =  43.41 sec

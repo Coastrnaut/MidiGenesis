@@ -27,6 +27,7 @@
 #include "midigenesis/pianoroll/proposal.h"
 #include "midigenesis/pianoroll/render_cache.h"
 #include "midigenesis/pianoroll/snap.h"
+#include "pianoroll_accessible.h"
 
 class QPainter;
 class QListWidget;
@@ -190,6 +191,15 @@ public:
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
 
+    // MG-530 custom piano accessibility: the notes in view as accessible items of the roll (see pianoroll_accessible.h).
+    // accessState() returns the current list, item texts and summary (rebuilt lazily without events when stale).
+    RollAccessState& accessState() const;
+    const mg::roll::AccessibleNoteList& accessibleNoteList() const { return accessState().list; }
+    QString accessibleSummary() const { return accessState().summary; }
+    // MG-530: Alt+Down / Alt+Up make the next / previous visible, editable track active (song order, wrapping). In
+    // focus mode the edit scope follows; the draw track follows. View state only; emits activeTrackChanged.
+    void switchActiveTrack(int step);
+
 public slots:
     void fitSelection();  // MG-418: Z
     void fitSong();       // MG-418: X
@@ -197,6 +207,7 @@ public slots:
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
     void viewportChanged();
+    void activeTrackChanged(StableId trackId);  // MG-530: Alt+Up/Down changed the active track
     void lanePresentationChanged();
     void seekRequested(mg::Tick tick);             // MG-428
     void loopRequested(mg::roll::TickRange range); // MG-428
@@ -274,6 +285,7 @@ private:
     void requestSeek(mg::Tick tick);
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
     void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
+    mutable RollAccessState a11y_;          // MG-530
 };
 
 }  // namespace mg::gui

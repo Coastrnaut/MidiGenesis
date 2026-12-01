@@ -84,6 +84,20 @@
       ]
     },
     {
+      "id": "menu:View/Text size",
+      "title": "View/Text size",
+      "mnemonic": "Z",
+      "actions": [
+        "action:actionTextSizeFollowSystem",
+        "action:actionTextSize100",
+        "action:actionTextSize125",
+        "action:actionTextSize150",
+        "action:actionTextSize175",
+        "action:actionTextSize200",
+        "action:actionTextSize225"
+      ]
+    },
+    {
       "id": "menu:View/Panels",
       "title": "View/Panels",
       "mnemonic": "P",
@@ -111,6 +125,7 @@
         "action:actionThemeDark",
         "action:actionThemeHighContrast",
         "action:actionReducedMotion",
+        "action:actionFollowPlayhead",
         "action:actionInstrumentPreview",
         "action:actionInstrumentBrowser",
         "action:actionTrackMixer",
@@ -125,6 +140,7 @@
       "title": "Help",
       "mnemonic": "H",
       "actions": [
+        "action:actionKeyboardReference",
         "action:actionAbout"
       ]
     }
@@ -587,6 +603,102 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionFollowPlayhead",
+      "menu": "menu:View",
+      "text": "Follow playhead",
+      "objectName": "actionFollowPlayhead",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSizeFollowSystem",
+      "menu": "menu:View/Text size",
+      "text": "Follow Windows text size (100 %)",
+      "objectName": "actionTextSizeFollowSystem",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize100",
+      "menu": "menu:View/Text size",
+      "text": "1 100 %",
+      "objectName": "actionTextSize100",
+      "mnemonic": "1",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize125",
+      "menu": "menu:View/Text size",
+      "text": "2 125 %",
+      "objectName": "actionTextSize125",
+      "mnemonic": "2",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize150",
+      "menu": "menu:View/Text size",
+      "text": "3 150 %",
+      "objectName": "actionTextSize150",
+      "mnemonic": "3",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize175",
+      "menu": "menu:View/Text size",
+      "text": "4 175 %",
+      "objectName": "actionTextSize175",
+      "mnemonic": "4",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize200",
+      "menu": "menu:View/Text size",
+      "text": "5 200 %",
+      "objectName": "actionTextSize200",
+      "mnemonic": "5",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize225",
+      "menu": "menu:View/Text size",
+      "text": "6 225 %",
+      "objectName": "actionTextSize225",
+      "mnemonic": "6",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionInstrumentPreview",
       "menu": "menu:View",
       "text": "Instrument preview",
@@ -813,6 +925,18 @@
       "checkable": false,
       "status_tip": "",
       "shows_dock": "dock:dockLibrary"
+    },
+    {
+      "id": "action:actionKeyboardReference",
+      "menu": "menu:Help",
+      "text": "Keyboard reference",
+      "objectName": "actionKeyboardReference",
+      "mnemonic": "K",
+      "shortcut": "F1",
+      "shortcut_native": "F1",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
     },
     {
       "id": "action:actionAbout",
@@ -1371,7 +1495,7 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": [
-        "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+        "control:CompositionWizard/wizardPrompt",
         "control:CompositionWizard/QComboBox:Genre",
         "control:CompositionWizard/QComboBox:Key",
         "control:CompositionWizard/QComboBox:Scale",
@@ -1447,6 +1571,22 @@
         "control:ExtensionsDialog/extensionDisable",
         "control:ExtensionsDialog/extensionRescan",
         "control:ExtensionsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:KeyboardReferenceDialog",
+      "kind": "live",
+      "class": "mg::gui::KeyboardReferenceDialog",
+      "title": "Keyboard reference",
+      "modal": false,
+      "entries": [
+        "action:actionKeyboardReference"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+        "control:KeyboardReferenceDialog/keyboardReferenceTable",
+        "control:KeyboardReferenceDialog/QPushButton:Close"
       ]
     },
     {
@@ -4692,7 +4832,7 @@
       "focusable": true
     },
     {
-      "id": "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+      "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
       "kind": "text",
@@ -4700,7 +4840,7 @@
       "tool_tip": "",
       "accessible_name": "Prompt",
       "spoken_name": "Prompt",
-      "has_object_name": false,
+      "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
@@ -5125,6 +5265,51 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceSearch",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Search commands and keys",
+      "spoken_name": "Search commands and keys",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/keyboardReferenceTable",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Keyboard reference",
+      "spoken_name": "Keyboard reference",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeyboardReferenceDialog/QPushButton:Close",
+      "owner": "dialog:KeyboardReferenceDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -5307,6 +5492,12 @@
       ]
     },
     {
+      "sequence": "F1",
+      "ids": [
+        "action:actionKeyboardReference"
+      ]
+    },
+    {
       "sequence": "F6",
       "ids": [
         "action:actionNextPanel"
@@ -5362,6 +5553,14 @@
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
+      "action:actionFollowPlayhead",
+      "action:actionTextSizeFollowSystem",
+      "action:actionTextSize100",
+      "action:actionTextSize125",
+      "action:actionTextSize150",
+      "action:actionTextSize175",
+      "action:actionTextSize200",
+      "action:actionTextSize225",
       "action:actionInstrumentPreview",
       "action:actionInstrumentBrowser",
       "action:actionTrackMixer",
@@ -5398,7 +5597,6 @@
       "control:dockLibrary/QLineEdit:Search library",
       "control:dockLibrary/QTableWidget:Library results",
       "control:ExportAssistantDialog/QPushButton:Close",
-      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "control:CompositionWizard/QComboBox:Genre",
       "control:CompositionWizard/QComboBox:Key",
       "control:CompositionWizard/QComboBox:Scale",
@@ -5414,7 +5612,8 @@
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
-      "control:MidiDevicesDialog/QPushButton:Close"
+      "control:MidiDevicesDialog/QPushButton:Close",
+      "control:KeyboardReferenceDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
     "duplicate_mnemonics": [],
@@ -5443,10 +5642,10 @@
     ]
   },
   "counts": {
-    "menus": 8,
-    "actions": 58,
+    "menus": 9,
+    "actions": 67,
     "docks": 16,
-    "controls": 216,
-    "dialogs": 34
+    "controls": 219,
+    "dialogs": 35
   }
 }
