@@ -585,6 +585,9 @@ public:
     // Test hooks: make the next commit() fail (ws.store.io) after all writes were staged; overwrite a stored blob's
     // bytes to simulate on-disk corruption (returns false if absent).
     void failNextCommitForTest();
+    // MG-563: the next commit() publishes the transaction and then reports ws.store.io (an uncertain outcome: the change
+    // is stored although the caller sees a failure).
+    void reportNextCommitFailedForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
 
     struct State;
@@ -598,6 +601,7 @@ private:
     std::chrono::milliseconds busyTimeout_;
     std::atomic<bool> readOnly_{false};
     std::atomic<bool> failNextCommit_{false};
+    std::atomic<bool> reportNextCommitFailed_{false};
 };
 
 }  // namespace mg::ws

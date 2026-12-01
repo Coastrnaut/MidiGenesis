@@ -5807,6 +5807,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
 - Informs: MG-501
 
+### Round 3 disk full and access failure source (MG-563)
+
+**S920** Microsoft (2025). *How AccessCheck Works*. Microsoft Learn, Win32 security and identity documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-563 research))
+
+- Claim (DACLs (sequence of ACE evaluation and the Thread A / Thread B example)): The system examines the ACEs of an object's DACL in order and stops at the first access-denied ACE that denies any requested right to a trustee in the thread's token, or when allowed ACEs grant all requested rights; otherwise access is implicitly denied, so ACE order matters.
+- Method: Official platform documentation.
+- Limitations / opposing findings: Describes the access check generally; does not cover the SQLite engine's behaviour when a write is denied (read-only fallback) or privileges such as backup that bypass checks.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An explicit deny ACE for the current user placed first in a temporary file's DACL produces a real 'permission denied' for writes (and, on a folder, for creating the journal file) without other accounts or administrator rights, and the owner can always restore the original DACL.
+- Alternatives: Running the test as another user (rejected: credentials); only the read-only attribute (kept, but it is not an access-control check).
+- Test: tests/workspace_qt/test_fault_disk_access.cpp (permissionFaults)
+- Decision: MG-563: permission faults are produced for real with the read-only attribute and explicit deny ACEs on the song file and its folder inside a test temporary folder, always undone; each must give a typed refusal with nothing written and never a 'saved' indicator.
+- Informs: MG-563
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6010,6 +6024,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
+| MG-563 | S920 (reused: S550) |
 
 ## Excluded candidates (not counted)
 

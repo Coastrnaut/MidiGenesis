@@ -1,0 +1,18 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc
+    Start 828: core.fault_autosave_uncertain_standalone
+1/2 Test #828: core.fault_autosave_uncertain_standalone ...***Failed  Required regular expression not found. Regex=[fault_autosave_uncertain_check: OK
+]  0.02 sec
+CHECK failed: first.outcome == FlushOutcome::Failed (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\core_standalone\fault_autosave_uncertain_check.cpp:54)
+
+    Start 829: test_fault_disk_access
+2/2 Test #829: test_fault_disk_access .....................***Failed    5.29 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   5.53 sec
+
+The following tests FAILED:
+	828 - core.fault_autosave_uncertain_standalone (Failed)
+	829 - test_fault_disk_access (Failed)
+Errors while running CTest

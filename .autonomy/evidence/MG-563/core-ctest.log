@@ -1,0 +1,25 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2e56c0cdd6ee34e/build/windows-msvc-core
+      Start 406: core.workspace_autosave_standalone
+      Start 407: core.workspace_checkpoint_standalone
+      Start 411: core.workspace_recovery_standalone
+      Start 412: core.workspace_disk_fault_standalone
+      Start 413: core.workspace_restore_standalone
+      Start 414: core.workspace_backup_schedule_standalone
+      Start 415: core.workspace_backup_standalone
+      Start 417: core.workspace_archive_standalone
+      Start 418: core.workspace_archive_import_standalone
+      Start 419: core.fault_autosave_uncertain_standalone
+ 1/10 Test #406: core.workspace_autosave_standalone ..........   Passed    1.58 sec
+ 2/10 Test #407: core.workspace_checkpoint_standalone ........   Passed    1.50 sec
+ 3/10 Test #411: core.workspace_recovery_standalone ..........   Passed    1.35 sec
+ 4/10 Test #412: core.workspace_disk_fault_standalone ........   Passed    1.19 sec
+ 5/10 Test #413: core.workspace_restore_standalone ...........   Passed    1.09 sec
+ 6/10 Test #415: core.workspace_backup_standalone ............   Passed    0.71 sec
+ 7/10 Test #419: core.fault_autosave_uncertain_standalone ....   Passed    0.30 sec
+ 8/10 Test #417: core.workspace_archive_standalone ...........   Passed    0.75 sec
+ 9/10 Test #414: core.workspace_backup_schedule_standalone ...   Passed    1.35 sec
+10/10 Test #418: core.workspace_archive_import_standalone ....   Passed    0.91 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   2.23 sec

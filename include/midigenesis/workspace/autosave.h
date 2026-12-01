@@ -11,6 +11,8 @@
 //   retried by the timer (a new completed edit, retry() or flush() tries again). Workspace refusals (stale, locked,
 //   read-only, not permitted, invalid) discard the pending copy and return to the stored head; they are not storage
 //   failures. Time is supplied by the caller in milliseconds (simulated in tests).
+// - MG-563: a stale refusal after a save that was reported as failed but stored anyway (uncertain outcome) confirms that
+//   save when the stored head holds exactly the pending music (saved, no new version; specs/563-.../contracts).
 // Not thread-safe: use it on the thread that owns the bridge's store. Part of mg_core: no Qt, no network.
 #include <cstdint>
 #include <optional>
@@ -44,6 +46,9 @@ struct FlushResult {
     FlushOutcome outcome = FlushOutcome::Nothing;
     std::optional<CommitResult> commit;  // Committed only
     std::optional<Error> error;          // Refused / Failed
+    // MG-563: Committed without a new version because an earlier save reported as failed had in fact stored exactly the
+    // pending music (commit is then empty; the tracker names the stored head).
+    bool confirmed = false;
 };
 
 // True for workspace refusals that no retry can fix (research R4); false for storage failures.

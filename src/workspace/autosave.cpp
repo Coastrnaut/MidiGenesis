@@ -1,5 +1,7 @@
 #include "midigenesis/workspace/autosave.h"
 
+#include "midigenesis/core/project.h"
+
 #include <algorithm>
 #include <string>
 
@@ -119,6 +121,21 @@ FlushResult EditAutosave::flush() {
         armed_ = false;
         out.outcome = FlushOutcome::NoChange;
         return out;
+    }
+    if (e.code == "ws.service.stale") {
+        // MG-563: an earlier save may have been reported as failed although its commit was stored (an error after the
+        // commit step: uncertain outcome). When the stored head holds exactly the pending music, that save is confirmed:
+        // "saved" names the stored head and nothing new is written. Different music keeps the stale refusal below.
+        auto refreshed = bridge_->refresh();
+        if (refreshed.ok() && toJson(bridge_->score()).dump() == toJson(*pending_).dump()) {
+            tracker_->committed(bridge_->head().token);
+            pending_.reset();
+            labels_.clear();
+            armed_ = false;
+            out.outcome = FlushOutcome::Committed;
+            out.confirmed = true;
+            return out;
+        }
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
         tracker_->discardPending();
