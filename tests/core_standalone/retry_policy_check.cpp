@@ -94,11 +94,72 @@ int checkReadOnly() {
     return 0;
 }
 
+// MG-359/370/371 integration: session-owned task status is left alone; pause admission and cancellation stop retries.
+int checkSessionIntegration() {
+    MemoryWorkspaceStore store;
+    CHECK(WorkspaceService::create(store, "retry session").ok());
+    RequestJournal journal(store);
+    RetryPolicy policy(journal);
+    policy.setKeepTaskStatus(true);
+    {
+        auto t = retry_scenario::newTask(store, "melody");
+        retry_scenario::ScriptedProvider p({http(503)});
+        auto run = runWithRetryPolicy(policy, p, retry_scenario::request(), retry_scenario::intentFor(t));
+        CHECK(run.ok() && p.sends == 3 && run->steps.back().action == RetryAction::Exhausted);
+        CHECK(retry_scenario::taskStatus(store, t.task) == TaskStatus::Running);  // left as the journal dispatch set it: the session owns tasks.status
+        auto timeout = retry_scenario::newTask(store, "bass");
+        retry_scenario::ScriptedProvider q({kind(ai::FailureKind::Timeout, "provider.timeout")});
+        auto amb = runWithRetryPolicy(policy, q, retry_scenario::request(), retry_scenario::intentFor(timeout));
+        CHECK(amb.ok() && retry_scenario::taskStatus(store, timeout.task) == TaskStatus::Running);
+        auto r = policy.explicitRetry(amb->attempts[0], Actor::user(), retry_scenario::nextOf(), true);
+        CHECK(r.ok() && retry_scenario::taskStatus(store, timeout.task) == TaskStatus::Running);
+    }
+    policy.setKeepTaskStatus(false);
+    {
+        // A pause after the first send: the granted retry is recorded but not dispatched.
+        auto t = retry_scenario::newTask(store, "drums");
+        retry_scenario::ScriptedProvider p({http(503)});
+        int admitted = 0;
+        RetryRunOptions o;
+        o.admit = [&admitted]() -> mg::Status {
+            if (admitted++ == 0) return mg::okStatus();
+            return mg::Status::fail("orch.pause.paused", "the session is paused");
+        };
+        auto run = runWithRetryPolicy(policy, p, retry_scenario::request(), retry_scenario::intentFor(t), o);
+        CHECK(run.ok() && p.sends == 1 && run->attempts.size() == 2 && run->stoppedBy && run->stoppedBy->code == "orch.pause.paused");
+        CHECK(retry_scenario::attemptState(store, run->attempts[1]) == DispatchState::Intent);
+    }
+    {
+        // Cancellation: no further request after the stop.
+        auto t = retry_scenario::newTask(store, "pads");
+        retry_scenario::ScriptedProvider p({http(503)});
+        std::stop_source source;
+        struct StopAfterSend final : ai::ModelProvider {
+            ai::ModelProvider* inner = nullptr;
+            std::stop_source* src = nullptr;
+            std::string name() const override { return "stop-after-send"; }
+            bool isMock() const override { return true; }
+            ai::ProviderCapabilities capabilities() const override { return {}; }
+            ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+                src->request_stop();
+                return inner->send(r);
+            }
+        } wrapper;
+        wrapper.inner = &p;
+        wrapper.src = &source;
+        RetryRunOptions o;
+        o.stop = source.get_token();
+        auto run = runWithRetryPolicy(policy, wrapper, retry_scenario::request(), retry_scenario::intentFor(t), o);
+        CHECK(run.ok() && p.sends == 1 && run->stoppedBy && run->stoppedBy->code == "orch.retry.cancelled");
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main() {
     try {
-        if (checkClassification() || checkDecisions() || checkReadOnly()) return 1;
+        if (checkClassification() || checkDecisions() || checkReadOnly() || checkSessionIntegration()) return 1;
         MemoryWorkspaceStore store;
         const std::string failure = retry_scenario::run([&]() -> WorkspaceStore& { return store; }, [] {});
         if (!failure.empty()) {

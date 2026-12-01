@@ -249,7 +249,8 @@ Result<RetryStep> RetryPolicy::onFailure(const AttemptId& attempt, const ai::Pro
             if (auto s = w.updateJournalEntry(entry); !s.ok()) return s.error();
         }
         const std::string reason = std::string(retryActionName(step.action)) + ": " + failure.code.substr(0, 64);
-        if (auto s = w.setTaskStatus(task, taskStatusFor(step.action), reason, t); !s.ok()) return s.error();
+        if (!keepTaskStatus_)
+            if (auto s = w.setTaskStatus(task, taskStatusFor(step.action), reason, t); !s.ok()) return s.error();
         if (auto s = appendEvent(w, "attempt.retry_decision", attempt, decisionPayload(step, task, failure, limits_)); !s.ok()) return s.error();
         if (auto s = w.commit(); !s.ok()) return s.error();
     }
@@ -274,7 +275,8 @@ Result<RetryStep> RetryPolicy::onFailure(const AttemptId& attempt, const ai::Pro
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
     const UtcTime t = utcNow();
-    if (auto s = w.setTaskStatus(task, TaskStatus::Failed, "retry refused: " + intent.error().code, t); !s.ok()) return s.error();
+    if (!keepTaskStatus_)
+        if (auto s = w.setTaskStatus(task, TaskStatus::Failed, "retry refused: " + intent.error().code, t); !s.ok()) return s.error();
     Json j = Json::object();
     j["actor"] = "system";
     j["attempt"] = attempt.str();
@@ -331,6 +333,7 @@ Result<AttemptId> RetryPolicy::explicitRetry(const AttemptId& attempt, const Act
         o.newRequestDigest = next.requestDigest;
         o.reserveMicros = next.reserveMicros;
         o.budgetLimitMicros = next.budgetLimitMicros;
+        o.keepTaskStatus = keepTaskStatus_;
         auto r = journal_->resolve(attempt, Resolution::Retry, actor, o);
         if (!r.ok()) return r.error();
         if (!r.value().retryAttempt) return R::fail("ws.retry.state", "the decision did not create a retry");
@@ -350,8 +353,9 @@ Result<AttemptId> RetryPolicy::explicitRetry(const AttemptId& attempt, const Act
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
-    if (auto s = w.setTaskStatus(a->task, TaskStatus::Queued, "explicit retry, attempt " + std::to_string(number + 1), utcNow()); !s.ok())
-        return s.error();
+    if (!keepTaskStatus_)
+        if (auto s = w.setTaskStatus(a->task, TaskStatus::Queued, "explicit retry, attempt " + std::to_string(number + 1), utcNow()); !s.ok())
+            return s.error();
     Json j = Json::object();
     j["actor"] = actor.label();
     j["attempt"] = attempt.str();
@@ -402,8 +406,9 @@ Result<AttemptId> RetryPolicy::retryAfterPause(const AttemptId& paused, const Pr
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
-    if (auto s = w.setTaskStatus(task, TaskStatus::Queued, "wait and retry, attempt " + std::to_string(number + 1), utcNow()); !s.ok())
-        return s.error();
+    if (!keepTaskStatus_)
+        if (auto s = w.setTaskStatus(task, TaskStatus::Queued, "wait and retry, attempt " + std::to_string(number + 1), utcNow()); !s.ok())
+            return s.error();
     Json j = Json::object();
     j["actor"] = actor.label();
     j["attempt"] = paused.str();
@@ -416,7 +421,7 @@ Result<AttemptId> RetryPolicy::retryAfterPause(const AttemptId& paused, const Pr
 }
 
 Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& provider, const ai::StructuredRequest& request,
-                                    const IntentInput& first) {
+                                    const IntentInput& first, const RetryRunOptions& options) {
     RetryRun run;
     auto intent = policy.journal().recordIntent(first);
     if (!intent.ok()) return intent.error();
@@ -428,6 +433,16 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& prov
     next.billable = first.billable;
     for (;;) {
         run.attempts.push_back(current);
+        if (options.stop && options.stop->stop_requested()) {
+            run.stoppedBy = Error{"orch.retry.cancelled", "the run was cancelled; the recorded request was not sent"};
+            return run;
+        }
+        if (options.admit) {
+            if (auto s = options.admit(); !s.ok()) {
+                run.stoppedBy = s.error();
+                return run;
+            }
+        }
         ai::StructuredResponse response;
         auto sent = policy.journal().dispatch(current, [&](DispatchPermit permit) -> Status {
             if (auto s = permit.consume(); !s.ok()) return s;
