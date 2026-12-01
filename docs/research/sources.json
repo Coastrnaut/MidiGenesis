@@ -11185,6 +11185,256 @@
       ]
     },
     {
+      "id": "S760",
+      "category": "api-spec",
+      "title": "QSplitter Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qsplitter.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.",
+      "method": "Official API documentation read; behaviour reproduced in an automated widget test.",
+      "locator": "Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)",
+      "claim": "Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.",
+      "limitations": "API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.",
+      "design_hypothesis": "A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.",
+      "alternatives": "Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).",
+      "test": "tests/gui/test_responsive_layout.cpp (editSplitter)",
+      "informs": [
+        "MG-402"
+      ]
+    },
+    {
+      "id": "S761",
+      "category": "design-system",
+      "title": "Screen sizes and breakpoints for responsive design (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps design guidance (page dated 2026-07-13)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.",
+      "method": "Platform design guidance read; applied as logical window sizes in automated scale runs.",
+      "locator": "Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)",
+      "claim": "Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.",
+      "limitations": "Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.",
+      "design_hypothesis": "Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.",
+      "alternatives": "A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.",
+      "test": "tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)",
+      "informs": [
+        "MG-402"
+      ]
+    },
+    {
+      "id": "S762",
+      "category": "design-system",
+      "title": "Icons in Windows apps",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps development guidance (page dated 2026-09-19)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.",
+      "method": "Platform design guidance read; applied to the shell's original icon set and checked by automated tests.",
+      "locator": "Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label",
+      "claim": "Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.",
+      "limitations": "Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.",
+      "decision": "MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.",
+      "design_hypothesis": "Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.",
+      "alternatives": "Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).",
+      "test": "tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp",
+      "informs": [
+        "MG-403"
+      ]
+    },
+    {
+      "id": "S763",
+      "category": "api-spec",
+      "title": "QIconEngine Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qiconengine.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.",
+      "method": "Official API documentation read; behaviour exercised by a widget test at three toolkit scales.",
+      "locator": "Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)",
+      "claim": "A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.",
+      "limitations": "API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).",
+      "design_hypothesis": "Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.",
+      "alternatives": "Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).",
+      "test": "tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)",
+      "informs": [
+        "MG-403"
+      ]
+    },
+    {
+      "id": "S764",
+      "category": "format-spec",
+      "title": "UPSERT (SQLite SQL language)",
+      "authors": "SQLite project",
+      "year": "2026",
+      "venue": "SQLite documentation, SQL As Understood By SQLite",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_upsert.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-404 research); sections 2 Description, 2.1 Examples, 3 Limitations and 4 History read.",
+      "method": "Official SQL reference read; behaviour exercised against the project's SQLite workspace store.",
+      "locator": "2 Description (ON CONFLICT DO UPDATE, excluded. qualifier, uniqueness constraints only); 3 Limitations (DO UPDATE uses ABORT); 4 History (3.24.0, 2018-06-04)",
+      "claim": "An INSERT with ON CONFLICT(target) DO UPDATE SET col = excluded.col updates the existing row when a uniqueness or primary-key constraint would fail; it applies to uniqueness constraints only, and any violation inside the update aborts the whole statement.",
+      "limitations": "Reference documentation; the project's own CHECK constraints (value at most 4096 bytes) still apply and abort the statement, which the service turns into an error.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-404: one view preference row per (scope, key) is written with a single UPSERT on the view_preferences primary key inside a write transaction; no revision, event or decision row is written.",
+      "design_hypothesis": "A single-row upsert keeps view saving cheap and idempotent and cannot touch the song history.",
+      "alternatives": "DELETE then INSERT (two statements); a view revision in the history (rejected: fills the history with view noise and changes the head).",
+      "test": "tests/core_standalone/shell_view_session_check.cpp; tests/gui/test_session_view_restore.cpp",
+      "informs": [
+        "MG-404"
+      ]
+    },
+    {
+      "id": "S765",
+      "category": "design-system",
+      "title": "Store and retrieve settings and other app data (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps development guidance (page dated 2026-04-08)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/data/store-and-retrieve-app-data",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-404 research); introduction (app data vs user data), Settings, Local app data and Versioning your app data read.",
+      "method": "Platform guidance read; applied to the split between song data and view preferences.",
+      "locator": "Introduction (app data: runtime state, settings, preferences; user data: documents the user values); Settings (store user preferences and application state); Local app data; Versioning your app data",
+      "claim": "Runtime state and user preferences are app data, distinct from user data such as documents; app data should not hold anything the user would see as irreplaceable, and its format should carry a version so a later app can migrate or ignore it.",
+      "limitations": "Written for packaged apps and their ApplicationData API; the studio is unpackaged and uses QSettings and the workspace's view_preferences table instead; the guidance is applied by analogy.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.",
+      "design_hypothesis": "Keeping view state out of the song keeps the music revision unchanged by any view change and lets a damaged view be discarded safely.",
+      "alternatives": "Saving the view inside the song file or revision (rejected: changes the music revision and the history on every scroll).",
+      "test": "tests/core_standalone/shell_view_session_check.cpp (version, damaged text, no revision)",
+      "informs": [
+        "MG-404"
+      ]
+    },
+    {
+      "id": "S766",
+      "category": "design-system",
+      "title": "Positioning Objects on Multiple Display Monitors (Win32 apps)",
+      "authors": "Microsoft",
+      "year": "2018",
+      "venue": "Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.",
+      "method": "Platform guidance read; implemented as a Qt-free placement rule with a table test.",
+      "locator": "Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area",
+      "claim": "A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.",
+      "limitations": "Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.",
+      "design_hypothesis": "Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.",
+      "alternatives": "Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).",
+      "test": "tests/core_standalone/shell_aux_windows_check.cpp (placement table)",
+      "informs": [
+        "MG-405"
+      ]
+    },
+    {
+      "id": "S767",
+      "category": "api-spec",
+      "title": "QScreen Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qscreen.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.",
+      "method": "Official API documentation read; used to feed the placement rule with the screens' available areas.",
+      "locator": "Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()",
+      "claim": "Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.",
+      "limitations": "On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.",
+      "design_hypothesis": "Using available geometry keeps reopened windows clear of the task bar on every monitor.",
+      "alternatives": "Full screen geometry (a title strip could land under the task bar).",
+      "test": "tests/gui/test_aux_windows.cpp (placement on the offscreen screens)",
+      "informs": [
+        "MG-405"
+      ]
+    },
+    {
+      "id": "S768",
+      "category": "api-spec",
+      "title": "QSettings Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Core module",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qsettings.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.",
+      "method": "Official API documentation read; used to decide which per-user settings both shells share.",
+      "locator": "Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)",
+      "claim": "Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.",
+      "limitations": "Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.",
+      "design_hypothesis": "One store with shared keys cannot drift between shells, and absent keys never break startup.",
+      "alternatives": "Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).",
+      "test": "tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)",
+      "informs": [
+        "MG-406"
+      ]
+    },
+    {
+      "id": "S769",
+      "category": "api-spec",
+      "title": "QMainWindow Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Widgets module",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qmainwindow.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.",
+      "method": "Official API documentation read; used to decide that dock arrangements are saved per shell.",
+      "locator": "saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()",
+      "claim": "A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.",
+      "limitations": "The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.",
+      "design_hypothesis": "Separate keys per panel set make switching shells in either direction harmless.",
+      "alternatives": "One shared key (Studio 2.0 would show consolidated classic docks or hide its own).",
+      "test": "tests/gui/test_shell_parity.cpp (arrangement per shell)",
+      "informs": [
+        "MG-406"
+      ]
+    },
+    {
       "id": "S770",
       "category": "format-spec",
       "title": "ALTER TABLE",
@@ -13882,6 +14132,36 @@
     "MG-356": {
       "sources": [
         "S459"
+      ]
+    },
+    "MG-402": {
+      "sources": [
+        "S760",
+        "S761"
+      ]
+    },
+    "MG-403": {
+      "sources": [
+        "S762",
+        "S763"
+      ]
+    },
+    "MG-404": {
+      "sources": [
+        "S764",
+        "S765"
+      ]
+    },
+    "MG-405": {
+      "sources": [
+        "S766",
+        "S767"
+      ]
+    },
+    "MG-406": {
+      "sources": [
+        "S768",
+        "S769"
       ]
     }
   },

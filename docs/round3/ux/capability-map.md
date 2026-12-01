@@ -4,6 +4,10 @@ Status: design artifact, not built UI. Every named action, dock and control of t
 the Round 3 baseline, `src/gui/*.cpp`) has exactly one row giving its future workspace, presentation level and a
 discovery path. Companion document: [information-architecture.md](information-architecture.md).
 
+MG-406: the Studio 2.0 shell is the default (classic behind `--shell=classic`). CTest `test_shell_parity` checks on
+the live windows that every named classic menu command and panel in this map is reachable in Studio 2.0 with the same
+keys; see [shell-parity.md](shell-parity.md).
+
 Checker: `python -I scripts/ux_capability_check.py` (CTest `ux.capability_map`) extracts named objects with
 `scripts/ux_gui_inventory.py` and fails on any orphan (object without a row), stale row, duplicate, invalid field or
 Professional-only row without an AI-first route. Negative self-test: `tests/scripts/test_ux_capability_check.py`.
@@ -147,6 +151,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
+| `actionThemeSystem` | action | View > Follow system theme | Global | Both | View menu > Follow system theme | 1 | MG-403 default; follows Windows dark and high contrast |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
 | `actionTrackMixer` | action | View > Track mixer | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 2 | MG-516 |
 | `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
@@ -567,6 +572,21 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |
+| `actionFoldLeft` | action | View > Panel areas > Fold left panels (Studio 2.0 shell) | Global | Both | Ctrl+F7 or View menu > Panel areas | 1 | MG-402; again brings back the same panels |
+| `actionFoldRight` | action | View > Panel areas > Fold right panels (Studio 2.0 shell) | Global | Both | Ctrl+F8 or View menu > Panel areas | 1 | MG-402 |
+| `actionFoldBottom` | action | View > Panel areas > Fold bottom panels (Studio 2.0 shell) | Global | Both | Ctrl+F9 or View menu > Panel areas | 1 | MG-402 |
+| `actionFocusEditor` | action | View > Panel areas > Focus on editor (Studio 2.0 shell) | Global | Both | Ctrl+F11 or View menu > Panel areas | 1 | MG-402; folds all three areas, again restores them |
+| `menuPanelAreas` | control | View > Panel areas (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-402 submenu of the fold commands |
+| `editSplitter` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab; drag the dividers | 1 | MG-402 strip, roll and lanes; roll never collapses; sizes per level |
+| `headerSaveIcon` | control | Studio 2.0 shell header, beside the save state | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-403 icon of the save state; the word stays beside it |
+| `actionOpenEditorWindow` | action | View > Undocked views > Editor window (Studio 2.0 shell) | Edit | Both | View menu > Undocked views; command palette | 2 | MG-405 another view of the song in its own window (second monitor); at most two |
+| `actionOpenAnalysisWindow` | action | View > Undocked views > Analysis window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views; command palette | 2 | MG-405 at most two |
+| `menuUndockedViews` | control | View > Undocked views (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-405 submenu |
+| `auxEditorWindow` | control | Separate window (Studio 2.0 shell) | Edit | Both | View menu > Undocked views > Editor window | 2 | MG-405 layered roll and keyboard editing the one song; closing stops nothing |
+| `auxAnalysisWindow` | control | Separate window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views > Analysis window | 2 | MG-405 summary of the current revision |
+| `auxAnalysisSummary` | control | Analysis window (Studio 2.0 shell) | Analyze | Both | View menu > Undocked views > Analysis window | 2 | MG-405 follows every published revision |
+| `transportRow` | control | Studio 2.0 shell header, under the workspace tabs | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-402 row of the global transport (`globalTransport`) |
+| `rollRow` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab | 1 | MG-402 hosts `pianoKeyboard` and `layeredPianoRoll` in the splitter |
 | `actionShowTrackManager` | action | View > Panels > Track manager (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |
 | `actionShowSectionEdit` | action | View > Panels > Section inspector (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |
 | `actionShowHarmonyLane` | action | View > Panels > Harmony lane (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |

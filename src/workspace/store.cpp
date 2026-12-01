@@ -190,6 +190,7 @@ struct MemoryWorkspaceStore::State {
     std::vector<WorkspaceSessionRecord> sessions;  // MG-338/MG-359, insertion order
     std::vector<TaskRecord> tasks;                 // MG-338/MG-359, insertion order
     std::vector<TaskDependencyRow> dependencies;  // MG-359, insertion order
+    std::map<std::pair<std::string, std::string>, std::string> viewPrefs;  // MG-404 (scope, key) -> value
 };
 
 namespace {
@@ -471,7 +472,12 @@ std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject)
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override {                            \
         return sessionDependencies(st(), id);                                                                          \
     }                                                                                                                  \
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); } \
+    Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {             \
+        const auto it = st().viewPrefs.find({std::string(scope), std::string(key)});                                       \
+        if (it == st().viewPrefs.end()) return std::optional<std::string>{};                                               \
+        return std::optional<std::string>(it->second);                                                                     \
+    }
 
 class MemoryReader final : public StoreReader {
 public:
@@ -810,6 +816,14 @@ public:
         if (done_) return closed();
         if (t.retentionDays < 1 || t.retentionDays > 365) return fail("ws.store.constraint", "retention must be 1..365 days");
         s_.transcriptSettings = t;
+        return okStatus();
+    }
+    Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime) override {
+        if (done_) return closed();
+        // The same limits as the view_preferences CHECK constraints (MG-319 schema).
+        if (scope.empty() || scope.size() > 64 || key.empty() || key.size() > 128 || value.size() > 4096)
+            return fail("ws.store.constraint", "view preference outside the column limits");
+        s_.viewPrefs[{std::string(scope), std::string(key)}] = std::string(value);
         return okStatus();
     }
     Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override {
