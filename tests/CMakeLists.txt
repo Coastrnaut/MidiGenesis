@@ -1167,7 +1167,7 @@ if(Python3_FOUND)
     add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
-    # The song workspace CLI (Qt) exists only in the full build; the core-only build checks the docs without it.
+    # midigenesis_ws needs Qt (mg_workspace_qt): the Qt-free core preset has no such target and skips the CLI examples.
     set(_mg_docs_ws_args)
     if(TARGET midigenesis_ws)
         set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
