@@ -4933,6 +4933,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.
 - Informs: MG-494
 
+### Round 3 provider integration gate sources (MG-496)
+
+**S793** Anthropic (2026 (living documentation)). *Parallel tool use (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Execution semantics; Disable parallel tool use): By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).
+- Method: Official API documentation (behaviour description).
+- Limitations / opposing findings: Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.
+- Alternatives: Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).
+- Test: tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).
+- Decision: MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.
+- Informs: MG-496
+
+**S794** Martin Fowler (2007). *Mocks Aren't Stubs*. martinfowler.com. No DOI; <https://martinfowler.com/articles/mocksArentStubs.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-496 research))
+
+- Claim (Test Doubles; State vs. Behavior Verification): Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.
+- Method: Practitioner article (terminology after Meszaros).
+- Limitations / opposing findings: Terminology and testing style; no statement about language models.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.
+- Alternatives: Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).
+- Test: tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).
+- Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
+- Informs: MG-496
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5088,6 +5114,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-537 | S714 |
 | MG-538 | S715 |
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
+| MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 
 ## Excluded candidates (not counted)
 

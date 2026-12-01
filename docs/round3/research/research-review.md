@@ -354,6 +354,8 @@ them to be non-empty.
 | S790 | Non-Determinism of "Deterministic" LLM Settings | abstract | 2026-12-01 | MG-494 |
 | S791 | Idempotent requests (Stripe API reference) | official page | 2026-12-01 | MG-494 |
 | S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
+| S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
+| S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 
 ## URL equivalences
 

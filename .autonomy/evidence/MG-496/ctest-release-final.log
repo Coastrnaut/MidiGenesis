@@ -1,0 +1,5 @@
+Test  #48: core.resume_routing_standalone ...   Passed    0.13 sec
+Test #312: test_provider_factory ............   Passed    0.14 sec
+Test #313: test_provider_integration_gate ...   Passed    3.15 sec
+Test #340: test_resume_routing_sqlite .......   Passed    3.65 sec
+100% tests passed out of 4

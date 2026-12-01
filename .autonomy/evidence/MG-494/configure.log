@@ -1,4 +1,4 @@
-﻿-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
 -- The CXX compiler identification is MSVC 19.51.36260.0
 -- Detecting CXX compiler ABI info
 -- Detecting CXX compiler ABI info - done
@@ -18,7 +18,7 @@
 -- Found WrapAtomic: TRUE
 -- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
 -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
--- Found Python3: C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
+-- Found Python3: <user-profile>/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
 -- Configuring done (7.1s)
 -- Generating done (22.4s)
 -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/build/windows-msvc

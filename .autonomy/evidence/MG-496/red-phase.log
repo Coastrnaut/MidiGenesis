@@ -1,0 +1,20 @@
+********* Start testing of TestProviderIntegrationGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestProviderIntegrationGate::initTestCase()
+PASS   : TestProviderIntegrationGate::offlineNeedsNoNetwork()
+FAIL!  : TestProviderIntegrationGate::claudeRequestConsentRevokeAndDurability() Compared values are not the same
+   Actual   (usage.requests) : 1
+   Expected (std::int64_t{2}): 2
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\tests\qt\test_provider_integration_gate.cpp(393) : failure location
+PASS   : TestProviderIntegrationGate::pauseThenSwitchToLocal()
+PASS   : TestProviderIntegrationGate::curatedToolLoopClaude()
+PASS   : TestProviderIntegrationGate::curatedToolLoopQwen()
+PASS   : TestProviderIntegrationGate::toolLoopLockAndGrantChecks()
+PASS   : TestProviderIntegrationGate::toolLoopNeverBypassesConsentOrBudget()
+FAIL!  : TestProviderIntegrationGate::gateReport() Compared values are not the same
+   Actual   (t.slotsPassed): 6
+   Expected (7)            : 7
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a43a21fbeef2d4aa8\tests\qt\test_provider_integration_gate.cpp(659) : failure location
+PASS   : TestProviderIntegrationGate::cleanupTestCase()
+Totals: 8 passed, 2 failed, 0 skipped, 0 blacklisted, 447ms
+********* Finished testing of TestProviderIntegrationGate *********
