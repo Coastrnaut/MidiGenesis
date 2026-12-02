@@ -15,6 +15,7 @@
 #include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
+#include <QProgressDialog>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
@@ -383,6 +384,8 @@ private:
     void pollModal() {
         QWidget* w = QApplication::activeModalWidget();
         if (!w || inHandler_ || w == lastModal_.data()) return;
+        // Progress dialogs appear only when work outlasts their minimum duration (host load); not a decision.
+        if (qobject_cast<QProgressDialog*>(w)) return;
         lastModal_ = w;
         if (handlers_.empty()) {
             fail(QStringLiteral("unexpected dialog %1 '%2'").arg(QString::fromLatin1(w->metaObject()->className()), w->windowTitle()));

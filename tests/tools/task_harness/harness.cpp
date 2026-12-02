@@ -5,6 +5,7 @@
 #include <QAction>
 #include <QComboBox>
 #include <QApplication>
+#include <QProgressDialog>
 #include <QDeadlineTimer>
 #include <QDialog>
 #include <QDir>
@@ -386,6 +387,9 @@ void Harness::expectDialog(std::function<void(QWidget*)> handler) { handlers_.pu
 void Harness::pollModal() {
     QWidget* w = QApplication::activeModalWidget();
     if (!w || inHandler_ || inSetup_ || w == lastModal_.data()) return;  // setup handles its own dialogs (MG-606)
+    // A progress dialog (e.g. "Opening song workspace") is shown only when work outlasts its minimum duration, which
+    // depends on host load; it asks nothing of the person, so it is neither a step nor an unexpected dialog.
+    if (qobject_cast<QProgressDialog*>(w)) return;
     lastModal_ = w;
     // MG-606: a dialog already handled in this run that comes back to the front (the dialog over it closed) is known,
     // not a new dialog: no handler is consumed and nothing is counted.
