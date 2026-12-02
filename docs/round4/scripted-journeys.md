@@ -12,21 +12,21 @@ Mocks: a scripted Claude model list and a scripted Claude adapter at the provide
 
 ## Record
 
-- Build: Release, Qt 6.11.1, platform offscreen, source revision `d6db9d52`
+- Build: Release, Qt 6.11.1, platform offscreen, source revision `36a12213`
 - Runs per journey: 3; timed: yes
-- Host: 32 logical processors; busy fraction before the timed runs 0.00842418235877107; busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load
+- Host: 32 logical processors; busy fraction before the timed runs 0.020696617869762735; busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load
 
 ## Interactions and error rates
 
 | Journey | Steps | Primary | Clicks | Key chords | Keystrokes | Typed chars | Dialogs | Completion | Step error rate | Expected refusals | Median ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `r4_start_offline` | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 100% | 0% | 0 | 18 |
-| `r4_claude_connect` | 4 | 2 | 4 | 1 | 2 | 0 | 2 | 100% | 0% | 0 | 109 |
-| `r4_local_detect` | 3 | 2 | 4 | 0 | 0 | 0 | 2 | 100% | 0% | 0 | 132 |
-| `r4_fallback` | 5 | 3 | 5 | 1 | 2 | 0 | 2 | 100% | 0% | 3 | 74 |
-| `r4_ai_song` | 7 | 4 | 10 | 0 | 35 | 35 | 0 | 100% | 0% | 0 | 234 |
-| `r4_tool_loop` | 4 | 3 | 7 | 0 | 35 | 35 | 0 | 100% | 0% | 0 | 185 |
-| `r4_tabs` | 3 | 3 | 1 | 2 | 4 | 0 | 0 | 100% | 0% | 0 | 41 |
+| `r4_start_offline` | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 100% | 0% | 0 | 20 |
+| `r4_claude_connect` | 4 | 2 | 4 | 1 | 2 | 0 | 2 | 100% | 0% | 0 | 115 |
+| `r4_local_detect` | 3 | 2 | 4 | 0 | 0 | 0 | 2 | 100% | 0% | 0 | 118 |
+| `r4_fallback` | 5 | 3 | 5 | 1 | 2 | 0 | 2 | 100% | 0% | 3 | 73 |
+| `r4_ai_song` | 7 | 4 | 10 | 0 | 35 | 35 | 0 | 100% | 0% | 0 | 235 |
+| `r4_tool_loop` | 4 | 3 | 7 | 0 | 35 | 35 | 0 | 100% | 0% | 0 | 187 |
+| `r4_tabs` | 3 | 3 | 1 | 2 | 4 | 0 | 0 | 100% | 0% | 0 | 39 |
 | `r4_review` | 3 | 3 | 0 | 3 | 6 | 0 | 0 | 100% | 0% | 0 | 64 |
 
 ## Journeys and acceptance
@@ -73,7 +73,7 @@ Brief, AI plan, plan approval, generation through the roles, approve one staged 
 
 Steps: compose_with_ai (menu, primary), brief (type), ask_plan (click, primary), approve_plan (click, primary), show_changes (click), select_change (click), approve_change (click, primary).
 
-- Acceptance `main_unchanged_until_approval`: met in 3 run(s). main head unchanged after generation: 1; first approvable staged change: row 0
+- Acceptance `main_unchanged_until_approval`: met in 3 run(s). main head unchanged after generation: yes; first approvable staged change: row 0
 - Oracles (run 1): 3 of 3 passed: one new committed version after approval; plan request to the MOCK loopback server only; no network object.
 
 ### `r4_tool_loop` - Round 4 AI song with the role tool loop (MG-611, MOCK)

@@ -1,0 +1,431 @@
+﻿UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1026
+      Start 1026: usability.task_success_smoke
+
+1026: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DEXE=C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/Release/task_success_harness.exe" "-DOUT=C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests/task_success_smoke_Release.json" "-DPLAN=C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/tests/fixtures/mgl/workbench/plan.mgl" "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided,collaborative,autonomous,r4_start_offline,r4_claude_connect,r4_local_detect,r4_fallback,r4_ai_song,r4_tool_loop,r4_tabs,r4_review" "-DPY=C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe" "-DCHECK=C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/task_success_check.py" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/tests/usability/task_success_smoke.cmake"
+1026: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+1026: Environment variables: 
+1026:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+1026:  C:\WINDOWS\system32
+1026:  C:\WINDOWS
+1026:  C:\WINDOWS\System32\Wbem
+1026:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+1026:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+1026:  C:\Program Files\Git\cmd
+1026:  C:\Program Files\CMake\bin
+1026:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+1026:  C:\Development\craft-anything
+1026:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+1026:  C:\Users\rpanc\.local\bin
+1026:  C:\Users\rpanc\AppData\Local\hermes\bin
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+1026:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+1026:  C:\Users\rpanc\.lmstudio\bin
+1026:  C:\Users\rpanc\AppData\Local\hermes\node
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+1026:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+1026:  C:\AMDDesignTools\2026.1\Vivado\bin
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+1026:  C:\Users\rpanc\.dotnet\tools
+1026:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+1026:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+1026:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+1026:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+1026:  C:\Program Files\Git\mingw64\bin
+1026:  C:\Program Files\GitHub CLI
+1026:  QT_QPA_PLATFORM=offscreen
+1026:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+1026:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1026: Test timeout computed to be: 900
+1026: journey first_song run 0: completed
+1026: journey edit run 0: completed
+1026: journey arrangement run 0: completed
+1026: journey compare run 0: completed
+1026: journey restore run 0: completed
+1026: journey resume run 0: completed
+1026: journey new_user run 0: completed
+1026: journey new_user_workspace run 0: completed
+1026: journey professional run 0: completed
+1026: journey guided run 0: completed
+1026: journey collaborative run 0: completed
+1026: journey autonomous run 0: completed
+1026: journey r4_start_offline run 0: completed
+1026: journey r4_claude_connect run 0: completed
+1026: journey r4_local_detect run 0: completed
+1026: journey r4_fallback run 0: completed
+1026: journey r4_ai_song run 0: completed
+1026: journey r4_tool_loop run 0: completed
+1026: journey r4_tabs run 0: completed
+1026: journey r4_review run 0: completed
+1026: task_success_harness: OK journeys=20 runs=1 stable=yes (scripted automation of the UI; not a usability result)
+1026: 
+1026: task_success_check: OK journeys=20 runs=1
+1026: 
+1026: task_success smoke: OK
+ 1/13 Test #1026: usability.task_success_smoke ....................   Passed   14.58 sec
+test 503
+      Start  503: test_round4_accessibility_gate
+
+503: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_round4_accessibility_gate.exe
+503: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+503: Environment variables: 
+503:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+503:  C:\WINDOWS\system32
+503:  C:\WINDOWS
+503:  C:\WINDOWS\System32\Wbem
+503:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+503:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+503:  C:\Program Files\Git\cmd
+503:  C:\Program Files\CMake\bin
+503:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+503:  C:\Development\craft-anything
+503:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+503:  C:\Users\rpanc\.local\bin
+503:  C:\Users\rpanc\AppData\Local\hermes\bin
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+503:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+503:  C:\Users\rpanc\.lmstudio\bin
+503:  C:\Users\rpanc\AppData\Local\hermes\node
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+503:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+503:  C:\AMDDesignTools\2026.1\Vivado\bin
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+503:  C:\Users\rpanc\.dotnet\tools
+503:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+503:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+503:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+503:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+503:  C:\Program Files\Git\mingw64\bin
+503:  C:\Program Files\GitHub CLI
+503:  QT_QPA_PLATFORM=offscreen
+503:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+503:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+503: Test timeout computed to be: 600
+ 2/13 Test  #503: test_round4_accessibility_gate ..................   Passed    1.47 sec
+test 419
+      Start  419: test_first_run_accessibility
+
+419: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_first_run_accessibility.exe
+419: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+419: Environment variables: 
+419:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+419:  C:\WINDOWS\system32
+419:  C:\WINDOWS
+419:  C:\WINDOWS\System32\Wbem
+419:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+419:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+419:  C:\Program Files\Git\cmd
+419:  C:\Program Files\CMake\bin
+419:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+419:  C:\Development\craft-anything
+419:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+419:  C:\Users\rpanc\.local\bin
+419:  C:\Users\rpanc\AppData\Local\hermes\bin
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+419:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+419:  C:\Users\rpanc\.lmstudio\bin
+419:  C:\Users\rpanc\AppData\Local\hermes\node
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+419:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+419:  C:\AMDDesignTools\2026.1\Vivado\bin
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+419:  C:\Users\rpanc\.dotnet\tools
+419:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+419:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+419:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+419:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+419:  C:\Program Files\Git\mingw64\bin
+419:  C:\Program Files\GitHub CLI
+419:  QT_QPA_PLATFORM=offscreen
+419:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+419:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+419: Test timeout computed to be: 300
+ 3/13 Test  #419: test_first_run_accessibility ....................   Passed    1.45 sec
+test 373
+      Start  373: test_accessibility_gate
+
+373: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_accessibility_gate.exe
+373: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+373: Environment variables: 
+373:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+373:  C:\WINDOWS\system32
+373:  C:\WINDOWS
+373:  C:\WINDOWS\System32\Wbem
+373:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+373:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+373:  C:\Program Files\Git\cmd
+373:  C:\Program Files\CMake\bin
+373:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+373:  C:\Development\craft-anything
+373:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+373:  C:\Users\rpanc\.local\bin
+373:  C:\Users\rpanc\AppData\Local\hermes\bin
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+373:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+373:  C:\Users\rpanc\.lmstudio\bin
+373:  C:\Users\rpanc\AppData\Local\hermes\node
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+373:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+373:  C:\AMDDesignTools\2026.1\Vivado\bin
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+373:  C:\Users\rpanc\.dotnet\tools
+373:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+373:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+373:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+373:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+373:  C:\Program Files\Git\mingw64\bin
+373:  C:\Program Files\GitHub CLI
+373:  QT_QPA_PLATFORM=offscreen
+373:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+373:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+373: Test timeout computed to be: 600
+ 4/13 Test  #373: test_accessibility_gate .........................   Passed    0.88 sec
+test 377
+      Start  377: test_accessible_naming
+
+377: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_accessible_naming.exe
+377: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+377: Environment variables: 
+377:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+377:  C:\WINDOWS\system32
+377:  C:\WINDOWS
+377:  C:\WINDOWS\System32\Wbem
+377:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+377:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+377:  C:\Program Files\Git\cmd
+377:  C:\Program Files\CMake\bin
+377:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+377:  C:\Development\craft-anything
+377:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+377:  C:\Users\rpanc\.local\bin
+377:  C:\Users\rpanc\AppData\Local\hermes\bin
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+377:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+377:  C:\Users\rpanc\.lmstudio\bin
+377:  C:\Users\rpanc\AppData\Local\hermes\node
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+377:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+377:  C:\AMDDesignTools\2026.1\Vivado\bin
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+377:  C:\Users\rpanc\.dotnet\tools
+377:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+377:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+377:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+377:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+377:  C:\Program Files\Git\mingw64\bin
+377:  C:\Program Files\GitHub CLI
+377:  QT_QPA_PLATFORM=offscreen
+377:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+377:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+377: Test timeout computed to be: 180
+ 5/13 Test  #377: test_accessible_naming ..........................   Passed    0.46 sec
+test 402
+      Start  402: test_composer_role_tools
+
+402: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_composer_role_tools.exe
+402: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+402: Environment variables: 
+402:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+402:  C:\WINDOWS\system32
+402:  C:\WINDOWS
+402:  C:\WINDOWS\System32\Wbem
+402:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+402:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+402:  C:\Program Files\Git\cmd
+402:  C:\Program Files\CMake\bin
+402:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+402:  C:\Development\craft-anything
+402:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+402:  C:\Users\rpanc\.local\bin
+402:  C:\Users\rpanc\AppData\Local\hermes\bin
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+402:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+402:  C:\Users\rpanc\.lmstudio\bin
+402:  C:\Users\rpanc\AppData\Local\hermes\node
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+402:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+402:  C:\AMDDesignTools\2026.1\Vivado\bin
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+402:  C:\Users\rpanc\.dotnet\tools
+402:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+402:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+402:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+402:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+402:  C:\Program Files\Git\mingw64\bin
+402:  C:\Program Files\GitHub CLI
+402:  QT_QPA_PLATFORM=offscreen
+402:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+402:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+402: Test timeout computed to be: 600
+test 275
+      Start  275: test_response_isolation
+
+275: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_response_isolation.exe
+275: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+275: Environment variables: 
+275:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+275:  C:\WINDOWS\system32
+275:  C:\WINDOWS
+275:  C:\WINDOWS\System32\Wbem
+275:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+275:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+275:  C:\Program Files\Git\cmd
+275:  C:\Program Files\CMake\bin
+275:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+275:  C:\Development\craft-anything
+275:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+275:  C:\Users\rpanc\.local\bin
+275:  C:\Users\rpanc\AppData\Local\hermes\bin
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+275:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+275:  C:\Users\rpanc\.lmstudio\bin
+275:  C:\Users\rpanc\AppData\Local\hermes\node
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+275:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+275:  C:\AMDDesignTools\2026.1\Vivado\bin
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+275:  C:\Users\rpanc\.dotnet\tools
+275:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+275:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+275:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+275:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+275:  C:\Program Files\Git\mingw64\bin
+275:  C:\Program Files\GitHub CLI
+275:  QT_QPA_PLATFORM=offscreen
+275:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+275:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+275: Test timeout computed to be: 600
+test 625
+      Start  625: governance.round4_accessibility_gate_negative
+
+625: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/round4_accessibility_gate_check.py" "--self-test"
+625: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+625: Environment variables: 
+625:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+625: Test timeout computed to be: 600
+test 652
+      Start  652: docs.round4_scripted_journeys_negative
+
+652: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/round4_journeys_report.py" "--self-test"
+652: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+652: Environment variables: 
+652:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+652: Test timeout computed to be: 600
+ 6/13 Test  #275: test_response_isolation .........................   Passed    0.02 sec
+test 1025
+      Start 1025: usability.round4_journeys_record
+
+1025: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/task_success_check.py" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/.autonomy/evidence/MG-606/round4-journeys.json" "--record" "--require" "r4_start_offline,r4_claude_connect,r4_local_detect,r4_fallback,r4_ai_song,r4_tool_loop,r4_tabs,r4_review" "--require-acceptance" "r4_start_offline:nothing_contacted=met;r4_claude_connect:connected_with_consent=met;r4_local_detect:loopback_only=met;r4_fallback:fallback_announced_once=met;r4_ai_song:main_unchanged_until_approval=met;r4_tool_loop:tool_loop_offered=met"
+1025: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+1025: Environment variables: 
+1025:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1025: Test timeout computed to be: 120
+1025: task_success_check: OK journeys=8 runs=3
+ 7/13 Test #1025: usability.round4_journeys_record ................   Passed    0.06 sec
+test 337
+      Start  337: test_response_isolation_chain
+
+337: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a002664a33185fa39\build\windows-msvc\Release\test_response_isolation_chain.exe
+337: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+337: Environment variables: 
+337:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+337:  C:\WINDOWS\system32
+337:  C:\WINDOWS
+337:  C:\WINDOWS\System32\Wbem
+337:  C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+337:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+337:  C:\Program Files\Git\cmd
+337:  C:\Program Files\CMake\bin
+337:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Development\ghidra_12.2_PUBLIC\support
+337:  C:\Development\craft-anything
+337:  C:\Program Files\GitHub CLI;C:\Program Files\dotnet;C:\Program Files\WSL;C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts;C:\Users\rpanc\AppData\Local\Programs\Python\Python312;C:\Users\rpanc\AppData\Local\Programs\Python\Launcher;C:\Users\rpanc\.cargo\bin
+337:  C:\Users\rpanc\.local\bin
+337:  C:\Users\rpanc\AppData\Local\hermes\bin
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+337:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+337:  C:\Users\rpanc\.lmstudio\bin
+337:  C:\Users\rpanc\AppData\Local\hermes\node
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+337:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64;C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+337:  C:\AMDDesignTools\2026.1\Vivado\bin
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+337:  C:\Users\rpanc\.dotnet\tools
+337:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+337:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+337:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+337:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+337:  C:\Program Files\Git\mingw64\bin
+337:  C:\Program Files\GitHub CLI
+337:  QT_QPA_PLATFORM=offscreen
+337:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+337:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+337: Test timeout computed to be: 600
+652: round4 scripted journeys: OK journeys=8 runs=3
+652: round4 scripted journeys selftest: all 5 defects detected
+ 8/13 Test  #652: docs.round4_scripted_journeys_negative ..........   Passed    0.08 sec
+test 624
+      Start  624: governance.round4_accessibility_gate
+
+624: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/round4_accessibility_gate_check.py"
+624: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+624: Environment variables: 
+624:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+624: Test timeout computed to be: 600
+625: round4 accessibility gate selftest: all 6 defects detected
+ 9/13 Test  #625: governance.round4_accessibility_gate_negative ...   Passed    0.12 sec
+test 651
+      Start  651: docs.round4_scripted_journeys
+
+651: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/scripts/round4_journeys_report.py"
+651: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc/tests
+651: Environment variables: 
+651:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+651: Test timeout computed to be: 600
+624: round4 accessibility gate: OK surfaces=18
+10/13 Test  #624: governance.round4_accessibility_gate ............   Passed    0.06 sec
+651: round4 scripted journeys: OK journeys=8 runs=3
+11/13 Test  #651: docs.round4_scripted_journeys ...................   Passed    0.05 sec
+12/13 Test  #337: test_response_isolation_chain ...................   Passed    0.13 sec
+13/13 Test  #402: test_composer_role_tools ........................   Passed    0.28 sec
+
+The following tests passed:
+	usability.task_success_smoke
+	test_round4_accessibility_gate
+	test_first_run_accessibility
+	test_accessibility_gate
+	test_accessible_naming
+	test_response_isolation
+	usability.round4_journeys_record
+	docs.round4_scripted_journeys_negative
+	governance.round4_accessibility_gate_negative
+	governance.round4_accessibility_gate
+	docs.round4_scripted_journeys
+	test_response_isolation_chain
+	test_composer_role_tools
+
+100% tests passed out of 13
+
+Total Test time (real) =  19.20 sec

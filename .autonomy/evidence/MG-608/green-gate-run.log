@@ -1,0 +1,27 @@
+********* Start testing of TestRound4AccessibilityGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestRound4AccessibilityGate::initTestCase()
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QINFO  : TestRound4AccessibilityGate::gate() surface start_screen: controls 7, reachable 7, traps 0, order 0, names 0, descriptions 2/2, contrast rows 36 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface connect_claude: controls 3, reachable 3, traps 0, order 0, names 0, descriptions 1/1, contrast rows 15 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface local_offer: controls 3, reachable 3, traps 0, order 0, names 0, descriptions 0/0, contrast rows 12 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface connection_status: controls 7, reachable 7, traps 0, order 0, names 0, descriptions 2/2, contrast rows 39 (3 themes), low 0; controls 1, reachable 1, traps 0, order 0, names 0, descriptions 0/0, contrast rows 3 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface ai_song_flow: controls 2, reachable 2, traps 0, order 0, names 0, descriptions 0/0, contrast rows 15 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface context_ai_actions: controls 0, reachable 0, traps 0, order 0, names 0, descriptions 0/0, contrast rows 9 (3 themes), low 0; toolbar actions with a key 3/3
+QINFO  : TestRound4AccessibilityGate::gate() surface ai_activity: controls 2, reachable 2, traps 0, order 0, names 0, descriptions 1/1, contrast rows 9 (3 themes), low 0; controls 1, reachable 1, traps 0, order 0, names 0, descriptions 0/0, contrast rows 3 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface page_create: controls 8, reachable 8, traps 0, order 0, names 0, descriptions 5/5, contrast rows 63 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface page_edit: controls 3, reachable 3, traps 0, order 0, names 0, descriptions 0/0, contrast rows 0 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface page_arrange: controls 2, reachable 2, traps 0, order 0, names 0, descriptions 0/0, contrast rows 0 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface page_review: controls 8, reachable 8, traps 0, order 0, names 0, descriptions 5/5, contrast rows 33 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface panels_tab: controls 12, reachable 12, traps 0, order 0, names 0, descriptions 5/5, contrast rows 57 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface command_palette: controls 1, reachable 1, traps 0, order 0, names 0, descriptions 1/1, contrast rows 9 (3 themes), low 0 (one-field popup: Escape closes it and returns focus)
+QINFO  : TestRound4AccessibilityGate::gate() surface settings_window: controls 7, reachable 7, traps 0, order 0, names 0, descriptions 4/4, contrast rows 33 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface level_switch: controls 1, reachable 1, traps 0, order 0, names 0, descriptions 0/0, contrast rows 3 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface guided_tour: controls 2, reachable 2, traps 0, order 0, names 0, descriptions 0/0, contrast rows 18 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface composer_tools: controls 11, reachable 11, traps 0, order 0, names 0, descriptions 9/9, contrast rows 18 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() surface roles_cost_note: controls 9, reachable 9, traps 0, order 0, names 0, descriptions 9/9, contrast rows 69 (3 themes), low 0
+QINFO  : TestRound4AccessibilityGate::gate() round4 accessibility gate: 18 surfaces, 0 findings
+PASS   : TestRound4AccessibilityGate::gate()
+PASS   : TestRound4AccessibilityGate::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1444ms
+********* Finished testing of TestRound4AccessibilityGate *********

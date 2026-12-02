@@ -60,5 +60,5 @@ MVP: US1 with the foundational harness changes; then US2, US3 (needs the T010 he
 
 ## Phase 8: Convergence
 
-- [ ] T019 Run the core-release build and core tests, the related Release suites and `^(governance|docs)\.` after merging main; save the logs in .autonomy/evidence/MG-606/ per T018 (partial)
-- [ ] T020 Print yes/no instead of a bare number in the r4_ai_song acceptance evidence in tests/tools/task_harness/journeys_round4.cpp per FR-002 / US3 AC1 (partial)
+- [X] T019 Run the core-release build and core tests, the related Release suites and `^(governance|docs)\.` after merging main; save the logs in .autonomy/evidence/MG-606/ per T018 (partial)
+- [X] T020 Print yes/no instead of a bare number in the r4_ai_song acceptance evidence in tests/tools/task_harness/journeys_round4.cpp per FR-002 / US3 AC1 (partial)

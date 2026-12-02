@@ -2,7 +2,7 @@
     "build_config": "Release",
     "counts_only": false,
     "host": {
-        "busy_fraction_before": 0.00842418235877107,
+        "busy_fraction_before": 0.020696617869762735,
         "cpu": "Intel(R) Core(TM) i9-14900K",
         "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
         "logical_cpus": 32
@@ -23,7 +23,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 18.4532,
+                    "elapsed_ms": 21.245,
                     "errors": [
                     ],
                     "index": 0,
@@ -113,7 +113,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 18.3094,
+                    "elapsed_ms": 19.8681,
                     "errors": [
                     ],
                     "index": 1,
@@ -203,7 +203,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 19.166,
+                    "elapsed_ms": 20.0738,
                     "errors": [
                     ],
                     "index": 2,
@@ -306,9 +306,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 19.166,
-                    "median": 18.4532,
-                    "min": 18.3094
+                    "max": 21.245,
+                    "median": 20.0738,
+                    "min": 19.8681
                 }
             },
             "title": "Round 4 start screen, compose offline"
@@ -328,7 +328,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 108.1101,
+                    "elapsed_ms": 110.0065,
                     "errors": [
                     ],
                     "index": 0,
@@ -441,7 +441,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 116.7238,
+                    "elapsed_ms": 115.3893,
                     "errors": [
                     ],
                     "index": 1,
@@ -554,7 +554,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 109.2864,
+                    "elapsed_ms": 118.4654,
                     "errors": [
                     ],
                     "index": 2,
@@ -680,9 +680,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 116.7238,
-                    "median": 109.2864,
-                    "min": 108.1101
+                    "max": 118.4654,
+                    "median": 115.3893,
+                    "min": 110.0065
                 }
             },
             "title": "Round 4 Claude connect (MOCK)"
@@ -702,7 +702,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 131.5898,
+                    "elapsed_ms": 104.2651,
                     "errors": [
                     ],
                     "index": 0,
@@ -796,7 +796,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 117.4314,
+                    "elapsed_ms": 123.3626,
                     "errors": [
                     ],
                     "index": 1,
@@ -890,7 +890,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 136.6538,
+                    "elapsed_ms": 118.4096,
                     "errors": [
                     ],
                     "index": 2,
@@ -997,9 +997,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 136.6538,
-                    "median": 131.5898,
-                    "min": 117.4314
+                    "max": 123.3626,
+                    "median": 118.4096,
+                    "min": 104.2651
                 }
             },
             "title": "Round 4 local model detect (MOCK loopback)"
@@ -1019,7 +1019,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 82.5577,
+                    "elapsed_ms": 72.0319,
                     "errors": [
                     ],
                     "index": 0,
@@ -1151,7 +1151,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 71.2621,
+                    "elapsed_ms": 73.3617,
                     "errors": [
                     ],
                     "index": 1,
@@ -1283,7 +1283,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 73.7685,
+                    "elapsed_ms": 306.415,
                     "errors": [
                     ],
                     "index": 2,
@@ -1428,9 +1428,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 82.5577,
-                    "median": 73.7685,
-                    "min": 71.2621
+                    "max": 306.415,
+                    "median": 73.3617,
+                    "min": 72.0319
                 }
             },
             "title": "Round 4 announced offline fallback"
@@ -1446,11 +1446,11 @@
                     "acceptance": [
                         {
                             "condition": "main_unchanged_until_approval",
-                            "evidence": "main head unchanged after generation: 1; first approvable staged change: row 0",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 231.2932,
+                    "elapsed_ms": 235.4096,
                     "errors": [
                     ],
                     "index": 0,
@@ -1586,11 +1586,11 @@
                     "acceptance": [
                         {
                             "condition": "main_unchanged_until_approval",
-                            "evidence": "main head unchanged after generation: 1; first approvable staged change: row 0",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 234.1482,
+                    "elapsed_ms": 229.834,
                     "errors": [
                     ],
                     "index": 1,
@@ -1726,11 +1726,11 @@
                     "acceptance": [
                         {
                             "condition": "main_unchanged_until_approval",
-                            "evidence": "main head unchanged after generation: 1; first approvable staged change: row 0",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 234.2069,
+                    "elapsed_ms": 235.5149,
                     "errors": [
                     ],
                     "index": 2,
@@ -1883,9 +1883,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 234.2069,
-                    "median": 234.1482,
-                    "min": 231.2932
+                    "max": 235.5149,
+                    "median": 235.4096,
+                    "min": 229.834
                 }
             },
             "title": "Round 4 AI song creation (MOCK local model)"
@@ -1905,7 +1905,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 191.8889,
+                    "elapsed_ms": 184.3886,
                     "errors": [
                     ],
                     "index": 0,
@@ -2013,7 +2013,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 185.358,
+                    "elapsed_ms": 187.4784,
                     "errors": [
                     ],
                     "index": 1,
@@ -2121,7 +2121,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 183.9054,
+                    "elapsed_ms": 190.3103,
                     "errors": [
                     ],
                     "index": 2,
@@ -2242,9 +2242,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 191.8889,
-                    "median": 185.358,
-                    "min": 183.9054
+                    "max": 190.3103,
+                    "median": 187.4784,
+                    "min": 184.3886
                 }
             },
             "title": "Round 4 AI song with the role tool loop (MG-611, MOCK)"
@@ -2259,7 +2259,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 45.7178,
+                    "elapsed_ms": 38.4966,
                     "errors": [
                     ],
                     "index": 0,
@@ -2343,7 +2343,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 40.6916,
+                    "elapsed_ms": 39.2775,
                     "errors": [
                     ],
                     "index": 1,
@@ -2427,7 +2427,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 39.1085,
+                    "elapsed_ms": 39.7362,
                     "errors": [
                     ],
                     "index": 2,
@@ -2529,9 +2529,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 45.7178,
-                    "median": 40.6916,
-                    "min": 39.1085
+                    "max": 39.7362,
+                    "median": 39.2775,
+                    "min": 38.4966
                 }
             },
             "title": "Round 4 Studio and Panels tabs"
@@ -2546,7 +2546,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 67.2977,
+                    "elapsed_ms": 63.8389,
                     "errors": [
                     ],
                     "index": 0,
@@ -2625,7 +2625,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 62.5216,
+                    "elapsed_ms": 63.4622,
                     "errors": [
                     ],
                     "index": 1,
@@ -2704,7 +2704,7 @@
                 {
                     "acceptance": [
                     ],
-                    "elapsed_ms": 63.7231,
+                    "elapsed_ms": 65.8473,
                     "errors": [
                     ],
                     "index": 2,
@@ -2801,9 +2801,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 67.2977,
-                    "median": 63.7231,
-                    "min": 62.5216
+                    "max": 65.8473,
+                    "median": 63.8389,
+                    "min": 63.4622
                 }
             },
             "title": "Round 4 Review page"
@@ -2816,5 +2816,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "d6db9d52"
+    "source_revision": "36a12213"
 }

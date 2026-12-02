@@ -1,0 +1,231 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a002664a33185fa39/build/windows-msvc
+        Start    7: core.role_tools
+        Start   18: core.role_toolsets_doc
+        Start   29: core.composer_workbench_standalone
+        Start  141: test_composer_workbench_core
+        Start  194: test_mcp_role_tools
+        Start  222: test_mgl_editor_support
+  1/113 Test  #141: test_composer_workbench_core ....................   Passed    0.12 sec
+        Start  251: test_orch_lead_composer
+  2/113 Test    #7: core.role_tools .................................   Passed    0.60 sec
+  3/113 Test   #18: core.role_toolsets_doc ..........................   Passed    0.58 sec
+  4/113 Test   #29: core.composer_workbench_standalone ..............   Passed    0.40 sec
+  5/113 Test  #194: test_mcp_role_tools .............................   Passed    0.13 sec
+  6/113 Test  #222: test_mgl_editor_support .........................   Passed    0.09 sec
+        Start  275: test_response_isolation
+        Start  297: test_track_naming
+        Start  337: test_response_isolation_chain
+        Start  384: test_ai_connection_wiring
+        Start  387: test_approval_inbox_panel
+  7/113 Test  #275: test_response_isolation .........................   Passed    0.24 sec
+  8/113 Test  #297: test_track_naming ...............................   Passed    0.22 sec
+  9/113 Test  #337: test_response_isolation_chain ...................   Passed    0.16 sec
+ 10/113 Test  #251: test_orch_lead_composer .........................   Passed    0.28 sec
+        Start  402: test_composer_role_tools
+        Start  403: test_composer_session
+        Start  405: test_connect_claude_dialog
+        Start  408: test_context_ai_actions
+ 11/113 Test  #387: test_approval_inbox_panel .......................   Passed    0.31 sec
+        Start  428: test_journey_followups
+ 12/113 Test  #402: test_composer_role_tools ........................   Passed    0.30 sec
+        Start  434: test_layered_roll_accessibility
+ 13/113 Test  #408: test_context_ai_actions .........................   Passed    0.18 sec
+        Start  442: test_layered_roll_keyboard
+ 14/113 Test  #434: test_layered_roll_accessibility .................   Passed    0.12 sec
+        Start  457: test_mgl_editor
+ 15/113 Test  #442: test_layered_roll_keyboard ......................   Passed    0.10 sec
+ 16/113 Test  #405: test_connect_claude_dialog ......................   Passed    0.36 sec
+        Start  499: test_role_config_panel
+        Start  561: ux.inventory_negative
+ 17/113 Test  #384: test_ai_connection_wiring .......................   Passed    0.70 sec
+        Start  580: governance.keyboard_journey
+ 18/113 Test  #499: test_role_config_panel ..........................   Passed    0.07 sec
+        Start  581: governance.keyboard_journey_negative
+ 19/113 Test  #580: governance.keyboard_journey .....................   Passed    0.08 sec
+        Start  603: governance.round4_migration
+ 20/113 Test  #561: ux.inventory_negative ...........................   Passed    0.16 sec
+        Start  604: governance.round4_migration_negative
+ 21/113 Test  #581: governance.keyboard_journey_negative ............   Passed    0.25 sec
+        Start  607: ux.task_analysis
+ 22/113 Test  #607: ux.task_analysis ................................   Passed    0.07 sec
+        Start  608: ux.task_analysis_negative
+ 23/113 Test  #403: test_composer_session ...........................   Passed    1.29 sec
+        Start  620: governance.accessibility_review
+ 24/113 Test  #620: governance.accessibility_review .................   Passed    0.09 sec
+        Start  621: governance.accessibility_review_negative
+ 25/113 Test  #457: test_mgl_editor .................................   Passed    1.05 sec
+        Start  622: governance.accessibility_claims
+ 26/113 Test  #621: governance.accessibility_review_negative ........   Passed    0.38 sec
+        Start  623: governance.accessibility_claims_negative
+ 27/113 Test  #428: test_journey_followups ..........................   Passed    1.77 sec
+        Start  624: governance.round4_accessibility_gate
+ 28/113 Test  #623: governance.accessibility_claims_negative ........   Passed    0.21 sec
+        Start  625: governance.round4_accessibility_gate_negative
+ 29/113 Test  #624: governance.round4_accessibility_gate ............   Passed    0.09 sec
+        Start  651: docs.round4_scripted_journeys
+ 30/113 Test  #625: governance.round4_accessibility_gate_negative ...   Passed    0.13 sec
+        Start  652: docs.round4_scripted_journeys_negative
+ 31/113 Test  #651: docs.round4_scripted_journeys ...................   Passed    0.08 sec
+        Start  653: docs.round4_guide_mg604
+ 32/113 Test  #608: ux.task_analysis_negative .......................   Passed    1.32 sec
+        Start  662: ux.capability_map
+ 33/113 Test  #652: docs.round4_scripted_journeys_negative ..........   Passed    0.11 sec
+        Start  663: ux.capability_map_negative
+ 34/113 Test  #622: governance.accessibility_claims .................   Passed    0.89 sec
+        Start  664: ux.glossary
+ 35/113 Test  #664: ux.glossary .....................................   Passed    0.17 sec
+        Start  665: ux.glossary_negative
+ 36/113 Test  #662: ux.capability_map ...............................   Passed    0.36 sec
+        Start  666: ux.wireframes
+ 37/113 Test  #666: ux.wireframes ...................................   Passed    0.20 sec
+        Start  667: ux.wireframes_negative
+ 38/113 Test  #665: ux.glossary_negative ............................   Passed    2.85 sec
+        Start  670: ux.trust_language
+ 39/113 Test  #670: ux.trust_language ...............................   Passed    0.11 sec
+        Start  671: ux.trust_language_negative
+ 40/113 Test  #667: ux.wireframes_negative ..........................   Passed    3.19 sec
+        Start  672: ux.usability_baseline_negative
+ 41/113 Test  #672: ux.usability_baseline_negative ..................   Passed    0.39 sec
+        Start  675: docs.guide_ai_composer
+ 42/113 Test  #671: ux.trust_language_negative ......................   Passed    2.98 sec
+        Start  679: docs.round4_research_mg583
+ 43/113 Test  #679: docs.round4_research_mg583 ......................   Passed    0.15 sec
+        Start  680: docs.round4_research_negative
+ 44/113 Test  #680: docs.round4_research_negative ...................   Passed    1.96 sec
+        Start  825: core.pianoroll_palette
+ 45/113 Test  #825: core.pianoroll_palette ..........................   Passed    0.04 sec
+        Start  826: core.pianoroll_palette_oracle
+ 46/113 Test  #826: core.pianoroll_palette_oracle ...................   Passed    0.13 sec
+        Start  832: core.pianoroll_keyboard
+ 47/113 Test  #832: core.pianoroll_keyboard .........................   Passed    0.17 sec
+        Start  833: core.pianoroll_keyboard_oracle
+ 48/113 Test  #833: core.pianoroll_keyboard_oracle ..................   Passed    0.06 sec
+        Start  851: core.pianoroll_accessible_notes
+ 49/113 Test  #851: core.pianoroll_accessible_notes .................   Passed    0.03 sec
+        Start  888: core.comparison_journey_standalone
+ 50/113 Test  #888: core.comparison_journey_standalone ..............   Passed    0.05 sec
+        Start  889: test_comparison_journey_sqlite
+ 51/113 Test  #889: test_comparison_journey_sqlite ..................   Passed    0.28 sec
+        Start  905: core.accessible_arrangement
+ 52/113 Test  #905: core.accessible_arrangement .....................   Passed    0.04 sec
+        Start  908: core.approval_inbox
+ 53/113 Test  #908: core.approval_inbox .............................   Passed    0.09 sec
+        Start  923: core.role_configuration
+ 54/113 Test  #923: core.role_configuration .........................   Passed    0.04 sec
+        Start  963: core.shell_first_run
+ 55/113 Test  #963: core.shell_first_run ............................   Passed    0.03 sec
+        Start  970: core.shell_palette
+ 56/113 Test  #970: core.shell_palette ..............................   Passed    0.05 sec
+        Start  976: core.shell_aux_windows
+ 57/113 Test  #976: core.shell_aux_windows ..........................   Passed    0.03 sec
+        Start  981: core.shell_palette_catalogue
+ 58/113 Test  #981: core.shell_palette_catalogue ....................   Passed    0.24 sec
+        Start  990: core.composer_access
+ 59/113 Test  #990: core.composer_access ............................   Passed    0.02 sec
+        Start 1018: usability.task_success_checker
+ 60/113 Test  #675: docs.guide_ai_composer ..........................   Passed    6.21 sec
+        Start 1019: usability.task_success_record
+ 61/113 Test #1018: usability.task_success_checker ..................   Passed    0.13 sec
+        Start 1020: usability.new_user_record
+ 62/113 Test #1019: usability.task_success_record ...................   Passed    0.07 sec
+        Start 1021: usability.professional_record
+ 63/113 Test #1020: usability.new_user_record .......................   Passed    0.06 sec
+        Start 1022: usability.guided_record
+ 64/113 Test #1021: usability.professional_record ...................   Passed    0.06 sec
+        Start 1023: usability.collaborative_record
+ 65/113 Test #1022: usability.guided_record .........................   Passed    0.06 sec
+        Start 1024: usability.autonomous_record
+ 66/113 Test #1023: usability.collaborative_record ..................   Passed    0.06 sec
+        Start 1025: usability.round4_journeys_record
+ 67/113 Test #1024: usability.autonomous_record .....................   Passed    0.08 sec
+        Start 1027: core.composer_brief
+ 68/113 Test #1025: usability.round4_journeys_record ................   Passed    0.16 sec
+        Start 1028: core.composer_quickstart
+ 69/113 Test #1027: core.composer_brief .............................   Passed    0.09 sec
+        Start 1029: core.composer_templates
+ 70/113 Test #1028: core.composer_quickstart ........................   Passed    0.11 sec
+        Start 1030: core.composer_history
+ 71/113 Test #1029: core.composer_templates .........................   Passed    0.10 sec
+        Start 1031: core.composer_plan_card
+ 72/113 Test #1030: core.composer_history ...........................   Passed    0.10 sec
+        Start 1034: core.ai_song_flow
+ 73/113 Test #1031: core.composer_plan_card .........................   Passed    0.09 sec
+        Start 1044: core.shell_start_screen
+ 74/113 Test #1034: core.ai_song_flow ...............................   Passed    0.06 sec
+        Start 1046: core.ai_activity
+ 75/113 Test #1044: core.shell_start_screen .........................   Passed    0.07 sec
+        Start 1047: core.shell_guided_tour
+ 76/113 Test #1046: core.ai_activity ................................   Passed    0.07 sec
+        Start 1049: core.shell_review_hub
+ 77/113 Test #1047: core.shell_guided_tour ..........................   Passed    0.06 sec
+        Start 1051: core.shell_levels
+ 78/113 Test #1049: core.shell_review_hub ...........................   Passed    0.06 sec
+ 79/113 Test #1051: core.shell_levels ...............................   Passed    0.03 sec
+ 80/113 Test  #603: governance.round4_migration .....................   Passed   17.23 sec
+ 81/113 Test  #663: ux.capability_map_negative ......................   Passed   21.36 sec
+ 82/113 Test  #653: docs.round4_guide_mg604 .........................   Passed   22.63 sec
+ 83/113 Test  #604: governance.round4_migration_negative ............   Passed   38.35 sec
+        Start  373: test_accessibility_gate
+ 84/113 Test  #373: test_accessibility_gate .........................   Passed    0.91 sec
+        Start  374: test_accessibility_review
+ 85/113 Test  #374: test_accessibility_review .......................   Passed    0.29 sec
+        Start  375: test_accessible_alerts
+ 86/113 Test  #375: test_accessible_alerts ..........................   Passed    0.36 sec
+        Start  376: test_accessible_arrangement
+ 87/113 Test  #376: test_accessible_arrangement .....................   Passed    0.19 sec
+        Start  377: test_accessible_naming
+ 88/113 Test  #377: test_accessible_naming ..........................   Passed    0.51 sec
+        Start  382: test_ai_activity_view
+ 89/113 Test  #382: test_ai_activity_view ...........................   Passed    0.56 sec
+        Start  383: test_ai_connection_e2e
+ 90/113 Test  #383: test_ai_connection_e2e ..........................   Passed    2.37 sec
+        Start  386: test_ai_song_flow
+ 91/113 Test  #386: test_ai_song_flow ...............................   Passed    1.01 sec
+        Start  392: test_aux_windows
+ 92/113 Test  #392: test_aux_windows ................................   Passed    1.59 sec
+        Start  398: test_command_palette
+ 93/113 Test  #398: test_command_palette ............................   Passed    1.55 sec
+        Start  400: test_composer_accessibility
+ 94/113 Test  #400: test_composer_accessibility .....................   Passed    0.56 sec
+        Start  401: test_composer_journey
+ 95/113 Test  #401: test_composer_journey ...........................   Passed    3.14 sec
+        Start  404: test_composer_workbench
+ 96/113 Test  #404: test_composer_workbench .........................   Passed    0.81 sec
+        Start  419: test_first_run_accessibility
+ 97/113 Test  #419: test_first_run_accessibility ....................   Passed    1.49 sec
+        Start  423: test_guided_tour
+ 98/113 Test  #423: test_guided_tour ................................   Passed    4.74 sec
+        Start  431: test_keyboard_action_map
+ 99/113 Test  #431: test_keyboard_action_map ........................   Passed    1.21 sec
+        Start  432: test_keyboard_journey
+100/113 Test  #432: test_keyboard_journey ...........................   Passed    5.33 sec
+        Start  453: test_levels
+101/113 Test  #453: test_levels .....................................   Passed    0.85 sec
+        Start  468: test_palette_catalogue
+102/113 Test  #468: test_palette_catalogue ..........................   Passed    1.08 sec
+        Start  470: test_panels_tab
+103/113 Test  #470: test_panels_tab .................................   Passed    1.55 sec
+        Start  474: test_playback_accessibility
+104/113 Test  #474: test_playback_accessibility .....................   Passed    0.61 sec
+        Start  495: test_review_hub
+105/113 Test  #495: test_review_hub .................................   Passed    1.74 sec
+        Start  503: test_round4_accessibility_gate
+106/113 Test  #503: test_round4_accessibility_gate ..................   Passed    1.84 sec
+        Start  509: test_settings_window
+107/113 Test  #509: test_settings_window ............................   Passed    0.82 sec
+        Start  516: test_start_screen
+108/113 Test  #516: test_start_screen ...............................   Passed    2.76 sec
+        Start  526: test_studio_pages
+109/113 Test  #526: test_studio_pages ...............................   Passed    2.24 sec
+        Start  562: ux.inventory_drift
+110/113 Test  #562: ux.inventory_drift ..............................   Passed    2.63 sec
+        Start  563: ux.usability_baseline
+111/113 Test  #563: ux.usability_baseline ...........................   Passed   10.14 sec
+        Start  564: ux.studio2_first_song
+112/113 Test  #564: ux.studio2_first_song ...........................   Passed    1.77 sec
+        Start 1026: usability.task_success_smoke
+113/113 Test #1026: usability.task_success_smoke ....................   Passed   13.07 sec
+
+100% tests passed out of 113
+
+Total Test time (real) = 107.85 sec

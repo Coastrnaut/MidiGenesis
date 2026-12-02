@@ -46,4 +46,4 @@ T001 -> T002 -> T003/T004 -> T005 -> T006/T007/T008 -> T009/T010 -> T011.
 
 ## Phase 8: Convergence
 
-- [ ] T012 Save the green gate run, the MG-541 regression suites, `^(governance|docs)\.` and the core-release build/test logs in .autonomy/evidence/MG-608/ after merging main per T011, FR-004, SC-003 (partial)
+- [X] T012 Save the green gate run, the MG-541 regression suites, `^(governance|docs)\.` and the core-release build/test logs in .autonomy/evidence/MG-608/ after merging main per T011, FR-004, SC-003 (partial)
