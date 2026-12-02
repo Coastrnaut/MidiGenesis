@@ -24,7 +24,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
 | Song, files and history | Library, backups and versions. | Library |
-| Status and tasks | Background jobs and notifications. | Jobs, Notifications |
+| Status and tasks | Background jobs and notifications. | Jobs, AI activity, Notifications |
 
 ## Counts by home
 
@@ -34,7 +34,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | In Arrange:  | 12 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
-| In Header:  | 56 |
+| In Header:  | 59 |
 | In Review:  | 41 |
 | In Start:  | 18 |
 | Panels > AI roles | 6 |
@@ -74,7 +74,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Task event strip (`area:taskStrip`) | AI task events on the arrangement bar axis. | composer, reviewer | sometimes | review | no | Under the Arrange timeline | In Arrange: below timeline | - | Tab from the timeline | MG-595 | Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details. |
 | AI action keys (`area:aiActionKeys`) | Window-wide keys for the AI actions on the current selection, section or track. | composer, producer | sometimes | edit | no | AI actions toolbar and editor context menus | In Edit: selection actions | - | Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E | MG-594 | Regenerate, vary or revise the selection with AI. You see a preview first and approve every change. |
 
-## Docks (23)
+## Docks (24)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -89,6 +89,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Instrument browser (`dock:instrumentBrowserDock`) | Find a General MIDI instrument and set it on a track. | new_user, composer, producer | sometimes | arrange | yes | Bottom dock | In Arrange: sound | Arrange and sound | Ctrl+3, then F6 | MG-596 | Search instruments by name or family, hear one, and set it on a track as one change. |
 | Track mixer (`dock:trackMixerDock`) | Volume, pan, mute and solo per track. | composer, producer | sometimes | arrange | no | Bottom dock | In Arrange: mixer | Arrange and sound | Ctrl+3, then F6 | MG-596 | Set volume and pan of each track, and mute or solo it. |
 | Jobs (`dock:dockJobs`) | Background jobs with their real states; cancel. | composer, producer, reviewer | sometimes | status | no | Bottom dock | In Header: activity | Status and tasks | Click the task status in the header | MG-595 | Lists what the studio is doing in the background and lets you cancel it. Only real states are shown. |
+| AI activity (`dock:dockAiActivity`) | What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595). | composer, reviewer | sometimes | status | no | Right dock opened from the AI button in the status bar (classic studio: a tool window) | In Header: activity | Status and tasks | Click the AI button in the status bar | MG-595 | Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing. |
 | Library (`dock:dockLibrary`) | Songs stored on this computer: open, search, delete. | new_user, composer | sometimes | song | no | Right dock | In Start: recent songs | Song, files and history | On the start screen, Tab to the list | MG-586 | Your songs on this computer. Open one to continue; deleting asks first. |
 | Compare candidates (`dock:dockCompare`) | Compare stored candidates with their base: differences, side by side, A/B, metrics, notes, ranking. | composer, reviewer | sometimes | review | yes | Right dock (tabbed with AI composer) | Studio > Review | Review and compare | Ctrl+4, then Compare | MG-600 | Compare a proposed version with the song before you decide: differences, side by side, listening A/B and figures. |
 | AI composer (`dock:dockComposer`) | Brief, plan, session, proposals and run controls of AI composition (MG-399, MG-465). | new_user, composer | every session | create | yes | Right dock with 17 tabs | Studio > Create | Create and AI composer | Ctrl+1 | MG-592 | Everything for composing with AI: describe the song, review the plan, run and follow the work. |
@@ -173,7 +174,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (68)
+## Menu commands (69)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -245,8 +246,9 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Start screen (`action:actionStartScreen`) | Open the start screen again: compose with AI, compose offline or open a recent song. | new_user, composer | sometimes | create | no | File > Start screen... | In Start: screen | - | Alt+F, R | MG-586 | Show the start screen again to compose with AI, compose offline or open a recent song. |
 | Compose with AI (`action:actionComposeWithAi`) | Open the AI composer on its guided steps: brief, AI plan, review, generation, approval. | new_user, composer | every session | create | yes | File > Compose with AI | Studio > Create | - | Alt+F, P | MG-592 | Compose a song with AI step by step: describe it, review the AI plan, then approve each change. |
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
+| Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (61)
+## Dialogs (62)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -311,3 +313,4 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Take review (`dialog:TakeReviewDialog`) | Keep, quantize or discard a recorded take. | composer, producer | rare | edit | no | Shown by Stop after recording | In Edit: recording | - | Shown after recording; Enter keeps | MG-596 | Listen to the recorded take, quantize it if you like, then keep or discard it. |
 | Command palette (`dialog:CommandPalette`) | Search and run commands. | new_user, composer, producer, reviewer | every session | navigate | no | Tools > Command palette | In Header: search | - | Ctrl+K | MG-598 | Type what you want to do and press Enter. |
 | Provider hand-off (`dialog:ProviderHandoffDialog`) | Move unfinished role tasks to another provider or to offline work, with consent and budget shown first. | composer, reviewer | rare | create | no | Built (MG-461), not opened from a menu | In Create: progress | - | Ctrl+1, then Hand off | MG-592 | Move unfinished AI tasks to another provider or offline. You see what moves first; done tasks are never re-sent. |
+| Settings window (`dialog:SettingsWindow`) | All settings in five sections with search; menu commands remain shortcuts into it. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: settings window | - | Ctrl+F searches; Enter opens the first result | MG-601 | Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once. |

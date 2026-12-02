@@ -1790,6 +1790,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_flow.cmake")
 
 # Round 4 documentation and learning (MG-603 guided tour): Qt-free check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_docs.cmake")
+# Round 4 workspace reorganization (MG-600..MG-602): Review hub, Settings window, Simple and Professional levels.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults

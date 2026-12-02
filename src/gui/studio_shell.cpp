@@ -4,6 +4,7 @@
 #include "ai_connection_flow.h"
 #include "online_offer_store.h"
 #include "guided_tour.h"
+#include "panel_help.h"
 #include "start_screen.h"
 #include "midigenesis/shell/start_screen.h"
 #include <QPlainTextEdit>
@@ -118,7 +119,7 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
     d->setObjectName(QString::fromLatin1(name));
     // MG-402 (as MG-534 for the classic docks): the panel sits in a frameless scroll area, so a wide or tall panel
     // scrolls inside its dock instead of forcing the window past 1280x720; it never shrinks below its minimum size.
-    auto* scroll = new QScrollArea(d);
+    auto* scroll = new PanelScrollArea(d);  // MG-599: a QScrollArea with a strip for the panel's help line
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setFocusPolicy(Qt::NoFocus);

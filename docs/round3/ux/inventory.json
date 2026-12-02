@@ -66,6 +66,7 @@
       "title": "Tools",
       "mnemonic": "T",
       "actions": [
+        "action:actionSettings",
         "action:actionExtensions",
         "action:actionTranscriptControls",
         "action:actionGenerateExtension",
@@ -464,6 +465,18 @@
       "mnemonic": "V",
       "shortcut": "",
       "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSettings",
+      "menu": "menu:Tools",
+      "text": "Settings...",
+      "objectName": "actionSettings",
+      "mnemonic": "I",
+      "shortcut": "Ctrl+,",
+      "shortcut_native": "Ctrl+,",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -5817,6 +5830,14 @@
       "context": "widget-with-children"
     },
     {
+      "id": "shortcut:window/Ctrl+F",
+      "owner": "window",
+      "kind": "QShortcut",
+      "sequence": "Ctrl+F",
+      "sequence_native": "Ctrl+F",
+      "context": "window"
+    },
+    {
       "id": "shortcut:window/Ctrl+Alt+G",
       "owner": "window",
       "kind": "QAction:AI Regenerate",
@@ -5885,6 +5906,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+",
+      "ids": [
+        "action:actionSettings"
+      ]
+    },
+    {
       "sequence": "Ctrl+Alt+B",
       "ids": [
         "action:actionSwitchBranch"
@@ -5917,7 +5944,8 @@
     {
       "sequence": "Ctrl+F",
       "ids": [
-        "shortcut:dock:dockGenerators/Ctrl+F"
+        "shortcut:dock:dockGenerators/Ctrl+F",
+        "shortcut:window/Ctrl+F"
       ]
     },
     {
@@ -6124,7 +6152,15 @@
       "control:MidiDevicesDialog/QPushButton:Close",
       "control:KeyboardReferenceDialog/QPushButton:Close"
     ],
-    "duplicate_shortcuts": [],
+    "duplicate_shortcuts": [
+      {
+        "sequence": "Ctrl+F",
+        "ids": [
+          "shortcut:dock:dockGenerators/Ctrl+F",
+          "shortcut:window/Ctrl+F"
+        ]
+      }
+    ],
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
@@ -6171,7 +6207,7 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 77,
+    "actions": 78,
     "docks": 16,
     "controls": 220,
     "dialogs": 56
