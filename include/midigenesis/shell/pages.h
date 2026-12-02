@@ -31,10 +31,11 @@ std::optional<StudioPage> parsePage(std::string_view id);  // exact ids only
 int pageDigit(StudioPage p);                               // 1..4 (Ctrl+1..Ctrl+4)
 StudioPage pageForWorkspace(Workspace w);                  // Compose->Create, Analyze/History->Review
 Workspace workspaceForPage(StudioPage p);                  // Create->Compose, Review->Analyze
-// Review sections that are workspaces: "analyze" (the overview: summary, quality, evaluation) and "history".
-inline constexpr std::string_view kReviewOverviewSection = "analyze";
+// Review sections (MG-600 hub ids): the History section is the History workspace (Ctrl+5); every other section is the
+// Analyze workspace, and Ctrl+4 from History opens the hub's default section, Approvals.
+inline constexpr std::string_view kReviewOverviewSection = "approvals";
 inline constexpr std::string_view kReviewHistorySection = "history";
-std::string_view reviewSectionForWorkspace(Workspace w);  // "analyze", "history" or "" (not on Review)
+std::string_view reviewSectionForWorkspace(Workspace w);  // "approvals", "history" or "" (not on Review)
 // The workspace a Review section belongs to: "history" -> History, every other section -> Analyze.
 Workspace workspaceForReviewSection(std::string_view section);
 
@@ -65,6 +66,9 @@ const std::vector<BuiltPanelDock>& builtPanelDocks();
 // Docks no page shows by default: their home is the Panels tab (or Settings, until MG-601). Reachable from the Panels
 // tab and, as a mirror, View > Panels.
 bool panelsTabOnlyDock(std::string_view dock);
+// Docks whose content the MG-600 Review hub adopts (the dock keeps a "Moved to Review" placeholder): shown in Review
+// (their hub section), never by a page layout.
+bool reviewHubDock(std::string_view dock);
 
 // ---- design-target navigation steps (no usability study; checked by script) ----
 // Number of user actions from any Studio page to a panel: 0 when the panel is in the current page's default layout,

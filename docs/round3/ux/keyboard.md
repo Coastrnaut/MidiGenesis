@@ -55,6 +55,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
 | `actionStorageCleanup` | Tools > Storage and cleanup... | window | none | Alt+T, S |
+| `actionSettings` | Tools > Settings... | window | Ctrl+, | Ctrl+, or Alt+T, I |
 | `actionCommandPalette` | Tools > Command palette... | window | Ctrl+K | Ctrl+K or Alt+T, P |
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
@@ -253,9 +254,9 @@ compares the whole file with a studio2 window. Workspace switches change only wh
 transport stay as they are.
 
 Round 4 Studio pages (MG-596): the page tabs under the header are Create (Ctrl+1), Edit (Ctrl+2), Arrange (Ctrl+3) and
-Review (Ctrl+4); Ctrl+5 opens Review > History. The commands keep their MG-393 ids; Analyze is the Review page's
-Overview section and History its History section (Left and Right move between Review sections while the section tab
-row has focus). On Create, Tab reaches the Compose with AI button first, then the offline song description.
+Review (Ctrl+4); Ctrl+5 opens Review > History. The commands keep their MG-393 ids. The Review page holds the MG-600
+Review hub: Alt+1..Alt+7 choose its sections (History is the History workspace, every other section the Analyze one);
+Ctrl+4 from History opens Approvals. On Create, Tab reaches the Compose with AI button first, then the offline song description.
 The second Transport > Return to start entry of the shell is retired: Return to start is Ctrl+Home (classic command)
 and the header To start button.
 

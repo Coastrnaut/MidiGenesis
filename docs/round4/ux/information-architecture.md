@@ -64,8 +64,8 @@ as they are. The Studio tab remembers its page and scroll position; the Panels t
 | Arrange | Ctrl+3 | Arrange workspace | Sections, tracks, instruments, mixer, lanes and templates on the timeline |
 | Review | Ctrl+4 | Analyze + History workspaces, Compare dock, Workbench, Approvals, review role views | Decide: approvals, compare, quality, alternatives, AI findings, history |
 
-Analyze and History become sections of Review (built by MG-596: Overview and History sections; MG-600 fills the review
-hub). Ctrl+5 keeps working and opens Review > History. Built page table (MG-596): `src/shell/layout.cpp` and
+Analyze and History become sections of Review (built: the MG-596 Review page holds the MG-600 Review hub, whose Summary
+and Versions views are the former Analyze and History pages). Ctrl+5 keeps working and opens Review > History. Built page table (MG-596): `src/shell/layout.cpp` and
 specs/596-mg-596-main-window-layout-redesign/data-model.md; a panel may show on more than one page, its Panels-tab anchor
 stays single.
 The level switch (Simple / Professional, MG-602) stays: it shows more or fewer contextual panels on each page; it never

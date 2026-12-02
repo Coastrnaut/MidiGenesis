@@ -4,7 +4,8 @@
 // - each page x level shows exactly its default panels (midigenesis/shell/layout.h table, from the IA catalogue);
 // - the four built panels that were unreachable are hosted on their pages;
 // - no primary catalogue item depends on the View menu;
-// - one Review page with sections (overview = Analyze workspace, History);
+// - one Review page whose content is the MG-600 Review hub (History section = History workspace and Ctrl+5; every
+//   other section = Analyze, Ctrl+4 from History opens Approvals); the hub follows the MG-602 level;
 // - switching pages and sections keeps song, revision, selection, locks and transport (playing);
 // - the page seam for MG-598..602 (addToPage, review sections); the classic shell has no pages.
 #include <QAction>
@@ -28,6 +29,8 @@
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
+#include "midigenesis/shell/review_hub.h"
+#include "review_hub.h"
 #include "simple_compose_page.h"
 #include "studio_pages.h"
 #include "studio_shell.h"
@@ -293,7 +296,8 @@ void TestStudioPages::primaryWithoutViewMenu() {
         } else if (it.kind == "dock" || it.kind == "tab" || it.kind == "panel") {
             auto ref = shell::panelRefForItem(it.id);
             if (!ref) { problems << id + ": no dock"; continue; }
-            if (shell::panelsTabOnlyDock(ref->dock) || !onSomePage(ref->dock)) problems << id + ": not on any page";
+            const bool inReview = shell::reviewHubDock(ref->dock) || (ref->dock == "dockComposer" && s->reviewHub() && s->reviewHub()->view(QString::fromStdString(ref->tab)));
+            if (!inReview && (shell::panelsTabOnlyDock(ref->dock) || !onSomePage(ref->dock))) problems << id + ": not on any page";
         } else if (it.kind == "action") {
             const QString name = id.mid(id.indexOf(':') + 1);
             auto* a = w.findChild<QAction*>(name);
@@ -318,27 +322,39 @@ void TestStudioPages::reviewSectionsAndKeys() {
         QVERIFY(QTest::qWaitForWindowActive(&w));
         StudioShell* s = w.studioShell();
         StudioPages* pages = s->studioPages();
-        QTabWidget* sections = pages->reviewSections();
-        QVERIFY(sections);
-        QCOMPARE(sections->objectName(), QString("reviewSections"));
-        QCOMPARE(pages->reviewSectionIds(), (QStringList{"analyze", "history"}));
-        QVERIFY(pages->pageWidget(StudioPage::Review)->isAncestorOf(s->historyList()));
-        QVERIFY(pages->pageWidget(StudioPage::Review)->isAncestorOf(s->analyzeSummary()));
+        ReviewHub* hub = pages->reviewHub();
+        QVERIFY(hub);
+        QCOMPARE(hub, s->reviewHub());
+        QVERIFY(pages->pageWidget(StudioPage::Review)->isAncestorOf(hub));
+        QCOMPARE(pages->reviewSectionIds().size(), int(shell::review::sections().size()));
+        // the Round 3 Analyze and History pages are the hub's Summary and Versions views (adoptPages)
+        QCOMPARE(hub->view("summary")->objectName(), QString("analyzePage"));
+        QCOMPARE(hub->view("versions")->objectName(), QString("historyPage"));
+        QVERIFY(hub->isAncestorOf(s->historyList()) && hub->isAncestorOf(s->analyzeSummary()));
         QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);
         settle();
         QCOMPARE(s->workspace(), Workspace::History);
         QCOMPARE(s->currentPage(), StudioPage::Review);
         QCOMPARE(pages->reviewSection(), QString("history"));
         QCOMPARE(s->workspaceTabs()->currentIndex(), 3);
-        QTest::keyClick(&w, Qt::Key_4, Qt::ControlModifier);  // the overview, even from History
+        QCOMPARE(hub->currentSection(), QString("history"));  // Ctrl+5 -> ReviewHub::showHistory
+        QTest::keyClick(&w, Qt::Key_4, Qt::ControlModifier);  // the hub's default section, even from History
         settle();
         QCOMPARE(s->workspace(), Workspace::Analyze);
-        QCOMPARE(pages->reviewSection(), QString("analyze"));
-        sections->setCurrentIndex(1);  // a click on the History section tab
+        QCOMPARE(pages->reviewSection(), QString("approvals"));
+        QVERIFY(hub->showSection("history"));  // a section chosen in the hub (its list) sets the workspace
         settle();
         QCOMPARE(s->workspace(), Workspace::History);
-        QVERIFY(pages->showReviewSection("analyze"));
+        QVERIFY(pages->showReviewSection("compare"));
         QCOMPARE(s->workspace(), Workspace::Analyze);
+        QCOMPARE(hub->currentSection(), QString("compare"));
+        // a dock whose content the hub adopted opens in Review (View > Panels mirror)
+        QVERIFY(s->switchTo(Workspace::Edit));
+        w.showPanel("dockQuality");
+        settle();
+        QCOMPARE(s->currentPage(), StudioPage::Review);
+        QCOMPARE(hub->currentSection(), QString("analysis"));
+        QVERIFY(hub->viewHere("quality"));
         QVERIFY(!pages->showReviewSection("nope"));
         QVERIFY(pages->showReviewSection("history"));
     }
@@ -373,7 +389,7 @@ void TestStudioPages::switchingKeepsSongSelectionTransport() {
             QCOMPARE(s->selection().serial(), selSerial);
         }
         QVERIFY(s->studioPages()->showReviewSection("history"));
-        QVERIFY(s->studioPages()->showReviewSection("analyze"));
+        QVERIFY(s->studioPages()->showReviewSection("approvals"));
         QCOMPARE(canon(w.document()->comp()), music);
         QVERIFY(w.transport()->isPlaying());
     }
@@ -420,13 +436,9 @@ void TestStudioPages::addToPageSeam() {
     QVERIFY(s->switchTo(Workspace::Arrange));
     settle();
     QVERIFY(dock->isHidden());
-    // review sections
+    // review sections (the MG-600 hub's)
     QSignalSpy sectionSpy(pages, &StudioPages::reviewSectionChanged);
-    auto* section = new QLabel(QStringLiteral("proposals"));
-    QVERIFY(pages->addReviewSection("proposals", "Proposals", section) == 2);
-    QCOMPARE(pages->addReviewSection("proposals", "Again", new QLabel), -1);
-    QCOMPARE(pages->addReviewSection("", "Empty", new QLabel), -1);
-    QCOMPARE(pages->addReviewSection("other", "Null", nullptr), -1);
+    QVERIFY(!pages->showReviewSection("nope"));
     QVERIFY(pages->showReviewSection("proposals"));
     settle();
     QCOMPARE(s->workspace(), Workspace::Analyze);

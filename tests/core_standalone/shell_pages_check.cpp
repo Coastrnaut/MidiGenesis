@@ -14,6 +14,7 @@
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
+#include "midigenesis/shell/review_hub.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -73,7 +74,7 @@ int main() {
     CHECK(r && r->dock == "dockRegionLocks" && r->tab.empty());
     CHECK(!panelRefForItem("action:actionSave") && !panelRefForItem("panel:Nope") && !panelRefForItem("tab:dockX") &&
           !panelRefForItem("dock:") && !panelRefForItem(""));
-    CHECK(builtPanelDocks().size() == 4);
+    CHECK(builtPanelDocks().size() == 3);  // the timeline comparison lives in the MG-600 Review hub
     std::set<std::string> built;
     for (const auto& b : builtPanelDocks()) {
         CHECK(findPanel(b.dock));  // managed by the page layouts
@@ -81,17 +82,19 @@ int main() {
         bool shown = false;
         for (Level l : {Level::Simple, Level::Professional})
             for (auto d : defaultPanels(workspaceForPage(b.page), l)) shown = shown || d == b.dock;
-        if (b.page == StudioPage::Review)
-            for (auto d : defaultPanels(Workspace::History, Level::Professional)) shown = shown || d == b.dock;
         CHECK(shown);  // on its catalogue page
     }
     // ---- every managed dock has a home ----
-    for (const auto& p : panelCatalog()) CHECK(onSomePage(p.dock) != panelsTabOnlyDock(p.dock));
+    for (const auto& p : panelCatalog()) {
+        CHECK(onSomePage(p.dock) || panelsTabOnlyDock(p.dock) || reviewHubDock(p.dock));
+        CHECK(!(onSomePage(p.dock) && (panelsTabOnlyDock(p.dock) || reviewHubDock(p.dock))));
+    }
     CHECK(panelsTabOnlyDock("dockMgl") && panelsTabOnlyDock("dockGenerators") && panelsTabOnlyDock("dockRoles"));
     CHECK(!panelsTabOnlyDock("dockTracks") && !panelsTabOnlyDock("dockNope"));
     // ---- steps (design targets) ----
     CHECK(stepsToPanel(StudioPage::Edit, Level::Simple, "dockTracks") == 0);
-    CHECK(stepsToPanel(StudioPage::Edit, Level::Simple, "dockQuality") == 1);
+    CHECK(stepsToPanel(StudioPage::Edit, Level::Simple, "instrumentPreviewDock") == 1);
+    CHECK(kReviewOverviewSection == review::defaultSection() && kReviewHistorySection == review::historySection());  // MG-600 ids
     CHECK(stepsToPanel(StudioPage::Create, Level::Professional, "dockMgl") == 2);
     CHECK(stepsToPanel(StudioPage::Edit, Level::Professional, "dockRegionLocks") == 0);
     CHECK(stepsToPanel(StudioPage::Edit, Level::Simple, "dockNope") < 0);
@@ -113,6 +116,7 @@ int main() {
         CHECK(!it->help.empty() && it->help.size() <= 200);
         CHECK(cat.group(it->panelsGroup));
         auto ref = panelRefForItem(it->id);
+        if (!ref && review::routeFor(it->id)) continue;  // a panel the MG-600 Review hub creates (timeline comparison)
         if (!ref) {
             std::fprintf(stderr, "no anchor for %s\n", it->id.c_str());
             return 1;
@@ -126,7 +130,7 @@ int main() {
         }
         tabs += ref->tab.empty() ? 0 : 1;
     }
-    CHECK(tabs >= 40);
+    CHECK(tabs >= 36);
     CHECK(cat.find("dock:dockMgl") && cat.find("dock:dockMgl")->panelsGroup == "create_ai");
     CHECK(!cat.find("dock:nope"));
     // primary items are never homed only in the Panels tab, the palette or a retire (governance rule, re-checked here)

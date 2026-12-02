@@ -42,6 +42,7 @@ panel is still shown in Studio 2.0. These Studio 2.0-only changes are intended a
 | Panels shown per page follow the IA catalogue (page table in `src/shell/layout.cpp`); the MGL plan, Generators, Roles and AI providers open from View > Panels (mirror) and the Panels tab instead of the Compose layout | no primary task depends on the View menu; the rest are anchored | unchanged |
 | Region locks, arrangement templates, AI work overlay and timeline comparison are hosted on Edit, Arrange and Review > History | built panels that no menu reached | not present |
 | A top-level tab bar Studio and Panels (Ctrl+Tab, View > Studio or Panels tab); the Panels tab moves a panel there and back (MG-597) | owner request 2026-12-01 and decisions 2026-12-02 | not present |
+| Quality, Evaluation, Variations and Compare open in the Review page (MG-600 hub sections) instead of their own docks, which say "Moved to Review" | one Review page (owner decision 2026-12-02) | unchanged (own docks) |
 | Saved Studio 2.0 page layouts of version 399 are discarded once (version 596) | stale arrangements would hide the page panels | `window/state` untouched |
 
 ## Preferences

@@ -173,7 +173,8 @@ const std::vector<std::string_view>& headerCriticalControls() {
         // MG-397 project header: song, revision and save state (what is safe is always visible).
         "headerSong", "headerRevision", "headerSaveState",
         // MG-393 / MG-395 / MG-396 header row.
-        "workspaceTabs", "levelToggle", "transportToStart", "transportPlay", "transportStop", "transportLoop",
+        "studioPanelsTabs", "workspaceTabs", "levelToggle", "transportToStart",  // MG-597 top-level tabs
+        "transportPlay", "transportStop", "transportLoop",
         "transportSeek", "transportPosition",
     };
     return k;
@@ -185,8 +186,8 @@ std::vector<std::string_view> criticalControls(Workspace w) {
         case Workspace::Compose: out.insert(out.end(), {"simplePrompt", "simpleCreate"}); break;
         case Workspace::Edit: out.insert(out.end(), {"editViews", "layeredPianoRoll"}); break;
         case Workspace::Arrange: out.insert(out.end(), {"arrangementTimelineView"}); break;
-        case Workspace::Analyze: out.insert(out.end(), {"analyzeShowQuality", "analyzeShowEvaluation"}); break;
-        case Workspace::History: out.insert(out.end(), {"historyUndo", "historyRedo", "historyList"}); break;
+        case Workspace::Analyze: out.insert(out.end(), {"reviewScroll"}); break;  // MG-596 x MG-600: the Review hub (it scrolls)
+        case Workspace::History: out.insert(out.end(), {"reviewScroll"}); break;  // the hub History section (its views scroll)
     }
     return out;
 }

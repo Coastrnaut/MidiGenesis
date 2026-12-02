@@ -27,6 +27,7 @@
 #include "midigenesis/shell/pages.h"
 #include "panel_help.h"
 #include "panels_tab.h"
+#include "review_hub.h"
 #include "studio_pages.h"
 #include "studio_shell.h"
 
@@ -158,7 +159,8 @@ void TestPanelsTab::everyCataloguedPanelAnchored() {
         QCOMPARE(a->group, q(it->panelsGroup));
         QCOMPARE(a->name, q(it->name));
         QCOMPARE(a->help, q(it->help));
-        QVERIFY2(w.findChild<QDockWidget*>(a->dock) || a->dock == "dockLibrary", qPrintable(a->id + " dock " + a->dock));
+        QVERIFY2(w.findChild<QDockWidget*>(a->dock) || a->dock == "dockLibrary" || (!a->hubView.isEmpty() && w.studioShell()->reviewHub()->view(a->hubView)),
+                 qPrintable(a->id + " dock " + a->dock));
     }
     QVERIFY2(missing.isEmpty(), qPrintable(missing.join(", ")));
     // the tree shows the eight groups in catalogue order, each panel under its group
@@ -272,8 +274,14 @@ void TestPanelsTab::tabAnchorSelectsItsTab() {
     QVERIFY(p->helpHeader());
     QCOMPARE(p->helpHeader()->tabId(), QString("tab:dockComposer/brief"));
     QCOMPARE(p->helpHeader()->tabHelpText(), q(shell::iaCatalogue().find("tab:dockComposer/brief")->help));
-    QVERIFY(p->open("tab:dockCompare/diff"));
+    QVERIFY(p->open("tab:dockCompare/diff"));  // held by the MG-600 Review hub: taken from it, the hub shows "Show here"
     QVERIFY(w.findChild<QDockWidget*>("dockComposer")->isAncestorOf(tabs));  // the composer went back
+    ReviewHub* hub = s->reviewHub();
+    QVERIFY(hub && !hub->viewHere("compare"));
+    QVERIFY(p->host()->isAncestorOf(hub->view("compare")));
+    QCOMPARE(p->heldDock(), QString("review:compare"));
+    QVERIFY(p->returnToPage("dockCompare"));
+    QVERIFY(hub->viewHere("compare"));
 }
 
 void TestPanelsTab::switchingKeepsSongSelectionTransport() {
@@ -330,10 +338,16 @@ void TestPanelsTab::resetLayoutReturnsPanels() {
     QTemporaryDir d;
     MainWindow w(opts(d));
     StudioShell* s = w.studioShell();
-    auto* dock = w.findChild<QDockWidget*>("dockQuality");
+    auto* dock = w.findChild<QDockWidget*>("dockTracks");
     QWidget* content = dock->widget();
     QVERIFY(s->showTopTab(TopTab::Panels));
-    QVERIFY(s->panelsTab()->open("dock:dockQuality"));
+    QVERIFY(s->panelsTab()->open("dock:dockQuality"));  // a Review hub view
+    QVERIFY(!s->reviewHub()->viewHere("quality"));
+    w.findChild<QAction*>("actionResetLayout")->trigger();
+    settle();
+    QVERIFY(s->reviewHub()->viewHere("quality"));
+    QVERIFY(s->showTopTab(TopTab::Panels));
+    QVERIFY(s->panelsTab()->open("dock:dockTracks"));
     w.findChild<QAction*>("actionResetLayout")->trigger();
     settle();
     QCOMPARE(dock->widget(), content);

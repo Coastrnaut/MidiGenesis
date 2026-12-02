@@ -429,6 +429,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `planCardSource` | control | Not yet placed (plan card panel, MG-451) | Compose | Both | Compose workspace > Plan once the studio shell hosts it (MG-402..406) | 2 | MG-451 which plan is shown: accepted, detached reference or preview; not docked yet |
 | `planCardText` | control | Not yet placed (plan card panel, MG-451) | Compose | Both | Compose workspace > Plan once the studio shell hosts it (MG-402..406) | 2 | MG-451 plan in plain language (read-only); not docked yet |
 | `planCardEdit` | control | AI composer tab Plan card > Edit plan | Compose | Both | Compose workspace > AI composer > Plan card > Edit plan | 2 | MG-451/MG-452 follow-up: opens the plan editor with an unsaved draft of the shown plan |
+| `panelHelpHeader` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: help strip above every panel (catalogue name and purpose) |
+| `panelHelpText` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: the panel's catalogue help line |
+| `panelHelpTabText` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: help line of the current tab inside a tabbed panel |
+| `panelHelpButton` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: opens the panel reference for this panel (MG-605) |
+| `panelHelpEmpty` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: guided empty state shown when the panel has nothing to show |
+| `panelHelpEmptyReason` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: why the panel is empty (no song, no notes, no stored songs) |
+| `panelHelpPrimary` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: the one next action of the empty state (New song..., Open..., Compose...) |
 | `planCardAdvanced` | control | Not yet placed (plan card panel, MG-451) | Compose | Both | Compose workspace > Plan once the studio shell hosts it (MG-402..406) | 2 | MG-451 Advanced: show the same plan as canonical MGL; not docked yet |
 | `planCardMgl` | control | Not yet placed (plan card panel, MG-451) | Compose | Both | Compose workspace > Plan once the studio shell hosts it (MG-402..406) | 2 | MG-451 canonical MGL of the shown plan (read-only); not docked yet |
 | `planCardStored` | control | Not yet placed (plan card panel, MG-451) | Compose | Both | Compose workspace > Plan once the studio shell hosts it (MG-402..406) | 2 | MG-451 show the stored plan of the current version; not docked yet |
@@ -964,7 +971,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionWorkspaceCompose` | action | View > Workspaces > Create (Studio 2.0 shell) | Global | Both | Create page tab, Ctrl+1 or View menu > Workspaces | 1 | MG-393; MG-596 Create page; switching changes only what is shown |
 | `actionWorkspaceEdit` | action | View > Workspaces > Edit (Studio 2.0 shell) | Global | Both | Edit tab, Ctrl+2 or View menu > Workspaces | 1 | MG-393 |
 | `actionWorkspaceArrange` | action | View > Workspaces > Arrange (Studio 2.0 shell) | Global | Both | Arrange tab, Ctrl+3 or View menu > Workspaces | 1 | MG-393 |
-| `actionWorkspaceAnalyze` | action | View > Workspaces > Review (Studio 2.0 shell) | Global | Both | Review page tab, Ctrl+4 or View menu > Workspaces | 1 | MG-393; MG-596 Review page, Overview section |
+| `actionWorkspaceAnalyze` | action | View > Workspaces > Review (Studio 2.0 shell) | Global | Both | Review page tab, Ctrl+4 or View menu > Workspaces | 1 | MG-393; MG-596 Review page (MG-600 hub; Approvals from History) |
 | `actionWorkspaceHistory` | action | View > Workspaces > Review > History (Studio 2.0 shell) | Global | Both | Ctrl+5, or Review page tab then History section | 1 | MG-393; MG-596 Review > History |
 | `studioShell` | control | Studio 2.0 shell central area (header above the workspace pages) | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-393 container |
 | `shellHeader` | control | Studio 2.0 shell header | Global | Both | Always visible in the Studio 2.0 shell; F6 reaches it | 0 | MG-393 workspace tabs (MG-396 adds the transport) |
@@ -975,7 +982,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `editViews` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; Layered roll and Single-track roll tabs | 1 | MG-393 keeps the classic single-track roll and timeline |
 | `layeredRollArea` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab (default editor) | 1 | MG-393 hosts `layeredPianoRoll` with `pianoKeyboard` |
 | `arrangePage` | control | Studio 2.0 shell, Arrange workspace | Arrange | Both | Arrange tab or Ctrl+3 | 1 | MG-393 hosts `arrangementTimelineView` |
-| `analyzePage` | control | Review page, Overview section | Analyze | Both | Review tab or Ctrl+4 | 1 | MG-393; MG-596 Review section |
+| `analyzePage` | control | Review page, Analysis section, Summary view (MG-600 hub) | Analyze | Both | Review tab, then Alt+5 | 2 | MG-393; MG-596 x MG-600 Review hub view |
 | `analyzeSummary` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab | 1 | Song summary at the current revision |
 | `analyzeShowQuality` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show quality | 2 | Opens the Quality panel |
 | `analyzeShowEvaluation` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show evaluation | 2 | Opens the Evaluation panel |
@@ -1250,24 +1257,36 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `panelsHost` | control | Panels tab, main area | Global | Both | Panels tab, pick a panel | 2 | MG-597 the moved panel (same widget, same state) |
 | `panelsPlaceholder` | control | A dock whose panel is in the Panels tab | Global | Both | Shown in the dock while its panel is in the Panels tab | 1 | MG-597 says where the panel is |
 | `panelsShowHere` | control | A dock whose panel is in the Panels tab | Global | Both | In the dock's placeholder | 1 | MG-597 brings the panel back into its dock |
-| `panelHelpHeader` | control | Top of every catalogued panel (both shells) | Global | Both | Shown on the panel | 0 | MG-599 catalogue help line of the panel |
-| `panelHelpText` | control | Panel help header | Global | Both | Shown on the panel | 0 | MG-599 "<panel name>: <help>" from the catalogue |
-| `panelHelpButton` | control | Panel help header | Global | Both | Tab to the help button | 1 | MG-599 opens the longer help of the panel or its tab |
-| `panelHelpTabText` | control | Panel help header | Global | Both | Shown for tabbed panels | 0 | MG-599 help of the tab in front |
-| `panelHelpEmpty` | control | Panel help header | Global | Both | Shown when the panel has nothing to show | 0 | MG-599 guided empty state |
-| `panelHelpEmptyReason` | control | Panel help header, empty state | Global | Both | Shown when the panel is empty | 0 | MG-599 why the panel is empty |
-| `panelHelpPrimary` | control | Panel help header, empty state | Global | Both | Tab to it when shown | 1 | MG-599 at most one primary action (an existing command) |
 | `createPage` | control | Studio 2.0 shell, Create page (Compose workspace) | Compose | Both | Create tab or Ctrl+1 | 0 | MG-596: Compose with AI card first, the offline compose page beside it |
 | `createAiCard` | control | Create page, left of the offline form | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the AI song flow comes first; showing it contacts nothing |
 | `createAiTitle` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: "Compose with AI (recommended)" |
 | `createAiConnection` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the connection state in words (MG-586 wording) |
 | `createComposeWithAi` | control | Create page, Compose with AI card | Compose | AI-first | Create tab, then Tab | 1 | MG-596: opens the MG-592 flow in the AI composer (same entry as the start screen); asks before anything is sent |
 | `reviewPage` | control | Studio 2.0 shell, Review page (Analyze and History workspaces) | Analyze | Both | Review tab, Ctrl+4 or Ctrl+5 | 1 | MG-596 (owner decision 2026-12-02): one Review page |
-| `reviewSections` | control | Review page centre | Analyze | Both | Review tab or Ctrl+4; Ctrl+5 opens History | 1 | MG-596: Overview (Analyze) and History sections; MG-600 adds review hub sections |
+| `reviewScroll` | control | Review page, around the MG-600 Review hub | Analyze | Both | Review tab or Ctrl+4 | 1 | MG-596: the hub scrolls instead of widening the window past 1280x720 |
 | `dockRegionLocks` | dock | Studio 2.0 shell, right (Edit page, professional level) | Edit | Professional | Edit page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-443 region lock panel; locks only by the person |
 | `dockArrangementTemplates` | dock | Studio 2.0 shell, right (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-442 arrangement template panel |
 | `dockAgentOverlay` | dock | Studio 2.0 shell, bottom (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-444 AI work overlay panel (recorded work only) |
-| `dockTimelineCompare` | dock | Studio 2.0 shell, bottom (Review > History, professional level) | History | Professional | Review > History (Ctrl+5) at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-445 timeline comparison panel |
+| `reviewHub` | control | Review page content (MG-600; joins the MG-596 Review page) | Global | Both | Review page; Ctrl+5 opens its History section | 1 | MG-600: seven sections; views are the studio's own panels moved in |
+| `reviewSections` | control | Review hub, left list of sections | Global | Both | Alt+1..Alt+7 or arrow keys | 1 | MG-600: Approvals, Proposals, Compare, Alternatives, Analysis, AI findings, History |
+| `reviewPages` | control | Review hub, section pages | Global | Both | Shown with its section | 1 | MG-600 |
+| `reviewPage_*` | control-family | Review hub, one page per section | Global | Both | Alt+1..Alt+7 | 1 | MG-600 dynamic family: purpose, action bar and views of a section |
+| `reviewActions_*` | control-family | Review hub, action bar of a section | Global | Both | Alt+<section> moves focus here; letter keys run actions | 1 | MG-600 dynamic family |
+| `reviewAction_*` | control-family | Review hub, one button per review action | Global | Both | Alt+<section>, then the letter in brackets | 2 | MG-600 dynamic family: runs the window's own command, shows a view or acts on the approval inbox |
+| `reviewViews_*` | control-family | Review hub, views of a section (tabs) | Global | Both | Alt+<section>, then a view action | 2 | MG-600 dynamic family |
+| `reviewView_*` | control-family | Review hub, container of one hosted view | Global | Both | Alt+<section>, then a view action | 2 | MG-600 dynamic family: the panel itself, moved in (never a copy) |
+| `reviewPlaceholder_*` | control-family | Review hub, shown when a view is elsewhere or not available | Global | Both | Shown in the view's place | 2 | MG-600 dynamic family: says where the view is, in words |
+| `reviewShowHere_*` | control-family | Review hub, Show here button of a placeholder | Global | Both | Tab to it in the view's place | 2 | MG-600 dynamic family: brings the view back with its state |
+| `actionSettings` | action | Tools menu > Settings... | Global | Both | Ctrl+, or Alt+T, I | 1 | MG-601: opens the one Settings window |
+| `settingsWindow` | control | Settings window (non-modal) | Global | Both | Tools > Settings... (Ctrl+,); status bar AI settings opens Settings > AI | 1 | MG-601: AI, Audio and MIDI, Appearance, Keyboard, Advanced |
+| `settingsSearch` | control | Settings window, search field | Global | Both | Ctrl+F in the Settings window | 1 | MG-601: finds every setting by label, description, section or keyword |
+| `settingsResults` | control | Settings window, search results | Global | Both | Shown while searching; Enter opens the first | 2 | MG-601 |
+| `settingsSections` | control | Settings window, section list | Global | Both | Arrow keys in the list | 1 | MG-601 |
+| `settingsOpenRoleSettings` | control | Settings > AI, role settings entry | Global | Both | Settings > AI, then Tab | 2 | MG-601: shows the role settings of the open song (consent and budgets) |
+| `settingsOpenSoundSettings` | control | Settings > Audio and MIDI, SoundFont and FluidSynth entry | Global | Both | Settings > Audio and MIDI, then Tab | 2 | MG-601: shows the instrument preview sound settings |
+| `settingsSection_*` | control-family | Settings window, one page per section | Global | Both | Section list | 1 | MG-601 dynamic family |
+| `settingsEntry_*` | control-family | Settings window, one row per settings entry | Global | Both | Section list, then Tab; or search | 2 | MG-601 dynamic family: each catalogue Settings item has exactly one entry |
+| `settingsControl_*` | control-family | Settings window, control bound to a window command | Global | Both | Section list, then Tab; or search and Enter | 2 | MG-601 dynamic family: check box, radio button or button running the same command as its menu entry |
 | `actionComposeWithAi` | action | File > Compose with AI (Studio 2.0 shell) | Compose | AI-first | File menu > Compose with AI (Alt+F, P); command palette | 1 | Round 4 integration of MG-592: opens the AI composer on its Compose with AI tab; the step comes from the saved work, nothing is sent |
 | `actionConnectAi` | action | File > Connect AI... (Studio 2.0 shell) | Global | Both | File menu > Connect AI... (Alt+F, E); command palette | 1 | Round 4 integration of MG-586: the start screen's connection flow (local model on this computer first, else Connect Claude); a failure is announced and the studio composes offline |
 | `studioAiConnection` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: the AI connection behind Compose with AI, the AI composer and the AI actions | 0 | Round 4 integration: the configured Claude or local model through the provider chain with consent, budget and audit; MG-587 key check for Retry and Test key |
@@ -1296,3 +1315,4 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
 | `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
 | `statusBarFit` | control | Status bar (both shells) | Global | Both | Not a visible control: switches status-bar controls to short texts when the bar is crowded | 0 | MG-536 follow-up: full texts stay in the tooltip and the accessible description or name |
+| `levelPresenter` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: applies the Simple or Professional level (header switch, Ctrl+Shift+L) | 0 | MG-602: view only; Professional items hidden at Simple keep their state |

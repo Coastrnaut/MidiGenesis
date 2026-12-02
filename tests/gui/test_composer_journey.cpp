@@ -35,6 +35,8 @@
 #include "cost_token_panel.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
@@ -84,6 +86,13 @@ MainWindow::Options opts(QTemporaryDir& d) {
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 
 QWidget* composerTab(MainWindow& w, const char* id) {
+    // MG-596 x MG-600: the Approvals, Workbench, Proposal and Variants tabs live in the Review page's hub.
+    if (auto* sh = w.studioShell(); sh && sh->reviewHub() && sh->reviewHub()->view(QString::fromLatin1(id))) {
+        (void)sh->setLevel(mg::shell::Level::Professional);
+        (void)sh->openCataloguePanel(QStringLiteral("tab:dockComposer/") + QString::fromLatin1(id));
+        QCoreApplication::processEvents();
+        return sh->reviewHub()->view(QString::fromLatin1(id));
+    }
     auto* dock = w.findChild<QDockWidget*>("dockComposer");
     dock->show();
     dock->raise();

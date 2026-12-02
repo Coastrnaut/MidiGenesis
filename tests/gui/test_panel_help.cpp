@@ -25,6 +25,7 @@
 
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/shell/pages.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/shell/consolidation.h"
 #include "panel_help.h"
@@ -124,6 +125,9 @@ void TestPanelHelp::everyDockHasCatalogueHelp() {
         QStringList without;
         for (QDockWidget* dock : w.findChildren<QDockWidget*>()) {
             if (dock->window() != &w || isPlaceholder(shell, dock)) continue;
+            // MG-596 x MG-600: the Review hub adopted these docks' contents (and their help headers); the docks keep a
+            // "Moved to Review" placeholder.
+            if (shell == QLatin1String("studio2") && mg::shell::reviewHubDock(dock->objectName().toStdString())) continue;
             auto* sa = qobject_cast<QScrollArea*>(dock->widget());
             QVERIFY2(sa && sa->widget(), qPrintable(dock->objectName()));  // structure kept (MG-534)
             PanelHelpHeader* h = panelHelpHeader(dock);
@@ -161,7 +165,7 @@ void TestPanelHelp::everyDockHasCatalogueHelp() {
         QVERIFY2(without.isEmpty(), qPrintable(shell + " docks without help: " + without.join(QLatin1Char(' '))));
         QCOMPARE(differences, 0);
         QVERIFY(withHelp >= 10);
-        if (shell == QLatin1String("studio2")) QVERIFY(tabsChecked >= 20);  // AI composer, Compare, AI providers tabs
+        if (shell == QLatin1String("studio2")) QVERIFY(tabsChecked >= 12);  // AI composer and AI providers tabs (MG-596 x MG-600: Compare and Roles tabs are in the Review hub)
         qInfo("panel help %s: %d docks with help, %d without, %d differences, %d tabs checked", qPrintable(shell), withHelp,
               static_cast<int>(without.size()), differences, tabsChecked);
         QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
@@ -221,10 +225,10 @@ void TestPanelHelp::emptyStatesGuideAndClear() {
             auto* tabs = composer->findChild<QTabWidget*>(QStringLiteral("composerTabs"));
             QVERIFY(tabs);
             for (int i = 0; i < tabs->count(); ++i)
-                if (tabKey(tabs->widget(i)) == QLatin1String("approvals")) tabs->setCurrentIndex(i);
+                if (tabKey(tabs->widget(i)) == QLatin1String("history")) tabs->setCurrentIndex(i);  // MG-596: Approvals is in Review
             PanelHelpHeader* ch = panelHelpHeader(composer);
             QVERIFY(ch);
-            QTRY_COMPARE(ch->tabId(), QStringLiteral("tab:dockComposer/approvals"));
+            QTRY_COMPARE(ch->tabId(), QStringLiteral("tab:dockComposer/history"));
             QTRY_VERIFY(ch->emptyStateShown());  // no song workspace is open in this window
             QVERIFY(!ch->emptyReason().isEmpty());
             QVERIFY(ch->primaryButton() && !ch->primaryButton()->text().isEmpty());

@@ -19,6 +19,8 @@
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/pages.h"
 #include "panel_help.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 
 namespace mg::gui {
 
@@ -44,8 +46,12 @@ void PanelsTab::addCatalogueAnchors() {
     for (const auto& g : cat.panelsGroups)
         for (const shell::IaItem* it : cat.panelsIn(g.id)) {
             auto ref = shell::panelRefForItem(it->id);
-            if (!ref) continue;  // shell_pages_check proves every catalogued panel resolves
-            anchors_.push_back({qs(it->id), qs(g.id), qs(it->name), qs(it->purpose), qs(it->help), qs(ref->dock), qs(ref->tab)});
+            QString dock = ref ? qs(ref->dock) : QString(), tab = ref ? qs(ref->tab) : QString();
+            // MG-600: the docks and composer tabs whose content the Review hub adopts, and the hub's own timeline panel.
+            QString hubView = StudioShell::reviewViewFor(dock, tab);
+            if (it->id == "panel:TimelineComparePanel") hubView = QStringLiteral("timeline");
+            if (dock.isEmpty() && hubView.isEmpty()) continue;  // shell_pages_check proves every catalogued panel resolves
+            anchors_.push_back({qs(it->id), qs(g.id), qs(it->name), qs(it->purpose), qs(it->help), dock, tab, hubView});
         }
 }
 
@@ -216,7 +222,36 @@ PanelHelpHeader* PanelsTab::helpHeader() const {
     return held_->findChild<PanelHelpHeader*>();
 }
 
-QString PanelsTab::heldDock() const { return heldFrom_ && held_ ? heldFrom_->objectName() : QString(); }
+QString PanelsTab::heldDock() const {
+    if (!held_ || held_->parentWidget() != hostArea_) return {};  // taken back by its owner meanwhile
+    if (!heldHubView_.isEmpty()) return QStringLiteral("review:") + heldHubView_;
+    return heldFrom_ ? heldFrom_->objectName() : QString();
+}
+
+bool PanelsTab::holds(const QString& dockName) const {
+    const QString key = heldDock();
+    if (dockName.isEmpty() || key.isEmpty()) return false;
+    if (key == dockName) return true;
+    return !heldHubView_.isEmpty() && StudioShell::reviewViewFor(dockName) == heldHubView_;
+}
+
+void PanelsTab::clearHeld() {
+    if (ownHeader_) ownHeader_->deleteLater();
+    ownHeader_ = nullptr;
+    heldFrom_ = nullptr;
+    held_ = nullptr;
+    placeholder_ = nullptr;
+    heldHubView_.clear();
+    current_.clear();
+    selecting_ = true;
+    tree_->setCurrentItem(nullptr);
+    selecting_ = false;
+    showAnchorText(nullptr);
+}
+
+void PanelsTab::syncHeld() {
+    if (held_ && held_->parentWidget() != hostArea_) clearHeld();  // e.g. "Show here" in the Review hub
+}
 
 void PanelsTab::showAnchorText(const Anchor* a) {
     if (!a) {
@@ -255,18 +290,26 @@ bool PanelsTab::open(const QString& panelId) {
         message_ = tr("Unknown panel %1").arg(panelId);
         return false;
     }
-    auto* dock = w_->findChild<QDockWidget*>(a->dock);
-    if (!dock) {
+    syncHeld();
+    if (hub_ && !a->hubView.isEmpty() && hub_->view(a->hubView)) {
+        if (heldHubView_ != a->hubView) {
+            returnAll();  // one panel here at a time
+            QWidget* content = hub_->view(a->hubView);
+            hostArea_->layout()->addWidget(content);  // the hub sees it leave and shows "Show here"
+            content->show();
+            held_ = content;
+            heldHubView_ = a->hubView;
+        }
+    } else if (auto* dock = w_->findChild<QDockWidget*>(a->dock); !dock) {
         message_ = tr("%1 is not available in this session.").arg(a->name);
         showAnchorText(a);
         title_->setText(a->name);
         stack_->setCurrentWidget(empty_);
         static_cast<QLabel*>(empty_)->setText(message_);
         return false;
-    }
-    if (heldFrom_ != dock) {
+    } else if (heldFrom_ != dock) {
         // One panel here at a time: the previous one goes back to its page first.
-        if (heldFrom_) (void)returnToPage(heldFrom_->objectName());
+        returnAll();
         QWidget* content = dock->widget();
         if (!content) {
             message_ = tr("%1 has nothing to show.").arg(a->name);
@@ -319,30 +362,32 @@ bool PanelsTab::open(const QString& panelId) {
 }
 
 bool PanelsTab::returnToPage(const QString& dockName) {
+    syncHeld();
     if (!holds(dockName)) return false;
-    QDockWidget* dock = heldFrom_;
+    const QString key = heldDock();
     QWidget* content = held_;
     hostArea_->layout()->removeWidget(content);
-    QWidget* ph = placeholder_;
-    dock->setWidget(content);  // back into its dock, same object and state
-    content->show();
-    if (ph) ph->deleteLater();
-    if (ownHeader_) ownHeader_->deleteLater();
-    ownHeader_ = nullptr;
-    heldFrom_ = nullptr;
-    held_ = nullptr;
-    placeholder_ = nullptr;
-    current_.clear();
-    selecting_ = true;
-    tree_->setCurrentItem(nullptr);
-    selecting_ = false;
-    showAnchorText(nullptr);
-    emit panelReturned(dockName);
+    if (!heldHubView_.isEmpty()) {
+        if (hub_) (void)hub_->adoptView(heldHubView_, content);  // back into its Review hub view, same object and state
+    } else {
+        QWidget* ph = placeholder_;
+        heldFrom_->setWidget(content);  // back into its dock, same object and state
+        content->show();
+        if (ph) ph->deleteLater();
+    }
+    clearHeld();
+    emit panelReturned(key);
     return true;
 }
 
 void PanelsTab::returnAll() {
-    if (heldFrom_ && held_) (void)returnToPage(heldFrom_->objectName());
+    const QString key = heldDock();
+    if (!key.isEmpty()) (void)returnToPage(key);
+    else if (held_) clearHeld();
 }
 
+}  // namespace mg::gui
+
+namespace mg::gui {
+void PanelsTab::setReviewHub(ReviewHub* hub) { hub_ = hub; }
 }  // namespace mg::gui

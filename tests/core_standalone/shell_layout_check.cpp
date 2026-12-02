@@ -34,10 +34,10 @@ int main() {
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 27);  // MG-481 added dockRoles; MG-596 the Compare dock and four built panel docks
+    CHECK(all.size() == 26);  // MG-481 added dockRoles; MG-596 the Compare dock and three built panel docks
     for (const char* m : merged) CHECK(!findPanel(m));  // MG-399: shown only through dockProviders / dockComposer
     for (const char* s : {"dockInspector", "dockProviders", "dockComposer", "dockNotifications", "dockRoles", "dockCompare", "dockRegionLocks",
-                          "dockArrangementTemplates", "dockTimelineCompare", "dockAgentOverlay"})
+                          "dockArrangementTemplates", "dockAgentOverlay"})
         CHECK(findPanel(s) && findPanel(s)->shellOnly);
     int classicCount = 0;
     for (const char* c : classic) {
@@ -68,7 +68,9 @@ int main() {
             CHECK(keys.insert(k).second);
         }
     }
-    for (const auto& d : all) CHECK(proUnion.count(d) == 1 || panelsTabOnlyDock(d));  // every panel has a home (MG-596)
+    // every panel has a home: a page (MG-596), the Panels tab only, or the Review hub (MG-600 adopts its content)
+    for (const auto& d : all) CHECK(proUnion.count(d) == 1 || panelsTabOnlyDock(d) || reviewHubDock(d));
+    for (const auto& d : proUnion) CHECK(!reviewHubDock(d));
     for (const auto& d : proUnion) CHECK(!panelsTabOnlyDock(d));
     // the professional layout exposes the named function groups
     auto has = [](Workspace w, const char* d) {
@@ -82,15 +84,15 @@ int main() {
     CHECK(has(Workspace::Edit, "dockInspector") && has(Workspace::Arrange, "dockInspector"));         // MG-398
     CHECK(has(Workspace::Compose, "dockComposer") && panelsTabOnlyDock("dockProviders"));            // MG-399, MG-596
     CHECK(has(Workspace::History, "dockNotifications"));                                             // MG-400
-    CHECK(has(Workspace::Analyze, "dockQuality") && has(Workspace::Analyze, "dockEvaluation"));       // analysis
+    CHECK(reviewHubDock("dockQuality") && reviewHubDock("dockEvaluation"));                           // analysis: Review hub
     CHECK(centralPage(Workspace::Edit) == "editPage" && centralPage(Workspace::Arrange) == "arrangePage");  // roll, timeline
     CHECK(showsProfessionalParts(Level::Professional) && !showsProfessionalParts(Level::Simple));
     // MG-596: Create shows the AI composer at the professional level; the region locks on Edit, the
     // arrangement templates and AI work overlay on Arrange, timeline comparison on Review > History.
     CHECK(defaultPanels(Workspace::Compose, Level::Simple).empty());  // the Create page alone; its AI card opens the composer
     CHECK(has(Workspace::Edit, "dockRegionLocks") && has(Workspace::Arrange, "dockArrangementTemplates"));
-    CHECK(has(Workspace::Arrange, "dockAgentOverlay") && has(Workspace::History, "dockTimelineCompare"));
-    CHECK(has(Workspace::Analyze, "dockCompare") && has(Workspace::Analyze, "dockVariations"));
+    CHECK(has(Workspace::Arrange, "dockAgentOverlay") && !findPanel("dockTimelineCompare"));  // the hub owns the timeline panel
+    CHECK(reviewHubDock("dockCompare") && reviewHubDock("dockVariations") && !has(Workspace::Analyze, "dockCompare"));
     std::printf("shell_layout_check: OK (%zu panels, %zu professional)\n", all.size(), proUnion.size());
     return 0;
 }

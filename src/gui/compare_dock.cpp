@@ -66,6 +66,7 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     // The A/B switch key is listed in the keyboard action map (MG-527) under a stable id (panel:dockCompare).
     for (auto* sc : abPage->findChildren<QShortcut*>()) {
         sc->setProperty("mgKeyId", QStringLiteral("compare.abToggle"));
+        sc->setProperty("mgKeyScope", QStringLiteral("panel:dockCompare"));  // kept when the panel moves to the Review hub
         sc->setProperty("mgKeyLabel", tr("Compare dock A/B: Switch A/B"));
     }
     tabs_->addTab(abPage, tr("A/B"));
