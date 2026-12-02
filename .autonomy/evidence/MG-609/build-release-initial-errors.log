@@ -1,0 +1,11 @@
+# First Release build of the MG-609 tool (error lines only; full log not kept): a missing QPushButton include (fixed) and a CPack configure race from a concurrent re-configure (rerun clean).
+CMake Error at C:/Program Files/CMake/share/cmake-4.4/Modules/CPack.cmake:1009 (configure_file):
+CMake Error at C:/Program Files/CMake/share/cmake-4.4/Modules/CPack.cmake:1037 (configure_file):
+-- Configuring incomplete, errors occurred!
+-- Configuring incomplete, errors occurred!
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppCommon.targets(254,5): error MSB8066: Custom build for 'C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\tests\CMakeLists.txt' exited with code 1. [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\build\windows-msvc\tests\compare_tool_autogen_timestamp_deps.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppCommon.targets(254,5): error MSB8066: Custom build for 'C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\tests\CMakeLists.txt' exited with code 1. [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\build\windows-msvc\tests\preference_feedback_check_autogen_timestamp_deps.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\tests\tools\screenshot_inventory.cpp(815,31): error C2027: use of undefined type 'QPushButton' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\build\windows-msvc\tests\screenshot_inventory.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\tests\tools\screenshot_inventory.cpp(854,36): error C2027: use of undefined type 'QPushButton' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\build\windows-msvc\tests\screenshot_inventory.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\tests\tools\screenshot_inventory.cpp(886,31): error C2027: use of undefined type 'QPushButton' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a4bf484c2d83ed0\build\windows-msvc\tests\screenshot_inventory.vcxproj]
+exit 1

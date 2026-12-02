@@ -1015,6 +1015,17 @@ if(MIDIGENESIS_BUILD_QT)
     if(Python3_EXECUTABLE)
         add_test(NAME governance.screenshot_inventory COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" check)
         set_tests_properties(governance.screenshot_inventory PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "screenshot_inventory: OK")
+        # MG-609: synthetic MG-609 manifests (built by the script) pass the check; each injected defect fails it.
+        add_test(NAME governance.screenshot_inventory_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" self-test)
+        set_tests_properties(governance.screenshot_inventory_selftest PROPERTIES TIMEOUT 120
+            PASS_REGULAR_EXPRESSION "screenshot_inventory selftest: all [0-9]+ defects detected")
+        # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
+        # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
+        add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
+                 --tool $<TARGET_FILE:screenshot_inventory> --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan"
+                 --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+        set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     if(Python3_EXECUTABLE)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
