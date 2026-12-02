@@ -479,6 +479,26 @@ them to be non-empty.
 | S970 | Qt for Windows - Deployment | official page | 2026-12-01 | MG-579 |
 | S971 | Redistribute Visual C++ Files | official page | 2026-12-01 | MG-579 |
 | S972 | Windows Sandbox | official page | 2026-12-01 | MG-579 |
+| S990 | List Models (Claude API reference) | official page | 2026-12-01 | MG-583, MG-587, MG-588, MG-590, MG-591 |
+| S991 | Get a Model (Claude API reference) | official page | 2026-12-01 | MG-583, MG-588, MG-590 |
+| S992 | Context windows (Claude Platform documentation) | official page | 2026-12-01 | MG-583, MG-588, MG-590 |
+| S993 | Effort (Claude Platform documentation) | official page | 2026-12-01 | MG-583, MG-588 |
+| S994 | LM Studio REST API: List models (GET /api/v1/models) | official page | 2026-12-01 | MG-583, MG-589 |
+| S995 | Command Palette (VS Code extension UX guidelines) | official page | 2026-12-01 | MG-583, MG-598 |
+| S996 | Walkthroughs (VS Code extension UX guidelines) | official page | 2026-12-01 | MG-583, MG-599, MG-603 |
+| S997 | Views (VS Code extension UX guidelines), including Welcome views | official page | 2026-12-01 | MG-583, MG-584, MG-597, MG-599, MG-605 |
+| S998 | User interface (Visual Studio Code documentation) | official page | 2026-12-01 | MG-583, MG-584, MG-597, MG-598 |
+| S999 | Custom layout (Visual Studio Code documentation) | official page | 2026-12-01 | MG-583, MG-584, MG-596, MG-597 |
+| S1000 | Onboarding Tutorials vs. Contextual Help | official page | 2026-12-01 | MG-583, MG-599, MG-603, MG-605 |
+| S1001 | Mobile-App Onboarding: An Analysis of Components and Techniques | official page | 2026-12-01 | MG-583, MG-586, MG-606 |
+| S1002 | Errors + Graceful Failure (People + AI Guidebook) | official page | 2026-12-01 | MG-583, MG-586, MG-590, MG-592, MG-595 |
+| S1003 | Onboarding (Apple Human Interface Guidelines) | official page | 2026-12-01 | MG-583, MG-585, MG-586, MG-599, MG-603, MG-606 |
+| S1004 | Tab View (Windows apps design guidance) | official page | 2026-12-01 | MG-583, MG-596, MG-597, MG-608 |
+| S1005 | Teaching tips (Windows apps design guidance) | official page | 2026-12-01 | MG-583, MG-599, MG-603, MG-605 |
+| S1006 | Bitwig Studio User Guide: The Window Body | official page | 2026-12-01 | MG-583, MG-584, MG-597 |
+| S1007 | Bitwig Studio User Guide: The Window Footer | official page | 2026-12-01 | MG-583, MG-584, MG-597 |
+| S1008 | A Survey of Software Learnability: Metrics, Methodologies and Guidelines | abstract | 2026-12-01 | MG-583, MG-584, MG-597, MG-598, MG-602, MG-607 |
+| S1009 | Mental Models (People + AI Guidebook) | official page | 2026-12-01 | MG-583, MG-584, MG-585, MG-586, MG-592, MG-602, MG-604 |
 
 ## URL equivalences
 

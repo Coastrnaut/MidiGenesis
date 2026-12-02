@@ -81,7 +81,7 @@ CASES = [
     ("co-creation study only bibliographic", mut_sources(cocreation_level), "cocreation"),
     ("decision row D-306 missing", drop_rows("| D-306 |"), "decision"),
     ("no section-6 decision", drop_rows("| D-6"), "decision"),
-    ("decision cites unknown source", review_edit("| S310, S311, S312 | Start, revise", "| S310, S999 | Start, revise"),
+    ("decision cites unknown source", review_edit("| S310, S311, S312 | Start, revise", "| S310, S9999 | Start, revise"),
      "decision"),
     ("decision owner out of range", review_edit("| MG-304, MG-459, MG-486 |", "| MG-120 |"), "decision"),
     ("decision without hypothesis", review_edit(

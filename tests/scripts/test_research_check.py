@@ -84,6 +84,21 @@ class ResearchCheckTest(unittest.TestCase):
         self.src(2)["id"] = "X-2"
         self.assertFails("X-2.id")
 
+    # --- MG-583: four-digit IDs (lead range S990..S1009) accepted, five digits rejected ------
+    def test_five_digit_id_rejected(self):
+        self.src(2)["id"] = "S10000"
+        self.assertFails("S10000.id")
+
+    def test_four_digit_id_accepted(self):
+        old = self.src(2)["id"]
+        self.src(2)["id"] = "S1999"
+        for e in self.d["feature_map"].values():
+            if isinstance(e, dict) and old in (e.get("sources") or []):
+                e["sources"] = ["S1999" if x == old else x for x in e["sources"]]
+        self.save()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_duplicate_doi(self):
         dois = [s for s in self.d["sources"] if s["doi"] != "none"]
         dois[1]["doi"] = dois[0]["doi"]
@@ -124,8 +139,8 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-582"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-582")
+        self.d["feature_map"]["MG-611"] = {"sources": [], "rationale": "No external source needed: x."}
+        self.assertFails("MG-611")
 
     def test_round3_informs_without_feature_map_entry(self):
         self.src(0)["informs"].append("MG-450")
@@ -152,9 +167,10 @@ class ResearchCheckTest(unittest.TestCase):
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_beyond_round3_feature_in_informs_rejected(self):
-        self.src(0)["informs"].append("MG-582")
-        self.assertFails("MG-582")
+    def test_beyond_round4_feature_in_informs_rejected(self):
+        # MG-583: Round 4 (MG-582..MG-610) is allowed; MG-611 is beyond every plan.
+        self.src(0)["informs"].append("MG-611")
+        self.assertFails("MG-611")
 
     def test_feature_without_source_or_rationale(self):
         self.d["feature_map"]["MG-221"] = {"sources": [], "rationale": "seems fine"}
@@ -203,9 +219,9 @@ class ResearchCheckTest(unittest.TestCase):
 
     def test_register_markdown_unknown_source(self):
         md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
-        r = self.run_register(md + "\n**S998** invented entry\n")
+        r = self.run_register(md + "\n**S9998** invented entry\n")  # MG-583: S998 is now registered
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("S998", r.stdout)
+        self.assertIn("S9998", r.stdout)
 
     def test_register_markdown_missing_feature(self):
         md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")

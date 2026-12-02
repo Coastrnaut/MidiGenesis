@@ -66,7 +66,7 @@ CASES = [
     ("blanket in review body", append_to_section(REVIEW, LIMITS, "MidiGenesis is completely private."), "blanket"),
     ("follow-up without owner", edit(REVIEW, "| MG-487 |", "| later |"), "follow-up"),
     ("follow-up claims code change", edit(REVIEW, "not changed in MG-495", "fixed", 1), "follow-up"),
-    ("unknown source", append_to_section(REVIEW, LIMITS, "See S999 for more."), "S999"),
+    ("unknown source", append_to_section(REVIEW, LIMITS, "See S000 for more."), "S000"),  # MG-583: S999 is now registered
     ("missing review marker", edit(REVIEW, "No statement in this review is observed provider behaviour", "Reviewed"), "marker"),
     ("too few recipient rows", edit(REVIEW, "| Offline native algorithms |", "Offline native algorithms:"), "recipient"),
     ("e-mail in notice", append_to_section(NOTICE, CLAUDE, "Write to someone" + "@" + "example.org."), "e-mail"),
