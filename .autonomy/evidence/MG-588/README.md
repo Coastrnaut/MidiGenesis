@@ -20,6 +20,20 @@ The first full run failed one regression: `test_provider_settings::noHardcodedMo
 guard forbids model ids in product sources, and the first family table was keyed by id prefixes. The table is now keyed
 by the display-name family the provider reports, such as "Claude Opus 4.5". The suite was rerun after that change.
 
+## After `git merge main` (Round 4 ledger extend, MG-582 tooling)
+
+- `configure-after-merge.log`: the Release configure.
+- `after-merge.log`: all `governance.*` and `docs.*` tests plus the MG-587/588 tests and `test_provider_settings`.
+  89 of 90 passed.
+- The one failure is `governance.ledger_extend_negative`, in `test_pre_extend_valid_with_round4_planned` ("current
+  feature invalid" in the pre-extend fixture). That test and the ledger tooling come from main's MG-582 commits. This
+  branch does not change `scripts/ledger.py`, `.autonomy/ledger.json` or `tests/scripts/test_ledger_extend.py`, so the
+  failure is outside MG-587/588 and is left for the lead.
+- The merge resolved conflicts in `scripts/research_check.py` and `tests/scripts/test_research_check.py`:
+  - main's Round 4 feature ranges were taken;
+  - the four-digit source ids (S1000+) were kept;
+  - tests were added for a four-digit id being accepted and a five-digit id being rejected (36/36 pass).
+
 ## Limitations
 
 - The family table reflects the documentation on the access date (S1032, S1033). It is used only when the model list
