@@ -19,3 +19,15 @@ Notes:
   they used a menu-bar letter or repeated a letter within the panel; texts are otherwise unchanged.
 - `docs/round3/ux/inventory.*` regenerated with `scripts/ux_inventory.py generate` for the new composer tabs.
 - Personal profile paths in logs are replaced by <user-profile>.
+
+## Amendment 2026-12-01: the studio follows approvals made in the AI composer (follow-up F6 of the MG-555 journey)
+
+The guided journey (finding F6) saw main gain the approved version while the studio's song view kept the earlier song
+until the workspace was reopened: the Approvals tab commits through the workspace service, not through the studio
+document's bridge. `StudioDocument::followCommittedHead()` stores pending edits, re-reads the committed head and lets
+the views re-read the song and the save state; the shell calls it after every decision of the Approvals tab
+(`ApprovalInboxPanel::decided`), after a session promotion (Run controls, MG-369 follow-up) and the candidate decisions
+window (MG-507..510) uses it instead of a bare bridge refresh. The other writer's version is the next undo step.
+Test (written first): `test_journey_followups` (approvalInTheApprovalsTabIsShownByTheStudio: the shown song and revision
+token equal main's head right after the approval). Logs: `followup-journeys-20261201/red-test_journey_followups.txt`,
+green run alongside. Also recorded in `docs/round3/migration.md`.
