@@ -9,50 +9,51 @@ implementation is done. `/speckit-implement` reads checklist state but never cha
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is a kind assigned to each of the 20 role profiles, with the rule for offline roles stated? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the mandatory members of every provider role's set (draft check, a read tool) specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the domain tool groups for generation, analysis and planning roles named precisely enough to review the table against? [Clarity, Spec §FR-003]
-- [ ] CHK004 Are the proposal forms a session can stage (transaction, revised plan) defined, and is the whole-score path's scope stated? [Completeness, Spec §Clarifications]
-- [ ] CHK005 Is the documented rationale per role required in the generated document? [Completeness, Spec §FR-013]
+- [x] CHK001 Is a kind assigned to each of the 20 role profiles, with the rule for offline roles stated? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the mandatory members of every provider role's set (draft check, a read tool) specified? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the domain tool groups for generation, analysis and planning roles named precisely enough to review the table against? [Clarity, Spec §FR-003]
+- [x] CHK004 Are the proposal forms a session can stage (transaction, revised plan) defined, and is the whole-score path's scope stated? [Completeness, Spec §Clarifications]
+- [x] CHK005 Is the documented rationale per role required in the generated document? [Completeness, Spec §FR-013]
 
 ## Safety and Admissibility
 
-- [ ] CHK006 Are excluded tool classes (shell, process, file, network, export, project mutation, code) listed explicitly? [Clarity, Spec §FR-004]
-- [ ] CHK007 Are the strict-mode limits (tools, optional and union parameters) quantified per role and per binding? [Measurability, Spec §FR-004]
-- [ ] CHK008 Is it stated that analysis roles can never propose, including a refused propose call? [Consistency, Spec §FR-002, US2]
-- [ ] CHK009 Is the behaviour for a call to a tool that was not offered specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK006 Are excluded tool classes (shell, process, file, network, export, project mutation, code) listed explicitly? [Clarity, Spec §FR-004]
+- [x] CHK007 Are the strict-mode limits (tools, optional and union parameters) quantified per role and per binding? [Measurability, Spec §FR-004]
+- [x] CHK008 Is it stated that analysis roles can never propose, including a refused propose call? [Consistency, Spec §FR-002, US2]
+- [x] CHK009 Is the behaviour for a call to a tool that was not offered specified? [Edge Case, Spec §Edge Cases]
 
 ## Budget, Consent, Audit and Durability
 
-- [ ] CHK010 Are per-turn consent, budget, audit and redaction requirements tied to the existing provider chain? [Consistency, Spec §FR-008]
-- [ ] CHK011 Are the turn bound, its range and its interaction with the session call budget quantified? [Clarity, Spec §Clarifications]
-- [ ] CHK012 Is the outcome of a budget ending mid-loop (refusal unsent, fallback, kept proposals) specified? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Are cancellation and no-automatic-resend requirements explicit? [Completeness, Spec §FR-008]
-- [ ] CHK014 Is it defined when loop turns are durable and how a non-durable run is labelled? [Clarity, Spec §FR-009]
+- [x] CHK010 Are per-turn consent, budget, audit and redaction requirements tied to the existing provider chain? [Consistency, Spec §FR-008]
+- [x] CHK011 Are the turn bound, its range and its interaction with the session call budget quantified? [Clarity, Spec §Clarifications]
+- [x] CHK012 Is the outcome of a budget ending mid-loop (refusal unsent, fallback, kept proposals) specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are cancellation and no-automatic-resend requirements explicit? [Completeness, Spec §FR-008]
+- [x] CHK014 Is it defined when loop turns are durable and how a non-durable run is labelled? [Clarity, Spec §FR-009]
 
 ## Locks and Approval
 
-- [ ] CHK015 Is it required that proposals are refused before staging when they touch locked material? [Completeness, Spec §FR-005]
-- [ ] CHK016 Is it stated that the draft check applies the same validation as the propose path? [Consistency, Spec §FR-006]
-- [ ] CHK017 Is song change during the role's work addressed (review rules for conflict, stale, invalid)? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is it required that proposals are refused before staging when they touch locked material? [Completeness, Spec §FR-005]
+- [x] CHK016 Is it stated that the draft check applies the same validation as the propose path? [Consistency, Spec §FR-006]
+- [x] CHK017 Is song change during the role's work addressed (review rules for conflict, stale, invalid)? [Edge Case, Spec §Edge Cases]
 
 ## Prompts
 
-- [ ] CHK018 Are the required prompt steps per kind (inspect, check draft and fix, propose / measure) listed? [Completeness, Spec §FR-011]
-- [ ] CHK019 Is prompt minimization (size, no path- or secret-like text) required for the added guidance? [Coverage, Spec §FR-011]
+- [x] CHK018 Are the required prompt steps per kind (inspect, check draft and fix, propose / measure) listed? [Completeness, Spec §FR-011]
+- [x] CHK019 Is prompt minimization (size, no path- or secret-like text) required for the added guidance? [Coverage, Spec §FR-011]
 
 ## UI Default and Cost
 
-- [ ] CHK020 Is the default (on for tool-capable providers) and the session and per-role switches specified? [Clarity, Spec §FR-010]
-- [ ] CHK021 Is the cost note's content (more requests, about 2x) defined? [Measurability, Spec §US3]
-- [ ] CHK022 Are unchanged paths (offline, no tool support, roles without providers) explicitly preserved? [Coverage, Spec §US3]
+- [x] CHK020 Is the default (on for tool-capable providers) and the session and per-role switches specified? [Clarity, Spec §FR-010]
+- [x] CHK021 Is the cost note's content (more requests, about 2x) defined? [Measurability, Spec §US3]
+- [x] CHK022 Are unchanged paths (offline, no tool support, roles without providers) explicitly preserved? [Coverage, Spec §US3]
 
 ## Tests and Evidence
 
-- [ ] CHK023 Is it required that all tests use mock providers and that no paid request is made? [Completeness, Spec §FR-014, SC-007]
-- [ ] CHK024 Is the MG-375 result positioned as motivation only, with no new quality claim? [Assumption, Spec §Assumptions]
-- [ ] CHK025 Do the success criteria cover tool path selection, approval, budget and prompt coverage measurably? [Measurability, Spec §SC-003..SC-006]
+- [x] CHK023 Is it required that all tests use mock providers and that no paid request is made? [Completeness, Spec §FR-014, SC-007]
+- [x] CHK024 Is the MG-375 result positioned as motivation only, with no new quality claim? [Assumption, Spec §Assumptions]
+- [x] CHK025 Do the success criteria cover tool path selection, approval, budget and prompt coverage measurably? [Measurability, Spec §SC-003..SC-006]
 
 ## Notes
 
 - Generated by /speckit-checklist for the lead's review; all items intentionally unchecked.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; Lead review 2026-12-02: requirement present in spec.md and traced in tasks.md/tests
