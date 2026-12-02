@@ -10,7 +10,7 @@ per-track files carrying the same tempo map, WAV format/duration, and every mani
 | DAW | Installed on reference host | Import observed | Result |
 |---|---|---|---|
 | FL Studio | no | no | pending |
-| Ableton Live | no (only the Ableton USB audio driver is present) | no | pending |
+| Ableton Live | yes: 12.4.16 Standard, licensed by the owner (automated check approved 2026-12-02) | no: attempted 2026-12-02, not completed (screen capture blank, control surface never selected) | pending |
 | Logic Pro | not available on Windows | no | pending (macOS only) |
 | Cubase | no | no | pending |
 | REAPER | yes: 7.86/x64 portable, evaluation licence (owner approved 2026-12-01) | yes, 2026-12-01, automated ReaScript import (41 files, twice) | observed: with SMF export version 2, tracks and names, notes (counts, ranges, starts, ends), programs, controller lanes, tempo/meter and markers all agree with the independent reader |
