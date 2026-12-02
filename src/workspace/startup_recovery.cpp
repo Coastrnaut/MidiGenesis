@@ -44,14 +44,24 @@ bool resumable(orch::TaskState s) {
     return s == TaskState::Running || s == TaskState::Interrupted || s == TaskState::Uncertain || s == TaskState::Ready ||
            s == TaskState::Queued;
 }
+// MG-551 follow-up: the known head is reused only while the branch still names exactly that version (id and token of the
+// stored version record; one record lookup, no content read).
+bool stillHead(WorkspaceService& service, std::string_view branch, const Snapshot& known) {
+    auto h = service.history(branch, 1);
+    return h.ok() && h->size() == 1 && h->front().record.id == known.revision.id && h->front().token == known.token;
+}
 }  // namespace
 
-Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch) {
+Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch, const Snapshot* knownHead) {
     RecoveryScan s;
     std::size_t inFlight = 0;
-    auto head = service.snapshot(branch);
-    if (!head.ok()) return head.error();
-    s.head = std::move(head).take();
+    if (knownHead && stillHead(service, branch, *knownHead)) {
+        s.head = *knownHead;
+    } else {
+        auto head = service.snapshot(branch);
+        if (!head.ok()) return head.error();
+        s.head = std::move(head).take();
+    }
     auto cp = service.latestCheckpoint(branch);
     if (!cp.ok()) return cp.error();
     s.checkpoint = cp.value();
@@ -136,7 +146,8 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
     return s;
 }
 
-Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch) {
+Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch,
+                                    const Snapshot* knownHead) {
     if (service.readOnly()) return Result<RecoveryScan>::fail("ws.service.read_only", "the workspace is open read-only");
     auto r = journal.recover();  // dispatched attempts without a result become uncertain; never dispatches
     if (!r.ok()) return r.error();
@@ -149,7 +160,7 @@ Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& j
         // reported by the scan below.
         (void)sessions.recoverAfterRestart(rec.id);
     }
-    return scanRecovery(service, branch);
+    return scanRecovery(service, branch, knownHead);
 }
 
 }  // namespace mg::ws

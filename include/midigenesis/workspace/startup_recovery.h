@@ -53,8 +53,14 @@ struct RecoveryScan {
 };
 
 // Read-only. Errors: ws.service.branch, ws.blob.*, ws.envelope.*, orch.session.*, ws.store.*.
-Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch = "main");
-// The person's Recover. Errors: ws.service.read_only, ws.store.*, orch.*.
-Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch = "main");
+// MG-551 follow-up (1M-note open): `knownHead` is the branch head the caller already read and verified in this session
+// (the open's DocumentBridge head). While the branch still points at that version (checked against the stored version
+// record, no content read) it is reported as is instead of being read and decoded a second time; when the branch moved
+// the head is read as before. Null: the head is always read.
+Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch = "main", const Snapshot* knownHead = nullptr);
+// The person's Recover. Its marks never move a branch head, so a `knownHead` is reused by the closing scan under the
+// same rule. Errors: ws.service.read_only, ws.store.*, orch.*.
+Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch = "main",
+                                    const Snapshot* knownHead = nullptr);
 
 }  // namespace mg::ws
