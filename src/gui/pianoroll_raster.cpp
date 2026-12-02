@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <algorithm>
 #include <QMouseEvent>
+#include <QPaintEngine>
 #include <QPainter>
 #include <QCursor>
 #include <QPen>
@@ -56,7 +57,8 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
     const QTransform& dt = p_.deviceTransform();
     const bool unscaled = dt.type() <= QTransform::TxTranslate && dt.dx() == std::floor(dt.dx()) && dt.dy() == std::floor(dt.dy());
     const bool strips = (s.outline == Outline::Thin || s.outline == Outline::Thick) && s.stroke.a == 255 && unscaled &&
-                        p_.compositionMode() == QPainter::CompositionMode_SourceOver && p_.device() != nullptr;
+                        p_.compositionMode() == QPainter::CompositionMode_SourceOver && p_.device() != nullptr &&
+                        p_.paintEngine() && p_.paintEngine()->type() == QPaintEngine::Raster;  // OpenGL: one call per outline is cheaper
     const int dx = strips ? int(dt.dx()) : 0, dy = strips ? int(dt.dy()) : 0;
     const int devW = strips ? p_.device()->width() : 0, devH = strips ? p_.device()->height() : 0;
     for (const auto& c : cmds) {
