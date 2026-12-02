@@ -1,0 +1,9 @@
+# MG-584 green 2026-12-01: negative self-test
+$ python -I tests/scripts/test_ia_catalogue_check.py
+ia catalogue selftest: all 30 defects detected
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.488s
+
+OK
+exit=0
