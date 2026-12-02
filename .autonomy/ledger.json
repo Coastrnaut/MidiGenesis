@@ -3,7 +3,7 @@
   "version": 1,
   "spec": "autocreator.md",
   "created_utc": "2026-11-30T02:12:21+00:00",
-  "current": "MG-301",
+  "current": "MG-582",
   "features": [
     {
       "id": "MG-001",
@@ -58667,9 +58667,772 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-582",
+      "name": "Round 4 tooling bootstrap",
+      "phase": "Round 4 bootstrap and research",
+      "predecessors": [
+        "MG-581"
+      ],
+      "slug": "mg-582-round-4-tooling-bootstrap",
+      "spec_path": "specs/582-mg-582-round-4-tooling-bootstrap",
+      "scope": "Archive the Round 3 plan, make the Round 4 plan active, extend the ledger, Spec Kit binding, migration audit, evidence index, owner review and final reconciliation scope to MG-582..MG-610",
+      "acceptance": "All 581 prior records unchanged; 29 new pending records; every governance check green",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-583",
+      "name": "AI-first onboarding research",
+      "phase": "Round 4 bootstrap and research",
+      "predecessors": [
+        "MG-582"
+      ],
+      "slug": "mg-583-ai-first-onboarding-research",
+      "spec_path": "specs/583-mg-583-ai-first-onboarding-research",
+      "scope": "Research first-run onboarding, AI connection flows, tabbed workspaces and progressive disclosure in creative tools and AI assistants (official docs and HCI literature)",
+      "acceptance": "Each design decision traced to a recorded source with limits; no fabricated user research",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-584",
+      "name": "Information architecture",
+      "phase": "Round 4 bootstrap and research",
+      "predecessors": [
+        "MG-583"
+      ],
+      "slug": "mg-584-information-architecture",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "scope": "Audit every dock, panel, dialog and command; assign each a purpose, user, frequency and home (Studio tab, Panels tab group, contextual panel, settings, command palette or retire)",
+      "acceptance": "Catalogue covers 100% of the UX inventory; no primary task requires View > Panels; checked by a test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-585",
+      "name": "Online-offer default policy",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-584"
+      ],
+      "slug": "mg-585-online-offer-default-policy",
+      "spec_path": "specs/585-mg-585-online-offer-default-policy",
+      "scope": "Owner amendment 2026-12-01: the app offers AI generation first and connects only after the person accepts and consents; visible offline fallback; update constitution, CLAUDE.md, privacy docs and offline probes",
+      "acceptance": "Zero outbound connections before acceptance (probe); fallback always announced; no silent remote-to-remote switch",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-586",
+      "name": "Start screen",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-585"
+      ],
+      "slug": "mg-586-start-screen",
+      "spec_path": "specs/586-mg-586-start-screen",
+      "scope": "First screen offers Compose with AI (recommended), Compose offline and Open recent, with the connection state shown",
+      "acceptance": "New user reaches a composing state in at most 3 actions; keyboard and screen-reader accessible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-587",
+      "name": "One-step Claude connect",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-586"
+      ],
+      "slug": "mg-587-one-step-claude-connect",
+      "spec_path": "specs/587-mg-587-one-step-claude-connect",
+      "scope": "Paste an API key: validate it against the models list, store it in Windows Credential Manager, record consent, select the newest Opus and connect",
+      "acceptance": "Key never shown, logged or stored in the workspace; invalid key gives a clear typed error; connect succeeds with one paste and one confirm",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-588",
+      "name": "Automatic provider parameters",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-587"
+      ],
+      "slug": "mg-588-automatic-provider-parameters",
+      "spec_path": "specs/588-mg-588-automatic-provider-parameters",
+      "scope": "Derive context window, output limit, effort, structured output and tool use from model metadata and provider capability; sensible budget defaults",
+      "acceptance": "No parameter needs manual entry for Claude or detected local models; every derived value visible and overridable in advanced settings",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-589",
+      "name": "Local model auto-detect",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-588"
+      ],
+      "slug": "mg-589-local-model-auto-detect",
+      "spec_path": "specs/589-mg-589-local-model-auto-detect",
+      "scope": "Detect a running LM Studio (loopback) with its loaded model and context length and offer it on the start screen",
+      "acceptance": "Loopback only; nothing leaves the PC; embedding models excluded; works with the 65k-context Qwen setup",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-590",
+      "name": "Connection status and fallback",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-589"
+      ],
+      "slug": "mg-590-connection-status-and-fallback",
+      "spec_path": "specs/590-mg-590-connection-status-and-fallback",
+      "scope": "Persistent connection status; on invalid key, rate limit, outage or budget stop, announce and fall back to offline with one-click retry",
+      "acceptance": "Fallback never silent; no automatic resend of uncertain requests; status accessible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-591",
+      "name": "Key and account management",
+      "phase": "Online-first AI connection",
+      "predecessors": [
+        "MG-590"
+      ],
+      "slug": "mg-591-key-and-account-management",
+      "spec_path": "specs/591-mg-591-key-and-account-management",
+      "scope": "Replace, test and remove the Claude key and local connection from one AI settings page; show what is sent and to whom",
+      "acceptance": "Removal deletes the stored credential; privacy statement accurate and checked",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-592",
+      "name": "AI song creation flow",
+      "phase": "AI-assisted generation",
+      "predecessors": [
+        "MG-591"
+      ],
+      "slug": "mg-592-ai-song-creation-flow",
+      "spec_path": "specs/592-mg-592-ai-song-creation-flow",
+      "scope": "Brief, LLM plan, plan review, full-song generation through the roles and approval, in one guided flow from the start screen",
+      "acceptance": "Real-provider plan in the song session (closes the MG-466 divergence); every step saved before display",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-593",
+      "name": "LLM planning in song sessions",
+      "phase": "AI-assisted generation",
+      "predecessors": [
+        "MG-592"
+      ],
+      "slug": "mg-593-llm-planning-in-song-sessions",
+      "spec_path": "specs/593-mg-593-llm-planning-in-song-sessions",
+      "scope": "The song-session planner asks the connected model for the MGL plan, validates and repairs it, and starts tasks from the approved plan",
+      "acceptance": "Plan provenance recorded; invalid plans refused with reasons; offline engine used only on visible fallback",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-594",
+      "name": "Contextual AI actions",
+      "phase": "AI-assisted generation",
+      "predecessors": [
+        "MG-593"
+      ],
+      "slug": "mg-594-contextual-ai-actions",
+      "spec_path": "specs/594-mg-594-contextual-ai-actions",
+      "scope": "Regenerate, vary or revise a selection, section or track from the editors' context menus and toolbar",
+      "acceptance": "Every action previews before applying, respects locks and creates an approvable candidate",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-595",
+      "name": "AI activity view",
+      "phase": "AI-assisted generation",
+      "predecessors": [
+        "MG-594"
+      ],
+      "slug": "mg-595-ai-activity-view",
+      "spec_path": "specs/595-mg-595-ai-activity-view",
+      "scope": "One place showing what the AI is doing now: tasks, progress counts, cost and pending approvals, linked to details",
+      "acceptance": "Real durable state only; no invented progress; reachable from the Studio tab without menus",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-596",
+      "name": "Main window layout redesign",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-595"
+      ],
+      "slug": "mg-596-main-window-layout-redesign",
+      "spec_path": "specs/596-mg-596-main-window-layout-redesign",
+      "scope": "Implement the information architecture in the Studio tab: task pages (Create, Edit, Arrange, Review) with the contextual panels placed where they are used",
+      "acceptance": "No primary workflow depends on the View menu; layout tests per page; classic shell kept as an option",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-597",
+      "name": "Panels tab",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-596"
+      ],
+      "slug": "mg-597-panels-tab",
+      "spec_path": "specs/597-mg-597-panels-tab",
+      "scope": "Owner request 2026-12-01: a second top-level tab beside the Studio tab where every panel is anchored, grouped by task, each with its name, purpose and when it is needed; one click or one shortcut switches between the Studio and Panels tabs, and a panel opened there stays in place",
+      "acceptance": "Every catalogued panel has an anchored home in the Panels tab; switching keeps song, selection and transport; keyboard switch shortcut; tested",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-598",
+      "name": "Command palette",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-597"
+      ],
+      "slug": "mg-598-command-palette",
+      "spec_path": "specs/598-mg-598-command-palette",
+      "scope": "Ctrl+K palette searching every command, panel and setting with a one-line description",
+      "acceptance": "100% of inventory commands reachable; keyboard only; descriptions checked against the catalogue",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-599",
+      "name": "Panel help and empty states",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-598"
+      ],
+      "slug": "mg-599-panel-help-and-empty-states",
+      "spec_path": "specs/599-mg-599-panel-help-and-empty-states",
+      "scope": "Every panel shows its purpose, when to use it and a guided empty state with the next action",
+      "acceptance": "Catalogue-driven text; no panel without help; checked by a test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-600",
+      "name": "Review hub",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-599"
+      ],
+      "slug": "mg-600-review-hub",
+      "spec_path": "specs/600-mg-600-review-hub",
+      "scope": "Approvals, comparison, roles and history decisions consolidated in a Review page",
+      "acceptance": "All review actions reachable in at most 2 steps from Review; keyboard accessible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-601",
+      "name": "Settings consolidation",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-600"
+      ],
+      "slug": "mg-601-settings-consolidation",
+      "spec_path": "specs/601-mg-601-settings-consolidation",
+      "scope": "One settings window with AI, audio/MIDI, appearance, keyboard and advanced sections; advanced options searchable",
+      "acceptance": "Every former settings dialog reachable from it; no duplicate settings paths",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-602",
+      "name": "Simple and professional levels",
+      "phase": "Workspace reorganization",
+      "predecessors": [
+        "MG-601"
+      ],
+      "slug": "mg-602-simple-and-professional-levels",
+      "spec_path": "specs/602-mg-602-simple-and-professional-levels",
+      "scope": "Simple level shows only the AI flow and core editing; professional reveals everything; switch anytime",
+      "acceptance": "Level changes view only; no hidden data; tested per level",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-603",
+      "name": "First-run guided tour",
+      "phase": "Documentation and learning",
+      "predecessors": [
+        "MG-602"
+      ],
+      "slug": "mg-603-first-run-guided-tour",
+      "spec_path": "specs/603-mg-603-first-run-guided-tour",
+      "scope": "Optional short tour of the start screen, AI connection, generation, editing, the Panels tab and review",
+      "acceptance": "Skippable, keyboard accessible, never repeats unasked",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-604",
+      "name": "AI-first user guide",
+      "phase": "Documentation and learning",
+      "predecessors": [
+        "MG-603"
+      ],
+      "slug": "mg-604-ai-first-user-guide",
+      "spec_path": "specs/604-mg-604-ai-first-user-guide",
+      "scope": "Rewrite the quickstart and user guide around the AI-first flow with current native screenshots",
+      "acceptance": "No obsolete menu names; every step traced to a tested command",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-605",
+      "name": "Panel reference",
+      "phase": "Documentation and learning",
+      "predecessors": [
+        "MG-604"
+      ],
+      "slug": "mg-605-panel-reference",
+      "spec_path": "specs/605-mg-605-panel-reference",
+      "scope": "Generated reference of every panel and page: what it does, why and when it is needed, where it lives in the Studio and Panels tabs",
+      "acceptance": "Generated from the IA catalogue; checker fails on any undocumented panel",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-606",
+      "name": "Round 4 scripted journeys",
+      "phase": "Validation and release",
+      "predecessors": [
+        "MG-605"
+      ],
+      "slug": "mg-606-round-4-scripted-journeys",
+      "spec_path": "specs/606-mg-606-round-4-scripted-journeys",
+      "scope": "Scripted journeys for start screen, Claude connect (mock), local detect, AI song creation, fallback, Panels tab switching and review",
+      "acceptance": "Interactions and error rates measured; labelled scripted, not human usability",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-607",
+      "name": "Real provider connect check",
+      "phase": "Validation and release",
+      "predecessors": [
+        "MG-606"
+      ],
+      "slug": "mg-607-real-provider-connect-check",
+      "spec_path": "specs/607-mg-607-real-provider-connect-check",
+      "scope": "Owner-approved small real run: paste-key connect with Claude and auto-detected local Qwen, one AI song end to end",
+      "acceptance": "Within an owner-set spend cap; evidence recorded; mocks never counted as real",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-608",
+      "name": "Round 4 accessibility gate",
+      "phase": "Validation and release",
+      "predecessors": [
+        "MG-607"
+      ],
+      "slug": "mg-608-round-4-accessibility-gate",
+      "spec_path": "specs/608-mg-608-round-4-accessibility-gate",
+      "scope": "Keyboard, screen reader naming, contrast and focus for every new and moved surface",
+      "acceptance": "Automated gate green; owner Narrator checks listed pending",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "owner Narrator checks",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-609",
+      "name": "Native screenshot re-capture",
+      "phase": "Validation and release",
+      "predecessors": [
+        "MG-608"
+      ],
+      "slug": "mg-609-native-screenshot-re-capture",
+      "spec_path": "specs/609-mg-609-native-screenshot-re-capture",
+      "scope": "Native screenshots of every page, tab and dialog for docs and the owner visual review",
+      "acceptance": "Hash manifest; coverage reasons for anything missing; owner review pending",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "owner visual review of native screenshots",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-610",
+      "name": "Round 4 integration and reconciliation",
+      "phase": "Validation and release",
+      "predecessors": [
+        "MG-609"
+      ],
+      "slug": "mg-610-round-4-integration-and-reconciliation",
+      "spec_path": "specs/610-mg-610-round-4-integration-and-reconciliation",
+      "scope": "Integration gate, readiness report, final reconciliation of all 610 IDs and handoff",
+      "acceptance": "Every ID present; pending and blocked honest; no fake completion",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-02T00:52:27+00:00",
+  "updated_utc": "2026-12-02T03:38:17+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
@@ -58686,5 +59449,16 @@
     "historical_plan": "docs/archive/autocreator-round2.md",
     "append_manifest": "docs/round3/ledger-append.json",
     "scope_note": "Round 3 owner authorized; initial prior 301 records preserved; complete MG-301 before dependent work, and reconcile any concurrent prior-round commits without discarding evidence."
+  },
+  "round4": {
+    "baseline_revision": "69620ddd053c5c9b22acff3a3462d554b5a61bd2",
+    "baseline_count": 581,
+    "new_count": 29,
+    "baseline_records_sha256": "da81e1ce5772889de038017170117b2181e181e1dd849dfd27008bc2d051ad09",
+    "plan": "autocreator.md",
+    "historical_plan": "docs/archive/autocreator-round3.md",
+    "append_manifest": "docs/round4/ledger-append.json",
+    "owner_plan": "docs/round4/round4-plan.md",
+    "scope_note": "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by `ledger.py extend --round 4`; never re-append."
   }
 }
