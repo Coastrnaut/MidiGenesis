@@ -1,0 +1,10 @@
+# Red run (MG-606 journey r4_tool_loop, counts-only, Release, before the src/ai/response_isolation.cpp fix).
+# Excerpt of the composer session log printed by the journey (MOCK tool-capable Claude adapter behind the real chain):
+[music_theorist/proposal] tools: tool loop offered: up to 4 provider call(s); turns recorded durably on the AI song session's task of the role (in memory when the role has no task)
+[music_theorist/proposal] provider: 1 provider call(s), 20 output tokens; offline algorithmic (no model); tool loop: 0 tool call(s); fallback: tool loop failed: response.malformed_json after 1 call(s)
+[independent_critic/critique] provider: 1 provider call(s), 20 output tokens; offline algorithmic (no model); tool loop: 0 tool call(s); fallback: tool loop failed: response.malformed_json after 1 call(s)
+journey r4_tool_loop run 0: failed
+  oracle failed: acceptance tool_loop_offered 9 MOCK request(s): 8 offered tools, 8 tool call(s) answered by the studio and returned in 0 follow-up(s); log says tool loop offered (protocol test)
+# Cause: isolateResponse (MG-489) parsed the text of every response to a request with an output schema as the structured
+# answer, so a tool-use turn (tool calls, empty or preamble text) was denied as response.malformed_json by the real
+# provider chain's validating layer; the MG-611 role tool loop therefore never got past its first call in the app.
