@@ -55,6 +55,16 @@ count is recorded in `offline-smoke.json` (`samples`) so the strength of the obs
 commands (MCP session, studio, export) are sampled tens to hundreds of times. In-process transport counters
 (MG-292) can be added as a further signal once merged.
 
+## Before acceptance (MG-585)
+
+Since the owner amendment of 2026-12-01 the studio offers AI generation first, so the release proof is "no outbound
+connection before the person accepts" rather than "offline forever". `python -I scripts/offline_probe.py pre-acceptance
+--studio <midigenesis_studio.exe> --qt-bin <Qt bin> --out offline-pre-acceptance.json` launches the studio with
+`--smoke-offer-pending` (the AI offer pending, nothing accepted; the stored per-user choice is read, never written)
+under the same observer, proxy sink and scrubbed environment. It passes only with exit 0, the policy line
+`online-offer: ... contact=refused ...` on stdout, zero non-loopback endpoints and zero proxy attempts (schema
+`midigenesis.offline-pre-acceptance`). The same polling limit applies. CTest: `release.offline_pre_acceptance`.
+
 ## Evidence map
 
 For each ID: ledger `evidence[]` and `checks[].log` paths that exist (recorded `log_sha256` must match), and a
@@ -65,5 +75,6 @@ fails on any unmapped or not-passed ID. The tool only reads the ledger.
 ## Default CTest coverage (fast)
 
 `governance.offline_probe_selftest`, `governance.offline_probe_negative`, `governance.evidence_map_negative`,
-`governance.evidence_map`, and in Qt builds `release.offline_smoke` (the same smoke on the build-tree programs).
+`governance.evidence_map`, and in Qt builds `release.offline_smoke` (the same smoke on the build-tree programs) and
+`release.offline_pre_acceptance` (MG-585, the studio with the AI offer pending).
 The full regression is never part of the default suite.

@@ -1057,6 +1057,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionShowRoleFilters` | action | View > Roles > Filters (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at filters |
 | `actionShowCompare` | action | View > Compare candidates (Studio 2.0 shell) | Global | Both | View menu > Compare candidates (Alt+V, C) | 1 | Follow-up of MG-511: opens the Compare dock and re-reads the stored candidates |
 | `actionNewSong` | action | File > New song... (Studio 2.0 shell) | Global | Both | File menu > New song... (Alt+F, W) | 1 | Follow-up of MG-448: opens the quick-start wizard when no song is open; the song workspace is saved before any planning |
+| `actionStartScreen` | action | File > Start screen... (Studio 2.0 shell) | Global | Both | File menu > Start screen... (Alt+F, R); shown on launch when no song is open | 1 | MG-586: Compose with AI (recommended), Compose offline, Open recent, connection state |
+| `startScreen` | control | Start screen over the Studio 2.0 window (MG-586) | Global | Both | On launch with no song open, or File menu > Start screen... | 0 | Window-modal; Escape closes and records nothing |
+| `startComposeAi` | control | Start screen (MG-586) | Compose | AI-first | Start screen; default focus; Enter or Alt+A | 1 | Runs the registered connection flow (MG-587/589 seam); nothing is contacted before acceptance (MG-585) |
+| `startComposeOffline` | control | Start screen (MG-586) | Compose | Both | Start screen; Tab then Enter, or Alt+O | 1 | Composes offline; the offline choice is announced (MG-585) |
+| `startRecentList` | control | Start screen (MG-586) | Global | Both | Start screen > Open recent (Alt+R); Enter opens | 1 | Up to 8 recent songs; missing ones are marked and cannot be opened |
+| `startOpenRecent` | control | Start screen (MG-586) | Global | Both | Start screen > Open | 2 | Opens the selected recent song |
+| `startDontShow` | control | Start screen (MG-586) | Global | Both | Start screen > Don't show this again (Alt+D) | 1 | Per-user; File > Start screen... still opens it |
+| `startClose` | control | Start screen (MG-586) | Global | Both | Start screen > Close, or Escape | 1 | Closes without choosing anything |
+| `startConnectionState` | control | Start screen (MG-586) | Global | Both | Start screen | 0 | Connection state in words (not connected, connecting, connected, offline) |
+| `startAnnouncement` | control | Start screen (MG-586) | Global | Both | Start screen after a failed or unavailable connection | 0 | The announced offline fallback with its reason and how to retry |
 | `dockCompare` | dock | Studio 2.0 shell, right (tabbed with the AI composer) | Compose | Both | View menu > Compare candidates | 1 | Hosts `compareDock` |
 | `actionShowRoleCatalog` | action | View > Roles > Catalog (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at catalog |
 | `actionShowRoleTaskCards` | action | View > Roles > Task cards (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at task cards |

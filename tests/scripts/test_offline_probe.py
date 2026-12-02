@@ -116,6 +116,36 @@ def main() -> int:
     r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "offline_probe.py"), "selftest"], capture_output=True, text=True, timeout=120)
     check(r.returncode == 0 and "offline_probe selftest: OK" in r.stdout, f"selftest exit {r.returncode}: {r.stdout[-300:]}")
 
+    # 10. MG-585 pre-acceptance verdict (pure function over a watch record, the proxy count and the state line).
+    def rec(exit_code=0, endpoints=(), violations=(), samples=40, error=None, timed_out=False,
+            stdout="online-offer: mode=offered contact=refused reason=offer.not_accepted\n"):
+        return {"exit_code": exit_code, "expected_exit": 0, "endpoints": list(endpoints), "violations": list(violations),
+                "samples": samples, "observer_error": error, "timed_out": timed_out, "stdout_tail": stdout,
+                "ok": exit_code == 0 and not violations and samples > 0 and error is None and not timed_out}
+    verdict = getattr(op, "pre_acceptance_verdict", None)
+    check(callable(verdict), "pre_acceptance_verdict exists")
+    if callable(verdict):
+        loop_ep = {"proto": "tcp4", "class": "loopback", "remote": "127.0.0.1:1234"}
+        ext_ep = {"proto": "tcp4", "class": "external", "remote": "93.184.216.34:443"}
+        ok, why = verdict(rec(), 0)
+        check(ok and why == "", f"pre-acceptance clean passes ({why})")
+        ok, why = verdict(rec(endpoints=[loop_ep]), 0)
+        check(ok, f"pre-acceptance loopback endpoint allowed ({why})")
+        ok, why = verdict(rec(endpoints=[ext_ep], violations=[ext_ep]), 0)
+        check(not ok and "outbound" in why, f"pre-acceptance external endpoint fails ({why})")
+        ok, why = verdict(rec(), 2)
+        check(not ok and "proxy" in why, f"pre-acceptance proxy attempt fails ({why})")
+        ok, why = verdict(rec(stdout="no state here\n"), 0)
+        check(not ok and "state line" in why, f"pre-acceptance missing state line fails ({why})")
+        ok, why = verdict(rec(stdout="online-offer: mode=connected contact=allowed reason=none\n"), 0)
+        check(not ok and "contact" in why, f"pre-acceptance contact=allowed fails ({why})")
+        ok, why = verdict(rec(exit_code=3), 0)
+        check(not ok and "exit" in why, f"pre-acceptance non-zero exit fails ({why})")
+        ok, why = verdict(rec(samples=0), 0)
+        check(not ok, f"pre-acceptance without samples fails ({why})")
+        ok, why = verdict(rec(timed_out=True), 0)
+        check(not ok, f"pre-acceptance timeout fails ({why})")
+
     if FAILS:
         print(f"test_offline_probe: FAILED ({len(FAILS)} of {COUNT})")
         return 1
