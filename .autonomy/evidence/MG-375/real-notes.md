@@ -106,3 +106,84 @@ refused. Charged from reported usage: 0.279036 + 0.382172 + 0.261712 + 0.414284 
 - The full Qwen comparison (all 140 windows) was not run because of the measured time; to run it:
   `real_validation fullsong --provider local --variant plan_only --out <dir> --target MG-375/qwen/plan_only` and the
   same with `--variant tool_use` (QT_PLUGIN_PATH set to the Qt plugins directory).
+
+# Full 140-window runs (second real-runs agent, 2026-12-01/02)
+
+## Owner decision (given in chat on 2026-12-01)
+
+MG-375: "Qwen + raise cap" - run the full 140-window plan-only vs tool-use comparison on local LM Studio
+`qwen/qwen3.8-27b` plus a full Claude run; the TOTAL real Claude spend cap is raised to 30 USD, hard-enforced, and includes
+the 1.446825 USD spent earlier the same day. (MG-286 shares the same 30 USD: "Build + Qwen + Claude".)
+
+## Tool and settings
+
+`real_validation fullsong --windows all` (tests/tools/real_validation.cpp, Release build of this branch, commits 74f1fd52,
+15ddf6f1, 35264900): every one of the 140 windows goes to the provider; same workflow, system prompt, seed, 1 worker, up to
+2 repair re-asks per window and one review round as in the reduced runs above. New in the tool: a checkpoint that saves
+every answer before the run proceeds (a restarted run replays saved answers; a request dispatched without a saved answer
+is never resent and its window fails), a cross-process lock around the spend check, and a hard clamp of the cap to
+30 USD. No run needed a restart, so nothing was replayed (`checkpoint.replayed_this_process` 0 in every result).
+
+- Claude: `claude-opus-5-5`, max_tokens 4096, effort low, no streaming (as in the reduced runs).
+- Qwen: max_tokens 8192, timeout 900 s, one request at a time on 127.0.0.1:1234.
+
+## Runs and measured results
+
+| Run | Requests (all HTTP 200) | Stop at output limit | Tool calls executed | Repair turns | Windows merged / quarantined / failed | Input / output / reasoning tokens | Run wall time | Cost USD |
+|---|---|---|---|---|---|---|---|---|
+| `real-full-claude-20261201T2103Z/plan_only` | 209 | 2 | 0 | 69 | 137 / 3 / 0 | 191,266 / 338,752 / - | 2,523 s | 7.540104 |
+| `real-full-claude-20261201T2103Z/tool_use` | 184 | 5 | 0 | 44 | 132 / 2 / 6 | 285,042 / 304,416 / - | 2,357 s | 7.228488 |
+| `real-full-qwen-ctx66048-20261202T0220Z/plan_only` | 180 | 73 | 0 | 40 | 104 / 0 / 36 | 114,981 / 1,163,412 / 852,161 | 16,304 s | 0 |
+| `real-full-qwen-ctx66048-20261202T0220Z/tool_use` | 372 | 69 | 391 | 5 | 70 / 0 / 70 | 630,760 / 1,345,192 / 1,162,325 | 17,120 s | 0 |
+| `real-full-qwen-ctx8192-20261201T2103Z/plan_only` (8192-token context, own record) | 181 | 92 | 0 | 41 | 86 / 2 / 52 | 115,617 / 1,155,663 / 879,014 | 15,991 s | 0 |
+| `real-full-qwen-ctx8192-20261201T2103Z/tool_use-interrupted` (8192-token context) | 7 (6 answered, 1 HTTP 400 "terminated") | 4 | 2 | 0 | not comparable (run halted) | 6,699 / 38,793 / 36,035 | 552 s | 0 |
+
+`real-full-comparison-20261201.json` holds, per provider (Claude; Qwen at the 66048-token context), both summaries and every
+symbolic-metric delta tool_use minus plan_only of the final drafts (Claude: 103 metrics compared, 80 differ; Qwen: 101
+compared, 80 differ). Each run directory has `result.json` (workflow report, wire summary, `wire_log_totals`, checkpoint
+summary) and `wire.jsonl` (every request: dispatch and result lines, request id, usage, stop reason, timing; no content).
+
+Observations (measured, no quality claim):
+
+- Claude Opus 5.5 (effort low) again made 0 tool calls in 184 tool_use requests although the three read-only evaluation
+  tools were offered; tool definitions raised input tokens (285,042 vs 191,266 in fewer requests). 5 tool_use answers
+  stopped at max_tokens 4096 and 6 windows failed (the tool loop does not re-ask after a cut-off answer; the per-job
+  failure codes are not in the report, so the sixth failure is not attributed here).
+- Qwen at the 66048-token context made 391 tool calls in 372 requests (228 answers ended with tool calls). In both Qwen
+  variants many answers stopped at max_tokens 8192, mostly spent on reasoning; a cut-off answer fails its window (the
+  workflow re-asks only after a parsed but invalid answer), hence 36 (plan_only) and 70 (tool_use) failed windows.
+- Because the variants differ in which windows were ingested (and Qwen leaves many windows to the reference skeleton),
+  the metric deltas describe these runs and do not isolate an effect of tool use. One run per variant and provider.
+
+## Context-length change during the run (owner action, recorded)
+
+The first Qwen full runs used the model as loaded at the start, with an 8192-token context (input plus output; LM Studio
+returned finish `length` at input + output = 8192). The 8k plan_only run finished (02:09Z) and is kept as its own
+labelled record. The 8k tool_use run started 02:09Z; at 02:18Z its 7th request returned HTTP 400 "terminated" while the
+owner reloaded `qwen/qwen3.8-27b` with a larger context (lead message); the guard stopped the run, the queue was paused
+with nothing in flight, and that partial run is kept as `tool_use-interrupted` (not comparable). After the reload LM
+Studio reported `loaded_context_length` 66048 (`max_context_length` 262144); one loopback probe with 27,557 prompt tokens
+answered HTTP 200 (99 completion tokens, 26.9 s). Both variants were then re-run from scratch at 66048 (new checkpoints,
+directories labelled ctx66048). The 8k and 66k runs are not comparable with each other.
+
+## What reached each endpoint (this part)
+
+- 127.0.0.1:1234 `POST /v1/chat/completions` (`qwen/qwen3.8-27b`): 181 + 7 (8k) + 180 + 372 (66k) = 740 requests for
+  MG-375 (the wire logs list every one), plus `GET /v1/models` and `GET /api/v0/models/qwen/qwen3.8-27b` status checks and
+  the one 27,557-token probe above (made with a small script in the agent's scratch directory, no project content).
+- api.anthropic.com `POST /v1/messages` (`claude-opus-5-5`, first key-file account): 209 + 184 = 393 requests, all HTTP
+  200; request ids in the wire logs and `../real-runs-20261201/spend.jsonl`.
+
+## Cost (Claude)
+
+Price re-read 2026-12-01 at https://platform.claude.com/docs/en/about-claude/pricing (Opus 5.5: input 4, 5-minute cache
+write 5, cache read 0.20, output 20 USD per million tokens; unchanged). Worst case before every request as above; per-run
+cumulative caps were 12.0 USD (plan_only) and 21.2 USD (tool_use) so that MG-286 kept its planned share; nothing was
+refused. MG-375 full Claude: 7.540104 + 7.228488 = **14.768592 USD**. Cumulative spend for all targets:
+`../real-runs-20261201/spend.md` (29.231769 of 30 USD after MG-286).
+
+## Limitations
+
+- One run per variant and provider; the numbers describe these runs only. No listening, no quality judgement.
+- Qwen settings (max_tokens 8192 at a 66048-token context, reasoning on) and Claude settings (effort low, max_tokens
+  4096) shape truncation and tool use; other settings may change both.
