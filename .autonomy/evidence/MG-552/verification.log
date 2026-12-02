@@ -1,0 +1,37 @@
+MG-552 Task success harness - verification (2026-12-01, worktree on 04673b17 + working tree)
+
+Builds (owner speed rules 2026-11-30: no Debug build in a worktree; the lead gate and CI compile Debug)
+  cmake --preset windows-msvc                                  -> configured
+  cmake --build --preset windows-msvc-release -j 16            -> exit 0 (/W4 /WX clean)
+  cmake --preset windows-msvc-core                             -> configured
+  cmake --build --preset windows-msvc-core-release -j 16       -> exit 0 (Qt-free core; mg_core unchanged by MG-552)
+
+Targeted Release tests
+  ctest --preset windows-msvc-release -R "^(usability\.|test_roll_commit_rebind$|test_layered_roll|test_professional_mode$|test_simple_mode$|test_workspace_switcher$|test_document_workspace$)" -j 16
+    -> 100% tests passed out of 31 (usability.task_success_checker, usability.task_success_smoke, usability.task_success_record,
+       test_roll_commit_rebind, 22 layered roll tests and the shell tests)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy|ux|perf\..*checker|test_composer_workbench$|test_pianoroll)" -j 16
+    -> 100% tests passed out of 77 (includes ux.usability_baseline, ux.studio2_first_song, policy.repo_hygiene, governance.*)
+  ctest --preset windows-msvc-release -R "^usability\." -j 4 (after the convergence smoke change: usage refusal exit 2)
+    -> 100% tests passed out of 3
+
+Qt-free core tests
+  ctest --preset windows-msvc-core-release -R "pianoroll|autosave|drawlist" -j 16 -> 100% tests passed out of 29
+
+Checkers
+  python -I scripts/task_success_check.py --selftest tests/fixtures/usability -> task_success_check: selftest OK cases=12
+  python -I scripts/task_success_check.py .autonomy/evidence/MG-552/task-success.json --record --require first_song,edit,arrangement,compare,restore,resume
+    -> task_success_check: OK journeys=6 runs=3
+  python -I scripts/research_check.py -> OK: 526 sources, 165/165 features covered
+
+Recorded run (scripted automation of the UI; not a usability result)
+  task_success_harness --plan tests/fixtures/mgl/workbench/plan.mgl --runs 3 --revision 04673b17+working-tree
+  No other benchmark or harness process was running (tasklist check before the run; the harness also checks).
+  Host: Intel Core i9-14900K, 32 logical processors, busy fraction 0.96 before the timed runs (other checkouts building).
+  Report: .autonomy/evidence/MG-552/task-success.json, log task-success.log.
+
+Red phase: .autonomy/evidence/MG-552/red-phase.log (checker before fixtures; smoke with no journeys; roll rebind test
+before the LayeredRollEditor fix).
+
+Not run: Debug build and Debug tests (owner rule); no provider calls; no visible windows (offscreen only).
+Checklists left unchecked for the lead: checklists/requirements.md (16 items), checklists/task-success.md (25 items).

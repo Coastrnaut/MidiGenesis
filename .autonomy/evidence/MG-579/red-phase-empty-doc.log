@@ -1,0 +1,36 @@
+# MG-579 red phase: checker with an empty packaging document and the uncorrected README
+# command: python -I scripts/release_docs_check.py
+ERROR QT docs/release/packaging.md: Qt6::Concurrent (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Core (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Gui (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::GuiPrivate (test-only) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Multimedia (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Network (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::OpenGL (optional) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::OpenGLWidgets (optional) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Sql (shipped) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Test (test-only) requested by the build but not documented
+ERROR QT docs/release/packaging.md: Qt6::Widgets (shipped) requested by the build but not documented
+ERROR OD docs/release/packaging.md: owner decision OD-1 not stated
+ERROR OD docs/release/packaging.md: owner decision OD-2 not stated
+ERROR OD docs/release/packaging.md: owner decision OD-3 not stated
+ERROR OD docs/release/packaging.md: owner decision OD-4 not stated
+ERROR OD docs/release/packaging.md: owner decision OD-5 not stated
+ERROR OWN docs/release/packaging.md: no separate '## Owner-only checks' section
+ERROR RDM README.md: missing research preview statement
+ERROR RDM README.md: missing release hold statement
+ERROR RDM README.md: missing link to docs/release/packaging.md
+ERROR RDM README.md: missing link to docs/release/release-readiness.md
+ERROR RDM README.md: missing link to docs/guides/quickstart.md
+ERROR RDM README.md: missing link to docs/guides/professional.md
+ERROR RDM README.md: missing link to docs/guides/ai-composer.md
+ERROR RDM README.md: missing link to docs/guides/privacy-security.md
+ERROR RDM README.md: missing link to docs/guides/workspace-format.md
+ERROR RDM README.md: missing link to docs/guides/developer-architecture.md
+ERROR RDM README.md: stale statement 'Studio 2\.0 is planned'
+ERROR RDM README.md: stale statement 'pending, not implemented'
+ERROR RDM README.md: stale statement 'builds and tests every push to main\.'
+ERROR RDM README.md: says the DAW import was never observed, but the ledger records a real DAW import
+release docs: 31 violation(s)
+
+exit code: 1

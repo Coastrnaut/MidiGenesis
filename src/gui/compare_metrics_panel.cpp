@@ -43,7 +43,7 @@ CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* pa
     baseRef_->setObjectName("compareMetricsBaseReference");
     baseRef_->setAccessibleName(tr("Use the base version of the first candidate as the reference column"));
     baseRef_->setChecked(true);
-    changedOnly_ = new QCheckBox(tr("C&hanged rows only"), this);
+    changedOnly_ = new QCheckBox(tr("Changed &rows only"), this);
     changedOnly_->setObjectName("compareMetricsChangedOnly");
     changedOnly_->setAccessibleName(tr("Show only metrics whose value differs from the reference"));
     filter_ = new QLineEdit(this);

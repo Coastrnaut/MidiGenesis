@@ -1,0 +1,6 @@
+== red phase: professional record check before the journey and its record exist ==
+task_success_check: FAIL [Errno 2] No such file or directory: '.autonomy\\evidence\\MG-554\\professional.json'
+exit 1
+== red phase: the MG-553 build has no professional journey ==
+ERROR unknown journey professional
+harness exit 2

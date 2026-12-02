@@ -1,0 +1,27 @@
+MG-557 Autonomous workflow - verification (2026-12-01, worktree on aa42cac6 (main merged) + working tree)
+
+Builds
+  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 6 -> exit 0 (/W4 /WX clean; full tree
+  after the main merge; -j 6 per the lead). MG-557 changes only the test harness, CMake test registration and documents.
+  Qt-free core: not rebuilt for MG-553..MG-557 (no core source changed by these features; the core Release build and
+  core tests ran at MG-552).
+
+Tests
+  ctest --preset windows-msvc-release -R "^usability\." -j 6 -> 100% tests passed out of 8
+    (checker selftest cases=14, smoke with all 12 journeys, records of MG-552..MG-557)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy)\." -j 6 -> 100% tests passed out of 73
+  ctest --preset windows-msvc-release -R "^(ux\.|test_roll_commit_rebind$|test_layered_roll_)" -j 6 -> 100% of 39
+
+Checkers
+  task_success_check.py .autonomy/evidence/MG-557/autonomous.json --record --require autonomous
+    --require-acceptance "autonomous:no_main_overwrite=met;autonomous:no_unapproved_provider_calls=met" -> OK journeys=1 runs=3
+  research_check.py -> OK (no new source; S681 reused)
+
+Recorded run (scripted automation of the UI; not a usability result; agent side is a scripted MOCK; nothing sent)
+  task_success_harness --journeys autonomous --runs 3 --revision aa42cac6+working-tree
+  No other benchmark or harness process was running (tasklist check first). Host busy fraction 0.13 before the runs.
+
+Red phase: .autonomy/evidence/MG-557/red-phase.log (record check fails without the record; the MG-556 build reports
+the journey as unknown).
+Checklists left unchecked for the lead: requirements.md (16), autonomous.md (15).
+Not run: Debug build/tests (owner rule); no provider calls; offscreen only.

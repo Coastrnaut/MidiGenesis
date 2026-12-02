@@ -7,6 +7,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 
 namespace mg::ws {
@@ -22,6 +23,23 @@ Composition withoutLocks(Composition c) {
     for (auto& s : c.sections) s.locked = false;
     c.metadata.erase(kPlanMirrorKey);
     return c;
+}
+
+// Lock items of a summary as one comparable text (tracks, notes, chords, sections, regions).
+std::string lockKeyText(const orch::LockSummary& l) { return orch::lockSummaryToJson(l).dump(); }
+
+// `score` with the lock flags of `locksFrom`: a track, note, chord or section is locked exactly when the item with the
+// same name, id, index or label is locked there. Region locks (score metadata) are left as they are.
+Composition withLocksOf(Composition score, const Composition& locksFrom) {
+    const auto l = orch::lockSummaryOf(locksFrom);
+    auto has = [](const auto& v, const auto& x) { return std::find(v.begin(), v.end(), x) != v.end(); };
+    for (auto& t : score.tracks) {
+        t.locked = has(l.tracks, t.name);
+        for (auto& n : t.notes) n.locked = has(l.notes, n.id);
+    }
+    for (std::size_t i = 0; i < score.chords.size(); ++i) score.chords[i].locked = has(l.chords, i);
+    for (auto& sec : score.sections) sec.locked = has(l.sections, sec.label);
+    return score;
 }
 
 bool validKey(std::string_view k) {
@@ -70,7 +88,28 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     if (!st.project) return R::fail("ws.plan.compile", "the compiled plan could not be read back");
     auto env = compiledEnvelope(bridge.head().envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return env.error();
-    return bridge.commitEnvelope(std::move(env).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+    // Follow-up F2 (MG-552..557 journeys): a plan that declares LOCK changes the song's locks. The service accepts lock
+    // changes only as the person's lock change (kind lock_change), so such a compile is stored as two versions on the
+    // one commit path: first the compiled music with the locks the song already had (kind mgl_compile), then the plan's
+    // locks on that music (kind lock_change, a lock-only change that keeps the plan attached). A plan without lock
+    // changes stays one version. When the second step is refused, the first version (a complete, attached compile)
+    // stays and the error says that the plan's locks were not stored.
+    const RevisionEnvelope base = bridge.head().envelope;
+    if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
+        return bridge.commitEnvelope(std::move(env).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+    Composition music = withLocksOf(env.value().score, base.score);
+    if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
+        return bridge.commitEnvelope(std::move(env).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+    auto first = compiledEnvelope(base, st.project->plan, std::move(music));
+    if (!first.ok()) return first.error();
+    auto compiled = bridge.commitEnvelope(std::move(first).take(), ChangeKind::MglCompile, req.baseToken, req.label);
+    if (!compiled.ok()) return compiled;
+    auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
+                                        req.label + " (locks declared by the plan)");
+    if (!locked.ok())
+        return Error{locked.error().code, "the plan was compiled as version " + compiled.value().revision.str() +
+                                              ", but the locks it declares were not stored: " + locked.error().message};
+    return locked;
 }
 
 // ---------------- drafts ----------------

@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3da669b61a7cc36c/build/windows-msvc
+    Start 968: usability.task_success_checker
+1/8 Test #968: usability.task_success_checker ...   Passed    0.07 sec
+    Start 969: usability.task_success_record
+2/8 Test #969: usability.task_success_record ....   Passed    0.06 sec
+    Start 970: usability.new_user_record
+3/8 Test #970: usability.new_user_record ........   Passed    0.08 sec
+    Start 971: usability.professional_record
+4/8 Test #971: usability.professional_record ....   Passed    0.06 sec
+    Start 972: usability.guided_record
+5/8 Test #972: usability.guided_record ..........   Passed    0.09 sec
+    Start 973: usability.collaborative_record
+6/8 Test #973: usability.collaborative_record ...   Passed    0.06 sec
+    Start 974: usability.autonomous_record
+7/8 Test #974: usability.autonomous_record ......   Passed    0.06 sec
+    Start 975: usability.task_success_smoke
+8/8 Test #975: usability.task_success_smoke .....   Passed   10.26 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =  10.83 sec

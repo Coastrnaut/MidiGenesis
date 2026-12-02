@@ -58,9 +58,9 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     section_->setObjectName("candidateBrowserSection");
     provider_->setObjectName("candidateBrowserProvider");
     status_->setObjectName("candidateBrowserStatus");
-    form->addRow(tr("&Task"), task_);
+    form->addRow(tr("Tas&k"), task_);
     form->addRow(tr("&Branch"), branch_);
-    form->addRow(tr("S&ection"), section_);
+    form->addRow(tr("Se&ction"), section_);
     form->addRow(tr("&Provider"), provider_);
     form->addRow(tr("St&atus"), status_);
     root->addLayout(form);

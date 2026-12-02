@@ -37,7 +37,11 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
     close_ = new QPushButton(tr("Save && c&lose"), this);
     close_->setObjectName(QStringLiteral("sessionSaveClose"));
     name(close_, tr("Save and close"), tr("Pause new work, save a close checkpoint and record what is still open"));
-    for (QPushButton* b : {start_, pause_, resume_, cancel_, close_}) row->addWidget(b);
+    promote_ = new QPushButton(tr("Pro&mote draft..."), this);
+    promote_->setObjectName(QStringLiteral("sessionPromote"));
+    name(promote_, tr("Promote draft"), tr("Merge the session's draft into main as one new version; you decide, main changes only now"));
+    promote_->setVisible(false);  // shown when the host can promote (setPromoter)
+    for (QPushButton* b : {start_, pause_, resume_, cancel_, close_, promote_}) row->addWidget(b);
     layout->addLayout(row);
     counts_ = new QLabel(this);
     counts_->setWordWrap(true);
@@ -53,16 +57,21 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
     setTabOrder(pause_, resume_);
     setTabOrder(resume_, cancel_);
     setTabOrder(cancel_, close_);
+    setTabOrder(close_, promote_);
 
     confirm_ = [this](const QString& q) {
         return QMessageBox::question(this, tr("Cancel run"), q, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+    };
+    promoteConfirm_ = [this](const QString& q) {
+        return QMessageBox::question(this, tr("Promote draft"), q, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
     };
     connect(start_, &QPushButton::clicked, this, [this] { start(); });
     connect(pause_, &QPushButton::clicked, this, [this] { pause(); });
     connect(resume_, &QPushButton::clicked, this, [this] { resume(); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(close_, &QPushButton::clicked, this, [this] { saveAndClose(); });
-    for (QPushButton* b : {start_, pause_, resume_, cancel_, close_}) b->setEnabled(false);
+    connect(promote_, &QPushButton::clicked, this, [this] { promote(); });
+    for (QPushButton* b : {start_, pause_, resume_, cancel_, close_, promote_}) b->setEnabled(false);
     setStatus(tr("No session chosen."));
 }
 
@@ -98,6 +107,9 @@ void SessionControlsBar::showState(const mg::orch::SessionControlState& s) {
         b->setToolTip(why);
         b->setProperty("unavailableReason", why);
     }
+    // The person may promote while the session is open; a closed session's draft is merged with Edit > Merge from
+    // branch (the mode authority refuses a closed session and the reason is shown).
+    promote_->setEnabled(promoter_ != nullptr);
     emit stateChanged();
 }
 
@@ -114,6 +126,34 @@ bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>&
     }
     showState(r.value());
     setStatus(done + QLatin1Char(' ') + QString::fromStdString(mg::orch::sessionStatusText(r.value())));
+    return true;
+}
+
+void SessionControlsBar::setPromoter(Promoter p) {
+    promoter_ = std::move(p);
+    promote_->setVisible(promoter_ != nullptr);
+    promote_->setEnabled(promoter_ != nullptr && session_.has_value());
+}
+
+bool SessionControlsBar::promote() {
+    if (!session_ || !promoter_) {
+        setStatus(tr("Not promoted: no session chosen."));
+        return false;
+    }
+    const bool yes = !promoteConfirm_ || promoteConfirm_(tr("Promote the session's draft into main? Main gets exactly one new version equal to the draft; "
+                                             "the draft and its history are kept."));
+    if (!yes) {
+        setStatus(tr("Not promoted; main is unchanged."));
+        return false;
+    }
+    auto r = promoter_(*session_);
+    if (!r.ok()) {
+        refresh();
+        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+        return false;
+    }
+    refresh();
+    setStatus(tr("Promoted: %1").arg(r.value()));
     return true;
 }
 

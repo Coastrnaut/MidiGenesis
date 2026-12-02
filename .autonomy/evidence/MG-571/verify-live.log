@@ -1,0 +1,43 @@
+# MG-571 live verify on the worktree (base a0a90ebc)
+# command: python -I scripts/release_readiness.py verify
+area workspace: go (40/40 passed; owner-pending 1)
+area provider: pending (20/22 passed; pending MG-566, MG-576; owner-pending 2)
+area performance: no-go (10/10 passed; owner-pending 1)
+  finding [blocking]: No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.
+  finding [blocking]: The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop an...
+  finding [blocking]: The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen bas...
+  finding [blocking]: Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.
+  finding [blocking]: notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).
+  finding [blocking]: notes100k whole-song zoom misses 33 ms on the raster path (MG-544).
+  finding [blocking]: Archive import takes seconds to tens of seconds on every size (MG-550).
+  finding [blocking]: The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large.
+  context: reference host: none designated (owner-pending)
+area accessibility: pending (5/6 passed; pending MG-568; owner-pending 2)
+area faults: pending (0/10 passed; pending MG-558, MG-559, MG-560, MG-561, MG-562, MG-563, MG-564, MG-565, MG-566, MG-567; owner-pending 1)
+area journeys: pending (1/9 passed; pending MG-481, MG-511, MG-552, MG-553, MG-554, MG-555, MG-556, MG-557; owner-pending 2)
+area docs: pending (1/7 passed; pending MG-572, MG-573, MG-574, MG-575, MG-576, MG-577; owner-pending 0)
+area ci: no-go (0/1 passed; pending MG-570; owner-pending 0)
+  finding [blocking]: newest CI verdict refused: ci: run 46697726807 conclusion failure; ci: job build-test failure (steps: Test Release (headless)); ci: step 'Test Release (headless)' failure; ci test log: summary 99% passed, 3 failed; ci test log: not passed: test_accessibility_review, test_accessible_alerts, test_layered_roll_accessibility
+  context: newest gate evidence report: .autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json (MG-461, run 20261201T165902Z, verdict refused, hosted CI failure)
+  context: hosted CI workflow installs Qt 6.8.3
+area licensing: hold (3/4 passed; holds MG-135; owner-pending 4)
+  finding [not blocking]: OD-3 open: Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page) covers the deployed modules and plugins of the final release...
+owner-pending MG-351 (workspace) optional actual hardware power-cut validation; simulated tests separate: pending - owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
+owner-pending MG-286 (provider) real model and human comparison: pending - Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
+owner-pending MG-375 (provider) approved real Claude/Qwen full-song run: pending - Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r...
+owner-pending MG-429 (performance) native GPU and remote desktop evidence: pending - RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
+owner-pending MG-540 (accessibility) owner Narrator walkthrough: pending - automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
+owner-pending MG-541 (accessibility) owner accessibility walkthrough: pending - Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
+owner-pending MG-567 (faults) clean machine transfer if available: pending - no note
+owner-pending MG-431 (journeys) native visual/interaction smoke: pending - Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
+owner-pending MG-569 (journeys) owner feedback/listening, optional: pending - no note
+owner-pending MG-123 (licensing) clean Windows VM launch: pending - Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
+owner-pending MG-135 (licensing) clean machine install: pending - no note
+owner-pending MG-299 (licensing) clean Windows VM: pending - owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+owner-pending MG-579 (licensing) clean Windows VM and distribution rights: pending - no note
+owner decision open: OD-3 Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page) covers the deployed modules and plugins of the final release...
+This gate reconciles recorded engineering evidence. It makes no claim about musical quality, usability or listening; automated checks are not user research, and owner-pending items are not done.
+release readiness integrity: OK
+release readiness: no-go; release: HOLD (OD-4)
+
+exit code: 0

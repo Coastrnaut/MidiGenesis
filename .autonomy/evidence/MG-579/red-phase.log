@@ -1,0 +1,5 @@
+# MG-579 red phase: checker before docs/release/packaging.md exists and before the README correction (base e1400e0f)
+# command: python -I scripts/release_docs_check.py
+release docs: missing input docs/release/packaging.md
+
+exit code: 2

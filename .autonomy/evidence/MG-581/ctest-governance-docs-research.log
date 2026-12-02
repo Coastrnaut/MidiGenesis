@@ -1,0 +1,264 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-add0bf0face53f081/build/windows-msvc
+      Start 764: governance.quality_gate_negative
+      Start 559: governance.round2_audit
+      Start 540: governance.baseline_negative
+      Start 587: governance.final_reconcile_negative
+      Start 763: governance.quality_gate
+      Start 589: governance.final_reconcile_round3_negative
+ 1/85 Test #589: governance.final_reconcile_round3_negative ...   Passed   56.42 sec
+      Start 552: governance.architecture
+ 2/85 Test #540: governance.baseline_negative .................   Passed   78.03 sec
+      Start 601: research.round3_negative
+ 3/85 Test #552: governance.architecture ......................   Passed   26.22 sec
+      Start 538: governance.sbom
+ 4/85 Test #587: governance.final_reconcile_negative ..........   Passed   82.97 sec
+      Start 539: governance.distribution
+ 5/85 Test #763: governance.quality_gate ......................   Passed   88.27 sec
+      Start 590: governance.release_readiness_negative
+ 6/85 Test #539: governance.distribution ......................   Passed   13.11 sec
+      Start 566: governance.round3_migration_negative
+ 7/85 Test #538: governance.sbom ..............................   Passed   14.50 sec
+      Start 565: governance.round3_migration
+ 8/85 Test #601: research.round3_negative .....................   Passed   21.34 sec
+      Start 555: governance.threat_model_negative
+ 9/85 Test #590: governance.release_readiness_negative ........   Passed   11.20 sec
+      Start 557: governance.protocol_negative
+10/85 Test #565: governance.round3_migration ..................   Passed    6.54 sec
+      Start 551: governance.architecture_negative
+11/85 Test #566: governance.round3_migration_negative .........   Passed    8.90 sec
+      Start 606: docs.round3_guides_negative
+12/85 Test #557: governance.protocol_negative .................   Passed    6.39 sec
+      Start 567: governance.research_register
+13/85 Test #555: governance.threat_model_negative .............   Passed    6.90 sec
+      Start 556: governance.threat_model
+14/85 Test #551: governance.architecture_negative .............   Passed    5.33 sec
+      Start 766: governance.offline_probe_negative
+15/85 Test #606: docs.round3_guides_negative ..................   Passed    4.17 sec
+      Start 562: governance.owner_scripts
+16/85 Test #556: governance.threat_model ......................   Passed    3.92 sec
+      Start 543: governance.active_scope
+17/85 Test #567: governance.research_register .................   Passed    4.87 sec
+      Start 580: governance.evaluation_protocol_negative
+18/85 Test #543: governance.active_scope ......................   Passed    0.62 sec
+      Start 586: governance.provider_privacy_negative
+19/85 Test #559: governance.round2_audit ......................   Passed  112.66 sec
+      Start 583: governance.accessibility_claims
+20/85 Test #766: governance.offline_probe_negative ............   Passed    4.11 sec
+      Start 630: docs.guide_facts_negative
+21/85 Test #562: governance.owner_scripts .....................   Passed    4.09 sec
+      Start 588: governance.final_reconcile
+22/85 Test #583: governance.accessibility_claims ..............   Passed    0.76 sec
+      Start 627: docs.guide_ai_composer
+23/85 Test #586: governance.provider_privacy_negative .........   Passed    2.75 sec
+      Start 628: docs.guide_privacy_security
+24/85 Test #580: governance.evaluation_protocol_negative ......   Passed    3.07 sec
+      Start 571: governance.research_backlog_negative
+25/85 Test #627: docs.guide_ai_composer .......................   Passed    1.29 sec
+      Start 595: governance.release_docs_negative
+26/85 Test #628: docs.guide_privacy_security ..................   Passed    1.29 sec
+      Start 767: governance.evidence_map_negative
+27/85 Test #588: governance.final_reconcile ...................   Passed    1.67 sec
+      Start 629: docs.guide_developer_architecture
+28/85 Test #630: docs.guide_facts_negative ....................   Passed    1.95 sec
+      Start 765: governance.offline_probe_selftest
+29/85 Test #571: governance.research_backlog_negative .........   Passed    1.58 sec
+      Start 550: governance.gate_evidence_negative
+30/85 Test #595: governance.release_docs_negative .............   Passed    1.40 sec
+      Start 561: governance.daw_reaper_reports
+31/85 Test #629: docs.guide_developer_architecture ............   Passed    1.22 sec
+      Start 542: governance.active_scope_negative
+32/85 Test #767: governance.evidence_map_negative .............   Passed    1.26 sec
+      Start 544: governance.ci_evidence
+33/85 Test #765: governance.offline_probe_selftest ............   Passed    1.25 sec
+      Start 553: governance.edit_paths_negative
+34/85 Test #550: governance.gate_evidence_negative ............   Passed    0.97 sec
+      Start 526: governance.screenshot_inventory
+35/85 Test #561: governance.daw_reaper_reports ................   Passed    0.29 sec
+      Start 558: governance.protocol
+36/85 Test #526: governance.screenshot_inventory ..............   Passed    0.12 sec
+      Start 605: docs.round3_guide_mg574
+37/85 Test #558: governance.protocol ..........................   Passed    0.46 sec
+      Start 604: docs.round3_guide_mg573
+38/85 Test #544: governance.ci_evidence .......................   Passed    0.69 sec
+      Start 548: governance.owner_walkthrough_negative
+39/85 Test #605: docs.round3_guide_mg574 ......................   Passed    0.40 sec
+      Start 546: governance.keyboard_journey_negative
+40/85 Test #553: governance.edit_paths_negative ...............   Passed    0.59 sec
+      Start 591: governance.release_readiness
+41/85 Test #542: governance.active_scope_negative .............   Passed    0.81 sec
+      Start 603: docs.round3_guide_mg572
+42/85 Test #591: governance.release_readiness .................   Passed    0.19 sec
+      Start 768: governance.evidence_map
+43/85 Test #548: governance.owner_walkthrough_negative ........   Passed    0.28 sec
+      Start 541: governance.baseline_integrity
+44/85 Test #546: governance.keyboard_journey_negative .........   Passed    0.26 sec
+      Start 582: governance.accessibility_review_negative
+45/85 Test #604: docs.round3_guide_mg573 ......................   Passed    0.38 sec
+      Start 626: research.review_gate_negative
+46/85 Test #768: governance.evidence_map ......................   Passed    0.17 sec
+      Start 574: governance.workspace_schema_oracle
+47/85 Test #603: docs.round3_guide_mg572 ......................   Passed    0.37 sec
+      Start 549: governance.gate_evidence
+48/85 Test #541: governance.baseline_integrity ................   Passed    0.19 sec
+      Start 576: governance.workspace_access
+49/85 Test #582: governance.accessibility_review_negative .....   Passed    0.32 sec
+      Start 584: governance.accessibility_claims_negative
+50/85 Test #549: governance.gate_evidence .....................   Passed    0.19 sec
+      Start 570: governance.research_backlog
+51/85 Test #574: governance.workspace_schema_oracle ...........   Passed    0.20 sec
+      Start 594: governance.release_docs
+52/85 Test #576: governance.workspace_access ..................   Passed    0.20 sec
+      Start 560: governance.owner_review
+53/85 Test #626: research.review_gate_negative ................   Passed    0.33 sec
+      Start 924: docs.artwork
+54/85 Test #594: governance.release_docs ......................   Passed    0.11 sec
+      Start 564: governance.baseline_report
+55/85 Test #560: governance.owner_review ......................   Passed    0.11 sec
+56/85 Test #584: governance.accessibility_claims_negative .....   Passed    0.17 sec
+      Start 547: governance.owner_walkthrough
+      Start 585: governance.provider_privacy
+57/85 Test #924: docs.artwork .................................   Passed    0.10 sec
+      Start 545: governance.keyboard_journey
+58/85 Test #570: governance.research_backlog ..................   Passed    0.17 sec
+      Start 579: governance.evaluation_protocol
+59/85 Test #547: governance.owner_walkthrough .................   Passed    0.08 sec
+      Start 581: governance.accessibility_review
+60/85 Test #585: governance.provider_privacy ..................   Passed    0.08 sec
+      Start 597: research.round3_mg305
+61/85 Test #545: governance.keyboard_journey ..................   Passed    0.08 sec
+62/85 Test #564: governance.baseline_report ...................   Passed    0.12 sec
+      Start 625: research.review_gate
+      Start 563: governance.owner_scripts_selftest
+63/85 Test #579: governance.evaluation_protocol ...............   Passed    0.08 sec
+      Start 573: governance.workspace_adr_negative
+64/85 Test #581: governance.accessibility_review ..............   Passed    0.07 sec
+      Start 554: governance.edit_paths
+65/85 Test #563: governance.owner_scripts_selftest ............   Passed    0.07 sec
+      Start 572: governance.workspace_adr
+66/85 Test #597: research.round3_mg305 ........................   Passed    0.09 sec
+67/85 Test #573: governance.workspace_adr_negative ............   Passed    0.08 sec
+      Start 578: governance.workspace_access_negative_sql
+      Start 600: research.round3_mg308
+68/85 Test #625: research.review_gate .........................   Passed    0.10 sec
+      Start 596: research.round3_mg304
+69/85 Test #554: governance.edit_paths ........................   Passed    0.07 sec
+      Start 598: research.round3_mg306
+70/85 Test #578: governance.workspace_access_negative_sql .....   Passed    0.06 sec
+      Start 599: research.round3_mg307
+71/85 Test #572: governance.workspace_adr .....................   Passed    0.08 sec
+      Start 577: governance.workspace_access_negative
+72/85 Test #600: research.round3_mg308 ........................   Passed    0.08 sec
+      Start 343: governance.workspace_fault_oracle
+73/85 Test #596: research.round3_mg304 ........................   Passed    0.08 sec
+      Start 359: governance.workspace_sqlite_oracle
+74/85 Test #598: research.round3_mg306 ........................   Passed    0.08 sec
+      Start 575: governance.workspace_envelope_oracle
+75/85 Test #577: governance.workspace_access_negative .........   Passed    0.06 sec
+      Start 592: governance.handoff
+76/85 Test #599: research.round3_mg307 ........................   Passed    0.08 sec
+      Start 593: governance.handoff_negative
+77/85 Test #343: governance.workspace_fault_oracle ............***Failed  Required regular expression not found. Regex=[workspace_fault_oracle: OK
+]  0.10 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_fault_oracle.py", line 131, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_fault_oracle.py", line 60, in main
+    run = subprocess.run([exe, str(work)], capture_output=True, text=True, timeout=600)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+      Start 602: docs.check
+78/85 Test #359: governance.workspace_sqlite_oracle ...........***Failed  Required regular expression not found. Regex=[workspace_sqlite_oracle: OK
+]  0.10 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_sqlite_oracle.py", line 125, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_sqlite_oracle.py", line 41, in main
+    run = subprocess.run([exe, str(work)], capture_output=True, text=True, timeout=120)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+      Start 607: docs.check_negative
+79/85 Test #575: governance.workspace_envelope_oracle .........***Failed  Required regular expression not found. Regex=[workspace_envelope_oracle: OK
+]  0.08 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_envelope.py", line 56, in <module>
+    sys.exit(main(sys.argv))
+             ^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_workspace_envelope.py", line 18, in main
+    r = subprocess.run([str(exe), str(work)], capture_output=True, text=True, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+80/85 Test #592: governance.handoff ...........................   Passed    0.12 sec
+81/85 Test #602: docs.check ...................................***Failed  Required regular expression not found. Regex=[docs check: [0-9]+ blocks/[0-9]+ commands verified, .*
+ 0 defects
+]  0.09 sec
+docs check: tool not found: C:/GIT/MidiGenesis/.claude/worktrees/agent-add0bf0face53f081/build/windows-msvc/Release/midigenesis.exe
+
+82/85 Test #607: docs.check_negative ..........................***Failed  Required regular expression not found. Regex=[docs check selftest: all [0-9]+ defects detected
+]  0.09 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_docs_check.py", line 158, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_docs_check.py", line 102, in main
+    clean_tree(exe, base)
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_docs_check.py", line 81, in clean_tree
+    write(root, "README.md", CLEAN_README.replace("{n}", str(strategy_count(exe))))
+                                                             ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_docs_check.py", line 39, in strategy_count
+    r = subprocess.run([str(exe), "catalog"], capture_output=True, text=True, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+83/85 Test #593: governance.handoff_negative ..................   Passed    1.49 sec
+84/85 Test #764: governance.quality_gate_negative .............   Passed  156.35 sec
+      Start 537: governance.ledger_validator
+85/85 Test #537: governance.ledger_validator ..................   Passed    2.92 sec
+
+94% tests passed, 5 tests failed out of 85
+
+Total Test time (real) = 159.44 sec
+
+The following tests FAILED:
+	343 - governance.workspace_fault_oracle (Failed)
+	359 - governance.workspace_sqlite_oracle (Failed)
+	575 - governance.workspace_envelope_oracle (Failed)
+	602 - docs.check (Failed)
+	607 - docs.check_negative (Failed)
+Errors while running CTest

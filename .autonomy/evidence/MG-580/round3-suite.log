@@ -1,0 +1,40 @@
+# MG-580 extended-scope negative suite (green)
+# command: python -I tests/scripts/test_final_reconcile_round3.py
+test_all_passed_is_complete (__main__.FinalReconcileRound3Test.test_all_passed_is_complete) ... ok
+test_every_pending_round3_feature_listed (__main__.FinalReconcileRound3Test.test_every_pending_round3_feature_listed) ... ok
+test_evidence_index_missing_file (__main__.FinalReconcileRound3Test.test_evidence_index_missing_file) ... ok
+test_evidence_index_missing_id (__main__.FinalReconcileRound3Test.test_evidence_index_missing_id) ... ok
+test_inconsistent_round3_count (__main__.FinalReconcileRound3Test.test_inconsistent_round3_count) ... ok
+test_index_freshness_not_checked_without_generators (__main__.FinalReconcileRound3Test.test_index_freshness_not_checked_without_generators) ... ok
+test_ledger_never_modified (__main__.FinalReconcileRound3Test.test_ledger_never_modified) ... ok
+test_readiness_integrity_errors_fail (__main__.FinalReconcileRound3Test.test_readiness_integrity_errors_fail) ... ok
+test_readiness_summary_and_hold (__main__.FinalReconcileRound3Test.test_readiness_summary_and_hold) ... ok
+test_readiness_unavailable_reported (__main__.FinalReconcileRound3Test.test_readiness_unavailable_reported) ... ok
+test_release_candidate_pass_still_rejected (__main__.FinalReconcileRound3Test.test_release_candidate_pass_still_rejected) ... ok
+test_require_complete_fails_while_round3_pending (__main__.FinalReconcileRound3Test.test_require_complete_fails_while_round3_pending) ... ok
+test_round3_duplicate_ledger_id (__main__.FinalReconcileRound3Test.test_round3_duplicate_ledger_id) ... ok
+test_round3_heading_duplicated (__main__.FinalReconcileRound3Test.test_round3_heading_duplicated) ... ok
+test_round3_heading_in_archive (__main__.FinalReconcileRound3Test.test_round3_heading_in_archive) ... ok
+test_round3_missing_ledger_id (__main__.FinalReconcileRound3Test.test_round3_missing_ledger_id) ... ok
+test_round3_name_mismatch (__main__.FinalReconcileRound3Test.test_round3_name_mismatch) ... ok
+test_round3_out_of_order (__main__.FinalReconcileRound3Test.test_round3_out_of_order) ... ok
+test_round3_owner_subgates_are_owner_actions (__main__.FinalReconcileRound3Test.test_round3_owner_subgates_are_owner_actions) ... ok
+test_round3_pass_changed_log (__main__.FinalReconcileRound3Test.test_round3_pass_changed_log) ... ok
+test_round3_pass_unknown_revision (__main__.FinalReconcileRound3Test.test_round3_pass_unknown_revision) ... ok
+test_round3_pass_without_checks (__main__.FinalReconcileRound3Test.test_round3_pass_without_checks) ... ok
+test_round3_passed_without_spec_dir (__main__.FinalReconcileRound3Test.test_round3_passed_without_spec_dir) ... ok
+test_round3_pending_without_spec_dir_is_next_action (__main__.FinalReconcileRound3Test.test_round3_pending_without_spec_dir_is_next_action) ... ok
+test_round3_real_pass_with_mock_evidence (__main__.FinalReconcileRound3Test.test_round3_real_pass_with_mock_evidence) ... ok
+test_round3_table_row_missing (__main__.FinalReconcileRound3Test.test_round3_table_row_missing) ... ok
+test_round_summaries_and_revisions (__main__.FinalReconcileRound3Test.test_round_summaries_and_revisions) ... ok
+test_scope_is_581_and_incomplete (__main__.FinalReconcileRound3Test.test_scope_is_581_and_incomplete) ... ok
+test_stale_index_and_owner_review_are_next_actions (__main__.FinalReconcileRound3Test.test_stale_index_and_owner_review_are_next_actions) ... ok
+test_without_round3_block_scope_is_301 (__main__.FinalReconcileRound3Test.test_without_round3_block_scope_is_301) ... ok
+test_write_check_round_trip_and_title (__main__.FinalReconcileRound3Test.test_write_check_round_trip_and_title) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 28.698s
+
+OK
+
+exit code: 0

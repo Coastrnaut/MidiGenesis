@@ -1,0 +1,25 @@
+MG-554 Professional workflow - verification (2026-12-01, worktree on 4fbe753c (main merged) + working tree)
+
+Builds
+  cmake --build --preset windows-msvc-release -j 6 --target task_success_harness -> exit 0 (/W4 /WX clean; -j 6 per the
+  lead's host-memory limit). The full Release tree was built at MG-553 after the main merge; MG-554 changes only the test
+  harness, CMake test registration and documents. Qt-free core not rebuilt (no core or library source changed).
+
+Tests
+  ctest --preset windows-msvc-release -R "^usability\." -j 6 -> 100% tests passed out of 5
+    (checker selftest cases=14, smoke with 9 journeys, task_success_record, new_user_record, professional_record)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy)\." -j 6 -> 100% tests passed out of 58
+
+Checkers
+  task_success_check.py .autonomy/evidence/MG-554/professional.json --record --require professional
+    --require-acceptance "professional:shared_revision=met;professional:no_inactive_track_change=met" -> OK journeys=1 runs=3
+  research_check.py -> OK (S933 added)
+
+Recorded run (scripted automation of the UI; not a usability result)
+  task_success_harness --journeys professional --runs 3 --revision 4fbe753c+working-tree
+  No other benchmark or harness process was running (tasklist check first). Host busy fraction 0.31 before the timed runs.
+
+Red phase: .autonomy/evidence/MG-554/red-phase.log (record check fails without the record; the MG-553 build reports
+the journey as unknown).
+Checklists left unchecked for the lead: requirements.md (16), professional.md (15).
+Not run: Debug build/tests (owner rule); no provider calls; offscreen only.

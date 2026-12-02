@@ -1,0 +1,8 @@
+﻿journey new_user run 0: completed
+journey new_user run 1: completed
+journey new_user run 2: completed
+journey new_user_workspace run 0: completed
+journey new_user_workspace run 1: completed
+journey new_user_workspace run 2: completed
+task_success_harness: OK journeys=2 runs=3 stable=yes (scripted automation of the UI; not a usability result)
+harness exit 0

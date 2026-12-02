@@ -1,0 +1,6 @@
+== red phase: collaborative record check before the journey and its record exist ==
+task_success_check: FAIL [Errno 2] No such file or directory: '.autonomy\\evidence\\MG-556\\collaborative.json'
+exit 1
+== red phase: the MG-555 build has no collaborative journey ==
+ERROR unknown journey collaborative
+harness exit 2
