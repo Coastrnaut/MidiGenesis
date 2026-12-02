@@ -2284,6 +2284,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Promote draft",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Promote draft",
+      "modal": true,
+      "entries": [
+        "function:SessionControlsBar::SessionControlsBar"
+      ],
+      "files": [
+        "src/gui/session_controls_bar.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Recover",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -6079,6 +6093,7 @@
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
       "dialog:QMessageBox:Promote candidate",
+      "dialog:QMessageBox:Promote draft",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Remove candidates",
       "dialog:QMessageBox:Replace the brief?",
@@ -6097,6 +6112,6 @@
     "actions": 77,
     "docks": 16,
     "controls": 219,
-    "dialogs": 55
+    "dialogs": 56
   }
 }

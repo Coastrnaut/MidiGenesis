@@ -33,11 +33,11 @@ ProState g_pro;
 void proSetup(Harness& h) {
     g_pro = ProState{};
     gui::ComposerWorkbench* wb = h.studio()->composerWorkbench();
-    QString plan = h.planText();
-    plan.replace(QStringLiteral("; LOCK BAR 2"), QString());  // MG-552 finding F2: a plan lock is refused in a song workspace
+    const QString plan = h.planText();  // with its harmony lock (finding F2 fixed)
     if (!wb || !wb->loadPlanText(plan, 5)) return h.setupFailed(QStringLiteral("plan not loaded"));
     QString why;
     (void)h.doc()->flushAutosave(&why);
+    if (!storeMockCandidates(h, 2)) return h.setupFailed(QStringLiteral("MOCK candidates not stored"));  // scripted, no provider
     if (h.doc()->comp().tracks.size() < 3) return h.setupFailed(QStringLiteral("fewer than three tracks"));
 }
 
@@ -185,7 +185,7 @@ void proRun(Harness& h) {
         h.step("generate", "click", true);
         h.click(wb->generateButton());
         if (wb->proposals().empty() && (wb->lastError() == QLatin1String("workbench.plan_detached") || h.doc()->planStatus().state == QLatin1String("detached"))) {
-            h.refusedExpected(QStringLiteral("the manual edits detached the plan (plan state detached); Generate %1; the workbench says: %2")
+            h.refusedExpected(QStringLiteral("the manual edits detached the plan (plan state detached); Generate %1; the workbench names the reason: %2")
                                   .arg(wb->generateButton()->isEnabled() ? QStringLiteral("enabled") : QStringLiteral("disabled"), wb->statusText()));
         } else if (wb->proposals().empty()) {
             h.error(QStringLiteral("no proposals: %1 %2 (plan state '%3', plan metadata %4)")
@@ -214,10 +214,8 @@ void proRun(Harness& h) {
             g_pro.chainEvidence << QStringLiteral("accepted alternative: parent %1").arg(headBefore);
             h.oracle(QStringLiteral("accepted alternative is the next version on the same chain"), chain);
         }
-        h.gap("candidate_comparison_panels",
-              QStringLiteral("candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not "
-                             "placed in the Studio 2.0 shell yet"),
-              "MG-511");
+        // The stored candidates in the Compare dock (MG-497..501 panels).
+        (void)compareDockSteps(h);
     }
 
     // Production MIDI export.

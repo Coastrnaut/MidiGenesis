@@ -131,6 +131,43 @@ int checkCompileRefusalsAndUndo() {
     return 0;
 }
 
+// Follow-up F2 (MG-552..557 journeys): a plan that declares LOCK is compiled through the workspace: the compiled music
+// is one mgl_compile version and the plan's locks are the person's lock change (kind lock_change) on top of it, so the
+// service no longer refuses the compile as a content edit that changes locks. The plan stays attached.
+int checkCompileWithPlanLock() {
+    Fixture f;
+    auto& b = *f.bridge;
+    const char* locked =
+        "MGL 1\nCOMPOSITION \"Plan lock\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
+        "HARMONY { C | Am | F | G; LOCK BAR 2 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+    const std::string t0 = b.token();
+    auto h0 = f.svc->history("main", 50);
+    CHECK(h0.ok());
+    const std::size_t before = h0->size();
+    auto c = compilePlan(b, {locked, 4, t0, "compile locked"});
+    if (!c.ok()) std::fprintf(stderr, "compile with LOCK refused: %s %s\n", c.error().code.c_str(), c.error().message.c_str());
+    CHECK(c.ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(!b.head().envelope.locks.chords.empty());  // the plan's LOCK BAR 2 is stored with the song
+    CHECK(b.score().metadata.at(kPlanMirrorKey) == planViewOf(b.head().envelope).planText);
+    auto h = f.svc->history("main", 50);
+    CHECK(h.ok() && h->size() == before + 2);  // the compiled music, then the plan's locks
+    CHECK(h->front().record.reason == "compile locked (locks declared by the plan)");
+    CHECK(h.value()[1].record.reason == "compile locked");
+    CHECK(h->front().record.author == "user" && h.value()[1].record.author == "user");
+    // The music version carries no lock change; the lock version changes no music.
+    CHECK(c->token.str() == b.token());
+    // Recompiling the same plan over the locked song keeps the locks and needs no second lock version.
+    auto again = compilePlan(b, {locked, 4, b.token(), "recompile locked"});
+    CHECK(again.ok() || again.error().code == "ws.bridge.noop");
+    CHECK(!b.head().envelope.locks.chords.empty());
+    // A stale compile with a lock writes nothing.
+    const std::string tNow = b.token();
+    CHECK(CODE(compilePlan(b, {locked, 9, t0, "stale"}), "ws.service.stale"));
+    CHECK(b.token() == tNow);
+    return 0;
+}
+
 int checkDrafts() {
     Fixture f;
     auto& svc = *f.svc;
@@ -171,6 +208,7 @@ int main() {
     fails += checkCompileAttachesAndEditDetaches();
     fails += checkLockOnlyKeepsAttached();
     fails += checkCompileRefusalsAndUndo();
+    fails += checkCompileWithPlanLock();
     fails += checkDrafts();
     if (fails) {
         std::fprintf(stderr, "workspace_plan_bridge_check: %d group(s) failed\n", fails);

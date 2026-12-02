@@ -16,6 +16,7 @@
 
 #include "composer_workbench.h"
 #include "harness.h"
+#include "journey_helpers.h"
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/hittest.h"
 #include "pianoroll_edit.h"
@@ -262,14 +263,14 @@ CompareState g_cmp;
 
 void compareSetup(Harness& h) {
     gui::ComposerWorkbench* wb = h.studio()->composerWorkbench();
-    // The song from its plan (the MGL journey, not comparison). The fixture plan without its harmony lock: in a song
-    // workspace the workbench refuses a plan that adds a lock (ws.service.locked; finding recorded in
-    // docs/round3/evaluation/task-success.md).
-    QString plan = h.planText();
-    plan.replace(QStringLiteral("; LOCK BAR 2"), QString());
+    // The song from its plan (the MGL journey, not comparison), with its harmony lock (finding F2 fixed: the lock is the
+    // person's lock change after the compiled music).
+    const QString plan = h.planText();
     if (!wb || !wb->loadPlanText(plan, 5)) return h.setupFailed(QStringLiteral("plan not loaded: %1").arg(wb ? wb->lastError() : QString()));
     QString why;
     (void)h.doc()->flushAutosave(&why);
+    // Scripted MOCK candidates (no provider) for the Compare dock steps.
+    if (!storeMockCandidates(h, 2)) return h.setupFailed(QStringLiteral("MOCK candidates not stored"));
     g_cmp.history = static_cast<int>(h.doc()->historyEntries().size());
     g_cmp.before = songJson(h.doc()->comp());
 }
@@ -304,14 +305,12 @@ void compareRun(Harness& h) {
     const QString cmp = wb->compareView()->toPlainText();
     if (!cmp.trimmed().isEmpty()) h.ok(QStringLiteral("comparison shown (%1 lines)").arg(cmp.count(QLatin1Char('\n')) + 1));
     else h.error(QStringLiteral("empty comparison: %1").arg(wb->statusText()));
-    h.gap("candidate_comparison_panels",
-          QStringLiteral("candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not "
-                         "placed in the Studio 2.0 shell yet"),
-          "MG-511");
     h.step("approve", "click", true);
     h.click(wb->approveButton());
     if (wb->lastError().isEmpty()) h.ok(wb->statusText());
     else h.error(QStringLiteral("approve refused: %1").arg(wb->lastError()));
+    // The stored candidates in the Compare dock (MG-497..501 panels): labelled differences and A/B audition.
+    (void)compareDockSteps(h);
     h.oracle(QStringLiteral("comparison named differences"), !cmp.trimmed().isEmpty(), QStringLiteral("%1 characters").arg(cmp.size()));
     h.oracle(QStringLiteral("song changed by the approval"), songJson(h.doc()->comp()) != g_cmp.before);
     commonOracles(h, g_cmp.history, 1, QStringLiteral("compare and approve"));

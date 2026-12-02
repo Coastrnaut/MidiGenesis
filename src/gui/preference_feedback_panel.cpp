@@ -39,7 +39,7 @@ PreferenceFeedbackPanel::PreferenceFeedbackPanel(ws::WorkspaceService& song, QWi
     reason_ = new QLineEdit(this);
     reason_->setObjectName("preferenceReason");
     reason_->setAccessibleName(tr("Optional reason for your choice"));
-    form->addRow(tr("&First"), first_);
+    form->addRow(tr("F&irst"), first_);
     form->addRow(tr("&Second"), second_);
     form->addRow(tr("&Reason"), reason_);
     root->addLayout(form);
@@ -47,7 +47,7 @@ PreferenceFeedbackPanel::PreferenceFeedbackPanel(ws::WorkspaceService& song, QWi
     preferFirst_ = new QPushButton(tr("&Prefer first"), this);
     preferFirst_->setObjectName("preferenceChooseFirst");
     preferFirst_->setAccessibleName(tr("I prefer the first candidate"));
-    preferSecond_ = new QPushButton(tr("Prefer s&econd"), this);
+    preferSecond_ = new QPushButton(tr("Prefer sec&ond"), this);
     preferSecond_->setObjectName("preferenceChooseSecond");
     preferSecond_->setAccessibleName(tr("I prefer the second candidate"));
     noPreference_ = new QPushButton(tr("&No preference"), this);
