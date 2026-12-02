@@ -45,7 +45,10 @@ def render(rep):
              rep.get("method", ""), "",
              "Mocks: a scripted Claude model list and a scripted Claude adapter at the provider factory seam (real "
              "validation, audit, privacy, budget and consent layers around it); a loopback HTTP server on a random port "
-             "stands in for LM Studio (never port 1234). Every mock answer is labelled; none is counted as a real model.", "",
+             "stands in for LM Studio (never port 1234). Every mock answer is labelled; none is counted as a real model. "
+             "The connection, fallback, AI song and tool-loop journeys use a run credential store that keeps a fake "
+             "test key in memory for the run; the start-screen, tabs and Review journeys keep the empty store of the "
+             "method above.", "",
              "## Record", "",
              f"- Build: {rep.get('build_config')}, Qt {rep.get('qt_version')}, platform {rep.get('platform')}, "
              f"source revision `{rep.get('source_revision')}`",
