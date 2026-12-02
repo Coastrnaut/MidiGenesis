@@ -166,3 +166,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET test_palette_catalogue)
     target_compile_definitions(test_palette_catalogue PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     set_tests_properties(test_palette_catalogue PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-599: panel help and guided empty states (catalogue file in the source tree is the oracle).
+if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
+    target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    set_tests_properties(test_panel_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()
