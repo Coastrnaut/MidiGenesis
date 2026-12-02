@@ -38,9 +38,9 @@
     "shots": 139,
     "blank": 6,
     "committed": 133,
-    "inventory_items": 71,
+    "inventory_items": 72,
     "inventory_captured": 45,
-    "inventory_missing_with_reason": 26
+    "inventory_missing_with_reason": 27
   },
   "shots": [
     {
@@ -3540,6 +3540,13 @@
       "captured": false,
       "files": [],
       "reason": "session controls confirmation; needs a running composer session"
+    },
+    {
+      "id": "dialog:QMessageBox:Promote draft",
+      "kind": "dialog",
+      "captured": false,
+      "files": [],
+      "reason": "session controls confirmation; needs an autonomous or collaborative session with a draft"
     },
     {
       "id": "dialog:QMessageBox:Delete composition",

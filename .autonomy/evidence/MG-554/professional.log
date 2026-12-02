@@ -1,5 +1,5 @@
-journey professional run 0: completed_with_gaps
-journey professional run 1: completed_with_gaps
-journey professional run 2: completed_with_gaps
+﻿journey professional run 0: completed
+journey professional run 1: completed
+journey professional run 2: completed
 task_success_harness: OK journeys=1 runs=3 stable=yes (scripted automation of the UI; not a usability result)
 harness exit 0

@@ -1,0 +1,22 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3da669b61a7cc36c/build/windows-msvc-core
+    Start 375: core.workspace_plan_bridge_standalone
+1/1 Test #375: core.workspace_plan_bridge_standalone ...***Failed  Required regular expression not found. Regex=[workspace_plan_bridge_check: OK
+]  0.06 sec
+compile with LOCK refused: ws.service.locked lock changes need kind lock_change
+CHECK failed: c.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3da669b61a7cc36c\tests\core_standalone\workspace_plan_bridge_check.cpp:149)
+workspace_plan_bridge_check: 1 group(s) failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.11 sec
+
+The following tests FAILED:
+	375 - core.workspace_plan_bridge_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:627
++ ... Length)) }; ctest --preset windows-msvc-core-release -R "core.workspa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -2,7 +2,7 @@
     "build_config": "Release",
     "counts_only": false,
     "host": {
-        "busy_fraction_before": 0.13326653306613223,
+        "busy_fraction_before": 0.5153733528550513,
         "cpu": "Intel(R) Core(TM) i9-14900K",
         "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
         "logical_cpus": 32
@@ -11,20 +11,15 @@
         {
             "feature": "MG-557",
             "gaps": [
-                {
-                    "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
-                    "owner": "MG-369",
-                    "step": "session_promote_control"
-                }
             ],
-            "goal": "Autonomous run with a request limit and cancellation (MOCK agent), then the person's promotion of the draft",
+            "goal": "Autonomous run with a request limit (MOCK agent), the person's promotion of the draft, then cancellation",
             "id": "autonomous",
             "runs": [
                 {
                     "acceptance": [
                         {
                             "condition": "no_main_overwrite",
-                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "status": "met"
                         },
                         {
@@ -33,7 +28,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 238.5905,
+                    "elapsed_ms": 441.0161,
                     "errors": [
                     ],
                     "index": 0,
@@ -50,12 +45,17 @@
                         },
                         {
                             "detail": "",
-                            "name": "main unchanged after cancelling the run",
+                            "name": "studio shows the promoted song",
                             "ok": true
                         },
                         {
-                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
                             "ok": true
                         },
                         {
@@ -69,7 +69,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -192,6 +192,34 @@
                                 "typed_chars": 0
                             },
                             "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
                             "id": "cancel_run",
                             "method": "click",
                             "outcome": "ok",
@@ -224,87 +252,15 @@
                             "method": "mock",
                             "outcome": "ok",
                             "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "session_promote_control",
-                            "method": "gap",
-                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
-                            "outcome": "gap",
-                            "owner": "MG-369",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 2,
-                                "dialogs": 1,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
-                            "id": "merge_from_draft",
-                            "method": "menu",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "draft-auto",
-                            "id": "choose_draft",
-                            "method": "dialog",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "1 change(s) will be taken; no conflicts.",
-                            "id": "prepare_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "Edit > Merge from branch",
-                            "id": "commit_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 13,
+                        "clicks": 11,
                         "dialogs": 2,
                         "key_chords": 13,
                         "keystrokes": 26,
-                        "primary": 12,
-                        "steps": 16,
+                        "primary": 10,
+                        "steps": 13,
                         "typed_chars": 1
                     }
                 },
@@ -312,7 +268,7 @@
                     "acceptance": [
                         {
                             "condition": "no_main_overwrite",
-                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "status": "met"
                         },
                         {
@@ -321,7 +277,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 234.3614,
+                    "elapsed_ms": 452.5886,
                     "errors": [
                     ],
                     "index": 1,
@@ -338,12 +294,17 @@
                         },
                         {
                             "detail": "",
-                            "name": "main unchanged after cancelling the run",
+                            "name": "studio shows the promoted song",
                             "ok": true
                         },
                         {
-                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
                             "ok": true
                         },
                         {
@@ -357,7 +318,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -480,6 +441,34 @@
                                 "typed_chars": 0
                             },
                             "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
                             "id": "cancel_run",
                             "method": "click",
                             "outcome": "ok",
@@ -512,87 +501,15 @@
                             "method": "mock",
                             "outcome": "ok",
                             "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "session_promote_control",
-                            "method": "gap",
-                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
-                            "outcome": "gap",
-                            "owner": "MG-369",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 2,
-                                "dialogs": 1,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
-                            "id": "merge_from_draft",
-                            "method": "menu",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "draft-auto",
-                            "id": "choose_draft",
-                            "method": "dialog",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "1 change(s) will be taken; no conflicts.",
-                            "id": "prepare_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "Edit > Merge from branch",
-                            "id": "commit_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 13,
+                        "clicks": 11,
                         "dialogs": 2,
                         "key_chords": 13,
                         "keystrokes": 26,
-                        "primary": 12,
-                        "steps": 16,
+                        "primary": 10,
+                        "steps": 13,
                         "typed_chars": 1
                     }
                 },
@@ -600,7 +517,7 @@
                     "acceptance": [
                         {
                             "condition": "no_main_overwrite",
-                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; cancelling the run: main unchanged; main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "status": "met"
                         },
                         {
@@ -609,7 +526,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 234.8323,
+                    "elapsed_ms": 416.427,
                     "errors": [
                     ],
                     "index": 2,
@@ -626,12 +543,17 @@
                         },
                         {
                             "detail": "",
-                            "name": "main unchanged after cancelling the run",
+                            "name": "studio shows the promoted song",
                             "ok": true
                         },
                         {
-                            "detail": "main +1 version by the person's merge; previous main head is its parent: yes; main equals the draft: yes",
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
                             "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
                             "ok": true
                         },
                         {
@@ -645,7 +567,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -768,6 +690,34 @@
                                 "typed_chars": 0
                             },
                             "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
                             "id": "cancel_run",
                             "method": "click",
                             "outcome": "ok",
@@ -800,114 +750,42 @@
                             "method": "mock",
                             "outcome": "ok",
                             "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "session_promote_control",
-                            "method": "gap",
-                            "missing": "the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead",
-                            "outcome": "gap",
-                            "owner": "MG-369",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 2,
-                                "dialogs": 1,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
-                            "id": "merge_from_draft",
-                            "method": "menu",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "draft-auto",
-                            "id": "choose_draft",
-                            "method": "dialog",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "1 change(s) will be taken; no conflicts.",
-                            "id": "prepare_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "Edit > Merge from branch",
-                            "id": "commit_merge",
-                            "method": "click",
-                            "outcome": "ok",
-                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 13,
+                        "clicks": 11,
                         "dialogs": 2,
                         "key_chords": 13,
                         "keystrokes": 26,
-                        "primary": 12,
-                        "steps": 16,
+                        "primary": 10,
+                        "steps": 13,
                         "typed_chars": 1
                     }
                 }
             ],
             "stats": {
-                "attempted_steps": 45,
+                "attempted_steps": 39,
                 "completed": 3,
                 "completion_rate": 1,
                 "counts_stable": true,
                 "error_steps": 0,
-                "gap_steps": 3,
+                "gap_steps": 0,
                 "interactions": {
-                    "clicks": 13,
+                    "clicks": 11,
                     "dialogs": 2,
                     "key_chords": 13,
                     "keystrokes": 26,
-                    "primary": 12,
-                    "steps": 16,
+                    "primary": 10,
+                    "steps": 13,
                     "typed_chars": 1
                 },
                 "refused_expected": 0,
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 238.5905,
-                    "median": 234.8323,
-                    "min": 234.3614
+                    "max": 452.5886,
+                    "median": 441.0161,
+                    "min": 416.427
                 }
             },
             "title": "Autonomous draft"
@@ -920,5 +798,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "aa42cac6+working-tree"
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
 }

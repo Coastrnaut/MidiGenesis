@@ -272,6 +272,11 @@ void ComposerWorkbench::refreshPlan() {
             for (const auto& d : st.diagnostics) lines << qs(mgl::formatDiagnostic(d));
             diagnostics_->setPlainText(lines.join('\n'));
             setStatus(tr("The stored plan does not load; load a plan."));
+        } else if (const auto ps = doc_->planStatus(); ps.state == "detached") {
+            // Follow-up F3 (MG-554 journey): say why Generate is unavailable instead of claiming that no plan exists.
+            setStatus(tr("The plan is detached (%1), so there are no proposals to make; the song keeps your edits. Load the plan "
+                         "again to compile it as a new version and work from it.")
+                          .arg(ps.detachReason));
         } else {
             setStatus(tr("No plan is stored with this piece; load a plan to get proposals."));
         }

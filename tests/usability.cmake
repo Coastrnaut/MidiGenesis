@@ -17,11 +17,11 @@ if(Python3_EXECUTABLE)
                      --require first_song,edit,arrangement,compare,restore,resume)
     set_tests_properties(usability.task_success_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=6 runs=3" TIMEOUT 120)
     # MG-553: new-user record (no credentials met on both paths; workspace before composing met on the workspace launch,
-    # a gap owned by MG-448 on the default first launch).
+    # met on the default first launch through File > New song..., MG-448 follow-up).
     add_test(NAME usability.new_user_record
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-553/new-user.json" --record --require new_user,new_user_workspace
-                     --require-acceptance "new_user:no_credentials=met;new_user:workspace_before_compose=gap;new_user_workspace:no_credentials=met;new_user_workspace:workspace_before_compose=met")
+                     --require-acceptance "new_user:no_credentials=met;new_user:workspace_before_compose=met;new_user_workspace:no_credentials=met;new_user_workspace:workspace_before_compose=met")
     set_tests_properties(usability.new_user_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=2 runs=3" TIMEOUT 120)
     # MG-554: professional record (every edit one version on one chain; only the active track changed).
     add_test(NAME usability.professional_record
