@@ -1,0 +1,39 @@
+== MG-582 simulated extend on a temporary copy of the 581-record ledger (repository ledger never written)
+$ MG_LEDGER_PATH=<tmp copy> python scripts/ledger.py extend --round 4 --dry-run
+dry run: would append 29 records (MG-582..MG-610); nothing written
+exit 0
+$ MG_LEDGER_PATH=<tmp copy> python scripts/ledger.py extend --round 4
+extended round 4: 29 records appended (MG-582..MG-610); 581 prior records unchanged
+next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; python -I scripts/round4_migration_check.py check
+exit 0
+$ MG_LEDGER_PATH=<tmp copy> python scripts/ledger.py extend --round 4   (second run)
+REFUSED round4 already declared; the Round 4 records were appended already (never re-append)
+extend refused (1 problem(s)); nothing written
+exit 1
+$ MG_LEDGER_PATH=<tmp copy> python scripts/ledger.py validate
+ledger valid
+$ MG_LEDGER_PATH=<tmp copy> python scripts/ledger.py summary
+current: MG-301
+states: {"blocked": 2, "pass": 579, "pending": 29}
+real-validation: {"not_applicable": 571, "pass": 12, "pending": 27}
+$ python -I scripts/round4_migration_check.py check --ledger <tmp copy> --no-validators   (baseline ledger read from git at round4.baseline_revision)
+archive: byte-identical to autocreator.md at 04ae2f5 (1012707 committed bytes)
+ids: plans 610 contiguous (round1 136, round2 165, round3 280, active 29)
+state: extended (610 records MG-001..MG-610)
+historical: 581 records, 581 unchanged, 0 allowed, 0 not accepted
+round4: 29 records match the manifest and the plan (identity fields; progress allowed)
+validators: skipped
+round4 migration: OK (extended) (0.2s)
+$ python -I scripts/round3_migration_check.py check --ledger <tmp copy> --no-validators
+later rounds: 29 records after MG-581 (ledger declares round4)
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, round3 280)
+historical: 301 records, 295 unchanged, 6 allowed, 0 not accepted
+round3: 8 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: skipped
+round3 migration: OK (0.4s)
+$ prior-record comparison (canonical JSON)
+records before 581 after 610 prior unchanged 581 of 581
+new pending 29 ids MG-582 .. MG-610
+round4 {'baseline_revision': '04ae2f5c70f6558185d76107b3bf067eefb6828f', 'baseline_count': 581, 'new_count': 29, 'baseline_records_sha256': 'da81e1ce5772889de038017170117b2181e181e1dd849dfd27008bc2d051ad09', 'plan': 'autocreator.md', 'historical_plan': 'docs/archive/autocreator-round3.md', 'append_manifest': 'docs/round4/ledger-append.json', 'owner_plan': 'docs/round4/round4-plan.md'}

@@ -1,0 +1,501 @@
+== red phase 2026-12-01 HEAD 04ae2f5c (tests written, implementation absent)
+test_both_heading_separators_accepted (__main__.BindingTest.test_both_heading_separators_accepted) ... ok
+test_plan_fallback_matches_extend_spec_path (__main__.BindingTest.test_plan_fallback_matches_extend_spec_path) ... ERROR
+test_unknown_id_exits_2 (__main__.BindingTest.test_unknown_id_exits_2) ... ok
+test_dry_run_writes_nothing (__main__.ExtendCliTest.test_dry_run_writes_nothing) ... FAIL
+test_extend_appends_29_pending_and_keeps_prior_records (__main__.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records) ... FAIL
+test_extend_twice_is_refused_and_writes_nothing (__main__.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... FAIL
+test_manifest_check_and_write (__main__.ExtendCliTest.test_manifest_check_and_write) ... FAIL
+test_refusal_writes_nothing (__main__.ExtendCliTest.test_refusal_writes_nothing) ... FAIL
+test_unsupported_round (__main__.ExtendCliTest.test_unsupported_round) ... ok
+test_duplicate_plan_id (__main__.ExtendRefusalTest.test_duplicate_plan_id) ... ERROR
+test_extend_never_changes_existing_records (__main__.ExtendRefusalTest.test_extend_never_changes_existing_records) ... ERROR
+test_later_predecessor (__main__.ExtendRefusalTest.test_later_predecessor) ... ERROR
+test_manifest_header_drift (__main__.ExtendRefusalTest.test_manifest_header_drift) ... ERROR
+test_manifest_record_drift (__main__.ExtendRefusalTest.test_manifest_record_drift) ... ERROR
+test_missing_dependency_line (__main__.ExtendRefusalTest.test_missing_dependency_line) ... ERROR
+test_missing_plan_id (__main__.ExtendRefusalTest.test_missing_plan_id) ... ERROR
+test_out_of_order_plan_ids (__main__.ExtendRefusalTest.test_out_of_order_plan_ids) ... ERROR
+test_prior_ledger_incomplete (__main__.ExtendRefusalTest.test_prior_ledger_incomplete) ... ERROR
+test_prior_ledger_out_of_order (__main__.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ERROR
+test_round4_block_present (__main__.ExtendRefusalTest.test_round4_block_present) ... ERROR
+test_round4_record_already_in_ledger (__main__.ExtendRefusalTest.test_round4_record_already_in_ledger) ... ERROR
+test_simulated_extend_ok (__main__.ExtendRefusalTest.test_simulated_extend_ok) ... ERROR
+test_uncommitted_repository_ledger_detected (__main__.ExtendRefusalTest.test_uncommitted_repository_ledger_detected) ... ERROR
+test_unknown_predecessor (__main__.ExtendRefusalTest.test_unknown_predecessor) ... ERROR
+test_evidence_index_rounds_table_only_when_declared (__main__.ReportsTest.test_evidence_index_rounds_table_only_when_declared) ... ERROR
+test_final_reconciliation_both_states (__main__.ReportsTest.test_final_reconciliation_both_states) ... ERROR
+test_handoff_scoped_to_round3 (__main__.ReportsTest.test_handoff_scoped_to_round3) ... ERROR
+test_owner_review_title_follows_declared_round (__main__.ReportsTest.test_owner_review_title_follows_declared_round) ... ERROR
+test_appended_without_declaration (__main__.ValidatorScopeTest.test_appended_without_declaration) ... ERROR
+test_declared_beyond_plan (__main__.ValidatorScopeTest.test_declared_beyond_plan) ... ERROR
+test_extended_valid (__main__.ValidatorScopeTest.test_extended_valid) ... ERROR
+test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned) ... ERROR
+test_round4_declared_but_not_appended (__main__.ValidatorScopeTest.test_round4_declared_but_not_appended) ... ERROR
+test_round4_record_predecessor_drift (__main__.ValidatorScopeTest.test_round4_record_predecessor_drift) ... ERROR
+
+======================================================================
+ERROR: test_plan_fallback_matches_extend_spec_path (__main__.BindingTest.test_plan_fallback_matches_extend_spec_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 304, in test_plan_fallback_matches_extend_spec_path
+    pre, post = Fixture.get()
+                ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_duplicate_plan_id (__main__.ExtendRefusalTest.test_duplicate_plan_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_extend_never_changes_existing_records (__main__.ExtendRefusalTest.test_extend_never_changes_existing_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_later_predecessor (__main__.ExtendRefusalTest.test_later_predecessor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_manifest_header_drift (__main__.ExtendRefusalTest.test_manifest_header_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_manifest_record_drift (__main__.ExtendRefusalTest.test_manifest_record_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_missing_dependency_line (__main__.ExtendRefusalTest.test_missing_dependency_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_missing_plan_id (__main__.ExtendRefusalTest.test_missing_plan_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_out_of_order_plan_ids (__main__.ExtendRefusalTest.test_out_of_order_plan_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_prior_ledger_incomplete (__main__.ExtendRefusalTest.test_prior_ledger_incomplete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_prior_ledger_out_of_order (__main__.ExtendRefusalTest.test_prior_ledger_out_of_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_round4_block_present (__main__.ExtendRefusalTest.test_round4_block_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_round4_record_already_in_ledger (__main__.ExtendRefusalTest.test_round4_record_already_in_ledger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_simulated_extend_ok (__main__.ExtendRefusalTest.test_simulated_extend_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_uncommitted_repository_ledger_detected (__main__.ExtendRefusalTest.test_uncommitted_repository_ledger_detected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_unknown_predecessor (__main__.ExtendRefusalTest.test_unknown_predecessor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 168, in setUp
+    self.manifest = manifest()
+                    ^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 43, in manifest
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab4a9f448d2cc5386\\docs\\round4\\ledger-append.json'
+
+======================================================================
+ERROR: test_evidence_index_rounds_table_only_when_declared (__main__.ReportsTest.test_evidence_index_rounds_table_only_when_declared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 329, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_final_reconciliation_both_states (__main__.ReportsTest.test_final_reconciliation_both_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 329, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_handoff_scoped_to_round3 (__main__.ReportsTest.test_handoff_scoped_to_round3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 329, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_owner_review_title_follows_declared_round (__main__.ReportsTest.test_owner_review_title_follows_declared_round)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 329, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_appended_without_declaration (__main__.ValidatorScopeTest.test_appended_without_declaration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_declared_beyond_plan (__main__.ValidatorScopeTest.test_declared_beyond_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_extended_valid (__main__.ValidatorScopeTest.test_extended_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_round4_declared_but_not_appended (__main__.ValidatorScopeTest.test_round4_declared_but_not_appended)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+ERROR: test_round4_record_predecessor_drift (__main__.ValidatorScopeTest.test_round4_record_predecessor_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 268, in setUp
+    self.pre, self.post = Fixture.get()
+                          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 64, in get
+    post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+                 ^^^^^^^^^^^^^
+AttributeError: module 'ledger' has no attribute 'plan_extend'
+
+======================================================================
+FAIL: test_dry_run_writes_nothing (__main__.ExtendCliTest.test_dry_run_writes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 129, in test_dry_run_writes_nothing
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : usage: ledger.py [-h]
+                 {init,validate,summary,record,set,current,real,owner-review}
+                 ...
+ledger.py: error: argument cmd: invalid choice: 'extend' (choose from init, validate, summary, record, set, current, real, owner-review)
+
+
+======================================================================
+FAIL: test_extend_appends_29_pending_and_keeps_prior_records (__main__.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 87, in test_extend_appends_29_pending_and_keeps_prior_records
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : usage: ledger.py [-h]
+                 {init,validate,summary,record,set,current,real,owner-review}
+                 ...
+ledger.py: error: argument cmd: invalid choice: 'extend' (choose from init, validate, summary, record, set, current, real, owner-review)
+
+
+======================================================================
+FAIL: test_extend_twice_is_refused_and_writes_nothing (__main__.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 119, in test_extend_twice_is_refused_and_writes_nothing
+    self.assertEqual(self.extend().returncode, 0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_manifest_check_and_write (__main__.ExtendCliTest.test_manifest_check_and_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 149, in test_manifest_check_and_write
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : usage: ledger.py [-h]
+                 {init,validate,summary,record,set,current,real,owner-review}
+                 ...
+ledger.py: error: argument cmd: invalid choice: 'extend' (choose from init, validate, summary, record, set, current, real, owner-review)
+
+
+======================================================================
+FAIL: test_refusal_writes_nothing (__main__.ExtendCliTest.test_refusal_writes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_ledger_extend.py", line 138, in test_refusal_writes_nothing
+    self.assertEqual(r.returncode, 1, r.stdout)
+AssertionError: 2 != 1 : 
+
+----------------------------------------------------------------------
+Ran 34 tests in 1.183s
+
+FAILED (failures=5, errors=26)
+exit 1
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab4a9f448d2cc5386\tests\scripts\test_round4_migration.py", line 15, in <module>
+    import round4_migration_check as r4  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'round4_migration_check'
+exit 1

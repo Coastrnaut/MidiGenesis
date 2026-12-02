@@ -1,0 +1,6 @@
+speckit-analyze MG-582 (2026-12-01), read-only pass over spec.md, plan.md, tasks.md, constitution.
+Findings:
+ C1 HIGH   plan.md D7: the test for the uncommitted-repository-ledger refusal was ambiguous (risk of a test pointing the extend at the real ledger). Remediated after the report (lead instruction: fix high-severity issues): pure-function unit test; tests never target the repository ledger.
+ I1 MEDIUM plan.md D6 changes the final reconciliation report title scope; spec FR-014 does not mention the title. Accepted: the title follows the declared scope (MG-001..MG-<last>).
+ U1 LOW    SC-003 "every governance check green" excludes generated-file freshness between the extend and the lead's regeneration; covered by Clarifications Q1.
+Coverage: FR-001..FR-018 each mapped to >=1 task (100%); SC-001..SC-005 mapped to T002/T003/T015/T020. Tasks: 21. Constitution conflicts: 0. Critical: 0.
