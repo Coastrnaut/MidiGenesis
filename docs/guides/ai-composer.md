@@ -90,11 +90,21 @@ with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail
 - **Recorded:** every dispatch records the profile, the requested model and the model the provider reported.
 
 **Tools a model may call.** When a role uses Claude or a local Qwen model, it can be offered a small, curated set of
-MidiGenesis musical tools for that role, never the whole registry. The table currently gives each role at most 12
+MidiGenesis musical tools for that role, never the whole registry. The table currently gives each role at most 16
 tools, and the provider bridge refuses more than 20 strict tools in any request. Tools are only of three kinds:
 read the song, analyze it, or propose a change. A proposal is stored as a candidate on a new draft branch for you to
 review; it never changes the song by itself. There are no shell, file, network or code tools. Roles that never consult
 a model get no tools.
+
+**Tool sets by kind of role (MG-611).** Generation roles (melody, harmony, rhythm, bass, percussion, counterpoint,
+orchestrator, expression, transition, music theorist) read the part they work on, draft material with the generation
+tools of their domain and stage a change with the propose tool; planning roles (lead composer, form, genre) use the
+arrangement and MGL tools and propose plan revisions; analysis roles (critic and the analysts) read and measure and
+never propose. Every provider role gets a draft check that applies the same validation the session will. In a composer
+session, including the AI song flow, a role whose provider supports tools works through a short tool loop (at most 4
+provider calls per role, within the session budget) when "Let the AI use musical tools" is ticked (the default); this
+makes more requests, about twice the cost. Switch it off for the session, or per role in the Roles panel. The full
+table with the reason for each role is in [Role tool sets](../round4/role-toolsets.md).
 
 ## Task map
 
@@ -259,7 +269,9 @@ Each row names where the statement is implemented and a test that covers it (che
 | Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
 | A missing or unavailable profile fails without substitution | `src/orchestration/routing.cpp` | `routing.profile_missing` | `tests/unit/test_role_routing.cpp::unavailableFailsSafelyWithoutSubstitution` | `routing.profile_missing`, `routing.profile_unavailable` |
 | Revision specialist, reviewer and coordinator never consult a model | `src/orchestration/role.cpp` | `"coordinator", "Coordinator"` | `tests/unit/test_role_routing.cpp::tableValidation` | - |
-| At most 12 tools per role in the curated table | `include/midigenesis/orchestration/role_tools.h` | `kMaxRoleTools = 12` | `core.role_tools` | - |
+| At most 16 tools per role in the curated table | `include/midigenesis/orchestration/role_tools.h` | `kMaxRoleTools = 16` | `core.role_tools` | - |
+| A tool-capable provider runs a role through a bounded tool loop | `src/orchestration/role.cpp` | `class LoopBudgetGuard` | `core.role_tool_use` | - |
+| A tool loop makes at most 4 provider calls per role by default | `include/midigenesis/orchestration/role_tool_session.h` | `kDefaultRoleToolTurns = 4` | `core.role_tool_use` | - |
 | At most 20 strict tools per request | `include/midigenesis/ai/toolloop.h` | `kMaxStrictTools = 20` | `tests/unit/test_mcp_role_tools.cpp::allRoleSetsValidate` | - |
 | Tool classes are read, analyze and propose; propose only stages | `include/midigenesis/mcp/role_tools.h` | `classifyTool` | `tests/unit/test_mcp_role_tools.cpp::toolLoopStagesProposalOnly` | - |
 | A tool not offered never runs | `include/midigenesis/mcp/role_tools.h` | `buildRoleClientTools` | `tests/unit/test_mcp_role_tools.cpp::notOfferedToolNeverRuns` | - |

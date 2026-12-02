@@ -380,8 +380,8 @@ class ReportsTest(unittest.TestCase):
             r = rec.run()
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-581")
-            self.assertEqual(r["planned"]["ids"], "MG-582..MG-610")
-            self.assertEqual(r["planned"]["count"], 29)
+            self.assertEqual(r["planned"]["ids"], "MG-582..MG-611")  # MG-611 owner amendment is planned too
+            self.assertEqual(r["planned"]["count"], 30)
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["scope"]["last"], "MG-610")
