@@ -1,12 +1,16 @@
 # Install/package rules (MG-004, MG-123).
 # Layout (relative to the install prefix):
-#   bin/                       midigenesis.exe, midigenesis_studio.exe, Qt + VC++ runtime DLLs, qt.conf
+#   bin/                       midigenesis.exe, midigenesis_studio.exe, midigenesis_ws.exe (workspace CLI),
+#                              midigenesis_mcp.exe (MCP stdio server), Qt + VC++ runtime DLLs, qt.conf
 #   bin/models/                approved-model and SoundFont manifests (no weights, no SoundFonts)
 #   bin/extensions/<id>/       out-of-process extensions (sample extension only)
 #   plugins/                   Qt plugins deployed by qt_generate_deploy_app_script (windeployqt)
-#   share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES
+#   share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES, licenses/ (incl. the generated
+#                              Qt-third-party-attributions.html, owner decision OD-3)
 include(GNUInstallDirs)
 install(TARGETS midigenesis RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# Owner decision 2026-12-01 ("Add both tools, keep DLLs"): the Qt-free MCP stdio server ships next to the CLI.
+install(TARGETS midigenesis_mcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" "${PROJECT_SOURCE_DIR}/README.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)
 if(EXISTS "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md")
     install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)
@@ -24,8 +28,8 @@ endif()
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
     set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
-    foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt"
-                  "Docs/Qt-${Qt6_VERSION}/qtdoc/licenses-used-in-qt.html|Qt-third-party-attributions.html")
+    # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
+    foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt")
         string(REPLACE "|" ";" _p "${_pair}")
         list(GET _p 0 _src)
         list(GET _p 1 _dst)
@@ -55,6 +59,34 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
     qt_generate_deploy_app_script(TARGET midigenesis_studio OUTPUT_SCRIPT _mg_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
         DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
     install(SCRIPT ${_mg_deploy_script})
+endif()
+
+# Owner decision 2026-12-01 ("Add both tools, keep DLLs"): the workspace CLI (Qt Core + Qt Sql + the SQLite driver)
+# ships with its own Qt deployment step and the same exclusions; the app-local VC++ runtime above stays (OD-2).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
+    install(TARGETS midigenesis_ws RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    qt_generate_deploy_app_script(TARGET midigenesis_ws OUTPUT_SCRIPT _mg_ws_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
+        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+    install(SCRIPT ${_mg_ws_deploy_script})
+endif()
+
+# Owner decision OD-3 (2026-12-01, "Generate full page"): after every deployment step, generate the complete Qt
+# third-party attribution page from the deployed tree and the Qt documentation installed with Qt (no download).
+# An unmapped Qt DLL or plugin stops the install so that a new module always gets a license review.
+if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
+    find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+    set(_mg_qt_docs "${_mg_qt_root}/Docs/Qt-${Qt6_VERSION}")
+    if(Python3_FOUND AND EXISTS "${_mg_qt_docs}")
+        install(CODE "
+            execute_process(COMMAND \"${Python3_EXECUTABLE}\" -I \"${PROJECT_SOURCE_DIR}/scripts/qt_attribution.py\" generate
+                    --qt-docs \"${_mg_qt_docs}\" --package \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\"
+                RESULT_VARIABLE _mg_attr_rc)
+            if(NOT _mg_attr_rc EQUAL 0)
+                message(FATAL_ERROR \"Qt third-party attribution page could not be generated (OD-3)\")
+            endif()")
+    else()
+        message(WARNING "Qt third-party attributions not generated: Python 3 or ${_mg_qt_docs} missing; the package check will fail")
+    endif()
 endif()
 
 # ZIP package (no installer framework, no signing; publication is an owner action).

@@ -1035,6 +1035,9 @@ if(Python3_FOUND)
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
     # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
+    # OD-3 (owner decision 2026-12-01, "Generate full page"): generated Qt third-party attribution page covers every
+    # shipped Qt DLL and plugin; the package ships midigenesis_ws and midigenesis_mcp ("Add both tools, keep DLLs").
+    add_test(NAME governance.qt_attribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_qt_attribution.py")
     # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
     add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")
     add_test(NAME governance.baseline_integrity COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" check)
