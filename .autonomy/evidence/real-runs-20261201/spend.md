@@ -1,6 +1,6 @@
 # Real-provider runs 2026-12-01: Claude spend ledger
 
-Owner approval (chat, 2026-12-01): "Qwen + capped Claude" - hard total Claude spend cap 10 USD across MG-496, MG-494, MG-375 and MG-286.
+Owner approval (chat, 2026-12-01): "Qwen + capped Claude" - hard total Claude spend cap 10 USD across MG-496, MG-494, MG-375 and MG-286. Raised the same day (chat, 2026-12-01): MG-375 "Qwen + raise cap" and MG-286 "Build + Qwen + Claude" - hard TOTAL Claude spend cap 30 USD, including the 1.446825 USD already spent (second section below). Raised the same day (chat, 2026-12-01): MG-375 "Qwen + raise cap" and MG-286 "Build + Qwen + Claude" - hard TOTAL Claude spend cap 30 USD, including the 1.446825 USD already spent (second section below).
 
 Price source: official Anthropic pricing, https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01). Claude Opus 5.5: input 4, 5-minute cache write 5, cache read 0.20, output 20 USD per million tokens (Sonnet 5.5: 2 / 2.50 / 0.10 / 10; Haiku 5.5 up to 100k-token prompts: 0.10 / 0.125 / 0.01 / 0.50).
 
@@ -55,3 +55,17 @@ Rules: before each send the worst case = (pessimistic input estimate + 400 token
 | MG-375/claude/tool_use/rep2 | claude-opus-5-5 | req_011ChbLN6mWAB5UMdrUnGKuv | ok | 1566 / 4096 / 0 / 0 | 0.091490 | 0.088184 | 1.446825 |
 
 Totals: 45 Claude requests dispatched (44 with reported usage, 1 without); tokens with reported usage: input 61190, output 58390, cache write 0, cache read 0; charged 1.446825 USD (worst cases reserved 3.885250 USD); remaining under the cap 8.553175 USD.
+
+## Raised cap (30 USD total)
+
+Price source re-read 2026-12-01 (https://platform.claude.com/docs/en/about-claude/pricing): Claude Opus 5.5 input 4, 5-minute cache write 5, cache read 0.20, output 20 USD per million tokens - unchanged. Same rules as above with the cap at 30 USD total: the `real_validation` wire guard clamps any `--cap` to 30, checks the durable total of this file plus in-flight worst cases under a cross-process lock before every send, and each run was given a lower cumulative cap so that one target could not use the share planned for another. Request ids, usage and timing of every request are in this file and in each run's `wire.jsonl`.
+
+| Target | Requests | HTTP 200 | Without result | Usage in / out / cache write / cache read | Worst cases USD | Charged USD | Running total USD | First .. last dispatch (UTC) |
+|---|---|---|---|---|---|---|---|---|
+| MG-286/claude | 334 | 334 | 0 | 1781863 / 294445 / 0 / 0 | 63.411530 | 13.016352 | 14.463177 | 2026-12-01T21:43:34.293Z .. 2026-12-01T23:45:04.490Z |
+| MG-375/claude-full/plan_only | 209 | 209 | 0 | 191266 / 338752 / 0 / 0 | 18.721365 | 7.540104 | 22.003281 | 2026-12-01T21:46:28.855Z .. 2026-12-01T22:28:07.085Z |
+| MG-375/claude-full/tool_use | 184 | 184 | 0 | 285042 / 304416 / 0 / 0 | 16.834420 | 7.228488 | 29.231769 | 2026-12-01T22:28:53.133Z .. 2026-12-01T23:07:58.984Z |
+
+Totals since the raise: 727 Claude requests (0 without result); input 2258171, output 937613 tokens; charged 27.784944 USD.
+
+**Cumulative Claude spend 2026-12-01: 29.231769 USD of the 30 USD cap (remaining 0.768231 USD).**

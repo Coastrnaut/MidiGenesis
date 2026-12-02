@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/song.h"
@@ -79,6 +80,11 @@ struct FullSongOptions {
     // Reduced provider runs (a budget-limited real run): when set, only the windows it selects go to the provider;
     // every other window is composed by the native engine exactly as in the offline variant. Empty = every window.
     std::function<bool(const StudyWindow&)> providerWindows;
+    // ToolUse only: extra read/analyze client tools for one window job, built from the job's base snapshot, window and
+    // ingestion scope and offered after the three MG-374 evaluation tools (at most ai::kMaxStrictTools in all; the tool
+    // loop refuses more). The tools must stay valid for the job (capture what they need by value). Empty = only the
+    // MG-374 tools (unchanged behaviour). Used by the owner-approved effort-medium real run (2026-12-02).
+    std::function<std::vector<ai::ClientTool>(const ws::Snapshot& base, const StudyWindow& w, const IngestScope& scope)> extraWindowTools;
 };
 
 struct StageReport {
