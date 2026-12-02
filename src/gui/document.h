@@ -44,6 +44,7 @@ struct MaintenanceReport;
 struct RecoveryScan;
 enum class RecoveryAction;
 class WorkspaceService;
+class WorkspaceStore;  // MG-611
 struct WorkbenchPreview;
 }
 
@@ -123,9 +124,11 @@ public:
     // The bridge while attached (MG-328..MG-331 reuse it), else null.
     ws::DocumentBridge* bridge();
     ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
-    // MG-611: the attached writable workspace database file ("" when detached or read-only); a worker thread opens its
-    // own store on it (SQLite stores are bound to the thread that opened them).
-    std::string workspaceDatabasePath() const;
+    // MG-611: opens, on the calling thread, a store of the attached writable workspace (SQLite stores are bound to the
+    // thread that opened them; the document stays the only host that opens workspace files). Empty when detached or
+    // read-only.
+    using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
+    WorkerStoreFactory workerStoreFactory() const;
 
     // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
     // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.

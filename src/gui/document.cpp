@@ -533,7 +533,15 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
-std::string StudioDocument::workspaceDatabasePath() const { return ws_ && ws_->lock ? ws_->dbPath : std::string(); }
+StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory() const {
+    if (!ws_ || !ws_->lock || ws_->dbPath.empty()) return {};
+    const std::string db = ws_->dbPath;
+    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+        auto s = ws::SqliteWorkspaceStore::open(db, ws::SqliteOptions{});  // this thread's own connection
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
+    };
+}
 
 bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);

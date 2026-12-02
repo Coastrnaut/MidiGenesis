@@ -7,12 +7,12 @@ Test-first: the constitution requires tests and a red-phase log before implement
 
 ## Phase 1: Setup
 
-- [X] T001 Register the new Qt-free check `core.role_tool_use` (tests/core_standalone/role_tool_use_check.cpp, links mg_mcp) and the GUI test `gui.composer_role_tools` in tests/CMakeLists.txt and tests/round4_ai_song.cmake
+- [X] T001 Register the new Qt-free check `core.role_tool_use` (tests/core_standalone/role_tool_use_check.cpp, links mg_mcp) and the GUI test `gui.composer_role_tools` in tests/CMakeLists.txt (the GUI test is globbed from tests/gui)
 
 ## Phase 2: Foundational (tests first, then table v2 and song tools)
 
 - [X] T002 Write tests/core_standalone/role_tool_use_check.cpp covering: kinds of all 20 roles; each provider role set non-empty, ≤ 16 entries, contains `song.check_draft` and a read tool; propose present iff planning/generation; registry entries admissible ("the registry's own metadata"); session and workspace bindings within 20 strict tools; prompt guidance names every offered tool and passes minimization; askProvider uses the tool loop with a tool-capable mock and toolsEnabled, single send otherwise (tools off, provider without tool use, < 2 calls left); budget refusal mid-loop sends nothing further; a propose call becomes a staged session proposal; a locked change is refused; an analysis role offered no propose tool
-- [X] T003 Record the red-phase log (build failure of the new check) in .autonomy/evidence/MG-611/red-phase.log
+- [X] T003 Record the red-phase log in .autonomy/evidence/MG-611/red-phase.log (first run of the new check, captured before the GUI wiring: 1 failing assertion, the call-budget stop reported as tool.loop_limit; the check was then widened and a guard-specific token-budget case added)
 - [X] T004 Extend include/midigenesis/orchestration/role_tools.h and src/orchestration/role_tools.cpp: `RoleToolKind`, `roleToolKind`, `ToolSource {Registry, Song}`, `ToolAvailability {Both, WorkspaceOnly, SessionOnly}`, `kRoleToolSetVersion = 2`, `kMaxRoleTools = 16`, v2 table, rules (kind consistency, Song entries exist with their class), JSON adds kind/source/availability
 - [X] T005 Create include/midigenesis/orchestration/song_tools.h and src/orchestration/song_tools.cpp: song tool specs (strict schemas, every property required) and `runSongTool` for summary, sections, notes (≤ 200 notes), harmony, motifs, plan, metrics, check_draft (answer|transaction|plan), propose_change (transaction|plan) using `footprintOf` dry run; errors `orch.songtool.*`
 
@@ -37,7 +37,7 @@ Test-first: the constitution requires tests and a red-phase log before implement
 - [X] T013 [US3] AI song flow hands the adopted durable session to the composer in src/gui/ai_song_flow.cpp
 - [X] T014 [US3] Roles panel cost note beside the tools checkbox in src/gui/role_config_panel.cpp
 - [X] T015 [US3] GUI test tests/gui/test_composer_role_tools.cpp (checkbox default on, cost note text, policy reaches the session config, Roles panel note)
-- [X] T016 [US3] Update the capability map / IA catalogue / UX inventory rows for the new checkbox (docs/round4/ux/ia-catalogue.json and the inventories their checkers require)
+- [X] T016 [US3] Update the capability map / IA catalogue / UX inventory rows for the new checkbox (capability map rows sessionUseTools and roleConfigToolsNote; the IA catalogue lists panels, not controls, so it needs no row)
 
 ## Phase 6: User Story 4 - Prompts make models use the tools (P2)
 
@@ -45,7 +45,7 @@ Test-first: the constitution requires tests and a red-phase log before implement
 
 ## Phase 7: User Story 5 - Documented and checked tool sets (P3)
 
-- [X] T018 [US5] scripts/role_toolsets_doc.py (write|check) generating docs/round4/role-toolsets.md from the table JSON printed by role_tool_use_check `--json`, with per-role rationale; CTest `docs.role_toolsets`
+- [X] T018 [US5] scripts/role_toolsets_doc.py (write|check) generating docs/round4/role-toolsets.md from the table JSON printed by role_tool_use_check `--json`, with per-role rationale; CTest `core.role_toolsets_doc` (needs the built check, so not in the build-independent docs.* group)
 
 ## Phase 8: Polish
 
