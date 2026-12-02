@@ -1160,3 +1160,24 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiConnectionStatusText` | control | Status bar, AI connection status | Global | Both | Always visible; Tab focus reads the status text | 0 | MG-590: accessible description equals the text; never colour only |
 | `aiConnectionRetry` | control | Status bar, AI connection status | Global | Both | Shown only while working offline after a provider failure; Tab or click | 1 | MG-590: checks the same provider once; never resends a request or switches provider |
 | `aiConnectionWiring` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: feeds the AI connection status from real provider requests | 0 | MG-590: provider factory outcome observer, Retry check |
+| `aiSettingsButton` | control | Status bar (Studio 2.0), next to the AI connection status | Global | Both | Always visible in the status bar; Tab or click | 1 | MG-591: opens the AI settings window |
+| `aiSettingsWindow` | control | Separate non-modal window | Global | Both | Status bar > AI settings | 1 | MG-591: hosts the AI settings page; one per studio window |
+| `aiSettingsPage` | control | AI settings window (status bar > AI settings) | Global | Both | Status bar > AI settings | 1 | MG-591: Claude key, local model, what is sent and to whom |
+| `aiSettingsClaude` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings | 1 | MG-591: replace, test and remove the key (Windows Credential Manager) |
+| `aiKeyState` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings | 1 | MG-591: whether a key is stored; never the key |
+| `aiKeyInput` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: password field for a new key; cleared after every action |
+| `aiKeyStatus` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings; Tab reads the last outcome | 1 | MG-591: outcome of replace, test or remove (redacted) |
+| `aiSettingsLocal` | control | AI settings window, local model group | Global | Both | Status bar > AI settings | 1 | MG-591: local server address, model, context length; detect and remove |
+| `aiLocalEndpoint` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, Alt+A | 1 | MG-591: loopback address only |
+| `aiLocalModel` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, Alt+M | 1 | MG-591: model id as reported by the local server |
+| `aiLocalContext` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, Alt+C | 1 | MG-591: context length in tokens (unknown = 0) |
+| `aiLocalStatus` | control | AI settings window, local model group | Global | Both | Status bar > AI settings; Tab reads the last outcome | 1 | MG-591: detection result and local connection outcomes |
+| `aiSettingsPrivacy` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings | 1 | MG-591: generated from the payload policy |
+| `aiPrivacySummary` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: read-only summary text (recipient, sent, not sent, limits, retention) |
+| `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
+| `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |
+| `aiKeyRemove` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: deletes the credential and confirms it is gone |
+| `aiLocalDetect` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591/MG-589: looks for LM Studio on 127.0.0.1 only |
+| `aiLocalUseDetected` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, after a detection | 1 | MG-591/MG-589: "Use local model <name>"; nothing is sent |
+| `aiLocalSave` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: saves address, model and context length |
+| `aiLocalRemove` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: removes the local connection and its token |

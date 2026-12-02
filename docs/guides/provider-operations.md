@@ -552,6 +552,26 @@ Offline fallback panel for your decision (above). Problems of a single request (
 malformed answer, a context overflow, a cancellation) are reported where they happen and leave the status unchanged.
 The status is not saved: a reopened studio starts offline and contacts nobody until you ask.
 
+### AI settings page: key, local model, what is sent (MG-591)
+
+**AI settings** next to the connection status opens one page with three parts:
+
+- **Claude API key.** Shows whether a key is stored (never the key). *Replace key* checks the pasted key's shape and
+  stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
+  Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
+  untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
+  "deleted" only when the entry is really gone, otherwise it reports the failure.
+- **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
+  looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
+  detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
+  token. Removing one connection never touches the other.
+- **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
+  (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
+  summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
+  unless you share them, file names and paths, author metadata, raw audio or MIDI), what is removed (paths, e-mail
+  addresses, key-like text), the limits, how the key is used, and the provider's retention facts with their source and
+  check date. Automated checks compare each statement with what the request builder really produces.
+
 ## Resume after an interruption (MG-494)
 
 - Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome

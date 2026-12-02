@@ -1,0 +1,12 @@
+MG-591 red: core.privacy_summary against stubs
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+privacy_summary_check.exe : CHECK failed: has(s.recipient, "Nobody") 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\core_standalone\privacy_summary_check.cpp:45)
+At <scratchpad>\a25b-runte
+st.ps1:7 char:64
++ ... est) { & $Exe -o "$tmp,txt" 2>&1 | Out-Null } else { & $Exe *> $tmp }
++                                                          ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: h...y_check.cpp:45):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit code: 1

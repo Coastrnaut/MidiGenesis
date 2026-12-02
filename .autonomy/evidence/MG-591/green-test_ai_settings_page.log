@@ -1,0 +1,18 @@
+MG-591 green: test_ai_settings_page (fake keys, fake credential target, scripted detection; no network)
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+********* Start testing of TestAiSettingsPage *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAiSettingsPage::initTestCase()
+QWARN  : TestAiSettingsPage::keyReplaceTestRemove() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestAiSettingsPage::keyReplaceTestRemove()
+QWARN  : TestAiSettingsPage::detectOnOpenAndUseOffer() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSettingsPage::detectOnOpenAndUseOffer() This plugin does not support propagateSizeHints()
+PASS   : TestAiSettingsPage::detectOnOpenAndUseOffer()
+PASS   : TestAiSettingsPage::localSaveAndRemove()
+PASS   : TestAiSettingsPage::privacyTextFollowsProvider()
+PASS   : TestAiSettingsPage::outcomesArePostedAndKeyNeverShown()
+PASS   : TestAiSettingsPage::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 99ms
+********* Finished testing of TestAiSettingsPage *********
+exit code: 0

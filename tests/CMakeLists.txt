@@ -663,6 +663,13 @@ mg_apply_flags(connection_status_check)
 add_test(NAME core.connection_status COMMAND connection_status_check)
 set_tests_properties(core.connection_status PROPERTIES PASS_REGULAR_EXPRESSION "connection_status_check: OK")
 
+# MG-591: Qt-free "what is sent and to whom" generator checked against the request builder (every preset incl. core-only).
+add_executable(privacy_summary_check core_standalone/privacy_summary_check.cpp)
+target_link_libraries(privacy_summary_check PRIVATE mg_core)
+mg_apply_flags(privacy_summary_check)
+add_test(NAME core.privacy_summary COMMAND privacy_summary_check)
+set_tests_properties(core.privacy_summary PROPERTIES PASS_REGULAR_EXPRESSION "privacy_summary_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})

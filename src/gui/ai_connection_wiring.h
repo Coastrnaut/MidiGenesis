@@ -5,6 +5,7 @@
 // start and outcome; events are queued to the window's thread) and runs the Retry check of the SAME provider: the
 // loopback model list for a local server (nothing leaves the computer), the injected checker for Claude (MG-587 seam;
 // without one the next AI request reports the outcome). Never resends a request and never switches provider.
+// MG-591: an "AI settings" button next to the status opens the AI settings page (one per window, non-modal).
 #include <QObject>
 #include <QPointer>
 #include <QString>
@@ -12,11 +13,14 @@
 
 #include "midigenesis/ai/provider.h"
 #include "connection_status_indicator.h"
+#include "midigenesis/qt/ai_account.h"
+#include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/provider_factory.h"
 
 namespace mg::gui {
 
 class MainWindow;
+class AiSettingsPage;
 
 class AiConnectionWiring : public QObject {
     Q_OBJECT
@@ -43,6 +47,12 @@ public:
     void apply(const qt::ChainOutcome& o);
     int checksStarted() const { return checks_; }
 
+    // MG-591: opens (or raises) the AI settings page in a non-modal window; the page uses the window's settings file.
+    AiSettingsPage* openAiSettings();
+    // Seams for the page: the key check (MG-587) and the local detection runner (tests inject a scripted one).
+    void setKeyTester(qt::KeyTester t) { keyTester_ = std::move(t); }
+    void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }
+
 private:
     void runCheck(int providerKind);
     CheckResult localCheck() const;
@@ -53,6 +63,10 @@ private:
     Checker claudeChecker_;
     Checker localChecker_;
     int checks_ = 0;
+    qt::KeyTester keyTester_;
+    qt::LocalDetectService::Runner detectRunner_;
+    QPointer<QWidget> settingsWindow_;
+    QPointer<AiSettingsPage> settingsPage_;
 };
 
 // Installs the wiring once per window (parented to it); returns the existing one when already installed.

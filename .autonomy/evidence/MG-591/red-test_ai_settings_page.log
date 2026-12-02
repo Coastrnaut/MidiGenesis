@@ -1,0 +1,14 @@
+MG-591 red: test_ai_settings_page against stubs (one process per slot; fake keys and fake credential targets only)
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+---- keyReplaceTestRemove (exit -1073741819)
+---- detectOnOpenAndUseOffer (exit 1)
+FAIL!  : TestAiSettingsPage::detectOnOpenAndUseOffer() 'done.wait(5000)' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_settings_page.cpp(125) : failure location
+---- localSaveAndRemove (exit -1073741819)
+---- privacyTextFollowsProvider (exit 1)
+FAIL!  : TestAiSettingsPage::privacyTextFollowsProvider() 'page.privacyText().contains("Nobody: offline")' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_settings_page.cpp(160) : failure location
+---- outcomesArePostedAndKeyNeverShown (exit 1)
+FAIL!  : TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() 'posts_.size() >= 3' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_settings_page.cpp(190) : failure location
+slots passed: 0, slots failed: 5

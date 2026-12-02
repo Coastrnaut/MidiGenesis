@@ -1,0 +1,20 @@
+MG-591 red: test_ai_connection_wiring against stubs (one process per slot; fake keys and fake credential targets only)
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+---- statusBarShowsOfflineAtStart (exit 0)
+QWARN  : TestAiConnectionWiring::statusBarShowsOfflineAtStart() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+PASS   : TestAiConnectionWiring::statusBarShowsOfflineAtStart()
+---- realSendsFeedTheStatus (exit 0)
+QWARN  : TestAiConnectionWiring::realSendsFeedTheStatus() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+PASS   : TestAiConnectionWiring::realSendsFeedTheStatus()
+---- retryRunsOneCheckOfTheSameProvider (exit 0)
+QWARN  : TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+PASS   : TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider()
+---- aiSettingsButtonOpensThePage (exit 1)
+QWARN  : TestAiConnectionWiring::aiSettingsButtonOpensThePage() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+QWARN  : TestAiConnectionWiring::aiSettingsButtonOpensThePage() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionWiring::aiSettingsButtonOpensThePage() This plugin does not support raise()
+FAIL!  : TestAiConnectionWiring::aiSettingsButtonOpensThePage() Compared values are not the same
+   Actual   (page->objectName())       : ""
+   Expected (QString("aiSettingsPage")): "aiSettingsPage"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_connection_wiring.cpp(168) : failure location
+slots passed: 3, slots failed: 1
