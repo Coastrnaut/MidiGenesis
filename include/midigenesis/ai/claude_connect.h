@@ -117,6 +117,8 @@ public:
     virtual Status recordConsent(const ListedClaudeModel& model) = 0;
     virtual Status applyProfile(const ListedClaudeModel& model) = 0;
     virtual void rollback() = 0;
+    // MG-588: notices from the last successful applyProfile (e.g. saved parameter overrides reset for the new model).
+    virtual std::vector<std::string> notices() const { return {}; }
 };
 
 struct ValidationOutcome {
@@ -135,6 +137,7 @@ struct ConnectResult {
     bool isOpus = false;
     std::string statusText;  // "Connected: <display name>" or the error message
     bool mockTransport = false;
+    std::vector<std::string> notices;  // MG-588: from the commit port after a successful connect
 };
 
 class ClaudeConnector {

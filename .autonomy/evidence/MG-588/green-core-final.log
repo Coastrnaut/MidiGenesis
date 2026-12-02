@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/build/windows-msvc-core
+    Start 5: core.model_parameters
+    Start 4: core.claude_connect
+    Start 1: core.standalone
+    Start 3: core.provider_routing
+1/4 Test #5: core.model_parameters ............   Passed    0.30 sec
+2/4 Test #4: core.claude_connect ..............   Passed    0.18 sec
+3/4 Test #1: core.standalone ..................   Passed    0.07 sec
+4/4 Test #3: core.provider_routing ............   Passed    0.03 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.36 sec

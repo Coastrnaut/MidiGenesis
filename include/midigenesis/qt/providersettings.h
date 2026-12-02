@@ -64,6 +64,9 @@ struct ProviderSettings {
     // MG-486: explicit consent policy for servers on this computer (default exempt, the MG-171 rule; "require" asks
     // before contacting loopback endpoints too). Persisted as providers/consent/loopback.
     mg::ai::LoopbackConsent loopbackConsent = mg::ai::LoopbackConsent::Exempt;
+    // MG-588: the Claude reasoning effort (low|medium|high|xhigh|max) derived from the model or set in Advanced; empty = not
+    // sent (the model's default). Persisted as providers/claude/effort; invalid stored values load as empty.
+    QString claudeEffort;
 };
 inline constexpr int kMaxKeyFilePathLength = 1024;
 // Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.

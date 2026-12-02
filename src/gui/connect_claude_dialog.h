@@ -5,7 +5,8 @@
 // line then reads "Connected: <model>". The key is never echoed, logged or shown again. When the key can use no Opus
 // model, the dialog says so and offers the best available model behind a second, explicit button. Connect is not the
 // dialog's default button (as in the MG-171 consent dialog, Enter never grants network consent). Entry point for the
-// Round 4 start screen (MG-585/586): ConnectClaudeDialog::forStudio(parent) or the port constructor (tests).
+// Advanced section (MG-588) shows every derived parameter with its source and lets the person override it. Entry point
+// for the Round 4 start screen (MG-585/586): ConnectClaudeDialog::forStudio(parent) or the port constructor (tests).
 #include <QDialog>
 #include <QFutureWatcher>
 #include <QString>
@@ -17,8 +18,15 @@
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QToolButton;
+
+namespace mg::qt {
+class ProviderParameterStore;
+}
 
 namespace mg::gui {
+
+class ProviderParametersPanel;
 
 class ConnectClaudeDialog : public QDialog {
     Q_OBJECT
@@ -37,6 +45,11 @@ public:
     bool isConnected() const { return connected_; }
     const mg::ai::ConnectResult& lastResult() const { return last_; }
     static QString consentStatement();
+    // MG-588: the Advanced section (every derived parameter with its source, overridable). Shown after a connect, or at
+    // once when the store already holds a connected Claude model. forStudio() sets the per-user store.
+    void setParameterStore(std::shared_ptr<qt::ProviderParameterStore> store);
+    ProviderParametersPanel* parametersPanel() const { return panel_; }
+    QToolButton* advancedToggle() const { return advanced_; }
 
 public slots:
     void reject() override;  // Cancel/Escape/Stop: cancels a running check first (the dialog stays open)
@@ -64,6 +77,9 @@ private:
     QPushButton* connect_ = nullptr;
     QPushButton* useOffered_ = nullptr;
     QPushButton* close_ = nullptr;
+    QToolButton* advanced_ = nullptr;
+    ProviderParametersPanel* panel_ = nullptr;
+    std::shared_ptr<qt::ProviderParameterStore> params_;
 };
 
 }  // namespace mg::gui

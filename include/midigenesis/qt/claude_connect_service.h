@@ -8,9 +8,11 @@
 //  - StudioConnectCommitPort: the key only into the Windows Credential Manager (MG-169 CredentialStore), a persistent
 //    consent grant (MG-171) for the official destination and the selected model, the provider settings (provider claude,
 //    model, official endpoint), the network allowlist (approved-remote + the official origin, nothing removed) and the
-//    provider profile registry (MG-483). Every step is snapshotted first; rollback() restores the previous key, consent
-//    and settings exactly. No secret is ever written to settings, consent records, profiles or logs.
+//    provider profile registry (MG-483), with the parameters derived from the model (MG-588). Every step is snapshotted
+//    first; rollback() restores the previous key, consent and settings exactly. No secret is ever written to settings,
+//    consent records, profiles or logs.
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 #include <atomic>
 #include <functional>
@@ -69,7 +71,10 @@ public:
     Status recordConsent(const mg::ai::ListedClaudeModel& model) override;
     Status applyProfile(const mg::ai::ListedClaudeModel& model) override;
     void rollback() override;
+    std::vector<std::string> notices() const override;
     QString settingsFile() const { return settingsFile_; }
+    // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
+    QStringList lastNotices() const { return lastNotices_; }
 
 private:
     std::unique_ptr<QSettings> open() const;
@@ -84,6 +89,7 @@ private:
     std::optional<ConsentRequest> grantedConsent_;  // a grant this attempt added (revoked on rollback)
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
     bool settingsWritten_ = false;
+    QStringList lastNotices_;
 };
 
 // The settings keys a connect may change (prefixes); used for the snapshot and by tests.

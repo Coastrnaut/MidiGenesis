@@ -431,6 +431,7 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     r.connected = true;
     r.model = m;
     r.isOpus = v.selection.isOpus;
+    r.notices = commit_.notices();
     r.statusText = "Connected: " + m.displayName;
     if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";
     return r;

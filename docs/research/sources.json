@@ -14050,7 +14050,8 @@
       "test": "core.claude_connect; test_claude_connect; test_connect_claude_dialog",
       "decision": "MG-587: validate with GET /v1/models?limit=1000 (at most 10 pages), select line == opus, active before deprecated, newest created_at, then list order; null line is not Opus.",
       "informs": [
-        "MG-587"
+        "MG-587",
+        "MG-588"
       ]
     },
     {
@@ -14076,6 +14077,56 @@
       "decision": "MG-587: 401 invalid key, 403 no access, 429/529 rate limited (no automatic retry), other HTTP errors provider error, transport failures network.",
       "informs": [
         "MG-587"
+      ]
+    },
+    {
+      "id": "S1032",
+      "category": "api-spec",
+      "title": "Models overview",
+      "authors": "Anthropic",
+      "year": "2026",
+      "venue": "Claude API documentation (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-588 research); no API request was made",
+      "claim": "The comparison tables list per model the context window and the synchronous maximum output: 1M context and 128K output for the current Fable, Mythos, Opus, Sonnet and Haiku 5.x models and for Opus 4.6-4.8 and Sonnet 4.6; 200K and 64K for Opus 4.5, Sonnet 4.5, Sonnet 4 and Haiku 4.5; 200K and 32K for Opus 4 and 4.1. All current models support tool use. The Models API reports max_input_tokens, max_tokens and a capabilities object for every model and should be queried for capabilities and token limits; read line instead of inferring it from the id.",
+      "locator": "Latest models comparison; All models table; Using the Models API",
+      "method": "Official documentation.",
+      "limitations": "A snapshot of the lineup on the access date; new models change it, so the table is only a fallback when the Models API omits a field.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Taking limits from the model list and falling back to a cited family table removes every manual parameter while staying correct for models released after the table.",
+      "alternatives": "A hand-maintained table only (stale for new models); asking the person to enter limits (owner rejected).",
+      "test": "core.model_parameters (table fallback, longest prefix, version boundary); test_provider_parameters",
+      "decision": "MG-588: context and output maximum from max_input_tokens/max_tokens, else the cited family table, else 200K/32K; tool use on for Claude.",
+      "informs": [
+        "MG-588"
+      ]
+    },
+    {
+      "id": "S1033",
+      "category": "api-spec",
+      "title": "Effort",
+      "authors": "Anthropic",
+      "year": "2026",
+      "venue": "Claude API documentation (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-588 research)",
+      "claim": "Effort is set as output_config.effort (low, medium, high, xhigh, max) on supported models; without it the model default applies (medium on Opus 5.5 and Haiku 5.5, high on the others); xhigh is not available on every model that supports max; max_tokens is a hard limit on total output including thinking; lower effort reduces tokens and cost.",
+      "locator": "Set the effort level; Effort levels table; Recommended effort levels; Availability",
+      "method": "Official documentation.",
+      "limitations": "Effort is a behavioural signal, not a token budget; the quality effect varies by task and is not measured here.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Defaulting to medium where offered matches the newest Opus default and lowers cost on models whose default is high, while the person can raise it in Advanced.",
+      "alternatives": "Not sending effort (cost varies by model); high (more spend by default).",
+      "test": "core.model_parameters (effort default, unsupported, medium not offered); test_provider_parameters (effort reaches ClaudeConfig)",
+      "decision": "MG-588: effort medium when the model offers it, otherwise not sent; offered levels from capabilities.effort or the cited table.",
+      "informs": [
+        "MG-588"
       ]
     }
   ],
@@ -16838,6 +16889,13 @@
       "sources": [
         "S1030",
         "S1031"
+      ]
+    },
+    "MG-588": {
+      "sources": [
+        "S1030",
+        "S1032",
+        "S1033"
       ]
     }
   },
