@@ -105,6 +105,56 @@ private slots:
         QCOMPARE(second.itemCount(), 0);
         QVERIFY(second.statusText().contains("Nothing is waiting"));
     }
+
+    // Follow-up F4 (MG-555 journey): a refused approval keeps its reason visible after the list is read again (a
+    // programmatic refresh), until the person acts (Refresh, another decision or a comparison).
+    void refusalReasonStaysUntilThePersonActs() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        ApprovalInboxPanel panel(song, sessions);
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());  // the plan
+        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = guided.transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        auto move = [&](const std::string& key, TaskState to, const TaskActor& a) { return mgtest::moveTask(sessions, sid, key, to, a, gated); };
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded}) QVERIFY(move(k, to, TaskActor::systemActor()).ok());
+        for (const char* k : {"bass@s01", "bass@s02"}) {
+            QVERIFY(move(k, TaskState::Ready, TaskActor::systemActor()).ok());
+            QVERIFY(move(k, TaskState::Running, TaskActor::systemActor()).ok());
+            QVERIFY(mgtest::produceCandidate(song, sessions, sid, k, "main").ok());
+            QVERIFY(move(k, TaskState::WaitingApproval, TaskActor::agent("bass_specialist")).ok());
+        }
+        panel.refresh();
+        QCOMPARE(panel.itemCount(), 2);
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());  // main moves: the other candidate's base is stale
+        QCOMPARE(panel.itemCount(), 1);
+        QVERIFY(panel.selectRow(0));
+        QVERIFY(!panel.approveSelected());
+        const QString refused = panel.statusText();
+        QVERIFY2(refused.startsWith("Not done:"), qPrintable(refused));
+        QVERIFY2(refused.contains("waiting for your decision"), qPrintable(refused));  // the list was read again
+        // A later read of the list (no person action) keeps the reason.
+        panel.refresh();
+        QVERIFY2(panel.statusText().startsWith("Not done:"), qPrintable(panel.statusText()));
+        QVERIFY(!panel.lastRefusal().isEmpty());
+        // The person presses Refresh: the reason is cleared and the list is read again.
+        panel.findChild<QPushButton*>("approvalInboxRefresh")->click();
+        QVERIFY(panel.lastRefusal().isEmpty());
+        QVERIFY(!panel.statusText().startsWith("Not done:"));
+        // The person rejects the stale candidate: that decision replaces the reason.
+        QVERIFY(panel.selectRow(0) && !panel.approveSelected());
+        QVERIFY(panel.rejectSelected());
+        QVERIFY(panel.lastRefusal().isEmpty() && panel.statusText().contains("Rejected"));
+    }
 };
 
 QTEST_MAIN(TestApprovalInboxPanel)
