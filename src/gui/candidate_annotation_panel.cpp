@@ -44,14 +44,14 @@ CandidateAnnotationPanel::CandidateAnnotationPanel(ws::WorkspaceService& song, Q
     note_->setAccessibleName(tr("Your note about this candidate"));
     note_->setTabChangesFocus(true);
     form->addRow(tr("&Note"), note_);
-    favorite_ = new QCheckBox(tr("&Favourite"), this);
+    favorite_ = new QCheckBox(tr("Fav&ourite"), this);
     favorite_->setObjectName("candidateAnnotationFavorite");
     favorite_->setAccessibleName(tr("Mark this candidate as a favourite"));
     form->addRow(QString(), favorite_);
     tags_ = new QLineEdit(this);
     tags_->setObjectName("candidateAnnotationTags");
     tags_->setAccessibleName(tr("Tags, separated by commas"));
-    form->addRow(tr("&Tags"), tags_);
+    form->addRow(tr("T&ags"), tags_);
     root->addLayout(form);
     auto* buttons = new QHBoxLayout();
     save_ = new QPushButton(tr("&Save annotation"), this);
@@ -68,7 +68,7 @@ CandidateAnnotationPanel::CandidateAnnotationPanel(ws::WorkspaceService& song, Q
     tagFilter_->setObjectName("candidateAnnotationTagFilter");
     tagFilter_->setAccessibleName(tr("Show only candidates with this tag"));
     tagFilter_->setPlaceholderText(tr("Filter by tag"));
-    favoritesOnly_ = new QCheckBox(tr("Fa&vourites only"), this);
+    favoritesOnly_ = new QCheckBox(tr("Favourites onl&y"), this);
     favoritesOnly_->setObjectName("candidateAnnotationFavoritesOnly");
     favoritesOnly_->setAccessibleName(tr("Show only favourite candidates"));
     filters->addWidget(tagFilter_, 1);
