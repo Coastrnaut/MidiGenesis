@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "fe57f77c19556368ce01817ff12fda3e06e83a04",
+  "revision": "c3ea15399fb6d9df089421a356d8004a181b1624",
   "result": "incomplete",
   "plan_count": 610,
   "ledger_count": 610,
@@ -63,7 +63,7 @@
   "evidence": {
     "passed": 603,
     "checks_verified": 4284,
-    "logs_verified": 370,
+    "logs_verified": 377,
     "real_passes": 14,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -481,8 +481,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29)"
   },
   "history": {
-    "revision": "fe57f77c19556368ce01817ff12fda3e06e83a04",
-    "commits": 938,
+    "revision": "c3ea15399fb6d9df089421a356d8004a181b1624",
+    "commits": 939,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -549,7 +549,7 @@
         "pass": 165
       },
       "passed": 165,
-      "source_revisions": 16
+      "source_revisions": 17
     },
     {
       "round": 3,
@@ -559,7 +559,7 @@
         "pass": 280
       },
       "passed": 280,
-      "source_revisions": 15
+      "source_revisions": 16
     },
     {
       "round": 4,

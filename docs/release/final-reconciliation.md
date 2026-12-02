@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `fe57f77c19`.
+**Result: incomplete** at revision `c3ea15399f`.
 
 ## Release hold
 
@@ -26,8 +26,8 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 | Round | IDs | Plan | Passed | States | Distinct source revisions |
 |---|---|---|---:|---|---:|
 | 1 | MG-001..MG-136 | `docs/archive/autocreator-round1.md` | 134 | blocked 2, pass 134 | 19 |
-| 2 | MG-137..MG-301 | `docs/archive/autocreator-round2.md` | 165 | pass 165 | 16 |
-| 3 | MG-302..MG-581 | `docs/archive/autocreator-round3.md` | 280 | pass 280 | 15 |
+| 2 | MG-137..MG-301 | `docs/archive/autocreator-round2.md` | 165 | pass 165 | 17 |
+| 3 | MG-302..MG-581 | `docs/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
 | 4 | MG-582..MG-610 | `autocreator.md` | 24 | pass 24, pending 5 | 2 |
 
 ## Evidence index and owner review
@@ -65,7 +65,7 @@ Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas:
 
 ## Evidence
 
-Passed features verified: 603; checks verified: 4284; distinct logs hashed: 370; real-validation passes with real evidence: 14.
+Passed features verified: 603; checks verified: 4284; distinct logs hashed: 377; real-validation passes with real evidence: 14.
 
 Round-1 passes whose recorded source revision predates the current history root: 130 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -134,7 +134,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `fe57f77c19`; commits: 938; attribution findings: 0; forbidden-wording findings: 0.
+Revision `c3ea15399f`; commits: 939; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
