@@ -435,11 +435,20 @@ int checkRebuild() {
             tr.notes[3].motifId = "m1";
             touched = 0;
         }
+        if (round == 33 || round == 34) {  // notes exchanged between two tracks: same counts, ids moved across tracks
+            std::swap(next.tracks[0].notes[1], next.tracks[1].notes[2]);
+            touched = 2;
+        }
+        if (round == 35) {  // two notes of one track exchange their ids (same id set, other positions)
+            auto& v = next.tracks[2].notes;
+            std::swap(v[4].id, v[9].id);
+        }
         auto fresh = Scene::build(next);
         auto inc = Scene::rebuild(next, shown);
         CHECK(fresh.ok() && inc.ok());
         CHECK(sameScene(fresh.value(), inc.value()));
-        if (touched) CHECK(inc->reusedTracks() >= next.tracks.size() - 1);  // only the edited track can be rebuilt
+        const std::size_t edited = (round == 33 || round == 34) ? 3 : round == 35 ? 2 : 1;  // the switch edit + the extra edit
+        if (touched) CHECK(inc->reusedTracks() >= next.tracks.size() - edited);  // only edited tracks are rebuilt
         else CHECK(inc->reusedTracks() == next.tracks.size());
         c = next;
         shown = std::move(inc).take();

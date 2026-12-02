@@ -107,6 +107,7 @@ public:
 
 private:
     static Result<Scene> assemble(const Composition& song, const Scene* previous, std::size_t maxNotes);
+    bool adoptIdentity(const Scene& previous, std::size_t cap, const std::vector<char>& reusedTrack);
     std::vector<TrackItems> tracks_;
     struct NoteLoc {
         std::uint32_t track = 0, index = 0;
