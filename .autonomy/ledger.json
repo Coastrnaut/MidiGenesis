@@ -29312,10 +29312,16 @@
       "divergence": "Developed in a parallel agent worktree (MG-169/MG-172: key-file amendment); recorded from one clean batch gate on main.",
       "notes": [],
       "real_validation": {
-        "state": "pending",
+        "state": "pass",
         "scope": "real model and human comparison",
-        "evidence": [],
-        "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
+        "evidence": [
+          {
+            "kind": "real-model",
+            "path": ".autonomy/evidence/MG-286/real-notes.md",
+            "sha256": "033f65f2d937953868a5304d242d542cd455aeff95afec9bc4b19e3e8c135e3a"
+          }
+        ],
+        "note": "Real-model arms implemented (matched system prompt, user text, max_tokens 8192, 2 repairs); Claude-matched subset 30 prompts x seed 2026 + seed 7 P001-P025: Claude direct/tools/A4 (334 requests, 13.016352 USD), Qwen local-llm/local-llm-tools at a 66048-token context (398 requests); exploratory subset, no quality claim"
       },
       "next_action": "run Spec Kit workflow and implement"
     },
@@ -38183,16 +38189,16 @@
       "divergence": null,
       "notes": [],
       "real_validation": {
-        "state": "pending",
+        "state": "pass",
         "scope": "approved real Claude/Qwen full-song run",
         "evidence": [
           {
             "kind": "real-model",
             "path": ".autonomy/evidence/MG-375/real-notes.md",
-            "sha256": "af369df22c23ee047078b81fa37000688a415b19ef72db9055bb4ecd568c8219"
+            "sha256": "7533b9ee8401e1585851505369e13ce486d23e93550072352a5eb5536debd683"
           }
         ],
-        "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md"
+        "note": "Full 140-window plan-only vs tool-use: Claude Opus 5.5 effort low (0 tool calls; 14.768592 USD), Claude effort medium with 10 curated read/analyze tools and the draft-check instruction (520 tool calls, all 140 windows merged in both variants; 32.479964 USD), Qwen qwen3.8-27b at a 66048-token context (391 tool calls) plus an 8192-token-context plan_only record; measured only, no quality claim; cumulative Claude 61.711733 of 79.231769 USD"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -61182,35 +61188,9 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
-    },
-    {
-      "id": "MG-611",
-      "name": "Role tool sets and tool-use prompting",
-      "phase": "Owner amendment 2026-12-02",
-      "predecessors": [
-        "MG-594"
-      ],
-      "slug": "mg-611-role-tool-sets-and-tool-use-prompting",
-      "spec_path": "specs/611-mg-611-role-tool-sets-and-tool-use-prompting",
-      "scope": "Group the 20 role profiles by kind and give each provider role the tools it needs (generation roles: propose-form generation tools; analysis roles: evaluation tools; every provider role: a draft check), run role tasks of tool-capable providers through the durable tool loop with tools on by default and switchable in the Roles panel, and rewrite role prompts so models inspect the song, propose through tools and check their draft",
-      "acceptance": "Every provider role has an admissible set of at most 20 strict tools matching its kind; tool-capable providers run role tasks through the tool loop with per-turn budget, consent and audit; proposals stay approvable candidates; mock-only tests, no paid requests",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
-      "blocker": null,
-      "divergence": null,
-      "notes": [],
-      "real_validation": {
-        "state": "not_applicable"
-      },
-      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-02T18:49:07+00:00",
+  "updated_utc": "2026-12-02T18:48:57+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
