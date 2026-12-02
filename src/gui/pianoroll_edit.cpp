@@ -109,7 +109,8 @@ QString LayeredRollEditor::scopeDescription() const {
 void LayeredRollEditor::refresh() {
     const Composition& song = doc_->comp();
     (void)layers_.reconcile(song);  // keeps settings of known IDs; a duplicate-ID song leaves the model unchanged
-    auto built = Scene::build(song);
+    // MG-551 follow-up: tracks the edit did not touch are taken over from the shown scene (exact comparison).
+    auto built = scene_ ? Scene::rebuild(song, *scene_) : Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
     view_->setSong(&song);  // MG-422: read-only access for copy and paste placement

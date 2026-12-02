@@ -168,7 +168,7 @@ public:
     const mg::roll::ProposalDiff* proposalPreview() const { return proposal_ ? &*proposal_ : nullptr; }
     QStringList proposalLines() const { return proposalLines_; }
     QString proposalNotice() const { return proposalNotice_; }
-    std::uint64_t sceneFingerprint() const { return sceneFingerprint_; }
+    std::uint64_t sceneFingerprint() const;  // MG-551 follow-up: computed on first use after a song change
     // MG-428 playhead, follow, loop band and seek (view state; the MG-512 transport owns position and loop, see
     // RollTransportBridge). setPlayhead is display-only at any rate: it may page the view (follow) and repaints, and
     // never touches the gesture, the edit sink or the song. A manual horizontal scroll/zoom/page/fit while playing
@@ -282,7 +282,7 @@ private:
     std::optional<mg::roll::ProposalDiff> proposal_;  // MG-427
     QStringList proposalLines_;
     QString proposalNotice_;
-    std::uint64_t sceneFingerprint_ = 0;
+    mutable std::optional<std::uint64_t> sceneFingerprint_;  // MG-551 follow-up: lazy (a full pass over every note)
     mutable mg::roll::GridCache gridCache_;  // MG-430: bounded cache of background rows and grid lines
     mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
     mg::roll::BackendDecision decision_;

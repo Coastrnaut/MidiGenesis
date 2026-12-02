@@ -67,6 +67,8 @@ private:
     Tick maxDuration_ = 0;
 };
 
+inline constexpr std::uint32_t kSkippedNote = 0xFFFFFFFFu;  // MG-551 follow-up: sourceOrder entry of a skipped note
+
 struct TrackItems {
     StableId trackId = 0;
     bool trackLocked = false;
@@ -74,6 +76,12 @@ struct TrackItems {
     TrackRole role = TrackRole::Other;  // MG-426: copied from Track::role (channel-mismatch notice only)
     std::vector<NoteItem> items;  // sorted by (start, pitch, noteId): also the draw order (later = on top)
     IntervalIndex index;
+    // MG-551 follow-up (incremental scene): for each note of the source track, in song order, its index in `items`
+    // (kSkippedNote when it was skipped), plus this track's skipped count and latest end. Scene::rebuild compares a
+    // track of the new song with these exactly and reuses the whole entry when nothing it was built from changed.
+    std::vector<std::uint32_t> sourceOrder;
+    std::size_t skipped = 0;
+    Tick endTick = 0;
     void query(TickRange r, PitchRange p, std::vector<std::uint32_t>& out, std::size_t* examined = nullptr) const {
         index.query(items, r, p, out, examined);
     }
@@ -84,6 +92,11 @@ public:
     // Errors: pianoroll.duplicate_track_id, pianoroll.duplicate_note_id, pianoroll.too_many_notes.
     // Notes with duration <= 0, pitch outside 0..127, start < 0 or end > kMaxTick are skipped and counted in rejected().
     static Result<Scene> build(const Composition& song, std::size_t maxNotes = kMaxSceneNotes);
+    // MG-551 follow-up (1M-note edits): the same scene as build(song, maxNotes), reusing every track of `previous` whose
+    // source (track id, lock, channel, role and every note field the scene keeps, in song order) is exactly unchanged;
+    // only the other tracks are sorted and indexed again. Same errors as build().
+    static Result<Scene> rebuild(const Composition& song, const Scene& previous, std::size_t maxNotes = kMaxSceneNotes);
+    std::size_t reusedTracks() const { return reused_; }  // tracks taken over from `previous` by the last rebuild
 
     const std::vector<TrackItems>& tracks() const { return tracks_; }  // song order
     const TrackItems* track(StableId trackId) const;     // MG-430: O(1) expected
@@ -93,14 +106,24 @@ public:
     Tick endTick() const { return endTick_; }
 
 private:
+    static Result<Scene> assemble(const Composition& song, const Scene* previous, std::size_t maxNotes);
     std::vector<TrackItems> tracks_;
     struct NoteLoc {
         std::uint32_t track = 0, index = 0;
     };
-    std::unordered_map<StableId, NoteLoc> noteIndex_;        // MG-430
+    // MG-551 follow-up: note identity as an open-addressing table (one allocation; built in a fraction of the time of a
+    // node-based map for a million notes). Key 0 marks an empty slot; a note id 0 is kept aside.
+    struct NoteSlot {
+        StableId id = 0;
+        NoteLoc loc;
+    };
+    std::vector<NoteSlot> noteSlots_;
+    bool hasZeroId_ = false;
+    NoteLoc zeroLoc_;
     std::unordered_map<StableId, std::uint32_t> trackIndex_;  // MG-430
     std::size_t noteCount_ = 0;
     std::size_t rejected_ = 0;
+    std::size_t reused_ = 0;
     Tick endTick_ = 0;
 };
 
