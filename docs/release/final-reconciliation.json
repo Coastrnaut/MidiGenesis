@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "08d92cff7125a312170fdd079cb8a6e0d04b81c3",
+  "revision": "0b7081f30447b33b9724164a8459b8004162ae9c",
   "result": "incomplete",
   "plan_count": 610,
   "ledger_count": 610,
@@ -9,12 +9,12 @@
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 14
+    "round4": 24
   },
   "states": {
     "blocked": 2,
-    "pass": 593,
-    "pending": 15
+    "pass": 603,
+    "pending": 5
   },
   "not_passed": [
     {
@@ -28,66 +28,6 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
-    },
-    {
-      "id": "MG-596",
-      "name": "Main window layout redesign",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-597",
-      "name": "Panels tab",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-598",
-      "name": "Command palette",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-599",
-      "name": "Panel help and empty states",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-600",
-      "name": "Review hub",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-601",
-      "name": "Settings consolidation",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-602",
-      "name": "Simple and professional levels",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-603",
-      "name": "First-run guided tour",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-604",
-      "name": "AI-first user guide",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-605",
-      "name": "Panel reference",
-      "state": "pending",
-      "spec_dir": false
     },
     {
       "id": "MG-606",
@@ -121,9 +61,9 @@
     }
   ],
   "evidence": {
-    "passed": 593,
-    "checks_verified": 4214,
-    "logs_verified": 362,
+    "passed": 603,
+    "checks_verified": 4284,
+    "logs_verified": 369,
     "real_passes": 12,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -539,24 +479,14 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29)"
   },
   "history": {
-    "revision": "08d92cff7125a312170fdd079cb8a6e0d04b81c3",
-    "commits": 889,
+    "revision": "0b7081f30447b33b9724164a8459b8004162ae9c",
+    "commits": 922,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-596 (Main window layout redesign); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-597 (Panels tab); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-598 (Command palette); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-599 (Panel help and empty states); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-600 (Review hub); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-601 (Settings consolidation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-602 (Simple and professional levels); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-603 (First-run guided tour); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-604 (AI-first user guide); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-605 (Panel reference); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-606 (Round 4 scripted journeys); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-608 (Round 4 accessibility gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -636,11 +566,11 @@
       "ids": "MG-582..MG-610",
       "plan": "autocreator.md",
       "states": {
-        "pass": 14,
-        "pending": 15
+        "pass": 24,
+        "pending": 5
       },
-      "passed": 14,
-      "source_revisions": 1
+      "passed": 24,
+      "source_revisions": 2
     }
   ],
   "evidence_index": {
