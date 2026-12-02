@@ -1115,6 +1115,16 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `startOpenRecent` | control | Start screen (MG-586) | Global | Both | Start screen > Open | 2 | Opens the selected recent song |
 | `startDontShow` | control | Start screen (MG-586) | Global | Both | Start screen > Don't show this again (Alt+D) | 1 | Per-user; File > Start screen... still opens it |
 | `startClose` | control | Start screen (MG-586) | Global | Both | Start screen > Close, or Escape | 1 | Closes without choosing anything |
+| `startTour` | control | Start screen (MG-603) | Global | Both | Start screen > Start a short tour (Alt+T); shown once, while the tour was never answered | 1 | MG-603: closes the start screen without recording a choice and opens the guided tour; closing the screen otherwise records "declined" |
+| `actionGuidedTour` | action | Help > Guided tour... (Studio 2.0 shell) | Global | Both | Help menu > Guided tour... (Alt+H, G) | 1 | MG-603: starts the describe-only tour at step 1 in any state |
+| `guidedTour` | control | Guided tour window (MG-603) | Global | Both | Help menu > Guided tour..., or Start screen > Start a short tour | 1 | Non-modal; describes seven places and changes nothing; Escape skips |
+| `guidedTourPosition` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | "Step N of 7" in words |
+| `guidedTourTitle` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | The place the step describes |
+| `guidedTourText` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | What the place is for |
+| `guidedTourKeys` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | The key or command that reaches the place |
+| `guidedTourBack` | control | Guided tour (MG-603) | Global | Both | Guided tour > Back (Alt+B) | 1 | Disabled on step 1 |
+| `guidedTourNext` | control | Guided tour (MG-603) | Global | Both | Guided tour > Next (Alt+X, Enter), Finish on step 7 (Alt+I) | 1 | Default button; Finish records "completed" |
+| `guidedTourSkip` | control | Guided tour (MG-603) | Global | Both | Guided tour > Skip tour (Alt+S), or Escape | 1 | Records "skipped"; never offered again by itself |
 | `startConnectionState` | control | Start screen (MG-586) | Global | Both | Start screen | 0 | Connection state in words (not connected, connecting, connected, offline) |
 | `startAnnouncement` | control | Start screen (MG-586) | Global | Both | Start screen after a failed or unavailable connection | 0 | The announced offline fallback with its reason and how to retry |
 | `dockCompare` | dock | Studio 2.0 shell, right (Review page, professional level) | Analyze | Both | Review page at the professional level, or View menu > Compare candidates | 1 | Hosts `compareDock`; MG-596 placed on Review |

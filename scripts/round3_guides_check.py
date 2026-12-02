@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Round 3 user guide checker (MG-572 workspace format, MG-573 quickstart, MG-574 professional guide).
+"""Round 3 user guide checker (MG-572 workspace format, MG-573 quickstart, MG-574 professional guide) and the Round 4
+AI-first quickstart (MG-604, same file as MG-573 with two more sections).
 
 Standard library only; run with `python -I`. No network access, no key files read.
 
-  python -I scripts/round3_guides_check.py --feature MG-572|MG-573|MG-574 [--root DIR]
+  python -I scripts/round3_guides_check.py --feature MG-572|MG-573|MG-574|MG-604 [--root DIR]
                                            [--ctest EXE --build-dir DIR [--config C] | --tests-file FILE]
 
 Facts verified (sections depend on the feature, see GUIDES):
@@ -22,6 +23,12 @@ Facts verified (sections depend on the feature, see GUIDES):
   shots    every image is an existing PNG captured natively (file name native-*.png under .autonomy/evidence/MG-302/ or
            docs/round3/ux/screenshots/); "Screenshot pending" placeholders are counted and reported.
   links    relative links and #anchors resolve.
+  flow     (MG-604) the eleven AI-first steps as `### Step N: <name>` headings, N = 1..11 in order, each once, each
+           name containing its keyword (open, compose with ai, accept, connect, brief, plan, generate, approve, edit,
+           review, export); plus an `## Offline` section that cites a registered test, and the consent and billing
+           sentences ("nothing connects ... until you ... agree", "billed to your"), each reported as CONSENT when missing.
+  obsolete (MG-604) no bold menu path equals or starts with a retired catalogue menu (docs/round4/ux/ia-catalogue.json,
+           home "retire", kind "menu") or a listed obsolete first-run path (OBSOLETE_PATHS, with the reason).
 
 Output: `<CLASS> <file>:<line> <detail>` per defect, then one summary line
 `round3 guide MG-XXX: OK (...)` or `round3 guide MG-XXX: N defects (...)`.
@@ -40,6 +47,15 @@ GUIDES = {
     "MG-572": ("docs/guides/workspace-format.md", ["schema", "menus", "keys", "tests", "links"]),
     "MG-573": ("docs/guides/quickstart.md", ["menus", "keys", "tests", "shots", "links"]),
     "MG-574": ("docs/guides/professional.md", ["menus", "keys", "tests", "trace", "links"]),
+    "MG-604": ("docs/guides/quickstart.md", ["menus", "keys", "tests", "trace", "shots", "links", "flow", "obsolete"]),
+}
+CATALOGUE = "docs/round4/ux/ia-catalogue.json"
+FLOW_STEPS = ["open", "compose with ai", "accept", "connect", "brief", "plan", "generate", "approve", "edit", "review",
+              "export"]
+STEP_RE = re.compile(r"^### Step (\d+): (.+)$")
+# Paths that still exist as commands but are no longer how the AI-first flow is done (MG-604).
+OBSOLETE_PATHS = {
+    "View > Composer workbench": "Round 3 first-run step; proposals are reviewed in the AI composer Approvals tab (MG-592)",
 }
 SCHEMA_DIR = "src/workspace/schema"
 KEYBOARD = "docs/round3/ux/keyboard.md"
@@ -68,7 +84,7 @@ class GuideChecker:
         self.test_source = test_source
         self.defects = []
         self.stats = {"migrations": 0, "menus": 0, "keys": 0, "tests": 0, "workflows": 0, "shots": 0, "pending": 0,
-                      "links": 0}
+                      "links": 0, "steps": 0}
         self.text = (root / self.rel).read_text(encoding="utf-8").replace("\r\n", "\n")
         self.lines = self.text.split("\n")
         self.prose = list(self._prose_lines())
@@ -307,6 +323,71 @@ class GuideChecker:
                 if anchor and p.suffix == ".md" and anchor not in self.anchors(p):
                     self.defect("LINK", n, f"missing anchor: {target}")
 
+    # ---------- flow and obsolete (MG-604) ----------
+    def check_flow(self):
+        seen = []
+        for n, line in self.prose:
+            m = STEP_RE.match(line)
+            if m:
+                seen.append((n, int(m.group(1)), m.group(2).strip()))
+        numbers = [num for _, num, _ in seen]
+        for i, (n, num, name) in enumerate(seen):
+            want = i + 1
+            if num != want:
+                self.defect("FLOW", n, f"step {num} found where step {want} belongs (steps 1..{len(FLOW_STEPS)} in order)")
+                continue
+            if num > len(FLOW_STEPS):
+                self.defect("FLOW", n, f"step {num} is beyond the {len(FLOW_STEPS)} AI-first steps")
+                continue
+            self.stats["steps"] += 1
+            if FLOW_STEPS[num - 1] not in name.lower():
+                self.defect("FLOW", n, f"step {num} must be about '{FLOW_STEPS[num - 1]}': {name}")
+        for want in range(1, len(FLOW_STEPS) + 1):
+            if want not in numbers:
+                self.defect("FLOW", 0, f"missing ### Step {want}: ({FLOW_STEPS[want - 1]})")
+        # The offline path stays visible (owner decision; MG-604 FR-006).
+        offline, cur = None, None
+        for n, line in self.prose:
+            if line.startswith("## "):
+                cur = (n, []) if line[3:].strip().lower().startswith("offline") else None
+                if cur:
+                    offline = cur
+            elif cur is not None:
+                cur[1].append((n, line))
+        if offline is None:
+            self.defect("FLOW", 0, "missing the '## Offline' section (Compose offline and the announced fallback)")
+        elif not any(name in self.registered for _, name in self.cited_tests(offline[1])):
+            self.defect("FLOW", offline[0], "the offline section cites no registered test")
+        flat = " ".join(line for _, line in self.prose).lower()
+        flat = re.sub(r"\s+", " ", flat)
+        if not re.search(r"nothing connects[^.]*until you[^.]*agree", flat):
+            self.defect("CONSENT", 0, "missing the sentence that nothing connects until you choose AI and agree")
+        if "billed to your" not in flat:
+            self.defect("CONSENT", 0, "missing the sentence that Claude use is billed to your own key")
+
+    def obsolete_paths(self):
+        out = dict((self.norm(k), v) for k, v in OBSOLETE_PATHS.items())
+        try:
+            cat = json.loads((self.root / CATALOGUE).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            self.defect("OBSOLETE", 0, f"cannot read {CATALOGUE}: {e}")
+            return out
+        for it in cat.get("items", []):
+            home = it.get("home") or {}
+            if home.get("type") == "retire" and it.get("kind") == "menu" and str(it.get("id", "")).startswith("menu:"):
+                path = self.norm(it["id"][5:].replace("/", " > "))
+                out[path] = f"retired ({home.get('reason', 'see the IA catalogue')})"
+        return out
+
+    def check_obsolete(self):
+        obsolete = self.obsolete_paths()
+        for n, line in self.prose:
+            for m in BOLD_RE.finditer(CODESPAN_RE.sub("", line)):
+                path = self.norm(m.group(1))
+                for o, why in obsolete.items():
+                    if path == o or path.startswith(o + " > "):
+                        self.defect("OBSOLETE", n, f"{m.group(1)}: {why}")
+
     def run(self):
         for s in self.sections:
             if s == "menus":
@@ -370,7 +451,7 @@ def main() -> int:
     st = c.stats
     detail = (f"{st['migrations']} migrations, {st['menus']} menu paths, {st['keys']} keys, {st['tests']} cited tests "
               f"({source}), {st['workflows']} workflows, {st['shots']} screenshots, {st['pending']} pending, "
-              f"{st['links']} links")
+              f"{st['links']} links" + (f", {st['steps']} flow steps" if "flow" in c.sections else ""))
     if defects:
         print(f"round3 guide {a.feature}: {len(defects)} defects ({detail})")
         return 1
