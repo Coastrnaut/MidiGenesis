@@ -1,0 +1,15 @@
+﻿Red phase (test-first), compile step: the new tests reference APIs that do not exist before the fix (worktree, Release, before src changes).
+
+tests\gui\test_shortcut_help.cpp(206,5): error C2039: 'returnFocusWidget': is not a member of 'mg::gui::KeyboardReferenceDialog'
+tests\gui\test_composer_workbench.cpp(424,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(425,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(426,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(427,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(430,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(431,5): error C2039: 'rejectSelected': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(438,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_composer_workbench.cpp(441,5): error C2039: 'rejectSelected': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_studio.cpp(249,48): error C2039: 'activeTrackChanged': is not a member of 'mg::gui::PianoRollWidget'
+tests\gui\test_studio.cpp(249,48): error C2065: 'activeTrackChanged': undeclared identifier
+tests\gui\test_workbench_workspace.cpp(113,5): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'
+tests\gui\test_workbench_workspace.cpp(114,7): error C2039: 'rejectButton': is not a member of 'mg::gui::ComposerWorkbench'

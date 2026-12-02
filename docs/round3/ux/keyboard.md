@@ -19,7 +19,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
   field), then Tab to Listen, Open in Edit or Save song, or press Ctrl+S. Listening is optional: if playback does not
   start the page says so and offers Open in Edit. The page shows these keys as text, built from this map. Ctrl+Enter
   belongs to the description field only and is not a window command.
-- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
+- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll and the classic roll, press Alt+Down or Alt+Up.
 
 ## Bindings
 
@@ -190,11 +190,22 @@ note cursor, the selection count, the active track and how many notes are in vie
 is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
 CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
 
+## Classic piano roll (MG-568 follow-up)
+
+The classic single-track roll (`pianoRoll`, classic window and the Studio 2.0 "Single-track roll" tab) uses the same
+keys as the layered roll for these rows of the table above: move the note cursor (Ctrl+Right, Ctrl+Left; Ctrl+Up,
+Ctrl+Down within a chord; the cursor note is the selection), clear it (Esc), move pitch (Up, Down), move in time
+(Right, Left, one grid step), velocity (+ or =, -), delete (Delete, Backspace) and switch the active track (Alt+Down
+next, Alt+Up previous unlocked track, wrapping; the Tracks panel row follows). The other rows need the layered roll.
+CTest `test_studio` (classicRollKeyboardCursorAndTrackSwitch) and `test_keyboard_journey` (KJ-07, KJ-08).
+
 ## Keyboard reference in the studio (MG-538)
 
 Help > Keyboard reference (F1) opens a searchable list of every command above with its current key (your own keys
 included) and menu path, plus the piano-roll and focus keys. Keys are shown with the names Qt uses for the current
-language. Type words to filter; a line says how many rows are shown. Each command's tooltip also names its current key
+language. Type words to filter; a line says how many rows are shown. Down (or Page Down) in the search field moves
+to the first row shown; when the reference closes (Escape or Close), focus returns to the control that had it when F1
+was pressed. Each command's tooltip also names its current key
 and follows changes made in Tools > Keyboard shortcuts. CTest `test_shortcut_help`.
 
 ## Alerts without focus changes (MG-537)
