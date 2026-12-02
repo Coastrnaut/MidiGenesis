@@ -64,4 +64,4 @@ US1 + US2 (inbox and the 46-item reachability walk).
 
 ## Phase 10: Convergence
 
-- [ ] T021 Add the hub to the MG-596 Review page container and route Ctrl+5 to ReviewHub::showHistory() (buildReviewHub with adoptPages) per FR-008 (partial; blocked: MG-596 is not in main at the end of this branch; the seam is documented in quickstart.md)
+- [x] T021 Add the hub to the MG-596 Review page container and route Ctrl+5 to ReviewHub::showHistory() (buildReviewHub with adoptPages) per FR-008 (partial; blocked: MG-596 is not in main at the end of this branch; the seam is documented in quickstart.md)
