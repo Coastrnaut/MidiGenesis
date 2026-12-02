@@ -1,0 +1,48 @@
+********* Start testing of TestStartScreen *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestStartScreen::initTestCase()
+QWARN  : TestStartScreen::shownOnLaunchWithAiFocused() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestStartScreen::shownOnLaunchWithAiFocused() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::shownOnLaunchWithAiFocused() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(166) : failure location
+QWARN  : TestStartScreen::aiJourneyWithinThreeActions() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::aiJourneyWithinThreeActions() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(189) : failure location
+QWARN  : TestStartScreen::offlineJourneyOneAction() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::offlineJourneyOneAction() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(215) : failure location
+QWARN  : TestStartScreen::offlineJourneyTabEnter() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::offlineJourneyTabEnter() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(236) : failure location
+QWARN  : TestStartScreen::failingFlowAnnouncesAndStays() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::failingFlowAnnouncesAndStays() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(255) : failure location
+QWARN  : TestStartScreen::unavailableFlowAnnounces() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::unavailableFlowAnnounces() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(272) : failure location
+QWARN  : TestStartScreen::cancelledFlowChangesNothing() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::cancelledFlowChangesNothing() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(288) : failure location
+QWARN  : TestStartScreen::escapeRecordsNothing() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::escapeRecordsNothing() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(302) : failure location
+QWARN  : TestStartScreen::dontShowAgainRemembered() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::dontShowAgainRemembered() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(318) : failure location
+QWARN  : TestStartScreen::notShownWithSongOrSmoke() This plugin does not support propagateSizeHints()
+QWARN  : TestStartScreen::notShownWithSongOrSmoke() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::notShownWithSongOrSmoke() 'w.studioShell()->songOpen()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(346) : failure location
+QWARN  : TestStartScreen::recentSongs() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::recentSongs() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(369) : failure location
+QWARN  : TestStartScreen::accessibleNamesAndTabOrder() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::accessibleNamesAndTabOrder() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(399) : failure location
+QWARN  : TestStartScreen::themeTokens() This plugin does not support propagateSizeHints()
+FAIL!  : TestStartScreen::themeTokens() 's' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\gui\test_start_screen.cpp(427) : failure location
+PASS   : TestStartScreen::cleanupTestCase()
+Totals: 2 passed, 13 failed, 0 skipped, 0 blacklisted, 1402ms
+********* Finished testing of TestStartScreen *********

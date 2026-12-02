@@ -23,3 +23,14 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND WIN32)
         PASS_REGULAR_EXPRESSION "pre-acceptance: NO OUTBOUND CONNECTION")
 endif()
 
+# MG-586: start screen rules (show table, preferences, recent songs, choices, connection words, action journey).
+add_executable(shell_start_screen_check core_standalone/shell_start_screen_check.cpp)
+target_link_libraries(shell_start_screen_check PRIVATE mg_core)
+mg_apply_flags(shell_start_screen_check)
+add_test(NAME core.shell_start_screen COMMAND shell_start_screen_check)
+set_tests_properties(core.shell_start_screen PROPERTIES PASS_REGULAR_EXPRESSION "shell_start_screen_check: OK" TIMEOUT 300)
+
+# MG-586: the start screen dialog starts studio windows (offscreen); serial like the other studio suites.
+if(TEST test_start_screen)
+    set_tests_properties(test_start_screen PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

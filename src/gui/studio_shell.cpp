@@ -1,4 +1,9 @@
 #include "studio_shell.h"
+#include "ai_connection_flow.h"
+#include "online_offer_store.h"
+#include "start_screen.h"
+#include "midigenesis/shell/start_screen.h"
+#include <QPlainTextEdit>
 #include "role_views_host.h"
 #include "task_event_strip.h"
 #include "aux_window.h"
@@ -122,6 +127,9 @@ CommandSource triggerSource() {
 }  // namespace
 
 StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
+    // MG-585/586: the online-offer policy starts from the per-user stored choice (contact refused until accepted).
+    offer_ = std::make_unique<mg::ai::OnlineOfferPolicy>(loadOfferChoice(*settings()));
+    flow_ = makeUnavailableConnectionFlow();
     QWidget* legacy = w_->takeCentralWidget();  // the classic timeline + single-track roll split (kept, hosted in Edit)
     central_ = new QSplitter(Qt::Vertical, w_);
     central_->setObjectName(QStringLiteral("studioShell"));
@@ -160,6 +168,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     viewSave_->setInterval(1000);
     connect(viewSave_, &QTimer::timeout, this, [this] { (void)saveViewSession(); });
     connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
+        recordRecentSong();  // MG-586: the start screen's recent songs
         viewReady_ = false;
         if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
     });
@@ -920,6 +929,12 @@ void StudioShell::installMenus() {
                 break;
             }
         connect(newSong, &QAction::triggered, this, [this] { (void)openNewSongWizard(); });
+        // MG-586: File > Start screen... (also shown on launch when no song is open).
+        QAction* startScreenAction = shellAction(file, "actionStartScreen", tr("Sta&rt screen..."));
+        startScreenAction->setStatusTip(tr("Compose with AI (recommended), compose offline or open a recent song"));
+        file->removeAction(startScreenAction);
+        file->insertAction(newSong, startScreenAction);
+        connect(startScreenAction, &QAction::triggered, this, [this] { (void)openStartScreen(); });
     }
     // MG-481: View > Roles opens the Roles dock at one role view (literal names for the UX inventory).
     auto* roles = new QMenu(tr("&Roles"), view);
@@ -975,6 +990,65 @@ void StudioShell::followStoredSong() {
     QString why;
     if (w_->document() && !w_->document()->followCommittedHead(&why))
         w_->statusBar()->showMessage(tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
+}
+
+// ---- MG-586 start screen ----
+StartScreenDialog* StudioShell::startScreen() const { return start_.data(); }
+void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
+    flow_ = flow ? std::move(flow) : makeUnavailableConnectionFlow();
+}
+
+StartScreenDialog* StudioShell::openStartScreen() {
+    if (start_ && start_->isVisible()) {
+        start_->raise();
+        start_->activateWindow();
+        return start_.data();
+    }
+    if (start_) start_->deleteLater();  // a closed screen is rebuilt so the recent list and state are current
+    auto* d = new StartScreenDialog(w_, this);
+    start_ = d;
+    d->open();
+    return d;
+}
+
+bool StudioShell::songOpen() const {
+    const StudioDocument* doc = w_->document();
+    return doc && (doc->attached() || !doc->path().isEmpty());
+}
+
+StartScreenDialog* StudioShell::showStartScreenOnLaunch(bool smoke) {
+    auto s = settings();
+    const bool dontShow = shell::parseDontShow(s->value(QString::fromUtf8(shell::kStartDontShowKey.data(), int(shell::kStartDontShowKey.size()))).toString().toStdString());
+    if (!shell::shouldShowStartScreen({songOpen(), dontShow, smoke})) return nullptr;
+    return openStartScreen();
+}
+
+QStringList StudioShell::recentSongs() const {
+    auto s = settings();
+    const auto r = shell::RecentSongs::decode(s->value(QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size()))).toString().toStdString());
+    QStringList out;
+    for (const auto& e : r.entries()) out << QString::fromStdString(e.location);
+    return out;
+}
+
+void StudioShell::recordRecentSong() {
+    const StudioDocument* doc = w_->document();
+    if (!doc) return;
+    const QString loc = doc->attached() ? doc->workspaceFolder() : doc->path();
+    if (loc.isEmpty()) return;
+    auto s = settings();
+    const QString key = QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size()));
+    auto r = shell::RecentSongs::decode(s->value(key).toString().toStdString());
+    if (r.add(QDir::toNativeSeparators(loc).toStdString())) s->setValue(key, QString::fromStdString(r.encode()));
+}
+
+void StudioShell::enterComposing() {
+    (void)switchTo(Workspace::Compose);
+    // The start screen has just closed: bring the studio window back to the front and put the keyboard in the song
+    // description (the composing state).
+    w_->raise();
+    w_->activateWindow();
+    if (composePage_) composePage_->promptEdit()->setFocus(Qt::OtherFocusReason);
 }
 
 void StudioShell::restoreState() {

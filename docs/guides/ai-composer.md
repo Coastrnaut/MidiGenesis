@@ -10,6 +10,13 @@ are offered AI as the recommended way to compose and offline right next to it; n
 consent for a cloud provider is still recorded first, and the offline fallback is always announced with its reason. There
 is no automatic switch from one provider to another, and a request whose outcome is uncertain is never resent by itself.
 
+**Start screen (MG-586).** When the studio starts with no song open, a start screen offers **Compose with AI
+(recommended)**, **Compose offline** and **Open recent** (up to 8 songs), with the connection state in words. Compose with
+AI starts the AI connection flow; until a connection flow is installed it says that no AI provider is set up and keeps
+Compose offline one key away (Alt+O). Choosing offline is announced and remembered for you (`ai/onlineOffer/choice`);
+**Don't show this again** (`ui/startScreen/dontShowAgain`) skips the screen on later starts, and File > Start screen...
+brings it back. Escape closes it without choosing anything. Every choice works with the keyboard alone.
+
 For the full reference of every provider layer, see [provider operations](provider-operations.md). For what each
 provider says it keeps, see the [provider privacy notice](provider-privacy-notice.md).
 
