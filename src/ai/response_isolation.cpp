@@ -143,7 +143,10 @@ std::optional<ProviderFailure> isolateResponse(const StructuredRequest& req, con
         return deny("response.encoding", "the response contains invalid or hidden control characters; it was not used");
     if (injectionMarker(resp.text))
         return deny("response.injection", "the response contains instruction-override text; it was treated as untrusted and not used");
-    if (req.outputSchema) {
+    // MG-608 (found by the MG-606 tool-loop journey): a tool-use turn of a structured request carries tool calls, not the
+    // structured answer (its text, if any, is a preamble), so only a turn without tool calls must parse as the schema's
+    // JSON. Its text was already checked for encoding and injection above; its tool inputs are checked below.
+    if (req.outputSchema && resp.toolCalls.empty()) {
         StructuredOptions opts;
         opts.maxReplyBytes = l.maxTextBytes;
         opts.maxDepth = l.maxDepth + 1;
