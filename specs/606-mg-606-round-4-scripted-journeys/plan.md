@@ -17,7 +17,7 @@ known when it returns to the front. The report schema (`mg.task.success.v1`) and
 Release record with 3 runs is committed under `.autonomy/evidence/MG-606/` and checked by CTest
 `usability.round4_journeys_record` with required acceptance conditions; the counts-only smoke includes the new ids.
 `scripts/round4_journeys_report.py` renders `docs/round4/scripted-journeys.md` from the record and checks it is fresh
-(CTest `docs.round4_scripted_journeys` and its `_negative` self-test).
+(CTest `docs.round4_scripted_journeys` and `docs.round4_scripted_journeys_negative`, the script's own `--self-test`; both registered in tests/CMakeLists.txt beside the MG-605 docs checks).
 
 ## Technical Context
 
@@ -51,8 +51,8 @@ change); timed runs refuse to start while another benchmark/harness runs
 | `r4_fallback` | workspace | ... Connect with a failing MOCK model list -> announced -> Continue offline | one announcement, model list asked once, offline mode (`fallback_announced_once`) |
 | `r4_ai_song` | workspace | connect local MOCK (untimed) -> brief -> Ask AI for a plan -> Approve plan and generate -> approve one change | main unchanged before approval, new committed version after (`main_unchanged_until_approval`) |
 | `r4_tool_loop` | workspace | connect MOCK Claude (untimed) -> brief -> plan -> approve -> generation with tools | tools switch on by default, requests offered tools, a tool result followed, log says tool loop, proposals staged, main unchanged (`tool_loop_offered`) |
-| `r4_tabs` | workspace | Ctrl+Tab, open a panel in Panels, Ctrl+Tab back | song/revision/transport unchanged, panel back on its page |
-| `r4_review` | workspace | Ctrl+4 Review (Approvals), Ctrl+5 History, back with Ctrl+4 | sections reached, song unchanged |
+| `r4_tabs` | workspace | Ctrl+Tab, open a panel in Panels, Ctrl+Tab back | song/revision/transport unchanged, panel opened with its help header |
+| `r4_review` | workspace | Ctrl+4 Review (Approvals), Ctrl+5 History, back with Ctrl+4 | sections reached, revision unchanged |
 
 The untimed setup of the AI song and tool-loop journeys prepares the connection through the same production seams
 the timed connection journeys measure, so those two journeys measure only the song flow.
@@ -92,7 +92,6 @@ tests/tools/task_harness/harness.{h,cpp}       # keeping credential store option
 tests/tools/task_harness/main.cpp              # registerRound4Journeys
 tests/usability.cmake                          # sources, smoke ids, record test
 scripts/round4_journeys_report.py              # render/check docs/round4/scripted-journeys.md
-tests/scripts/test_round4_journeys_report.py   # negative self-test
 docs/round4/scripted-journeys.md               # generated, committed
 .autonomy/evidence/MG-606/                     # red/green logs, round4-journeys.json record
 ```

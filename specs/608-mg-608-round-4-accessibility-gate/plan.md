@@ -49,9 +49,9 @@ the Round 4 surface tests (`test_start_screen`, `test_connect_claude_dialog`, `t
 | ai_activity | AI activity view | empty | (panel) |
 | page_create / page_edit / page_arrange / page_review | Ctrl+1..Ctrl+4 | Simple level | (page) |
 | panels_tab | Ctrl+Tab, one anchor open | help header shown | (tab) |
-| command_palette | Ctrl+K | empty query | query field |
-| settings_window | Ctrl+, | first section | search field |
-| level_switch | level action / control in the window | Simple | (control) |
+| command_palette | Ctrl+K | empty query | query field (one-field popup: Escape exit rule) |
+| settings_window | Ctrl+, | first section | a control inside the window (MG-601 documents no default) |
+| level_switch | header `levelToggle` button | Simple | (control) |
 | guided_tour | Help > Guided tour | step 1 | Next |
 | composer_tools | composer Session tab | tools checkbox on | (panel) |
 | roles_cost_note | Roles panel settings view | cost note shown | (panel) |
