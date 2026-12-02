@@ -7,6 +7,8 @@
 #include <QPainter>
 #include <QSpinBox>
 #include <QWheelEvent>
+#include <algorithm>
+#include <vector>
 
 #include "midigenesis/pianoroll/naming.h"
 
@@ -83,7 +85,10 @@ void TimelineWidget::keyPressEvent(QKeyEvent* e) {
 PianoRollWidget::PianoRollWidget(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
     setObjectName("pianoRoll");
     setAccessibleName(tr("Piano roll"));
-    setAccessibleDescription(tr("Double-click to add a note, drag to move, drag the right edge to resize, Delete to remove, arrows to move, +/- for velocity."));
+    setAccessibleDescription(tr("Ctrl+Right or Ctrl+Left moves the note cursor (Ctrl+Up or Ctrl+Down within a chord), Alt+Down or Alt+Up "
+                                "switches the active track, arrows move the cursor note, +/- change its velocity, Delete removes it, "
+                                "Esc clears the cursor. With the pointer: double-click to add a note, drag to move, drag the right "
+                                "edge to resize."));
     setFocusPolicy(Qt::StrongFocus);
     setMinimumHeight(200);
     connect(doc_, &StudioDocument::changed, this, qOverload<>(&QWidget::update));
@@ -165,8 +170,91 @@ void PianoRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
     });
     if (newId) selected_ = newId;
 }
+namespace {
+// Notes of a track in note-cursor order: start ascending, then pitch descending, then id (MG-530 order).
+std::vector<const Note*> cursorOrder(const Composition& c, StableId track) {
+    std::vector<const Note*> v;
+    for (const auto& t : c.tracks)
+        if (t.id == track)
+            for (const auto& n : t.notes) v.push_back(&n);
+    std::sort(v.begin(), v.end(), [](const Note* a, const Note* b) {
+        if (a->start != b->start) return a->start < b->start;
+        if (a->pitch != b->pitch) return a->pitch > b->pitch;
+        return a->id < b->id;
+    });
+    return v;
+}
+}  // namespace
+
+bool PianoRollWidget::moveCursor(int step) {
+    const auto order = cursorOrder(doc_->comp(), track_);
+    if (order.empty()) return false;
+    int at = -1;
+    for (int i = 0; i < int(order.size()); ++i)
+        if (order[std::size_t(i)]->id == selected_) at = i;
+    const int next = at < 0 ? (step > 0 ? 0 : int(order.size()) - 1) : std::clamp(at + step, 0, int(order.size()) - 1);
+    selected_ = order[std::size_t(next)]->id;
+    update();
+    return true;
+}
+
+bool PianoRollWidget::moveCursorInChord(int step) {
+    const auto order = cursorOrder(doc_->comp(), track_);
+    const Note* cur = nullptr;
+    for (const Note* n : order)
+        if (n->id == selected_) cur = n;
+    if (!cur) return moveCursor(1);  // no cursor yet: start at the first note
+    const Note* best = nullptr;  // nearest pitch above (step > 0) or below at the same start
+    for (const Note* n : order) {
+        if (n->start != cur->start || n == cur) continue;
+        if (step > 0 && n->pitch > cur->pitch && (!best || n->pitch < best->pitch)) best = n;
+        if (step < 0 && n->pitch < cur->pitch && (!best || n->pitch > best->pitch)) best = n;
+    }
+    if (!best) return false;
+    selected_ = best->id;
+    update();
+    return true;
+}
+
+bool PianoRollWidget::switchActiveTrack(int step) {
+    const auto& tracks = doc_->comp().tracks;
+    const int n = int(tracks.size());
+    int at = -1;
+    for (int i = 0; i < n; ++i)
+        if (tracks[std::size_t(i)].id == track_) at = i;
+    for (int k = 1; k <= n; ++k) {
+        const int i = at < 0 ? (step > 0 ? k - 1 : n - k) : ((at + step * k) % n + n) % n;
+        const Track& t = tracks[std::size_t(i)];
+        if (t.locked || t.id == track_) continue;
+        setTrack(t.id);
+        emit activeTrackChanged(t.id);
+        return true;
+    }
+    return false;
+}
+
 void PianoRollWidget::keyPressEvent(QKeyEvent* e) {
-    if (!selected_) { QWidget::keyPressEvent(e); return; }
+    // MG-568 follow-up (KJ-F1/F2): note cursor and track switch keys first (they never edit the song).
+    const auto mods = e->modifiers() & ~Qt::KeypadModifier;
+    if (mods == Qt::ControlModifier) {
+        switch (e->key()) {
+            case Qt::Key_Right: moveCursor(1); return;
+            case Qt::Key_Left: moveCursor(-1); return;
+            case Qt::Key_Up: moveCursorInChord(1); return;
+            case Qt::Key_Down: moveCursorInChord(-1); return;
+            default: break;
+        }
+    }
+    if (mods == Qt::AltModifier && (e->key() == Qt::Key_Down || e->key() == Qt::Key_Up)) {
+        switchActiveTrack(e->key() == Qt::Key_Down ? 1 : -1);
+        return;
+    }
+    if (mods == Qt::NoModifier && e->key() == Qt::Key_Escape && selected_) {
+        selected_ = 0;
+        update();
+        return;
+    }
+    if (!selected_ || (mods != Qt::NoModifier && mods != Qt::ShiftModifier)) { QWidget::keyPressEvent(e); return; }
     StableId nid = selected_, tid = track_;
     Tick step = std::max<Tick>(1, snap_);
     switch (e->key()) {

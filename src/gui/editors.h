@@ -72,6 +72,16 @@ public:
     void select(StableId id) { selected_ = id; update(); }
     QString lastError() const { return lastError_; }
     QSize sizeHint() const override { return {900, 400}; }
+    // MG-568 follow-up (KJ-F1/F2): the MG-530 keyboard model of the layered roll. Ctrl+Right/Left move the note cursor
+    // through the active track's notes in time order (start, then pitch descending; stops at the ends), Ctrl+Up/Down
+    // within a chord (same start); the cursor note is the selection that the note keys act on; Esc clears it.
+    // Alt+Down/Alt+Up switch to the next/previous editable (unlocked) track in song order, wrapping.
+    bool moveCursor(int step);       // +1 / -1 in time order
+    bool moveCursorInChord(int step);  // +1 higher / -1 lower pitch at the same start
+    bool switchActiveTrack(int step);
+
+signals:
+    void activeTrackChanged(StableId id);  // a keyboard track switch (not emitted by setTrack)
 
 protected:
     void paintEvent(QPaintEvent*) override;

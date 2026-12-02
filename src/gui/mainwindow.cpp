@@ -434,6 +434,12 @@ void MainWindow::build() {
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
+    // MG-568 follow-up (KJ-F2): a track switched with Alt+Down/Alt+Up in the classic roll becomes the Tracks panel's row.
+    connect(roll_, &PianoRollWidget::activeTrackChanged, this, [this](StableId id) {
+        const auto& ts = doc_->comp().tracks;
+        for (int i = 0; i < int(ts.size()); ++i)
+            if (ts[std::size_t(i)].id == id) tracks_->setCurrentCell(i, TrackPanel::Name);
+    });
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
     applyMemoryBudget();  // MG-548
     {
