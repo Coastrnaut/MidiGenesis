@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-add0bf0face53f081/build/windows-msvc
+    Start 587: governance.final_reconcile_negative
+    Start 590: governance.release_readiness_negative
+    Start 593: governance.release_docs_negative
+    Start 588: governance.final_reconcile
+    Start 591: governance.release_readiness
+    Start 592: governance.release_docs
+1/7 Test #592: governance.release_docs ......................   Passed    0.22 sec
+    Start 589: governance.final_reconcile_round3_negative
+2/7 Test #591: governance.release_readiness .................   Passed    0.49 sec
+3/7 Test #593: governance.release_docs_negative .............   Passed    2.15 sec
+4/7 Test #588: governance.final_reconcile ...................   Passed    3.69 sec
+5/7 Test #590: governance.release_readiness_negative ........   Passed   10.36 sec
+6/7 Test #589: governance.final_reconcile_round3_negative ...   Passed   31.84 sec
+7/7 Test #587: governance.final_reconcile_negative ..........   Passed   43.52 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =  43.66 sec

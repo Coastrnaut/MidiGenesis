@@ -49,6 +49,10 @@ and rows 3–5 and 7 have open notice/source-offer/terms obligations even though
 - `opengl32sw.dll` and `D3Dcompiler_47.dll` are no longer deployed (`--no-opengl-sw`,
   `--no-system-d3d-compiler` in `cmake/MidiGenesisInstall.cmake`); rows 8 and 9 are now not-shipped.
 - Only the `qsqlite` SQL driver is deployed (the other five are excluded).
+- Round 3 note (MG-579, 2026-12-01): the studio now links Qt OpenGL and OpenGLWidgets when available (MG-429), so
+  row 8's remark that the studio "does not request OpenGL" no longer holds; `opengl32sw.dll` is still not deployed (the
+  accelerated surface uses the system OpenGL driver and falls back to software raster). Module list:
+  `docs/release/packaging.md`.
 - The package now ships, from the developer's own Qt installation, `share/midigenesis/licenses/`:
   `Qt-LICENSE-LGPL3-GPL3.txt` (LGPL-3.0 + GPL-3.0 texts), `FFmpeg-LGPL-2.1-or-later.txt`,
   `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page, covering zlib, PCRE2, FreeType,

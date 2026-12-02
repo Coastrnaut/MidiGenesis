@@ -1,0 +1,5 @@
+# MG-579 release_docs_check.py --self-test
+# command: python -I scripts/release_docs_check.py --self-test
+release docs selftest: all 21 defects detected
+
+exit code: 0

@@ -6176,6 +6176,44 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
 - Decision: MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.
 - Informs: MG-570
+
+### Round 3 release and packaging sources (MG-579)
+
+**S970** The Qt Company (2026). *Qt for Windows - Deployment*. Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/windows-deployment.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (The Windows Deployment Tool; Usage; Shared Libraries): windeployqt collects the Qt libraries, plugins and runtime dependencies of an executable by scanning it for its Qt dependencies; it copies the compiler runtime unless --no-compiler-runtime is given, and the page advises that end-user systems get the official Microsoft Visual C++ Redistributable rather than loose runtime DLLs from a developer machine.
+- Method: Official documentation.
+- Limitations / opposing findings: Does not list which plugins are selected or document --no-opengl-sw/--exclude-plugins (those come from windeployqt --help); describes the tool, not licensing.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.
+- Alternatives: Maintain the module list by hand (drifts, as the MG-299 list did after MG-429); inspect a staged package (needs a rebuild).
+- Test: scripts/release_docs_check.py --self-test (module missing, extra, wrong group, build gains a module); CTest governance.release_docs
+- Decision: MG-579: docs/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.
+- Informs: MG-579
+
+**S971** Microsoft (2026). *Redistribute Visual C++ Files*. Microsoft Learn (C++ documentation). No DOI; <https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (Install the redistributable packages; Install individual redistributable files): Distribution of the redistributable package, merge modules and individual runtime binaries is limited to licensed Visual Studio users; the redistributable package is recommended because it enables automatic updating of the libraries; installing the DLLs in the application-local folder is possible but not recommended for servicing reasons.
+- Method: Official documentation.
+- Limitations / opposing findings: General guidance; the binding permission list is the Visual Studio distributable-code page (S200); says nothing about this package's exact DLL set.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.
+- Alternatives: Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).
+- Test: scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/release/packaging.md section 4
+- Decision: MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.
+- Informs: MG-579
+
+**S972** Microsoft (2026). *Windows Sandbox*. Microsoft Learn (Windows security documentation). No DOI; <https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-overview>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (Overview; Windows edition and licensing requirements): Windows Sandbox is a disposable, hypervisor-isolated desktop: each launch is a fresh Windows, host-installed software is not available inside, everything is discarded on close, networking is on by default but can be disabled by a configuration file, and it needs Windows Pro, Enterprise or Education.
+- Method: Official documentation.
+- Limitations / opposing findings: Not available on Windows Home; one instance at a time; a sandbox shares the host's Windows build, so it is not a different-version or different-language test.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A pristine sandbox without developer tools is a cheap, manual clean-machine check of the ZIP that the owner can run when the Hyper-V script is not wanted.
+- Alternatives: Hyper-V VM through scripts/owner/hyperv-clean-vm.ps1 (stronger: no network adapter, power-cut step); dev-host clean PATH (not a clean machine).
+- Test: docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
+- Decision: MG-579: the packaging document lists Windows Sandbox (networking disabled) as a manual alternative clean-machine check, owner-pending, separate from automated evidence.
+- Informs: MG-579
 ### Round 3 candidate decision sources (MG-507..MG-511)
 
 **S900** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.).
