@@ -904,6 +904,7 @@ void MainWindow::buildMenus() {
     // MG-538: searchable keyboard reference from the live key map (F1, the Windows help key); non-modal.
     act(help, tr("&Keyboard reference"), "actionKeyboardReference", QKeySequence(Qt::Key_F1), [this] {
         if (!keyRef_) keyRef_ = new KeyboardReferenceDialog(keymap_, this);
+        keyRef_->setReturnFocusWidget(QApplication::focusWidget());  // MG-568 follow-up (KJ-F7): focus comes back on close
         keyRef_->refresh();
         keyRef_->show();
         keyRef_->raise();
