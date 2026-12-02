@@ -1,0 +1,20 @@
+frame_budget_bench: platform windows, Intel(R) Core(TM) i9-14900K, GL NVIDIA RTX A6000/PCIe/SSE2
+song160   scroll  raster      p95 runs 0.52 0.51 0.45 ms; median p95 0.51 ms; 16.7 ms met, 33 ms met
+song160   scroll  accelerated p95 runs 3.46 3.41 3.42 ms; median p95 3.42 ms; 16.7 ms met, 33 ms met
+song160   zoom    raster      p95 runs 2.48 2.36 2.48 ms; median p95 2.48 ms; 16.7 ms met, 33 ms met
+song160   zoom    accelerated p95 runs 35.36 35.87 35.45 ms; median p95 35.45 ms; 16.7 ms MISSED, 33 ms MISSED
+song160   overlay raster      p95 runs 1.00 1.20 1.10 ms; median p95 1.10 ms; 16.7 ms met, 33 ms met
+song160   overlay accelerated p95 runs 3.87 3.52 3.85 ms; median p95 3.85 ms; 16.7 ms met, 33 ms met
+notes100k scroll  raster      p95 runs 3.74 3.80 3.85 ms; median p95 3.80 ms; 16.7 ms met, 33 ms met
+notes100k scroll  accelerated p95 runs 88.38 35.97 35.52 ms; median p95 35.97 ms; 16.7 ms MISSED, 33 ms MISSED
+notes100k zoom    raster      p95 runs 32.53 32.55 32.51 ms; median p95 32.53 ms; 16.7 ms MISSED, 33 ms met
+notes100k zoom    accelerated p95 runs 504.08 503.55 504.99 ms; median p95 504.08 ms; 16.7 ms MISSED, 33 ms MISSED
+notes100k overlay raster      p95 runs 6.37 6.52 6.30 ms; median p95 6.37 ms; 16.7 ms met, 33 ms met
+notes100k overlay accelerated p95 runs 37.64 37.28 37.47 ms; median p95 37.47 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   scroll  raster      p95 runs 38.20 38.05 39.56 ms; median p95 38.20 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   scroll  accelerated p95 runs 339.48 339.92 339.75 ms; median p95 339.75 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   zoom    raster      p95 runs 403.47 376.88 386.59 ms; median p95 386.59 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   zoom    accelerated p95 runs 6073.56 6042.78 6019.95 ms; median p95 6042.78 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   overlay raster      p95 runs 64.00 86.07 50.75 ms; median p95 64.00 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   overlay accelerated p95 runs 366.66 358.81 357.87 ms; median p95 358.81 ms; 16.7 ms MISSED, 33 ms MISSED
+frame_budget_bench: report written (18 rows, load before 0.16 after 0.52)

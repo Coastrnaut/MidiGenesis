@@ -1,0 +1,64 @@
+toJson+dump                            373.7 ms
+score bytes 36909473
+Json::parse                            476.3 ms
+compositionFromJson                     92.4 ms
+contentHash                             93.7 ms
+validateEnvelope                       655.1 ms
+validateComposition                    471.7 ms
+encodeEnvelope                        1170.7 ms
+Composition copy                        12.8 ms
+Scene::build                           207.8 ms
+sameMusic                              857.0 ms
+attach new                              44.5 ms
+setComposition+flush                  4852.2 ms
+shutdown                                 1.8 ms
+attach existing (open)                4171.7 ms
+editor ctor                            207.6 ms
+editor refresh                         249.8 ms
+setActiveTrack                         231.2 ms
+render                                  35.1 ms
+render2                                 33.7 ms
+note 634102
+press                                    0.3 ms
+move                                     0.0 ms
+move2                                    0.0 ms
+render                                  65.0 ms
+RELEASE                                  0.0 ms
+render                                  65.9 ms
+wait store (event loop)                  0.0 ms
+flush                                    0.0 ms
+undo                                  2077.2 ms
+flush                                    0.0 ms
+press                                    0.0 ms
+move                                     0.0 ms
+move2                                    0.0 ms
+render                                   0.4 ms
+RELEASE                                  0.0 ms
+render                                   0.2 ms
+wait store (event loop)                  0.0 ms
+flush                                    0.0 ms
+undo                                     0.0 ms
+flush                                    0.0 ms
+press                                    0.0 ms
+move                                     0.0 ms
+move2                                    0.0 ms
+render                                   0.2 ms
+RELEASE                                  0.0 ms
+render                                   0.2 ms
+wait store (event loop)                  0.0 ms
+flush                                    0.0 ms
+undo                                     0.0 ms
+flush                                    0.0 ms
+render zoom 1/64                         0.4 ms
+  currentDrawList 1/64                   0.0 ms
+  render after 1/64                      0.4 ms
+render zoom 1/128                        0.3 ms
+  currentDrawList 1/128                  0.0 ms
+  render after 1/128                     0.2 ms
+render zoom 1/256                        0.4 ms
+  currentDrawList 1/256                  0.0 ms
+  render after 1/256                     0.3 ms
+render zoom 1/1024                       0.9 ms
+  currentDrawList 1/1024                 0.0 ms
+  render after 1/1024                    1.0 ms
+shutdown                                 1.7 ms

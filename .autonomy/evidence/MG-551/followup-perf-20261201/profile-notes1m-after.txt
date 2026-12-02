@@ -1,0 +1,80 @@
+toJson+dump                            366.3 ms
+score bytes 36909473
+Json::parse                            500.3 ms
+compositionFromJson                     94.1 ms
+contentHash                             95.9 ms
+validateEnvelope                       129.6 ms
+validateComposition                    178.8 ms
+encodeEnvelope                         601.0 ms
+Composition copy                        12.3 ms
+Scene::build                            64.7 ms
+sameMusic                              945.9 ms
+attach new                              48.7 ms
+setComposition+flush                  5537.1 ms
+shutdown                                 2.4 ms
+attach existing (open)                2635.8 ms
+editor ctor                             90.5 ms
+editor refresh                          31.3 ms
+setActiveTrack                          30.8 ms
+render                                  32.4 ms
+render2                                 35.3 ms
+currentDrawList 1/13                     4.6 ms
+  commands 96513 notes 50757 batches 19
+    paint all                              29.6 ms (96513 cmds)
+    paint fills alpha<255 no outline       14.9 ms (45689 cmds)
+    paint fills opaque no outline           0.6 ms (5101 cmds)
+    paint outlines                         14.8 ms (45689 cmds)
+    paint lines+texts                       0.1 ms (34 cmds)
+note 643358
+press                                    0.1 ms
+move                                     0.0 ms
+move2                                    0.0 ms
+render                                  34.3 ms
+dragging 1
+RELEASE                                117.8 ms
+changed 1
+render                                  47.3 ms
+wait store (event loop)              12086.0 ms
+flush                                    0.0 ms
+undo                                  9236.0 ms
+flush                                    0.0 ms
+refresh (no change)                     33.6 ms
+doc.apply (copy+commit+refresh)         96.3 ms
+wait store (event loop)              11667.6 ms
+render zoom 1/64                       122.8 ms
+  currentDrawList 1/64                  30.2 ms
+  commands 476271 notes 250530
+    paint all                              91.6 ms (476271 cmds)
+    paint fills alpha<255 no outline       45.6 ms (225547 cmds)
+    paint fills opaque no outline           3.7 ms (25016 cmds)
+    paint outlines                         43.1 ms (225547 cmds)
+    paint lines+texts                       0.6 ms (161 cmds)
+  render after 1/64                    119.3 ms
+render zoom 1/128                      209.7 ms
+  currentDrawList 1/128                 61.3 ms
+  commands 950870 notes 500302
+    paint all                             155.3 ms (950870 cmds)
+    paint fills alpha<255 no outline       76.8 ms (450454 cmds)
+    paint fills opaque no outline           4.5 ms (49881 cmds)
+    paint outlines                         72.5 ms (450454 cmds)
+    paint lines+texts                       0.4 ms (81 cmds)
+  render after 1/128                   214.4 ms
+render zoom 1/256                      373.4 ms
+  currentDrawList 1/256                118.6 ms
+  commands 1726968 notes 908811
+    paint all                             251.6 ms (1726968 cmds)
+    paint fills alpha<255 no outline      121.2 ms (817963 cmds)
+    paint fills opaque no outline           7.3 ms (90881 cmds)
+    paint outlines                        115.5 ms (817963 cmds)
+    paint lines+texts                       0.6 ms (161 cmds)
+  render after 1/256                   360.5 ms
+render zoom 1/1024                     209.9 ms
+  currentDrawList 1/1024                61.1 ms
+  commands 965688 notes 508006
+    paint all                             107.8 ms (965688 cmds)
+    paint fills alpha<255 no outline       63.2 ms (457088 cmds)
+    paint fills opaque no outline           4.7 ms (50951 cmds)
+    paint outlines                         37.4 ms (457088 cmds)
+    paint lines+texts                       1.4 ms (561 cmds)
+  render after 1/1024                  172.8 ms
+shutdown                                 2.8 ms

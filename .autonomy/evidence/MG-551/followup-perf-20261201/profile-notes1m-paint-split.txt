@@ -1,0 +1,78 @@
+toJson+dump                            396.3 ms
+score bytes 36909473
+Json::parse                            505.6 ms
+compositionFromJson                    106.8 ms
+contentHash                             94.5 ms
+validateEnvelope                       136.2 ms
+validateComposition                    186.8 ms
+encodeEnvelope                         615.3 ms
+Composition copy                        11.8 ms
+Scene::build                            70.4 ms
+sameMusic                              830.1 ms
+attach new                              44.3 ms
+setComposition+flush                  3266.8 ms
+shutdown                                 1.8 ms
+attach existing (open)                1564.2 ms
+editor ctor                             59.4 ms
+editor refresh                          37.7 ms
+setActiveTrack                          38.2 ms
+render                                  39.2 ms
+render2                                 37.2 ms
+currentDrawList 1/13                     5.0 ms
+  commands 96513 notes 50757 batches 19
+    paint all                              32.5 ms (96513 cmds)
+    paint fills alpha<255 no outline        5.8 ms (45689 cmds)
+    paint fills opaque no outline           0.7 ms (5101 cmds)
+    paint outlines                         22.8 ms (45689 cmds)
+    paint lines+texts                       0.1 ms (34 cmds)
+note 643358
+press                                    0.1 ms
+move                                     0.0 ms
+move2                                    0.0 ms
+render                                  34.9 ms
+dragging 1
+RELEASE                                 82.9 ms
+changed 1
+render                                  34.0 ms
+wait store (event loop)               7864.0 ms
+flush                                    0.0 ms
+undo                                  5709.4 ms
+flush                                    0.0 ms
+refresh (no change)                     38.1 ms
+render zoom 1/64                       111.3 ms
+  currentDrawList 1/64                  20.3 ms
+  commands 476271 notes 250530
+    paint all                              97.3 ms (476271 cmds)
+    paint fills alpha<255 no outline       21.5 ms (225547 cmds)
+    paint fills opaque no outline           5.9 ms (25016 cmds)
+    paint outlines                         73.6 ms (225547 cmds)
+    paint lines+texts                       0.5 ms (161 cmds)
+  render after 1/64                    113.7 ms
+render zoom 1/128                      198.8 ms
+  currentDrawList 1/128                 40.7 ms
+  commands 950870 notes 500302
+    paint all                             162.8 ms (950870 cmds)
+    paint fills alpha<255 no outline       39.9 ms (450454 cmds)
+    paint fills opaque no outline           7.0 ms (49881 cmds)
+    paint outlines                        114.3 ms (450454 cmds)
+    paint lines+texts                       0.4 ms (81 cmds)
+  render after 1/128                   204.1 ms
+render zoom 1/256                      381.9 ms
+  currentDrawList 1/256                 87.5 ms
+  commands 1726968 notes 908811
+    paint all                             277.9 ms (1726968 cmds)
+    paint fills alpha<255 no outline       64.9 ms (817963 cmds)
+    paint fills opaque no outline          12.4 ms (90881 cmds)
+    paint outlines                        208.0 ms (817963 cmds)
+    paint lines+texts                       0.5 ms (161 cmds)
+  render after 1/256                   346.4 ms
+render zoom 1/1024                     231.0 ms
+  currentDrawList 1/1024                40.0 ms
+  commands 965688 notes 508006
+    paint all                             136.4 ms (965688 cmds)
+    paint fills alpha<255 no outline       29.7 ms (457088 cmds)
+    paint fills opaque no outline           6.9 ms (50951 cmds)
+    paint outlines                        102.2 ms (457088 cmds)
+    paint lines+texts                       1.1 ms (561 cmds)
+  render after 1/1024                  187.0 ms
+shutdown                                 1.7 ms
