@@ -58,7 +58,7 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Still being implemented | The Round 3 features still pending in the ledger; see the live feature evidence |
+| Still being implemented | The Round 3 features still pending in the ledger; see the live feature evidence and the [Round 3 handoff](docs/round3/handoff.md) |
 | Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |

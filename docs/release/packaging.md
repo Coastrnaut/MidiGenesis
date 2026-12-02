@@ -41,7 +41,7 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 - The song workspace command line `midigenesis_ws.exe` (MG-332) and the MCP server `midigenesis_mcp.exe` are built but
   **not installed** in the package; only `midigenesis.exe` and `midigenesis_studio.exe` are. Adding them needs new
   install rules, a staged package rebuild, `check_package.py`, `sbom.py` and `distribution_check.py` re-runs; recorded
-  as a backlog item for the Round 3 handoff (MG-581).
+  as a backlog item in the [Round 3 handoff](../round3/handoff.md) (MG-581).
 - No package was rebuilt for this document. The optional OpenGL modules (below) are expected to add `Qt6OpenGL.dll` and
   `Qt6OpenGLWidgets.dll` to `bin\` when the Qt kit provides them; this is unverified until the next staged package check.
 

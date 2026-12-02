@@ -1,0 +1,5 @@
+# MG-581 red phase: checker before docs/round3/handoff.md exists (base 6709f185)
+# command: python -I scripts/handoff_check.py
+handoff: missing input docs/round3/handoff.md
+
+exit code: 2
