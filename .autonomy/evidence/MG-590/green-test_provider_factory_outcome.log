@@ -1,0 +1,12 @@
+MG-590 green: test_provider_factory_outcome (mock adapters / typed failures only; no provider contacted)
+source revision: 186a0788afc5580c142b15c51ab82f807376e64f
+********* Start testing of ProviderFactoryOutcomeTest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : ProviderFactoryOutcomeTest::initTestCase()
+PASS   : ProviderFactoryOutcomeTest::startAndOutcomeAreReported()
+PASS   : ProviderFactoryOutcomeTest::completeIsReportedToo()
+PASS   : ProviderFactoryOutcomeTest::noObserverNoCallAndLaterObserverOnlyForNewChains()
+PASS   : ProviderFactoryOutcomeTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 2ms
+********* Finished testing of ProviderFactoryOutcomeTest *********
+exit code: 0

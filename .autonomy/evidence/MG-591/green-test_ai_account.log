@@ -1,0 +1,15 @@
+MG-591 green: test_ai_account (fake keys, fake credential target, scripted detection; no network)
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+********* Start testing of TestAiAccount *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAiAccount::initTestCase()
+PASS   : TestAiAccount::removalDeletesTheCredentialManagerEntry()
+PASS   : TestAiAccount::replaceValidatesAndNeverEchoes()
+PASS   : TestAiAccount::testKeyUsesTesterAndRedacts()
+PASS   : TestAiAccount::removeKeyReportsLeftovers()
+PASS   : TestAiAccount::localConnectionUpdateAndRemove()
+PASS   : TestAiAccount::privacyInputFollowsSettings()
+PASS   : TestAiAccount::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 7ms
+********* Finished testing of TestAiAccount *********
+exit code: 0

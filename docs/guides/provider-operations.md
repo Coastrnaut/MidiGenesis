@@ -350,6 +350,16 @@ under its own license; MidiGenesis neither ships nor downloads models.
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.
 
+**Automatic detection (MG-589).** After you accept AI on the start screen, or whenever you open the AI settings,
+MidiGenesis looks for a running LM Studio on this computer only: `127.0.0.1` on port 1234 and on the port of your
+configured local endpoint, never another address and never at a plain launch before you accepted AI. It asks LM
+Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`) with a 1.5-second timeout, ignores
+embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
+context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
+limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
+offer; then the values above become your local provider settings and stay editable. If the server needs a token,
+lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
 a remote HTTPS host on the allowlist in approved-remote mode, with consent for that destination and
@@ -615,6 +625,43 @@ One rule (`mg::ai::decideFailover`) decides what happens after a failure. The fa
     given consent for it. There is no "switch account" choice.
 - Only you can resolve a pause, once. AI roles and the system cannot.
 - Every other failure fails as before (MG-177).
+
+### Connection status and offline fallback (MG-590)
+
+The status bar of the Studio 2.0 shell always shows the AI connection as text: **AI: offline**, **AI: connecting to
+<provider>**, **AI: connected, <provider>, <model>**, **AI: paused (rate limit / budget limit / provider
+unavailable), working offline** or **AI: error (invalid or missing key / provider unavailable / not reachable /
+provider refused), working offline**. The text is reachable with Tab and read by screen readers; it follows the real
+requests (each request reports its start and outcome), never guesses.
+
+When a request fails because the key is rejected or missing, the provider rate-limits, a spend or budget limit stops
+it, or the provider is unavailable or unreachable, MidiGenesis says so through the alert center (announced to screen
+readers without moving focus), continues offline and shows a **Retry** button. Retry checks the *same* provider once
+(for a server on this computer: its model list; for Claude: the key check, or your next AI request); it never resends
+the failed request, never uses another provider or account, and does not resolve paused requests, which stay in the
+Offline fallback panel for your decision (above). Problems of a single request (an invalid request, a refusal, a
+malformed answer, a context overflow, a cancellation) are reported where they happen and leave the status unchanged.
+The status is not saved: a reopened studio starts offline and contacts nobody until you ask.
+
+### AI settings page: key, local model, what is sent (MG-591)
+
+**AI settings** next to the connection status opens one page with three parts:
+
+- **Claude API key.** Shows whether a key is stored (never the key). *Replace key* checks the pasted key's shape and
+  stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
+  Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
+  untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
+  "deleted" only when the entry is really gone, otherwise it reports the failure.
+- **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
+  looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
+  detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
+  token. Removing one connection never touches the other.
+- **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
+  (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
+  summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
+  unless you share them, file names and paths, author metadata, raw audio or MIDI), what is removed (paths, e-mail
+  addresses, key-like text), the limits, how the key is used, and the provider's retention facts with their source and
+  check date. Automated checks compare each statement with what the request builder really produces.
 
 ## Resume after an interruption (MG-494)
 

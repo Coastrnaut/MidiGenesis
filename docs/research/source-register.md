@@ -6987,6 +6987,57 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-588: effort medium when the model offers it, otherwise not sent; offered levels from capabilities.effort or the cited table.
 - Informs: MG-588
 
+### Round 4 local model detection sources (MG-589)
+
+**S1040** LM Studio (Element Labs) (2026). *List Models (LM Studio REST API v1)*. LM Studio developer documentation. No DOI; <https://lmstudio.ai/docs/developer/rest/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-589 research); response fields and example read)
+
+- Claim (List Models: response fields; loaded_instances; example response): GET /api/v1/models returns models[] with type (llm, embedding or decision), key, display_name, max_context_length, capabilities.trained_for_tool_use and loaded_instances[]; each loaded instance has an id and config.context_length, the context length the instance was loaded with, separate from the model maximum; an unloaded model has an empty loaded_instances list. The v1 API ships with LM Studio 0.4.0 and is the recommended one.
+- Method: Official API documentation.
+- Limitations / opposing findings: Describes the response shape only; nothing about what an older LM Studio build returns (it answers 404), and no guarantee the field set stays stable across releases.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reading the loaded instance's context length gives the window the server really uses, so a detected model needs no manual context entry and is never offered with an overstated window.
+- Alternatives: max_context_length (overstates the loaded window); the OpenAI-compatible /v1/models list (no loaded state, no context); asking the person (status quo, MG-178).
+- Test: test_local_detect ownerQwenV1, embeddingsNeverOffered, noChatModelLoaded
+- Decision: MG-589: the detector asks /api/v1/models first, offers the first llm with a loaded instance, takes its config.context_length and excludes embedding and decision models.
+- Informs: MG-589
+
+**S1041** LM Studio (Element Labs) (2026). *REST API v0 (LM Studio)*. LM Studio developer documentation. No DOI; <https://lmstudio.ai/docs/developer/rest/endpoints>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-589 research); models endpoint example read)
+
+- Claim (REST API v0: GET /api/v0/models example response): The beta REST API lists loaded and downloaded models at GET /api/v0/models with id, object, type (examples: llm, vlm, embeddings), publisher, arch, compatibility_type, quantization, state (example: not-loaded) and max_context_length.
+- Method: Official API documentation.
+- Limitations / opposing findings: The page does not list every type or state value and does not show loaded_context_length; the owner's LM Studio reports loaded_context_length (66048 for qwen/qwen3.8-27b), which is therefore an observed, undocumented field.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Older LM Studio builds without the v1 API still expose loaded state and, on current builds, the loaded context, so a v0 fallback keeps detection working there.
+- Alternatives: v1 only (older builds show nothing); OpenAI-compatible list only (no loaded state).
+- Test: test_local_detect ownerQwenV0Fallback, malformedAnswers
+- Decision: MG-589: after a 404 or an unexpected shape from v1 the detector reads /api/v0/models, treats state loaded as loaded and uses loaded_context_length when present (unknown otherwise).
+- Informs: MG-589
+### Round 4 connection status source (MG-590)
+
+**S1042** W3C Web Accessibility Initiative (2023). *Understanding Success Criterion 4.1.3: Status Messages*. Understanding WCAG 2.2 (W3C). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-590 research); Intent and Status message examples read)
+
+- Claim (Intent; Examples > Status message examples; Techniques Situation B): Level AA: status messages must be programmatically determinable through role or properties so assistive technology can present them without moving focus; errors and warnings (Situation B), results and progress are status messages; changes of context such as dialogs are excluded.
+- Method: Standards explanatory document.
+- Limitations / opposing findings: Written for web content; desktop toolkits map it through their accessibility APIs (Qt announcement events, S714), which the document does not cover; no evidence about how specific screen readers voice the messages.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A text status with an accessible description plus an announcement for each change tells a screen-reader user about the offline fallback without stealing focus from the composition.
+- Alternatives: Modal message box on failure (a change of context that interrupts work); colour-only indicator (fails use of colour).
+- Test: test_connection_status_indicator startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry; test_ai_connection_wiring realSendsFeedTheStatus
+- Decision: MG-590: the connection status is a keyboard-reachable status-bar text with its accessible description, and every fallback is announced through the MG-537 alert center (assertive) without moving focus.
+- Informs: MG-590
+### Round 4 credential removal source (MG-591)
+
+**S1043** Microsoft (2024). *CredDeleteW function (wincred.h)*. Microsoft Learn (Win32 security API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-591 research); syntax, parameters and return value read)
+
+- Claim (Syntax; Parameters; Return value): CredDelete deletes a credential from the credential set of the current logon session; it takes the target name, a CRED_TYPE_* type and zero flags, returns TRUE on success and FALSE on failure with ERROR_NOT_FOUND when no credential has that target name.
+- Method: Official API documentation.
+- Limitations / opposing findings: Says nothing about other copies of a secret (memory, other stores) or roaming; a deleted credential may still exist in backups outside the API's view.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reading the target back after the delete is an independent check that the stored key is really gone from the current user's credential set.
+- Alternatives: Trusting the return value only; overwriting the secret with an empty value (leaves an entry behind).
+- Test: test_ai_account removalDeletesTheCredentialManagerEntry (real Credential Manager, unique fake target), removeKeyReportsLeftovers
+- Decision: MG-591: removing the Claude key calls the MG-169 store's delete (CredDeleteW, generic type) and then reads the target back; a still-readable entry is reported as cred.remove_failed.
+- Informs: MG-591
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |

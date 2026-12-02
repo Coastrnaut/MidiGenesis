@@ -1,0 +1,31 @@
+MG-590 red: test_connection_status_indicator against stubs (one process per slot; mock adapters only)
+source revision: 186a0788afc5580c142b15c51ab82f807376e64f
+---- startsOfflineWithoutRetry (exit 1)
+FAIL!  : TestConnectionStatusIndicator::startsOfflineWithoutRetry() Compared values are not the same
+   Actual   (w.text())              : ""
+   Expected (QString("AI: offline")): "AI: offline"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(34) : failure location
+---- connectingThenConnected (exit 1)
+FAIL!  : TestConnectionStatusIndicator::connectingThenConnected() 'w.text().startsWith("AI: connecting to Claude")' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(47) : failure location
+---- everyFailureFallsBackAnnouncedWithRetry (exit 1)
+FAIL!  : TestConnectionStatusIndicator::everyFailureFallsBackAnnouncedWithRetry() Compared values are not the same
+   Actual   (w.text()): ""
+   Expected (text)    : "AI: error (invalid or missing key), working offline"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(70) : failure location
+---- retryChecksSameProviderOnce (exit 1)
+FAIL!  : TestConnectionStatusIndicator::retryChecksSameProviderOnce() Compared values are not the same
+   Actual   (retry.count()): 0
+   Expected (1)            : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(89) : failure location
+---- budgetStopAndGoingOffline (exit 1)
+FAIL!  : TestConnectionStatusIndicator::budgetStopAndGoingOffline() Compared values are not the same
+   Actual   (w.text())                                             : ""
+   Expected (QString("AI: paused (budget limit), working offline")): "AI: paused (budget limit), working offline"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(107) : failure location
+---- requestLevelFailureIsSilent (exit 1)
+FAIL!  : TestConnectionStatusIndicator::requestLevelFailureIsSilent() Compared values are not the same
+   Actual   (w.text())                           : ""
+   Expected (QString("AI: connected, Claude, m")): "AI: connected, Claude, m"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_connection_status_indicator.cpp(122) : failure location
+slots passed: 0, slots failed: 6

@@ -1,0 +1,27 @@
+MG-591 red: test_ai_account against stubs (one process per slot; fake keys and fake credential targets only)
+source revision: d8fb87b5aa90cea7523b0b198f2ca60da2831afd
+---- removalDeletesTheCredentialManagerEntry (exit 1)
+FAIL!  : TestAiAccount::removalDeletesTheCredentialManagerEntry() Compared values are not the same
+   Actual   (store->read(target).value_or(QString())): ""
+   Expected (key)                                    : "sk-ant-fake-f5e16479ac324afc8f444a3a8e71e35b-notreal"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_ai_account.cpp(67) : failure location
+---- replaceValidatesAndNeverEchoes (exit 1)
+FAIL!  : TestAiAccount::replaceValidatesAndNeverEchoes() '!bad.ok()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_ai_account.cpp(84) : failure location
+---- testKeyUsesTesterAndRedacts (exit 1)
+FAIL!  : TestAiAccount::testKeyUsesTesterAndRedacts() Compared values are not the same
+   Actual   (svc.testKey([](const QString&) { return KeyTestResult{true, "key.valid", "ok"}; }).code): ""
+   Expected (QString("key.missing"))                                                                 : "key.missing"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_ai_account.cpp(103) : failure location
+---- removeKeyReportsLeftovers (exit 1)
+FAIL!  : TestAiAccount::removeKeyReportsLeftovers() '!r.ok()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_ai_account.cpp(125) : failure location
+---- localConnectionUpdateAndRemove (exit -529697949)
+FAIL!  : TestAiAccount::localConnectionUpdateAndRemove() Caught unhandled exception
+C:\Users\qt\work\qt\qtbase\src\testlib\qtestcase.cpp(2002) : failure location
+---- privacyInputFollowsSettings (exit 1)
+FAIL!  : TestAiAccount::privacyInputFollowsSettings() Compared values are not the same
+   Actual   (in.provider)                 : 0
+   Expected (mg::ai::ProviderKind::Claude): 2
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_ai_account.cpp(168) : failure location
+slots passed: 0, slots failed: 6

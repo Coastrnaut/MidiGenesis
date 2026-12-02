@@ -503,6 +503,10 @@ them to be non-empty.
 | S1031 | Claude API errors | official page | 2026-12-01 | MG-587 |
 | S1032 | Models overview | official page | 2026-12-01 | MG-588 |
 | S1033 | Effort | official page | 2026-12-01 | MG-588 |
+| S1040 | List Models (LM Studio REST API v1) | official page | 2026-12-01 | MG-589 |
+| S1041 | REST API v0 (LM Studio) | official page | 2026-12-01 | MG-589 |
+| S1042 | Understanding Success Criterion 4.1.3: Status Messages | official page | 2026-12-01 | MG-590 |
+| S1043 | CredDeleteW function (wincred.h) | official page | 2026-12-01 | MG-591 |
 
 ## URL equivalences
 
