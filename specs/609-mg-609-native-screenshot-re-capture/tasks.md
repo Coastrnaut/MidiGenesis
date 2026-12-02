@@ -47,7 +47,7 @@ capture is never run by these tasks (lead run with owner agreement; optional rea
 
 - [X] T017 [P] Write docs/round4/screenshots.md (lead's capture/build/check commands, owner agreement, owner review pending, coverage summary)
 - [X] T018 Release and core-release builds; logs in .autonomy/evidence/MG-609/
-- [ ] T019 Merge latest main; rerun targeted tests
+- [X] T019 Merge latest main; rerun targeted tests (main still at 133d4efa, the branch base: already up to date, the targeted runs above are on it)
 - [ ] T020 (optional real validation, lead only, with owner agreement) run the native capture and build `.autonomy/evidence/MG-609/native-<stamp>/`; owner visual review stays pending
 
 ## Dependencies
