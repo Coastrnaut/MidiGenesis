@@ -1,0 +1,419 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aebc6b6be3b2d9c0e/build/windows-msvc
+        Start 799: core.pianoroll_proposal
+        Start 802: core.pianoroll_backend
+        Start 706: cli.mgl_compile_a
+        Start 707: cli.mgl_compile_b
+        Start 651: cli.generate
+        Start 803: core.pianoroll_stress
+  1/207 Test #802: core.pianoroll_backend ............................   Passed    0.12 sec
+  2/207 Test #707: cli.mgl_compile_b .................................   Passed    0.08 sec
+  3/207 Test #706: cli.mgl_compile_a .................................   Passed    0.09 sec
+        Start 711: cli.mgl_decompile_midi
+        Start 427: test_layered_roll_raster
+        Start 776: core.pianoroll_scene
+  4/207 Test #651: cli.generate ......................................   Passed    0.19 sec
+        Start 781: core.pianoroll_multitrack
+  5/207 Test #711: cli.mgl_decompile_midi ............................   Passed    0.19 sec
+        Start 886: core.workspace_recovery_standalone
+  6/207 Test #781: core.pianoroll_multitrack .........................   Passed    0.08 sec
+  7/207 Test #799: core.pianoroll_proposal ...........................   Passed    0.41 sec
+        Start  26: core.workspace_identity_standalone
+        Start  27: core.workspace_schema_standalone
+  8/207 Test #886: core.workspace_recovery_standalone ................   Passed    0.12 sec
+        Start  28: core.workspace_envelope_standalone
+  9/207 Test #776: core.pianoroll_scene ..............................   Passed    0.32 sec
+ 10/207 Test  #27: core.workspace_schema_standalone ..................   Passed    0.12 sec
+        Start  29: core.workspace_blob_standalone
+        Start  30: core.workspace_service_standalone
+ 11/207 Test  #26: core.workspace_identity_standalone ................   Passed    0.27 sec
+        Start  34: core.workspace_open_progress
+ 12/207 Test  #28: core.workspace_envelope_standalone ................   Passed    0.21 sec
+ 13/207 Test  #29: core.workspace_blob_standalone ....................   Passed    0.12 sec
+ 14/207 Test #427: test_layered_roll_raster ..........................   Passed    0.53 sec
+        Start  39: core.workspace_read_model_standalone
+        Start  40: core.workspace_durability_standalone
+        Start  41: core.workspace_atomic_standalone
+ 15/207 Test  #30: core.workspace_service_standalone .................   Passed    0.23 sec
+        Start  42: core.workspace_receipt_standalone
+ 16/207 Test  #34: core.workspace_open_progress ......................   Passed    0.24 sec
+ 17/207 Test  #39: core.workspace_read_model_standalone ..............   Passed    0.20 sec
+ 18/207 Test  #40: core.workspace_durability_standalone ..............   Passed    0.14 sec
+        Start  43: core.workspace_intent_standalone
+        Start  44: core.workspace_inflight_standalone
+        Start  50: core.workspace_budget_link_standalone
+ 19/207 Test  #41: core.workspace_atomic_standalone ..................   Passed    0.25 sec
+        Start  58: metrics.validity_report
+ 20/207 Test  #42: core.workspace_receipt_standalone .................   Passed    0.23 sec
+ 21/207 Test  #43: core.workspace_intent_standalone ..................   Passed    0.17 sec
+ 22/207 Test  #44: core.workspace_inflight_standalone ................   Passed    0.12 sec
+        Start 105: core.dependency_invalidation
+        Start 122: test_bass_interaction
+        Start 142: test_dependency_invalidation
+ 23/207 Test  #50: core.workspace_budget_link_standalone .............   Passed    0.25 sec
+        Start 189: test_mcp_workspace
+ 24/207 Test #105: core.dependency_invalidation ......................   Passed    0.20 sec
+ 25/207 Test #122: test_bass_interaction .............................   Passed    0.13 sec
+ 26/207 Test #142: test_dependency_invalidation ......................   Passed    0.08 sec
+        Start 206: test_metric_validity
+        Start 330: test_studio_prefs
+        Start 336: test_workspace_sqlite
+ 27/207 Test #330: test_studio_prefs .................................   Passed    0.07 sec
+        Start 338: test_workspace_writer
+ 28/207 Test #189: test_mcp_workspace ................................   Passed    0.22 sec
+        Start 339: test_workspace_versions
+ 29/207 Test #338: test_workspace_writer .............................   Passed    0.27 sec
+        Start 340: test_workspace_durability
+ 30/207 Test #206: test_metric_validity ..............................   Passed    0.46 sec
+ 31/207 Test #339: test_workspace_versions ...........................   Passed    0.28 sec
+        Start 341: test_workspace_atomic
+        Start 342: test_workspace_crash
+ 32/207 Test #341: test_workspace_atomic .............................   Passed    0.13 sec
+        Start 343: governance.workspace_fault_oracle
+ 33/207 Test #340: test_workspace_durability .........................   Passed    0.20 sec
+        Start 357: test_ws_cli
+ 34/207 Test #336: test_workspace_sqlite .............................   Passed    0.91 sec
+        Start 359: governance.workspace_sqlite_oracle
+ 35/207 Test #342: test_workspace_crash ..............................   Passed    0.64 sec
+        Start 392: test_document_workspace
+ 36/207 Test #359: governance.workspace_sqlite_oracle ................   Passed    0.25 sec
+        Start 406: test_journey_followups
+ 37/207 Test #357: test_ws_cli .......................................   Passed    0.81 sec
+        Start 411: test_layered_roll_accel
+ 38/207 Test #411: test_layered_roll_accel ...........................   Passed    0.08 sec
+        Start 412: test_layered_roll_accessibility
+ 39/207 Test  #58: metrics.validity_report ...........................   Passed    1.93 sec
+        Start 414: test_layered_roll_clipboard
+ 40/207 Test #412: test_layered_roll_accessibility ...................   Passed    0.13 sec
+        Start 415: test_layered_roll_create
+ 41/207 Test #392: test_document_workspace ...........................   Passed    0.60 sec
+ 42/207 Test #414: test_layered_roll_clipboard .......................   Passed    0.12 sec
+        Start 416: test_layered_roll_drums
+        Start 417: test_layered_roll_focus
+ 43/207 Test #415: test_layered_roll_create ..........................   Passed    0.18 sec
+        Start 418: test_layered_roll_gate
+ 44/207 Test #417: test_layered_roll_focus ...........................   Passed    0.11 sec
+        Start 419: test_layered_roll_guides
+ 45/207 Test #416: test_layered_roll_drums ...........................   Passed    0.26 sec
+        Start 420: test_layered_roll_keyboard
+ 46/207 Test #420: test_layered_roll_keyboard ........................   Passed    0.06 sec
+        Start 421: test_layered_roll_move
+ 47/207 Test #419: test_layered_roll_guides ..........................   Passed    0.25 sec
+        Start 422: test_layered_roll_multiedit
+ 48/207 Test #421: test_layered_roll_move ............................   Passed    0.14 sec
+        Start 423: test_layered_roll_navigation
+ 49/207 Test #422: test_layered_roll_multiedit .......................   Passed    0.10 sec
+        Start 424: test_layered_roll_overlap
+ 50/207 Test #343: governance.workspace_fault_oracle .................   Passed    1.89 sec
+ 51/207 Test #423: test_layered_roll_navigation ......................   Passed    0.10 sec
+        Start 425: test_layered_roll_playhead
+        Start 426: test_layered_roll_proposal
+ 52/207 Test #424: test_layered_roll_overlap .........................   Passed    0.18 sec
+        Start 428: test_layered_roll_selection
+ 53/207 Test #426: test_layered_roll_proposal ........................   Passed    0.11 sec
+ 54/207 Test #425: test_layered_roll_playhead ........................   Passed    0.17 sec
+        Start 429: test_layered_roll_snap
+        Start 430: test_layered_roll_stress
+ 55/207 Test #428: test_layered_roll_selection .......................   Passed    0.19 sec
+ 56/207 Test #406: test_journey_followups ............................   Passed    1.58 sec
+ 57/207 Test #429: test_layered_roll_snap ............................   Passed    0.12 sec
+        Start 435: test_mgl_workspace
+        Start 454: test_proposal_detail_panel
+        Start 459: test_provider_studio
+ 58/207 Test #430: test_layered_roll_stress ..........................   Passed    0.22 sec
+ 59/207 Test #454: test_proposal_detail_panel ........................   Passed    0.09 sec
+        Start 474: test_roll_commit_rebind
+        Start 479: test_session_workspace
+ 60/207 Test #418: test_layered_roll_gate ............................   Passed    1.19 sec
+        Start 486: test_streaming_studio
+ 61/207 Test #435: test_mgl_workspace ................................   Passed    0.33 sec
+ 62/207 Test #474: test_roll_commit_rebind ...........................   Passed    0.14 sec
+        Start 488: test_studio_autosave
+        Start 490: test_studio_branch_switch
+ 63/207 Test #479: test_session_workspace ............................   Passed    0.74 sec
+        Start 491: test_studio_checkpoint
+ 64/207 Test #490: test_studio_branch_switch .........................   Passed    0.64 sec
+        Start 494: test_studio_merge
+ 65/207 Test #494: test_studio_merge .................................   Passed    0.18 sec
+        Start 497: test_studio_restore
+ 66/207 Test #486: test_streaming_studio .............................   Passed    1.16 sec
+        Start 515: test_workbench_workspace
+ 67/207 Test #497: test_studio_restore ...............................   Passed    0.46 sec
+        Start 523: test_layered_roll_navigation_scale125
+ 68/207 Test #523: test_layered_roll_navigation_scale125 .............   Passed    0.03 sec
+        Start 524: test_layered_roll_navigation_scale150
+ 69/207 Test #524: test_layered_roll_navigation_scale150 .............   Passed    0.03 sec
+        Start 525: test_layered_roll_navigation_scale200
+ 70/207 Test #525: test_layered_roll_navigation_scale200 .............   Passed    0.13 sec
+        Start 533: studio.startup
+ 71/207 Test #515: test_workbench_workspace ..........................   Passed    1.32 sec
+        Start 534: studio.startup_classic
+ 72/207 Test #803: core.pianoroll_stress .............................   Passed    6.98 sec
+        Start 535: studio.startup_unknown_shell
+ 73/207 Test #534: studio.startup_classic ............................   Passed    0.64 sec
+        Start 548: governance.keyboard_journey
+ 74/207 Test #535: studio.startup_unknown_shell ......................   Passed    0.68 sec
+ 75/207 Test #533: studio.startup ....................................   Passed    0.73 sec
+        Start 549: governance.keyboard_journey_negative
+        Start 576: governance.workspace_adr
+ 76/207 Test #548: governance.keyboard_journey .......................   Passed    0.12 sec
+        Start 577: governance.workspace_adr_negative
+ 77/207 Test #576: governance.workspace_adr ..........................   Passed    0.08 sec
+        Start 578: governance.workspace_schema_oracle
+ 78/207 Test #577: governance.workspace_adr_negative .................   Passed    0.06 sec
+        Start 579: governance.workspace_envelope_oracle
+ 79/207 Test #579: governance.workspace_envelope_oracle ..............   Passed    0.09 sec
+        Start 580: governance.workspace_access
+ 80/207 Test #549: governance.keyboard_journey_negative ..............   Passed    0.26 sec
+        Start 581: governance.workspace_access_negative
+ 81/207 Test #578: governance.workspace_schema_oracle ................   Passed    0.21 sec
+        Start 582: governance.workspace_access_negative_sql
+ 82/207 Test #581: governance.workspace_access_negative ..............   Passed    0.07 sec
+        Start 617: oracle.validity_statistics
+ 83/207 Test #582: governance.workspace_access_negative_sql ..........   Passed    0.06 sec
+        Start 652: cli.validate_generated
+ 84/207 Test #652: cli.validate_generated ............................   Passed    0.01 sec
+        Start 692: cli.mgl_validate_ok
+ 85/207 Test #692: cli.mgl_validate_ok ...............................   Passed    0.03 sec
+        Start 693: cli.mgl_validate_json_ok
+ 86/207 Test #488: test_studio_autosave ..............................   Passed    3.55 sec
+        Start 694: cli.mgl_validate_parse_error
+ 87/207 Test #693: cli.mgl_validate_json_ok ..........................   Passed    0.03 sec
+        Start 695: cli.mgl_validate_semantic_error
+ 88/207 Test #694: cli.mgl_validate_parse_error ......................   Passed    0.03 sec
+        Start 696: cli.mgl_validate_missing_file
+ 89/207 Test #695: cli.mgl_validate_semantic_error ...................   Passed    0.05 sec
+        Start 710: cli.mgl_compile_validates_midi
+ 90/207 Test #696: cli.mgl_validate_missing_file .....................   Passed    0.06 sec
+        Start 713: cli.mgl_validate_decompiled
+ 91/207 Test #710: cli.mgl_compile_validates_midi ....................   Passed    0.02 sec
+        Start 736: cli.mgl_corpus_validate_song
+ 92/207 Test #713: cli.mgl_validate_decompiled .......................   Passed    0.02 sec
+        Start 777: core.pianoroll_viewport
+ 93/207 Test #736: cli.mgl_corpus_validate_song ......................   Passed    0.27 sec
+        Start 778: core.pianoroll_layers
+ 94/207 Test #777: core.pianoroll_viewport ...........................   Passed    0.59 sec
+        Start 779: core.pianoroll_palette
+ 95/207 Test #778: core.pianoroll_layers .............................   Passed    0.29 sec
+        Start 780: core.pianoroll_palette_oracle
+ 96/207 Test #617: oracle.validity_statistics ........................   Passed    0.94 sec
+        Start 782: core.pianoroll_ghosts
+ 97/207 Test #779: core.pianoroll_palette ............................   Passed    0.08 sec
+        Start 783: core.pianoroll_focus
+ 98/207 Test #782: core.pianoroll_ghosts .............................   Passed    0.08 sec
+        Start 784: core.pianoroll_multiedit
+ 99/207 Test #783: core.pianoroll_focus ..............................   Passed    0.10 sec
+        Start 785: core.pianoroll_overlap
+100/207 Test #780: core.pianoroll_palette_oracle .....................   Passed    0.21 sec
+        Start 786: core.pianoroll_keyboard
+101/207 Test #785: core.pianoroll_overlap ............................   Passed    0.26 sec
+        Start 787: core.pianoroll_keyboard_oracle
+102/207 Test #784: core.pianoroll_multiedit ..........................   Passed    0.32 sec
+        Start 788: core.pianoroll_snap
+103/207 Test #786: core.pianoroll_keyboard ...........................   Passed    0.39 sec
+104/207 Test #787: core.pianoroll_keyboard_oracle ....................   Passed    0.23 sec
+        Start 789: core.pianoroll_navigation
+        Start 790: core.pianoroll_selection
+105/207 Test #580: governance.workspace_access .......................   Passed    1.80 sec
+        Start 791: core.pianoroll_create
+106/207 Test #789: core.pianoroll_navigation .........................   Passed    0.11 sec
+107/207 Test #788: core.pianoroll_snap ...............................   Passed    0.27 sec
+        Start 792: core.pianoroll_move
+        Start 793: core.pianoroll_clipboard
+108/207 Test #791: core.pianoroll_create .............................   Passed    0.11 sec
+        Start 794: core.pianoroll_velocity
+109/207 Test #790: core.pianoroll_selection ..........................   Passed    0.24 sec
+        Start 795: core.pianoroll_expression
+110/207 Test #792: core.pianoroll_move ...............................   Passed    0.22 sec
+        Start 796: core.pianoroll_guides
+111/207 Test #793: core.pianoroll_clipboard ..........................   Passed    0.25 sec
+        Start 797: core.pianoroll_drums
+112/207 Test #794: core.pianoroll_velocity ...........................   Passed    0.24 sec
+        Start 798: core.pianoroll_drums_oracle
+113/207 Test #795: core.pianoroll_expression .........................   Passed    0.18 sec
+        Start 800: core.pianoroll_playhead
+114/207 Test #797: core.pianoroll_drums ..............................   Passed    0.08 sec
+        Start 801: core.pianoroll_render_fallback
+115/207 Test #798: core.pianoroll_drums_oracle .......................   Passed    0.11 sec
+        Start 804: perf.roll_render_bench_smoke
+116/207 Test #800: core.pianoroll_playhead ...........................   Passed    0.14 sec
+        Start 805: core.pianoroll_accessible_notes
+117/207 Test #801: core.pianoroll_render_fallback ....................   Passed    0.14 sec
+118/207 Test #796: core.pianoroll_guides .............................   Passed    0.30 sec
+        Start 813: core.workspace_document_bridge_standalone
+        Start 814: core.workspace_plan_bridge_standalone
+119/207 Test #804: perf.roll_render_bench_smoke ......................   Passed    0.18 sec
+        Start 815: core.workspace_workbench_bridge_standalone
+120/207 Test #805: core.pianoroll_accessible_notes ...................   Passed    0.18 sec
+121/207 Test #813: core.workspace_document_bridge_standalone .........   Passed    0.14 sec
+        Start 816: core.workspace_session_record_standalone
+        Start 817: core.mcp_song_workspace_standalone
+122/207 Test #814: core.workspace_plan_bridge_standalone .............   Passed    0.17 sec
+        Start 818: core.workspace_legacy_import_standalone
+123/207 Test #816: core.workspace_session_record_standalone ..........   Passed    0.11 sec
+        Start 819: core.workspace_library_standalone
+124/207 Test #815: core.workspace_workbench_bridge_standalone ........   Passed    0.23 sec
+125/207 Test #817: core.mcp_song_workspace_standalone ................   Passed    0.15 sec
+        Start 820: core.workspace_health_standalone
+        Start 821: core.workspace_revision_graph_standalone
+126/207 Test #818: core.workspace_legacy_import_standalone ...........   Passed    0.19 sec
+        Start 822: core.workspace_revision_metadata_standalone
+127/207 Test #819: core.workspace_library_standalone .................   Passed    0.16 sec
+128/207 Test #820: core.workspace_health_standalone ..................   Passed    0.11 sec
+        Start 823: core.workspace_persistent_undo_standalone
+        Start 824: core.workspace_named_versions_standalone
+129/207 Test #821: core.workspace_revision_graph_standalone ..........   Passed    0.20 sec
+130/207 Test #491: test_studio_checkpoint ............................   Passed    5.75 sec
+        Start 825: core.workspace_branch_creation_standalone
+        Start 826: core.workspace_branch_switch_standalone
+131/207 Test #822: core.workspace_revision_metadata_standalone .......   Passed    0.25 sec
+132/207 Test #823: core.workspace_persistent_undo_standalone .........   Passed    0.20 sec
+        Start 827: core.workspace_version_diff_standalone
+        Start 828: core.workspace_agent_provider_standalone
+133/207 Test #824: core.workspace_named_versions_standalone ..........   Passed    0.33 sec
+134/207 Test #825: core.workspace_branch_creation_standalone .........   Passed    0.25 sec
+        Start 829: core.workspace_selective_merge_standalone
+        Start 830: core.workspace_merge_conflicts_standalone
+135/207 Test #826: core.workspace_branch_switch_standalone ...........   Passed    0.47 sec
+        Start 831: core.workspace_revision_restore_standalone
+136/207 Test #828: core.workspace_agent_provider_standalone ..........   Passed    0.34 sec
+137/207 Test #829: core.workspace_selective_merge_standalone .........   Passed    0.24 sec
+        Start 832: core.workspace_history_search_standalone
+        Start 833: core.workspace_candidate_promotion_standalone
+138/207 Test #831: core.workspace_revision_restore_standalone ........   Passed    0.12 sec
+        Start 834: core.workspace_storage_budget_standalone
+139/207 Test #830: core.workspace_merge_conflicts_standalone .........   Passed    0.55 sec
+        Start 835: core.workspace_history_manifest_standalone
+140/207 Test #827: core.workspace_version_diff_standalone ............   Passed    0.92 sec
+141/207 Test #833: core.workspace_candidate_promotion_standalone .....   Passed    0.42 sec
+        Start 836: core.workspace_history_integration_standalone
+        Start 837: core.workspace_history_integration_planted_loss
+142/207 Test #834: core.workspace_storage_budget_standalone ..........   Passed    0.16 sec
+        Start 842: core.comparison_journey_standalone
+143/207 Test #835: core.workspace_history_manifest_standalone ........   Passed    0.15 sec
+        Start 843: test_comparison_journey_sqlite
+144/207 Test #837: core.workspace_history_integration_planted_loss ...   Passed    0.11 sec
+        Start 863: core.proposal_detail
+145/207 Test #842: core.comparison_journey_standalone ................   Passed    0.16 sec
+        Start 880: core.workspace_autosave_standalone
+146/207 Test #863: core.proposal_detail ..............................   Passed    0.12 sec
+        Start 881: core.workspace_checkpoint_standalone
+147/207 Test #881: core.workspace_checkpoint_standalone ..............   Passed    0.03 sec
+        Start 882: core.workspace_journal_maintenance_standalone
+148/207 Test #880: core.workspace_autosave_standalone ................   Passed    0.13 sec
+        Start 884: core.workspace_shutdown_standalone
+149/207 Test #882: core.workspace_journal_maintenance_standalone .....   Passed    0.08 sec
+        Start 885: core.workspace_journal_lifecycle_standalone
+150/207 Test #884: core.workspace_shutdown_standalone ................   Passed    0.09 sec
+        Start 888: core.workspace_disk_fault_standalone
+151/207 Test #843: test_comparison_journey_sqlite ....................   Passed    0.42 sec
+        Start 890: core.workspace_restore_standalone
+152/207 Test #885: core.workspace_journal_lifecycle_standalone .......   Passed    0.13 sec
+        Start 892: core.workspace_backup_schedule_standalone
+153/207 Test #888: core.workspace_disk_fault_standalone ..............   Passed    0.14 sec
+        Start 893: core.workspace_backup_standalone
+154/207 Test #890: core.workspace_restore_standalone .................   Passed    0.14 sec
+        Start 895: core.workspace_migration_safety_standalone
+155/207 Test #459: test_provider_studio ..............................   Passed    8.48 sec
+        Start 897: core.workspace_archive_standalone
+156/207 Test #895: core.workspace_migration_safety_standalone ........   Passed    0.06 sec
+157/207 Test #893: core.workspace_backup_standalone ..................   Passed    0.11 sec
+        Start 899: core.workspace_archive_import_standalone
+        Start 944: perf.studio_baseline_checker
+158/207 Test #944: perf.studio_baseline_checker ......................   Passed    0.10 sec
+        Start 945: perf.studio_baseline_record
+159/207 Test #897: core.workspace_archive_standalone .................   Passed    0.21 sec
+        Start 946: perf.frame_budget_checker
+160/207 Test #945: perf.studio_baseline_record .......................   Passed    0.08 sec
+        Start 947: perf.frame_budget_record
+161/207 Test #892: core.workspace_backup_schedule_standalone .........   Passed    0.42 sec
+        Start 948: perf.interaction_latency_checker
+162/207 Test #946: perf.frame_budget_checker .........................   Passed    0.10 sec
+        Start 949: perf.interaction_latency_fix_record
+163/207 Test #947: perf.frame_budget_record ..........................   Passed    0.07 sec
+        Start 950: perf.interaction_latency_record
+164/207 Test #948: perf.interaction_latency_checker ..................   Passed    0.11 sec
+        Start 951: perf.workspace_scale_checker
+165/207 Test #949: perf.interaction_latency_fix_record ...............   Passed    0.08 sec
+        Start 952: perf.workspace_scale_record
+166/207 Test #899: core.workspace_archive_import_standalone ..........   Passed    0.37 sec
+        Start 962: perf.startup_resume_checker
+167/207 Test #950: perf.interaction_latency_record ...................   Passed    0.10 sec
+        Start 963: perf.startup_resume_record
+168/207 Test #952: perf.workspace_scale_record .......................   Passed    0.07 sec
+169/207 Test #951: perf.workspace_scale_checker ......................   Passed    0.10 sec
+170/207 Test #963: perf.startup_resume_record ........................   Passed    0.07 sec
+171/207 Test #962: perf.startup_resume_checker .......................   Passed    0.11 sec
+172/207 Test #832: core.workspace_history_search_standalone ..........   Passed    2.34 sec
+173/207 Test #836: core.workspace_history_integration_standalone .....   Passed    4.52 sec
+        Start 955: core.large_song_path
+174/207 Test #955: core.large_song_path ..............................   Passed    0.49 sec
+        Start  31: core.workspace_writer_standalone
+175/207 Test  #31: core.workspace_writer_standalone ..................   Passed    1.41 sec
+        Start 356: test_workspace_lock
+176/207 Test #356: test_workspace_lock ...............................   Passed    0.39 sec
+        Start 358: workspace.ws_cli_process
+177/207 Test #358: workspace.ws_cli_process ..........................   Passed    0.71 sec
+        Start 384: test_composer_journey
+178/207 Test #384: test_composer_journey .............................   Passed    2.94 sec
+        Start 410: test_keyboard_journey
+179/207 Test #410: test_keyboard_journey .............................   Passed    3.33 sec
+        Start 413: test_layered_roll_audition_bridge
+180/207 Test #413: test_layered_roll_audition_bridge .................   Passed    0.24 sec
+        Start 473: test_role_views_dock
+181/207 Test #473: test_role_views_dock ..............................   Passed    0.55 sec
+        Start 487: test_studio
+182/207 Test #487: test_studio .......................................   Passed    2.66 sec
+        Start 489: test_studio_backup
+183/207 Test #489: test_studio_backup ................................   Passed    1.06 sec
+        Start 492: test_studio_disk_fault
+184/207 Test #492: test_studio_disk_fault ............................   Passed   11.46 sec
+        Start 493: test_studio_history_search
+185/207 Test #493: test_studio_history_search ........................   Passed    0.31 sec
+        Start 495: test_studio_promotion
+186/207 Test #495: test_studio_promotion .............................   Passed    0.85 sec
+        Start 496: test_studio_recovery
+187/207 Test #496: test_studio_recovery ..............................   Passed    0.38 sec
+        Start 498: test_studio_shutdown
+188/207 Test #498: test_studio_shutdown ..............................   Passed    0.71 sec
+        Start 499: test_studio_storage
+189/207 Test #499: test_studio_storage ...............................   Passed    0.31 sec
+        Start 516: test_workspace_switcher
+190/207 Test #516: test_workspace_switcher ...........................   Passed    1.02 sec
+        Start 532: ux.studio2_first_song
+191/207 Test #532: ux.studio2_first_song .............................   Passed    1.27 sec
+        Start 539: governance.ledger_validator
+192/207 Test #539: governance.ledger_validator .......................   Passed    2.96 sec
+        Start 883: test_workspace_journal
+193/207 Test #883: test_workspace_journal ............................   Passed    1.30 sec
+        Start 887: test_workspace_powerloss
+194/207 Test #887: test_workspace_powerloss ..........................   Passed    4.51 sec
+        Start 889: test_workspace_disk_faults
+195/207 Test #889: test_workspace_disk_faults ........................   Passed    0.53 sec
+        Start 891: test_workspace_restore
+196/207 Test #891: test_workspace_restore ............................   Passed    0.46 sec
+        Start 894: test_workspace_backup
+197/207 Test #894: test_workspace_backup .............................   Passed    0.65 sec
+        Start 896: test_workspace_migration
+198/207 Test #896: test_workspace_migration ..........................   Passed    2.39 sec
+        Start 898: test_workspace_archive
+199/207 Test #898: test_workspace_archive ............................   Passed    0.38 sec
+        Start 900: test_workspace_archive_import
+200/207 Test #900: test_workspace_archive_import .....................   Passed    0.27 sec
+        Start 903: test_workspace_portable_transcripts
+201/207 Test #903: test_workspace_portable_transcripts ...............   Passed    0.41 sec
+        Start 904: test_workspace_persistence_e2e
+202/207 Test #904: test_workspace_persistence_e2e ....................   Passed    1.75 sec
+        Start 958: perf.studio_baseline_smoke
+203/207 Test #958: perf.studio_baseline_smoke ........................   Passed    4.16 sec
+        Start 959: perf.frame_budget_smoke
+204/207 Test #959: perf.frame_budget_smoke ...........................   Passed    2.31 sec
+        Start 960: perf.interaction_latency_smoke
+205/207 Test #960: perf.interaction_latency_smoke ....................   Passed    4.90 sec
+        Start 961: perf.workspace_scale_smoke
+206/207 Test #961: perf.workspace_scale_smoke ........................   Passed    3.39 sec
+        Start 964: perf.startup_resume_smoke
+207/207 Test #964: perf.startup_resume_smoke .........................   Passed    5.25 sec
+
+100% tests passed out of 207
+
+Total Test time (real) =  83.45 sec

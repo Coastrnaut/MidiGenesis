@@ -1,0 +1,9 @@
+startup_resume_bench: Intel(R) Core(TM) i9-14900K
+notes100k open                p50      567.2 ms  p95      588.8 ms  max      588.8 ms  verified 5/5
+          phases (median ms): database 3.1 head 265.7 lock 7.7 recovery_scan 263.8 services 15.9 session_start 14.5
+notes100k open_after_unclean  p50      800.3 ms  p95      828.9 ms  max      828.9 ms  verified 5/5
+          phases (median ms): database 3.0 head 250.5 lock 7.5 recovery 257.4 recovery_scan 254.3 services 15.8 session_start 15.3
+notes100k import_mgproj       p50      714.8 ms  p95      731.3 ms  max      731.3 ms  verified 5/5
+notes100k import_smf          p50       48.3 ms  p95       54.1 ms  max       54.1 ms  verified 5/5
+notes100k import_archive      p50     4762.6 ms  p95     5013.6 ms  max     5013.6 ms  verified 5/5
+startup_resume_bench: report written (5 rows, load before 0.31 after 0.19)

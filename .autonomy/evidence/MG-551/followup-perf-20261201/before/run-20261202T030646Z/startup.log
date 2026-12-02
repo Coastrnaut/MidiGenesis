@@ -1,0 +1,23 @@
+startup_resume_bench: Intel(R) Core(TM) i9-14900K
+song160   open                p50       52.4 ms  p95       53.1 ms  max       53.1 ms  verified 5/5
+          phases (median ms): database 2.3 head 12.0 lock 8.4 recovery_scan 11.0 services 14.9 session_start 3.3
+song160   open_after_unclean  p50       67.6 ms  p95      116.8 ms  max      116.8 ms  verified 5/5
+          phases (median ms): database 2.2 head 12.8 lock 8.8 recovery 11.1 recovery_scan 11.0 services 20.2 session_start 3.4
+song160   import_mgproj       p50       53.7 ms  p95       64.9 ms  max       64.9 ms  verified 5/5
+song160   import_smf          p50        3.2 ms  p95       10.6 ms  max       10.6 ms  verified 5/5
+song160   import_archive      p50     1170.0 ms  p95     1253.7 ms  max     1253.7 ms  verified 5/5
+notes100k open                p50      871.3 ms  p95     1106.8 ms  max     1106.8 ms  verified 5/5
+          phases (median ms): database 4.2 head 449.0 lock 9.2 recovery_scan 387.9 services 29.7 session_start 5.7
+notes100k open_after_unclean  p50     1382.1 ms  p95     2036.1 ms  max     2036.1 ms  verified 5/5
+          phases (median ms): database 4.6 head 395.3 lock 8.9 recovery 561.0 recovery_scan 340.4 services 58.5 session_start 10.4
+notes100k import_mgproj       p50     1008.4 ms  p95     1227.2 ms  max     1227.2 ms  verified 5/5
+notes100k import_smf          p50       61.8 ms  p95       69.7 ms  max       69.7 ms  verified 5/5
+notes100k import_archive      p50     8320.9 ms  p95     9047.6 ms  max     9047.6 ms  verified 5/5
+notes1m   open                p50    16589.7 ms  p95    18764.0 ms  max    18764.0 ms  verified 5/5
+          phases (median ms): database 4.7 head 7909.4 lock 10.1 recovery_scan 7944.8 services 27.9 session_start 8.1
+notes1m   open_after_unclean  p50    17379.6 ms  p95    21671.6 ms  max    21671.6 ms  verified 5/5
+          phases (median ms): database 4.0 head 6909.9 lock 9.4 recovery 4763.3 recovery_scan 5668.5 services 19.5 session_start 4.9
+notes1m   import_mgproj       p50    10232.1 ms  p95    11212.1 ms  max    11212.1 ms  verified 5/5
+notes1m   import_smf          p50      603.7 ms  p95      609.9 ms  max      609.9 ms  verified 5/5
+notes1m   import_archive      p50    21782.3 ms  p95    33126.3 ms  max    33126.3 ms  verified 5/5
+startup_resume_bench: report written (15 rows, load before 0.74 after 0.76)

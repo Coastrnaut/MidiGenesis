@@ -1,0 +1,1152 @@
+{
+  "schema": "mg.performance.gate.v1",
+  "run": "run-20261202T030646Z",
+  "hosts": {
+    "frame": {
+      "cpu": "Intel(R) Core(TM) i9-14900K",
+      "logical_processors": 32,
+      "physical_memory_bytes": 68422488064,
+      "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+      "qt": "6.11.1",
+      "build_config": "Release"
+    },
+    "interaction": {
+      "cpu": "Intel(R) Core(TM) i9-14900K",
+      "logical_processors": 32,
+      "physical_memory_bytes": 68422488064,
+      "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+      "qt": "6.11.1",
+      "build_config": "Release"
+    },
+    "startup": {
+      "cpu": "Intel(R) Core(TM) i9-14900K",
+      "logical_processors": 32,
+      "physical_memory_bytes": 68422488064,
+      "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+      "qt": "6.11.1",
+      "build_config": "Release"
+    }
+  },
+  "loads": {
+    "frame": [
+      0.2219,
+      0.2349
+    ],
+    "interaction": [
+      0.3985,
+      0.5345
+    ],
+    "startup": [
+      0.737,
+      0.765
+    ]
+  },
+  "reference_host": "none designated (owner-pending)",
+  "metrics": [
+    {
+      "id": "studio.paint.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 19.3688,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "studio.edit.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 229.4105,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "studio.save.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 5.5023,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "studio.open.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 72.4378,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "studio.generate.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 13.161,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "studio.playback.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.2604,
+      "report": "studio",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "frame.song160.scroll.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.4995,
+      "report": "frame",
+      "value": 0.445,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "met on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.scroll.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.9561,
+      "report": "frame",
+      "value": 2.2164,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.song160.zoom.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 2.5003,
+      "report": "frame",
+      "value": 2.6509,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "met on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.zoom.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 16.9215,
+      "report": "frame",
+      "value": 17.2352,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.song160.overlay.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.9103,
+      "report": "frame",
+      "value": 1.2955,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "met on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.song160.overlay.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3.8057,
+      "report": "frame",
+      "value": 3.1434,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes100k.scroll.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3.9963,
+      "report": "frame",
+      "value": 4.3128,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "met on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.scroll.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 28.9226,
+      "report": "frame",
+      "value": 21.3166,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes100k.zoom.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 33.8244,
+      "report": "frame",
+      "value": 32.341,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "missed on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.zoom.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 524.3729,
+      "report": "frame",
+      "value": 218.8069,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes100k.overlay.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 7.7996,
+      "report": "frame",
+      "value": 6.4206,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "met on this host",
+        "33": "met on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes100k.overlay.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 32.5575,
+      "report": "frame",
+      "value": 24.4963,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes1m.scroll.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 36.4114,
+      "report": "frame",
+      "value": 36.0388,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "missed on this host",
+        "33": "missed on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.scroll.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 281.8145,
+      "report": "frame",
+      "value": 191.7007,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes1m.zoom.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 456.064,
+      "report": "frame",
+      "value": 397.9499,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "missed on this host",
+        "33": "missed on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.zoom.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 3686.5723,
+      "report": "frame",
+      "value": 2785.1056,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "frame.notes1m.overlay.raster.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 257.5007,
+      "report": "frame",
+      "value": 46.9651,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "targets": {
+        "16.7": "missed on this host",
+        "33": "missed on this host"
+      },
+      "render_path": "raster"
+    },
+    {
+      "id": "frame.notes1m.overlay.accelerated.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 872.1716,
+      "report": "frame",
+      "value": 231.5337,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": false,
+      "regressed": false,
+      "comparison": "same host",
+      "render_path": "accelerated (software OpenGL: Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits))"
+    },
+    {
+      "id": "interaction.song160.click_select.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.5124,
+      "report": "interaction",
+      "value": 0.9078,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.song160.drag_preview.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.5887,
+      "report": "interaction",
+      "value": 1.3469,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.song160.commit.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.923,
+      "report": "interaction",
+      "value": 5.4252,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.song160.store_ui_block.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 0.9884,
+      "report": "interaction",
+      "value": 2.5808,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.notes100k.click_select.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 7.8373,
+      "report": "interaction",
+      "value": 9.2232,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.notes100k.drag_preview.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.207,
+      "report": "interaction",
+      "value": 15.4832,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.notes100k.commit.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 76.4227,
+      "report": "interaction",
+      "value": 86.7248,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.notes100k.store_ui_block.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 15.0548,
+      "report": "interaction",
+      "value": 16.5453,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "interaction.notes1m.click_select.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 71.4622,
+      "report": "interaction",
+      "value": 105.8601,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "missed on this host"
+      }
+    },
+    {
+      "id": "interaction.notes1m.drag_preview.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 75.8995,
+      "report": "interaction",
+      "value": 109.0044,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "missed on this host"
+      }
+    },
+    {
+      "id": "interaction.notes1m.commit.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 688.8747,
+      "report": "interaction",
+      "value": 740.6259,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "missed on this host"
+      }
+    },
+    {
+      "id": "interaction.notes1m.store_ui_block.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 72.0765,
+      "report": "interaction",
+      "value": 73.4492,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "comparison": "different settings (platform offscreen vs windows)",
+      "regressed": false,
+      "targets": {
+        "100": "met on this host"
+      }
+    },
+    {
+      "id": "scale.v1000.open",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.3077,
+      "report": "scale",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "scale.v1000.peak_working_set",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 18989056,
+      "report": "scale",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "scale.v5000.open",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1.3513,
+      "report": "scale",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "scale.v5000.peak_working_set",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 21209088,
+      "report": "scale",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.song160.retained_growth",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 1368064,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.song160.capped_history",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 15672400,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.notes100k.retained_growth",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 1032192,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.notes100k.capped_history",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 21604944,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.notes1m.retained_growth",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 9261056,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "memory.notes1m.capped_history",
+      "unit": "bytes",
+      "kind": "memory",
+      "baseline": 216004944,
+      "report": "memory",
+      "status": "not measured",
+      "reason": "report missing"
+    },
+    {
+      "id": "startup.song160.open.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 127.247,
+      "report": "startup",
+      "value": 53.056,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.song160.open_after_unclean.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 226.159,
+      "report": "startup",
+      "value": 116.801,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.song160.import_mgproj.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 68.344,
+      "report": "startup",
+      "value": 64.913,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.song160.import_smf.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 10.852,
+      "report": "startup",
+      "value": 10.553,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.song160.import_archive.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1798.761,
+      "report": "startup",
+      "value": 1253.684,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes100k.open.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1248.72,
+      "report": "startup",
+      "value": 1106.814,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes100k.open_after_unclean.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1923.058,
+      "report": "startup",
+      "value": 2036.143,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes100k.import_mgproj.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1749.792,
+      "report": "startup",
+      "value": 1227.168,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes100k.import_smf.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 167.155,
+      "report": "startup",
+      "value": 69.673,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes100k.import_archive.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 9149.559,
+      "report": "startup",
+      "value": 9047.646,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes1m.open.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 14804.03,
+      "report": "startup",
+      "value": 18764.037,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes1m.open_after_unclean.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 71714.228,
+      "report": "startup",
+      "value": 21671.559,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes1m.import_smf.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 1297.737,
+      "report": "startup",
+      "value": 609.936,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    },
+    {
+      "id": "startup.notes1m.import_archive.p95",
+      "unit": "ms",
+      "kind": "time",
+      "baseline": 38088.405,
+      "report": "startup",
+      "value": 33126.308,
+      "host": {
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "logical_processors": 32,
+        "physical_memory_bytes": 68422488064,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "build_config": "Release"
+      },
+      "loaded_host": true,
+      "regressed": false,
+      "comparison": "same host, loaded host"
+    }
+  ],
+  "regressions": [],
+  "missing": [
+    "studio.paint.p95",
+    "studio.edit.p95",
+    "studio.save.p95",
+    "studio.open.p95",
+    "studio.generate.p95",
+    "studio.playback.p95",
+    "scale.v1000.open",
+    "scale.v1000.peak_working_set",
+    "scale.v5000.open",
+    "scale.v5000.peak_working_set",
+    "memory.song160.retained_growth",
+    "memory.song160.capped_history",
+    "memory.notes100k.retained_growth",
+    "memory.notes100k.capped_history",
+    "memory.notes1m.retained_growth",
+    "memory.notes1m.capped_history"
+  ],
+  "contaminated": {},
+  "not_gated": [
+    "MG-543 stress fixtures: the generator's measure mode is a fixture timing log without a report schema; its fixtures are the inputs of the benchmarks gated here.",
+    "MG-547 async jobs and MG-549 render fallback: Qt-free and GUI CTest checks (core.jobs_standalone, test_async_jobs, core.pianoroll_render_fallback, test_render_fallback) run in the Release suite with their own pass rules; their printed timings are not compared with baselines."
+  ],
+  "blockers": [
+    "No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.",
+    "The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop and RemoteFX validation are owner-pending (MG-429, MG-549).",
+    "The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen baseline is recorded (the first offscreen gate run can serve as one).",
+    "Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.",
+    "notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).",
+    "notes100k whole-song zoom misses 33 ms on the raster path (MG-544).",
+    "Archive import takes seconds to tens of seconds on every size (MG-550).",
+    "The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large."
+  ],
+  "complete": false
+}

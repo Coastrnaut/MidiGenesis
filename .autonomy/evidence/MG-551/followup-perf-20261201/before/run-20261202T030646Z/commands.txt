@@ -1,0 +1,8 @@
+# MG-551 performance gate run-20261202T030646Z, revision 15bcbfc6, build <scratch>\aebc-before, mode full
+studio skipped (-Only)
+frame_budget_bench --out .autonomy\evidence\MG-551\followup-perf-20261201\before\run-20261202T030646Z\frame-budget.json  (QT_QPA_PLATFORM=windows) -> exit 0 in 277.6 s
+interaction_latency_bench --out .autonomy\evidence\MG-551\followup-perf-20261201\before\run-20261202T030646Z\latency.json  (QT_QPA_PLATFORM=offscreen) -> exit 0 in 700.1 s
+scale skipped (-Only)
+memory skipped (-Only)
+startup_resume_bench --out .autonomy\evidence\MG-551\followup-perf-20261201\before\run-20261202T030646Z\startup.json  (QT_QPA_PLATFORM=offscreen) -> exit 0 in 549.3 s
+performance_gate run -> exit 1; check -> exit 0

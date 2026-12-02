@@ -1,0 +1,127 @@
+{
+    "metadata": {
+        "build_config": "Release",
+        "compiler": "MSVC 195136260",
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_after": 0.193,
+        "load_before": 0.311,
+        "loaded_host": false,
+        "logical_processors": 32,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "physical_memory_bytes": 68422488064,
+        "qt": "6.11.1",
+        "runs": 5,
+        "storage": "temporary folder on the system drive (not a network share)",
+        "timestamp_utc": "2026-12-02T05:19:13Z"
+    },
+    "rows": [
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 588.752,
+            "notes": 100000,
+            "operation": "open",
+            "p50_ms": 567.152,
+            "p95_ms": 588.752,
+            "phases_median_ms": {
+                "database": 3.106,
+                "head": 265.67,
+                "lock": 7.656,
+                "recovery_scan": 263.798,
+                "services": 15.91,
+                "session_start": 14.476
+            },
+            "runs_ms": [
+                581.681,
+                588.752,
+                558.109,
+                567.152,
+                562.503
+            ],
+            "status": "ok",
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 828.902,
+            "notes": 100000,
+            "operation": "open_after_unclean",
+            "p50_ms": 800.336,
+            "p95_ms": 828.902,
+            "phases_median_ms": {
+                "database": 2.986,
+                "head": 250.521,
+                "lock": 7.509,
+                "recovery": 257.402,
+                "recovery_scan": 254.315,
+                "services": 15.832,
+                "session_start": 15.267
+            },
+            "runs_ms": [
+                828.902,
+                805.315,
+                797.904,
+                788.93,
+                800.336
+            ],
+            "status": "ok",
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 731.267,
+            "notes": 100000,
+            "operation": "import_mgproj",
+            "p50_ms": 714.806,
+            "p95_ms": 731.267,
+            "runs_ms": [
+                714.806,
+                720.811,
+                711.016,
+                707.332,
+                731.267
+            ],
+            "status": "ok",
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 54.055,
+            "notes": 100000,
+            "operation": "import_smf",
+            "p50_ms": 48.323,
+            "p95_ms": 54.055,
+            "runs_ms": [
+                54.055,
+                50.459,
+                46.499,
+                48.323,
+                46.389
+            ],
+            "status": "ok",
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 5013.573,
+            "notes": 100000,
+            "operation": "import_archive",
+            "p50_ms": 4762.584,
+            "p95_ms": 5013.573,
+            "runs_ms": [
+                5013.573,
+                4758.783,
+                4827.02,
+                4758.928,
+                4762.584
+            ],
+            "status": "ok",
+            "versions": 10
+        }
+    ],
+    "schema": "mg.startup.resume.v1"
+}

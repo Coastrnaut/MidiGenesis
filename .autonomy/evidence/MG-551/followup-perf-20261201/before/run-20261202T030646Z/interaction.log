@@ -1,0 +1,20 @@
+interaction_latency_bench: platform offscreen, Intel(R) Core(TM) i9-14900K
+song160   hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+song160   click_select  p95 runs 0.530 2.128 0.908 ms; median p95 0.908 ms; 100 ms met; effects verified 600
+song160   drag_preview  p95 runs 2.605 1.347 1.082 ms; median p95 1.347 ms; 100 ms met; effects verified 1500
+song160   commit        p95 runs 6.009 5.425 3.660 ms; median p95 5.425 ms; 100 ms met; effects verified 60
+song160   durable_flush p95 runs 0.001 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 60
+song160   store_ui_block p95 runs 2.581 3.084 1.998 ms; median p95 2.581 ms; 100 ms met; effects verified 60
+notes100k hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+notes100k click_select  p95 runs 7.516 9.223 13.783 ms; median p95 9.223 ms; 100 ms met; effects verified 600
+notes100k drag_preview  p95 runs 16.549 15.483 11.821 ms; median p95 15.483 ms; 100 ms met; effects verified 1500
+notes100k commit        p95 runs 86.725 102.891 51.092 ms; median p95 86.725 ms; 100 ms met; effects verified 60
+notes100k durable_flush p95 runs 0.001 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 60
+notes100k store_ui_block p95 runs 20.102 16.545 16.077 ms; median p95 16.545 ms; 100 ms met; effects verified 60
+notes1m   hit_test_core p95 runs 0.001 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 30000
+notes1m   click_select  p95 runs 72.360 105.860 127.346 ms; median p95 105.860 ms; 100 ms MISSED; effects verified 600
+notes1m   drag_preview  p95 runs 107.022 109.004 153.530 ms; median p95 109.004 ms; 100 ms MISSED; effects verified 225
+notes1m   commit        p95 runs 734.519 740.626 1303.854 ms; median p95 740.626 ms; 100 ms MISSED; effects verified 9
+notes1m   durable_flush p95 runs 0.000 0.000 0.001 ms; median p95 0.000 ms (target not applicable); effects verified 9
+notes1m   store_ui_block p95 runs 73.449 71.403 122.327 ms; median p95 73.449 ms; 100 ms met; effects verified 9
+interaction_latency_bench: report written (18 rows, load before 0.40 after 0.53)
