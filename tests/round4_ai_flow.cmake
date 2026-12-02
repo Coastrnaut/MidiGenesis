@@ -1,0 +1,27 @@
+# Round 4 AI song flow - contextual AI actions and the AI activity view (MG-594, MG-595).
+# Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including core-only; the
+# Qt tests live in tests/gui (globbed).
+
+# MG-594: contextual AI actions - targets with locked tracks excluded, request validation, read-only previews equal to
+# what is stored, candidates held in the approval inbox with the branch head unchanged, approval equals the preview,
+# stale / agent / read-only / no-change / unavailable-provider refusals, mock provider seam (dispatch before call,
+# refused and failed outcomes), replay as interrupted / uncertain.
+add_executable(contextual_actions_check core_standalone/contextual_actions_check.cpp)
+target_link_libraries(contextual_actions_check PRIVATE mg_core)
+mg_apply_flags(contextual_actions_check)
+add_test(NAME core.contextual_actions COMMAND contextual_actions_check)
+set_tests_properties(core.contextual_actions PROPERTIES PASS_REGULAR_EXPRESSION "contextual_actions_check: OK" TIMEOUT 300)
+
+# MG-595: AI activity view - durable records only: idle song, counted session progress (no percent or estimate), working
+# tasks from the task cards, approvals equal to the inbox, recorded cost as a labelled estimate with unknowns named,
+# uncertain contextual actions, links on every row, closed sessions not "now", nothing written.
+add_executable(ai_activity_check core_standalone/ai_activity_check.cpp)
+target_link_libraries(ai_activity_check PRIVATE mg_core)
+mg_apply_flags(ai_activity_check)
+add_test(NAME core.ai_activity COMMAND ai_activity_check)
+set_tests_properties(core.ai_activity PROPERTIES PASS_REGULAR_EXPRESSION "ai_activity_check: OK" TIMEOUT 300)
+
+if(MIDIGENESIS_BUILD_QT AND TARGET test_ai_activity_view)
+    # MG-595: starts a studio window over an on-disk song workspace.
+    set_tests_properties(test_ai_activity_view PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

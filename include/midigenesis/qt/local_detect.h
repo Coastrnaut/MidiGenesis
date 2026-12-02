@@ -65,10 +65,15 @@ struct DerivedLocalParameters {
     int timeoutSeconds = 300;
     bool supportsTools = true;
     bool supportsStructuredOutput = true;
-    QString origin = QStringLiteral("interim");  // "interim" until the MG-588 deriver replaces it
+    QString origin = QStringLiteral("interim");  // "mg-588" from deriveLocalParameters; "interim" for the fallback rule
 };
-// MG-588 seam: the shared derivation. Empty -> interimDeriveLocalParameters.
+// MG-588 seam: the shared derivation. Empty -> deriveLocalParameters (the MG-588 rule; Round 4 integration).
 using LocalParameterDeriver = std::function<DerivedLocalParameters(const LocalModelFacts&)>;
+// Round 4 integration (MG-588 as MG-589's parameter seam): mg::ai::metadataFromLocalModel + mg::ai::deriveParameters
+// over the LOADED context and the reported tool flag; origin "mg-588". A context above kMaxLocalContextTokens counts
+// as unknown. Falls back to interimDeriveLocalParameters only when the derivation refuses (a context too small to leave
+// room for input). Invariant as above: the result passes validateLimits() and validateLocalModelSettings().
+DerivedLocalParameters deriveLocalParameters(const LocalModelFacts& m);
 // Interim rule (spec clarification 5): output = context/4 clamped to 1024..16384 and below the context; 2048 when the
 // context is unknown; timeout 300 s; tools = the server's flag when reported, else on; structured output on.
 DerivedLocalParameters interimDeriveLocalParameters(const LocalModelFacts& m);

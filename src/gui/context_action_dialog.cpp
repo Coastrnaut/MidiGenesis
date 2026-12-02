@@ -1,0 +1,207 @@
+// MG-594 contextual AI action dialog. See context_action_dialog.h.
+#include "context_action_dialog.h"
+
+#include <QComboBox>
+#include <QDateTime>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLabel>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+
+namespace mg::gui {
+
+using namespace mg::orch;
+
+ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString branch, ContextActionRequest request, ContextProviderInfo provider,
+                                         QWidget* parent)
+    : QDialog(parent), song_(&song), branch_(std::move(branch)), base_(std::move(request)), provider_(std::move(provider)) {
+    setObjectName(QStringLiteral("contextActionDialog"));
+    const QString title = QString::fromStdString(contextActionLabel(base_.action, base_.target));
+    setWindowTitle(tr("AI action: %1").arg(title));
+    setAccessibleName(windowTitle());
+    auto* lay = new QVBoxLayout(this);
+    auto* form = new QFormLayout;
+    lay->addLayout(form);
+
+    target_ = new QLabel(this);
+    target_->setObjectName(QStringLiteral("contextActionTarget"));
+    target_->setWordWrap(true);
+    form->addRow(tr("Target:"), target_);
+
+    count_ = new QSpinBox(this);
+    count_->setObjectName(QStringLiteral("contextActionCount"));
+    count_->setRange(1, kMaxContextAlternatives);
+    count_->setValue(base_.action == ContextActionKind::Vary ? std::max(1, base_.count) : 1);
+    count_->setEnabled(base_.action == ContextActionKind::Vary);
+    count_->setAccessibleName(tr("Number of alternatives"));
+    form->addRow(tr("&Alternatives:"), count_);
+
+    seed_ = new QSpinBox(this);
+    seed_->setObjectName(QStringLiteral("contextActionSeed"));
+    seed_->setRange(0, 2147483647);
+    seed_->setValue(static_cast<int>(base_.seed % 2147483647u));
+    seed_->setAccessibleName(tr("Seed"));
+    form->addRow(tr("S&eed:"), seed_);
+
+    editKind_ = new QComboBox(this);
+    editKind_->setObjectName(QStringLiteral("contextActionEditKind"));
+    editKind_->addItem(tr("Transpose (semitones)"), int(NativeCorrectionKind::Transpose));
+    editKind_->addItem(tr("Velocity (steps)"), int(NativeCorrectionKind::Velocity));
+    editKind_->addItem(tr("Remove"), int(NativeCorrectionKind::Remove));
+    editKind_->addItem(tr("Lengthen (percent)"), int(NativeCorrectionKind::Lengthen));
+    editKind_->setAccessibleName(tr("Typed edit"));
+    amount_ = new QSpinBox(this);
+    amount_->setObjectName(QStringLiteral("contextActionAmount"));
+    amount_->setRange(-400, 400);
+    amount_->setValue(base_.edit ? base_.edit->amount : 2);
+    amount_->setAccessibleName(tr("Edit amount"));
+    if (base_.edit) editKind_->setCurrentIndex(editKind_->findData(int(base_.edit->kind)));
+    const bool revise = base_.action == ContextActionKind::Revise;
+    editKind_->setEnabled(revise);
+    amount_->setEnabled(revise);
+    form->addRow(tr("&Typed edit:"), editKind_);
+    form->addRow(tr("A&mount:"), amount_);
+
+    words_ = new QPlainTextEdit(this);
+    words_->setObjectName(QStringLiteral("contextActionWords"));
+    words_->setPlainText(QString::fromStdString(base_.text));
+    words_->setTabChangesFocus(true);
+    words_->setMaximumHeight(70);
+    words_->setAccessibleName(tr("What you want, in words"));
+    form->addRow(tr("&Words:"), words_);
+
+    route_ = new QComboBox(this);
+    route_->setObjectName(QStringLiteral("contextActionRoute"));
+    route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
+    const QString providerLabel = provider_.seam ? tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model,
+                                                                                 provider_.mock ? tr(" (mock)") : QString())
+                                                 : tr("Connected model (none available)");
+    route_->addItem(providerLabel, int(ContextRoute::Provider));
+    route_->setCurrentIndex(base_.route == ContextRoute::Provider ? 1 : 0);
+    route_->setAccessibleName(tr("Route"));
+    form->addRow(tr("&Route:"), route_);
+
+    previewBox_ = new QPlainTextEdit(this);
+    previewBox_->setObjectName(QStringLiteral("contextActionPreview"));
+    previewBox_->setReadOnly(true);
+    previewBox_->setAccessibleName(tr("Preview"));
+    lay->addWidget(previewBox_, 1);
+
+    status_ = new QLabel(this);
+    status_->setObjectName(QStringLiteral("contextActionStatus"));
+    status_->setWordWrap(true);
+    status_->setAccessibleName(tr("Status"));
+    lay->addWidget(status_);
+
+    auto* buttons = new QDialogButtonBox(this);
+    refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
+    refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
+    create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::AcceptRole);
+    create_->setObjectName(QStringLiteral("contextActionCreate"));
+    create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change"));
+    approvals_ = buttons->addButton(tr("Open a&pprovals"), QDialogButtonBox::ActionRole);
+    approvals_->setObjectName(QStringLiteral("contextActionOpenApprovals"));
+    approvals_->setEnabled(false);
+    auto* close = buttons->addButton(QDialogButtonBox::Close);
+    close->setObjectName(QStringLiteral("contextActionClose"));
+    lay->addWidget(buttons);
+    // The button box must not accept the dialog on Create: creation is explicit and keeps the dialog open.
+    disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
+    connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
+    connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
+    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::approvalsRequested);
+    connect(close, &QPushButton::clicked, this, &QDialog::reject);
+    auto again = [this] { (void)refreshPreview(); };
+    connect(count_, &QSpinBox::valueChanged, this, again);
+    connect(seed_, &QSpinBox::valueChanged, this, again);
+    connect(editKind_, &QComboBox::currentIndexChanged, this, again);
+    connect(amount_, &QSpinBox::valueChanged, this, again);
+    connect(route_, &QComboBox::currentIndexChanged, this, again);
+    connect(words_, &QPlainTextEdit::textChanged, this, again);
+    resize(560, 520);
+    (void)refreshPreview();
+}
+
+ContextActionRequest ContextActionDialog::request() const {
+    ContextActionRequest r = base_;
+    r.count = r.action == ContextActionKind::Vary ? count_->value() : 1;
+    r.seed = static_cast<std::uint64_t>(seed_->value());
+    r.text = words_->toPlainText().toStdString();
+    r.route = route_->currentData().toInt() == int(ContextRoute::Provider) ? ContextRoute::Provider : ContextRoute::Offline;
+    r.edit.reset();
+    if (r.action == ContextActionKind::Revise && r.route == ContextRoute::Offline)
+        r.edit = NativeCorrection{static_cast<NativeCorrectionKind>(editKind_->currentData().toInt()), amount_->value()};
+    if (r.route == ContextRoute::Provider) {
+        r.providerProfile = provider_.profile.toStdString();
+        r.model = provider_.model.toStdString();
+        r.mock = provider_.mock;
+    } else {
+        r.providerProfile = "offline";
+        r.model.clear();
+        r.mock = false;
+    }
+    return r;
+}
+
+bool ContextActionDialog::refreshPreview() {
+    preview_.reset();
+    create_->setEnabled(false);
+    const ContextActionRequest req = request();
+    if (req.route == ContextRoute::Provider && !provider_.seam) {
+        previewBox_->setPlainText(tr("No preview: no provider is connected.\n\nNothing has been stored or sent."));
+        status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+        return false;
+    }
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    auto p = svc.preview(branch_.toStdString(), req, static_cast<bool>(provider_.seam));
+    if (!p.ok()) {
+        const QString why = QString::fromStdString(p.error().message);
+        previewBox_->setPlainText(tr("No preview: %1\n\nNothing has been stored or sent.").arg(why));
+        if (p.error().code == "ctx.provider_unavailable")
+            status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+        else
+            status_->setText(tr("Not available: %1").arg(why));
+        target_->setText(tr("(not resolved)"));
+        return false;
+    }
+    preview_ = std::move(p).take();
+    target_->setText(QString::fromStdString(preview_->target.label));
+    previewBox_->setPlainText(QString::fromStdString(preview_->text()));
+    const bool offlineNothing = preview_->request.route == ContextRoute::Offline && preview_->changing() == 0;
+    create_->setEnabled(!offlineNothing && !song_->readOnly());
+    status_->setText(offlineNothing ? tr("Nothing would change; there is nothing to create.")
+                                    : song_->readOnly() ? tr("The project is open read-only; candidates cannot be stored.")
+                                                        : tr("Preview ready. Create candidate stores it for your approval."));
+    return true;
+}
+
+bool ContextActionDialog::createCandidates() {
+    if (!preview_) return false;
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam);
+    if (!v.ok()) {
+        status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
+        if (v.error().code == "ctx.stale") (void)refreshPreview();
+        return false;
+    }
+    create_->setEnabled(false);
+    const auto& view = v.value();
+    if (view.state == ContextActionState::Stored) {
+        status_->setText(tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, int(view.candidates.size())));
+        approvals_->setEnabled(true);
+    } else {
+        status_->setText(QString::fromStdString(view.stateText()));
+    }
+    emit created(QString::fromStdString(view.id));
+    return view.state == ContextActionState::Stored;
+}
+
+QString ContextActionDialog::previewText() const { return previewBox_->toPlainText(); }
+QString ContextActionDialog::statusText() const { return status_->text(); }
+
+}  // namespace mg::gui

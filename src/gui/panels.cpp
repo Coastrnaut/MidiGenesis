@@ -858,6 +858,21 @@ QString ModelManager::testConnection() {
 }
 
 // ---------------- MG-172 provider settings ----------------
+void ModelManager::reloadProviderSettings() {
+    {
+        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        net_ = qt::loadNetworkSettings(*st);
+        prov_ = qt::loadProviderSettings(*st);
+    }
+    if (mode_) {
+        QSignalBlocker b(mode_);
+        mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
+    }
+    refreshAllowlist();
+    refreshProvider();
+    refreshLlmGate();
+    emit providerChanged();
+}
 void ModelManager::persistProvider() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveProviderSettings(*st, prov_);

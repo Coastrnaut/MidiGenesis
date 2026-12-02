@@ -184,6 +184,9 @@ public:
 
     // MG-172 provider settings (persisted in providers/*, offline by default, no built-in model id).
     const qt::ProviderSettings& providerSettings() const { return prov_; }
+    // Round 4 integration: re-reads the provider and network settings another writer stored (one-step Claude connect,
+    // an accepted local model, the AI settings page) so this panel never saves stale values over them.
+    void reloadProviderSettings();
     void setProvider(qt::ProviderChoice c);
     bool setProviderModel(const QString& model);     // for the selected provider; false (unchanged) if invalid
     void setProviderEndpoint(const QString& url);    // for the selected provider; the policy decides at send time

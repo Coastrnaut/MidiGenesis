@@ -1,0 +1,362 @@
+// MG-593 LLM planning in song sessions (Qt-free, memory store). Every provider here is an ai::ScriptedModelProvider
+// (isMock true, labelled mock): nothing is sent over any network and no result describes a real model.
+// Covers: a valid MGL reply becomes a proposal stored before it is returned, with full provenance; the write-ahead
+// request is stored before the send (and a failed record sends nothing); one repair turn, then refusal with reasons;
+// provider failures and refusals are never repaired; oversize / no MGL / MGL errors / plan range errors are refused;
+// the offline plan needs a shown fallback announcement; only the person adopts, once, and adoption starts a session
+// whose tasks equal the plan preview, records the guided plan approval and readies the root tasks; provenance reads
+// back (edited or not); a request without a result is listed uncertain after reopening and nothing is resent.
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+
+using namespace mg;
+using namespace mg::orch;
+
+#define LP_CHECK(x) do { if (!(x)) { std::printf("llm_song_plan_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+
+namespace {
+
+struct StepClock {
+    std::int64_t ms = 1700000000000;
+    ws::UtcTime operator()() { ms += 1000; return ws::UtcTime{ms}; }
+};
+
+std::string validMgl() {
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") return e.text;
+    return {};
+}
+
+ai::StructuredResponse reply(std::string text, ai::StopReason stop = ai::StopReason::EndTurn) {
+    ai::StructuredResponse r;
+    r.ok = true;  // the scripted provider recomputes this; receive() is also fed directly below
+    r.text = std::move(text);
+    r.stopReason = stop;
+    r.usage.inputTokens = 900;
+    r.usage.outputTokens = 120;
+    r.usage.reported = true;
+    r.model = "scripted-model";
+    return r;
+}
+
+ai::StructuredResponse failure(ai::FailureKind k, std::string code) {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(k, std::move(code), "scripted failure");
+    return r;
+}
+
+std::shared_ptr<ai::ScriptedModelProvider> mock(std::vector<ai::StructuredResponse> script) {
+    return std::make_shared<ai::ScriptedModelProvider>("scripted-planner", ai::claudeCapabilities(), std::move(script));
+}
+
+std::size_t countEvents(ws::WorkspaceStore& store, const std::string& kind) {
+    auto rd = std::move(store.read()).take();
+    std::size_t n = 0;
+    for (const auto& e : rd->events(100000).value())
+        if (kind.empty() || e.kind == kind) ++n;
+    return n;
+}
+
+// Records how many plan requests were durable when each send happened.
+class SpyProvider final : public ai::ModelProvider {
+public:
+    SpyProvider(std::shared_ptr<ai::ScriptedModelProvider> inner, ws::WorkspaceStore& store) : inner_(std::move(inner)), store_(&store) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        requestsAtSend.push_back(countEvents(*store_, kLlmPlanRequestEvent));
+        resultsAtSend.push_back(countEvents(*store_, kLlmPlanResultEvent));
+        return inner_->send(req);
+    }
+    std::vector<std::size_t> requestsAtSend, resultsAtSend;
+    std::shared_ptr<ai::ScriptedModelProvider> inner_;
+
+private:
+    ws::WorkspaceStore* store_;
+};
+
+PlanDraft baseDraft() {
+    PlanDraft d = defaultPlanDraft();
+    d.name = "Evening song";
+    d.brief.prompt = "A calm evening song with a warm bass line and soft keys.";
+    d.brief.mood = "calm";
+    d.brief.instruments = {"bass", "keys"};
+    d.brief.constraints = {"no drums in the first section"};
+    return d;
+}
+
+bool hasCode(const std::vector<PlanReason>& rs, const std::string& prefix) {
+    for (const auto& r : rs)
+        if (r.code.rfind(prefix, 0) == 0) return true;
+    return false;
+}
+
+}  // namespace
+
+int main() {
+    const PlanDraft base = baseDraft();
+    const std::string mglText = validMgl();
+    LP_CHECK(!mglText.empty());
+    int scenarios = 0;
+
+    // ---- pure checks ----
+    {
+        auto req = llmPlanRequest(base);
+        LP_CHECK(req.turns.size() == 1 && req.turns[0].role == "user");
+        LP_CHECK(req.system.find("MGL") != std::string::npos);
+        LP_CHECK(req.turns[0].text.find(base.brief.prompt) != std::string::npos);
+        LP_CHECK(llmPlanRequestDigest(req).size() == 64);
+        LP_CHECK(llmPlanRequestDigest(req) == llmPlanRequestDigest(llmPlanRequest(base)));
+        auto rep = llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, {PlanReason{"mgl.parse.expected", "3:1", "x"}});
+        LP_CHECK(rep.turns[0].text.find("mgl.parse.expected") != std::string::npos);
+        LP_CHECK(llmPlanRequestDigest(rep) != llmPlanRequestDigest(req));
+
+        LP_CHECK(extractMgl("Here is the plan:\n```mgl\n" + mglText + "```\nEnjoy.").value() == mglText);
+        LP_CHECK(extractMgl("Sure.\n" + mglText).value().rfind("MGL 1", 0) == 0);
+        LP_CHECK(!extractMgl("I cannot help with that.").has_value());
+
+        auto ok = checkLlmPlanReply(mglText, base);
+        LP_CHECK(ok.ok && ok.reasons.empty());
+        LP_CHECK(ok.draft.sections.size() == 2 && ok.draft.sections[0].label == "A" && ok.draft.sections[0].bars == 8);
+        LP_CHECK(ok.draft.brief.tempoBpm == 96 && ok.draft.brief.key == "A minor");
+        LP_CHECK(ok.draft.name == "Minimal form");
+        LP_CHECK(ok.draft.brief.prompt == base.brief.prompt && ok.draft.brief.instruments == base.brief.instruments);
+        LP_CHECK(ok.draft.brief.constraints == base.brief.constraints && ok.draft.brief.mood == base.brief.mood);
+        LP_CHECK(ok.draft.songKinds == base.songKinds && ok.draft.sectionKinds == base.sectionKinds);
+        PlanDraft keyed = base;
+        keyed.brief.key = "D dorian";
+        LP_CHECK(checkLlmPlanReply(mglText, keyed).draft.brief.key == "D dorian");  // the person's key wins
+
+        auto none = checkLlmPlanReply("No plan today.", base);
+        LP_CHECK(!none.ok && hasCode(none.reasons, "plan.llm.no_mgl"));
+        LP_CHECK(hasCode(checkLlmPlanReply("", base).reasons, "plan.llm.empty"));
+        auto big = checkLlmPlanReply(mglText + std::string(kMaxLlmPlanReplyBytes, ' '), base);
+        LP_CHECK(!big.ok && hasCode(big.reasons, "plan.llm.too_large"));
+        auto bad = checkLlmPlanReply("MGL 1\nCOMPOSITION \"Broken\"\nSECTION A EIGHT BARS\n", base);
+        LP_CHECK(!bad.ok && hasCode(bad.reasons, "mgl."));
+        LP_CHECK(bad.reasons.size() <= kMaxLlmPlanReasons);
+        for (const auto& r : bad.reasons) LP_CHECK(r.message.size() <= kMaxLlmPlanReasonBytes);
+        auto noSections = checkLlmPlanReply("MGL 1\nCOMPOSITION \"Empty\"\nTEMPO 100\n", base);
+        LP_CHECK(!noSections.ok && hasCode(noSections.reasons, "plan.llm.no_sections"));
+        std::string many = "MGL 1\nCOMPOSITION \"Many\"\nTEMPO 100\n";
+        for (int i = 1; i <= 65; ++i) many += "SECTION S" + std::to_string(i) + " 1 BARS\n";
+        auto range = checkLlmPlanReply(many, base);
+        LP_CHECK(!range.ok && hasCode(range.reasons, "plan."));
+        ++scenarios;
+    }
+
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "llm-plan", ids).take();
+    SongSessionPlanner planner(song, ids, StepClock{});
+    const std::string headBefore = song.snapshot("main").take().token.str();
+
+    // ---- US1: valid plan, stored before return, provenance ----
+    std::string firstAttempt;
+    {
+        SpyProvider p(mock({reply("```mgl\n" + mglText + "```")}), store);
+        auto out = planner.run(p, base, "brief-hash-1");
+        LP_CHECK(out.ok());
+        LP_CHECK(out.value().status == LlmPlanStatus::Proposed);
+        LP_CHECK(p.inner_->calls() == 1);
+        LP_CHECK(p.requestsAtSend.size() == 1 && p.requestsAtSend[0] == 1 && p.resultsAtSend[0] == 0);  // write-ahead
+        const auto& pv = out.value().provenance;
+        LP_CHECK(pv.source == kPlanSourceModel && pv.mock && pv.provider == "scripted-planner" && pv.providerKind == "claude");
+        LP_CHECK(pv.attempts == 1 && pv.repairTurns == 0 && pv.usageReported && pv.inputTokens == 900 && pv.outputTokens == 120);
+        LP_CHECK(pv.requestDigests.size() == 1 && pv.requestDigests[0].size() == 64);
+        LP_CHECK(!pv.replyHash.empty() && !pv.mglHash.empty() && pv.draftHash == planDraftHash(out.value().draft));
+        LP_CHECK(pv.briefHash == "brief-hash-1");
+        firstAttempt = out.value().attempt;
+        auto h = planner.attempt(firstAttempt);
+        LP_CHECK(h.ok() && h.value() && h.value()->status == LlmPlanStatus::Proposed && h.value()->requests == 1);
+        LP_CHECK(h.value()->draft && *h.value()->draft == out.value().draft && h.value()->mgl == mglText);
+        LP_CHECK(h.value()->provenance.draftHash == pv.draftHash);
+        LP_CHECK(song.snapshot("main").take().token.str() == headBefore);  // no score change before approval
+        ++scenarios;
+    }
+
+    // ---- US2: one repair turn, then valid ----
+    {
+        SpyProvider p(mock({reply("I think a verse and a chorus would work."), reply(mglText)}), store);
+        auto out = planner.run(p, base, "brief-hash-1");
+        LP_CHECK(out.ok() && out.value().status == LlmPlanStatus::Proposed);
+        LP_CHECK(p.inner_->calls() == 2);
+        LP_CHECK(p.inner_->lastRequest().turns[0].text.find("plan.llm.no_mgl") != std::string::npos);
+        LP_CHECK(p.requestsAtSend[1] == p.requestsAtSend[0] + 1);  // the repair request was recorded before its send
+        LP_CHECK(out.value().provenance.attempts == 2 && out.value().provenance.repairTurns == 1);
+        LP_CHECK(out.value().provenance.inputTokens == 1800);
+        ++scenarios;
+    }
+
+    // ---- US2: two invalid replies -> refused with reasons, no third send ----
+    std::string refusedAttempt;
+    {
+        const std::size_t results = countEvents(store, kLlmPlanResultEvent);
+        SpyProvider p(mock({reply("MGL 1\nSECTION\n"), reply("MGL 1\nCOMPOSITION \"x\"\nSECTION A 8\n"), reply(mglText)}), store);
+        auto out = planner.run(p, base, "brief-hash-1");
+        LP_CHECK(out.ok() && out.value().status == LlmPlanStatus::Refused);
+        LP_CHECK(p.inner_->calls() == 2);
+        LP_CHECK(!out.value().reasons.empty());
+        refusedAttempt = out.value().attempt;
+        LP_CHECK(countEvents(store, kLlmPlanResultEvent) == results + 1);
+        auto h = planner.attempt(refusedAttempt).take();
+        LP_CHECK(h && h->status == LlmPlanStatus::Refused && h->reasons == out.value().reasons && !h->draft);
+        ++scenarios;
+    }
+
+    // ---- US2: provider failure and refusal are never repaired ----
+    {
+        SpyProvider p(mock({failure(ai::FailureKind::RateLimited, "http.429"), reply(mglText)}), store);
+        auto out = planner.run(p, base, "brief-hash-1");
+        LP_CHECK(out.ok() && out.value().status == LlmPlanStatus::ProviderFailed);
+        LP_CHECK(p.inner_->calls() == 1 && out.value().failureKind == "rate_limited" && out.value().failureCode == "http.429");
+        SpyProvider q(mock({reply("I won't do that.", ai::StopReason::Refusal), reply(mglText)}), store);
+        auto out2 = planner.run(q, base, "brief-hash-1");
+        LP_CHECK(out2.ok() && out2.value().status == LlmPlanStatus::ProviderFailed && q.inner_->calls() == 1);
+        SpyProvider t(mock({reply(mglText.substr(0, 20), ai::StopReason::MaxTokens), reply(mglText)}), store);
+        auto out3 = planner.run(t, base, "brief-hash-1");
+        LP_CHECK(out3.ok() && out3.value().status == LlmPlanStatus::ProviderFailed && t.inner_->calls() == 1);
+        ++scenarios;
+    }
+
+    // ---- write-ahead: a failed request record sends nothing ----
+    {
+        SpyProvider p(mock({reply(mglText)}), store);
+        const std::size_t n = countEvents(store, "");
+        store.failNextCommitForTest();
+        auto out = planner.run(p, base, "brief-hash-1");
+        LP_CHECK(!out.ok());
+        LP_CHECK(p.inner_->calls() == 0 && countEvents(store, "") == n);
+        ++scenarios;
+    }
+
+    // ---- US4: offline only on a shown announcement ----
+    std::string offlineAttempt;
+    {
+        const std::size_t n = countEvents(store, "");
+        auto hidden = planner.planOffline(base, "brief-hash-1", FallbackAnnouncement{"Claude is not reachable", false});
+        LP_CHECK(!hidden.ok() && hidden.error().code == "orch.llmplan.fallback_not_shown");
+        auto noReason = planner.planOffline(base, "brief-hash-1", FallbackAnnouncement{"", true});
+        LP_CHECK(!noReason.ok() && noReason.error().code == "orch.llmplan.fallback_not_shown");
+        LP_CHECK(countEvents(store, "") == n);
+        auto shown = planner.planOffline(base, "brief-hash-1", FallbackAnnouncement{"Claude is not reachable", true});
+        LP_CHECK(shown.ok());
+        LP_CHECK(shown.value().status == LlmPlanStatus::OfflineFallback);
+        LP_CHECK(shown.value().provenance.source == kPlanSourceOffline && shown.value().provenance.fallbackReason == "Claude is not reachable");
+        LP_CHECK(shown.value().provenance.attempts == 0 && !shown.value().draft.sections.empty());
+        LP_CHECK(validatePlanDraft(shown.value().draft).empty() || !hasPlanErrors(validatePlanDraft(shown.value().draft)));
+        offlineAttempt = shown.value().attempt;
+        ++scenarios;
+    }
+
+    // ---- US3: adoption ----
+    SessionService sessions(song.store(), ids, StepClock{});
+    {
+        auto proposal = planner.attempt(firstAttempt).take();
+        LP_CHECK(proposal && proposal->draft);
+        const std::size_t n = countEvents(store, "");
+        auto agent = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::agent("lead_composer"));
+        LP_CHECK(!agent.ok() && agent.error().code == "orch.llmplan.not_permitted");
+        auto sys = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::systemActor());
+        LP_CHECK(!sys.ok() && sys.error().code == "orch.llmplan.not_permitted");
+        LP_CHECK(countEvents(store, "") == n);
+        auto unknown = planner.adoptAndStart("evt_doesnotexist", *proposal->draft, {}, sessions, TaskActor::user());
+        LP_CHECK(!unknown.ok() && unknown.error().code == "orch.llmplan.unknown");
+        auto refused = planner.adoptAndStart(refusedAttempt, *proposal->draft, {}, sessions, TaskActor::user());
+        LP_CHECK(!refused.ok() && refused.error().code == "orch.llmplan.not_proposed");
+
+        DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto a = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user());
+        LP_CHECK(a.ok());
+        const auto& view = a.value().start.session;
+        const auto preview = previewPlan(*proposal->draft);
+        LP_CHECK(preview.valid && view.tasks.size() == preview.graph.tasks().size());
+        LP_CHECK(view.graph.tasks().size() == preview.graph.tasks().size());
+        GuidedMode guided(song, sessions, ids, StepClock{});
+        auto st = guided.status(view.record.id);
+        LP_CHECK(st.ok() && st.value().planApproved);
+        auto reloaded = sessions.load(view.record.id).take();
+        std::size_t roots = 0, ready = 0;
+        for (const auto& t : reloaded.tasks) {
+            if (t.prerequisites.empty()) ++roots;
+            if (t.state == TaskState::Ready) ++ready;
+            if (!t.prerequisites.empty()) LP_CHECK(t.state == TaskState::Queued);
+        }
+        LP_CHECK(roots > 0 && ready == roots && a.value().readied.size() == roots);
+        auto pv = planner.provenanceOf(a.value().start.record.id).take();
+        LP_CHECK(pv && pv->source == kPlanSourceModel && !pv->edited && pv->attempt == firstAttempt && pv->mock);
+        LP_CHECK(pv->session && *pv->session == view.record.id && pv->revisionHash == a.value().start.record.headHash);
+        LP_CHECK(pv->provider == "scripted-planner" && pv->requestDigests.size() == 1);
+        auto again = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user());
+        LP_CHECK(!again.ok() && again.error().code == "orch.llmplan.adopted");
+        LP_CHECK(planner.attempt(firstAttempt).take()->adoptedPlan == a.value().start.record.id);
+        ++scenarios;
+    }
+
+    // ---- US3: edited approval of the offline proposal records edited + offline source ----
+    {
+        auto proposal = planner.attempt(offlineAttempt).take();
+        LP_CHECK(proposal && proposal->draft && proposal->status == LlmPlanStatus::OfflineFallback);
+        PlanDraft edited = *proposal->draft;
+        edited.brief.tempoBpm = edited.brief.tempoBpm == 100 ? 101 : 100;
+        DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user());
+        LP_CHECK(a.ok());
+        auto pv = planner.provenanceOf(a.value().start.record.id).take();
+        LP_CHECK(pv && pv->edited && pv->source == kPlanSourceOffline && pv->fallbackReason == "Claude is not reachable");
+        LP_CHECK(pv->draftHash == planDraftHash(*proposal->draft) && pv->revisionHash == planDraftHash(edited));
+        LP_CHECK(!planner.provenanceOf("evt_unknownplan").take().has_value());
+        ++scenarios;
+    }
+
+    // ---- US5: a request without a result is uncertain after reopening; nothing is resent ----
+    {
+        auto ask = planner.begin(base, "brief-hash-2", labelOf(*mock({}), "m"));
+        LP_CHECK(ask.ok() && ask.value().turn == 1);
+        auto reopened = ws::WorkspaceService::open(store, ids).take();
+        SongSessionPlanner again(reopened, ids, StepClock{});
+        auto h = again.attempt(ask.value().attempt).take();
+        LP_CHECK(h && h->status == LlmPlanStatus::Uncertain && h->requests == 1);
+        auto all = again.history().take();
+        std::size_t uncertain = 0;
+        for (const auto& v : all) uncertain += v.status == LlmPlanStatus::Uncertain ? 1 : 0;
+        LP_CHECK(uncertain == 1);
+        auto proposalAfter = again.adoptAndStart(ask.value().attempt, base, {}, sessions, TaskActor::user());
+        LP_CHECK(!proposalAfter.ok() && proposalAfter.error().code == "orch.llmplan.not_proposed");
+        // receive on a finished ask is refused
+        PlanAsk done = ask.value();
+        auto fin = again.receive(done, reply(mglText));
+        LP_CHECK(fin.ok() && fin.value().status == LlmPlanStatus::Proposed);
+        auto twice = again.receive(done, reply(mglText));
+        LP_CHECK(!twice.ok() && twice.error().code == "orch.llmplan.state");
+        ++scenarios;
+    }
+
+    // ---- read-only workspace ----
+    {
+        store.setReadOnly(true);
+        auto ro = ws::WorkspaceService::open(store, ids).take();
+        SongSessionPlanner reader(ro, ids, StepClock{});
+        LP_CHECK(reader.history().ok());
+        SpyProvider p(mock({reply(mglText)}), store);
+        auto out = reader.run(p, base, "brief-hash-1");
+        LP_CHECK(!out.ok() && out.error().code == "ws.service.read_only" && p.inner_->calls() == 0);
+        auto off = reader.planOffline(base, "brief-hash-1", FallbackAnnouncement{"offline", true});
+        LP_CHECK(!off.ok() && off.error().code == "ws.service.read_only");
+        store.setReadOnly(false);
+        ++scenarios;
+    }
+
+    std::printf("llm_song_plan_check: %d scenario groups passed; providers: scripted mocks only (not real models); network requests: 0\n", scenarios);
+    std::printf("llm_song_plan_check: OK\n");
+    return 0;
+}

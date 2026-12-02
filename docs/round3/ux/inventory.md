@@ -120,7 +120,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | Id | Found | Modal | Entry points | Source files | Controls |
 |---|---|---|---|---|---:|
 | `dialog:CompositionWizard` | live | yes | action:actionCompose | src/gui/mainwindow.cpp | 14 |
-| `dialog:ConsentDialog` | source-scan | yes | dock:dockProviderStudio, function:ComposerSessionService::chooseProvider, function:MainWindow::build, function:MainWindow::ensureConsent, function:requestConsent | src/gui/composer_session.cpp, src/gui/consentdialog.cpp, src/gui/mainwindow.cpp, src/gui/provider_studio.cpp | 0 |
+| `dialog:ConsentDialog` | source-scan | yes | dock:dockProviderStudio, function:ComposerSessionService::grantProvider, function:MainWindow::build, function:MainWindow::ensureConsent, function:StudioAiConnection::route, function:StudioShell::StudioShell, function:requestConsent | src/gui/ai_connection.cpp, src/gui/composer_session.cpp, src/gui/consentdialog.cpp, src/gui/mainwindow.cpp, src/gui/provider_studio.cpp, src/gui/studio_shell.cpp | 0 |
 | `dialog:ExportAssistantDialog` | live | no | action:actionExportAssistant |  | 10 |
 | `dialog:ExtensionsDialog` | live | no | action:actionExtensions |  | 5 |
 | `dialog:HistorySearchDialog` | source-scan | yes | action:actionSearchHistory | src/gui/mainwindow.cpp | 0 |
@@ -190,7 +190,10 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | Alt+R | `shortcut:dock:dockGenerators/Alt+R` |
 | Alt+X | `shortcut:dock:dockGenerators/Alt+X` |
 | Ctrl+Alt+B | `action:actionSwitchBranch` |
+| Ctrl+Alt+E | `shortcut:window/Ctrl+Alt+E` |
+| Ctrl+Alt+G | `shortcut:window/Ctrl+Alt+G` |
 | Ctrl+Alt+H | `action:actionSearchHistory` |
+| Ctrl+Alt+Y | `shortcut:window/Ctrl+Alt+Y` |
 | Ctrl+F | `shortcut:dock:dockGenerators/Ctrl+F` |
 | Ctrl+G | `action:actionCompose` |
 | Ctrl+Home | `action:actionReturnToStart` |

@@ -86,6 +86,18 @@ public:
 
     bool startFromBrief(const StartParams& p);
     bool startFromPlan(const StartParams& p);
+    // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
+    // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
+    // this session instead of asking the provider supplier; otherwise the usual choice applies.
+    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // MG-592: the provider the session would use, with the consent decision of chooseProvider (asks the consent prompter
+    // when no grant exists). `provider` null = unavailable or refused, `notice` says why ("Offline: ...").
+    struct ProviderGrant {
+        std::shared_ptr<ai::ModelProvider> provider;  // keeps any consent gate and its inner provider alive
+        QString notice;
+        QString profile, model;
+    };
+    ProviderGrant grantProvider();
     void cancel();
     bool approveRow(int row);
     bool rejectRow(int row);
@@ -126,6 +138,7 @@ private:
     std::shared_ptr<ai::ModelProvider> provider_;      // the provider chain in use (null = offline)
     std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
     std::shared_ptr<ai::ModelProvider> innerProvider_;
+    std::shared_ptr<ai::ModelProvider> overrideProvider_;  // MG-592: one session's provider from startFromPlanText
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString providerNotice_;  // MG-537
