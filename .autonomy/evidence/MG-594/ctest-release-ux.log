@@ -1,0 +1,99 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a04dd2e31acd58331/build/windows-msvc
+      Start 531: ux.inventory_drift
+ 1/17 Test #531: ux.inventory_drift ..................   Passed    4.75 sec
+      Start 627: ux.wireframes_negative
+      Start 625: ux.glossary_negative
+      Start 631: ux.trust_language_negative
+      Start 577: ux.task_analysis_negative
+ 2/17 Test #577: ux.task_analysis_negative ...........   Passed    1.38 sec
+      Start 632: ux.usability_baseline_negative
+ 3/17 Test #632: ux.usability_baseline_negative ......   Passed    0.41 sec
+      Start 530: ux.inventory_negative
+ 4/17 Test #530: ux.inventory_negative ...............   Passed    0.48 sec
+      Start 388: test_context_ai_actions
+ 5/17 Test #388: test_context_ai_actions .............   Passed    0.16 sec
+      Start 624: ux.glossary
+ 6/17 Test #624: ux.glossary .........................   Passed    0.15 sec
+      Start 630: ux.trust_language
+ 7/17 Test #630: ux.trust_language ...................   Passed    0.09 sec
+      Start 576: ux.task_analysis
+ 8/17 Test #576: ux.task_analysis ....................   Passed    0.08 sec
+      Start 626: ux.wireframes
+ 9/17 Test #626: ux.wireframes .......................   Passed    0.12 sec
+      Start 574: governance.ledger_extend_negative
+10/17 Test #631: ux.trust_language_negative ..........   Passed    4.03 sec
+      Start 622: ux.capability_map
+11/17 Test #622: ux.capability_map ...................   Passed    0.27 sec
+      Start 623: ux.capability_map_negative
+12/17 Test #625: ux.glossary_negative ................   Passed    4.91 sec
+13/17 Test #627: ux.wireframes_negative ..............   Passed    5.08 sec
+14/17 Test #623: ux.capability_map_negative ..........   Passed   22.97 sec
+15/17 Test #574: governance.ledger_extend_negative ...***Failed   75.96 sec
+test_both_heading_separators_accepted (__main__.BindingTest.test_both_heading_separators_accepted) ... ok
+test_plan_fallback_matches_extend_spec_path (__main__.BindingTest.test_plan_fallback_matches_extend_spec_path) ... ok
+test_unknown_id_exits_2 (__main__.BindingTest.test_unknown_id_exits_2) ... ok
+test_dry_run_writes_nothing (__main__.ExtendCliTest.test_dry_run_writes_nothing) ... ok
+test_extend_appends_29_pending_and_keeps_prior_records (__main__.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records) ... ok
+test_extend_twice_is_refused_and_writes_nothing (__main__.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... ok
+test_manifest_check_and_write (__main__.ExtendCliTest.test_manifest_check_and_write) ... ok
+test_refusal_writes_nothing (__main__.ExtendCliTest.test_refusal_writes_nothing) ... ok
+test_unsupported_round (__main__.ExtendCliTest.test_unsupported_round) ... ok
+test_duplicate_plan_id (__main__.ExtendRefusalTest.test_duplicate_plan_id) ... ok
+test_extend_never_changes_existing_records (__main__.ExtendRefusalTest.test_extend_never_changes_existing_records) ... ok
+test_later_predecessor (__main__.ExtendRefusalTest.test_later_predecessor) ... ok
+test_manifest_header_drift (__main__.ExtendRefusalTest.test_manifest_header_drift) ... ok
+test_manifest_record_drift (__main__.ExtendRefusalTest.test_manifest_record_drift) ... ok
+test_missing_dependency_line (__main__.ExtendRefusalTest.test_missing_dependency_line) ... ok
+test_missing_plan_id (__main__.ExtendRefusalTest.test_missing_plan_id) ... ok
+test_out_of_order_plan_ids (__main__.ExtendRefusalTest.test_out_of_order_plan_ids) ... ok
+test_prior_ledger_incomplete (__main__.ExtendRefusalTest.test_prior_ledger_incomplete) ... ok
+test_prior_ledger_out_of_order (__main__.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ok
+test_round4_block_present (__main__.ExtendRefusalTest.test_round4_block_present) ... ok
+test_round4_record_already_in_ledger (__main__.ExtendRefusalTest.test_round4_record_already_in_ledger) ... ok
+test_simulated_extend_ok (__main__.ExtendRefusalTest.test_simulated_extend_ok) ... ok
+test_uncommitted_repository_ledger_detected (__main__.ExtendRefusalTest.test_uncommitted_repository_ledger_detected) ... ok
+test_unknown_predecessor (__main__.ExtendRefusalTest.test_unknown_predecessor) ... ok
+test_evidence_index_rounds_table_only_when_declared (__main__.ReportsTest.test_evidence_index_rounds_table_only_when_declared) ... ok
+test_final_reconciliation_both_states (__main__.ReportsTest.test_final_reconciliation_both_states) ... ok
+test_handoff_scoped_to_round3 (__main__.ReportsTest.test_handoff_scoped_to_round3) ... ok
+test_owner_review_title_follows_declared_round (__main__.ReportsTest.test_owner_review_title_follows_declared_round) ... ok
+test_release_readiness_both_states (__main__.ReportsTest.test_release_readiness_both_states) ... ok
+test_appended_without_declaration (__main__.ValidatorScopeTest.test_appended_without_declaration) ... ok
+test_declared_beyond_plan (__main__.ValidatorScopeTest.test_declared_beyond_plan) ... ok
+test_extended_valid (__main__.ValidatorScopeTest.test_extended_valid) ... ok
+test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned) ... FAIL
+test_round4_declared_but_not_appended (__main__.ValidatorScopeTest.test_round4_declared_but_not_appended) ... ok
+test_round4_record_predecessor_drift (__main__.ValidatorScopeTest.test_round4_record_predecessor_drift) ... ok
+
+======================================================================
+FAIL: test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a04dd2e31acd58331\tests\scripts\test_ledger_extend.py", line 275, in test_pre_extend_valid_with_round4_planned
+    self.assertEqual(self.errors(self.pre), [])
+AssertionError: Lists differ: ['current feature invalid'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'current feature invalid'
+
+- ['current feature invalid']
++ []
+
+----------------------------------------------------------------------
+Ran 35 tests in 75.780s
+
+FAILED (failures=1)
+
+      Start 533: ux.studio2_first_song
+16/17 Test #533: ux.studio2_first_song ...............   Passed    1.63 sec
+      Start 532: ux.usability_baseline
+17/17 Test #532: ux.usability_baseline ...............   Passed   51.08 sec
+
+94% tests passed, 1 tests failed out of 17
+
+Total Test time (real) = 136.52 sec
+
+The following tests FAILED:
+	574 - governance.ledger_extend_negative (Failed)
+Errors while running CTest

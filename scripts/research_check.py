@@ -34,7 +34,7 @@ CATEGORIES = {"theory", "cognition", "rhythm", "mir-features", "evaluation", "al
 LEVELS = {"full text", "abstract", "official page", "publisher page", "bibliographic record"}
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing")
 RATIONALE_PREFIX = "No external source needed:"
-ID_RE = re.compile(r"^S\d{3}$")
+ID_RE = re.compile(r"^S\d{3,4}$")  # Round 4 source IDs start at S1000
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 URL_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d+)?(/\S*)?$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -157,7 +157,7 @@ def check_register_md(data, text):
     """FR-006 drift check: the Markdown register lists exactly the JSON sources and every active feature."""
     errs = []
     known = {s.get("id") for s in data.get("sources", []) if isinstance(s, dict)}
-    seen = set(re.findall(r"\*\*(S\d{3})\*\*", text))
+    seen = set(re.findall(r"\*\*(S\d{3,4})\*\*", text))
     for sid in sorted(known - seen):
         errs.append(f"ERROR register.md: source {sid} missing from Markdown register")
     for sid in sorted(seen - known):

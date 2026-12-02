@@ -1,0 +1,16 @@
+MG-594 /speckit-analyze report (2026-12-01, read-only pass over spec.md, plan.md, tasks.md, constitution)
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+|----|----------|----------|----------|---------|----------------|
+| F1 | Inconsistency | LOW | spec.md FR-016 before FR-015 | Requirement numbering out of order | Cosmetic; keep IDs stable |
+| U1 | Underspecification | MEDIUM | spec Edge Cases (no song workspace) | No task names the disabled state for .mgproj projects | Covered in T014 (menu reasons) and T013 test |
+| C1 | Coverage | LOW | SC-001 (3 actions) | Measured only through the GUI test | T013 counts menu -> dialog -> create |
+| A1 | Assumption | MEDIUM | research R3 | One open guided session per action may be picked by "latest open session" composer panels | Documented limitation; MG-596 follow-up |
+
+Coverage: FR-001 T013/T014; FR-002 T005; FR-003 T007/T009/T010/T011; FR-004 T003/T007; FR-005 T007/T008; FR-006 T005/T010;
+FR-007 T008; FR-008 T008/T009; FR-009 T010; FR-010 T008; FR-011 T011; FR-012 T011/T015; FR-013 T012; FR-014 T008;
+FR-015 T013/T014/T015; FR-016 T012. SC-001..SC-005 T003/T013.
+
+Metrics: 16 FR, 5 SC, 19 tasks, coverage 100 %, ambiguity 0, duplication 0, critical 0, high 0.
+Constitution: no conflicts (core Qt/network-free, test-first, locks fail closed, mocks labelled, minimized payload).
+Next: proceed to /speckit-implement.

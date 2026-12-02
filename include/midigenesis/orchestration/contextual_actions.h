@@ -1,0 +1,188 @@
+#pragma once
+// Contextual AI actions (MG-594). Contract: specs/594-mg-594-contextual-ai-actions/contracts/contextual-actions.md.
+// The person regenerates, varies or revises a selection, a section or a track from an editor (layered roll, classic roll,
+// arrangement timeline). An editor context resolves to an exact target with the MG-453 region model (bars, tracks,
+// chosen notes); locked tracks are excluded and named. `preview` is read-only: offline alternatives are computed in
+// memory exactly as the engines compute them (MG-457 native generator = MG-113 selective regeneration; MG-456 native
+// corrections), each checked with MG-362; the provider route shows the MG-453 minimized payload. A digest binds the
+// preview to the branch head and the request. `create` (person only) refuses a changed digest, then stores the MG-453
+// region instruction, one guided MG-359 session with one task over the target, one context.action record, and produces
+// MG-363 candidates (offline: an MG-457 variant job or the MG-456 operation; provider: the host's seam after a
+// context.dispatch record and the task's dispatch intent). The first stored candidate is held for approval (MG-454
+// inbox); exactly one context.result record closes the action. The branch is never written: the person approves.
+// Listing rebuilds actions from records only (interrupted, uncertain, stored, refused, failed) and never resends.
+// Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/inline_correction.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kContextActionEvent = "context.action";
+inline constexpr const char* kContextDispatchEvent = "context.dispatch";
+inline constexpr const char* kContextResultEvent = "context.result";
+inline constexpr const char* kContextActionSchema = "mg.context.action/1";
+inline constexpr const char* kContextDispatchSchema = "mg.context.dispatch/1";
+inline constexpr const char* kContextResultSchema = "mg.context.result/1";
+inline constexpr const char* kContextPayloadSchema = "mg.context.payload/1";
+inline constexpr int kMaxContextAlternatives = 8;
+inline constexpr std::size_t kMaxContextTextBytes = 2000;
+inline constexpr std::uint64_t kMaxContextSeed = (1ull << 53) - 1;
+
+enum class ContextSurface { LayeredRoll, ClassicRoll, Timeline };
+enum class ContextTargetKind { Selection, Section, Track };
+enum class ContextActionKind { Regenerate, Vary, Revise };
+enum class ContextRoute { Offline, Provider };
+std::string_view contextSurfaceName(ContextSurface s);        // layered_roll | classic_roll | timeline
+std::string_view contextTargetName(ContextTargetKind k);      // selection | section | track
+std::string_view contextActionName(ContextActionKind k);      // regenerate | vary | revise
+std::string_view contextRouteName(ContextRoute r);            // offline | provider
+std::string contextActionLabel(ContextActionKind a, ContextTargetKind t);  // e.g. "Regenerate selection"
+
+struct EditorContext {
+    ContextSurface surface = ContextSurface::LayeredRoll;
+    std::vector<StableId> notes;   // selected notes
+    std::vector<StableId> tracks;  // selected tracks
+    StableId activeTrack = 0;      // 0 = none
+    int fromBar = 0, toBar = 0;    // 1-based inclusive section / range; 0 = none
+};
+
+struct ContextTarget {
+    ContextTargetKind kind = ContextTargetKind::Selection;
+    int fromBar = 1, toBar = 1;             // 1-based inclusive
+    std::vector<std::string> tracks;        // unlocked target tracks, song order
+    std::vector<std::string> lockedTracks;  // excluded because locked
+    std::vector<StableId> notes;            // chosen notes (selection only)
+    std::string label;                      // e.g. "Bass, bars 5-6"
+};
+
+struct TargetAvailability {
+    ContextTargetKind kind = ContextTargetKind::Selection;
+    bool available = false;
+    std::string code, reason;  // why not (ctx.empty, ctx.locked, ...)
+};
+// Errors: ctx.empty (nothing to act on), ctx.locked (every target track locked), ctx.bars (outside 1..100000).
+Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& context, ContextTargetKind kind);
+std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);  // selection, section, track
+
+struct ContextActionRequest {
+    ContextActionKind action = ContextActionKind::Regenerate;
+    ContextTargetKind target = ContextTargetKind::Selection;
+    EditorContext context;
+    std::string text;                    // the person's words (required for the provider route)
+    std::uint64_t seed = 1;              // 0..2^53-1
+    int count = 1;                       // vary 1..8; regenerate and revise 1
+    std::optional<NativeCorrection> edit;  // revise offline: the MG-456 operation
+    ContextRoute route = ContextRoute::Offline;
+    std::string providerProfile = "offline";  // provider: "pp_" + 16 hex
+    std::string model;                        // provider: display label (<= 128 bytes)
+    bool mock = false;                        // provider: the host's adapter is a scripted mock
+};
+// Errors: ctx.count, ctx.seed, ctx.text, ctx.edit, ctx.profile.
+Status validateContextRequest(const ContextActionRequest& request);
+Json contextRequestToJson(const ContextActionRequest& request);  // canonical
+
+struct ContextAlternative {
+    int index = 0;
+    std::uint64_t seed = 0;
+    std::string outcome;  // change | no_change | refused
+    std::string code;     // refused: issue or error code
+    std::size_t added = 0, removed = 0, modified = 0;
+    std::vector<StableId> skipped;  // locked notes left alone (revise)
+    NotePatch patch;
+};
+
+struct ContextActionPreview {
+    ContextActionRequest request;
+    ContextTarget target;
+    std::string branch;
+    ws::RevisionId base;
+    std::string role;
+    std::string engine;     // e.g. "MG-113 selective regeneration (MG-457 variant job, offline)"
+    std::string routeText;  // "offline engine (no model)" | "provider pp_... model x (mock)"
+    std::vector<ContextAlternative> alternatives;  // offline only
+    std::string payload, payloadHash, scopeText;   // provider only (MG-453 payload)
+    std::string digest;     // SHA-256(base revision + canonical request)
+    int changing() const;   // alternatives with a change
+    std::string text() const;  // every line, no colour needed
+};
+
+struct ContextProviderCall {
+    std::string action, role, providerProfile, model;
+    bool mock = false;
+    std::string payload, payloadHash;  // exact bytes and their SHA-256
+    int count = 1;
+    std::uint64_t seed = 1;
+};
+struct ContextProviderReply {
+    std::vector<Json> roleResults;  // one mg.role.result/1 per alternative, on the base version
+    std::int64_t requests = 1;
+    std::optional<std::int64_t> tokens;  // nullopt = unknown
+};
+// The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
+using ContextProviderSeam = std::function<Result<ContextProviderReply>(const ContextProviderCall&)>;
+
+enum class ContextActionState { Interrupted, Uncertain, Stored, Refused, Failed };
+std::string_view contextActionStateName(ContextActionState s);  // interrupted | uncertain | stored | refused | failed
+
+struct ContextActionView {
+    std::string id;  // context.action event id
+    ContextActionKind action = ContextActionKind::Regenerate;
+    ContextTargetKind target = ContextTargetKind::Selection;
+    ContextSurface surface = ContextSurface::LayeredRoll;
+    ContextRoute route = ContextRoute::Offline;
+    std::string label, branch, base, role, engine, providerProfile, model, digest, instruction;
+    bool mock = false;
+    int count = 1;
+    ws::SessionId session;
+    ws::TaskId task;
+    bool dispatched = false;
+    ContextActionState state = ContextActionState::Interrupted;
+    std::vector<std::string> candidates;  // stored candidate record hashes
+    std::string code;
+    std::int64_t requests = 0;
+    std::optional<std::int64_t> tokens;
+    ws::UtcTime at;
+    std::string stateText() const;
+};
+
+class ContextActionService {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    // The services must share one store and outlive this object.
+    ContextActionService(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    // Read-only. Errors: validateContextRequest errors, target errors, ctx.provider_unavailable, ws.service.*.
+    Result<ContextActionPreview> preview(std::string_view branch, const ContextActionRequest& request, bool providerAvailable);
+    // The person's create. Refused before anything is stored: ctx.not_permitted, ws.service.read_only, ctx.stale,
+    // ctx.no_change, ctx.provider_unavailable and preview errors. Afterwards the outcome is recorded in the view.
+    Result<ContextActionView> create(std::string_view branch, const ContextActionRequest& request, std::string_view digest,
+                                     const TaskActor& actor, const ContextProviderSeam& seam = {});
+    // From records only; never runs or sends anything. Oldest first. Errors: ctx.record, ws.store.*.
+    Result<std::vector<ContextActionView>> list();
+    Result<ContextActionView> load(std::string_view actionId);  // ctx.unknown
+
+private:
+    ws::UtcTime now() const;
+    Status append(const char* kind, const Json& payload);
+    ws::WorkspaceService* song_;
+    SessionService* sessions_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+}  // namespace mg::orch
