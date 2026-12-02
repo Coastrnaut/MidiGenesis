@@ -1,0 +1,115 @@
+﻿python : test_all_pass_is_go_but_release_hold (__main__.ReleaseReadinessTest.test_all_pass_is_go_but_release_hold) ... 
+ok
+At line:1 char:302
++ ... tch {} } }; python -I tests/scripts/test_release_readiness.py 2>&1 |  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_all_pass_i...se_hold) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_blocked_non_owner_feature_is_no_go (__main__.ReleaseReadinessTest.test_blocked_non_owner_feature_is_no_go) ... ok
+test_changed_log_rejected (__main__.ReleaseReadinessTest.test_changed_log_rejected) ... ok
+test_check_without_report (__main__.ReleaseReadinessTest.test_check_without_report) ... ok
+test_ci_qt_version_reported_as_context (__main__.ReleaseReadinessTest.test_ci_qt_version_reported_as_context) ... ok
+test_ci_refused_is_no_go (__main__.ReleaseReadinessTest.test_ci_refused_is_no_go) ... ok
+test_failed_feature_makes_area_no_go (__main__.ReleaseReadinessTest.test_failed_feature_makes_area_no_go) ... ok
+test_missing_ledger_is_input_error (__main__.ReleaseReadinessTest.test_missing_ledger_is_input_error) ... ok
+test_missing_log_rejected (__main__.ReleaseReadinessTest.test_missing_log_rejected) ... ok
+test_missing_packaging_review_is_input_error 
+(__main__.ReleaseReadinessTest.test_missing_packaging_review_is_input_error) ... ok
+test_nine_areas_reported (__main__.ReleaseReadinessTest.test_nine_areas_reported) ... ok
+test_no_ci_verdict_is_pending (__main__.ReleaseReadinessTest.test_no_ci_verdict_is_pending) ... ok
+test_nonzero_exit_rejected (__main__.ReleaseReadinessTest.test_nonzero_exit_rejected) ... ok
+test_older_ci_verdict_not_used (__main__.ReleaseReadinessTest.test_older_ci_verdict_not_used) ... ok
+test_owner_decisions_parsed (__main__.ReleaseReadinessTest.test_owner_decisions_parsed) ... ok
+test_owner_pending_listed_not_passed (__main__.ReleaseReadinessTest.test_owner_pending_listed_not_passed) ... ok
+test_pass_without_checks_rejected (__main__.ReleaseReadinessTest.test_pass_without_checks_rejected) ... ok
+test_pass_without_native_check_rejected (__main__.ReleaseReadinessTest.test_pass_without_native_check_rejected) ... ok
+test_pass_without_revision_rejected (__main__.ReleaseReadinessTest.test_pass_without_revision_rejected) ... ok
+test_pending_feature_makes_area_pending (__main__.ReleaseReadinessTest.test_pending_feature_makes_area_pending) ... ok
+test_performance_blocker_is_no_go (__main__.ReleaseReadinessTest.test_performance_blocker_is_no_go) ... ok
+test_real_pass_changed_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_changed_evidence_rejected) ... 
+ok
+test_real_pass_missing_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_missing_evidence_rejected) ... 
+ok
+test_real_pass_with_mock_kind_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_kind_rejected) ... ok
+test_real_pass_with_mock_marker_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_marker_rejected) ... 
+ok
+test_real_pass_with_real_evidence_accepted (__main__.ReleaseReadinessTest.test_real_pass_with_real_evidence_accepted) 
+... ok
+test_release_candidate_pass_rejected (__main__.ReleaseReadinessTest.test_release_candidate_pass_rejected) ... ok
+test_report_makes_no_quality_claim (__main__.ReleaseReadinessTest.test_report_makes_no_quality_claim) ... ok
+test_round4_area_absent_without_declaration 
+(__main__.ReleaseReadinessTest.test_round4_area_absent_without_declaration) ... ok
+test_round4_area_present_with_owner_subgates 
+(__main__.ReleaseReadinessTest.test_round4_area_present_with_owner_subgates) ... ERROR
+test_round4_area_without_amendment_ends_at_610 
+(__main__.ReleaseReadinessTest.test_round4_area_without_amendment_ends_at_610) ... ERROR
+test_round4_pending_member_makes_area_pending 
+(__main__.ReleaseReadinessTest.test_round4_pending_member_makes_area_pending) ... FAIL
+test_tag_rejected (__main__.ReleaseReadinessTest.test_tag_rejected) ... ok
+test_tool_is_offline_and_never_publishes (__main__.ReleaseReadinessTest.test_tool_is_offline_and_never_publishes) ... 
+ok
+test_unknown_area_id_rejected (__main__.ReleaseReadinessTest.test_unknown_area_id_rejected) ... ok
+test_unreadable_manifest_is_input_error (__main__.ReleaseReadinessTest.test_unreadable_manifest_is_input_error) ... ok
+test_wrapped_owner_decision_bullet (__main__.ReleaseReadinessTest.test_wrapped_owner_decision_bullet) ... ok
+test_write_check_and_stale (__main__.ReleaseReadinessTest.test_write_check_and_stale) ... ok
+
+======================================================================
+ERROR: test_round4_area_present_with_owner_subgates 
+(__main__.ReleaseReadinessTest.test_round4_area_present_with_owner_subgates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests\scripts\test_release_readiness.py", line 
+417, in test_round4_area_present_with_owner_subgates
+    area = next(a for a in rep["areas"] if a["key"] == "round4")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_round4_area_without_amendment_ends_at_610 
+(__main__.ReleaseReadinessTest.test_round4_area_without_amendment_ends_at_610)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests\scripts\test_release_readiness.py", line 
+437, in test_round4_area_without_amendment_ends_at_610
+    area = next(a for a in self.report()["areas"] if a["key"] == "round4")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+FAIL: test_round4_pending_member_makes_area_pending 
+(__main__.ReleaseReadinessTest.test_round4_pending_member_makes_area_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests\scripts\test_release_readiness.py", line 
+430, in test_round4_pending_member_makes_area_pending
+    line = self.area_line(out, "round4")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests\scripts\test_release_readiness.py", line 
+142, in area_line
+    self.assertIsNotNone(line, f"no area line for {key}:\n{out}")
+AssertionError: unexpectedly None : no area line for round4:
+area workspace: go (40/40 passed; owner-pending 0)
+area provider: go (22/22 passed; owner-pending 0)
+area performance: go (10/10 passed; owner-pending 0)
+area accessibility: go (6/6 passed; owner-pending 0)
+area faults: go (10/10 passed; owner-pending 0)
+area journeys: go (9/9 passed; owner-pending 0)
+area docs: go (7/7 passed; owner-pending 0)
+area ci: go (1/1 passed; owner-pending 0)
+  context: newest gate evidence report: .autonomy/evidence/MG-570/verify-MG-500-20261201T100000Z.json (MG-500, run 
+20261201T100000Z, verdict verified, hosted CI success)
+  context: hosted CI workflow installs Qt 6.8.3
+area licensing: hold (3/4 passed; holds MG-135; owner-pending 0)
+  finding [not blocking]: OD-3 open: Qt third-party attribution completeness: stays open.
+owner decision open: OD-3 Qt third-party attribution completeness: stays open.
+This gate reconciles recorded engineering evidence. It makes no claim about musical quality, usability or listening; 
+automated checks are not user research, and owner-pending items are not done.
+release readiness integrity: OK
+release readiness: go; release: HOLD (OD-4)
+
+
+----------------------------------------------------------------------
+Ran 38 tests in 7.962s
+
+FAILED (failures=1, errors=2)
