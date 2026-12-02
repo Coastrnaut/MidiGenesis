@@ -1,0 +1,25 @@
+﻿journey r4_start_offline run 0: completed
+journey r4_start_offline run 1: completed
+journey r4_start_offline run 2: completed
+journey r4_claude_connect run 0: completed
+journey r4_claude_connect run 1: completed
+journey r4_claude_connect run 2: completed
+journey r4_local_detect run 0: completed
+journey r4_local_detect run 1: completed
+journey r4_local_detect run 2: completed
+journey r4_fallback run 0: completed
+journey r4_fallback run 1: completed
+journey r4_fallback run 2: completed
+journey r4_ai_song run 0: completed
+journey r4_ai_song run 1: completed
+journey r4_ai_song run 2: completed
+journey r4_tool_loop run 0: completed
+journey r4_tool_loop run 1: completed
+journey r4_tool_loop run 2: completed
+journey r4_tabs run 0: completed
+journey r4_tabs run 1: completed
+journey r4_tabs run 2: completed
+journey r4_review run 0: completed
+journey r4_review run 1: completed
+journey r4_review run 2: completed
+task_success_harness: OK journeys=8 runs=3 stable=yes (scripted automation of the UI; not a usability result)
