@@ -66,6 +66,8 @@ ACTIVE3 = "autocreator.md"
 ROUND3_FIRST = 302
 ROUND3_ARCHIVE = "docs/archive/autocreator-round3.md"
 ROUND4_FIRST = 582
+# MG-611: Round 4 owner amendments after MG-610 (owner chat 2026-12-02), as in scripts/ledger.py ROUND4_AMENDMENTS.
+ROUND4_AMENDMENTS = ("MG-611",)
 EVIDENCE_INDEX = "docs/guides/feature-evidence.md"
 OWNER_REVIEW = "docs/round2-owner-review.md"
 OUT_JSON = "docs/release/final-reconciliation.json"
@@ -220,6 +222,14 @@ class Reconciler:
             self.last = r4["baseline_count"] + r4["new_count"]
             self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
             self.declared = f"ledger round4: {r4['baseline_count']} + {r4['new_count']}"
+            # MG-611: owner amendments appended after the Round 4 records (ledger.py amend-round4) widen the scope by
+            # the amendment records present, in order; the round4 block itself never changes.
+            ids = {f.get("id") for f in d["features"] if isinstance(f, dict)}
+            amended = [a for a in ROUND4_AMENDMENTS if a in ids]
+            if amended:
+                self.last += len(amended)
+                self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
+                self.declared += f" + {len(amended)} owner amendment(s) ({', '.join(amended)})"
         return d
 
     def ledger(self, names: dict[str, str], d: dict) -> list[dict]:

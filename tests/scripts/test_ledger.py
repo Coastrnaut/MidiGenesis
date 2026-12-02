@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "ledger.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+import ledger as L  # noqa: E402  (MG-611: ROUND4_AMENDMENTS)
 
 
 def run(ledger: Path, *args: str) -> subprocess.CompletedProcess:
@@ -109,15 +111,18 @@ class LedgerValidatorTest(unittest.TestCase):
         self.assertIn("real_validation pass requires", self.validate().stdout)
 
     def test_rejects_missing_ids(self):
-        self.d["features"].pop()
+        # MG-611: dropping the trailing owner-amendment record is a valid "planned, not appended" state, so drop the
+        # record before the last one (a gap) instead.
         last = self.d["features"][-1]["id"]
-        expected_last = f"MG-{int(last.split('-')[1]) + 1:03d}"
-        self.assertIn(f"MG-001..{expected_last}", self.validate().stdout)
+        del self.d["features"][-2]
+        self.assertIn(f"MG-001..{last}", self.validate().stdout)
 
     def test_round3_dependency_and_new_pending_ids(self):
         ids = [f["id"] for f in self.d["features"]]
         # MG-582: 581 records before the lead's `extend --round 4`, 610 after (the round4 block declares it)
-        last = 610 if "round4" in self.d else 581
+        # MG-611: plus the Round 4 owner amendments appended with `amend-round4`
+        amended = sum(1 for a in L.ROUND4_AMENDMENTS if a in ids) if "round4" in self.d else 0
+        last = (610 if "round4" in self.d else 581) + amended
         self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, last + 1)])
         self.assertEqual(self.d["features"][301]["predecessors"], ["MG-301"])
         self.d["features"][301]["predecessors"] = ["MG-300"]

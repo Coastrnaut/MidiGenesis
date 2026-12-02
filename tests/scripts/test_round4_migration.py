@@ -96,7 +96,7 @@ class AuditTest(unittest.TestCase):
         r = self.assertPasses()
         info = "\n".join(r.info)
         self.assertIn("state: pre-extend", info)
-        self.assertIn("round1 136, round2 165, round3 280, active 29", info)
+        self.assertIn("round1 136, round2 165, round3 280, active 30", info)  # MG-611 owner amendment
         self.assertIn("archive: byte-identical", info)
 
     def test_archive_byte_drift(self):
@@ -229,6 +229,57 @@ class AuditTest(unittest.TestCase):
         self.extended()
         self.ledger["features"].pop()
         self.assertFails("MG-610")
+
+    # --- MG-611 owner amendment (2026-12-02): appended after MG-610 by `ledger.py amend-round4` ---
+    def amended(self):
+        self.extended()
+        out, errs = L.plan_amend(self.ledger, L.parse_spec(), "MG-611")
+        self.assertEqual(errs, [])
+        self.ledger = out
+
+    def test_extended_amendment_planned_reported(self):
+        self.extended()
+        r = self.assertPasses()
+        self.assertIn("MG-611 planned", "\n".join(r.info))
+
+    def test_amended_passes(self):
+        self.amended()
+        r = self.assertPasses()
+        info = "\n".join(r.info)
+        self.assertIn("state: extended (611 records MG-001..MG-611)", info)
+        self.assertIn("1 owner amendment(s) match the plan", info)
+
+    def test_amended_identity_drift(self):
+        self.amended()
+        rec(self.ledger, "MG-611")["predecessors"] = ["MG-610"]
+        self.assertFails("MG-611", "predecessors")
+
+    def test_amended_reappended(self):
+        self.amended()
+        self.ledger["features"].append(copy.deepcopy(rec(self.ledger, "MG-611")))
+        self.assertFails("MG-611", "duplicate")
+
+    def test_amendment_not_in_manifest(self):
+        self.x["manifest"]["features"].append(copy.deepcopy(self.x["manifest"]["features"][-1]))
+        self.x["manifest"]["features"][-1]["id"] = "MG-611"
+        self.assertFails("manifest")
+
+    def test_amendment_missing_from_owner_plan(self):
+        owner = self.x["owner"]
+        self.x["owner"] = owner[:owner.index("### Phase - Owner amendment 2026-12-02")]
+        self.assertFails("MG-611")
+
+    def test_amend_refusals(self):
+        self.extended()
+        _, errs = L.plan_amend(self.ledger, L.parse_spec(), "MG-612")
+        self.assertTrue(errs and "not a listed Round 4 owner amendment" in errs[0], errs)
+        _, errs = L.plan_amend(self.x["pre"], L.parse_spec(), "MG-611")
+        self.assertTrue(errs and "round4 is not declared" in errs[0], errs)
+        self.amended()
+        _, errs = L.plan_amend(self.ledger, L.parse_spec(), "MG-611")
+        self.assertTrue(errs and "already in the ledger" in errs[0], errs)
+        before = copy.deepcopy(self.ledger)
+        self.assertEqual(before, self.ledger)
 
 
 class CliTest(unittest.TestCase):

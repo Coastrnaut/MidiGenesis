@@ -11,6 +11,9 @@ Proves that the Round 4 activation kept the cumulative plan and ledger consisten
     docs/round4/round4-plan.md after normalizing the heading separator ("-" to the cumulative em dash);
   * the provenance manifest docs/round4/ledger-append.json has counts 581/29/610 and 29 pending records equal to the
     plan's identity fields;
+  * owner amendments (AMENDMENTS: MG-611, owner chat 2026-12-02) are appended after the original 29 entries in both
+    plans and as pending ledger records after MG-610; the manifest, the round4 block and the original entries never
+    change for them;
   * the ledger is either pre-extend (exactly MG-001..MG-581, no `round4` block) or extended (`round4` block valid,
     MG-001..MG-610, the 581 prior records unchanged against the ledger at round4.baseline_revision whose digest they
     reproduce, with the Round 3 audit's allowance rules for later legitimate progress, and Round 4 identity fields
@@ -40,10 +43,15 @@ ARCHIVE = "docs/archive/autocreator-round3.md"
 OWNER_PLAN = "docs/round4/round4-plan.md"
 MANIFEST = "docs/round4/ledger-append.json"
 MANIFEST_FORMAT = "midigenesis.round4.ledger_append_provenance"
-HIST, NEW, TOTAL, FIRST = 581, 29, 610, 582
+HIST, NEW, FIRST = 581, 29, 582
+MANIFEST_LAST = 610  # the original 29 entries (docs/round4/ledger-append.json); never changes
+# Owner amendments after the original Round 4 plan: ID -> date of the owner's chat request. Each is appended once to both
+# plan documents (after MG-610) and as one pending ledger record (`ledger.py amend-round4`); never part of the manifest.
+AMENDMENTS = {"MG-611": "2026-12-02"}
+TOTAL = MANIFEST_LAST + len(AMENDMENTS)
 DEFAULT_PLANS = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
                  ("round3", ARCHIVE), ("active", "autocreator.md"))
-DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "active": (582, 610)}
+DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "active": (582, TOTAL)}
 BLOCK = {"baseline_count": HIST, "new_count": NEW, "plan": "autocreator.md", "historical_plan": ARCHIVE,
          "append_manifest": MANIFEST}
 ROW = re.compile(r"^\| (MG-\d{3}) \| (.+?) \| (\w+) \|\s*$", re.M)
@@ -124,8 +132,9 @@ def audit_plans(plans: list, owner_text: str, r: Report) -> dict:
     for fid in sorted(set(act) - set(own)):
         if FIRST <= num(fid) <= TOTAL:
             r.problems.append(f"{fid} plan: not in the owner plan {OWNER_PLAN}")
-    if len(own) != NEW:
-        r.problems.append(f"owner plan: {len(own)} entries, expected {NEW}")
+    if len(own) != NEW + len(AMENDMENTS):
+        r.problems.append(f"owner plan: {len(own)} entries, expected {NEW + len(AMENDMENTS)} ({NEW} original + "
+                          f"{len(AMENDMENTS)} owner amendment(s))")
     return {e["id"]: e for e in entries}
 
 
@@ -155,11 +164,11 @@ def audit_round4_records(records: list, plan: dict, label: str, r: Report, ref: 
 
 
 def audit_manifest(manifest: dict, plan: dict, r: Report) -> list:
-    for k, v in (("format", MANIFEST_FORMAT), ("historical_count", HIST), ("new_count", NEW), ("cumulative_count", TOTAL)):
+    for k, v in (("format", MANIFEST_FORMAT), ("historical_count", HIST), ("new_count", NEW), ("cumulative_count", MANIFEST_LAST)):
         if manifest.get(k) != v:
             r.problems.append(f"manifest {k}: {manifest.get(k)!r}, expected {v!r}")
     mf = manifest.get("features", [])
-    rmc.check_ids([f.get("id") for f in mf], FIRST, TOTAL, "manifest", r)
+    rmc.check_ids([f.get("id") for f in mf], FIRST, MANIFEST_LAST, "manifest", r)
     for f in mf:
         if f.get("state") != "pending" or f.get("evidence") or f.get("checks") or f.get("source_revision"):
             r.problems.append(f"{f.get('id')} manifest: state {f.get('state')!r} with evidence/checks, expected pending "
@@ -186,8 +195,20 @@ def audit_ledger(ledger: dict, mf: list, plan: dict, baseline: dict | None, r: R
     rev = str(block.get("baseline_revision") or "")
     if not re.fullmatch(r"[0-9a-f]{40}", rev):
         r.problems.append(f"round4 baseline_revision: {rev!r} is not a full commit id")
-    if rmc.check_ids(ids, 1, TOTAL, "ledger (round4 declared)", r):
-        r.info.append(f"state: extended ({TOTAL} records MG-001..MG-{TOTAL:03d})")
+    # Owner amendments are appended one by one after MG-610 (`ledger.py amend-round4`); the ones not appended yet are
+    # planned, like the Round 4 entries before the extend.
+    present = set(ids)
+    amended = 0
+    for a in AMENDMENTS:
+        if a not in present:
+            break
+        amended += 1
+    last = MANIFEST_LAST + amended
+    if rmc.check_ids(ids, 1, last, "ledger (round4 declared)", r):
+        pending = list(AMENDMENTS)[amended:]
+        r.info.append(f"state: extended ({last} records MG-001..MG-{last:03d}"
+                      + (f"; owner amendment(s) {', '.join(pending)} planned, appended by the lead with "
+                         f"`python scripts/ledger.py amend-round4`" if pending else "") + ")")
     cur = {}
     for f in feats:
         cur.setdefault(f.get("id"), f)
@@ -205,7 +226,8 @@ def audit_ledger(ledger: dict, mf: list, plan: dict, baseline: dict | None, r: R
     audit_round4_records([cur[i] for i in (mg(n) for n in range(FIRST, TOTAL + 1)) if i in cur], plan, "ledger", r,
                          ref={f.get("id"): f for f in mf})
     if len(r.problems) == before:
-        r.info.append(f"round4: {NEW} records match the manifest and the plan (identity fields; progress allowed)")
+        r.info.append(f"round4: {NEW} records match the manifest and the plan, {len(AMENDMENTS)} owner amendment(s) "
+                      f"match the plan (identity fields; progress allowed)")
     return "extended"
 
 
