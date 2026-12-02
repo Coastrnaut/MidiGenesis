@@ -804,10 +804,7 @@ void MainWindow::buildMenus() {
         StorageDialog dlg(doc_, this);
         dlg.exec();
     });
-    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
-        if (!palette_) palette_ = new CommandPalette(this);
-        palette_->open();
-    });
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { commandPalette()->open(); });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
         dlg.exec();
@@ -943,6 +940,11 @@ void MainWindow::buildMenus() {
 
 bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback
     return (nav_ && nav_->focusNextPrev(next)) || QMainWindow::focusNextPrevChild(next);
+}
+
+CommandPalette* MainWindow::commandPalette() {  // MG-598 (MG-401 palette, created on first use)
+    if (!palette_) palette_ = new CommandPalette(this);
+    return palette_;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527

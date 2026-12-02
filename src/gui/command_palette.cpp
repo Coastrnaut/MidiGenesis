@@ -1,8 +1,9 @@
-// Command palette (MG-401). See command_palette.h.
+// Command palette (MG-401, catalogue entries MG-598). See command_palette.h.
 #include "command_palette.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QSet>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -13,6 +14,7 @@
 #include "document.h"
 #include "keymap.h"
 #include "mainwindow.h"
+#include "palette_routes.h"
 #include "shell_presentation.h"
 
 namespace mg::gui {
@@ -26,6 +28,38 @@ QString reasonFor(MainWindow& w, const QAction* a) {
     if (w.document()->workspaceReadOnly()) return QObject::tr("The song is open read-only in this window");
     if (!a->statusTip().isEmpty()) return a->statusTip();
     return QObject::tr("Not available now");
+}
+
+QString q(const std::string& s) { return QString::fromStdString(s); }
+
+// Menu titles from the top level down to the titled menu holding `a` (via the menus it is added to; untitled context
+// menus are skipped).
+QStringList menuChain(const QAction* a) {
+    QStringList path;
+    const QMenu* menu = nullptr;
+    for (QObject* o : a->associatedObjects()) {
+        auto* m = qobject_cast<const QMenu*>(o);
+        if (m && !m->title().isEmpty()) {
+            menu = m;
+            break;
+        }
+    }
+    int guard = 0;
+    while (menu && guard++ < 8) {
+        path.prepend(QString::fromStdString(mg::shell::cleanMenuText(menu->title().toStdString())));
+        const QMenu* parent = nullptr;
+        if (QAction* ma = menu->menuAction())
+            for (QObject* o : ma->associatedObjects())
+                if ((parent = qobject_cast<const QMenu*>(o))) break;
+        menu = parent;
+    }
+    return path;
+}
+
+bool inMenu(const QAction* a) {
+    for (QObject* o : a->associatedObjects())
+        if (qobject_cast<const QMenu*>(o)) return true;
+    return false;
 }
 }  // namespace
 
@@ -62,6 +96,60 @@ std::vector<mg::shell::PaletteEntry> paletteEntries(MainWindow& w, std::vector<Q
     return out;
 }
 
+std::vector<mg::shell::LiveCommand> liveCommands(MainWindow& w) {
+    std::vector<mg::shell::LiveCommand> out;
+    QSet<QString> seen;
+    std::vector<QAction*> actions;
+    const auto mapped = paletteEntries(w, &actions);
+    for (std::size_t i = 0; i < mapped.size(); ++i) {
+        const auto& e = mapped[i];
+        mg::shell::LiveCommand c;
+        c.id = e.id;
+        c.label = e.label;
+        c.menuPath = e.menuPath;
+        const QStringList path = q(e.menuPath).split(QStringLiteral(" > "));
+        QStringList chain = path.size() > 1 ? path : menuChain(actions[i]);
+        c.topMenu = chain.value(0).toStdString();
+        c.keyPath = e.keyPath;
+        c.available = e.available;
+        c.reason = e.reason;
+        seen.insert(q(e.id));
+        out.push_back(std::move(c));
+    }
+    // Menu commands outside the key map (for example View > Roles views and View > Text size), in creation order.
+    auto& disp = w.presentation()->dispatcher();
+    for (QAction* a : w.findChildren<QAction*>()) {
+        const QString id = a->objectName();
+        if (!id.startsWith(QLatin1String("action")) || id == QLatin1String("actionCommandPalette") || seen.contains(id) || !inMenu(a)) continue;
+        seen.insert(id);
+        mg::shell::LiveCommand c;
+        c.id = id.toStdString();
+        c.label = mg::shell::cleanMenuText(a->text().toStdString());
+        const QStringList chain = menuChain(a);
+        c.menuPath = (chain + QStringList{q(c.label)}).join(QStringLiteral(" > ")).toStdString();
+        c.topMenu = chain.value(0).toStdString();
+        if (w.keyActionMap()) c.keyPath = w.keyActionMap()->keyboardPath(id).toStdString();
+        if (c.keyPath.empty() && !a->shortcut().isEmpty()) c.keyPath = a->shortcut().toString(QKeySequence::NativeText).toStdString();
+        bool available = a->isEnabled() && a->isVisible();
+        if (available && disp.has(c.id)) available = disp.isEnabled(c.id);
+        c.available = available;
+        if (!available) c.reason = reasonFor(w, a).toStdString();
+        out.push_back(std::move(c));
+    }
+    return out;
+}
+
+mg::shell::CataloguePalette cataloguePalette(MainWindow& w) {
+    static const mg::shell::IaCatalogue kEmpty;
+    const auto& cat = mg::shell::embeddedIaCatalogue();
+    const mg::shell::IaCatalogue& c = cat.ok() ? cat.value() : kEmpty;
+    auto built = mg::shell::buildCataloguePalette(c, w.shellName().toStdString(), liveCommands(w),
+                                                  [&w](const mg::shell::IaItem& item) { return panelUnavailableReason(w, item).toStdString(); });
+    // The palette never lists itself (it is open, reached by Ctrl+K and Tools > Command palette).
+    std::erase(built.missing, std::string("actionCommandPalette"));
+    return built;
+}
+
 CommandPalette::CommandPalette(MainWindow* window) : QFrame(window, Qt::Popup), w_(window) {
     setObjectName(QStringLiteral("commandPalette"));
     setAccessibleName(tr("Command palette"));
@@ -69,13 +157,14 @@ CommandPalette::CommandPalette(MainWindow* window) : QFrame(window, Qt::Popup), 
     auto* root = new QVBoxLayout(this);
     query_ = new QLineEdit(this);
     query_->setObjectName(QStringLiteral("commandPaletteQuery"));
-    query_->setAccessibleName(tr("Search commands"));
-    query_->setPlaceholderText(tr("Type a command or a music term, e.g. loop, bounce, regen"));
+    query_->setAccessibleName(tr("Search commands, panels and settings"));
+    query_->setPlaceholderText(tr("Type a command, panel, setting or music term, e.g. loop, approvals, theme"));
     root->addWidget(query_);
     list_ = new QListWidget(this);
     list_->setObjectName(QStringLiteral("commandPaletteResults"));
-    list_->setAccessibleName(tr("Matching commands"));
+    list_->setAccessibleName(tr("Matching commands, panels and settings"));
     list_->setFocusPolicy(Qt::NoFocus);  // the query keeps focus; arrows move the selection
+    list_->setWordWrap(true);
     root->addWidget(list_, 1);
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("commandPaletteStatus"));
@@ -86,13 +175,21 @@ CommandPalette::CommandPalette(MainWindow* window) : QFrame(window, Qt::Popup), 
     query_->installEventFilter(this);
     connect(query_, &QLineEdit::textChanged, this, [this] { filter(); });
     connect(list_, &QListWidget::itemActivated, this, [this] { (void)runSelected(); });
-    resize(560, 380);
+    resize(720, 420);
+}
+
+void CommandPalette::setPanelRoute(PanelRoute route) { panelRoute_ = std::move(route); }
+void CommandPalette::setSettingsRoute(SettingsRoute route) { settingsRoute_ = std::move(route); }
+void CommandPalette::resetRoutes() {
+    panelRoute_ = nullptr;
+    settingsRoute_ = nullptr;
 }
 
 void CommandPalette::open() {
     returnFocus_ = QApplication::focusWidget();
-    actions_.clear();
-    entries_ = paletteEntries(*w_, &actions_);
+    auto built = cataloguePalette(*w_);
+    entries_ = std::move(built.entries);
+    catalogueOk_ = mg::shell::embeddedIaCatalogue().ok();
     query_->clear();
     filter();
     const QRect g = w_->geometry();
@@ -108,40 +205,60 @@ void CommandPalette::filter() {
     list_->clear();
     for (const auto& m : matches_) {
         const auto& e = entries_[m.index];
-        QString line = QString::fromStdString(e.label) + QStringLiteral("  -  ") + QString::fromStdString(e.menuPath);
-        if (!e.keyPath.empty()) line += QStringLiteral("  -  ") + QString::fromStdString(e.keyPath);
-        QString spoken = QString::fromStdString(e.label) + QStringLiteral(", ") + QString::fromStdString(e.menuPath);
-        if (!e.keyPath.empty()) spoken += tr(", keys %1").arg(QString::fromStdString(e.keyPath));
+        const QString head = (e.category.empty() ? QString() : q(e.category) + QStringLiteral(": ")) + q(e.label);
+        QString line = head;
+        QString spoken = head;
+        if (!e.description.empty()) {
+            line += QStringLiteral("  -  ") + q(e.description);
+            spoken += QStringLiteral(", ") + q(e.description);
+        }
+        if (!e.keyPath.empty()) {
+            line += QStringLiteral("  -  ") + q(e.keyPath);
+            spoken += tr(", keys %1").arg(q(e.keyPath));
+        }
         if (!e.available) {
-            line += tr("  -  Unavailable: %1").arg(QString::fromStdString(e.reason));
-            spoken += tr(", unavailable: %1").arg(QString::fromStdString(e.reason));
+            line += tr("  -  Unavailable: %1").arg(q(e.reason));
+            spoken += tr(", unavailable: %1").arg(q(e.reason));
         }
         auto* item = new QListWidgetItem(line, list_);
         item->setData(Qt::AccessibleTextRole, spoken);
+        item->setToolTip(q(e.menuPath));
         if (!e.available) item->setForeground(list_->palette().color(QPalette::Disabled, QPalette::Text));
     }
+    QString note = catalogueOk_ ? QString() : tr(" Descriptions are unavailable (the panel catalogue could not be read).");
     if (matches_.empty()) {
-        status_->setText(tr("No command matches '%1'").arg(query_->text()));
+        status_->setText(tr("No command matches '%1'").arg(query_->text()) + note);
     } else {
         list_->setCurrentRow(0);
-        status_->setText(tr("%n command(s)", "", static_cast<int>(matches_.size())));
+        status_->setText(tr("%n result(s)", "", static_cast<int>(matches_.size())) + note);
     }
 }
 
 bool CommandPalette::runSelected() {
     const int row = list_->currentRow();
     if (row < 0 || row >= static_cast<int>(matches_.size())) return false;
-    const auto& e = entries_[matches_[static_cast<std::size_t>(row)].index];
-    QAction* a = actions_[matches_[static_cast<std::size_t>(row)].index];
-    if (!e.available || !a || !a->isEnabled()) {
-        status_->setText(tr("%1 is unavailable: %2").arg(QString::fromStdString(e.label), QString::fromStdString(e.reason)));
+    const mg::shell::PaletteEntry e = entries_[matches_[static_cast<std::size_t>(row)].index];
+    QAction* a = e.kind == mg::shell::PaletteKind::Panel ? nullptr : w_->findChild<QAction*>(q(e.id));
+    const bool commandEntry = !e.commandIds.empty() && e.kind != mg::shell::PaletteKind::Panel;
+    if (!e.available || (commandEntry && (!a || !a->isEnabled()))) {
+        status_->setText(tr("%1 is unavailable: %2").arg(q(e.label), q(e.reason.empty() ? std::string("not available now") : e.reason)));
         return false;
     }
     closePalette();
-    auto& disp = w_->presentation()->dispatcher();
-    if (disp.has(e.id)) (void)w_->presentation()->dispatch(QString::fromStdString(e.id), mg::shell::CommandSource::Search);
-    else a->trigger();
-    return true;
+    bool done = false;
+    switch (e.kind) {
+        case mg::shell::PaletteKind::Command: done = runWindowCommand(*w_, q(e.id)); break;
+        case mg::shell::PaletteKind::Panel: {
+            if (panelRoute_) done = panelRoute_(q(e.catalogueId));
+            else if (const auto& cat = mg::shell::embeddedIaCatalogue(); cat.ok())
+                if (const auto* item = cat.value().find(e.catalogueId)) done = openPanelDefault(*w_, *item);
+            break;
+        }
+        case mg::shell::PaletteKind::Setting:
+            done = settingsRoute_ ? settingsRoute_(q(e.section), q(e.catalogueId)) : openSettingDefault(*w_, e);
+            break;
+    }
+    return done;
 }
 
 void CommandPalette::closePalette() {

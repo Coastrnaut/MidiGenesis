@@ -154,3 +154,15 @@ if(MIDIGENESIS_BUILD_QT)
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:2")
     endif()
 endif()
+
+# MG-598: catalogue-driven command palette (Qt-free builder over the embedded MG-584 catalogue; studio half below).
+add_executable(shell_palette_catalogue_check core_standalone/shell_palette_catalogue_check.cpp)
+target_link_libraries(shell_palette_catalogue_check PRIVATE mg_core)
+mg_apply_flags(shell_palette_catalogue_check)
+add_test(NAME core.shell_palette_catalogue COMMAND shell_palette_catalogue_check)
+set_tests_properties(core.shell_palette_catalogue PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_catalogue_check: OK" TIMEOUT 300)
+if(MIDIGENESIS_BUILD_QT AND TARGET test_palette_catalogue)
+    # The oracle is the catalogue file in the source tree (not the embedded copy).
+    target_compile_definitions(test_palette_catalogue PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    set_tests_properties(test_palette_catalogue PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()
