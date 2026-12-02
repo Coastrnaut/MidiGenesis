@@ -1564,6 +1564,7 @@
         "control:dockComposerWorkbench/wbGenerate",
         "control:dockComposerWorkbench/wbCompare",
         "control:dockComposerWorkbench/wbApprove",
+        "control:dockComposerWorkbench/wbReject",
         "control:dockComposerWorkbench/wbAuditionCandidate",
         "control:dockComposerWorkbench/wbAuditionCurrent",
         "control:dockComposerWorkbench/wbProposals",
@@ -4794,6 +4795,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockComposerWorkbench/wbReject",
+      "owner": "dock:dockComposerWorkbench",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reject",
+      "tool_tip": "",
+      "accessible_name": "Reject the selected proposal",
+      "spoken_name": "Reject the selected proposal",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": true,
+      "focusable": true
+    },
+    {
       "id": "control:dockComposerWorkbench/wbAuditionCandidate",
       "owner": "dock:dockComposerWorkbench",
       "type": "QPushButton",
@@ -6111,7 +6127,7 @@
     "menus": 9,
     "actions": 77,
     "docks": 16,
-    "controls": 219,
+    "controls": 220,
     "dialogs": 56
   }
 }

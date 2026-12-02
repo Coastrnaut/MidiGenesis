@@ -1,0 +1,118 @@
+100% tests passed out of 116
+Total Test time (real) = 223.62 sec
+  1/116 Test #530: ux.inventory_drift ...........................   Passed
+  2/116 Test #549: governance.keyboard_journey_negative .........   Passed
+  3/116 Test #606: docs.round3_guide_mg572 ......................   Passed
+  4/116 Test #607: docs.round3_guide_mg573 ......................   Passed
+  5/116 Test #608: docs.round3_guide_mg574 ......................   Passed
+  6/116 Test #618: ux.capability_map_negative ...................   Passed
+  7/116 Test #568: governance.round3_migration ..................   Passed
+  8/116 Test #540: governance.sbom ..............................   Passed
+  9/116 Test #766: governance.quality_gate ......................   Passed
+ 10/116 Test #543: governance.baseline_negative .................   Passed
+ 11/116 Test #590: governance.final_reconcile_negative ..........   Passed
+ 12/116 Test #569: governance.round3_migration_negative .........   Passed
+ 13/116 Test #546: governance.active_scope ......................   Passed
+ 14/116 Test #555: governance.architecture ......................   Passed
+ 15/116 Test #541: governance.distribution ......................   Passed
+ 16/116 Test #605: docs.check ...................................   Passed
+ 17/116 Test #558: governance.threat_model_negative .............   Passed
+ 18/116 Test #622: ux.wireframes_negative .......................   Passed
+ 19/116 Test #560: governance.protocol_negative .................   Passed
+ 20/116 Test #570: governance.research_register .................   Passed
+ 21/116 Test #620: ux.glossary_negative .........................   Passed
+ 22/116 Test #559: governance.threat_model ......................   Passed
+ 23/116 Test #554: governance.architecture_negative .............   Passed
+ 24/116 Test #769: governance.offline_probe_negative ............   Passed
+ 25/116 Test #586: governance.accessibility_claims ..............   Passed
+ 26/116 Test #609: docs.round3_guides_negative ..................   Passed
+ 27/116 Test #565: governance.owner_scripts .....................   Passed
+ 28/116 Test #583: governance.evaluation_protocol_negative ......   Passed
+ 29/116 Test #574: governance.research_backlog_negative .........   Passed
+ 30/116 Test #631: docs.guide_privacy_security ..................   Passed
+ 31/116 Test #343: governance.workspace_fault_oracle ............   Passed
+ 32/116 Test #589: governance.provider_privacy_negative .........   Passed
+ 33/116 Test #633: docs.guide_facts_negative ....................   Passed
+ 34/116 Test #610: docs.check_negative ..........................   Passed
+ 35/116 Test #632: docs.guide_developer_architecture ............   Passed
+ 36/116 Test #630: docs.guide_ai_composer .......................   Passed
+ 37/116 Test #626: ux.trust_language_negative ...................   Passed
+ 38/116 Test #572: ux.task_analysis_negative ....................   Passed
+ 39/116 Test #768: governance.offline_probe_selftest ............   Passed
+ 40/116 Test #564: governance.daw_reaper_reports ................   Passed
+ 41/116 Test #553: governance.gate_evidence_negative ............   Passed
+ 42/116 Test #528: governance.screenshot_inventory ..............   Passed
+ 43/116 Test #545: governance.active_scope_negative .............   Passed
+ 44/116 Test #770: governance.evidence_map_negative .............   Passed
+ 45/116 Test #547: governance.ci_evidence .......................   Passed
+ 46/116 Test #591: governance.final_reconcile ...................   Passed
+ 47/116 Test #561: governance.protocol ..........................   Passed
+ 48/116 Test #544: governance.baseline_integrity ................   Passed
+ 49/116 Test #515: test_workbench_workspace .....................   Passed
+ 50/116 Test #551: governance.owner_walkthrough_negative ........   Passed
+ 51/116 Test #627: ux.usability_baseline_negative ...............   Passed
+ 52/116 Test #573: governance.research_backlog ..................   Passed
+ 53/116 Test #556: governance.edit_paths_negative ...............   Passed
+ 54/116 Test #585: governance.accessibility_review_negative .....   Passed
+ 55/116 Test #577: governance.workspace_schema_oracle ...........   Passed
+ 56/116 Test #579: governance.workspace_access ..................   Passed
+ 57/116 Test #617: ux.capability_map ............................   Passed
+ 58/116 Test #621: ux.wireframes ................................   Passed
+ 59/116 Test #552: governance.gate_evidence .....................   Passed
+ 60/116 Test #927: docs.artwork .................................   Passed
+ 61/116 Test #771: governance.evidence_map ......................   Passed
+ 62/116 Test #529: ux.inventory_negative ........................   Passed
+ 63/116 Test #619: ux.glossary ..................................   Passed
+ 64/116 Test #578: governance.workspace_envelope_oracle .........   Passed
+ 65/116 Test #563: governance.owner_review ......................   Passed
+ 66/116 Test #571: ux.task_analysis .............................   Passed
+ 67/116 Test #567: governance.baseline_report ...................   Passed
+ 68/116 Test #576: governance.workspace_adr_negative ............   Passed
+ 69/116 Test #582: governance.evaluation_protocol ...............   Passed
+ 70/116 Test #587: governance.accessibility_claims_negative .....   Passed
+ 71/116 Test #575: governance.workspace_adr .....................   Passed
+ 72/116 Test #584: governance.accessibility_review ..............   Passed
+ 73/116 Test #581: governance.workspace_access_negative_sql .....   Passed
+ 74/116 Test #625: ux.trust_language ............................   Passed
+ 75/116 Test #566: governance.owner_scripts_selftest ............   Passed
+ 76/116 Test #580: governance.workspace_access_negative .........   Passed
+ 77/116 Test #557: governance.edit_paths ........................   Passed
+ 78/116 Test #588: governance.provider_privacy ..................   Passed
+ 79/116 Test #550: governance.owner_walkthrough .................   Passed
+ 80/116 Test #548: governance.keyboard_journey ..................   Passed
+ 81/116 Test #412: test_layered_roll_accessibility ..............   Passed
+ 82/116 Test #359: governance.workspace_sqlite_oracle ...........   Passed
+ 83/116 Test #594: governance.release_readiness .................   Passed
+ 84/116 Test #595: governance.handoff ...........................   Passed
+ 85/116 Test #596: governance.handoff_negative ..................   Passed
+ 86/116 Test #597: governance.release_docs ......................   Passed
+ 87/116 Test #542: governance.qt_attribution ....................   Passed
+ 88/116 Test #598: governance.release_docs_negative .............   Passed
+ 89/116 Test #593: governance.release_readiness_negative ........   Passed
+ 90/116 Test #562: governance.round2_audit ......................   Passed
+ 91/116 Test #592: governance.final_reconcile_round3_negative ...   Passed
+ 92/116 Test #767: governance.quality_gate_negative .............   Passed
+ 93/116 Test #531: ux.usability_baseline ........................   Passed
+ 94/116 Test #410: test_keyboard_journey ........................   Passed
+ 95/116 Test #409: test_keyboard_action_map .....................   Passed
+ 96/116 Test #539: governance.ledger_validator ..................   Passed
+ 97/116 Test #450: test_professional_mode .......................   Passed
+ 98/116 Test #487: test_studio ..................................   Passed
+ 99/116 Test #480: test_shell_parity ............................   Passed
+100/116 Test #933: test_theme_tokens_200 ........................   Passed
+101/116 Test #516: test_workspace_switcher ......................   Passed
+102/116 Test #532: ux.studio2_first_song ........................   Passed
+103/116 Test #361: test_accessibility_gate ......................   Passed
+104/116 Test #505: test_theme_tokens ............................   Passed
+105/116 Test #399: test_focus_traversal .........................   Passed
+106/116 Test #391: test_dock_consolidation ......................   Passed
+107/116 Test #386: test_composer_workbench ......................   Passed
+108/116 Test #407: test_key_audition ............................   Passed
+109/116 Test #448: test_playback_accessibility ..................   Passed
+110/116 Test #482: test_shortcut_help ...........................   Passed
+111/116 Test #389: test_contrast_audit ..........................   Passed
+112/116 Test #365: test_accessible_naming .......................   Passed
+113/116 Test #522: test_dpi_scaling_200 .........................   Passed
+114/116 Test #393: test_dpi_scaling .............................   Passed
+115/116 Test #521: test_dpi_scaling_150 .........................   Passed
+116/116 Test #520: test_dpi_scaling_125 .........................   Passed
