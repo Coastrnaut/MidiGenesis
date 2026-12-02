@@ -1083,6 +1083,11 @@ if(Python3_FOUND)
     add_test(NAME governance.daw_reaper_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/reaper_report_compare.py"
              "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104")
     set_tests_properties(governance.daw_reaper_reports PROPERTIES PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK")
+    # MG-295/MG-104/MG-526: committed Ableton Live import reports vs the independent SMF reader (no Live needed;
+    # runs without reports are reported as pending, never as agreement)
+    add_test(NAME governance.daw_ableton_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/ableton_report_compare.py"
+             "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-295")
+    set_tests_properties(governance.daw_ableton_reports PROPERTIES PASS_REGULAR_EXPRESSION "daw_ableton_reports: OK")
     # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
     add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
     set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)

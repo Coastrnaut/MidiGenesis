@@ -1,0 +1,32 @@
+# Excerpt of Live's own Log.txt for this run (user-profile path scrubbed). Slot 1 stays None throughout.
+2026-12-01T20:13:53.468236: info: Started: Live 12.4.16 Build: 2026-10-30_e33287a1c7
+2026-12-01T20:13:53.584130: info: Init: Version: 'Live 12.4.16 Build: 2026-10-30_e33287a1c7' 1180694
+2026-12-01T20:13:53.584156: info: Init: OS: 'Windows 11 Professional Version 26H2'
+2026-12-01T20:13:56.134486: info: Found WebView2 runtime version 158.0.4370.45
+2026-12-01T20:13:59.386894: info: AApplication: CommandLine : "%USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\MidiGenesisCheck Project\MidiGenesisCheck.als"
+2026-12-01T20:13:59.387399: info: AApplication: LongCommandLine : '"%USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\MidiGenesisCheck Project\MidiGenesisCheck.als"'
+2026-12-01T20:13:59.400246: info: Database: Open database 'C:\ProgramData\Ableton\Live 12 Standard\Resources\Database\filerefmap.db' (key: SQL[3], sqlite 3.49.2)
+2026-12-01T20:13:59.424717: info: Python: INFO:licensing:416 - Unlock file %USERPROFILE%\AppData\Roaming\Ableton\Live 12.4.16\Unlock\Unlock.json successfully loaded.
+2026-12-01T20:14:04.666527: info: Directories: Core Library Slice dir: [C:\ProgramData\Ableton\Live 12 Standard\Resources\Core Library] 
+  MidiRemoteScript 1 [Control Surface="None" Input="None" Output="None"]
+2026-12-01T20:14:05.551772: info: Loading document "%USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\MidiGenesisCheck Project\MidiGenesisCheck.als"
+2026-12-01T20:14:05.583469: info: Loaded document was created by Ableton Live 12.1d1
+  MidiRemoteScript 1 [Control Surface="None" Input="None" Output="None"]
+2026-12-01T20:14:08.887100: info: Max: Version 9.1.5 (0)
+2026-12-01T20:14:08.888027: info: Found WebView2 runtime version 158.0.4370.45
+2026-12-01T20:14:09.188026: info: Performance: Startup hook 'CloseSplashScreen': Running time: 6 ms
+2026-12-01T20:14:09.289254: info: ExternalSubProcess: Going to start: "C:\ProgramData\Ableton\Live 12 Standard\Resources\Extensions\WebConnector\Ableton Web Connector.exe"
+2026-12-01T20:14:09.590139: info: Licensing: Applying startup configuration: 00, IsDemo=false
+2026-12-01T20:14:10.025507: info: Found WebView2 runtime version 158.0.4370.45
+2026-12-01T20:16:05.632552: info: Started: Live 12.4.16 Build: 2026-10-30_e33287a1c7
+2026-12-01T20:16:05.722699: info: Init: Version: 'Live 12.4.16 Build: 2026-10-30_e33287a1c7' 1180694
+2026-12-01T20:16:05.722722: info: Init: OS: 'Windows 11 Professional Version 26H2'
+2026-12-01T20:16:06.187525: info: Found WebView2 runtime version 158.0.4370.45
+2026-12-01T20:16:06.224366: info: Aborting with error code: 0
+2026-12-01T20:25:14.314678: info: Default App: Begin SavePrefs
+2026-12-01T20:25:14.330058: info: Default App: End SavePrefs
+2026-12-01T20:25:14.338194: info: Default App: Begin SavePrefs
+2026-12-01T20:25:14.353627: info: Default App: End SavePrefs
+  MidiRemoteScript 1 [Control Surface="None" Input="None" Output="None"]
+2026-12-01T20:25:15.040467: info: Live App: GlobalExit(): Start
+2026-12-01T20:25:15.626327: info: Live App: GlobalExit(): End (0)

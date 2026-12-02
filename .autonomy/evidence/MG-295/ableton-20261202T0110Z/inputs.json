@@ -1,0 +1,5 @@
+{
+  "inputs_dir": "../../MG-104/reaper-20261201T2140Z/inputs",
+  "manifest_sha256_note": "same 41 SMF export version 2 files as the REAPER run; sha256 per file in that manifest.json, re-verified by run_ableton_import.ps1 -Action Stage",
+  "smf_export_version": 2
+}
