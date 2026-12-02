@@ -132,6 +132,15 @@ def reopen(fx, od):
     fx.write("packaging-review.md", head + "## Decided owner decisions" + decided)
 
 
+def open_decision(d, fx, od="OD-3"):
+    """Since OD-3 was decided (2026-12-01) no decision is open in the live register: reopen one in the fixture."""
+    c = next(c for c in d["claims"] if c.get("owner_decision") == od)
+    c["status"] = "open-owner-decision"
+    c.pop("decided", None)
+    reopen(fx, od)
+    return c
+
+
 class LiveRepository(unittest.TestCase):
     def test_committed_documents_have_no_unresolved_claim(self):
         code, out = run()
@@ -153,7 +162,8 @@ class LiveRepository(unittest.TestCase):
         by_od = {c["owner_decision"]: c for c in data["claims"] if c.get("owner_decision")}
         self.assertEqual(by_od["OD-1"]["status"], "verified")   # written offer
         self.assertEqual(by_od["OD-4"]["status"], "on-hold")    # no tag, no release, no publication
-        self.assertEqual(by_od["OD-3"]["status"], "open-owner-decision")
+        self.assertEqual(by_od["OD-3"]["status"], "verified")   # 2026-12-01: "Generate full page"
+        self.assertEqual(by_od["OD-3"].get("decided"), "2026-12-01")
         self.assertEqual(by_od["OD-2"]["status"], "verified")   # VC++ runtime on the distributable list
         self.assertEqual(by_od["OD-5"]["status"], "verified")   # tested example named with its model-card licence
         for od in ("OD-1", "OD-2", "OD-4", "OD-5"):
@@ -170,7 +180,8 @@ class LiveRepository(unittest.TestCase):
         rep = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual(rep["schema"], "midigenesis.distribution-report")
         self.assertEqual(rep["problems"], [])
-        self.assertTrue(rep["open_owner_decisions"])
+        self.assertEqual(rep["open_owner_decisions"], [])  # OD-3 decided 2026-12-01; OD-4 is a hold, not open
+        self.assertTrue(rep["owner_holds"])
         self.assertEqual(sum(rep["status_counts"].values()), len(fx.claims()["claims"]))
 
 
@@ -221,14 +232,14 @@ class Register(unittest.TestCase):
         self.assertRefused(self.mutate(f), "forbidden_patterns")
 
     def test_open_decision_not_listed_in_review(self):
-        def f(d, _):
-            c = next(c for c in d["claims"] if c["status"] == "open-owner-decision")
+        def f(d, fx):
+            c = open_decision(d, fx)
             c["owner_decision"] = "OD-99"
         self.assertRefused(self.mutate(f), "OD-99")
 
     def test_open_decision_without_identifier(self):
-        def f(d, _):
-            c = next(c for c in d["claims"] if c["status"] == "open-owner-decision")
+        def f(d, fx):
+            c = open_decision(d, fx)
             c.pop("owner_decision", None)
         self.assertRefused(self.mutate(f), "owner_decision")
 
@@ -266,7 +277,8 @@ class Register(unittest.TestCase):
         self.assertRefused(self.mutate(f), "OD-2")
 
     def test_review_lists_open_decision_as_decided(self):
-        def f(_, fx):
+        def f(d, fx):
+            open_decision(d, fx)
             text = fx.text("packaging-review.md")
             text = text.replace("## Decided owner decisions\n", "## Decided owner decisions\n\n- **OD-3** wrongly decided\n", 1)
             fx.write("packaging-review.md", text)

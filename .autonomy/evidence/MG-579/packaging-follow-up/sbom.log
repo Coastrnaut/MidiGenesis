@@ -1,0 +1,2 @@
+﻿SBOM .autonomy\evidence\MG-579\packaging-follow-up\package.spdx.json: 12 packages, 1202 files, 0 unresolved
+No unresolved items: every inventoried file maps to a license rule. License facts only; this does not clear notice/source-offer obligations (see docs/licenses/review-register.md).
