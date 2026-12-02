@@ -1156,3 +1156,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `menu:transport` | menu | Menu bar | Global | Both | Menu bar or Alt+N (MG-527; was Alt+T, shared with Tools); header transport | 1 |  |
 | `menu:view` | menu | Menu bar | Global | Both | Menu bar or Alt+V | 1 | Lists every panel: the AI-first route to Professional panels |
 | `menu:help` | menu | Menu bar | Global | Both | Menu bar or Alt+H | 1 |  |
+| `aiConnectionStatus` | control | Status bar (permanent AI connection status, Studio 2.0) | Global | Both | Always visible in the status bar | 0 | MG-590: AI offline / connecting / connected <provider, model> / paused / error, as text |
+| `aiConnectionStatusText` | control | Status bar, AI connection status | Global | Both | Always visible; Tab focus reads the status text | 0 | MG-590: accessible description equals the text; never colour only |
+| `aiConnectionRetry` | control | Status bar, AI connection status | Global | Both | Shown only while working offline after a provider failure; Tab or click | 1 | MG-590: checks the same provider once; never resends a request or switches provider |
+| `aiConnectionWiring` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: feeds the AI connection status from real provider requests | 0 | MG-590: provider factory outcome observer, Retry check |

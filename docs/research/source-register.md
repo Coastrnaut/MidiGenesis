@@ -6692,6 +6692,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: test_local_detect ownerQwenV0Fallback, malformedAnswers
 - Decision: MG-589: after a 404 or an unexpected shape from v1 the detector reads /api/v0/models, treats state loaded as loaded and uses loaded_context_length when present (unknown otherwise).
 - Informs: MG-589
+### Round 4 connection status source (MG-590)
+
+**S1042** W3C Web Accessibility Initiative (2023). *Understanding Success Criterion 4.1.3: Status Messages*. Understanding WCAG 2.2 (W3C). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-590 research); Intent and Status message examples read)
+
+- Claim (Intent; Examples > Status message examples; Techniques Situation B): Level AA: status messages must be programmatically determinable through role or properties so assistive technology can present them without moving focus; errors and warnings (Situation B), results and progress are status messages; changes of context such as dialogs are excluded.
+- Method: Standards explanatory document.
+- Limitations / opposing findings: Written for web content; desktop toolkits map it through their accessibility APIs (Qt announcement events, S714), which the document does not cover; no evidence about how specific screen readers voice the messages.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A text status with an accessible description plus an announcement for each change tells a screen-reader user about the offline fallback without stealing focus from the composition.
+- Alternatives: Modal message box on failure (a change of context that interrupts work); colour-only indicator (fails use of colour).
+- Test: test_connection_status_indicator startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry; test_ai_connection_wiring realSendsFeedTheStatus
+- Decision: MG-590: the connection status is a keyboard-reachable status-bar text with its accessible description, and every fallback is announced through the MG-537 alert center (assertive) without moving focus.
+- Informs: MG-590
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |

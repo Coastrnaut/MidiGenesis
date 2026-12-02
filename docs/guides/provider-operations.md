@@ -535,6 +535,23 @@ One rule (`mg::ai::decideFailover`) decides what happens after a failure. The fa
 - Only you can resolve a pause, once. AI roles and the system cannot.
 - Every other failure fails as before (MG-177).
 
+### Connection status and offline fallback (MG-590)
+
+The status bar of the Studio 2.0 shell always shows the AI connection as text: **AI: offline**, **AI: connecting to
+<provider>**, **AI: connected, <provider>, <model>**, **AI: paused (rate limit / budget limit / provider
+unavailable), working offline** or **AI: error (invalid or missing key / provider unavailable / not reachable /
+provider refused), working offline**. The text is reachable with Tab and read by screen readers; it follows the real
+requests (each request reports its start and outcome), never guesses.
+
+When a request fails because the key is rejected or missing, the provider rate-limits, a spend or budget limit stops
+it, or the provider is unavailable or unreachable, MidiGenesis says so through the alert center (announced to screen
+readers without moving focus), continues offline and shows a **Retry** button. Retry checks the *same* provider once
+(for a server on this computer: its model list; for Claude: the key check, or your next AI request); it never resends
+the failed request, never uses another provider or account, and does not resolve paused requests, which stay in the
+Offline fallback panel for your decision (above). Problems of a single request (an invalid request, a refusal, a
+malformed answer, a context overflow, a cancellation) are reported where they happen and leave the status unchanged.
+The status is not saved: a reopened studio starts offline and contacts nobody until you ask.
+
 ## Resume after an interruption (MG-494)
 
 - Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome

@@ -1,0 +1,63 @@
+// MG-590 persistent AI connection status (see the header).
+#include "connection_status_indicator.h"
+
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QToolButton>
+
+namespace mg::gui {
+
+ConnectionStatusIndicator::ConnectionStatusIndicator(AlertPoster post, QWidget* parent) : QWidget(parent), post_(std::move(post)) {
+    setObjectName(QStringLiteral("aiConnectionStatus"));
+    setAccessibleName(tr("AI connection status"));
+    auto* row = new QHBoxLayout(this);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(4);
+    label_ = new QLabel(this);
+    label_->setObjectName(QStringLiteral("aiConnectionStatusText"));
+    label_->setFocusPolicy(Qt::TabFocus);  // reachable with Tab, read by screen readers (like the save badge)
+    label_->setAccessibleName(tr("AI connection"));
+    retry_ = new QToolButton(this);
+    retry_->setObjectName(QStringLiteral("aiConnectionRetry"));
+    retry_->setText(tr("Retry"));
+    retry_->setAccessibleName(tr("Retry the AI connection"));
+    retry_->setToolTip(tr("Check the same AI provider again. Nothing is resent and no other provider is used."));
+    retry_->setFocusPolicy(Qt::StrongFocus);
+    connect(retry_, &QToolButton::clicked, this, [this] { (void)retry(); });
+    row->addWidget(label_);
+    row->addWidget(retry_);
+    apply(mg::ai::ConnectionTransition{true, machine_.status(), std::nullopt});
+}
+
+QString ConnectionStatusIndicator::text() const { return label_->text(); }
+
+void ConnectionStatusIndicator::apply(const mg::ai::ConnectionTransition& t) {
+    if (!t.changed) return;
+    const QString text = QString::fromStdString(mg::ai::connectionStatusText(machine_.status()));
+    label_->setText(text);
+    label_->setAccessibleDescription(text);
+    setAccessibleDescription(text);
+    setToolTip(text);
+    retry_->setVisible(machine_.status().retryAvailable);
+    retry_->setEnabled(machine_.status().retryAvailable);
+    if (t.announcement && post_)
+        post_(QString::fromStdString(t.announcement->text), t.announcement->level == mg::ai::AnnouncementLevel::Assertive);
+    emit statusChanged();
+    if (t.action == mg::ai::ConnectionAction::CheckConnection) emit retryRequested(static_cast<int>(machine_.status().provider));
+}
+
+void ConnectionStatusIndicator::onConnectRequested(int providerKind, const QString& providerLabel, const QString& model) {
+    apply(machine_.connectRequested(static_cast<mg::ai::ProviderKind>(providerKind), providerLabel.toStdString(), model.toStdString()));
+}
+void ConnectionStatusIndicator::onConnected(const QString& model) { apply(machine_.connected(model.toStdString())); }
+void ConnectionStatusIndicator::onFailure(const mg::ai::ProviderFailure& failure) { apply(machine_.failed(failure)); }
+void ConnectionStatusIndicator::onBudgetStopped() { apply(machine_.budgetStopped()); }
+void ConnectionStatusIndicator::onWentOffline() { apply(machine_.wentOffline()); }
+
+bool ConnectionStatusIndicator::retry() {
+    const auto t = machine_.retryRequested();
+    apply(t);
+    return t.changed;
+}
+
+}  // namespace mg::gui
