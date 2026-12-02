@@ -1,0 +1,62 @@
+# MG-580: MG-301 negative suite, unchanged file, against the extended tool
+# command: python -I tests/scripts/test_final_reconcile.py
+test_attribution_trailer_rejected (__main__.FinalReconcileTest.test_attribution_trailer_rejected) ... ok
+test_blocked_subgate_needs_note (__main__.FinalReconcileTest.test_blocked_subgate_needs_note) ... ok
+test_blocked_without_blocker_text (__main__.FinalReconcileTest.test_blocked_without_blocker_text) ... ok
+test_changed_log (__main__.FinalReconcileTest.test_changed_log) ... ok
+test_check_scans_commits_after_report (__main__.FinalReconcileTest.test_check_scans_commits_after_report) ... ok
+test_check_without_report (__main__.FinalReconcileTest.test_check_without_report) ... ok
+test_clean_fixture_is_incomplete_and_lists_pending (__main__.FinalReconcileTest.test_clean_fixture_is_incomplete_and_lists_pending) ... ok
+test_duplicated_table_row (__main__.FinalReconcileTest.test_duplicated_table_row) ... ok
+test_forbidden_wording_rejected (__main__.FinalReconcileTest.test_forbidden_wording_rejected) ... ok
+test_history_summary_counts (__main__.FinalReconcileTest.test_history_summary_counts) ... ok
+test_ledger_duplicate_id (__main__.FinalReconcileTest.test_ledger_duplicate_id) ... ok
+test_ledger_missing_id (__main__.FinalReconcileTest.test_ledger_missing_id) ... ok
+test_ledger_name_mismatch (__main__.FinalReconcileTest.test_ledger_name_mismatch) ... ok
+test_ledger_out_of_order (__main__.FinalReconcileTest.test_ledger_out_of_order) ... ok
+test_mg135_pass_rejected (__main__.FinalReconcileTest.test_mg135_pass_rejected) ... ok
+test_missing_log (__main__.FinalReconcileTest.test_missing_log) ... ok
+test_missing_plan (__main__.FinalReconcileTest.test_missing_plan) ... ok
+test_missing_plan_heading (__main__.FinalReconcileTest.test_missing_plan_heading) ... ok
+test_missing_round1_heading (__main__.FinalReconcileTest.test_missing_round1_heading) ... ok
+test_mock_labelled_real_on_pending_subgate (__main__.FinalReconcileTest.test_mock_labelled_real_on_pending_subgate) ... ok
+test_next_actions_cover_pending_features (__main__.FinalReconcileTest.test_next_actions_cover_pending_features) ... ok
+test_nonzero_exit (__main__.FinalReconcileTest.test_nonzero_exit) ... ok
+test_not_applicable_without_reason (__main__.FinalReconcileTest.test_not_applicable_without_reason) ... ok
+test_pass_without_checks (__main__.FinalReconcileTest.test_pass_without_checks) ... ok
+test_pass_without_native_check (__main__.FinalReconcileTest.test_pass_without_native_check) ... ok
+test_pass_without_revision (__main__.FinalReconcileTest.test_pass_without_revision) ... ok
+test_passed_feature_without_spec_dir (__main__.FinalReconcileTest.test_passed_feature_without_spec_dir) ... ok
+test_pending_feature_without_spec_dir_is_next_action (__main__.FinalReconcileTest.test_pending_feature_without_spec_dir_is_next_action) ... ok
+test_pending_subgate_is_owner_action_not_error (__main__.FinalReconcileTest.test_pending_subgate_is_owner_action_not_error) ... ok
+test_real_evidence_digest_mismatch (__main__.FinalReconcileTest.test_real_evidence_digest_mismatch) ... ok
+test_real_evidence_missing_file (__main__.FinalReconcileTest.test_real_evidence_missing_file) ... ok
+test_real_kind_with_fake_provider (__main__.FinalReconcileTest.test_real_kind_with_fake_provider) ... ok
+test_real_kind_with_mock_json_flag (__main__.FinalReconcileTest.test_real_kind_with_mock_json_flag) ... ok
+test_real_kind_with_mock_path (__main__.FinalReconcileTest.test_real_kind_with_mock_path) ... ok
+test_real_pass_with_build_kind_only (__main__.FinalReconcileTest.test_real_pass_with_build_kind_only) ... ok
+test_real_pass_with_mock_kind (__main__.FinalReconcileTest.test_real_pass_with_mock_kind) ... ok
+test_real_pass_without_evidence (__main__.FinalReconcileTest.test_real_pass_without_evidence) ... ok
+test_release_hold_and_blocked_listed (__main__.FinalReconcileTest.test_release_hold_and_blocked_listed) ... ok
+test_report_makes_no_quality_claim (__main__.FinalReconcileTest.test_report_makes_no_quality_claim) ... ok
+test_require_complete_fails_while_pending (__main__.FinalReconcileTest.test_require_complete_fails_while_pending) ... ok
+test_require_complete_passes_when_everything_landed (__main__.FinalReconcileTest.test_require_complete_passes_when_everything_landed) ... ok
+test_round1_bad_log_still_fails (__main__.FinalReconcileTest.test_round1_bad_log_still_fails) ... ok
+test_round1_revision_outside_history_is_reported_not_failed (__main__.FinalReconcileTest.test_round1_revision_outside_history_is_reported_not_failed) ... ok
+test_round2_spec_dir_duplicated (__main__.FinalReconcileTest.test_round2_spec_dir_duplicated) ... ok
+test_round2_spec_dir_missing_for_blocked (__main__.FinalReconcileTest.test_round2_spec_dir_missing_for_blocked) ... ok
+test_round3_plan_does_not_replace_round2 (__main__.FinalReconcileTest.test_round3_plan_does_not_replace_round2) ... ok
+test_round3_records_are_out_of_scope (__main__.FinalReconcileTest.test_round3_records_are_out_of_scope) ... ok
+test_round3_state_never_fails (__main__.FinalReconcileTest.test_round3_state_never_fails) ... ok
+test_tag_present_rejected (__main__.FinalReconcileTest.test_tag_present_rejected) ... ok
+test_tool_is_offline_and_never_publishes (__main__.FinalReconcileTest.test_tool_is_offline_and_never_publishes) ... ok
+test_unknown_revision_round2 (__main__.FinalReconcileTest.test_unknown_revision_round2) ... ok
+test_unreadable_ledger (__main__.FinalReconcileTest.test_unreadable_ledger) ... ok
+test_write_commit_check_and_stale (__main__.FinalReconcileTest.test_write_commit_check_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 45.230s
+
+OK
+
+exit code: 0

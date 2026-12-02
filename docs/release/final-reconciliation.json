@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "2f5ddd5b11d5d9b1f8575deb1508a83b137e36af",
+  "revision": "fba6c869bc423eedf095a4007eb95669478ba200",
   "result": "complete",
   "plan_count": 301,
   "ledger_count": 301,
@@ -293,13 +293,13 @@
     "count": 280,
     "note": "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation",
     "states": {
-      "pass": 241,
-      "pending": 39
+      "pass": 270,
+      "pending": 10
     }
   },
   "history": {
-    "revision": "2f5ddd5b11d5d9b1f8575deb1508a83b137e36af",
-    "commits": 774,
+    "revision": "fba6c869bc423eedf095a4007eb95669478ba200",
+    "commits": 791,
     "attribution_findings": 0,
     "wording_findings": 0
   },

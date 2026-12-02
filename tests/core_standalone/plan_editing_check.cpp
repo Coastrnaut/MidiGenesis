@@ -146,7 +146,9 @@ int main() {
         const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         CHECK(p.valid && p.graph.tasks().size() == 4 + 64 * 4);
         std::printf("preview of 64 sections: %.2f ms\n", ms);
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 50.0);
+#endif
     }
 
     // ---- JSON round trip ----

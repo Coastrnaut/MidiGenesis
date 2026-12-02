@@ -373,7 +373,9 @@ int checkPerformance() {
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     CHECK(pv.ok());
     std::printf("section_edit_check: preview of %d notes took %.2f ms (measurement)\n", 7 * 1500 + 33, ms);
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
     CHECK(ms < 1000.0);
+#endif
     return 0;
 }
 

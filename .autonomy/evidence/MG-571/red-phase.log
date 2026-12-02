@@ -1,0 +1,510 @@
+# MG-571 red phase: self-test against a stub that prints every area go (source revision a0a90ebc)
+# command: python -I tests/scripts/test_release_readiness.py
+test_all_pass_is_go_but_release_hold (__main__.ReleaseReadinessTest.test_all_pass_is_go_but_release_hold) ... FAIL
+test_blocked_non_owner_feature_is_no_go (__main__.ReleaseReadinessTest.test_blocked_non_owner_feature_is_no_go) ... FAIL
+test_changed_log_rejected (__main__.ReleaseReadinessTest.test_changed_log_rejected) ... FAIL
+test_check_without_report (__main__.ReleaseReadinessTest.test_check_without_report) ... FAIL
+test_ci_qt_version_reported_as_context (__main__.ReleaseReadinessTest.test_ci_qt_version_reported_as_context) ... ERROR
+test_ci_refused_is_no_go (__main__.ReleaseReadinessTest.test_ci_refused_is_no_go) ... FAIL
+test_failed_feature_makes_area_no_go (__main__.ReleaseReadinessTest.test_failed_feature_makes_area_no_go) ... FAIL
+test_missing_ledger_is_input_error (__main__.ReleaseReadinessTest.test_missing_ledger_is_input_error) ... FAIL
+test_missing_log_rejected (__main__.ReleaseReadinessTest.test_missing_log_rejected) ... FAIL
+test_missing_packaging_review_is_input_error (__main__.ReleaseReadinessTest.test_missing_packaging_review_is_input_error) ... FAIL
+test_nine_areas_reported (__main__.ReleaseReadinessTest.test_nine_areas_reported) ... ERROR
+test_no_ci_verdict_is_pending (__main__.ReleaseReadinessTest.test_no_ci_verdict_is_pending) ... FAIL
+test_nonzero_exit_rejected (__main__.ReleaseReadinessTest.test_nonzero_exit_rejected) ... FAIL
+test_older_ci_verdict_not_used (__main__.ReleaseReadinessTest.test_older_ci_verdict_not_used) ... ok
+test_owner_decisions_parsed (__main__.ReleaseReadinessTest.test_owner_decisions_parsed) ... ERROR
+test_owner_pending_listed_not_passed (__main__.ReleaseReadinessTest.test_owner_pending_listed_not_passed) ... ERROR
+test_pass_without_checks_rejected (__main__.ReleaseReadinessTest.test_pass_without_checks_rejected) ... FAIL
+test_pass_without_native_check_rejected (__main__.ReleaseReadinessTest.test_pass_without_native_check_rejected) ... FAIL
+test_pass_without_revision_rejected (__main__.ReleaseReadinessTest.test_pass_without_revision_rejected) ... FAIL
+test_pending_feature_makes_area_pending (__main__.ReleaseReadinessTest.test_pending_feature_makes_area_pending) ... FAIL
+test_performance_blocker_is_no_go (__main__.ReleaseReadinessTest.test_performance_blocker_is_no_go) ... FAIL
+test_real_pass_changed_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_changed_evidence_rejected) ... FAIL
+test_real_pass_missing_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_missing_evidence_rejected) ... FAIL
+test_real_pass_with_mock_kind_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_kind_rejected) ... FAIL
+test_real_pass_with_mock_marker_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_marker_rejected) ... FAIL
+test_real_pass_with_real_evidence_accepted (__main__.ReleaseReadinessTest.test_real_pass_with_real_evidence_accepted) ... ok
+test_release_candidate_pass_rejected (__main__.ReleaseReadinessTest.test_release_candidate_pass_rejected) ... FAIL
+test_report_makes_no_quality_claim (__main__.ReleaseReadinessTest.test_report_makes_no_quality_claim) ... ERROR
+test_tag_rejected (__main__.ReleaseReadinessTest.test_tag_rejected) ... FAIL
+test_tool_is_offline_and_never_publishes (__main__.ReleaseReadinessTest.test_tool_is_offline_and_never_publishes) ... ok
+test_unknown_area_id_rejected (__main__.ReleaseReadinessTest.test_unknown_area_id_rejected) ... FAIL
+test_unreadable_manifest_is_input_error (__main__.ReleaseReadinessTest.test_unreadable_manifest_is_input_error) ... FAIL
+test_write_check_and_stale (__main__.ReleaseReadinessTest.test_write_check_and_stale) ... ERROR
+
+======================================================================
+ERROR: test_ci_qt_version_reported_as_context (__main__.ReleaseReadinessTest.test_ci_qt_version_reported_as_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 233, in test_ci_qt_version_reported_as_context
+    rep = self.report()
+          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 149, in report
+    return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_readiness_1163aqoq\\repo\\docs\\release\\release-readiness.json'
+
+======================================================================
+ERROR: test_nine_areas_reported (__main__.ReleaseReadinessTest.test_nine_areas_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 170, in test_nine_areas_reported
+    rep = self.report()
+          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 149, in report
+    return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_readiness_iis_wsz2\\repo\\docs\\release\\release-readiness.json'
+
+======================================================================
+ERROR: test_owner_decisions_parsed (__main__.ReleaseReadinessTest.test_owner_decisions_parsed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 350, in test_owner_decisions_parsed
+    rep = self.report()
+          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 149, in report
+    return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_readiness_uo54sao5\\repo\\docs\\release\\release-readiness.json'
+
+======================================================================
+ERROR: test_owner_pending_listed_not_passed (__main__.ReleaseReadinessTest.test_owner_pending_listed_not_passed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 283, in test_owner_pending_listed_not_passed
+    line = next(ln for ln in out.splitlines() if ln.startswith("owner-pending") and "MG-540" in ln)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_report_makes_no_quality_claim (__main__.ReleaseReadinessTest.test_report_makes_no_quality_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 386, in test_report_makes_no_quality_claim
+    rep = self.report()
+          ^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 149, in report
+    return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_readiness_sp_v0yr_\\repo\\docs\\release\\release-readiness.json'
+
+======================================================================
+ERROR: test_write_check_and_stale (__main__.ReleaseReadinessTest.test_write_check_and_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 366, in test_write_check_and_stale
+    self.report()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 149, in report
+    return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_readiness_e3xod2o8\\repo\\docs\\release\\release-readiness.json'
+
+======================================================================
+FAIL: test_all_pass_is_go_but_release_hold (__main__.ReleaseReadinessTest.test_all_pass_is_go_but_release_hold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 165, in test_all_pass_is_go_but_release_hold
+    self.assertIn(": hold", self.area_line(out, "licensing"))  # MG-135 blocked by owner decision
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ': hold' not found in 'area licensing: go'
+
+======================================================================
+FAIL: test_blocked_non_owner_feature_is_no_go (__main__.ReleaseReadinessTest.test_blocked_non_owner_feature_is_no_go)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 197, in test_blocked_non_owner_feature_is_no_go
+    self.assertIn(": no-go", self.area_line(out, "journeys"))
+AssertionError: ': no-go' not found in 'area journeys: go'
+
+======================================================================
+FAIL: test_changed_log_rejected (__main__.ReleaseReadinessTest.test_changed_log_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 255, in test_changed_log_rejected
+    self.assertRejected("RR2", "MG-541", "digest")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_check_without_report (__main__.ReleaseReadinessTest.test_check_without_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 381, in test_check_without_report
+    self.assertEqual(r.returncode, 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_ci_refused_is_no_go (__main__.ReleaseReadinessTest.test_ci_refused_is_no_go)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 216, in test_ci_refused_is_no_go
+    self.assertIn(": no-go", line)
+AssertionError: ': no-go' not found in 'area ci: go'
+
+======================================================================
+FAIL: test_failed_feature_makes_area_no_go (__main__.ReleaseReadinessTest.test_failed_feature_makes_area_no_go)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 189, in test_failed_feature_makes_area_no_go
+    self.assertIn(": no-go", line)  # no-go wins over pending
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ': no-go' not found in 'area workspace: go'
+
+======================================================================
+FAIL: test_missing_ledger_is_input_error (__main__.ReleaseReadinessTest.test_missing_ledger_is_input_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 268, in test_missing_ledger_is_input_error
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+AssertionError: 0 != 2 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_missing_log_rejected (__main__.ReleaseReadinessTest.test_missing_log_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 259, in test_missing_log_rejected
+    self.assertRejected("RR2", "MG-541", "missing")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_missing_packaging_review_is_input_error (__main__.ReleaseReadinessTest.test_missing_packaging_review_is_input_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 362, in test_missing_packaging_review_is_input_error
+    self.assertEqual(self.run_tool("verify").returncode, 2)
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_no_ci_verdict_is_pending (__main__.ReleaseReadinessTest.test_no_ci_verdict_is_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 229, in test_no_ci_verdict_is_pending
+    self.assertIn(": pending", self.area_line(out, "ci"))
+AssertionError: ': pending' not found in 'area ci: go'
+
+======================================================================
+FAIL: test_nonzero_exit_rejected (__main__.ReleaseReadinessTest.test_nonzero_exit_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 251, in test_nonzero_exit_rejected
+    self.assertRejected("RR2", "MG-541", "exit code")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_pass_without_checks_rejected (__main__.ReleaseReadinessTest.test_pass_without_checks_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 243, in test_pass_without_checks_rejected
+    self.assertRejected("RR2", "MG-541", "no checks")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_pass_without_native_check_rejected (__main__.ReleaseReadinessTest.test_pass_without_native_check_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 247, in test_pass_without_native_check_rejected
+    self.assertRejected("RR2", "MG-541", "native")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_pass_without_revision_rejected (__main__.ReleaseReadinessTest.test_pass_without_revision_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 263, in test_pass_without_revision_rejected
+    self.assertRejected("RR2", "MG-541", "source revision")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_pending_feature_makes_area_pending (__main__.ReleaseReadinessTest.test_pending_feature_makes_area_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 180, in test_pending_feature_makes_area_pending
+    self.assertIn(": pending", line)
+AssertionError: ': pending' not found in 'area faults: go'
+
+======================================================================
+FAIL: test_performance_blocker_is_no_go (__main__.ReleaseReadinessTest.test_performance_blocker_is_no_go)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 205, in test_performance_blocker_is_no_go
+    self.assertIn(": no-go", self.area_line(out, "performance"))
+AssertionError: ': no-go' not found in 'area performance: go'
+
+======================================================================
+FAIL: test_real_pass_changed_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_changed_evidence_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 327, in test_real_pass_changed_evidence_rejected
+    self.assertRejected("RR3", "MG-375", "digest")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_real_pass_missing_evidence_rejected (__main__.ReleaseReadinessTest.test_real_pass_missing_evidence_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 317, in test_real_pass_missing_evidence_rejected
+    self.assertRejected("RR3", "MG-375", "missing")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_real_pass_with_mock_kind_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_kind_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 300, in test_real_pass_with_mock_kind_rejected
+    self.assertRejected("RR3", "MG-541")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_real_pass_with_mock_marker_rejected (__main__.ReleaseReadinessTest.test_real_pass_with_mock_marker_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 310, in test_real_pass_with_mock_marker_rejected
+    self.assertRejected("RR3", "MG-375", "mock")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_release_candidate_pass_rejected (__main__.ReleaseReadinessTest.test_release_candidate_pass_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 347, in test_release_candidate_pass_rejected
+    self.assertRejected("RR4", "MG-135", "release")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_tag_rejected (__main__.ReleaseReadinessTest.test_tag_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 343, in test_tag_rejected
+    self.assertRejected("RR4", "v0.1.0", "tag")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_unknown_area_id_rejected (__main__.ReleaseReadinessTest.test_unknown_area_id_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 239, in test_unknown_area_id_rejected
+    self.assertRejected("RR1", "MG-551", "not in the ledger")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 153, in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 0 != 1 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+======================================================================
+FAIL: test_unreadable_manifest_is_input_error (__main__.ReleaseReadinessTest.test_unreadable_manifest_is_input_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-add0bf0face53f081\tests\scripts\test_release_readiness.py", line 274, in test_unreadable_manifest_is_input_error
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+AssertionError: 0 != 2 : area workspace: go
+area provider: go
+area performance: go
+area accessibility: go
+area faults: go
+area journeys: go
+area docs: go
+area ci: go
+area licensing: go
+release readiness: go
+
+
+----------------------------------------------------------------------
+Ran 33 tests in 4.883s
+
+FAILED (failures=24, errors=6)
+
+exit code: 1

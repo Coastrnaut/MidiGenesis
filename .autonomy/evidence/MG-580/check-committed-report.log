@@ -1,0 +1,5 @@
+# MG-580: check of the committed MG-301 report after the scope change (expected STALE until the lead runs write)
+# command: python -I scripts/final_reconcile.py check
+STALE docs/release/final-reconciliation.json, docs/release/final-reconciliation.md differ(s) from the repository state; run `final_reconcile.py write`
+
+exit code: 1

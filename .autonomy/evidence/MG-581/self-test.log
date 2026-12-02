@@ -1,0 +1,5 @@
+# MG-581 handoff_check.py --self-test
+# command: python -I scripts/handoff_check.py --self-test
+handoff selftest: all 19 defects detected
+
+exit code: 0

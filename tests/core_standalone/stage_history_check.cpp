@@ -136,7 +136,9 @@ int run() {
         CHECK(big.ok() && big.value().entries.size() == kinds.size() + 1000 && big.value().entries.back().kind == TimelineKind::Other);
         std::printf("timing: %zu-entry history in %lld ms\n", big.value().entries.size(), static_cast<long long>(ms));
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 1000);
+#endif
 #endif
     }
     std::printf("stage_history_check: OK\n");

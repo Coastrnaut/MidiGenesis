@@ -1,0 +1,511 @@
+{
+ "schema": "mg.task.success.v1",
+ "label": "scripted automation of the UI; not a usability result",
+ "scripted": true,
+ "method": "synthetic QTest input on the real studio (fixture)",
+ "build_config": "Release",
+ "source_revision": "fixture",
+ "platform": "offscreen",
+ "qt_version": "6.8.0",
+ "host": {
+  "cpu": "fixture cpu",
+  "logical_cpus": 8,
+  "busy_fraction_before": 0.1,
+  "load_note": "fixture"
+ },
+ "runs": 3,
+ "counts_only": false,
+ "journeys": [
+  {
+   "id": "first_song",
+   "title": "first_song",
+   "goal": "fixture goal",
+   "feature": "MG-552",
+   "runs": [
+    {
+     "index": 0,
+     "outcome": "completed_with_gaps",
+     "elapsed_ms": 800.0,
+     "totals": {
+      "clicks": 2,
+      "key_chords": 0,
+      "keystrokes": 15,
+      "typed_chars": 15,
+      "dialogs": 0,
+      "primary": 1,
+      "steps": 3
+     },
+     "steps": [
+      {
+       "id": "type",
+       "method": "type",
+       "primary": false,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 15,
+        "typed_chars": 15,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "create",
+       "method": "click",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "brief_panel",
+       "method": "gap",
+       "primary": false,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "gap",
+       "detail": "fixture",
+       "missing": "composer brief panel not in the shell",
+       "owner": "MG-466"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "outcome": "completed_with_gaps",
+     "elapsed_ms": 900.0,
+     "totals": {
+      "clicks": 2,
+      "key_chords": 0,
+      "keystrokes": 15,
+      "typed_chars": 15,
+      "dialogs": 0,
+      "primary": 1,
+      "steps": 3
+     },
+     "steps": [
+      {
+       "id": "type",
+       "method": "type",
+       "primary": false,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 15,
+        "typed_chars": 15,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "create",
+       "method": "click",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "brief_panel",
+       "method": "gap",
+       "primary": false,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "gap",
+       "detail": "fixture",
+       "missing": "composer brief panel not in the shell",
+       "owner": "MG-466"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "outcome": "completed_with_gaps",
+     "elapsed_ms": 850.0,
+     "totals": {
+      "clicks": 2,
+      "key_chords": 0,
+      "keystrokes": 15,
+      "typed_chars": 15,
+      "dialogs": 0,
+      "primary": 1,
+      "steps": 3
+     },
+     "steps": [
+      {
+       "id": "type",
+       "method": "type",
+       "primary": false,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 15,
+        "typed_chars": 15,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "create",
+       "method": "click",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      },
+      {
+       "id": "brief_panel",
+       "method": "gap",
+       "primary": false,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "gap",
+       "detail": "fixture",
+       "missing": "composer brief panel not in the shell",
+       "owner": "MG-466"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      },
+      {
+       "condition": "workspace_before_compose",
+       "status": "gap",
+       "evidence": "no command (fixture)"
+      }
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "step": "brief_panel",
+     "missing": "composer brief panel not in the shell",
+     "owner": "MG-466"
+    }
+   ],
+   "stats": {
+    "runs": 3,
+    "completed": 3,
+    "completion_rate": 1.0,
+    "attempted_steps": 6,
+    "error_steps": 0,
+    "step_error_rate": 0.0,
+    "refused_expected": 0,
+    "gap_steps": 3,
+    "counts_stable": true,
+    "interactions": {
+     "clicks": 2,
+     "key_chords": 0,
+     "keystrokes": 15,
+     "typed_chars": 15,
+     "dialogs": 0,
+     "primary": 1,
+     "steps": 3
+    },
+    "time_ms": {
+     "median": 850.0,
+     "min": 800.0,
+     "max": 900.0
+    }
+   }
+  },
+  {
+   "id": "edit",
+   "title": "edit",
+   "goal": "fixture goal",
+   "feature": "MG-552",
+   "runs": [
+    {
+     "index": 0,
+     "outcome": "completed",
+     "elapsed_ms": 300.0,
+     "totals": {
+      "clicks": 1,
+      "key_chords": 1,
+      "keystrokes": 1,
+      "typed_chars": 0,
+      "dialogs": 1,
+      "primary": 2,
+      "steps": 2
+     },
+     "steps": [
+      {
+       "id": "cancel_probe",
+       "method": "dialog",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 1
+       },
+       "outcome": "refused_expected",
+       "detail": "fixture"
+      },
+      {
+       "id": "nudge",
+       "method": "keys",
+       "primary": true,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 1,
+        "keystrokes": 1,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "outcome": "completed",
+     "elapsed_ms": 310.0,
+     "totals": {
+      "clicks": 1,
+      "key_chords": 1,
+      "keystrokes": 1,
+      "typed_chars": 0,
+      "dialogs": 1,
+      "primary": 2,
+      "steps": 2
+     },
+     "steps": [
+      {
+       "id": "cancel_probe",
+       "method": "dialog",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 1
+       },
+       "outcome": "refused_expected",
+       "detail": "fixture"
+      },
+      {
+       "id": "nudge",
+       "method": "keys",
+       "primary": true,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 1,
+        "keystrokes": 1,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "outcome": "completed",
+     "elapsed_ms": 305.0,
+     "totals": {
+      "clicks": 1,
+      "key_chords": 1,
+      "keystrokes": 1,
+      "typed_chars": 0,
+      "dialogs": 1,
+      "primary": 2,
+      "steps": 2
+     },
+     "steps": [
+      {
+       "id": "cancel_probe",
+       "method": "dialog",
+       "primary": true,
+       "counts": {
+        "clicks": 1,
+        "key_chords": 0,
+        "keystrokes": 0,
+        "typed_chars": 0,
+        "dialogs": 1
+       },
+       "outcome": "refused_expected",
+       "detail": "fixture"
+      },
+      {
+       "id": "nudge",
+       "method": "keys",
+       "primary": true,
+       "counts": {
+        "clicks": 0,
+        "key_chords": 1,
+        "keystrokes": 1,
+        "typed_chars": 0,
+        "dialogs": 0
+       },
+       "outcome": "ok",
+       "detail": "fixture"
+      }
+     ],
+     "oracles": [
+      {
+       "name": "saved",
+       "ok": true,
+       "detail": "fixture"
+      }
+     ],
+     "errors": [],
+     "acceptance": [
+      {
+       "condition": "no_credentials",
+       "status": "met",
+       "evidence": "0 writes"
+      }
+     ]
+    }
+   ],
+   "gaps": [],
+   "stats": {
+    "runs": 3,
+    "completed": 3,
+    "completion_rate": 1.0,
+    "attempted_steps": 6,
+    "error_steps": 0,
+    "step_error_rate": 0.0,
+    "refused_expected": 3,
+    "gap_steps": 0,
+    "counts_stable": true,
+    "interactions": {
+     "clicks": 1,
+     "key_chords": 1,
+     "keystrokes": 1,
+     "typed_chars": 0,
+     "dialogs": 1,
+     "primary": 2,
+     "steps": 2
+    },
+    "time_ms": {
+     "median": 305.0,
+     "min": 300.0,
+     "max": 310.0
+    }
+   }
+  }
+ ]
+}

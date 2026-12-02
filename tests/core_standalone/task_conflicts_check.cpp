@@ -178,7 +178,9 @@ int run() {
         CHECK(bv.ok() && !bv.value().conflicts.empty());
         std::printf("timing: 64-task / 64-candidate conflict view in %lld ms\n", static_cast<long long>(ms));
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 2000);
+#endif
 #endif
     }
     std::printf("task_conflicts_check: OK\n");

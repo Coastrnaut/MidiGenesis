@@ -1,0 +1,6 @@
+== red phase: guided record check before the journey and its record exist ==
+task_success_check: FAIL [Errno 2] No such file or directory: '.autonomy\\evidence\\MG-555\\guided.json'
+exit 1
+== red phase: the MG-554 build has no guided journey ==
+ERROR unknown journey guided
+harness exit 2
