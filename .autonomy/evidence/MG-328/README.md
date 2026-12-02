@@ -24,3 +24,13 @@ nothing). Logs: `followup-journeys-20261201/red-f2-plan-lock.log` (refused with 
 `followup-journeys-20261201/green-core-release.log`. The GUI check `test_journey_followups`
 (workbenchPlanWithLockAndDetachedReason) loads the plan through the workbench in a studio window. The harness journeys no
 longer strip the lock. Also recorded in `docs/round3/migration.md`.
+
+## Amendment 2026-12-01: the workbench names a detached plan (follow-up F3 of the MG-552..557 journeys)
+
+The professional journey (finding F3) saw the composer workbench say "No plan is stored with this piece; load a plan to
+get proposals" after roll edits had detached the plan, although the song still keeps the plan as a reference. Generate
+staying unavailable is the expected refusal (no plan-driven path may rebuild hand-edited music); only the message was
+wrong. `ComposerWorkbench::refreshPlan` now says "The plan is detached (<reason>), so there are no proposals to make; the
+song keeps your edits. Load the plan again to compile it as a new version and work from it." Nothing else changed.
+Test (written first): `test_journey_followups` (workbenchPlanWithLockAndDetachedReason). Logs:
+`followup-journeys-20261201/red-test_journey_followups.txt` (the old message), green run in the same folder.
