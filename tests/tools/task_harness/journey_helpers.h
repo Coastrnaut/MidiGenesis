@@ -4,6 +4,7 @@
 #include <QPoint>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QToolButton>
 #include <optional>
 #include <set>
 #include <string>
@@ -140,6 +141,20 @@ inline bool openComposer(Harness& h, const char* stepId) {
 
 // Shows an AI composer tab: a click on the tab when it is in view, otherwise Ctrl+Tab on the tab widget until it
 // is current (each press counted; the tab row scrolls when the dock is narrow).
+// MG-602: a tab that the Simple level hides (the catalogue puts it at Professional) is reached the way a person would:
+// switch the header level to Professional first (one extra, non-primary step). The song is not changed by the switch.
+inline void revealTab(Harness& h, QTabWidget* tabs, int i) {
+    if (!tabs || i < 0 || tabs->isTabVisible(i)) return;
+    h.step("professional_level", "click", false);
+    if (auto* toggle = h.studio()->findChild<QToolButton*>(QStringLiteral("levelToggle"))) h.click(toggle);
+    // The Professional layout of the workspace may not include the panel: open it again from its menu command.
+    if (!tabs->isVisible()) {
+        h.step("reopen_panel", "menu", false);
+        (void)h.menu(tabs->objectName() == QLatin1String("compareTabs") ? "actionShowCompare" : "actionComposerWorkbench");
+        (void)h.waitFor([tabs] { return tabs->isVisible(); }, 2000, QStringLiteral("the panel"));
+    }
+}
+
 inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString& label) {
     QTabWidget* tabs = composerTabWidget(h);
     h.step(stepId, "click", true);
@@ -148,6 +163,7 @@ inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString
         h.error(QStringLiteral("no %1 tab in the AI composer").arg(label));
         return false;
     }
+    revealTab(h, tabs, i);
     QTabBar* bar = tabs->tabBar();
     if (tabs->currentIndex() != i && bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
     for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
@@ -241,6 +257,7 @@ inline bool compareDockSteps(Harness& h) {
         h.step(id, "click", true);
         QTabBar* bar = tabs->tabBar();
         const int i = tabIndexOf(bar, label);
+        revealTab(h, tabs, i);
         if (i >= 0 && tabs->currentIndex() != i) {
             if (bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
             for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);

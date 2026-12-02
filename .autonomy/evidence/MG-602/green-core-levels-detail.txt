@@ -1,0 +1,5 @@
+﻿[ok] rule
+catalogue: 220 items, 107 at Simple, 113 Professional only
+[ok] catalogue
+[ok] layouts
+shell_levels_check: OK (3 parts)

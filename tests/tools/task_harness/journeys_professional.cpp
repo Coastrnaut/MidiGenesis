@@ -97,6 +97,7 @@ bool showComposerTab(Harness& h, const char* id, const QString& label) {
         h.error(QStringLiteral("no %1 tab in the AI composer").arg(label));
         return false;
     }
+    revealTab(h, tabs, i);
     if (tabs->currentIndex() != i) h.click(tabs->tabBar(), tabs->tabBar()->tabRect(i).center());
     if (tabs->currentIndex() == i) {
         h.ok(label);
