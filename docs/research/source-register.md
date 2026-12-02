@@ -6667,6 +6667,80 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-566 | S924 (reused: S435, S438) |
 | MG-567 | S925 (reused: S081) |
 
+### Round 4 AI song flow sources (MG-594, MG-595)
+
+**S1060** Microsoft (2026). *Menus and context menus - Windows apps*. Microsoft Learn (Windows app design). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/menus-and-context-menus>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-594 research))
+
+- Claim (When should you use a menu or a context menu?; Context menus): Context menus are attached to a single element, show secondary commands for it and are opened by right click or an equivalent action; frequently used commands deserve their own visible element as well.
+- Method: Platform design guidance.
+- Limitations / opposing findings: WinUI guidance, not Qt Widgets; does not address AI commands or disabled-item wording.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: AI actions placed on the note, section or track they act on (context menu) plus a visible toolbar reduce the distance from the selection to the action.
+- Alternatives: A separate AI panel only (today's Regions and Variants tabs); a menu-bar menu only.
+- Test: tests/gui/test_context_ai_actions.cpp menusToolbarAndCreate
+- Decision: MG-594: Regenerate, Vary and Revise in the editors' context menus and an AI actions toolbar with shortcuts.
+- Informs: MG-594
+
+**S1061** The Qt Company (2026). *QContextMenuEvent Class*. Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/qcontextmenuevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-594 research))
+
+- Claim (Detailed Description; enum QContextMenuEvent::Reason): Context menu events are sent for a right click and for the dedicated menu key (reason Keyboard; on Windows the menu button) as well as other platform shortcuts, so one handler serves pointer and keyboard users.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Says nothing about Shift+F10 explicitly; behaviour of other shortcuts is platform dependent.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An event filter for QEvent::ContextMenu installed from outside the editors gives pointer and keyboard access without touching their paint or input code.
+- Alternatives: customContextMenuRequested (changes each widget's policy); editing every editor's contextMenuEvent.
+- Test: tests/gui/test_context_ai_actions.cpp (keyboard-reason events on three editors)
+- Decision: MG-594: ContextAiActions::eventFilter handles QEvent::ContextMenu and positions keyboard-opened menus inside the editor.
+- Informs: MG-594
+
+**S1062** Microsoft (Amershi et al. guidelines) (2026). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1, G8, G9, G11, G17)*. Microsoft HAX Toolkit. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-594 research))
+
+- Claim (Guidelines G1, G8, G9, G11, G17): AI features should make clear what the system can do (G1), make dismissal (G8) and correction (G9) efficient, let the user see why it acted (G11) and offer global controls (G17).
+- Method: Design guidance derived from a published study (Amershi et al., CHI 2019).
+- Limitations / opposing findings: General guidance validated with design practitioners, not with music software; no measured effect sizes here.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A read-only preview with exact counts, results as dismissible candidates and a disabled-with-reason menu make AI edits predictable and cheap to reject.
+- Alternatives: Apply and undo (writes the song first); silent background generation.
+- Test: tests/core_standalone/contextual_actions_check.cpp (preview writes nothing; candidates wait for approval)
+- Decision: MG-594: every action previews first and creates approvable candidates; MG-595 links every activity row to its details.
+- Informs: MG-594, MG-595
+
+**S1063** The Qt Company (2026). *QStatusBar Class*. Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/qstatusbar.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-595 research))
+
+- Claim (Detailed Description; addPermanentWidget()): Status bars hold temporary, normal and permanent indicators; a permanent widget sits at the right and is never hidden by temporary messages, which suits important mode indicators.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Placement guidance only; no accessibility guidance.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A permanent status-bar button stays reachable in every workspace and is not covered by status messages.
+- Alternatives: A normal status widget (hidden by messages); a View menu entry only (menus are not allowed as the only path).
+- Test: tests/gui/test_ai_activity_view.cpp
+- Decision: MG-595: the AI activity button is a permanent status-bar widget.
+- Informs: MG-595
+
+**S1064** Aurora Harley (Nielsen Norman Group) (2018). *Visibility of System Status (Usability Heuristic #1)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/visibility-system-status/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-595 research))
+
+- Claim (Summary; Communicate clearly; Transparency builds trust): Systems should keep users informed about what is going on with timely feedback, surface backstage state that affects decisions, and explain state changes instead of hiding them.
+- Method: Practitioner article on a usability heuristic.
+- Limitations / opposing findings: Heuristic guidance, not a controlled study; nothing specific to AI agents.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: One view of what the AI is doing now (tasks, counts, cost, approvals) with unknown states named reduces surprise.
+- Alternatives: Separate panels only (task cards, cost view, inbox) reachable through menus.
+- Test: tests/core_standalone/ai_activity_check.cpp
+- Decision: MG-595: one AI activity view built from durable records only.
+- Informs: MG-595
+
+**S1065** Microsoft (2026). *Guidelines for progress controls - Windows apps*. Microsoft Learn (Windows app design). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-595 research))
+
+- Claim (Types of progress; Is this the right control?): Determinate progress should be shown only when the duration or end is known; otherwise progress is indeterminate, and a line of text often explains what is underway.
+- Method: Platform design guidance.
+- Limitations / opposing findings: Speaks of percentages for determinate progress; says nothing about counted work items.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: AI work has no known duration, so the view shows counted steps (N of M tasks) and text, never a percentage or time estimate.
+- Alternatives: Percent bars from task counts (implies a duration); spinners only (no information).
+- Test: tests/core_standalone/ai_activity_check.cpp (no percent sign, no estimate words)
+- Decision: MG-595: progress as 'N of M' counts with text states.
+- Informs: MG-595
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |

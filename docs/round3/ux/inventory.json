@@ -5811,6 +5811,30 @@
       "sequence": "Ctrl+F",
       "sequence_native": "Ctrl+F",
       "context": "widget-with-children"
+    },
+    {
+      "id": "shortcut:window/Ctrl+Alt+G",
+      "owner": "window",
+      "kind": "QAction:AI Regenerate",
+      "sequence": "Ctrl+Alt+G",
+      "sequence_native": "Ctrl+Alt+G",
+      "context": "action"
+    },
+    {
+      "id": "shortcut:window/Ctrl+Alt+Y",
+      "owner": "window",
+      "kind": "QAction:AI Vary",
+      "sequence": "Ctrl+Alt+Y",
+      "sequence_native": "Ctrl+Alt+Y",
+      "context": "action"
+    },
+    {
+      "id": "shortcut:window/Ctrl+Alt+E",
+      "owner": "window",
+      "kind": "QAction:AI Revise",
+      "sequence": "Ctrl+Alt+E",
+      "sequence_native": "Ctrl+Alt+E",
+      "context": "action"
     }
   ],
   "shortcuts": [
@@ -5863,9 +5887,27 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+E",
+      "ids": [
+        "shortcut:window/Ctrl+Alt+E"
+      ]
+    },
+    {
+      "sequence": "Ctrl+Alt+G",
+      "ids": [
+        "shortcut:window/Ctrl+Alt+G"
+      ]
+    },
+    {
       "sequence": "Ctrl+Alt+H",
       "ids": [
         "action:actionSearchHistory"
+      ]
+    },
+    {
+      "sequence": "Ctrl+Alt+Y",
+      "ids": [
+        "shortcut:window/Ctrl+Alt+Y"
       ]
     },
     {
