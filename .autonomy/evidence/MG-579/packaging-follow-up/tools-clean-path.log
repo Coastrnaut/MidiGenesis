@@ -1,0 +1,10 @@
+﻿PATH = <package>/bin;C:\WINDOWS\System32;C:\WINDOWS
+midigenesis_ws.exe --version -> exit 0; stdout: midigenesis_ws 0.1.0
+midigenesis_ws.exe --help -> exit 0; stdout: midigenesis_ws 0.1.0 - song workspace command line (offline; the legacy midigenesis CLI is unchanged)
+midigenesis_ws.exe create song --title Package check --json -> exit 0; stdout: {
+midigenesis_ws.exe info song --json -> exit 0; stdout: {
+midigenesis_ws.exe validate song --json -> exit 0; stdout: {
+midigenesis_mcp.exe --version -> exit 0; stdout: midigenesis_mcp 0.1.0 (MCP 2026-07-28, 2025-11-25)
+midigenesis_mcp.exe  -> exit 0; stdout: {"id":1,"jsonrpc":"2.0","result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":fal
+mcp initialize + tools/list over stdio: responses 2 tools 70
+RESULT: PASS

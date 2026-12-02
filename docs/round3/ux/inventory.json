@@ -1564,6 +1564,7 @@
         "control:dockComposerWorkbench/wbGenerate",
         "control:dockComposerWorkbench/wbCompare",
         "control:dockComposerWorkbench/wbApprove",
+        "control:dockComposerWorkbench/wbReject",
         "control:dockComposerWorkbench/wbAuditionCandidate",
         "control:dockComposerWorkbench/wbAuditionCurrent",
         "control:dockComposerWorkbench/wbProposals",
@@ -2280,6 +2281,20 @@
       "files": [
         "src/gui/mainwindow.cpp",
         "src/gui/side_by_side_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Promote draft",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Promote draft",
+      "modal": true,
+      "entries": [
+        "function:SessionControlsBar::SessionControlsBar"
+      ],
+      "files": [
+        "src/gui/session_controls_bar.cpp"
       ],
       "controls": []
     },
@@ -4780,6 +4795,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockComposerWorkbench/wbReject",
+      "owner": "dock:dockComposerWorkbench",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reject",
+      "tool_tip": "",
+      "accessible_name": "Reject the selected proposal",
+      "spoken_name": "Reject the selected proposal",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": true,
+      "focusable": true
+    },
+    {
       "id": "control:dockComposerWorkbench/wbAuditionCandidate",
       "owner": "dock:dockComposerWorkbench",
       "type": "QPushButton",
@@ -6079,6 +6109,7 @@
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
       "dialog:QMessageBox:Promote candidate",
+      "dialog:QMessageBox:Promote draft",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Remove candidates",
       "dialog:QMessageBox:Replace the brief?",
@@ -6096,7 +6127,7 @@
     "menus": 9,
     "actions": 77,
     "docks": 16,
-    "controls": 219,
-    "dialogs": 55
+    "controls": 220,
+    "dialogs": 56
   }
 }

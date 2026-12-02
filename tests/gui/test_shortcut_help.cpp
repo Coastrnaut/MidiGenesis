@@ -7,11 +7,14 @@
 #include <QFile>
 #include <QLibraryInfo>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QWindow>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTranslator>
 #include <QtTest>
 
+#include "composer_workbench.h"
 #include "keymap.h"
 #include "mainwindow.h"
 #include "shortcut_help.h"
@@ -47,6 +50,8 @@ private slots:
     void searchFilters();
     void remapUpdatesReferenceAndHints();
     void keysFollowLocale();
+    void downMovesToResults();     // MG-568 follow-up (KJ-F5/F6)
+    void focusReturnsOnClose();    // MG-568 follow-up (KJ-F7)
 };
 
 void TestShortcutHelp::rowsMatchLiveMap() {
@@ -154,6 +159,60 @@ void TestShortcutHelp::keysFollowLocale() {
         QVERIFY(w.findChild<QAction*>("actionSave")->toolTip().contains(QStringLiteral("Strg")));
     }
     QCoreApplication::removeTranslator(&de);
+}
+
+// MG-568 follow-up (KJ-F5/F6, MG-540 NR5 step 2): Down in the search field moves focus to the results table, onto the
+// first row that the filter shows; with no row shown, focus stays in the field.
+void TestShortcutHelp::downMovesToResults() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.findChild<QAction*>("actionKeyboardReference")->trigger();
+    KeyboardReferenceDialog* ref = w.keyboardReference();
+    QVERIFY(ref && ref->isVisible());
+    QTest::keyClicks(ref->search(), QStringLiteral("zzzz"));
+    QCOMPARE(ref->visibleRows(), 0);
+    QTest::keyClick(ref->search(), Qt::Key_Down);
+    QVERIFY(ref->search()->hasFocus() || ref->focusWidget() == ref->search());
+    ref->search()->clear();
+    QTest::keyClicks(ref->search(), QStringLiteral("save"));
+    QVERIFY(ref->visibleRows() > 0 && ref->visibleRows() < ref->totalRows());
+    QTest::keyClick(ref->search(), Qt::Key_Down);
+    QCOMPARE(ref->focusWidget(), static_cast<QWidget*>(ref->table()));
+    const int row = ref->table()->currentRow();
+    QVERIFY(row >= 0);
+    QVERIFY(!ref->table()->isRowHidden(row));
+    for (int r = 0; r < row; ++r) QVERIFY2(ref->table()->isRowHidden(r), "the first shown row is current");
+}
+
+// MG-568 follow-up (KJ-F7, MG-540 NR5 step 3): the reference remembers the control that had focus when it was opened
+// and gives focus back to it when it closes (Escape), in the classic window too.
+void TestShortcutHelp::focusReturnsOnClose() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    w.findChild<QAction*>("actionComposerWorkbench")->trigger();
+    QListWidget* list = w.composerWorkbench()->proposalList();
+    list->setFocus(Qt::TabFocusReason);
+    QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+    QTest::keyClick(list, Qt::Key_F1);
+    KeyboardReferenceDialog* ref = w.keyboardReference();
+    QVERIFY(ref && ref->isVisible());
+    QCOMPARE(ref->returnFocusWidget(), static_cast<QWidget*>(list));
+    ref->activateWindow();
+    if (QWindow* h = ref->windowHandle()) h->requestActivate();
+    (void)QTest::qWaitForWindowActive(ref, 2000);
+    QTest::keyClick(ref->search(), Qt::Key_Escape);
+    QVERIFY(!ref->isVisible());
+    w.activateWindow();  // offscreen does not hand activation back when a window closes (a desktop does)
+    (void)QTest::qWaitForWindowActive(&w, 2000);
+    QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+    QCOMPARE(w.focusWidget(), static_cast<QWidget*>(list));
 }
 
 QTEST_MAIN(TestShortcutHelp)

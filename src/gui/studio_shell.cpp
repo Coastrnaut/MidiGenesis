@@ -8,7 +8,12 @@
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
 #include "accessible_alerts.h"
+#include <QDir>
 #include "approval_inbox_panel.h"
+#include "compare_dock.h"
+#include "quick_start_wizard.h"
+#include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/collaborative_mode.h"
 #include "brief_panel.h"
 #include "composer_tabs.h"
 #include "inline_correction_panel.h"
@@ -539,9 +544,20 @@ void StudioShell::consolidateDocks() {
         });
         connect(planCard, &PlanCardPanel::editPlanRequested, this,
                 [openInPlanEditor](const orch::PlanDraft& d) { openInPlanEditor(d, tr("the plan card")); });
+        // MG-448 follow-up: "Start planning now" in the New song wizard opens the plan editor on the new song's brief.
+        planFromBrief_ = [openInPlanEditor](const QString& text) {
+            auto b = composer::parseBrief(text.toStdString());
+            if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the new song's brief"));
+        };
         addTab(host(tr("region instructions"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new RegionInstructionPanel(s.song, QStringLiteral("main"), p); }),
                "regions", tr("Regions"));
-        addTab(host(tr("the approval inbox"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ApprovalInboxPanel(s.song, s.sessions, p); }),
+        addTab(host(tr("the approval inbox"),
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
+                        // F6: an approval commits through the workspace service; the studio shows the new version at once.
+                        connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
+                        return inbox;
+                    }),
                "approvals", tr("Approvals"));
         addTab(host(tr("proposal details"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ProposalDetailPanel(s.song, p); }),
                "proposal", tr("Proposal"));
@@ -573,9 +589,34 @@ void StudioShell::consolidateDocks() {
                     }),
                "run_policy", tr("Run policy"));
         addTab(host(tr("the run controls"),
-                    [](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
+                        // collaborative) into main, through the mode authority (one merge version, decision recorded).
+                        b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                            auto view = s.sessions.load(sid);
+                            if (!view.ok()) return view.error();
+                            const auto mode = view.value().record.mode;
+                            if (mode != ws::SessionMode::Autonomous && mode != ws::SessionMode::Collaborative)
+                                return Error{"orch.session.mode", "only autonomous and collaborative sessions work on a draft to promote"};
+                            auto mainPerson = ws::DocumentBridge::attach(s.song, "main");
+                            if (!mainPerson.ok()) return mainPerson.error();
+                            const std::string why = "promoted by the person in Run controls";
+                            Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
+                            if (mode == ws::SessionMode::Autonomous) {
+                                orch::AutonomousMode autonomy(s.song, s.sessions, s.journal);
+                                r = autonomy.promote(sid, mainPerson.value(), orch::TaskActor::user(), why);
+                            } else {
+                                orch::CollaborativeMode collaborative(s.song, s.sessions);
+                                r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why);
+                            }
+                            if (!r.ok()) return r.error();
+                            followStoredSong();
+                            auto draft = s.song.snapshot(view.value().record.branch.str());
+                            const std::string name = draft.ok() ? draft.value().branch.name : view.value().record.branch.str();
+                            return tr("main has one new version equal to draft %1; the draft is kept.").arg(QString::fromStdString(name));
+                        });
                         return b;
                     }),
                "run_controls", tr("Run controls"));
@@ -617,6 +658,17 @@ void StudioShell::consolidateDocks() {
     w_->tabifyDockWidget(pd, cd);
     pd->hide();
     cd->hide();
+    // Follow-up of MG-511 (MG-552..557 journeys): the candidate comparison panels in the Compare dock, tabbed with the
+    // AI composer; A/B goes through the studio's single transport (MG-500/MG-512).
+    {
+        auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
+        auto* cmp = new CompareDock(workspace, w_->transport(), w_->midiOutput(), w_);
+        compare_ = cmp;
+        QDockWidget* compareDock = shellDock(w_, cmp, tr("Compare candidates"), "dockCompare", Qt::RightDockWidgetArea);
+        w_->tabifyDockWidget(cd, compareDock);
+        compareDock->hide();
+        connect(cmp, &CompareDock::decisionsRequested, this, [this] { (void)w_->openCandidateDecisions(); });
+    }
     w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
 }
 
@@ -852,6 +904,23 @@ void StudioShell::installMenus() {
         connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
+    // Follow-up of MG-511: View > Compare candidates opens the Compare dock.
+    QAction* compareAction = shellAction(view, "actionShowCompare", tr("&Compare candidates"));
+    compareAction->setStatusTip(tr("Compare stored candidates with their base version: differences, side by side, A/B, metrics and more"));
+    connect(compareAction, &QAction::triggered, this, [this] { showCompare(); });
+    // Follow-up of MG-448: File > New song... opens the quick-start wizard (after File > New).
+    if (QMenu* file = menuTitled(w_, QStringLiteral("File"))) {
+        QAction* newSong = shellAction(file, "actionNewSong", tr("Ne&w song..."));
+        newSong->setStatusTip(tr("Create a song workspace in a few steps (offline by default); it is saved before anything is generated"));
+        const QList<QAction*> fileActions = file->actions();
+        for (int i = 0; i + 1 < fileActions.size(); ++i)
+            if (fileActions[i]->objectName() == QLatin1String("actionNew")) {
+                file->removeAction(newSong);
+                file->insertAction(fileActions[i + 1], newSong);
+                break;
+            }
+        connect(newSong, &QAction::triggered, this, [this] { (void)openNewSongWizard(); });
+    }
     // MG-481: View > Roles opens the Roles dock at one role view (literal names for the UX inventory).
     auto* roles = new QMenu(tr("&Roles"), view);
     roles->setObjectName(QStringLiteral("menuRoles"));
@@ -873,6 +942,39 @@ void StudioShell::installMenus() {
     connect(shellAction(roles, "actionShowRoleResults", tr("&Results")), &QAction::triggered, this, [openRoleView] { openRoleView("results"); });
     connect(shellAction(roles, "actionShowStageHistory", tr("Stage his&tory")), &QAction::triggered, this, [openRoleView] { openRoleView("stages"); });
     onViewState();
+}
+
+CompareDock* StudioShell::compareDock() const { return compare_.data(); }
+
+void StudioShell::showCompare() {
+    if (!compare_) return;
+    w_->showPanel(QStringLiteral("dockCompare"));
+    compare_->refreshCandidates();
+}
+
+QWidget* StudioShell::openNewSongWizard() {
+    StudioDocument* doc = w_->document();
+    if (!doc || doc->attached()) {
+        w_->statusBar()->showMessage(tr("A song is already open in this window; New song starts from a window without an open song. Nothing was changed."));
+        return nullptr;
+    }
+    wizardSettings_ = settings();
+    auto* wizard = new QuickStartWizard(doc, *wizardSettings_, w_->providerProfiles(), w_);
+    wizard->setAttribute(Qt::WA_DeleteOnClose);
+    connect(wizard, &QuickStartWizard::songCreated, this, [this](const QString& dir) {
+        w_->statusBar()->showMessage(tr("Song workspace created and saved in %1; every edit is saved as a version.").arg(QDir::toNativeSeparators(dir)));
+    });
+    connect(wizard, &QuickStartWizard::planRequested, this, [this](const composer::BriefTicket& t) {
+        if (planFromBrief_) planFromBrief_(QString::fromStdString(t.text));
+    });
+    wizard->open();
+    return wizard;
+}
+
+void StudioShell::followStoredSong() {
+    QString why;
+    if (w_->document() && !w_->document()->followCommittedHead(&why))
+        w_->statusBar()->showMessage(tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
 }
 
 void StudioShell::restoreState() {

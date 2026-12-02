@@ -1,0 +1,5 @@
+# MG-579 release_docs_check.py (green)
+# command: python -I scripts/release_docs_check.py
+release docs: OK (11 Qt modules match the build, 5 owner decisions, owner-only checks separated, README accurate, no publication claim)
+
+exit code: 0

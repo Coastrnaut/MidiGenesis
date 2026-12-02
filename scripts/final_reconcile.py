@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""MG-301 final reconciliation. Standard library only, offline, read-only except for its own report.
+"""MG-301 and MG-580 final reconciliation. Standard library only, offline, read-only except for its own report.
 
 Reconciles every feature ID MG-001..MG-301 (rounds 1 and 2) across the archived plans, the execution ledger and the
 Spec Kit directories;
 verifies gate evidence, real-validation sub-gates and the commit history; states the release hold; and hands off an
-exact, ordered next-action list. Scope is strictly MG-001..MG-301: the round-1 plan (docs/archive/autocreator-round1.md)
+exact, ordered next-action list. MG-301 scope (no Round 3 declaration in the ledger): MG-001..MG-301, the round-1 plan (docs/archive/autocreator-round1.md)
 and the archived round-2 plan (docs/archive/autocreator-round2.md). Later ledger records (Round 3, MG-302 onward, planned
 in the root autocreator.md) are reported as out of scope with their states, never as missing or failed.
 
@@ -21,6 +21,12 @@ Rules (see specs/301-mg-301-final-reconciliation/plan.md):
   R3 round 2: exactly one specs/NNN-mg-NNN-* directory           R8 blocked items, release hold, no tags
   R4 pass: checks, native check, exit 0, logs + digests, revision R9 commit messages: no attribution, no forbidden wording
   R5 real sub-gate pass: real evidence present with its digest   R10 next actions
+
+MG-580 extension: when the ledger declares the Round 3 extension (`round3.baseline_count` + `round3.new_count`), the
+scope is MG-001..MG-<total> (581): Round 3 IDs (MG-302 onward) must be defined once in the active plan autocreator.md
+and follow the round-2 rules (spec directory, revision in history); the report adds per-round summaries, the evidence
+index (R11: every ID listed; stale is a next action), the owner review freshness and the MG-571 release readiness
+summary (R12: its integrity errors). Without the declaration everything above is unchanged (MG-301 scope).
 
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
@@ -50,6 +56,10 @@ OWNER_BLOCKED = ("MG-010", "MG-135")
 ARCHIVE = "docs/archive/autocreator-round1.md"
 ACTIVE = "docs/archive/autocreator-round2.md"
 LEDGER = ".autonomy/ledger.json"
+ACTIVE3 = "autocreator.md"
+ROUND3_FIRST = 302
+EVIDENCE_INDEX = "docs/guides/feature-evidence.md"
+OWNER_REVIEW = "docs/round2-owner-review.md"
 OUT_JSON = "docs/release/final-reconciliation.json"
 OUT_MD = "docs/release/final-reconciliation.md"
 RELEASE_HOLD = ("Release hold: no tag, no release and no publication without the owner's separate authorization. "
@@ -115,6 +125,7 @@ class Reconciler:
         self._hash: dict[str, str | None] = {}
         self._exists: dict[str, str | None] = {}
         self.historical: set[str] = set()
+        self.last, self.expected, self.extended, self.declared = LAST_ID, EXPECTED, False, None
         rc, out = git(root, "rev-list", pin)
         if rc != 0:
             raise Fatal(f"no git history at {pin}")
@@ -138,6 +149,8 @@ class Reconciler:
     # R1 ------------------------------------------------------------------------------------------------------------
     def plan(self) -> dict[str, str]:
         texts = {ARCHIVE: read_text(self.root, ARCHIVE), ACTIVE: read_text(self.root, ACTIVE)}
+        if self.extended:
+            texts[ACTIVE3] = read_text(self.root, ACTIVE3)
         heads, rows, names = collections.Counter(), collections.Counter(), {}
         where: dict[str, set] = collections.defaultdict(set)
         for rel, text in texts.items():
@@ -147,41 +160,54 @@ class Reconciler:
                 where[m.group(1)].add(rel)
             for m in ROW_RE.finditer(text):
                 rows[m.group(1)] += 1
-        for fid in EXPECTED:
-            home = ARCHIVE if int(fid[3:]) < ROUND2_FIRST else ACTIVE
+        for fid in self.expected:
+            n = int(fid[3:])
+            home = ARCHIVE if n < ROUND2_FIRST else (ACTIVE if n < ROUND3_FIRST else ACTIVE3)
             if heads[fid] != 1:
                 self.err("R1", fid, f"appears {heads[fid]} time(s) among plan feature definitions (expected 1)")
             elif where[fid] != {home}:
                 self.err("R1", fid, f"defined in {sorted(where[fid])[0]}, expected {home}")
             if rows[fid] != 1:
                 self.err("R1", fid, f"appears {rows[fid]} time(s) in the plan feature tables (expected 1)")
-        for fid in sorted((set(heads) | set(rows)) - set(EXPECTED)):
+        for fid in sorted((set(heads) | set(rows)) - set(self.expected)):
             self.err("R1", fid, "unexpected ID in the plan")
         return names
 
     # R2 ------------------------------------------------------------------------------------------------------------
-    def ledger(self, names: dict[str, str]) -> list[dict]:
+    def load_ledger(self) -> dict:
         try:
             d = json.loads(read_text(self.root, LEDGER))
-            feats = d["features"]
-            assert isinstance(feats, list)
+            assert isinstance(d["features"], list)
         except Fatal:
             raise
-        except (ValueError, KeyError, AssertionError) as e:
+        except (ValueError, KeyError, AssertionError, TypeError) as e:
             raise Fatal(f"unreadable ledger {LEDGER}: {e}")
-        later = [f for f in feats if re.fullmatch(r"MG-\d{3,}", str(f.get("id"))) and int(str(f["id"])[3:]) > LAST_ID]
+        r3 = d.get("round3")
+        if (isinstance(r3, dict) and isinstance(r3.get("baseline_count"), int)
+                and isinstance(r3.get("new_count"), int) and r3["baseline_count"] + r3["new_count"] > LAST_ID):
+            self.extended = True
+            self.last = r3["baseline_count"] + r3["new_count"]
+            self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
+            self.declared = f"ledger round3: {r3['baseline_count']} + {r3['new_count']}"
+        return d
+
+    def ledger(self, names: dict[str, str], d: dict) -> list[dict]:
+        feats = d["features"]
+        later = [] if self.extended else [
+            f for f in feats if re.fullmatch(r"MG-\d{3,}", str(f.get("id"))) and int(str(f["id"])[3:]) > LAST_ID]
         self.later = later
         feats = [f for f in feats if not any(f is x for x in later)]
         ids = [f.get("id") for f in feats]
         count = collections.Counter(ids)
-        for fid in EXPECTED:
+        exp = self.expected
+        for fid in exp:
             if count[fid] != 1:
                 self.err("R2", fid, f"appears {count[fid]} time(s) in the ledger (expected 1)")
-        for fid in sorted(set(i for i in ids if i not in EXPECTED), key=str):
+        for fid in sorted(set(i for i in ids if i not in exp), key=str):
             self.err("R2", str(fid), "unexpected ID in the ledger")
-        if sorted(ids, key=str) == EXPECTED and ids != EXPECTED:
-            i = next(k for k, (a, b) in enumerate(zip(ids, EXPECTED)) if a != b)
-            self.err("R2", EXPECTED[i], f"ledger out of plan order at position {i + 1}: found {ids[i]}")
+        if sorted(ids, key=str) == exp and ids != exp:
+            i = next(k for k, (a, b) in enumerate(zip(ids, exp)) if a != b)
+            self.err("R2", exp[i], f"ledger out of plan order at position {i + 1}: found {ids[i]}")
         for f in feats:
             want = names.get(f.get("id"))
             if want is not None and f.get("name") != want:
@@ -196,7 +222,7 @@ class Reconciler:
             m = SPEC_RE.match(p.name)
             if p.is_dir() and m and m.group(1) == m.group(2):
                 dirs[f"MG-{m.group(2)}"] += 1
-        for fid in EXPECTED[ROUND2_FIRST - 1:]:
+        for fid in self.expected[ROUND2_FIRST - 1:]:
             # a feature that has not started yet may lack its directory (listed as a next action); never duplicates
             if dirs[fid] > 1 or (dirs[fid] == 0 and states.get(fid) not in ("pending", "in_progress")):
                 self.err("R3", fid, f"{dirs[fid]} spec directories specs/{fid[3:]}-mg-{fid[3:]}-* (expected 1)")
@@ -296,16 +322,17 @@ class Reconciler:
 
     # ----------------------------------------------------------------------------------------------------------------
     def run(self) -> dict:
+        data = self.load_ledger()
         names = self.plan()
         self.later: list[dict] = []
-        feats = self.ledger(names)
+        feats = self.ledger(names, data)
         dirs = self.spec_dirs({str(f.get("id")): str(f.get("state")) for f in feats})
         totals = {"passed": 0, "checks_verified": 0, "logs_verified": 0, "real_passes": 0,
                   "round1_outside_history": 0, "round1_revisions_outside_history": 0}
         real_rows, blocked, not_passed = [], [], []
         for f in feats:
             fid, st = f.get("id"), f.get("state")
-            if fid not in EXPECTED:
+            if fid not in self.expected:
                 continue
             if st == "pass":
                 self.pass_evidence(f, totals)
@@ -335,8 +362,9 @@ class Reconciler:
                    "wording_findings": words}
         states = dict(sorted(collections.Counter(str(f.get("state")) for f in feats).items()))
         open_feats = [x for x in not_passed if not (x["id"] in OWNER_BLOCKED and x["state"] == "blocked")]
+        extras = self.extended_sections(feats) if self.extended else None
         result = "fail" if self.errors else ("incomplete" if open_feats else "complete")
-        return {
+        rep = {
             "schema": SCHEMA, "version": 1, "revision": self.pin, "result": result,
             "plan_count": len(names), "ledger_count": len(feats),
             "spec_dirs": {"round1": sum(dirs[i] for i in EXPECTED[:ROUND2_FIRST - 1]),
@@ -347,15 +375,83 @@ class Reconciler:
                              "count": len(self.later), "note": OUT_OF_SCOPE,
                              "states": dict(sorted(collections.Counter(str(f.get("state")) for f in self.later).items()))},
             "history": history, "errors": self.errors,
-            "next_actions": next_actions(self.errors, open_feats, real_rows, blocked),
+            "next_actions": next_actions(self.errors, open_feats, real_rows, blocked, extras),
         }
+        if extras is not None:
+            rep["spec_dirs"]["round2"] = sum(dirs[i] for i in self.expected[ROUND2_FIRST - 1:ROUND3_FIRST - 1])
+            rep["spec_dirs"]["round3"] = sum(dirs[i] for i in self.expected[ROUND3_FIRST - 1:])
+            rep["out_of_scope"] = {"ids": "none", "count": 0, "states": {},
+                                   "note": f"none: the ledger declares the Round 3 extension ({self.declared})"}
+            rep.update(extras)
+        return rep
+
+    # MG-580 --------------------------------------------------------------------------------------------------------
+    def generator_check(self, *args: str) -> bool | None:
+        """Run one of the repository's own generators in --check mode; None when it is not present in the root."""
+        script = self.root / "scripts" / args[0]
+        if not script.is_file():
+            return None
+        r = subprocess.run([sys.executable, "-I", str(script), *args[1:]], cwd=self.root, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace")
+        return r.returncode == 0
+
+    def extended_sections(self, feats: list[dict]) -> dict:
+        by_id = {str(f.get("id")): f for f in feats}
+        rounds = []
+        for rnd, lo, hi, plan in ((1, 1, ROUND2_FIRST - 1, ARCHIVE), (2, ROUND2_FIRST, ROUND3_FIRST - 1, ACTIVE),
+                                  (3, ROUND3_FIRST, self.last, ACTIVE3)):
+            members = [by_id[i] for i in self.expected[lo - 1:hi] if i in by_id]
+            revs = {f.get("source_revision") for f in members if f.get("state") == "pass" and f.get("source_revision")}
+            rounds.append({"round": rnd, "ids": f"MG-{lo:03d}..MG-{hi:03d}", "plan": plan,
+                           "states": dict(sorted(collections.Counter(str(f.get("state")) for f in members).items())),
+                           "passed": sum(1 for f in members if f.get("state") == "pass"),
+                           "source_revisions": len(revs)})
+        idx_path = self.root / EVIDENCE_INDEX
+        listed: set[str] = set()
+        missing: list[str] = list(self.expected)
+        if not idx_path.is_file():
+            self.err("R11", EVIDENCE_INDEX, "evidence index missing; run `python -I scripts/feature_evidence.py`")
+        else:
+            listed = set(re.findall(r"\bMG-\d{3}\b", idx_path.read_text(encoding="utf-8")))
+            missing = [i for i in self.expected if i not in listed]
+            for fid in missing:
+                self.err("R11", fid, f"not listed in the evidence index {EVIDENCE_INDEX}")
+        evidence_index = {"path": EVIDENCE_INDEX, "ids_listed": len(set(self.expected) & listed),
+                          "missing": missing[:50], "fresh": self.generator_check("feature_evidence.py", "--check")}
+        owner_review = {"path": OWNER_REVIEW, "fresh": self.generator_check("ledger.py", "owner-review", "--check")}
+        import release_readiness  # noqa: E402  (MG-571, same folder; imported late because it imports this module)
+        try:
+            g = release_readiness.summary(self.root)
+            readiness = {"available": True, "verdict": g["verdict"], "decision": g["decision"], "areas": g["areas"],
+                         "owner_pending": g["owner_pending"], "errors": len(g["errors"])}
+            if g["errors"]:
+                self.err("R12", "MG-571", f"release readiness gate reports {len(g['errors'])} integrity error(s): "
+                                          + "; ".join(g["errors"][:5]))
+        except release_readiness.Fatal as e:
+            readiness = {"available": False, "reason": str(e)}
+        return {"scope": {"first": "MG-001", "last": f"MG-{self.last:03d}", "declared_by": self.declared},
+                "rounds": rounds, "evidence_index": evidence_index, "owner_review": owner_review,
+                "readiness": readiness}
 
 
-def next_actions(errors, open_feats, real_rows, blocked) -> list[str]:
+def next_actions(errors, open_feats, real_rows, blocked, extras=None) -> list[str]:
     acts = []
     if errors:
         acts.append(f"Lead: fix the {len(errors)} integrity error(s) in this report, then re-run "
                     "`python -I scripts/final_reconcile.py verify`.")
+    if extras is not None:
+        if extras["evidence_index"]["fresh"] is False:
+            acts.append(f"Lead: regenerate the evidence index (`python -I scripts/feature_evidence.py`); "
+                        f"{EVIDENCE_INDEX} differs from the ledger.")
+        if extras["owner_review"]["fresh"] is False:
+            acts.append(f"Lead: regenerate the owner review (`python scripts/ledger.py owner-review --write`); "
+                        f"{OWNER_REVIEW} differs from the ledger.")
+        if not extras["readiness"]["available"]:
+            acts.append(f"Lead: the release readiness gate (MG-571) could not run: {extras['readiness']['reason']}.")
+        elif extras["readiness"]["verdict"] != "go":
+            acts.append(f"Lead: release readiness verdict is {extras['readiness']['verdict']} (areas: "
+                        + ", ".join(f"{k} {v}" for k, v in extras["readiness"]["areas"].items())
+                        + "); see docs/release/release-readiness.md. Release stays on HOLD.")
     for x in open_feats:
         extra = " (no spec directory on this revision yet: run the Spec Kit workflow first)"             if x.get("spec_dir") is False else ""
         acts.append(f"Lead: land, gate and record {x['id']} ({x['name']}); ledger state is {x['state']}{extra}.")
@@ -389,21 +485,49 @@ def cell(s) -> str:
 
 def render_md(r: dict) -> str:
     h = r["history"]
-    L = ["# Final reconciliation (MG-301)", "",
+    ext = "scope" in r
+    last = r["scope"]["last"] if ext else f"MG-{LAST_ID:03d}"
+    title = f"# Final reconciliation (MG-580, MG-001..{last})" if ext else "# Final reconciliation (MG-301)"
+    L = [title, "",
          "Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.",
          "Do not edit by hand.", "",
          f"**Result: {r['result']}** at revision `{r['revision'][:10]}`.", "",
          "## Release hold", "", r["release_hold"], "",
          "## Quality statement", "", r["quality_claim"], "",
          "## Inventory", "",
-         f"- Plan feature definitions: {r['plan_count']} (MG-001..MG-{LAST_ID:03d})",
+         f"- Plan feature definitions: {r['plan_count']} (MG-001..{last})",
          f"- Ledger entries: {r['ledger_count']}",
-         f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2",
-         "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items()),
-         f"- Later ledger records {r['out_of_scope']['ids']} ({r['out_of_scope']['count']}): "
-         f"{r['out_of_scope']['note']}; states: "
-         + (", ".join(f"{k} {v}" for k, v in r["out_of_scope"]["states"].items()) or "none"), "",
-         "## Features not passed", "", "| Feature | Name | State |", "|---|---|---|"]
+         (f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2, "
+          f"{r['spec_dirs']['round3']} round 3" if ext else
+          f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2"),
+         "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items())]
+    if ext:
+        L += [f"- Scope: MG-001..{last} ({r['scope']['declared_by']})", "",
+              "## Rounds", "", "| Round | IDs | Plan | Passed | States | Distinct source revisions |",
+              "|---|---|---|---:|---|---:|"]
+        L += [f"| {x['round']} | {x['ids']} | `{x['plan']}` | {x['passed']} | "
+              + ", ".join(f"{k} {v}" for k, v in x["states"].items()) + f" | {x['source_revisions']} |"
+              for x in r["rounds"]]
+        ei, orv, rd = r["evidence_index"], r["owner_review"], r["readiness"]
+        fresh = {True: "current", False: "stale (regenerate)", None: "not checked (generator absent)"}
+        L += ["", "## Evidence index and owner review", "",
+              f"- Evidence index `{ei['path']}`: {ei['ids_listed']} of {r['plan_count']} "
+              f"IDs listed; missing: {', '.join(ei['missing']) or 'none'}; {fresh[ei['fresh']]}.",
+              f"- Owner review `{orv['path']}`: {fresh[orv['fresh']]}.", "",
+              "## Release readiness (MG-571)", ""]
+        if rd["available"]:
+            L += [f"Engineering verdict: {rd['verdict']}; release: {rd['decision']}; owner-pending sub-gates in the "
+                  f"areas: {rd['owner_pending']}; readiness integrity errors: {rd['errors']}.", "",
+                  "| Area | Status |", "|---|---|"]
+            L += [f"| {k} | {v} |" for k, v in rd["areas"].items()]
+        else:
+            L += [f"Not available: {rd['reason']}."]
+        L += [""]
+    else:
+        L += [f"- Later ledger records {r['out_of_scope']['ids']} ({r['out_of_scope']['count']}): "
+              f"{r['out_of_scope']['note']}; states: "
+              + (", ".join(f"{k} {v}" for k, v in r["out_of_scope"]["states"].items()) or "none"), ""]
+    L += ["## Features not passed", "", "| Feature | Name | State |", "|---|---|---|"]
     L += [f"| {x['id']} | {cell(x['name'])} | {x['state']} |" for x in r["not_passed"]] or ["| none | | |"]
     e = r["evidence"]
     L += ["", "## Evidence", "",
@@ -435,12 +559,26 @@ def render_json(r: dict) -> str:
 
 def print_report(r: dict) -> None:
     h, e = r["history"], r["evidence"]
-    print(f"plan IDs: {r['plan_count']} (MG-001..MG-{LAST_ID:03d}); ledger entries: {r['ledger_count']}; "
-          f"round-2 spec directories: {r['spec_dirs']['round2']}")
+    ext = "scope" in r
+    last = r["scope"]["last"] if ext else f"MG-{LAST_ID:03d}"
+    print(f"plan IDs: {r['plan_count']} (MG-001..{last}); ledger entries: {r['ledger_count']}; "
+          f"round-2 spec directories: {r['spec_dirs']['round2']}"
+          + (f"; round-3 spec directories: {r['spec_dirs']['round3']}" if ext else ""))
     print("states: " + ", ".join(f"{k}={v}" for k, v in r["states"].items()))
-    o = r["out_of_scope"]
-    print(f"later records {o['ids']} ({o['count']}): {o['note']}; states: "
-          + (", ".join(f"{k}={v}" for k, v in o["states"].items()) or "none"))
+    if ext:
+        print(f"scope: MG-001..{last} ({r['scope']['declared_by']})")
+        for x in r["rounds"]:
+            print(f"round {x['round']} {x['ids']}: passed {x['passed']}; "
+                  + ", ".join(f"{k}={v}" for k, v in x["states"].items())
+                  + f"; distinct source revisions {x['source_revisions']}")
+        ei, orv, rd = r["evidence_index"], r["owner_review"], r["readiness"]
+        print(f"evidence index: {ei['ids_listed']} IDs listed, missing {len(ei['missing'])}, fresh={ei['fresh']}; "
+              f"owner review fresh={orv['fresh']}")
+        print(f"release readiness: {rd['verdict'] + ', release ' + rd['decision'] if rd['available'] else 'unavailable (' + rd['reason'] + ')'}")
+    else:
+        o = r["out_of_scope"]
+        print(f"later records {o['ids']} ({o['count']}): {o['note']}; states: "
+              + (", ".join(f"{k}={v}" for k, v in o["states"].items()) or "none"))
     print("not passed: " + (", ".join(f"{x['id']} ({x['state']})" for x in r["not_passed"]) or "none"))
     print(f"evidence: passed={e['passed']} checks verified={e['checks_verified']} logs hashed={e['logs_verified']} "
           f"real passes={e['real_passes']} round-1 revisions outside history={e['round1_revisions_outside_history']}")

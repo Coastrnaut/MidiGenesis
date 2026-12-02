@@ -1,0 +1,6 @@
+﻿claims: 19 (verified 10, not-shipped 7, open-owner-decision 0, pending-human-validation 1, on-hold 1); package files: 85; problems: 0
+OPEN OWNER DECISIONS (distribution stays on hold until decided):
+OWNER HOLDS (decided: nothing is published until revisited):
+  OD-4 (DC-18, decided 2026-11-30): Publication of a binary package; revisit: after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 must also be closed (closed by the owner on 2026-12-01)
+PENDING HUMAN VALIDATION (never reported as passed without evidence):
+  DC-17: Clean Windows install

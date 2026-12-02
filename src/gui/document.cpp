@@ -567,6 +567,19 @@ bool StudioDocument::acceptStoredCandidate(const QString& revision, const QStrin
     return true;
 }
 
+bool StudioDocument::followCommittedHead(QString* error) {
+    if (!ws_) return true;
+    if (!flushPending(error)) return false;
+    auto r = ws_->bridge->refresh();
+    if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+    ok();
+    // Also when this bridge made the commit itself (refresh() then reports no change): views re-read the song once.
+    (void)r;
+    emit changed();
+    emit saveStateChanged();
+    return true;
+}
+
 StudioDocument::PlanStatus StudioDocument::planStatus() const {
     PlanStatus s;
     if (ws_) {

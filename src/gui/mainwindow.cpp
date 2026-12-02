@@ -434,6 +434,12 @@ void MainWindow::build() {
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
+    // MG-568 follow-up (KJ-F2): a track switched with Alt+Down/Alt+Up in the classic roll becomes the Tracks panel's row.
+    connect(roll_, &PianoRollWidget::activeTrackChanged, this, [this](StableId id) {
+        const auto& ts = doc_->comp().tracks;
+        for (int i = 0; i < int(ts.size()); ++i)
+            if (ts[std::size_t(i)].id == id) tracks_->setCurrentCell(i, TrackPanel::Name);
+    });
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
     applyMemoryBudget();  // MG-548
     {
@@ -904,6 +910,7 @@ void MainWindow::buildMenus() {
     // MG-538: searchable keyboard reference from the live key map (F1, the Windows help key); non-modal.
     act(help, tr("&Keyboard reference"), "actionKeyboardReference", QKeySequence(Qt::Key_F1), [this] {
         if (!keyRef_) keyRef_ = new KeyboardReferenceDialog(keymap_, this);
+        keyRef_->setReturnFocusWidget(QApplication::focusWidget());  // MG-568 follow-up (KJ-F7): focus comes back on close
         keyRef_->refresh();
         keyRef_->show();
         keyRef_->raise();
@@ -1043,8 +1050,22 @@ void MainWindow::setThemeChoice(shell::ThemeChoice choice, bool save) {
         s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(choice).data()));
         s->sync();
     }
+    // Light-theme fix (MG-302): Follow system theme reads the system's own scheme (no request of ours in the way); an
+    // explicit theme asks the toolkit for the matching colour scheme, so scheme-driven styles draw for the theme
+    // instead of the Windows setting (matchApplicationStyle falls back to Fusion where the request is not honoured).
+    static bool schemeRequested = false;  // the toolkit's colour scheme is application-wide
+    auto* hints = QGuiApplication::styleHints();
+    if (choice == shell::ThemeChoice::System && schemeRequested) {
+        schemeRequested = false;
+        hints->setColorScheme(Qt::ColorScheme::Unknown);  // back to the system's scheme
+    }
     const auto [dark, highContrast] = readSystemTheme();
-    applyResolvedTheme(shell::resolveTheme(choice, dark, highContrast));
+    const roll::Theme resolved = shell::resolveTheme(choice, dark, highContrast);
+    if (choice != shell::ThemeChoice::System) {
+        schemeRequested = true;
+        hints->setColorScheme(resolved == roll::Theme::Light ? Qt::ColorScheme::Light : Qt::ColorScheme::Dark);
+    }
+    applyResolvedTheme(resolved);
 }
 
 void MainWindow::changeEvent(QEvent* e) {
@@ -1062,6 +1083,7 @@ void MainWindow::applyResolvedTheme(roll::Theme t) {
     // application palette too, so menus, popups and dialogs created later use the theme; and the Studio 2.0 canvases.
     resolvedTheme_ = t;
     theme_ = QString::fromUtf8(roll::themeName(t).data());
+    matchApplicationStyle(theme_);  // before the palette: a style change resets the application palette
     const QPalette p = tokenPalette(theme_);
     QApplication::setPalette(p);
     setPalette(p);
@@ -1748,7 +1770,7 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         lay->addWidget(panel);
         panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
         connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
-            if (doc_->bridge()) (void)doc_->bridge()->refresh();
+            (void)doc_->followCommittedHead();  // F6: the song view and revision show a decision's new version at once
             updateSaveBadge();
         });
         candidateDecisions_ = win;

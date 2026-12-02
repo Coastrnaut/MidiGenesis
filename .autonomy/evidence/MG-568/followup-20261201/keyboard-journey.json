@@ -1,0 +1,332 @@
+{
+    "evidence_class": "automated",
+    "platform": "offscreen",
+    "schema": "midigenesis.keyboard-journey",
+    "shells": [
+        {
+            "failed": [
+            ],
+            "network_objects": 0,
+            "pointer_events": 0,
+            "registered_open": [
+            ],
+            "shell": "classic",
+            "stale": [
+            ],
+            "steps": [
+                {
+                    "detail": "compose dialog opened, description focused",
+                    "id": "KJ-01",
+                    "keys": "Ctrl+G, type in the description",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "accept button reached by Tab: yes (focus QPushButton [compositionWizard]); 4093 notes",
+                    "id": "KJ-02",
+                    "keys": "Tab to the accept button, Space",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "piano roll shown in the window",
+                    "id": "KJ-03",
+                    "keys": "none (always shown)",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "focus trackPanel [MidiGenesisMainWindow]",
+                    "id": "KJ-04",
+                    "keys": "F6",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "1 activation(s); current row after Down 1; focus trackPanel [MidiGenesisMainWindow]",
+                    "id": "KJ-05",
+                    "keys": "Down, Enter",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "region pianoRollArea reached; focus pianoRoll [MidiGenesisMainWindow]",
+                    "id": "KJ-06",
+                    "keys": "F6 to the region, then Tab",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "a note is under the note cursor",
+                    "id": "KJ-07",
+                    "keys": "Ctrl+Right",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "active track changed",
+                    "id": "KJ-08",
+                    "keys": "Alt+Down",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "transport playing (focus pianoRoll [MidiGenesisMainWindow])",
+                    "id": "KJ-09",
+                    "keys": "Space",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "transport stopped",
+                    "id": "KJ-10",
+                    "keys": "period",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "written, not dirty",
+                    "id": "KJ-11",
+                    "keys": "Ctrl+S",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "palette query 'Composer workbench', selected 'Composer workbench - View > Composer workbench - Alt+V, W', status '1 command(s)'; workbench shown; F6 regions dockTracks,timeline,pianoRollArea,dockChords,dockComposerWorkbench,dockJobs; focus qt_tabwidget_tabbar [MidiGenesisMainWindow]",
+                    "id": "KJ-12",
+                    "keys": "Ctrl+K, Composer workbench, Enter (F6 if needed)",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "focus wbLoadPlan [MidiGenesisMainWindow]; diagnostics ''",
+                    "id": "KJ-13",
+                    "keys": "Tab to the plan text, type, Tab to Load plan, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "4 proposals",
+                    "id": "KJ-14",
+                    "keys": "Tab to Generate proposals, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "row 1",
+                    "id": "KJ-15",
+                    "keys": "Tab to Proposals, Down",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "preview shown",
+                    "id": "KJ-16",
+                    "keys": "Tab to Compare, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "transport playing the candidate",
+                    "id": "KJ-17",
+                    "keys": "Tab to Audition candidate, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "reject control wbReject [MidiGenesisMainWindow]",
+                    "id": "KJ-18",
+                    "keys": "Tab through the window",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "dialog shown; focus keyboardReferenceSearch [keyboardReferenceDialog]",
+                    "id": "KJ-19",
+                    "keys": "F1",
+                    "ok": true,
+                    "ref": "NR5"
+                },
+                {
+                    "detail": "4 of 99 rows; focus keyboardReferenceTable [keyboardReferenceDialog]",
+                    "id": "KJ-20",
+                    "keys": "type save, Down",
+                    "ok": true,
+                    "ref": "NR5"
+                },
+                {
+                    "detail": "dialog closed; focus wbProposals [MidiGenesisMainWindow]",
+                    "id": "KJ-21",
+                    "keys": "Escape",
+                    "ok": true,
+                    "ref": "NR5"
+                }
+            ],
+            "unregistered": [
+            ]
+        },
+        {
+            "failed": [
+            ],
+            "network_objects": 0,
+            "pointer_events": 0,
+            "registered_open": [
+            ],
+            "shell": "studio2",
+            "stale": [
+            ],
+            "steps": [
+                {
+                    "detail": "focus simplePrompt [MidiGenesisMainWindow] on first run",
+                    "id": "KJ-01",
+                    "keys": "type in the song description",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "4970 notes",
+                    "id": "KJ-02",
+                    "keys": "Ctrl+Enter",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "workspace 1",
+                    "id": "KJ-03",
+                    "keys": "Ctrl+2",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "focus trackPanel [MidiGenesisMainWindow]",
+                    "id": "KJ-04",
+                    "keys": "F6",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "1 activation(s); current row after Down 1; focus trackPanel [MidiGenesisMainWindow]",
+                    "id": "KJ-05",
+                    "keys": "Down, Enter",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "region workspacePages reached; focus layeredPianoRoll [MidiGenesisMainWindow]",
+                    "id": "KJ-06",
+                    "keys": "F6 to the region, then Tab",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "a note is under the note cursor",
+                    "id": "KJ-07",
+                    "keys": "Ctrl+Right",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "active track changed",
+                    "id": "KJ-08",
+                    "keys": "Alt+Down",
+                    "ok": true,
+                    "ref": "NR2"
+                },
+                {
+                    "detail": "transport playing (focus layeredPianoRoll [MidiGenesisMainWindow])",
+                    "id": "KJ-09",
+                    "keys": "Space",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "transport stopped",
+                    "id": "KJ-10",
+                    "keys": "period",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "written, not dirty",
+                    "id": "KJ-11",
+                    "keys": "Ctrl+S",
+                    "ok": true,
+                    "ref": "W1"
+                },
+                {
+                    "detail": "palette query 'Composer workbench', selected 'Composer workbench - View > Composer workbench - Alt+V, W', status '1 command(s)'; workbench shown; F6 regions shellHeader,workspacePages,dockComposer; focus qt_tabwidget_tabbar [MidiGenesisMainWindow]",
+                    "id": "KJ-12",
+                    "keys": "Ctrl+K, Composer workbench, Enter (F6 if needed)",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "focus wbLoadPlan [MidiGenesisMainWindow]; diagnostics ''",
+                    "id": "KJ-13",
+                    "keys": "Tab to the plan text, type, Tab to Load plan, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "4 proposals",
+                    "id": "KJ-14",
+                    "keys": "Tab to Generate proposals, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "row 1",
+                    "id": "KJ-15",
+                    "keys": "Tab to Proposals, Down",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "preview shown",
+                    "id": "KJ-16",
+                    "keys": "Tab to Compare, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "transport playing the candidate",
+                    "id": "KJ-17",
+                    "keys": "Tab to Audition candidate, Space",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "reject control wbReject [MidiGenesisMainWindow]",
+                    "id": "KJ-18",
+                    "keys": "Tab through the window",
+                    "ok": true,
+                    "ref": "W3"
+                },
+                {
+                    "detail": "dialog shown; focus keyboardReferenceSearch [keyboardReferenceDialog]",
+                    "id": "KJ-19",
+                    "keys": "F1",
+                    "ok": true,
+                    "ref": "NR5"
+                },
+                {
+                    "detail": "4 of 136 rows; focus keyboardReferenceTable [keyboardReferenceDialog]",
+                    "id": "KJ-20",
+                    "keys": "type save, Down",
+                    "ok": true,
+                    "ref": "NR5"
+                },
+                {
+                    "detail": "dialog closed; focus wbProposals [MidiGenesisMainWindow]",
+                    "id": "KJ-21",
+                    "keys": "Escape",
+                    "ok": true,
+                    "ref": "NR5"
+                }
+            ],
+            "unregistered": [
+            ]
+        }
+    ],
+    "version": 1
+}

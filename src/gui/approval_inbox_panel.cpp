@@ -99,7 +99,10 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     connect(approve_, &QPushButton::clicked, this, [this] { approveSelected(); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectSelected(); });
     connect(compare_, &QPushButton::clicked, this, [this] { compareSelected(); });
-    connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
+    connect(refresh_, &QPushButton::clicked, this, [this] {
+        refusal_.clear();  // F4: the person acted
+        refresh();
+    });
     connect(list_, &QTreeWidget::currentItemChanged, this, [this] { updateButtons(); });
     exposeLabelTextTree(this);
     refresh();
@@ -132,6 +135,8 @@ void ApprovalInboxPanel::refresh() {
     if (!items_.empty()) list_->setCurrentItem(list_->topLevelItem(0));
     QString t = items_.empty() ? tr("Nothing is waiting for your decision.") : tr("%1 item(s) waiting for your decision.").arg(items_.size());
     for (const auto& n : inbox.value().notes) t += " " + tr("Note: %1").arg(q(n));
+    // F4 (MG-555 journey): a refused decision's reason stays first in the status line until the person acts.
+    if (!refusal_.isEmpty()) t = tr("Not done: %1.").arg(refusal_) + " " + t;
     status_->setText(t);
     updateButtons();
 }
@@ -176,20 +181,23 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
         return false;
     }
     const orch::InboxItem item = *i;
+    refusal_.clear();  // F4: a new decision of the person replaces an earlier refusal
     auto r = actions_->decide(item, choice, orch::TaskActor::user(), rationale_->text().toStdString());
     if (!r.ok()) {
-        status_->setText(tr("Not done: %1").arg(q(r.error().message)));
-        refresh();
+        refusal_ = q(r.error().message);
+        refresh();  // "Not done: <reason>." stays before the waiting count
         return false;
     }
     const QString what = choice == orch::DecisionChoice::Approve ? tr("Approved") : tr("Rejected");
     rationale_->clear();
     refresh();
     status_->setText(tr("%1: %2. The decision is saved in the workspace. %3").arg(what, q(item.title()), status_->text()));
+    emit decided(choice == orch::DecisionChoice::Approve);
     return true;
 }
 
 bool ApprovalInboxPanel::stageResult(const ws::SessionId& session, const QString& candidate) {
+    refusal_.clear();
     auto r = actions_->stageResult(session, candidate.toStdString());
     if (!r.ok()) {
         status_->setText(tr("Result not taken in: %1").arg(q(r.error().message)));
@@ -211,6 +219,7 @@ bool ApprovalInboxPanel::compareSelected() {
         status_->setText(tr("Select a candidate to compare."));
         return false;
     }
+    refusal_.clear();
     auto c = orch::compareCandidates(*song_, i->candidate, compareWith_->currentData().toString().toStdString());
     if (!c.ok()) {
         status_->setText(tr("Not compared: %1").arg(q(c.error().message)));

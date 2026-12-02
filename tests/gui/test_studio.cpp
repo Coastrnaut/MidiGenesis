@@ -202,6 +202,63 @@ private slots:
         QCOMPARE(w.document()->comp().tracks[0].notes.size(), std::size_t(1));
         QVERIFY(!roll->lastError().isEmpty());
     }
+    // MG-568 follow-up (KJ-F1/F2): the classic piano roll gets the MG-530 keyboard model of the layered roll: a note
+    // cursor (Ctrl+Right/Left in time order, start then pitch descending; Ctrl+Up/Down within a chord; Esc clears)
+    // that selects the note for the existing note keys, and Alt+Down/Alt+Up to the next/previous editable track
+    // (song order, wrapping, locked tracks skipped), announced to the Tracks panel.
+    void classicRollKeyboardCursorAndTrackSwitch() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c;
+        auto addTrack = [&c](const char* name, bool locked) -> Track& {
+            Track t; t.id = c.allocateId(); t.name = name; t.locked = locked; c.tracks.push_back(t); return c.tracks.back();
+        };
+        Track& a = addTrack("a", false);
+        a.notes.push_back({c.allocateId(), 0, 480, 60, 90});
+        a.notes.push_back({c.allocateId(), 0, 480, 64, 90});    // chord with the first note
+        a.notes.push_back({c.allocateId(), 960, 480, 62, 90});
+        addTrack("locked", true).notes.push_back({c.allocateId(), 0, 480, 50, 90});
+        addTrack("c", false).notes.push_back({c.allocateId(), 480, 480, 55, 90});
+        w.document()->setComposition(c, "t");
+        settle();
+        const Composition& s = w.document()->comp();
+        auto* roll = w.pianoRoll();
+        roll->setTrack(s.tracks[0].id);
+        QCOMPARE(roll->selected(), StableId(0));
+        QTest::keyClick(roll, Qt::Key_Right, Qt::ControlModifier);  // first note: start 0, highest pitch first
+        QCOMPARE(roll->selected(), s.tracks[0].notes[1].id);
+        QTest::keyClick(roll, Qt::Key_Down, Qt::ControlModifier);   // within the chord: the lower note
+        QCOMPARE(roll->selected(), s.tracks[0].notes[0].id);
+        QTest::keyClick(roll, Qt::Key_Up, Qt::ControlModifier);
+        QCOMPARE(roll->selected(), s.tracks[0].notes[1].id);
+        QTest::keyClick(roll, Qt::Key_Right, Qt::ControlModifier);
+        QCOMPARE(roll->selected(), s.tracks[0].notes[0].id);
+        QTest::keyClick(roll, Qt::Key_Right, Qt::ControlModifier);
+        QCOMPARE(roll->selected(), s.tracks[0].notes[2].id);
+        QTest::keyClick(roll, Qt::Key_Right, Qt::ControlModifier);  // stops at the last note
+        QCOMPARE(roll->selected(), s.tracks[0].notes[2].id);
+        QTest::keyClick(roll, Qt::Key_Left, Qt::ControlModifier);
+        QCOMPARE(roll->selected(), s.tracks[0].notes[0].id);
+        // the existing note keys act on the cursor note: one edit each
+        QTest::keyClick(roll, Qt::Key_Up);
+        QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 61);
+        QVERIFY(roll->accessibleDescription().contains(QStringLiteral("Ctrl+Right")));
+        QTest::keyClick(roll, Qt::Key_Escape);
+        QCOMPARE(roll->selected(), StableId(0));
+        // Alt+Down / Alt+Up switch the active track, skipping the locked one and wrapping
+        QSignalSpy spy(roll, &PianoRollWidget::activeTrackChanged);
+        QTest::keyClick(roll, Qt::Key_Down, Qt::AltModifier);
+        QCOMPARE(roll->track(), s.tracks[2].id);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(w.trackPanel()->currentRow(), 2);
+        QTest::keyClick(roll, Qt::Key_Down, Qt::AltModifier);  // wraps
+        QCOMPARE(roll->track(), s.tracks[0].id);
+        QTest::keyClick(roll, Qt::Key_Up, Qt::AltModifier);
+        QCOMPARE(roll->track(), s.tracks[2].id);
+        QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 61);  // switching never edits
+        QTest::keyClick(roll, Qt::Key_Right, Qt::ControlModifier);
+        QCOMPARE(roll->selected(), s.tracks[2].notes[0].id);
+    }
     void chordEditorAuthorizesRegion() {  // MG-111
         QTemporaryDir d;
         MainWindow w(opts(d));

@@ -19,7 +19,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
   field), then Tab to Listen, Open in Edit or Save song, or press Ctrl+S. Listening is optional: if playback does not
   start the page says so and offers Open in Edit. The page shows these keys as text, built from this map. Ctrl+Enter
   belongs to the description field only and is not a window command.
-- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll, press Alt+Down or Alt+Up.
+- Piano-roll note keys are listed in "Layered piano roll" below (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter; in the layered roll and the classic roll, press Alt+Down or Alt+Up.
 
 ## Bindings
 
@@ -125,6 +125,32 @@ main-window shortcuts.
 | Alt+X | Candidate decisions: Export | Candidate decisions |
 | Alt+U | Candidate decisions: Refresh | Candidate decisions |
 
+## Compare dock (MG-497..506, Studio 2.0)
+
+View > Compare candidates (Alt+V, C) opens the Compare dock (follow-up of MG-511 after the MG-552..557 journeys). Its
+tabs are Candidates, Differences, Side by side, A/B, Metrics, Notes, Preferences, Revision and Ranking; Ctrl+Tab and
+Ctrl+Shift+Tab move between them, Tab moves through the controls of the shown tab. The access keys below act only on
+the shown tab and the dock's own button; none of them is Alt plus a menu-bar access key (F, E, G, T, N, V, H) or a
+window key. To keep it so, these labels changed in the follow-up: Candidates Task (Alt+K) and Section (Alt+C); A/B Loop
+from bar (Alt+M) and Loop to bar (Alt+R); Metrics Changed rows only (Alt+R); Notes Favourite (Alt+O), Tags (Alt+A) and
+Favourites only (Alt+Y); Preferences First (Alt+I) and Prefer second (Alt+O); Revision Tracks (Alt+K), How (Alt+O) and
+Edit (Alt+I); Ranking Variety (Alt+I). Candidate decisions... (Alt+D) opens the Candidate decisions window.
+
+| Key | Command | Tab |
+| --- | --- | --- |
+| Alt+D | Compare: Candidate decisions... | every tab |
+| Alt+B, Alt+K, Alt+C, Alt+P, Alt+A | Candidates: Branch, Task, Section, Provider, Status filters | Candidates |
+| Alt+O, Alt+R | Candidates: Open detail, Refresh | Candidates |
+| Alt+P | Side by side: Promote candidate... (opens the Candidate decisions window) | Side by side |
+| Alt+P, Alt+A, Alt+B, Alt+W | A/B: Play / pause, Hear A, Hear B, Switch A/B | A/B |
+| Ctrl+T | A/B: Switch A/B | A/B |
+| Alt+M, Alt+R, Alt+I, Alt+O, Alt+L, Alt+C | A/B: Loop from bar, Loop to bar, Lead-in, Lead-out, Loop these bars, Clear loop | A/B |
+| Alt+B, Alt+R, Alt+M | Metrics: Base version as reference, Changed rows only, Compare | Metrics |
+| Alt+N, Alt+O, Alt+A, Alt+S, Alt+L, Alt+Y | Notes: Note, Favourite, Tags, Save, Clear, Favourites only | Notes |
+| Alt+I, Alt+S, Alt+R, Alt+P, Alt+O, Alt+N, Alt+C | Preferences: First, Second, Reason, Prefer first, Prefer second, No preference, Reset choices | Preferences |
+| Alt+W, Alt+B, Alt+K, Alt+O, Alt+I, Alt+P, Alt+M, Alt+N, Alt+R, Alt+A | Revision: What to change, Bars, Tracks, How, Edit, Provider profile, Model, Include note, Include reasons, Save and apply or send | Revision |
+| Alt+A, Alt+L, Alt+C, Alt+I, Alt+U, Alt+R | Ranking: Add criterion, Clear criteria, Your choices weight, Variety, Unknown values last, Rank | Ranking |
+
 ## Focus regions
 
 The window is divided into regions (MG-528). Tab and Shift+Tab move through the controls of each region in turn, and wrap from the last region back to the first. F6 and Shift+F6 (View > Next panel and View > Previous panel) jump to the first control of the next or previous region. A region is a docked panel that is visible and in front of its tab group, or one of the two central editors. The order is: left panels, then the timeline and piano roll, then right panels, then bottom panels. Inside each area, panels keep the order they were created in. Closed, hidden, tabbed-behind and floating panels are skipped. To reach a tabbed-behind panel, use View > Panels, which also moves focus into it. In text areas, Tab moves focus instead of inserting a tab character. In tables and lists, Tab leaves the control and the arrow keys move between cells. The timeline and piano roll draw a 2 px outline in the highlight colour while focused. CTest `test_focus_traversal` compares this table with the live default layout:
@@ -190,11 +216,22 @@ note cursor, the selection count, the active track and how many notes are in vie
 is always listed). Moving the cursor announces the cursor note as the focused item without moving keyboard focus.
 CTest `test_layered_roll_accessibility` and `core.pianoroll_accessible_notes`. No screen reader was run (MG-540).
 
+## Classic piano roll (MG-568 follow-up)
+
+The classic single-track roll (`pianoRoll`, classic window and the Studio 2.0 "Single-track roll" tab) uses the same
+keys as the layered roll for these rows of the table above: move the note cursor (Ctrl+Right, Ctrl+Left; Ctrl+Up,
+Ctrl+Down within a chord; the cursor note is the selection), clear it (Esc), move pitch (Up, Down), move in time
+(Right, Left, one grid step), velocity (+ or =, -), delete (Delete, Backspace) and switch the active track (Alt+Down
+next, Alt+Up previous unlocked track, wrapping; the Tracks panel row follows). The other rows need the layered roll.
+CTest `test_studio` (classicRollKeyboardCursorAndTrackSwitch) and `test_keyboard_journey` (KJ-07, KJ-08).
+
 ## Keyboard reference in the studio (MG-538)
 
 Help > Keyboard reference (F1) opens a searchable list of every command above with its current key (your own keys
 included) and menu path, plus the piano-roll and focus keys. Keys are shown with the names Qt uses for the current
-language. Type words to filter; a line says how many rows are shown. Each command's tooltip also names its current key
+language. Type words to filter; a line says how many rows are shown. Down (or Page Down) in the search field moves
+to the first row shown; when the reference closes (Escape or Close), focus returns to the control that had it when F1
+was pressed. Each command's tooltip also names its current key
 and follows changes made in Tools > Keyboard shortcuts. CTest `test_shortcut_help`.
 
 ## Alerts without focus changes (MG-537)
@@ -251,6 +288,9 @@ transport stay as they are.
 | `actionShowRoleConflicts` | View > Roles > Conflicts | window | none | Alt+V, R, O |
 | `actionShowRoleResults` | View > Roles > Results | window | none | Alt+V, R, R |
 | `actionShowStageHistory` | View > Roles > Stage history | window | none | Alt+V, R, T |
+| `actionShowCompare` | View > Compare candidates | window | none | Alt+V, C |
+| `actionNewSong` | File > New song... | window | none | Alt+F, W |
+| `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
@@ -268,6 +308,12 @@ of a folded area from View > Panels unfolds that area. The Edit page dividers be
 and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.
 View > Undocked views (MG-405) opens another editor or analysis window of the same song (at most two of each); a
 window is reached with Alt+Tab and closed with Alt+F4, which stops nothing but that view.
+View > Compare candidates opens the Compare dock (MG-497..506; keys in "Compare dock" above); its A/B tab plays
+through the studio's single transport, so Space and the header transport stop or take over the audition. File > New
+song... (MG-448) opens the quick-start wizard on a window without an open song (Esc cancels and keeps the typed
+draft); with a song open it says so in the status bar and opens nothing. The Run controls tab of the AI
+composer has Promote draft... (Alt+M, MG-369) for autonomous and collaborative sessions: it asks for confirmation and
+merges the session's draft into main as one version.
 View > Roles (MG-481) opens the Roles dock at one view of the stored role work of the open song workspace (catalog,
 task cards, progress map, filters, queue, role settings, review coverage, findings, hand-offs, conflicts, results,
 stage history); the Session box above the views chooses the session (catalog, cards and progress map keep their own

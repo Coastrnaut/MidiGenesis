@@ -46,6 +46,7 @@ REASONS = {
     "dialog:QInputDialog:Restore version": "needs more than one version in the song workspace; the run's workspace is new",
     "dialog:QInputDialog:Switch branch": "needs a second branch in the song workspace; the run's workspace has only main",
     "dialog:QMessageBox:Cancel run": "session controls confirmation; needs a running composer session",
+    "dialog:QMessageBox:Promote draft": "session controls confirmation; needs an autonomous or collaborative session with a draft",
     "dialog:QMessageBox:Delete composition": "library panel confirmation; needs a saved composition in the library",
     "dialog:QMessageBox:Delete this request?": "prompt history confirmation; needs a saved request",
     "dialog:QMessageBox:Delete transcripts": "transcript controls confirmation; needs stored transcripts",

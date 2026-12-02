@@ -37,11 +37,18 @@ public:
     bool compareSelected();
     QString compareText() const;
     QString statusText() const;
+    // Follow-up F4 (MG-555 journey): the reason of the last refused decision, kept in the status line across list
+    // refreshes until the person acts (Refresh, a decision, a comparison or taking a result in); "" when none.
+    QString lastRefusal() const { return refusal_; }
     const std::vector<orch::InboxItem>& items() const { return items_; }
     // MG-466 follow-up: takes a stored result of a running task in through MG-458 RunPolicyService::stage (the policy
     // version the task keeps decides hold or stage), re-reads the list and states the outcome in words.
     bool stageResult(const ws::SessionId& session, const QString& candidate);
     const std::optional<orch::InboxStaging>& lastStaging() const { return lastStaging_; }
+
+signals:
+    // A decision of the person was stored (F6: hosts let the studio show a new version at once).
+    void decided(bool approved);
 
 private:
     const orch::InboxItem* selected() const;
@@ -62,6 +69,7 @@ private:
     QPushButton* refresh_ = nullptr;
     QPlainTextEdit* compareText_ = nullptr;
     QLabel* status_ = nullptr;
+    QString refusal_;
 };
 
 }  // namespace mg::gui

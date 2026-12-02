@@ -1,0 +1,1141 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.600674373795761,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-556",
+            "gaps": [
+            ],
+            "goal": "Approve the plan and milestones one by one while the MOCK agent stages work on the draft; close and reopen",
+            "id": "collaborative",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "draft_persists",
+                            "evidence": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "main_protected",
+                            "evidence": "plan approval: main unchanged; applying the policy: main unchanged; MOCK agent milestone 1: main unchanged; approving milestone 1: main unchanged; MOCK agent milestone 2: main unchanged; closing and reopening: main unchanged; approving milestone 2: main unchanged",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 783.8587,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "name": "draft and staged results persist across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 of 4 milestones approved",
+                            "name": "partial approval: two milestones approved, the rest open",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Collaborative",
+                            "id": "choose_collaborative",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "suggest_milestones",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 milestones applied",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Foundation': 3 task(s) finished, 0 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_1",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Foundation'",
+                            "id": "select_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Foundation'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Parts': 3 task(s) finished, 3 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_2",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Parts'",
+                            "id": "select_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Parts'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 16,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 14,
+                        "steps": 20,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "draft_persists",
+                            "evidence": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "main_protected",
+                            "evidence": "plan approval: main unchanged; applying the policy: main unchanged; MOCK agent milestone 1: main unchanged; approving milestone 1: main unchanged; MOCK agent milestone 2: main unchanged; closing and reopening: main unchanged; approving milestone 2: main unchanged",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 898.1132,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "name": "draft and staged results persist across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 of 4 milestones approved",
+                            "name": "partial approval: two milestones approved, the rest open",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Collaborative",
+                            "id": "choose_collaborative",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "suggest_milestones",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 milestones applied",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Foundation': 3 task(s) finished, 0 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_1",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Foundation'",
+                            "id": "select_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Foundation'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Parts': 3 task(s) finished, 3 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_2",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Parts'",
+                            "id": "select_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Parts'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 16,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 14,
+                        "steps": 20,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "draft_persists",
+                            "evidence": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "main_protected",
+                            "evidence": "plan approval: main unchanged; applying the policy: main unchanged; MOCK agent milestone 1: main unchanged; approving milestone 1: main unchanged; MOCK agent milestone 2: main unchanged; closing and reopening: main unchanged; approving milestone 2: main unchanged",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 924.6861,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after plan approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 1",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after MOCK agent milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "draft 5 versions (start 2 + 3 staged); head identical after reopening: yes; staged results identical: yes (3)",
+                            "name": "draft and staged results persist across the reopen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after closing and reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after approving milestone 2",
+                            "ok": true
+                        },
+                        {
+                            "detail": "2 of 4 milestones approved",
+                            "name": "partial approval: two milestones approved, the rest open",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Plan - whole plan",
+                            "id": "select_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Plan - whole plan. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Collaborative",
+                            "id": "choose_collaborative",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "suggest_milestones",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 milestones applied",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Foundation': 3 task(s) finished, 0 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_1",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "1 item(s) waiting",
+                            "id": "refresh",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Foundation'",
+                            "id": "select_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Foundation'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): milestone 'Parts': 3 task(s) finished, 3 result(s) staged on the draft",
+                            "id": "mock_agent_milestone_2",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Q",
+                            "id": "quit",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the same song workspace opened",
+                            "id": "reopen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer_again",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 7,
+                                "keystrokes": 14,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approvals",
+                            "id": "approvals_tab_again",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Milestone - milestone 'Parts'",
+                            "id": "select_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Approved: Milestone - milestone 'Parts'. The decision is saved in the workspace. Nothing is waiting for your decision.",
+                            "id": "approve_milestone_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 16,
+                        "dialogs": 0,
+                        "key_chords": 15,
+                        "keystrokes": 30,
+                        "primary": 14,
+                        "steps": 20,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 60,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 16,
+                    "dialogs": 0,
+                    "key_chords": 15,
+                    "keystrokes": 30,
+                    "primary": 14,
+                    "steps": 20,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 924.6861,
+                    "median": 898.1132,
+                    "min": 783.8587
+                }
+            },
+            "title": "Collaborative session"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "fc265cbf+working-tree"
+}

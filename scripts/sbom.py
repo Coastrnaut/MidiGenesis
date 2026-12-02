@@ -66,6 +66,8 @@ PACKAGES = {
 RULES = [
     ("bin/midigenesis.exe", "midigenesis", "MIT"),
     ("bin/midigenesis_studio.exe", "midigenesis", "MIT"),
+    ("bin/midigenesis_ws.exe", "midigenesis", "MIT"),
+    ("bin/midigenesis_mcp.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/sample_extension.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/extension.json", "midigenesis", "MIT"),
     ("bin/models/manifests/*.json", "midigenesis", "MIT"),
@@ -73,7 +75,8 @@ RULES = [
     ("share/midigenesis/license", "midigenesis", "MIT"),
     ("share/midigenesis/readme.md", "midigenesis", "MIT"),
     ("share/midigenesis/third_party_notices.md", "midigenesis", "MIT"),
-    # License texts and Qt's attribution page, copied from the developer's Qt installation (MG-133).
+    # License texts copied from the developer's Qt installation (MG-133); the Qt attribution page is generated from the
+    # Qt documentation pages (GFDL) quoting each component's notices and license texts (OD-3, 2026-12-01).
     ("share/midigenesis/licenses/qt-license-lgpl3-gpl3.txt", "qt", "LGPL-3.0-only"),
     ("share/midigenesis/licenses/gnu-fdl-1.3.txt", "qt", "GFDL-1.3-no-invariants-only"),
     ("share/midigenesis/licenses/qt-third-party-attributions.html", "qt", "GFDL-1.3-no-invariants-only"),

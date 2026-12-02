@@ -469,9 +469,16 @@ them to be non-empty.
 | S923 | A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs | abstract | 2026-12-01 | MG-565 |
 | S924 | Regulation (EU) 2016/679 (General Data Protection Regulation), Ar... | full text | 2026-12-01 | MG-566 |
 | S925 | Single File Database | official page | 2026-12-01 | MG-567 |
+| S930 | 10 Things To Know About Task Times | official page | 2026-12-01 | MG-552 |
+| S931 | Success Rate: The Simplest Usability Metric | official page | 2026-12-01 | MG-552 |
+| S932 | Local-first software: you own your data, in spite of the cloud | full text | 2026-12-01 | MG-553 |
+| S933 | Flexibility and Efficiency of Use (Usability Heuristic #7) | official page | 2026-12-01 | MG-554 |
 | S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
 | S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
 | S942 | gh run view | official page | 2026-12-01 | MG-570 |
+| S970 | Qt for Windows - Deployment | official page | 2026-12-01 | MG-579 |
+| S971 | Redistribute Visual C++ Files | official page | 2026-12-01 | MG-579 |
+| S972 | Windows Sandbox | official page | 2026-12-01 | MG-579 |
 
 ## URL equivalences
 

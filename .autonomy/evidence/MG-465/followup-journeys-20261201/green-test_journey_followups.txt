@@ -1,0 +1,27 @@
+********* Start testing of TestJourneyFollowups *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestJourneyFollowups::initTestCase()
+QWARN  : TestJourneyFollowups::approvalInTheApprovalsTabIsShownByTheStudio() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestJourneyFollowups::approvalInTheApprovalsTabIsShownByTheStudio() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::approvalInTheApprovalsTabIsShownByTheStudio() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::approvalInTheApprovalsTabIsShownByTheStudio() This plugin does not support propagateSizeHints()
+PASS   : TestJourneyFollowups::approvalInTheApprovalsTabIsShownByTheStudio()
+QWARN  : TestJourneyFollowups::workbenchPlanWithLockAndDetachedReason() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::workbenchPlanWithLockAndDetachedReason() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::workbenchPlanWithLockAndDetachedReason() This plugin does not support propagateSizeHints()
+PASS   : TestJourneyFollowups::workbenchPlanWithLockAndDetachedReason()
+QWARN  : TestJourneyFollowups::compareDockInTheShell() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::compareDockInTheShell() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::compareDockInTheShell() This plugin does not support propagateSizeHints()
+PASS   : TestJourneyFollowups::compareDockInTheShell()
+QWARN  : TestJourneyFollowups::newSongCommandOnFirstLaunch() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::newSongCommandOnFirstLaunch() This plugin does not support propagateSizeHints()
+PASS   : TestJourneyFollowups::newSongCommandOnFirstLaunch()
+QWARN  : TestJourneyFollowups::autonomousPromoteControl() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::autonomousPromoteControl() This plugin does not support propagateSizeHints()
+QWARN  : TestJourneyFollowups::autonomousPromoteControl() This plugin does not support propagateSizeHints()
+PASS   : TestJourneyFollowups::autonomousPromoteControl()
+PASS   : TestJourneyFollowups::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 1861ms
+********* Finished testing of TestJourneyFollowups *********

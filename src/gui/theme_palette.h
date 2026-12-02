@@ -13,6 +13,19 @@ namespace mg::gui {
 
 QPalette tokenPalette(const QString& theme);  // "light" | "dark" | "high-contrast" (anything else: light)
 
+// Light-theme fix (MG-302 native capture, owner "Fix light-theme bug"): the Windows 11 style draws control faces and
+// labels from the toolkit colour scheme, not from the palette, and treats any scheme other than Light as dark. Under
+// the light token theme with the dark Windows scheme it drew white labels on light faces. The studio therefore asks
+// the toolkit for the colour scheme of the theme (light theme: Light; dark and high contrast: Dark) and keeps a
+// scheme-driven style only while the effective scheme agrees with the theme; otherwise it uses Fusion, which draws
+// every standard control from the token palette.
+// The style to use for a theme: `nativeStyle` (the application's style before the first theme was applied) when it
+// does not depend on the colour scheme or when `scheme` agrees with the theme, else "fusion". Pure.
+QString styleForTheme(const QString& nativeStyle, bool lightTheme, Qt::ColorScheme scheme);
+// Applies styleForTheme to the application for `theme` with the current effective colour scheme. Call before setting
+// the token palette (changing the style resets the application palette). Returns the style name in use.
+QString matchApplicationStyle(const QString& theme);
+
 struct ContrastRow {
     QString theme, foreground, background, kind;  // kind: text | nontext | exempt
     double ratio = 0.0;                            // unrounded

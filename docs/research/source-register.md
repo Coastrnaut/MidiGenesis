@@ -5967,6 +5967,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
 - Informs: MG-501
 
+### Round 3 task success harness sources (MG-552)
+
+**S930** Jeff Sauro (MeasuringU) (2011). *10 Things To Know About Task Times*. MeasuringU articles. No DOI; <https://measuringu.com/task-times/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.)
+
+- Claim (Items on reporting task time, failed attempts, averages and relative comparison): Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.
+- Method: Practitioner summary of usability measurement practice with links to supporting studies.
+- Limitations / opposing findings: Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.
+- Alternatives: Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).
+- Test: scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record
+- Decision: MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.
+- Informs: MG-552
+
+**S931** Jakob Nielsen and Raluca Budiu (Nielsen Norman Group) (2001 (reviewed 2021)). *Success Rate: The Simplest Usability Metric*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/success-rate-the-simplest-usability-metric/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the definition, partial-success levels and limitations were read.)
+
+- Claim (Definition of success rate; partial credit; limitations): Task success is a binary measure reported as the share of users who completed a task; partial success should be reported as separate ordinal levels rather than averaged numbers; the metric is coarse and says nothing about why users fail.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: The rates come from people attempting tasks in studies; scripted automation shows only that a path exists and what it costs, so the same word must not suggest a human rate.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.
+- Alternatives: Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).
+- Test: scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json
+- Decision: MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.
+- Informs: MG-552
+
 **S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
 
 - Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
@@ -6085,6 +6111,34 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
 - Informs: MG-506
 
+### Round 3 new user workflow source (MG-553)
+
+**S932** Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch) (2019). *Local-first software: you own your data, in spite of the cloud*. Onward! 2019 (ACM SIGPLAN), pp. 154-178. DOI 10.1145/3359591.3359737; <https://www.inkandswitch.com/essay/local-first/>. Accessed 2026-12-01; verification: full text (One read-only fetch of the authors' web version on 2026-12-01 (MG-553 research); citation, the seven ideals and the note on optional servers were read.)
+
+- Claim (Seven ideals for local-first software; note on the role of servers): Local-first software keeps the primary copy of the data on the person's device: work responds without waiting for a server, can be read and written offline, stays accessible if the vendor disappears, is private by default and remains under the person's control; servers may hold secondary copies but are not the source of truth or required for work.
+- Method: Design essay with case studies and prototypes by an industrial research lab.
+- Limitations / opposing findings: Argues for an architecture; it does not measure first-run behaviour of a desktop music application and much of it concerns sync and collaboration, which MidiGenesis does not offer.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A first launch that works without any account, key or provider, and that stores the first song in a durable workspace on the person's computer before composing, keeps the song the person's from the first minute.
+- Alternatives: Treat an unsaved in-memory song as acceptable at first launch (rejected: work is not durable until a manual save); require a provider sign-in at first launch (rejected: offline default).
+- Test: task_success_harness journeys new_user and new_user_workspace; usability.new_user_record (acceptance no_credentials and workspace_before_compose)
+- Decision: MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.
+- Informs: MG-553
+
+### Round 3 professional workflow source (MG-554)
+
+**S933** Page Laubheimer (Nielsen Norman Group) (2020). *Flexibility and Efficiency of Use (Usability Heuristic #7)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/flexibility-efficiency-heuristic/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-554 research); the heuristic, accelerators, customization and the caveats were read.)
+
+- Claim (Multiple methods for one task; accelerators; caveats): A system should serve novices and experts: novices need guidance and labelled menus, experts need faster routes such as keyboard shortcuts; accelerators should be discoverable (for example shown next to the menu command) but stay out of a novice's way; shortcuts rely on memory, so efficiency-only design hurts learnability, and whether an accelerator pays off depends on task frequency and interaction cost.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: General heuristic, no measurement of music editing; recommends deciding with evidence from one's own users, which scripted automation does not provide.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripting the expert path with the studio's accelerators and counting key chords apart from pointer clicks shows what the expert route costs compared with the novice journeys, without claiming that experts find it faster.
+- Alternatives: Menu-only professional journey (rejected: that is the novice path); timing only (rejected: interaction counts are the stable measure).
+- Test: task_success_harness journey professional; usability.professional_record
+- Decision: MG-554: the professional journey uses Ctrl+2, X, Alt+Down and Up for layered edits and reports key chords separately from clicks; shared revision and active-track-only changes are checked per edit.
+- Informs: MG-554
+
 ### Round 3 regression and CI evidence sources (MG-570)
 
 **S940** Kitware (2026). *ctest(1) command-line reference*. CMake documentation (latest). No DOI; <https://cmake.org/cmake/help/latest/manual/ctest.1.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-570 research))
@@ -6122,6 +6176,44 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/
 - Decision: MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.
 - Informs: MG-570
+
+### Round 3 release and packaging sources (MG-579)
+
+**S970** The Qt Company (2026). *Qt for Windows - Deployment*. Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/windows-deployment.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (The Windows Deployment Tool; Usage; Shared Libraries): windeployqt collects the Qt libraries, plugins and runtime dependencies of an executable by scanning it for its Qt dependencies; it copies the compiler runtime unless --no-compiler-runtime is given, and the page advises that end-user systems get the official Microsoft Visual C++ Redistributable rather than loose runtime DLLs from a developer machine.
+- Method: Official documentation.
+- Limitations / opposing findings: Does not list which plugins are selected or document --no-opengl-sw/--exclude-plugins (those come from windeployqt --help); describes the tool, not licensing.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.
+- Alternatives: Maintain the module list by hand (drifts, as the MG-299 list did after MG-429); inspect a staged package (needs a rebuild).
+- Test: scripts/release_docs_check.py --self-test (module missing, extra, wrong group, build gains a module); CTest governance.release_docs
+- Decision: MG-579: docs/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.
+- Informs: MG-579
+
+**S971** Microsoft (2026). *Redistribute Visual C++ Files*. Microsoft Learn (C++ documentation). No DOI; <https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (Install the redistributable packages; Install individual redistributable files): Distribution of the redistributable package, merge modules and individual runtime binaries is limited to licensed Visual Studio users; the redistributable package is recommended because it enables automatic updating of the libraries; installing the DLLs in the application-local folder is possible but not recommended for servicing reasons.
+- Method: Official documentation.
+- Limitations / opposing findings: General guidance; the binding permission list is the Visual Studio distributable-code page (S200); says nothing about this package's exact DLL set.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.
+- Alternatives: Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).
+- Test: scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/release/packaging.md section 4
+- Decision: MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.
+- Informs: MG-579
+
+**S972** Microsoft (2026). *Windows Sandbox*. Microsoft Learn (Windows security documentation). No DOI; <https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-overview>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-579 research))
+
+- Claim (Overview; Windows edition and licensing requirements): Windows Sandbox is a disposable, hypervisor-isolated desktop: each launch is a fresh Windows, host-installed software is not available inside, everything is discarded on close, networking is on by default but can be disabled by a configuration file, and it needs Windows Pro, Enterprise or Education.
+- Method: Official documentation.
+- Limitations / opposing findings: Not available on Windows Home; one instance at a time; a sandbox shares the host's Windows build, so it is not a different-version or different-language test.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A pristine sandbox without developer tools is a cheap, manual clean-machine check of the ZIP that the owner can run when the Hyper-V script is not wanted.
+- Alternatives: Hyper-V VM through scripts/owner/hyperv-clean-vm.ps1 (stronger: no network adapter, power-cut step); dev-host clean PATH (not a clean machine).
+- Test: docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
+- Decision: MG-579: the packaging document lists Windows Sandbox (networking disabled) as a manual alternative clean-machine check, owner-pending, separate from automated evidence.
+- Informs: MG-579
 ### Round 3 candidate decision sources (MG-507..MG-511)
 
 **S900** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.).
@@ -6547,6 +6639,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
+| MG-552 | S930, S931 (reused: S430, S431, S432) |
 | MG-467 | S840 (reused: S720, S427) |
 | MG-468 | S841, S842 |
 | MG-469 | S843 (reused: S622, S691) |
@@ -6557,6 +6650,8 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
+| MG-553 | S932 (reused: S931) |
+| MG-554 | S933 (reused: S931) |
 | MG-568 | No external source needed (reused: S410, S411, S412, S783, S784, S785) |
 | MG-569 | No external source needed (reused: S410, S411, S412, S413) |
 | MG-570 | S940, S941, S942 |
