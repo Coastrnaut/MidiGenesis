@@ -103,10 +103,26 @@ mg::ai::ProviderCapabilities ProviderChain::capabilities() const { return top_->
 void ProviderChain::cancel() { top_->cancel(); }
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
+    // MG-590: the outcome observer (studio connection status) sees the start and the typed outcome; nothing else.
+    ChainOutcome outcome;
+    if (outcome_) {
+        outcome.entry = entry_;
+        outcome.kind = kind_;
+        outcome.mockAdapter = mock_;
+        outcome.model = req.model.empty() ? planModel_ : req.model;
+        outcome_(outcome);
+    }
     QElapsedTimer t;
     t.start();
     auto r = top_->send(req);
     lastWallMs_ = t.elapsed();
+    if (outcome_) {
+        outcome.finished = true;
+        outcome.ok = r.ok;
+        if (r.ok && !r.model.empty()) outcome.model = r.model;
+        if (!r.ok) outcome.failure = r.failure;
+        outcome_(outcome);
+    }
     return r;
 }
 
@@ -145,6 +161,10 @@ void ProviderFactory::setObserver(std::function<void(const ChainRecord&)> o) {
     std::lock_guard lock(m_);
     observer_ = std::move(o);
 }
+void ProviderFactory::setOutcomeObserver(ChainOutcomeObserver o) {
+    std::lock_guard lock(m_);
+    outcomeObserver_ = std::move(o);
+}
 
 Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptions o) const {
     using namespace mg::ai;
@@ -176,9 +196,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (auto v = validateIsolationLimits(isolation); !v) return v.error();
 
     AdapterBuilder builder;
+    ChainOutcomeObserver outcomeObserver;  // MG-590
     {
         std::lock_guard lock(m_);
         builder = builder_;
+        outcomeObserver = outcomeObserver_;
     }
     // MG-487: the payload binding is checked by the adapter itself, immediately before transmission.
     if (o.payloadApproval) {
@@ -215,6 +237,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->planMaxTokens_ = o.local->maxTokens;
     }
     const bool mockAdapter = adapter->isMock();
+    chain->outcome_ = std::move(outcomeObserver);  // MG-590: reported around every send; no layer
+    chain->kind_ = spec.kind;
+    chain->mock_ = mockAdapter;
     std::vector<std::string> inner{"adapter"};  // innermost first while building
     ModelProvider* cur = adapter.get();
     chain->adapter_ = cur;

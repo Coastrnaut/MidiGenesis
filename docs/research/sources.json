@@ -14686,6 +14686,106 @@
       "informs": [
         "MG-588"
       ]
+    },
+    {
+      "id": "S1040",
+      "category": "api-spec",
+      "title": "List Models (LM Studio REST API v1)",
+      "authors": "LM Studio (Element Labs)",
+      "year": "2026",
+      "venue": "LM Studio developer documentation",
+      "doi": "none",
+      "url": "https://lmstudio.ai/docs/developer/rest/list",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-589 research); response fields and example read",
+      "claim": "GET /api/v1/models returns models[] with type (llm, embedding or decision), key, display_name, max_context_length, capabilities.trained_for_tool_use and loaded_instances[]; each loaded instance has an id and config.context_length, the context length the instance was loaded with, separate from the model maximum; an unloaded model has an empty loaded_instances list. The v1 API ships with LM Studio 0.4.0 and is the recommended one.",
+      "locator": "List Models: response fields; loaded_instances; example response",
+      "method": "Official API documentation.",
+      "limitations": "Describes the response shape only; nothing about what an older LM Studio build returns (it answers 404), and no guarantee the field set stays stable across releases.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reading the loaded instance's context length gives the window the server really uses, so a detected model needs no manual context entry and is never offered with an overstated window.",
+      "alternatives": "max_context_length (overstates the loaded window); the OpenAI-compatible /v1/models list (no loaded state, no context); asking the person (status quo, MG-178).",
+      "test": "test_local_detect ownerQwenV1, embeddingsNeverOffered, noChatModelLoaded",
+      "decision": "MG-589: the detector asks /api/v1/models first, offers the first llm with a loaded instance, takes its config.context_length and excludes embedding and decision models.",
+      "informs": [
+        "MG-589"
+      ]
+    },
+    {
+      "id": "S1041",
+      "category": "api-spec",
+      "title": "REST API v0 (LM Studio)",
+      "authors": "LM Studio (Element Labs)",
+      "year": "2026",
+      "venue": "LM Studio developer documentation",
+      "doi": "none",
+      "url": "https://lmstudio.ai/docs/developer/rest/endpoints",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-589 research); models endpoint example read",
+      "claim": "The beta REST API lists loaded and downloaded models at GET /api/v0/models with id, object, type (examples: llm, vlm, embeddings), publisher, arch, compatibility_type, quantization, state (example: not-loaded) and max_context_length.",
+      "locator": "REST API v0: GET /api/v0/models example response",
+      "method": "Official API documentation.",
+      "limitations": "The page does not list every type or state value and does not show loaded_context_length; the owner's LM Studio reports loaded_context_length (66048 for qwen/qwen3.8-27b), which is therefore an observed, undocumented field.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Older LM Studio builds without the v1 API still expose loaded state and, on current builds, the loaded context, so a v0 fallback keeps detection working there.",
+      "alternatives": "v1 only (older builds show nothing); OpenAI-compatible list only (no loaded state).",
+      "test": "test_local_detect ownerQwenV0Fallback, malformedAnswers",
+      "decision": "MG-589: after a 404 or an unexpected shape from v1 the detector reads /api/v0/models, treats state loaded as loaded and uses loaded_context_length when present (unknown otherwise).",
+      "informs": [
+        "MG-589"
+      ]
+    },
+    {
+      "id": "S1042",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 4.1.3: Status Messages",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023",
+      "venue": "Understanding WCAG 2.2 (W3C)",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-590 research); Intent and Status message examples read",
+      "claim": "Level AA: status messages must be programmatically determinable through role or properties so assistive technology can present them without moving focus; errors and warnings (Situation B), results and progress are status messages; changes of context such as dialogs are excluded.",
+      "locator": "Intent; Examples > Status message examples; Techniques Situation B",
+      "method": "Standards explanatory document.",
+      "limitations": "Written for web content; desktop toolkits map it through their accessibility APIs (Qt announcement events, S714), which the document does not cover; no evidence about how specific screen readers voice the messages.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A text status with an accessible description plus an announcement for each change tells a screen-reader user about the offline fallback without stealing focus from the composition.",
+      "alternatives": "Modal message box on failure (a change of context that interrupts work); colour-only indicator (fails use of colour).",
+      "test": "test_connection_status_indicator startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry; test_ai_connection_wiring realSendsFeedTheStatus",
+      "decision": "MG-590: the connection status is a keyboard-reachable status-bar text with its accessible description, and every fallback is announced through the MG-537 alert center (assertive) without moving focus.",
+      "informs": [
+        "MG-590"
+      ]
+    },
+    {
+      "id": "S1043",
+      "category": "security",
+      "title": "CredDeleteW function (wincred.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "Microsoft Learn (Win32 security API reference)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-591 research); syntax, parameters and return value read",
+      "claim": "CredDelete deletes a credential from the credential set of the current logon session; it takes the target name, a CRED_TYPE_* type and zero flags, returns TRUE on success and FALSE on failure with ERROR_NOT_FOUND when no credential has that target name.",
+      "locator": "Syntax; Parameters; Return value",
+      "method": "Official API documentation.",
+      "limitations": "Says nothing about other copies of a secret (memory, other stores) or roaming; a deleted credential may still exist in backups outside the API's view.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reading the target back after the delete is an independent check that the stored key is really gone from the current user's credential set.",
+      "alternatives": "Trusting the return value only; overwriting the secret with an empty value (leaves an entry behind).",
+      "test": "test_ai_account removalDeletesTheCredentialManagerEntry (real Credential Manager, unique fake target), removeKeyReportsLeftovers",
+      "decision": "MG-591: removing the Claude key calls the MG-169 store's delete (CredDeleteW, generic type) and then reads the target back; a still-readable entry is reported as cred.remove_failed.",
+      "informs": [
+        "MG-591"
+      ]
     }
   ],
   "feature_map": {
@@ -17487,19 +17587,23 @@
     },
     "MG-590": {
       "sources": [
+        "S1002",
+        "S1042",
         "S990",
         "S991",
-        "S992",
-        "S1002"
+        "S992"
       ]
     },
     "MG-591": {
       "sources": [
+        "S1043",
         "S990"
       ]
     },
     "MG-589": {
       "sources": [
+        "S1040",
+        "S1041",
         "S994"
       ]
     },

@@ -1,0 +1,42 @@
+#pragma once
+// "What is sent and to whom" (MG-591). Generated from the ACTUAL payload policy (mg::ai::PrivacyPolicy, MG-179/MG-488)
+// and the selected provider, never hand-written: every statement is derived from a policy field or a fixed property of
+// the request builder, and the MG-591 tests check each statement against sanitizeRequest/minimalScoreContext output.
+// Part of mg_core: no Qt, no network, no key or prompt text.
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/provider.h"
+
+namespace mg::ai {
+
+struct PrivacySummaryInput {
+    ProviderKind provider = ProviderKind::Offline;
+    bool remote = false;       // LocalCompatible on another computer (approved remote), Claude always remote
+    std::string destination;   // host (and port) only, e.g. "api.anthropic.com" or "127.0.0.1:1234"; never a key
+    std::string model;
+    PrivacyPolicy policy;
+    bool transcriptsStored = false;  // raw transcripts opt-in (Round 3 rule), encrypted, kept on this computer
+};
+
+struct PrivacyStatement {
+    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, retention, transcripts
+    std::string text;  // one sentence for the person
+    bool sent = false; // true when the statement describes something that leaves this program
+};
+
+struct PrivacySummary {
+    std::string recipient;   // "Nobody: offline" / "Anthropic (Claude) at api.anthropic.com" / "The local server at 127.0.0.1:1234 on this computer"
+    bool leavesComputer = false;
+    std::vector<PrivacyStatement> statements;
+    std::vector<std::string> retentionFacts;  // from retentionDisclosure()
+    std::string retentionSource;
+    std::string retentionCheckedOn;
+};
+
+PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in);
+// Plain text (one line per statement) for the settings page and its accessible description.
+std::string privacySummaryText(const PrivacySummary& s);
+
+}  // namespace mg::ai

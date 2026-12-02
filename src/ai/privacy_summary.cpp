@@ -1,0 +1,82 @@
+// "What is sent and to whom" (MG-591). Every statement is derived from the policy or the request builder's fixed
+// behaviour (minimalScoreContext, sanitizeRequest, PrivacyFilteredProvider); tests check them against that output.
+#include "midigenesis/ai/privacy_summary.h"
+
+#include <algorithm>
+
+namespace mg::ai {
+
+namespace {
+std::string recipientFor(const PrivacySummaryInput& in) {
+    switch (in.provider) {
+        case ProviderKind::Claude:
+            return "Anthropic (Claude API)" + (in.destination.empty() ? std::string(" at api.anthropic.com") : " at " + in.destination);
+        case ProviderKind::LocalCompatible:
+            if (in.remote) return "The server you approved at " + (in.destination.empty() ? std::string("another host") : in.destination);
+            return "The local server" + (in.destination.empty() ? std::string() : " at " + in.destination) + " on this computer";
+        case ProviderKind::Mock: return "Nobody: test provider";
+        default: return "Nobody: offline";
+    }
+}
+}  // namespace
+
+PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
+    PrivacySummary s;
+    const bool sends = in.provider == ProviderKind::Claude || in.provider == ProviderKind::LocalCompatible;
+    s.recipient = recipientFor(in);
+    s.leavesComputer = in.provider == ProviderKind::Claude || (in.provider == ProviderKind::LocalCompatible && in.remote);
+    const auto& p = in.policy;
+    auto add = [&s](std::string id, std::string text, bool sent) { s.statements.push_back({std::move(id), std::move(text), sent}); };
+    if (!sends) {
+        add("recipient", "Nothing is sent: AI requests are off, all composing runs offline on this computer.", false);
+    } else {
+        add("recipient", "AI requests go to " + s.recipient + (in.model.empty() ? std::string() : ", model " + in.model) + ", only when you ask for AI work.",
+            true);
+        add("score_context",
+            "Sent: a musical summary of the song (tempo, meter, key, sections with bars, energy and chords, and per track its role, "
+            "note count and pitch range) plus the instructions of the task.",
+            true);
+        add("title", p.shareTitle ? "Sent: the song title (after redaction)." : "Not sent: the song title (\"title withheld\").", p.shareTitle);
+        add("track_names", p.shareTrackNames ? "Sent: track names (after redaction)." : "Not sent: track names; tracks are named by role and number.",
+            p.shareTrackNames);
+        add("metadata", "Not sent: file names and locations, author and comment metadata.", false);
+        add("redaction",
+            "Removed before sending: file paths, e-mail addresses, key-like secrets" +
+                std::string(p.secrets.empty() ? "" : ", " + std::to_string(p.secrets.size()) + " listed secret(s)") +
+                (p.personalTerms.empty() ? "" : ", " + std::to_string(p.personalTerms.size()) + " listed personal term(s)") + ".",
+            false);
+        add("caps", "Limits: the song summary is cut at " + std::to_string(std::clamp<std::size_t>(p.maxContextChars, 500, 100000)) +
+                        " characters and each message at " + std::to_string(p.maxTurnChars) + " characters.",
+            false);
+        add("raw_media", p.allowRawMedia ? "Allowed by your setting: raw audio or file content in requests."
+                                         : "Refused: raw audio, MIDI or file content is never sent.",
+            p.allowRawMedia);
+        if (in.provider == ProviderKind::Claude)
+            add("credential", "Your Claude API key is sent only to Anthropic, as the request's authentication header; it is never stored in songs.",
+                true);
+        else
+            add("credential", "No Claude key is sent to this server; an optional local server token is sent only to it.", false);
+    }
+    add("transcripts",
+        in.transcriptsStored ? "Kept on this computer: encrypted raw transcripts (your opt-in), excluded from portable archives."
+                             : "Not kept: raw request transcripts are not stored (opt-in only).",
+        false);
+    const auto d = retentionDisclosure(in.provider, in.remote);
+    add("retention", d.summary, false);
+    s.retentionFacts = d.facts;
+    s.retentionSource = d.sourceUrl;
+    s.retentionCheckedOn = d.checkedOn;
+    return s;
+}
+
+std::string privacySummaryText(const PrivacySummary& s) {
+    std::string out = "To whom: " + s.recipient + (s.leavesComputer ? " (leaves this computer)" : " (stays on this computer)") + "\n";
+    for (const auto& st : s.statements) out += "- " + st.text + "\n";
+    if (!s.retentionFacts.empty()) {
+        out += "Provider retention facts (read " + s.retentionCheckedOn + ", " + s.retentionSource + "):\n";
+        for (const auto& f : s.retentionFacts) out += "  - " + f + "\n";
+    }
+    return out;
+}
+
+}  // namespace mg::ai
