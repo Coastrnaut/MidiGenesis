@@ -1147,7 +1147,7 @@ if(Python3_FOUND)
     add_test(NAME governance.protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_protocol_check.py")
     add_test(NAME governance.protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/protocol_check.py" check)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
-    add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
+    add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
     # MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader (no REAPER needed)
     add_test(NAME governance.daw_reaper_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/reaper_report_compare.py"
@@ -1167,15 +1167,15 @@ if(Python3_FOUND)
     # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
     add_test(NAME governance.round3_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_migration_check.py" check)
     set_tests_properties(governance.round3_migration PROPERTIES PASS_REGULAR_EXPRESSION "round3 migration: OK" TIMEOUT 300)
-    add_test(NAME governance.round3_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_migration.py")
+    add_test(NAME governance.round3_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_migration.py")
     # MG-582: Round 4 migration audit (Round 3 plan archived byte-identical, 29 active entries equal the owner plan,
     # manifest equals the plan, ledger pre-extend 581 or extended 610 with prior records unchanged vs round4 baseline)
     # and the negative suites of the audit and of `ledger.py extend --round 4` (temporary copies only)
     add_test(NAME governance.round4_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_migration_check.py" check)
     set_tests_properties(governance.round4_migration PROPERTIES PASS_REGULAR_EXPRESSION "round4 migration: OK" TIMEOUT 300)
-    add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
+    add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
-    add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
+    add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
     set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
@@ -1240,13 +1240,13 @@ if(Python3_FOUND)
     set_tests_properties(governance.provider_privacy_negative PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy selftest: all [0-9]+ defects detected")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
-    add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
+    add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
     set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
     set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
     # MG-580: final reconciliation over all 581 IDs when the ledger declares the Round 3 extension (synthetic 581-ID
     # repositories; the MG-301 suite above stays unchanged)
-    add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
+    add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
     set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
     # MG-610: Round 4 summary of the final reconciliation (611-ID synthetic repositories: incomplete while MG-607/609/610
     # are pending, complete once they pass, owner checks never counted as passed, R13)
@@ -1260,7 +1260,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.ia_catalogue_negative PROPERTIES PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
     # MG-571: release readiness gate (negative suite on synthetic temp repositories; live verify: one status per area,
     # owner-pending listed, release always HOLD; only integrity errors fail)
-    add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
+    add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
     set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
     set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go); release: HOLD \\(OD-4\\)" TIMEOUT 300)
@@ -1288,7 +1288,7 @@ if(Python3_FOUND)
     set_tests_properties(research.round3_mg307 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-307: OK \\(([5-9]|[1-9][0-9]+) primary studies")
     add_test(NAME research.round3_mg308 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-308)
     set_tests_properties(research.round3_mg308 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-308: OK \\([0-9]+ checklist items, 17/17 required criteria")
-    add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
+    add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     # midigenesis_ws needs Qt (mg_workspace_qt): the Qt-free core preset has no such target and skips the CLI examples.
@@ -1332,7 +1332,9 @@ if(Python3_FOUND)
     set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)
     set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
-    set_tests_properties(governance.ledger_validator PROPERTIES RUN_SERIAL TRUE)
+    # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
+    # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
+    set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
     # MG-258+: independent stdlib recomputation of the round-2 metric families from dumped fixture notes.
     add_test(NAME oracle.metric_families COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family_oracle.py" "$<TARGET_FILE:metric_tool>")
     set_tests_properties(oracle.metric_families PROPERTIES PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
@@ -1702,7 +1704,7 @@ if(Python3_FOUND)
     # (`quality_gate.py check --build-dir ... --probe ...`) also requires every registered test in the recorded run.
     add_test(NAME governance.quality_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/quality_gate.py" check)
     set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
-    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
+    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
     set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
         "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
 endif()
@@ -1856,6 +1858,39 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_docs.cmake")
 # Round 4 workspace reorganization (MG-596 Studio pages, MG-597 Panels tab, MG-600..MG-602 Review hub, Settings window,
 # Simple and Professional levels): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
+
+# Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
+# same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
+if(Python3_EXECUTABLE)
+    set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
+        governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
+        governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
+        PROPERTIES PROCESSORS 4)
+endif()
+
+# Debug link mode of the test and tool executables of this directory (disk: each statically links the Debug mg_core;
+# with the MSVC default every one wrote a ~190 MB incremental-link .ilk plus a ~70 MB .pdb, about 240 GB in all).
+# Debug test executables still build and run (the core Debug ctest); only their symbols change. Product executables
+# under src/ keep full Debug symbols. FULL = previous behaviour (PDB + incremental link, for debugging a test),
+# FASTLINK = partial PDB that references the object PDBs (incremental link kept), NONE = no PDB and no .ilk.
+set(MIDIGENESIS_DEBUG_TEST_LINK "NONE" CACHE STRING "Debug link mode of test executables: FULL, FASTLINK or NONE")
+set_property(CACHE MIDIGENESIS_DEBUG_TEST_LINK PROPERTY STRINGS FULL FASTLINK NONE)
+if(MSVC AND NOT MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "FULL")
+    get_property(_mg_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_mg_t IN LISTS _mg_test_targets)
+        get_target_property(_mg_type ${_mg_t} TYPE)
+        if(NOT _mg_type STREQUAL "EXECUTABLE")
+            continue()
+        endif()
+        if(MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "NONE")
+            target_link_options(${_mg_t} PRIVATE $<$<CONFIG:Debug>:/DEBUG:NONE> $<$<CONFIG:Debug>:/INCREMENTAL:NO>)
+        elseif(MIDIGENESIS_DEBUG_TEST_LINK STREQUAL "FASTLINK")
+            target_link_options(${_mg_t} PRIVATE $<$<CONFIG:Debug>:/DEBUG:FASTLINK>)
+        else()
+            message(FATAL_ERROR "MIDIGENESIS_DEBUG_TEST_LINK must be FULL, FASTLINK or NONE (got ${MIDIGENESIS_DEBUG_TEST_LINK})")
+        endif()
+    endforeach()
+endif()
 
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
