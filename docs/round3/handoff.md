@@ -11,12 +11,12 @@ are reported as information. Current numbers always come from the ledger and the
   (branch of the MG-571..MG-581 closing agent, merged with main at that point).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release, no publication. See
   [release and packaging](../release/packaging.md) and the [release readiness report](../release/release-readiness.md).
-- Ledger at writing time: 581 features; 540 pass, 39 pending, 2 blocked (owner holds). Round 3: 241 of 280 pass. The
-  remaining Round 3 features are merged or being merged and wait for their gate record (see Open work).
+- Ledger (updated by the lead after gate 16, 2026-12-02): 581 features; 579 pass, 0 pending, 2 blocked (owner holds:
+  MG-010 withdrawn, MG-135 release hold). Round 3: 280 of 280 pass.
 - Release readiness (MG-571) at writing time: engineering verdict **no-go** (performance targets missed, hosted CI
   refused, several areas pending their gate records); licensing area on hold (OD-3 open, MG-135 held).
-- Final reconciliation (MG-580): **incomplete** with 0 integrity errors (39 open features), as expected until the last
-  gate; the lead runs `final_reconcile.py write` after it ([scope and procedure](../release/final-reconciliation-scope.md)).
+- Final reconciliation (MG-580): **complete** with 0 integrity errors after gate 16 (2026-12-02); the two blocked
+  records are owner holds ([scope and procedure](../release/final-reconciliation-scope.md)).
 - Owner decisions reflected: real provider runs approved up to a 30 USD cap (lead, 2026-12-01; recorded spend 1.45 USD
   in the MG-375 note); REAPER installed and its import observed (MG-104, MG-295); Qwen (`qwen/qwen3.8-27b` in LM Studio)
   named as the tested local model (OD-5); no human-participant study (human-only gates owner-pending or not
@@ -75,15 +75,6 @@ for the lead's gate record.
 |---|---|---|---|
 | MG-010 | Withdrawn feature | blocked | hold: withdrawn by owner decision; stays blocked |
 | MG-135 | Release candidate | blocked | hold: owner decision OD-4; needs a clean-machine install and the owner's release authorization |
-| MG-477 | Agent filters | pending | merged; gate and record |
-| MG-478 | Task queue controls | pending | merged; gate and record |
-| MG-479 | Per-role configuration | pending | merged; gate and record |
-| MG-480 | Reviewer dashboard | pending | merged; gate and record |
-| MG-481 | Visualization integration | pending | merged; gate and record |
-| MG-507 | Candidate branch promotion | pending | merged; gate and record |
-| MG-508 | Selective acceptance | pending | merged; gate and record |
-| MG-509 | Reject and retain | pending | merged; gate and record |
-| MG-510 | Candidate export | pending | merged; gate and record |
 | MG-511 | Comparison journey | pending | merged; gate and record (journey divergences recorded in `docs/round3/comparison-journey.md`) |
 | MG-552 | Task success harness | pending | being merged by the lead (no spec directory on this revision) |
 | MG-553 | New user workflow | pending | being merged by the lead |
@@ -91,29 +82,24 @@ for the lead's gate record.
 | MG-555 | Guided workflow | pending | being merged by the lead |
 | MG-556 | Collaborative workflow | pending | being merged by the lead |
 | MG-557 | Autonomous workflow | pending | being merged by the lead |
-| MG-558 | Crash before dispatch | pending | merged; gate and record |
-| MG-559 | Crash after dispatch | pending | merged; gate and record |
-| MG-560 | Crash after candidate commit | pending | merged; gate and record |
-| MG-561 | Crash during approval | pending | merged; gate and record |
-| MG-562 | Crash during manual edit | pending | merged; gate and record |
-| MG-563 | Disk full and access failure | pending | merged; gate and record |
-| MG-564 | Corruption recovery | pending | merged; gate and record |
-| MG-565 | Concurrent edit race | pending | merged; gate and record |
-| MG-566 | Provider consent and privacy race | pending | merged; gate and record |
-| MG-567 | Archive portability test | pending | merged; gate and record |
 | MG-568 | Accessibility usability test | pending | merged; gate and record (open findings KJ-F1..F7) |
-| MG-569 | Owner walkthrough protocol | pending | merged; gate and record |
-| MG-570 | Regression and CI | pending | merged; gate and record |
 | MG-571 | Release readiness gate | pending | this closing branch; gate and record |
-| MG-572 | Workspace format guide | pending | merged; gate and record |
-| MG-573 | User quickstart | pending | merged; gate and record |
-| MG-574 | Professional guide | pending | merged; gate and record |
-| MG-575 | AI composer guide | pending | merged; gate and record |
-| MG-576 | Privacy and security guide | pending | merged; gate and record |
-| MG-577 | Developer architecture guide | pending | merged; gate and record |
 | MG-579 | Release and packaging docs | pending | this closing branch; gate and record |
 | MG-580 | Final reconciliation | pending | this closing branch; gate and record, then `final_reconcile.py write` |
 | MG-581 | Handoff and next steps | pending | this closing branch; gate and record |
+
+### Follow-ups in progress at the last update (2026-12-02)
+
+Not features (all 581 are recorded); scoped follow-ups of passing features, merged and gated when they finish:
+
+- Journey findings F2, F4, F6 and shell placement of the candidate comparison panels, quick-start wizard and autonomous
+  Promote control (owners MG-454/455/466/448/369/497..511).
+- OD-3 complete Qt attribution file generated from the deployed tree; package gains midigenesis_ws and midigenesis_mcp
+  (owner decisions 2026-12-01).
+- Light-theme dialog button contrast and the seven MG-568 keyboard findings.
+- 1M-note performance work (open time, commit latency, frames) against the MG-551 misses.
+- Local Qwen overnight runs: MG-375 full 140-window comparison (plan-only, tool-use) and the MG-286 Qwen arms; Claude
+  runs finished at 29.23 of 30 USD (real-validation sub-gates recorded when the evidence is merged).
 
 ## Owner actions
 

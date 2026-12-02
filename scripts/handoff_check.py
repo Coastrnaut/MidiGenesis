@@ -211,7 +211,10 @@ def self_test() -> int:
 
     def first_open(root):
         d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
-        return next(f["id"] for f in d["features"] if f["state"] == "pending")
+        # any feature that is not pass (pending first; once everything else passes, the owner holds remain)
+        open_ids = [f["id"] for f in d["features"] if f["state"] == "pending"]
+        open_ids += [f["id"] for f in d["features"] if f["state"] not in ("pass", "pending")]
+        return open_ids[0]
 
     def drop_open_row(root):
         fid = first_open(root)
@@ -253,8 +256,8 @@ def self_test() -> int:
         ("backlog too short", "H7", lambda r: edit(r, HANDOFF, r"^## Future backlog\n", "## Future backlog\n\n## Removed\n", True)),
         ("stale checkpoint", "H8", newer_checkpoint),
         ("checkpoint does not link the handoff", "H8",
-         lambda r: (lambda p: p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/round3/other.md"),
-                                           encoding="utf-8"))(r / CHECKPOINTS / "2026-12-01-01.md")),
+         lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/round3/other.md"), encoding="utf-8")
+                    for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
         ("e-mail", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nContact someone@example.org.")),
         ("profile path", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),
         ("section missing", "H0", lambda r: edit(r, HANDOFF, "## Owner actions", "## Owner things")),

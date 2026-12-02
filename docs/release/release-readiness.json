@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-01T22:06:59+00:00",
+  "ledger_updated_utc": "2026-12-02T00:52:27+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -27,13 +27,10 @@
     {
       "key": "provider",
       "title": "Provider safety and privacy (MG-357..MG-376, MG-566, MG-576)",
-      "status": "pending",
+      "status": "go",
       "features": 22,
-      "passed": 20,
-      "pending": [
-        "MG-566",
-        "MG-576"
-      ],
+      "passed": 22,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
@@ -119,12 +116,10 @@
     {
       "key": "accessibility",
       "title": "Accessibility (MG-537..MG-541, MG-568)",
-      "status": "pending",
+      "status": "go",
       "features": 6,
-      "passed": 5,
-      "pending": [
-        "MG-568"
-      ],
+      "passed": 6,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
@@ -147,21 +142,10 @@
     {
       "key": "faults",
       "title": "Fault suites (MG-558..MG-567)",
-      "status": "pending",
+      "status": "go",
       "features": 10,
-      "passed": 0,
-      "pending": [
-        "MG-558",
-        "MG-559",
-        "MG-560",
-        "MG-561",
-        "MG-562",
-        "MG-563",
-        "MG-564",
-        "MG-565",
-        "MG-566",
-        "MG-567"
-      ],
+      "passed": 10,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
@@ -178,19 +162,10 @@
     {
       "key": "journeys",
       "title": "Journeys (MG-466, MG-481, MG-511, MG-552..MG-557)",
-      "status": "pending",
+      "status": "go",
       "features": 9,
-      "passed": 1,
-      "pending": [
-        "MG-481",
-        "MG-511",
-        "MG-552",
-        "MG-553",
-        "MG-554",
-        "MG-555",
-        "MG-556",
-        "MG-557"
-      ],
+      "passed": 9,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
@@ -213,17 +188,10 @@
     {
       "key": "docs",
       "title": "Documentation (MG-572..MG-578)",
-      "status": "pending",
+      "status": "go",
       "features": 7,
-      "passed": 1,
-      "pending": [
-        "MG-572",
-        "MG-573",
-        "MG-574",
-        "MG-575",
-        "MG-576",
-        "MG-577"
-      ],
+      "passed": 7,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
@@ -235,10 +203,8 @@
       "title": "Continuous integration (MG-570)",
       "status": "no-go",
       "features": 1,
-      "passed": 0,
-      "pending": [
-        "MG-570"
-      ],
+      "passed": 1,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [
