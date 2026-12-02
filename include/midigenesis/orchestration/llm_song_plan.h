@@ -1,0 +1,196 @@
+#pragma once
+// LLM planning in song sessions (MG-593, Round 4). Contract: specs/593-mg-593-llm-planning-in-song-sessions/contracts/llm-song-plan.md.
+// The song-session planner asks the connected model for the MGL plan of a song session and starts tasks only from the
+// plan the person approved:
+// - begin() records a write-ahead `plan.llm.request` event (attempt, turn, SHA-256 of the exact request, brief hash,
+//   provider label) in one store transaction and only then returns the request; the caller sends it through the
+//   provider it was given (the studio's MG-482 chain: validation, audit, privacy, budget, consent). The planner never
+//   constructs a provider and never sends anything itself except in run(), which calls the provider it is handed.
+// - receive() checks the reply: the MGL text (first fenced block or from the `MGL` header line, at most 64 KiB) must
+//   load and validate (mgl::checkPlan) and the derived MG-452 PlanDraft must pass validatePlanDraft. The model supplies
+//   the title, tempo, metre, sections and (when the person left it empty) the key; the person's prompt, genre, mood,
+//   target duration, instruments, constraints and enabled task kinds are kept. An invalid first reply gets exactly one
+//   repair turn (a second recorded request naming the reason codes); provider failures, refusals and truncation are
+//   never repaired or resent. The outcome is stored as one `plan.llm.result` event (proposed with the MGL and draft as
+//   blobs and the provenance, refused with bounded reasons, or provider_failed) before it is returned for display.
+// - planOffline() is the only offline path: the built-in MG-203 lead composer plan, accepted only with a fallback
+//   announcement that was shown to the person (the MG-590 notice or the MG-592 flow), recorded as offline_fallback.
+// - adoptAndStart() is the person's approval: the reviewed draft is saved through PlanEditor (person), the MG-359
+//   session is started from it, a `plan.llm.adopted` event links proposal, plan, revision and session (edited flag),
+//   guided sessions get the person's MG-367 plan approval and their tasks without prerequisites move queued -> ready
+//   (system, "prerequisites met"). Nothing is dispatched.
+// - history() folds the events: a request without a result is uncertain and is never resent automatically.
+// Raw replies are never stored (only hashes, the validated MGL and checker reasons). Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kLlmPlanEventSchema = "mg.plan.llm/1";
+inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
+inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
+inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
+inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
+inline constexpr std::size_t kMaxLlmPlanReasons = 20;
+inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
+inline constexpr int kMaxLlmPlanRepairTurns = 1;
+inline constexpr int kDefaultLlmPlanMaxTokens = 4096;
+inline constexpr const char* kPlanSourceModel = "model";
+inline constexpr const char* kPlanSourceOffline = "offline_fallback";
+
+// Who answers: labels only (no URL, credential or key).
+struct PlanProviderLabel {
+    std::string provider;      // e.g. the chain name
+    std::string providerKind;  // ai::providerKindName
+    std::string model;         // "" = provider default
+    bool mock = false;
+};
+PlanProviderLabel labelOf(const ai::ModelProvider& p, std::string model = {});
+
+struct PlanReason {
+    std::string code;     // plan.llm.* | mgl.* | plan.*
+    std::string where;    // "line:col", plan field, or ""
+    std::string message;  // checker text, sanitized, <= 300 bytes
+    bool operator==(const PlanReason&) const = default;
+};
+
+// The MG-590 seam: the presentation sets `shown` only after the person saw the notice naming `reason`.
+struct FallbackAnnouncement {
+    std::string reason;
+    bool shown = false;
+};
+
+enum class LlmPlanStatus { Proposed, NeedsRepair, Refused, ProviderFailed, OfflineFallback, Uncertain };
+std::string_view llmPlanStatusName(LlmPlanStatus s);  // proposed | needs_repair | refused | provider_failed | offline_fallback | uncertain
+
+// ---------------- pure helpers ----------------
+// The request: system = planner role + the MG-163 MGL model reference; one user turn = planBriefText(base) plus the
+// structural rules and, for a repair, the reason codes of the rejected reply.
+ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model = {}, int maxTokens = kDefaultLlmPlanMaxTokens,
+                                     const std::vector<PlanReason>& repairReasons = {});
+std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
+std::optional<std::string> extractMgl(std::string_view reply);
+
+struct LlmPlanCheck {
+    bool ok = false;
+    PlanDraft draft;  // valid when ok
+    std::string mgl;  // extracted MGL text
+    std::vector<PlanReason> reasons;  // empty when ok; bounded
+};
+LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
+
+// ---------------- durable planner ----------------
+struct PlanProvenance {
+    std::string source = kPlanSourceModel;  // model | offline_fallback
+    std::string provider, providerKind, model;
+    bool mock = false;
+    int attempts = 0;     // sends (0 for offline)
+    int repairTurns = 0;  // 0 or 1
+    std::int64_t inputTokens = 0, outputTokens = 0;
+    bool usageReported = false;  // false: unknown, never read as zero
+    std::vector<std::string> requestDigests;
+    std::string replyHash, mglHash, draftHash, briefHash;
+    std::string fallbackReason;
+    // Set by provenanceOf for an adopted plan.
+    std::string attempt, plan, revisionHash;
+    bool edited = false;
+    std::optional<ws::SessionId> session;
+    Json toJson() const;
+};
+
+struct PlanAsk {
+    std::string attempt;  // id of the first request event
+    int turn = 1;         // 2 = repair
+    ai::StructuredRequest request;
+    std::string digest;
+    PlanDraft base;
+    std::string briefHash;
+    PlanProviderLabel who;
+    std::vector<std::string> digests;
+    std::int64_t inputTokens = 0, outputTokens = 0;
+    bool usageReported = true;
+    bool finished = false;
+};
+
+struct LlmPlanOutcome {
+    LlmPlanStatus status = LlmPlanStatus::Refused;
+    std::string attempt;
+    PlanDraft draft;  // proposed / offline_fallback
+    std::string mgl;
+    std::vector<PlanReason> reasons;
+    PlanProvenance provenance;
+    std::string failureKind, failureCode;  // provider_failed
+};
+
+struct PlanStep {
+    LlmPlanStatus status = LlmPlanStatus::Refused;  // NeedsRepair: send ask.request again
+    std::optional<LlmPlanOutcome> outcome;           // set when the attempt finished
+};
+
+struct PlanAttemptView {
+    std::string attempt;
+    LlmPlanStatus status = LlmPlanStatus::Uncertain;
+    int requests = 0;
+    std::vector<PlanReason> reasons;
+    std::optional<PlanDraft> draft;
+    std::string mgl;
+    PlanProvenance provenance;
+    std::string failureKind, failureCode;
+    std::optional<std::string> adoptedPlan;
+    std::optional<ws::SessionId> session;
+    ws::UtcTime at;  // newest event of the attempt
+};
+
+struct PlanAdoption {
+    PlanStart start;
+    PlanProvenance provenance;
+    std::vector<ws::TaskId> readied;  // tasks moved queued -> ready
+};
+
+class SongSessionPlanner {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    // The service (and its store) must outlive the planner.
+    explicit SongSessionPlanner(ws::WorkspaceService& song, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    // Errors: ws.service.read_only, ws.store.*. Nothing is sent here.
+    Result<PlanAsk> begin(const PlanDraft& base, std::string briefHash, const PlanProviderLabel& who, int maxTokens = kDefaultLlmPlanMaxTokens);
+    // Errors: orch.llmplan.state (finished ask), ws.store.*. NeedsRepair updates `ask` (turn 2, new request recorded).
+    Result<PlanStep> receive(PlanAsk& ask, const ai::StructuredResponse& reply);
+    // begin, send, receive (at most two sends). Errors as begin/receive.
+    Result<LlmPlanOutcome> run(ai::ModelProvider& provider, const PlanDraft& base, std::string briefHash, std::string model = {},
+                               int maxTokens = kDefaultLlmPlanMaxTokens);
+    // Errors: orch.llmplan.fallback_not_shown, orch.llmplan.offline (the built-in planner failed), ws.service.read_only,
+    // ws.store.*. Never contacts a provider.
+    Result<LlmPlanOutcome> planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement);
+    // Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_proposed, orch.llmplan.adopted,
+    // orch.llmplan.adopt_record (session started but the link could not be stored; the message names it),
+    // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.*.
+    Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
+                                       const TaskActor& actor);
+    Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
+    Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
+    Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
+
+private:
+    ws::UtcTime now() const;
+    Result<LlmPlanOutcome> storeResult(const std::string& attempt, LlmPlanOutcome out);
+    ws::WorkspaceService* song_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+}  // namespace mg::orch
