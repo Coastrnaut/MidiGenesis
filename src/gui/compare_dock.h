@@ -13,6 +13,7 @@
 #include <QWidget>
 #include <functional>
 
+class QLabel;
 class QPushButton;
 class QTabWidget;
 
@@ -60,7 +61,7 @@ private:
     AbAuditionController* ab_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     QPushButton* decisions_ = nullptr;
-    class QLabel* status_ = nullptr;
+    QLabel* status_ = nullptr;
     QString current_;
 };
 
