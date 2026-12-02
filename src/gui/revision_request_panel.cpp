@@ -63,13 +63,13 @@ RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* 
     tracks_ = new QLineEdit(this);
     tracks_->setObjectName("revisionRequestTracks");
     tracks_->setAccessibleName(tr("Tracks, separated by commas; empty means every track"));
-    form->addRow(tr("&Tracks"), tracks_);
+    form->addRow(tr("Trac&ks"), tracks_);
     route_ = new QComboBox(this);
     route_->setObjectName("revisionRequestRoute");
     route_->setAccessibleName(tr("How to revise"));
     route_->addItem(tr("Typed edit, applied offline now"), int(orch::RevisionRoute::Offline));
     route_->addItem(tr("Request in words to a provider"), int(orch::RevisionRoute::Provider));
-    form->addRow(tr("&How"), route_);
+    form->addRow(tr("H&ow"), route_);
     auto* edit = new QHBoxLayout();
     editKind_ = new QComboBox(this);
     editKind_->setObjectName("revisionRequestEditKind");
@@ -85,7 +85,7 @@ RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* 
     amount_->setValue(2);
     edit->addWidget(editKind_, 1);
     edit->addWidget(amount_);
-    form->addRow(tr("&Edit"), edit);
+    form->addRow(tr("Ed&it"), edit);
     profile_ = new QLineEdit(this);
     profile_->setObjectName("revisionRequestProfile");
     profile_->setAccessibleName(tr("Provider profile for a request in words"));
