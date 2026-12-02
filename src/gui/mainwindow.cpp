@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "command_palette.h"
+#include "panel_help.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
@@ -174,6 +175,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         applyFollowPlayhead(prefs.followPlayhead());
     }
     if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
+    installPanelHelp(*this);  // MG-599: every panel's catalogue help line and guided empty state (all docks exist now)
 }
 
 MainWindow::~MainWindow() {
@@ -321,7 +323,7 @@ void MainWindow::build() {
         d->setObjectName(name);
         // MG-534: each panel sits in a frameless scroll area, so a tall panel (large font or display scale) scrolls
         // inside its dock instead of forcing the window taller than the screen; it never shrinks below its minimum size.
-        auto* scroll = new QScrollArea(d);
+        auto* scroll = new PanelScrollArea(d);  // MG-599: a QScrollArea with a strip for the panel's help line
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setFocusPolicy(Qt::NoFocus);
