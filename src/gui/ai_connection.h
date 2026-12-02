@@ -1,0 +1,173 @@
+#pragma once
+// Round 4 integration (follow-up of MG-586, MG-590 and MG-592): the studio's ONE AI connection, wired for real.
+//
+// StudioAiConnection (one per Studio 2.0 window, objectName "studioAiConnection") owns no provider state of its own: it
+// reads the provider settings that the one-step Claude connect (MG-587) or an accepted local model offer (MG-589) wrote,
+// and turns them into
+//   - the provider route for AI work: the configured Claude or local profile through the MG-482 factory chain with the
+//     MG-171 consent gate, the MG-176 budget from the MG-588 derived parameters and the MG-180 audit (entry points
+//     studio_compose_claude / studio_compose_local), gated by the MG-585 online-offer policy: nothing is contacted
+//     before the person asks for AI work in this session, consent is asked when it is missing, and another provider is
+//     never chosen automatically. The AI song flow (MG-592) and the contextual AI actions (MG-594) use it; every send
+//     reports to the MG-590 connection status through the factory's outcome observer.
+//   - the MG-587 key check (official model list) for the MG-590 Retry and the MG-591 "Test key";
+//   - the "Connect Claude" dialog bound to this window's settings file, credential store and consent store.
+// makeStudioConnectionFlow() is the MG-586 AiConnectionFlow behind "Compose with AI" and "Connect AI...": accept through
+// the online-offer policy first, look for a loopback LM Studio model (MG-589, only after acceptance) and offer it, else
+// open the Claude connect dialog; Connected, Cancelled or Failed is reported exactly once.
+// Test seams (labelled mock by the tests): the models port factory, the local detection runner and its ports.
+#include <QDialog>
+#include <QObject>
+#include <QPointer>
+#include <QString>
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "ai_connection_flow.h"
+#include "ai_connection_wiring.h"
+#include "ai_song_flow.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/online_offer.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/local_detect.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
+
+class QLabel;
+class QPushButton;
+
+namespace mg::gui {
+
+class MainWindow;
+class ConnectClaudeDialog;
+class ContextAiActions;
+
+// The online-offer target of provider settings: the consent provider name (e.g. "claude@api.anthropic.com",
+// "openai-compatible@127.0.0.1:1234"), the kind and whether it is another computer. Offline settings -> Offline kind.
+mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p);
+// The target accepted while looking for a local model (before a model is chosen).
+mg::ai::ProviderTarget localSearchTarget();
+
+class StudioAiConnection : public QObject {
+    Q_OBJECT
+public:
+    using ModelsPortFactory = std::function<std::shared_ptr<mg::ai::ClaudeModelsPort>()>;
+    using ConsentAsk = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
+    struct Route {
+        std::shared_ptr<mg::ai::ModelProvider> provider;  // null: unavailable (reason below)
+        QString unavailable;
+        QString model;    // the configured model id
+        QString profile;  // the consent provider name
+        mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
+        bool mock = false;
+    };
+
+    // settingsFile empty: the per-user settings; store null: Windows Credential Manager; ask empty: the MG-171 dialog.
+    StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, QString settingsFile, std::shared_ptr<qt::CredentialStore> store,
+                       ConsentAsk ask = {});
+    ~StudioAiConnection() override;
+
+    // ---- seams (tests pass labelled mocks; production uses the official API and a real loopback detection) ----
+    void setModelsPortFactory(ModelsPortFactory f) { modelsFactory_ = std::move(f); }
+    void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }
+    void setDetectPorts(std::vector<int> ports) { detectPorts_ = std::move(ports); }
+    const std::vector<int>& detectPorts() const { return detectPorts_; }
+    qt::LocalDetectService::Runner detectRunner() const { return detectRunner_; }
+    std::shared_ptr<qt::CredentialStore> credentialStore() const { return store_; }
+    const QString& settingsFile() const { return settingsFile_; }
+    mg::ai::OnlineOfferPolicy* policy() const { return policy_; }
+    MainWindow* window() const;
+
+    qt::ProviderSettings providerSettings() const;
+    // Detection options for this window (loopback only; the trigger decides whether probing is allowed at all).
+    qt::LocalDetectOptions detectOptions(qt::ProbeTrigger trigger) const;
+    // The person chose "Use local model": provider settings (applyLocalOffer), the MG-588 parameters from the model's
+    // loaded context, and at least local-only networking (loopback). Nothing is sent. Returns the stored settings.
+    Result<qt::ProviderSettings> useLocalOffer(const qt::LocalModelOffer& offer);
+    // The MG-587 dialog bound to this window (settings file, credential store, consent store, MG-588 parameters). The
+    // models port only answers while `contactAllowed()` (the person accepted Claude in this session).
+    ConnectClaudeDialog* createConnectDialog(QWidget* parent);
+    // Claude accepted by the person in this session (set by the flow and by route()); read on worker threads.
+    bool contactAllowedForClaude() const { return claudeAccepted_->load(); }
+    void noteClaudeAccepted() { claudeAccepted_->store(true); }
+
+    // ---- the provider route (GUI thread) ----
+    // The configured provider as a factory chain, after the online-offer and consent checks: the person asked for AI
+    // work, which accepts the configured provider for this session; missing consent is asked; nothing is sent here.
+    Route route(qt::ProviderEntryPoint entry);
+    // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
+    Route peek(qt::ProviderEntryPoint entry);
+    AiSongFlow::Connection songConnection();
+    // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route().
+    Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call);
+    // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
+    void bindContextActions(ContextAiActions* actions);
+
+    // ---- MG-587 key check ----
+    AiConnectionWiring::Checker claudeChecker() const;  // MG-590 Retry (configured model must be listed)
+    qt::KeyTester keyTester() const;                    // MG-591 Test key
+
+    int chainsBuilt() const { return built_; }
+
+public slots:
+    // Provider settings changed (connect, local offer, AI settings page): drop the cached chain, reload the Models
+    // panel and re-bind the consumers.
+    void configurationChanged();
+
+signals:
+    void connectionChanged();
+
+private:
+    std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
+    Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    QPointer<MainWindow> window_;
+    mg::ai::OnlineOfferPolicy* policy_;
+    QString settingsFile_;
+    std::shared_ptr<qt::CredentialStore> store_;
+    ConsentAsk ask_;
+    ModelsPortFactory modelsFactory_;
+    qt::LocalDetectService::Runner detectRunner_;
+    std::vector<int> detectPorts_;
+    std::shared_ptr<std::atomic<bool>> claudeAccepted_;
+    std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
+    QString chainKey_;
+    Route chainRoute_;
+    int built_ = 0;
+    QPointer<ContextAiActions> actions_;
+};
+
+// "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected.
+class LocalModelOfferDialog : public QDialog {
+    Q_OBJECT
+public:
+    enum class Choice { None, UseLocal, Claude };
+    LocalModelOfferDialog(const qt::LocalModelOffer& offer, QWidget* parent = nullptr);
+    Choice choice() const { return choice_; }
+    QPushButton* useButton() const { return use_; }
+    QPushButton* claudeButton() const { return claude_; }
+    QPushButton* cancelButton() const { return cancel_; }
+
+private:
+    Choice choice_ = Choice::None;
+    QLabel* text_ = nullptr;
+    QPushButton* use_ = nullptr;
+    QPushButton* claude_ = nullptr;
+    QPushButton* cancel_ = nullptr;
+};
+
+// The MG-586 connection flow over this window's connection (name "studio").
+std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* connection);
+
+// Installs the connection once per window (child of the window); wires the MG-590 status (Retry checker), the MG-591
+// settings page (key tester, credential store) and, when present, the MG-594 contextual AI actions.
+StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, const QString& settingsFile,
+                                              std::shared_ptr<qt::CredentialStore> store, StudioAiConnection::ConsentAsk ask = {});
+StudioAiConnection* findStudioAiConnection(QObject* window);
+
+}  // namespace mg::gui

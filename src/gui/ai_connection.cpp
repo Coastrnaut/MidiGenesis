@@ -1,0 +1,717 @@
+// Round 4 integration of the AI connection (follow-up of MG-586, MG-590, MG-592). See ai_connection.h.
+#include "ai_connection.h"
+
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QSettings>
+#include <QVBoxLayout>
+#include <algorithm>
+
+#include "accessible_alerts.h"
+#include "accessible_naming.h"
+#include "connect_claude_dialog.h"
+#include "connection_status_indicator.h"
+#include "consentdialog.h"
+#include "context_ai_actions.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/ai/model_parameters.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_parameters.h"
+#include "midigenesis/qt/provider_profiles.h"
+#include "panels.h"
+
+namespace mg::gui {
+
+namespace {
+
+std::unique_ptr<QSettings> openSettings(const QString& file) {
+    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+}
+
+mg::ai::ConsentPolicy consentPolicyOf(const qt::ProviderSettings& ps) {
+    mg::ai::ConsentPolicy p;
+    p.loopback = ps.loopbackConsent;
+    return p;
+}
+
+qt::ProviderEntryPoint entryFor(qt::ProviderChoice c) {
+    return c == qt::ProviderChoice::LocalCompatible ? qt::ProviderEntryPoint::StudioComposeLocal : qt::ProviderEntryPoint::StudioComposeClaude;
+}
+
+QString kindLabel(mg::ai::ProviderKind k) {
+    return k == mg::ai::ProviderKind::LocalCompatible ? QObject::tr("Local model") : QObject::tr("Claude");
+}
+
+// The models port is only asked while the person accepted Claude in this session (MG-585): the dialog's Connect press
+// with the consent statement shown is the consent, and the policy accepted Claude before the dialog opened.
+class PolicyGatedModelsPort final : public mg::ai::ClaudeModelsPort {
+public:
+    PolicyGatedModelsPort(std::shared_ptr<mg::ai::ClaudeModelsPort> inner, std::shared_ptr<std::atomic<bool>> allowed)
+        : inner_(std::move(inner)), allowed_(std::move(allowed)) {}
+    mg::ai::ModelsPageResponse fetchPage(const std::string& key, const std::string& afterId, const std::atomic<bool>& cancel) override {
+        if (!allowed_->load() || !inner_)
+            return {mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "offer.not_accepted", "Claude was not chosen in this session; nothing was sent"), {}};
+        return inner_->fetchPage(key, afterId, cancel);
+    }
+    bool isMock() const override { return inner_ && inner_->isMock(); }
+
+private:
+    std::shared_ptr<mg::ai::ClaudeModelsPort> inner_;
+    std::shared_ptr<std::atomic<bool>> allowed_;
+};
+
+// validate() never touches the commit port; this one refuses anything that would.
+class NoCommit final : public mg::ai::ClaudeConnectCommitPort {
+public:
+    Status storeKey(const std::string&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
+    Status recordConsent(const mg::ai::ListedClaudeModel&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
+    Status applyProfile(const mg::ai::ListedClaudeModel&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
+    void rollback() override {}
+};
+
+mg::ai::ProviderFailure failureFromConnect(const mg::ai::ConnectError& e) {
+    using K = mg::ai::ConnectErrorKind;
+    using F = mg::ai::FailureKind;
+    F kind = F::ServerError;
+    switch (e.kind) {
+        case K::KeyFormat: kind = F::CredentialMissing; break;
+        case K::ConsentMissing: kind = F::ConsentRequired; break;
+        case K::InvalidKey: kind = F::Authentication; break;
+        case K::NoAccess: kind = F::Permission; break;
+        case K::Network: kind = F::Network; break;
+        case K::RateLimited: kind = F::RateLimited; break;
+        case K::Malformed: kind = F::MalformedResponse; break;
+        case K::Cancelled: kind = F::Cancelled; break;
+        case K::NoModels:
+        case K::NoOpus: kind = F::NotFound; break;
+        default: break;
+    }
+    return mg::ai::makeFailure(kind, e.code.empty() ? std::string("connect.failed") : e.code, e.message, e.httpStatus);
+}
+
+// The check failed before or at the provider (no answer about the key itself): the studio continues offline.
+bool unreachable(mg::ai::ConnectErrorKind k) {
+    using K = mg::ai::ConnectErrorKind;
+    return k == K::Network || k == K::RateLimited || k == K::ProviderError || k == K::Malformed || k == K::NoModels;
+}
+
+mg::ai::ValidationOutcome checkKey(const std::shared_ptr<mg::ai::ClaudeModelsPort>& port, const std::string& key) {
+    NoCommit commit;
+    mg::ai::ClaudeConnector c(*port, commit);
+    std::atomic<bool> cancel{false};
+    return c.validate(key, true, cancel);
+}
+
+}  // namespace
+
+mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p) {
+    mg::ai::ProviderTarget t;
+    if (p.provider == qt::ProviderChoice::Offline) {
+        t.name = "offline";
+        t.kind = mg::ai::ProviderKind::Offline;
+        return t;
+    }
+    t.name = qt::consentRequestFor(p).providerName.toStdString();
+    if (p.provider == qt::ProviderChoice::Claude) {
+        t.kind = mg::ai::ProviderKind::Claude;
+        t.remote = true;
+    } else {
+        t.kind = mg::ai::ProviderKind::LocalCompatible;
+        t.remote = !qt::endpointIsLoopback(p.localEndpoint);
+    }
+    return t;
+}
+
+mg::ai::ProviderTarget localSearchTarget() { return {"local model on this computer (127.0.0.1)", mg::ai::ProviderKind::LocalCompatible, false}; }
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, QString settingsFile,
+                                       std::shared_ptr<qt::CredentialStore> store, ConsentAsk ask)
+    : QObject(window),
+      window_(window),
+      policy_(policy),
+      settingsFile_(std::move(settingsFile)),
+      store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
+      ask_(std::move(ask)),
+      claudeAccepted_(std::make_shared<std::atomic<bool>>(false)) {
+    setObjectName(QStringLiteral("studioAiConnection"));
+}
+
+StudioAiConnection::~StudioAiConnection() = default;
+
+MainWindow* StudioAiConnection::window() const { return window_.data(); }
+
+std::shared_ptr<mg::ai::ClaudeModelsPort> StudioAiConnection::modelsPort() const {
+    if (modelsFactory_) return modelsFactory_();
+    return std::make_shared<qt::HttpClaudeModelsPort>();  // the official model list through the guarded transport
+}
+
+qt::ProviderSettings StudioAiConnection::providerSettings() const {
+    auto s = openSettings(settingsFile_);
+    return qt::loadProviderSettings(*s);
+}
+
+qt::LocalDetectOptions StudioAiConnection::detectOptions(qt::ProbeTrigger trigger) const {
+    const qt::ProviderSettings ps = providerSettings();
+    qt::LocalDetectOptions o;
+    o.trigger = trigger;
+    // MG-585 seam, evaluated now on the window's thread: the person accepted AI for a model on this computer.
+    bool accepted = false;
+    if (policy_ && policy_->target()) {
+        const auto& t = *policy_->target();
+        const auto m = policy_->mode();
+        accepted = (m == mg::ai::OfferMode::Accepted || m == mg::ai::OfferMode::Connected) && t.kind == mg::ai::ProviderKind::LocalCompatible && !t.remote;
+    }
+    o.accepted = [accepted] { return accepted; };
+    o.configuredEndpoint = ps.localEndpoint;
+    o.ports = detectPorts_;
+    o.consentPolicy = consentPolicyOf(ps);
+    auto store = store_;
+    o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
+    return o;  // deriver empty: the MG-588 derivation (deriveLocalParameters)
+}
+
+Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalModelOffer& offer) {
+    {
+        auto s = openSettings(settingsFile_);
+        const qt::ProviderSettings ps = qt::applyLocalOffer(qt::loadProviderSettings(*s), offer);
+        qt::saveProviderSettings(*s, ps);
+        qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+        if (net.mode == qt::NetworkMode::Offline) {
+            net.mode = qt::NetworkMode::LocalOnly;  // the person chose a model on this computer: loopback only
+            qt::saveNetworkSettings(*s, net);
+        }
+        s->sync();
+        if (s->status() != QSettings::NoError) return Error{"connect.settings_write", "the local connection could not be saved"};
+    }
+    // MG-588: the parameters come from the model's loaded context and reported tool flag (saved with the metadata).
+    qt::ProviderParameterStore params(settingsFile_);
+    auto derived = params.deriveAndApply(
+        mg::ai::metadataFromLocalModel(offer.model.id.toStdString(), offer.params.contextTokens, offer.model.toolUse, std::nullopt, offer.model.reasoning));
+    if (!derived.ok()) return derived.error();
+    {
+        auto s = openSettings(settingsFile_);
+        const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
+        if (auto profile = qt::profileFromSettings(ps); profile.ok()) {  // MG-483: the nonsecret profile
+            auto reg = qt::loadProviderProfiles(*s);
+            if (reg.add(profile.value()).ok()) qt::saveProviderProfiles(*s, reg);
+        }
+    }
+    configurationChanged();
+    return providerSettings();
+}
+
+ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
+    MainWindow* w = window_.data();
+    auto models = std::make_shared<PolicyGatedModelsPort>(modelsPort(), claudeAccepted_);
+    // The window's consent store (non-owning: the dialog lives inside the window) and this window's settings file.
+    std::shared_ptr<qt::ConsentStore> consent = w ? std::shared_ptr<qt::ConsentStore>(&w->consentStore(), [](qt::ConsentStore*) {})
+                                                  : std::make_shared<qt::ConsentStore>(settingsFile_);
+    auto commit = std::make_shared<qt::StudioConnectCommitPort>(store_, consent, settingsFile_);
+    auto* d = new ConnectClaudeDialog(models, commit, parent);
+    d->setAttribute(Qt::WA_DeleteOnClose);
+    d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
+    connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
+    return d;
+}
+
+StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry) {
+    Route r;
+    r.kind = ps.provider == qt::ProviderChoice::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    r.model = r.kind == mg::ai::ProviderKind::Claude ? ps.claudeModel : ps.localModel;
+    const qt::ConsentRequest req = qt::consentRequestFor(ps);
+    r.profile = req.providerName;
+    MainWindow* w = window_.data();
+    if (!w) {
+        r.unavailable = tr("the studio window is closing");
+        return r;
+    }
+    if (!qt::validateModelId(r.model).ok()) {
+        r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
+        return r;
+    }
+    const QString key = QStringLiteral("%1|%2|%3|%4|%5")
+                            .arg(int(r.kind))
+                            .arg(r.model, r.kind == mg::ai::ProviderKind::Claude ? ps.claudeEndpoint : ps.localEndpoint)
+                            .arg(int(entry))
+                            .arg(ps.limits.maxOutputTokens);
+    if (chain_ && key == chainKey_) return chainRoute_;
+    auto s = openSettings(settingsFile_);
+    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+    qt::ProviderChainOptions o;
+    o.entry = entry;
+    if (r.kind == mg::ai::ProviderKind::Claude) {
+        if (!store_->read(QString::fromLatin1(qt::kClaudeCredentialTarget))) {
+            r.unavailable = tr("no Claude key is stored; connect Claude with your API key");
+            return r;
+        }
+        o.claude = qt::claudeConfigFrom(ps, net, qt::makeCredentialSource(store_, {}), qt::consentCheckFor(w->consentStore(), req));
+        o.consentStore = &w->consentStore();
+        o.consentRequest = req;
+    } else {
+        const bool remote = !qt::endpointIsLoopback(ps.localEndpoint);
+        const bool need = mg::ai::consentRequired(mg::ai::ProviderKind::LocalCompatible, remote, consentPolicyOf(ps));
+        o.local = qt::localConfigFrom(ps, net, need ? qt::consentCheckFor(w->consentStore(), req) : qt::ConsentCheck{},
+                                      qt::makeCompatibleTokenSource(store_, qt::compatibleTokenTarget(ps.localEndpoint)));
+        if (need) {
+            o.consentStore = &w->consentStore();
+            o.consentRequest = req;
+        }
+    }
+    // MG-176 budget from the MG-588 derived parameters (requests and tokens per session). No automatic resend: a request
+    // that left the computer is never sent again by itself (MG-585), so the rate-limit retry is off.
+    mg::ai::BudgetLimits b;
+    if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
+    b.maxRateLimitRetries = 0;
+    o.budget = b;
+    auto chain = w->providerFactory().build(std::move(o));
+    if (!chain.ok()) {
+        r.unavailable = QString::fromStdString(chain.error().message);
+        return r;
+    }
+    ++built_;
+    std::shared_ptr<qt::ProviderChain> c(std::move(chain).take());
+    r.mock = c->isMock();
+    r.provider = c;
+    chain_ = c;
+    chainKey_ = key;
+    chainRoute_ = r;
+    return r;
+}
+
+StudioAiConnection::Route StudioAiConnection::peek(qt::ProviderEntryPoint entry) {
+    const qt::ProviderSettings ps = providerSettings();
+    if (ps.provider == qt::ProviderChoice::Offline) {
+        Route r;
+        r.unavailable = tr("no AI model is connected");
+        return r;
+    }
+    (void)entry;
+    return build(ps, entryFor(ps.provider));
+}
+
+StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry) {
+    Route r;
+    const qt::ProviderSettings ps = providerSettings();
+    if (ps.provider == qt::ProviderChoice::Offline) {
+        r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
+        return r;
+    }
+    MainWindow* w = window_.data();
+    if (!w) {
+        r.unavailable = tr("the studio window is closing");
+        return r;
+    }
+    const mg::ai::ProviderTarget t = targetForSettings(ps);
+    const qt::ConsentRequest req = qt::consentRequestFor(ps);
+    const bool need = mg::ai::consentRequired(t.kind, t.remote, consentPolicyOf(ps));
+    bool consent = !need || w->consentStore().grantFor(req) != qt::ConsentScope::None;
+    if (policy_) {
+        auto d = policy_->mayContact(t, consent);
+        if (!d.allowed && d.code != "offer.consent_missing") {
+            // The person asked for AI work now: that accepts the configured provider for this session (MG-585). Only the
+            // provider the person configured is used; nothing switches by itself.
+            (void)policy_->accept(t);
+            d = policy_->mayContact(t, consent);
+        }
+        if (!d.allowed && d.code == "offer.consent_missing") {
+            const qt::ConsentScope scope = ask_ ? ask_(req) : [&] {
+                ConsentDialog dlg(req, w);
+                dlg.exec();
+                return dlg.chosenScope();
+            }();
+            if (scope == qt::ConsentScope::None) {
+                r.unavailable = tr("network use was not allowed; nothing is sent");
+                return r;
+            }
+            w->consentStore().grant(req, scope);
+            d = policy_->mayContact(t, true);
+        }
+        if (!d.allowed) {
+            r.unavailable = tr("AI use is not allowed right now (%1)").arg(QString::fromStdString(d.code));
+            return r;
+        }
+    }
+    if (t.kind == mg::ai::ProviderKind::Claude) noteClaudeAccepted();
+    (void)entry;
+    return build(ps, entryFor(ps.provider));
+}
+
+AiSongFlow::Connection StudioAiConnection::songConnection() {
+    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
+    AiSongFlow::Connection c{r.provider, r.unavailable, r.model};
+    // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
+    // fixed 4096, so a local reasoning model is not cut off by its reasoning.
+    if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
+    return c;
+}
+
+Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
+    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
+    if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
+    const qt::ProviderSettings ps = providerSettings();
+    orch::ContextProviderReply reply;
+    reply.requests = 0;
+    std::int64_t tokens = 0;
+    bool tokensKnown = true;
+    const int n = std::clamp(call.count, 1, 8);
+    for (int i = 0; i < n; ++i) {
+        mg::ai::StructuredRequest req;
+        req.model = r.model.toStdString();
+        req.system = "You are the MidiGenesis " + call.role + " role. The user message is a MidiGenesis context payload (" + call.action +
+                     " of one region). Reply with exactly one JSON object of schema " + orch::kRoleResultSchemaId +
+                     " that changes only that region; no other text.";
+        req.turns.push_back(mg::ai::ChatTurn{"user", call.payload, {}, {}});
+        req.outputSchema = orch::roleResultSchema();
+        req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
+        const mg::ai::StructuredResponse resp = r.provider->send(req);
+        ++reply.requests;
+        if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
+        else tokensKnown = false;
+        if (!resp.ok) {
+            // The MG-590 status has seen this outcome through the factory observer; the dialog offers the offline engine.
+            const std::string code = resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code;
+            return Error{code, resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
+        }
+        auto j = Json::parse(resp.text);
+        if (!j.ok() || !j.value().isObject()) return Error{"ctx.reply_malformed", "the AI answer was not one role result object"};
+        reply.roleResults.push_back(j.value());
+    }
+    if (tokensKnown) reply.tokens = tokens;
+    return reply;
+}
+
+void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
+    actions_ = actions;
+    if (!actions_) return;
+    const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    if (!r.provider) {
+        actions_->setProviderSeam({}, {}, {}, false);  // unavailable: the offline engine is offered
+        return;
+    }
+    QPointer<StudioAiConnection> self(this);
+    actions_->setProviderSeam(
+        [self](const orch::ContextProviderCall& c) -> Result<orch::ContextProviderReply> {
+            if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
+            return self->contextReply(c);
+        },
+        r.profile, r.model, r.mock);
+}
+
+AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
+    auto store = store_;
+    auto file = settingsFile_;
+    auto factory = modelsFactory_;
+    auto accepted = claudeAccepted_;
+    return [store, file, factory, accepted]() -> AiConnectionWiring::CheckResult {
+        AiConnectionWiring::CheckResult r;
+        if (!accepted->load()) {
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "offer.not_accepted", "Claude was not chosen in this session; nothing was sent");
+            return r;
+        }
+        const auto key = store->read(QString::fromLatin1(qt::kClaudeCredentialTarget));
+        if (!key) {
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, "status.no_key", "no Claude key is stored");
+            return r;
+        }
+        auto s = openSettings(file);
+        const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
+        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        const auto v = checkKey(port, key->toStdString());
+        if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
+            r.failure = failureFromConnect(v.error);
+            return r;
+        }
+        for (const auto& m : v.models)
+            if (QString::fromStdString(m.id) == ps.claudeModel) {
+                r.ok = true;
+                r.model = m.id;
+                return r;
+            }
+        r.failure = mg::ai::makeFailure(mg::ai::FailureKind::NotFound, "status.model_not_listed", "the connected Claude model is not in the key's model list");
+        return r;
+    };
+}
+
+qt::KeyTester StudioAiConnection::keyTester() const {
+    auto factory = modelsFactory_;
+    return [factory](const QString& key) -> qt::KeyTestResult {
+        qt::KeyTestResult r;
+        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        const std::string k = key.toStdString();
+        const auto v = checkKey(port, k);
+        using K = mg::ai::ConnectErrorKind;
+        if (v.ok || v.error.kind == K::NoOpus) {
+            r.ok = true;
+            r.code = QStringLiteral("key.valid");
+            r.message = v.ok ? QObject::tr("The key works with Claude; the newest Opus it can use is %1.").arg(QString::fromStdString(v.selection.model.displayName))
+                             : QObject::tr("The key works with Claude, but it can use no Opus model.");
+            return r;
+        }
+        r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
+                                                                                                                 : QStringLiteral("key.unreachable");
+        r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
+        return r;
+    };
+}
+
+void StudioAiConnection::configurationChanged() {
+    chain_.reset();
+    chainKey_.clear();
+    chainRoute_ = {};
+    if (MainWindow* w = window_.data())
+        if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
+    if (actions_) bindContextActions(actions_);
+    emit connectionChanged();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, QWidget* parent) : QDialog(parent) {
+    setObjectName(QStringLiteral("localModelOfferDialog"));
+    setWindowTitle(tr("Local model found"));
+    setAccessibleName(tr("Local model found"));
+    auto* lay = new QVBoxLayout(this);
+    const QString name = offer.model.displayName.isEmpty() ? offer.model.id : offer.model.displayName;
+    text_ = new QLabel(tr("%1 is running on this computer (context %2 tokens, output limit %3 per request). Use it for AI composing? "
+                          "Your prompts and the musical context stay on this computer.")
+                           .arg(name,
+                                offer.params.contextTokens > 0 ? QString::number(offer.params.contextTokens) : tr("unknown"))
+                           .arg(offer.params.maxOutputTokens),
+                       this);
+    text_->setObjectName(QStringLiteral("localModelOfferText"));
+    text_->setWordWrap(true);
+    lay->addWidget(text_);
+    auto* row = new QHBoxLayout();
+    use_ = new QPushButton(offer.label, this);
+    use_->setObjectName(QStringLiteral("localModelOfferUse"));
+    use_->setAccessibleName(offer.label);
+    claude_ = new QPushButton(tr("Connect &Claude instead"), this);
+    claude_->setObjectName(QStringLiteral("localModelOfferClaude"));
+    claude_->setAccessibleName(tr("Connect Claude instead"));
+    claude_->setAutoDefault(false);
+    cancel_ = new QPushButton(tr("Cancel"), this);
+    cancel_->setObjectName(QStringLiteral("localModelOfferCancel"));
+    cancel_->setAccessibleName(tr("Cancel"));
+    cancel_->setAutoDefault(false);
+    row->addStretch();
+    row->addWidget(cancel_);
+    row->addWidget(claude_);
+    row->addWidget(use_);
+    lay->addLayout(row);
+    use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
+    setTabOrder(use_, claude_);
+    setTabOrder(claude_, cancel_);
+    connect(use_, &QPushButton::clicked, this, [this] {
+        choice_ = Choice::UseLocal;
+        accept();
+    });
+    connect(claude_, &QPushButton::clicked, this, [this] {
+        choice_ = Choice::Claude;
+        accept();
+    });
+    connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
+    exposeLabelTextTree(this);
+    use_->setFocus(Qt::OtherFocusReason);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace {
+
+class StudioConnectionFlow final : public QObject, public AiConnectionFlow {
+public:
+    explicit StudioConnectionFlow(StudioAiConnection* c) : c_(c) {}
+    QString name() const override { return QStringLiteral("studio"); }
+
+    void start(QWidget* parent, mg::ai::OnlineOfferPolicy& policy, std::function<void(const ConnectionOutcome&)> done) override {
+        if (done_ || !c_) {  // one connection at a time; a second start reports Cancelled at once
+            ConnectionOutcome o;
+            o.kind = c_ ? ConnectionOutcome::Kind::Cancelled : ConnectionOutcome::Kind::Failed;
+            o.reason = mg::ai::FallbackReason::NotConfigured;
+            if (done) done(o);
+            return;
+        }
+        done_ = std::move(done);
+        parent_ = parent;
+        policy_ = &policy;
+        attempted_ = false;
+        lastError_ = {};
+        // MG-585 first: the person chose AI; accept a model on this computer before anything is contacted. Probing the
+        // loopback server is only allowed now (MG-589 ai_accepted).
+        (void)policy.accept(localSearchTarget());
+        if (!detector_) {
+            detector_ = new qt::LocalDetectService(this, c_->detectRunner());
+            connect(detector_, &qt::LocalDetectService::finished, this, [this](const qt::LocalDetectResult& r) { onDetected(r); });
+        }
+        if (!detector_->start(c_->detectOptions(qt::ProbeTrigger::AiAccepted)) && !detector_->running() && done_ && !detector_->last())
+            openClaude();
+    }
+
+private:
+    void onDetected(const qt::LocalDetectResult& r) {
+        if (!done_ || !c_) return;
+        if (r.state == qt::DetectState::Found && r.offer) showOffer(*r.offer);
+        else openClaude();
+    }
+
+    void showOffer(const qt::LocalModelOffer& offer) {
+        auto* d = new LocalModelOfferDialog(offer, parent_);
+        d->setAttribute(Qt::WA_DeleteOnClose);
+        connect(d, &QDialog::finished, this, [this, d, offer](int) {
+            switch (d->choice()) {
+                case LocalModelOfferDialog::Choice::UseLocal: useLocal(offer); break;
+                case LocalModelOfferDialog::Choice::Claude: openClaude(); break;
+                case LocalModelOfferDialog::Choice::None: cancelled(); break;
+            }
+        });
+        d->open();
+    }
+
+    void useLocal(const qt::LocalModelOffer& offer) {
+        auto stored = c_->useLocalOffer(offer);
+        if (!stored.ok()) {
+            failed(mg::ai::FallbackReason::ConnectionFailed);
+            return;
+        }
+        const qt::ProviderSettings ps = stored.value();
+        const mg::ai::ProviderTarget t = targetForSettings(ps);
+        (void)policy_->accept(t);  // the person chose this model (still on this computer)
+        mg::ai::ConsentPolicy cp;
+        cp.loopback = ps.loopbackConsent;
+        ConnectionOutcome o;
+        o.kind = ConnectionOutcome::Kind::Connected;
+        o.target = t;
+        o.consentRecorded = !mg::ai::consentRequired(t.kind, t.remote, cp) ||
+                            (c_->window() && c_->window()->consentStore().grantFor(qt::consentRequestFor(ps)) != qt::ConsentScope::None);
+        showConnected(t.kind, ps.localModel);
+        finish(o);
+    }
+
+    void openClaude() {
+        if (!done_ || !c_) return;
+        qt::ProviderSettings claude;
+        claude.provider = qt::ProviderChoice::Claude;
+        const mg::ai::ProviderTarget t = targetForSettings(claude);
+        (void)policy_->accept(t);  // the person chose Claude: its consent is the Connect press in the dialog
+        c_->noteClaudeAccepted();
+        dialog_ = c_->createConnectDialog(parent_);
+        connect(dialog_, &ConnectClaudeDialog::connected, this, [this](const QString& modelId, const QString&) { onClaudeConnected(modelId); });
+        connect(dialog_, &ConnectClaudeDialog::attemptFinished, this, [this](bool ok) {
+            if (ok || !dialog_) return;
+            attempted_ = true;
+            lastError_ = dialog_->lastResult().error;
+            if (unreachable(lastError_.kind)) {
+                // Claude could not be reached: announce and continue offline (the start screen offers it); the key was
+                // not stored. The dialog closes; the same check is never resent automatically.
+                // Close first (without its own Cancelled outcome) so the window behind gets the keyboard back.
+                if (dialog_) {
+                    disconnect(dialog_, &QDialog::finished, this, nullptr);
+                    dialog_->close();
+                }
+                if (parent_) parent_->activateWindow();
+                failed(mg::ai::FallbackReason::ConnectionFailed);
+            }
+        });
+        connect(dialog_, &QDialog::finished, this, [this](int) {
+            if (!done_) return;
+            using K = mg::ai::ConnectErrorKind;
+            const bool refused = attempted_ && (lastError_.kind == K::InvalidKey || lastError_.kind == K::NoAccess || lastError_.kind == K::NoOpus);
+            if (refused) failed(mg::ai::FallbackReason::ProviderRefused);
+            else cancelled();
+        });
+        dialog_->open();
+    }
+
+    void onClaudeConnected(const QString& modelId) {
+        if (!done_) return;
+        const qt::ProviderSettings ps = c_->providerSettings();
+        const mg::ai::ProviderTarget t = targetForSettings(ps);
+        (void)policy_->accept(t);
+        ConnectionOutcome o;
+        o.kind = ConnectionOutcome::Kind::Connected;
+        o.target = t;
+        o.consentRecorded = true;  // recorded by the connect (MG-171 store)
+        o.isMock = dialog_ && dialog_->lastResult().mockTransport;
+        showConnected(t.kind, modelId);
+        if (dialog_) {
+            disconnect(dialog_, &QDialog::finished, this, nullptr);
+            dialog_->accept();
+        }
+        if (parent_) parent_->activateWindow();
+        finish(o);
+    }
+
+    void showConnected(mg::ai::ProviderKind kind, const QString& model) {
+        if (!c_ || !c_->window()) return;
+        if (auto* wiring = c_->window()->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly))
+            if (auto* ind = wiring->indicator()) {
+                ind->onConnectRequested(static_cast<int>(kind), kindLabel(kind), model);
+                ind->onConnected(model);  // the model list (Claude) or the loopback server (local) answered
+            }
+    }
+
+    void cancelled() {
+        ConnectionOutcome o;
+        o.kind = ConnectionOutcome::Kind::Cancelled;
+        finish(o);
+    }
+    void failed(mg::ai::FallbackReason reason) {
+        ConnectionOutcome o;
+        o.kind = ConnectionOutcome::Kind::Failed;
+        o.reason = reason;
+        finish(o);
+    }
+    void finish(const ConnectionOutcome& o) {
+        if (!done_) return;
+        auto d = std::move(done_);
+        done_ = nullptr;
+        d(o);  // exactly once
+    }
+
+    QPointer<StudioAiConnection> c_;
+    std::function<void(const ConnectionOutcome&)> done_;
+    QPointer<QWidget> parent_;
+    mg::ai::OnlineOfferPolicy* policy_ = nullptr;
+    qt::LocalDetectService* detector_ = nullptr;
+    QPointer<ConnectClaudeDialog> dialog_;
+    bool attempted_ = false;
+    mg::ai::ConnectError lastError_;
+};
+
+}  // namespace
+
+std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* connection) {
+    if (!connection) return makeUnavailableConnectionFlow();
+    return std::make_unique<StudioConnectionFlow>(connection);
+}
+
+StudioAiConnection* findStudioAiConnection(QObject* window) {
+    return window ? window->findChild<StudioAiConnection*>(QStringLiteral("studioAiConnection"), Qt::FindDirectChildrenOnly) : nullptr;
+}
+
+StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, const QString& settingsFile,
+                                              std::shared_ptr<qt::CredentialStore> store, StudioAiConnection::ConsentAsk ask) {
+    if (!window) return nullptr;
+    if (auto* existing = findStudioAiConnection(window)) return existing;
+    auto* c = new StudioAiConnection(window, policy, settingsFile, std::move(store), std::move(ask));
+    // MG-590 Retry for Claude and MG-591 Test key / Detect run the MG-587 key check and the MG-589 detection.
+    if (AiConnectionWiring* wiring = installAiConnectionStatus(window, settingsFile)) {
+        wiring->setClaudeChecker(c->claudeChecker());
+        wiring->setKeyTester(c->keyTester());
+        wiring->setCredentialStore(c->credentialStore());
+        QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
+    }
+    // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
+    if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
+    return c;
+}
+
+}  // namespace mg::gui

@@ -252,19 +252,19 @@ void TestProviderParameters::localModelUsesSameDerivation() {
     QSettings s(file, QSettings::IniFormat);
     const auto p = loadProviderSettings(s);
     QCOMPARE(p.local.contextTokens, 65536);
-    QCOMPARE(p.local.timeoutSeconds, 300);
+    QCOMPARE(p.local.timeoutSeconds, 469);  // owner follow-up 2026-12-02: 60 s + output / 40 tokens per second
     QVERIFY(p.local.supportsTools && p.local.supportsStructuredOutput);
-    QCOMPARE(p.limits.maxOutputTokens, 4096);
+    QCOMPARE(p.limits.maxOutputTokens, 16384);  // min(max(context/4, 8192), 32768)
     QCOMPARE(p.limits.maxRequestsPerSession, 0);
     QVERIFY(p.claudeEffort.isEmpty());
     QVERIFY(validateLocalModelSettings(p.local, p.limits.maxOutputTokens).ok());
     const auto lc = localConfigFrom(p, {}, {});
     QCOMPARE(lc.contextTokens, 65536);
-    QCOMPARE(lc.maxTokens, 4096);
+    QCOMPARE(lc.maxTokens, 16384);
     // A Claude derivation while local is selected leaves the shared limits alone.
     QVERIFY(store.deriveAndApply(metadataFromListedModel(listed(kOpus))).ok());
     QSettings s2(file, QSettings::IniFormat);
-    QCOMPARE(loadProviderSettings(s2).limits.maxOutputTokens, 4096);
+    QCOMPARE(loadProviderSettings(s2).limits.maxOutputTokens, 16384);
     QCOMPARE(loadProviderSettings(s2).claudeEffort, QString("medium"));
 }
 

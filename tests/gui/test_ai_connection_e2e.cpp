@@ -1,0 +1,586 @@
+// Round 4 integration (follow-up of MG-586, MG-590, MG-592): the real wiring end to end in an offscreen Studio 2.0 window
+// over a real song workspace folder. Every provider here is a MOCK, labelled as such, and never a real model:
+//   - the Claude model list is a scripted MOCK models port; the Claude adapter is replaced by a scripted MOCK provider at
+//     the MG-482 factory seam (the chain layers around it are the real ones: validation, audit, privacy, budget, consent);
+//   - "LM Studio" is a MOCK loopback HTTP server on a random port (never 1234: the owner's LM Studio is not contacted).
+// Journeys:
+//   1. Claude: start screen -> Compose with AI -> (local probe of a MOCK port that has no model) -> Connect Claude dialog
+//      -> paste a fake key -> MOCK models list -> Connected (newest MOCK Opus; key in the test credential store, consent
+//      recorded, MG-588 parameters) -> the AI song flow asks for the plan through the connection chain -> plan shown ->
+//      approve -> generation; the MG-594 contextual route uses the same chain; MG-590 Retry and MG-591 Test key run
+//      the MG-587 key check.
+//   2. Fallback: the MOCK models list fails -> announced on the start screen -> Continue offline.
+//   3. Local: the MOCK loopback LM Studio reports a loaded model with context 66048 -> "Use local model" -> MG-588
+//      derived parameters -> the plan request goes to that loopback server only.
+//   4. Nothing is contacted before acceptance (no probe, no model list, no chain).
+#include <QDockWidget>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QPointer>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSettings>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QToolButton>
+#include <QtTest>
+#include <atomic>
+#include <deque>
+#include <map>
+#include <memory>
+#include <mutex>
+
+#include "../support/mock_http_server.h"
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "ai_settings_page.h"
+#include "ai_song_flow.h"
+#include "brief_panel.h"
+#include "composer_session.h"
+#include "connect_claude_dialog.h"
+#include "connection_status_indicator.h"
+#include "context_ai_actions.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/model_parameters.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_parameters.h"
+#include "midigenesis/qt/providersettings.h"
+#include "start_screen.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+
+namespace {
+
+const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-integration-key-0000000000");
+
+class MemoryStore : public qt::CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+MainWindow::Options opts(QTemporaryDir& d, const QString& folder, std::shared_ptr<qt::CredentialStore> store) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath(folder);
+    o.credentialStore = std::move(store);
+    return o;
+}
+
+// ---- MOCK Claude model list ----
+QByteArray page(const QList<QByteArray>& models) {
+    QByteArray s = "{\"data\":[";
+    for (int i = 0; i < models.size(); ++i) s += (i ? "," : "") + models[i];
+    return s + "],\"has_more\":false,\"last_id\":null}";
+}
+QByteArray model(const char* id, const char* name, const char* created, const char* line) {
+    return QByteArray("{\"id\":\"") + id + "\",\"display_name\":\"" + name + "\",\"created_at\":\"" + created + "\",\"line\":\"" + line +
+           "\",\"lifecycle\":\"active\",\"max_input_tokens\":200000,\"max_tokens\":64000}";
+}
+struct MockModels : ai::ClaudeModelsPort {  // scripted MOCK: never a real connection
+    std::mutex m;
+    std::deque<ai::ModelsPageResponse> script;
+    std::atomic<int> calls{0};
+    ai::ModelsPageResponse fetchPage(const std::string&, const std::string&, const std::atomic<bool>&) override {
+        ++calls;
+        std::lock_guard<std::mutex> lock(m);
+        if (script.empty()) return {ai::makeFailure(ai::FailureKind::Network, "mock.empty", "no scripted reply (mock)"), {}};
+        auto r = script.front();
+        script.pop_front();
+        return r;
+    }
+    bool isMock() const override { return true; }
+};
+ai::ModelsPageResponse okPage(const QByteArray& b) { return {ai::ProviderFailure{}, b.toStdString()}; }
+QByteArray claudeList() {
+    return page({model("claude-sonnet-mock-9", "Claude Sonnet Mock 9", "2026-11-01T00:00:00Z", "sonnet"),
+                 model("claude-opus-mock-8", "Claude Opus Mock 8", "2026-11-20T00:00:00Z", "opus"),
+                 model("claude-opus-mock-7", "Claude Opus Mock 7", "2026-06-01T00:00:00Z", "opus")});
+}
+
+// ---- MOCK Claude adapter behind the real factory chain ----
+class Forwarder : public ai::ModelProvider {  // forwards to the shared scripted MOCK so the test can count calls
+public:
+    explicit Forwarder(std::shared_ptr<ai::ModelProvider> p) : p_(std::move(p)) {}
+    std::string name() const override { return p_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
+    void cancel() override { p_->cancel(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> p_;
+};
+class RecordingMock : public ai::ModelProvider {  // scripted MOCK: the plan, then a refusal for anything else
+public:
+    explicit RecordingMock(std::string firstText) : first_(std::move(firstText)) {}
+    std::string name() const override { return "scripted-claude-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        std::lock_guard<std::mutex> lock(m_);
+        ++calls_;
+        requests_.push_back(r);
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = ai::ProviderKind::Claude;
+        out.isMock = true;
+        out.model = r.model;
+        if (calls_ == 1) {
+            out.ok = true;
+            out.text = first_;
+            out.stopReason = ai::StopReason::EndTurn;
+            out.usage.inputTokens = 700;
+            out.usage.outputTokens = 120;
+            out.usage.reported = true;
+        } else {
+            out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.unscripted", "no scripted reply (mock)");
+        }
+        return out;
+    }
+    int calls() const {
+        std::lock_guard<std::mutex> lock(m_);
+        return calls_;
+    }
+    std::vector<ai::StructuredRequest> requests() const {
+        std::lock_guard<std::mutex> lock(m_);
+        return requests_;
+    }
+
+private:
+    mutable std::mutex m_;
+    std::string first_;
+    int calls_ = 0;
+    std::vector<ai::StructuredRequest> requests_;
+};
+
+std::string exampleMgl() {
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") return e.text;
+    return {};
+}
+
+// ---- MOCK loopback LM Studio ----
+const QByteArray kLoadedV1 = R"({"models":[
+ {"type":"llm","publisher":"test","key":"test/mock-local-27b","display_name":"Mock Local 27B",
+  "loaded_instances":[{"id":"test/mock-local-27b","config":{"context_length":66048,"parallel":1}}],"max_context_length":262144,
+  "format":"gguf","capabilities":{"vision":false,"trained_for_tool_use":true}}
+]})";
+QByteArray chatCompletion(const std::string& text) {
+    QJsonObject msg{{"role", "assistant"}, {"content", QString::fromStdString(text)}};
+    QJsonObject choice{{"index", 0}, {"message", msg}, {"finish_reason", "stop"}};
+    QJsonObject usage{{"prompt_tokens", 600}, {"completion_tokens", 100}, {"total_tokens", 700}};
+    QJsonObject o{{"id", "chatcmpl-mock"}, {"object", "chat.completion"}, {"model", "test/mock-local-27b"}, {"choices", QJsonArray{choice}},
+                  {"usage", usage}};
+    return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+MockHttpServer::Reply reply(int status, const QByteArray& body) {
+    MockHttpServer::Reply r;
+    r.status = status;
+    r.reason = status == 200 ? "OK" : "Not Found";
+    r.body = body;
+    return r;
+}
+int port(const MockHttpServer& s) { return static_cast<int>(s.server.serverPort()); }
+QByteArray requestLine(const QByteArray& raw) { return raw.left(raw.indexOf("\r\n")); }
+
+QTabWidget* composerTabs(MainWindow& w) { return w.findChild<QDockWidget*>("dockComposer")->findChild<QTabWidget*>("composerTabs"); }
+QWidget* tab(MainWindow& w, const char* id) {
+    auto* tabs = composerTabs(w);
+    for (int i = 0; i < tabs->count(); ++i)
+        if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) return tabs->widget(i);
+    return nullptr;
+}
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+qt::ProviderSettings storedSettings(QTemporaryDir& d) {
+    QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+    return qt::loadProviderSettings(s);
+}
+qt::NetworkSettings storedNetwork(QTemporaryDir& d) {
+    QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+    return qt::loadNetworkSettings(s);
+}
+template <class T>
+T* waitForChild(QObject* root) {
+    T* found = nullptr;
+    for (int i = 0; i < 300 && !found; ++i) {
+        for (auto* c : root->findChildren<T*>())
+            if (c->isVisible()) found = c;
+        if (!found) QTest::qWait(20);
+    }
+    return found;
+}
+
+}  // namespace
+
+class TestAiConnectionE2e : public QObject {
+    Q_OBJECT
+private slots:
+    void installedInStudioShell();
+    void nothingContactedBeforeAcceptance();
+    void claudeJourney();
+    void claudeFailureFallsBackOffline();
+    void localJourney();
+};
+
+void TestAiConnectionE2e::installedInStudioShell() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MainWindow w(opts(d, "install.mgworkspace", store));
+    StudioShell* shell = w.studioShell();
+    QVERIFY(shell);
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY2(conn, "the Round 4 connection is installed in the Studio 2.0 shell");
+    QCOMPARE(shell->connectionFlow()->name(), QString("studio"));
+    QCOMPARE(conn->policy(), &shell->onlineOffer());
+    QCOMPARE(conn->credentialStore().get(), static_cast<qt::CredentialStore*>(store.get()));
+    // Menu / palette access: QActions with catalogue ids.
+    auto* compose = w.findChild<QAction*>("actionComposeWithAi");
+    auto* connect = w.findChild<QAction*>("actionConnectAi");
+    QVERIFY(compose && connect);
+    QVERIFY(!compose->text().isEmpty() && !connect->text().isEmpty());
+    QVERIFY(!compose->statusTip().isEmpty() && !connect->statusTip().isEmpty());
+    QVERIFY(w.findChild<ContextAiActions*>("contextAiActions"));
+}
+
+void TestAiConnectionE2e::nothingContactedBeforeAcceptance() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer lm;  // MOCK loopback server: must see no connection before acceptance
+    lm.body = kLoadedV1;
+    auto models = std::make_shared<MockModels>();
+    int chains = 0;
+    MainWindow w(opts(d, "probe.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setDetectPorts({port(lm)});
+    conn->setModelsPortFactory([models] { return models; });
+    w.providerFactory().setObserver([&chains](const qt::ChainRecord&) { ++chains; });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+    QVERIFY(s);
+    settle();
+    QTest::qWait(200);
+    // The policy refuses, a plain-launch probe is refused, and the AI flow's route refuses nothing silently: nothing ran.
+    QCOMPARE(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Offered);
+    QVERIFY(!qt::probeAllowed(conn->detectOptions(qt::ProbeTrigger::PlainLaunch).trigger, conn->detectOptions(qt::ProbeTrigger::AiAccepted).accepted));
+    QVERIFY(!conn->detectOptions(qt::ProbeTrigger::AiAccepted).accepted());
+    QVERIFY(!conn->contactAllowedForClaude());
+    auto peek = conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    QVERIFY(!peek.provider);  // nothing configured yet
+    QCOMPARE(lm.connections, 0);
+    QCOMPARE(models->calls.load(), 0);
+    QCOMPARE(chains, 0);
+    // The MG-587 key check refuses before acceptance (Retry and Test key are only reachable afterwards anyway).
+    auto check = conn->claudeChecker()();
+    QVERIFY(!check.ok);
+    QCOMPARE(models->calls.load(), 0);
+    qInfo("before acceptance: 0 loopback connections, 0 model-list requests, 0 chains built");
+}
+
+void TestAiConnectionE2e::claudeJourney() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;  // MOCK loopback port without any model server behind it (404 everywhere)
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {okPage(claudeList()), okPage(claudeList()), okPage(claudeList())};  // connect, Retry, Test key
+    const std::string mgl = exampleMgl();
+    QVERIFY(!mgl.empty());
+    auto adapter = std::make_shared<RecordingMock>(mgl);
+
+    // Declared before the window: the factory observers below write into them until the window is gone.
+    std::vector<qt::ChainRecord> records;
+    std::vector<qt::AdapterSpec> specs;
+    std::mutex recMutex;
+    auto w = std::make_unique<MainWindow>(opts(d, "claude.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(w.get());
+    QVERIFY(conn);
+    conn->setDetectPorts({port(noLocal)});
+    conn->setModelsPortFactory([models] { return models; });
+    w->providerFactory().setObserver([&](const qt::ChainRecord& r) {
+        std::lock_guard<std::mutex> lock(recMutex);
+        records.push_back(r);
+    });
+    w->providerFactory().setAdapterBuilder([&, adapter](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
+        {
+            std::lock_guard<std::mutex> lock(recMutex);
+            specs.push_back(s);
+        }
+        return std::make_unique<Forwarder>(adapter);
+    });
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    QVERIFY(svc);
+
+    // Start screen -> Compose with AI: the policy accepts first; the loopback probe of the MOCK port finds no model, so
+    // the Connect Claude dialog opens. Nothing goes to Claude before Connect.
+    StartScreenDialog* s = w->studioShell()->openStartScreen();
+    QVERIFY(s);
+    s->composeAiButton()->click();
+    auto* dlg = waitForChild<ConnectClaudeDialog>(w.get());
+    QVERIFY2(dlg, "Connect Claude opens after the local probe found nothing");
+    QVERIFY(noLocal.connections >= 1);  // probed only after acceptance
+    for (const auto& raw : noLocal.requests) QVERIFY(requestLine(raw).startsWith("GET "));
+    QCOMPARE(models->calls.load(), 0);
+    QCOMPARE(w->studioShell()->onlineOffer().target()->kind, ai::ProviderKind::Claude);
+    QVERIFY(conn->contactAllowedForClaude());
+
+    // Paste the fake key and Connect: MOCK models list -> newest MOCK Opus.
+    dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    dlg->startConnect();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(models->calls.load(), 1);
+    QCOMPARE(w->studioShell()->onlineOffer().mode(), ai::OfferMode::Connected);
+    auto ps = storedSettings(d);
+    QCOMPARE(int(ps.provider), int(qt::ProviderChoice::Claude));
+    QCOMPARE(ps.claudeModel, QString("claude-opus-mock-8"));
+    QVERIFY(store->items.size() == 1 && store->items.begin()->second == kFakeKey);  // the test store, never settings
+    {
+        QFile f(d.filePath("settings.ini"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QVERIFY(!f.readAll().contains("fake-integration-key"));
+    }
+    QVERIFY(w->consentStore().grantFor(qt::consentRequestFor(ps)) != qt::ConsentScope::None);
+    QVERIFY(qt::ProviderParameterStore(d.filePath("settings.ini")).current(ai::ProviderKind::Claude).has_value());  // MG-588
+    QCOMPARE(ps.limits.maxOutputTokens, ai::kClaudeDefaultRequestOutputTokens);
+    // The connected state is shown and the AI composer is open (MG-592 entry point).
+    auto* status = w->findChild<ConnectionStatusIndicator*>();
+    QVERIFY(status);
+    QTRY_VERIFY(status->text().contains("claude-opus-mock-8"));
+    QVERIFY(w->findChild<QDockWidget*>("dockComposer")->isVisible());
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    QVERIFY(flow);
+
+    // The AI song flow asks for the plan through the connection chain.
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+    QVERIFY(briefTab);
+    composer::SongBrief brief;
+    brief.prompt = "A bright pop song with a clear chorus.";
+    brief.tempo = 110;
+    briefTab->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(panel);
+    QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(adapter->calls(), 1);
+    QCOMPARE(QString::fromStdString(adapter->requests().front().model), QString("claude-opus-mock-8"));
+    QCOMPARE(adapter->requests().front().maxTokens, ai::kClaudeDefaultRequestOutputTokens);  // the derived Claude limit
+    {
+        std::lock_guard<std::mutex> lock(recMutex);
+        QVERIFY(!records.empty());
+        const auto& r = records.back();
+        QCOMPARE(int(r.entry), int(qt::ProviderEntryPoint::StudioComposeClaude));
+        QCOMPARE(int(r.kind), int(ai::ProviderKind::Claude));
+        QVERIFY(r.mockAdapter);
+        const auto has = [&r](const char* l) { return std::find(r.layers.begin(), r.layers.end(), l) != r.layers.end(); };
+        QVERIFY2(has("consent_gate") && has("budget") && has("audit") && has("privacy"),
+                 qPrintable(QString::fromStdString([&] { std::string t; for (auto& x : r.layers) t += x + " "; return t; }())));
+        QCOMPARE(QString::fromStdString(r.consentSource), QString("gate"));
+        QVERIFY(!specs.empty() && specs.back().kind == ai::ProviderKind::Claude && specs.back().claude);
+    }
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QVERIFY(flow->proposal().has_value());
+    QCOMPARE(QString::fromStdString(flow->proposal()->provenance.source), QString::fromStdString(orch::kPlanSourceModel));
+    QVERIFY(flow->proposal()->provenance.mock);  // the MOCK is said, never reported as a real model
+
+    // Approve -> generation through the roles (the roles use the same chain; the MOCK refuses further requests).
+    const std::string mainBefore = svc->snapshot("main").value().token.str();
+    QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+    QCOMPARE(flow->step(), composer::AiFlowStep::Generate);
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(flow->step(), composer::AiFlowStep::Approve);
+    QCOMPARE(svc->snapshot("main").value().token.str(), mainBefore);  // nothing applied without the person
+
+    // MG-594: the contextual AI actions route through the same connection (bound, labelled mock).
+    auto* acts = w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(acts && acts->providerAvailable());
+    const int before = adapter->calls();
+    orch::ContextProviderCall call;
+    call.action = "revise";
+    call.role = "melody";
+    call.payload = R"({"schema":"test"})";
+    call.count = 1;
+    auto rep = conn->contextReply(call);
+    QCOMPARE(adapter->calls(), before + 1);  // one request through the chain (the MOCK refuses it)
+    QVERIFY(!rep.ok());
+
+    // MG-590 Retry and MG-591 Test key run the MG-587 key check (MOCK models list), never a resend.
+    auto checked = conn->claudeChecker()();
+    QVERIFY2(checked.ok, checked.failure.message.c_str());
+    QCOMPARE(QString::fromStdString(checked.model), QString("claude-opus-mock-8"));
+    const auto tested = conn->keyTester()(kFakeKey);
+    QVERIFY2(tested.ok, qPrintable(tested.message));
+    QCOMPARE(tested.code, QString("key.valid"));
+    QCOMPARE(models->calls.load(), 3);
+    QCOMPARE(adapter->calls(), before + 1);
+    qInfo("claude journey (MOCK models list, MOCK adapter behind the real chain): connected newest mock Opus, plan through %s, approved, "
+          "generated; network requests to Claude: 0",
+          qt::entryPointName(qt::ProviderEntryPoint::StudioComposeClaude).c_str());
+    // Reopen: nothing is contacted automatically.
+    w.reset();
+    auto w2 = std::make_unique<MainWindow>(opts(d, "claude.mgworkspace", store));
+    StudioAiConnection* conn2 = findStudioAiConnection(w2.get());
+    QVERIFY(conn2);
+    QVERIFY(!conn2->contactAllowedForClaude());
+    QCOMPARE(w2->studioShell()->onlineOffer().mode(), ai::OfferMode::Offered);
+    QCOMPARE(models->calls.load(), 3);
+}
+
+void TestAiConnectionE2e::claudeFailureFallsBackOffline() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {{ai::makeFailure(ai::FailureKind::Network, "provider.network", "connection refused (mock)"), {}}};
+    MainWindow w(opts(d, "fallback.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setDetectPorts({port(noLocal)});
+    conn->setModelsPortFactory([models] { return models; });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+    s->composeAiButton()->click();
+    QPointer<ConnectClaudeDialog> dlg = waitForChild<ConnectClaudeDialog>(&w);
+    QVERIFY(dlg);
+    dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    dlg->startConnect();
+    // Announced on the start screen (one fallback announcement), the dialog closes, Compose offline is focused.
+    QTRY_VERIFY_WITH_TIMEOUT(s->announcementLabel()->isVisible(), 10000);
+    QVERIFY(s->isVisible());
+    QTRY_VERIFY(!dlg || !dlg->isVisible());  // closed (deleted on close)
+    QCOMPARE(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Fallback);
+    const auto& a = w.studioShell()->onlineOffer().announcements();
+    QCOMPARE(a.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(a.back().reasonId), QString("connection_failed"));
+    QVERIFY2(s->announcementLabel()->text().contains("offline", Qt::CaseInsensitive), qPrintable(s->announcementLabel()->text()));
+    QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(s->composeOfflineButton()));
+    QVERIFY(store->items.empty());  // nothing stored after a failed check
+    QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::Offline));
+    // Continue offline.
+    s->composeOfflineButton()->click();
+    QTRY_VERIFY(!s->isVisible());
+    QCOMPARE(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Offline);
+    QCOMPARE(models->calls.load(), 1);  // never resent
+}
+
+void TestAiConnectionE2e::localJourney() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    const std::string mgl = exampleMgl();
+    MockHttpServer lm;  // MOCK loopback "LM Studio" on a random port
+    lm.script = {reply(200, kLoadedV1), reply(200, chatCompletion(mgl))};
+    lm.body = chatCompletion("not a plan (mock)");  // anything after the plan
+    MockHttpServer other;  // a second MOCK loopback server that must never be contacted
+    auto models = std::make_shared<MockModels>();
+    std::vector<qt::ChainRecord> records;  // before the window (see claudeJourney)
+    std::mutex recMutex;
+    MainWindow w(opts(d, "local.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setDetectPorts({port(lm)});
+    conn->setModelsPortFactory([models] { return models; });
+    w.providerFactory().setObserver([&](const qt::ChainRecord& r) {
+        std::lock_guard<std::mutex> lock(recMutex);
+        records.push_back(r);
+    });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+    s->composeAiButton()->click();
+    auto* offer = waitForChild<LocalModelOfferDialog>(&w);
+    QVERIFY2(offer, "the detected loopback model is offered");
+    QVERIFY(offer->useButton()->text().contains("Mock Local 27B"));
+    QCOMPARE(lm.requests.size(), 1);
+    QVERIFY(requestLine(lm.requests.value(0)).startsWith("GET /api/v1/models "));
+    offer->useButton()->click();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected);
+    QCOMPARE(w.studioShell()->onlineOffer().target()->kind, ai::ProviderKind::LocalCompatible);
+    QVERIFY(!w.studioShell()->onlineOffer().target()->remote);
+    // MG-588 derived parameters from the loaded context.
+    const auto ps = storedSettings(d);
+    QCOMPARE(int(ps.provider), int(qt::ProviderChoice::LocalCompatible));
+    QCOMPARE(ps.localModel, QString("test/mock-local-27b"));
+    QCOMPARE(ps.localEndpoint, QString("http://127.0.0.1:%1/v1").arg(port(lm)));
+    QCOMPARE(ps.local.contextTokens, 66048);
+    QCOMPARE(ps.limits.maxOutputTokens, 16512);  // owner follow-up 2026-12-02: min(max(context/4, 8192), 32768)
+    QCOMPARE(ps.local.timeoutSeconds, 472);
+    QVERIFY(ps.local.supportsTools);
+    const auto params = qt::ProviderParameterStore(d.filePath("settings.ini")).current(ai::ProviderKind::LocalCompatible);
+    QVERIFY(params.has_value());
+    QCOMPARE(params->contextTokens.value, std::int64_t(66048));
+    QCOMPARE(int(params->contextTokens.source), int(ai::ParameterSource::LocalServer));
+    QVERIFY(storedNetwork(d).mode != qt::NetworkMode::Offline);
+    QVERIFY(store->items.empty());
+
+    // The plan request goes to the loopback server only.
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+    composer::SongBrief brief;
+    brief.prompt = "A slow ambient piece with soft pads.";
+    briefTab->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
+    settle();
+    QVERIFY2(flow->step() == composer::AiFlowStep::Review, qPrintable(flow->statusText()));
+    QCOMPARE(lm.requests.size(), 2);
+    const QByteArray chat = lm.requests.value(1);
+    QVERIFY2(requestLine(chat).startsWith("POST /v1/chat/completions "), chat.left(200).constData());
+    QVERIFY(chat.contains("Host: 127.0.0.1:" + QByteArray::number(port(lm))));
+    QVERIFY(chat.contains("test/mock-local-27b"));
+    QVERIFY(!chat.contains("Authorization"));  // no token configured, nothing else sent
+    QVERIFY2(chat.contains("\"max_tokens\":16512"), chat.right(300).constData());  // the plan request uses the derived limit
+    QCOMPARE(other.connections, 0);
+    QCOMPARE(models->calls.load(), 0);  // Claude never contacted
+    {
+        std::lock_guard<std::mutex> lock(recMutex);
+        QVERIFY(!records.empty());
+        QCOMPARE(int(records.back().entry), int(qt::ProviderEntryPoint::StudioComposeLocal));
+        QCOMPARE(int(records.back().kind), int(ai::ProviderKind::LocalCompatible));
+        QVERIFY(!records.back().mockAdapter);  // the real OpenAI-compatible adapter, talking to the MOCK server
+    }
+    qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
+}
+
+QTEST_MAIN(TestAiConnectionE2e)
+#include "test_ai_connection_e2e.moc"
