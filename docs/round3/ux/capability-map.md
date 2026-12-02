@@ -1235,3 +1235,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiLocalUseDetected` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, after a detection | 1 | MG-591/MG-589: "Use local model <name>"; nothing is sent |
 | `aiLocalSave` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: saves address, model and context length |
 | `aiLocalRemove` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: removes the local connection and its token |
+| `reviewHub` | control | Review page content (MG-600; joins the MG-596 Review page) | Global | Both | Review page; Ctrl+5 opens its History section | 1 | MG-600: seven sections; views are the studio's own panels moved in |
+| `reviewSections` | control | Review hub, left list of sections | Global | Both | Alt+1..Alt+7 or arrow keys | 1 | MG-600: Approvals, Proposals, Compare, Alternatives, Analysis, AI findings, History |
+| `reviewPages` | control | Review hub, section pages | Global | Both | Shown with its section | 1 | MG-600 |
+| `reviewPage_*` | control-family | Review hub, one page per section | Global | Both | Alt+1..Alt+7 | 1 | MG-600 dynamic family: purpose, action bar and views of a section |
+| `reviewActions_*` | control-family | Review hub, action bar of a section | Global | Both | Alt+<section> moves focus here; letter keys run actions | 1 | MG-600 dynamic family |
+| `reviewAction_*` | control-family | Review hub, one button per review action | Global | Both | Alt+<section>, then the letter in brackets | 2 | MG-600 dynamic family: runs the window's own command, shows a view or acts on the approval inbox |
+| `reviewViews_*` | control-family | Review hub, views of a section (tabs) | Global | Both | Alt+<section>, then a view action | 2 | MG-600 dynamic family |
+| `reviewView_*` | control-family | Review hub, container of one hosted view | Global | Both | Alt+<section>, then a view action | 2 | MG-600 dynamic family: the panel itself, moved in (never a copy) |
+| `reviewPlaceholder_*` | control-family | Review hub, shown when a view is elsewhere or not available | Global | Both | Shown in the view's place | 2 | MG-600 dynamic family: says where the view is, in words |
+| `reviewShowHere_*` | control-family | Review hub, Show here button of a placeholder | Global | Both | Tab to it in the view's place | 2 | MG-600 dynamic family: brings the view back with its state |
