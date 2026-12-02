@@ -24,7 +24,12 @@ page shows the panels used there (MG-596): at the professional level Edit adds r
 templates and the AI work overlay. **View > Save layout** keeps the panel arrangement of the current page and level,
 **View > Reset layout** restores its default.
 
-Tested by `test_professional_mode`, `test_workspace_switcher`, `test_studio_pages` and `core.shell_switcher`.
+Every panel of the studio is also in the Panels tab beside Studio (<kbd>Ctrl+Tab</kbd>, or
+**View > Studio or Panels tab**), grouped by task with what it is for and when you need it. Opening a panel there moves it there with everything it
+shows; opening it from its page (or "Show here" in its dock) moves it back. Switching tabs never changes the song, the
+selection or playback.
+
+Tested by `test_professional_mode`, `test_workspace_switcher`, `test_studio_pages`, `test_panels_tab` and `core.shell_switcher`.
 
 ### Panel areas and extra windows
 

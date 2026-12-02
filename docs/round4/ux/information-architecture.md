@@ -2,7 +2,8 @@
 
 Status: design (2026-12-01), partly built. MG-596 (2026-12-02) built the four Studio pages and placed their panels (the
 catalogue's `current` and `reachable_today` fields say where each item is now; `built_features` lists the features that
-made their moves). Anything not marked as built describes the target.
+made their moves). MG-597 (2026-12-02) built the Panels tab (section 2.3) with the owner's move semantics and
+Ctrl+Tab. Anything not marked as built describes the target.
 
 **Owner decisions of 2026-12-02** (they replace section 8's open questions and override this document where it differs):
 1. Opening a panel from the Panels tab moves it there (one place, state kept); it goes back when opened from its page.

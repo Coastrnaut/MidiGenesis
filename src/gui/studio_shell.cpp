@@ -6,6 +6,8 @@
 #include <QPlainTextEdit>
 #include "role_views_host.h"
 #include "studio_pages.h"
+#include "panels_tab.h"
+#include <QTreeWidget>
 #include "region_lock_panel.h"
 #include "arrangement_template_panel.h"
 #include "agent_overlay_panel.h"
@@ -164,8 +166,17 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
         pw->setAccessibleName(tr("%1 page").arg(pgLabel(p)));
         pages_->addWidget(pw);
     }
+    // MG-597: the top-level stack holds the Studio pages and the Panels tab; switching changes the view only.
+    topStack_ = new QStackedWidget(central_);
+    topStack_->setObjectName(QStringLiteral("topLevelStack"));
+    topStack_->setAccessibleName(tr("Studio or Panels"));
+    topStack_->addWidget(pages_);
+    panelsTab_ = new PanelsTab(w_, topStack_);
+    topStack_->addWidget(panelsTab_);
+    topStack_->setCurrentWidget(pages_);
+    connect(panelsTab_, &PanelsTab::showOnPageRequested, this, [this](const QString& dock) { showPanelOnPage(dock); });
     central_->addWidget(header_);
-    central_->addWidget(pages_);
+    central_->addWidget(topStack_);
     central_->setStretchFactor(1, 1);
     w_->setCentralWidget(central_);
     buildShellDocks();  // MG-395
@@ -202,6 +213,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 }
 
 StudioShell::~StudioShell() {
+    if (panelsTab_) panelsTab_->returnAll();  // MG-597: a panel in the Panels tab goes back before the window closes
     // MG-405: auxiliary windows are views of this song; they close with the main window (placement saved).
     const auto wins = auxWins_;
     auxWins_.clear();
@@ -249,6 +261,25 @@ void StudioShell::buildHeader() {
     column->addWidget(rowHost);
     auto* row = new QHBoxLayout(rowHost);
     row->setContentsMargins(6, 4, 6, 0);
+    // MG-597: the top-level tabs Studio | Panels (Ctrl+Tab or one click), left of the page tabs.
+    topTabs_ = new QTabBar(header_);
+    topTabs_->setObjectName(QStringLiteral("studioPanelsTabs"));
+    topTabs_->setAccessibleName(tr("Studio and Panels"));
+    topTabs_->setAccessibleDescription(tr("Ctrl+Tab switches between the Studio pages and the Panels tab"));
+    topTabs_->setExpanding(false);
+    topTabs_->setDrawBase(true);
+    topTabs_->addTab(tr("Studio"));
+    topTabs_->addTab(tr("Panels"));
+    topTabs_->setTabToolTip(0, tr("Studio: the Create, Edit, Arrange and Review pages (Ctrl+Tab switches)"));
+    topTabs_->setTabToolTip(1, tr("Panels: every panel of the studio by task, with what it is for (Ctrl+Tab switches)"));
+    topTabs_->setAccessibleTabName(0, tr("Studio tab"));
+    topTabs_->setAccessibleTabName(1, tr("Panels tab"));
+    connect(topTabs_, &QTabBar::currentChanged, this, [this](int i) {
+        if (syncingTop_ || i < 0) return;
+        (void)showTopTab(i == 1 ? shell::TopTab::Panels : shell::TopTab::Studio, CommandSource::Button);
+    });
+    row->addWidget(topTabs_);
+    row->addSpacing(12);
     tabs_ = new QTabBar(header_);
     // MG-596: the page tabs (stable object name from MG-393): Create, Edit, Arrange, Review.
     tabs_->setObjectName(QStringLiteral("workspaceTabs"));
@@ -474,9 +505,78 @@ QWidget* StudioShell::buildReviewPage() {
 
 shell::StudioPage StudioShell::currentPage() const { return shell::pageForWorkspace(workspace()); }
 
-// MG-597 builds the Panels tab; until then the Studio tab is the only top-level tab.
-bool StudioShell::showTopTab(shell::TopTab t, CommandSource) { return t == shell::TopTab::Studio; }
-void StudioShell::toggleTopTab(CommandSource) {}
+// ---- MG-597 top-level tabs ----
+bool StudioShell::showTopTab(shell::TopTab t, CommandSource source) {
+    if (t == topTab_) return true;
+    (void)w_->presentation()->dispatch(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size())), source);
+    return topTab_ == t;
+}
+
+void StudioShell::toggleTopTab(CommandSource source) {
+    (void)w_->presentation()->dispatch(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size())), source);
+}
+
+void StudioShell::applyTopTab(shell::TopTab t) {
+    if (t == topTab_ || !topStack_) return;
+    if (t == shell::TopTab::Panels) {
+        // The Studio docks step aside (remembered by name) so the Panels tab shows one panel in one place.
+        studioDocks_.clear();
+        for (QDockWidget* d : w_->findChildren<QDockWidget*>())
+            if (!d->isHidden() && !d->objectName().isEmpty()) studioDocks_ << d->objectName();
+        for (const QString& name : studioDocks_)
+            if (auto* d = w_->findChild<QDockWidget*>(name)) d->hide();
+        topTab_ = t;
+        if (tabs_) tabs_->hide();
+        topStack_->setCurrentWidget(panelsTab_);
+        if (panelsTab_ && panelsTab_->tree()) panelsTab_->tree()->setFocus(Qt::ShortcutFocusReason);
+    } else {
+        topTab_ = t;
+        topStack_->setCurrentWidget(pages_);
+        if (tabs_) tabs_->show();
+        for (const QString& name : studioDocks_)
+            if (auto* d = w_->findChild<QDockWidget*>(name)) d->show();
+        studioDocks_.clear();
+        applyLayout();  // a level or page change made meanwhile applies now
+        if (fitTimer_) fitTimer_->start();
+    }
+    syncingTop_ = true;
+    if (topTabs_) topTabs_->setCurrentIndex(t == shell::TopTab::Panels ? 1 : 0);
+    syncingTop_ = false;
+    if (auto* a = w_->findChild<QAction*>(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size()))))
+        a->setChecked(t == shell::TopTab::Panels);
+    if (w_->statusBar())
+        w_->statusBar()->showMessage(t == shell::TopTab::Panels ? tr("Panels tab: every panel by task; Ctrl+Tab goes back to the Studio pages.")
+                                                                : workspaceStatus());
+    emit topTabChanged(static_cast<int>(t));
+}
+
+void StudioShell::panelRequestedFromPage(const QString& dockName) {
+    QString name = dockName;
+    if (const auto r = shell::redirectFor(dockName.toStdString())) name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+    if (panelsTab_) (void)panelsTab_->returnToPage(name);
+}
+
+void StudioShell::showPanelOnPage(const QString& dockName) {
+    if (panelsTab_) (void)panelsTab_->returnToPage(dockName);
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+    // The page that shows the panel at the current level (else at the professional level); the current page if none.
+    const std::string dock = dockName.toStdString();
+    auto listed = [&](Workspace ws, shell::Level l) {
+        const auto d = shell::defaultPanels(ws, l);
+        return std::find(d.begin(), d.end(), dock) != d.end();
+    };
+    if (!listed(workspace(), level())) {
+        bool moved = false;
+        for (shell::Level l : {level(), shell::Level::Professional})
+            for (Workspace ws : shell::kWorkspaces)
+                if (!moved && listed(ws, l)) {
+                    (void)switchTo(ws, CommandSource::Button);
+                    moved = true;
+                }
+    }
+    w_->showPanel(dockName);
+}
 
 QWidget* StudioShell::buildAnalyzePage() {
     auto* page = new QWidget(pages_);
@@ -872,6 +972,7 @@ ArrangementTimelineView* StudioShell::editTimeline() const { return editTimeline
 ContextInspectorPanel* StudioShell::inspector() const { return inspector_.data(); }
 
 void StudioShell::applyLayout(bool force) {
+    if (topTab_ == shell::TopTab::Panels) return;  // MG-597: the Studio docks are put back when the Studio tab returns
     const Workspace ws = workspace();
     const shell::Level lv = level();
     if (!force && appliedWorkspace_ == static_cast<int>(ws) && appliedLevel_ == static_cast<int>(lv)) return;
@@ -919,6 +1020,9 @@ void StudioShell::saveCurrentLayout() {
 }
 
 void StudioShell::resetLayout() {
+    // MG-597: every panel moved to the Panels tab goes back to its dock; the Studio tab comes to the front.
+    if (panelsTab_) panelsTab_->returnAll();
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
     auto s = settings();
     s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
     s->remove(QString::fromStdString(shell::foldSettingKey(workspace(), level())));      // MG-402
@@ -972,6 +1076,11 @@ void StudioShell::registerCommands() {
             return okStatus();
         });
     }
+    // MG-597: Studio | Panels (view state only).
+    (void)disp.add({std::string(shell::kTopTabActionId), "Studio or Panels tab", false, false}, [this](const shell::CommandContext&) {
+        applyTopTab(topTab_ == shell::TopTab::Studio ? shell::TopTab::Panels : shell::TopTab::Studio);
+        return okStatus();
+    });
     // MG-395: presentation level (view state only).
     (void)disp.add({"actionToggleLevel", "Professional level", false, false}, [this](const shell::CommandContext&) {
         auto& m = w_->presentation()->model();
@@ -981,6 +1090,7 @@ void StudioShell::registerCommands() {
     for (Workspace ws : shell::kWorkspaces) {
         (void)disp.add({shell::workspaceActionId(ws), std::string(shell::workspaceLabel(ws)) + " workspace", false, false},
                        [this, ws](const shell::CommandContext&) {
+                           if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);  // MG-597
                            (void)w_->presentation()->model().setWorkspace(ws);  // view state only
                            return okStatus();
                        });
@@ -1020,6 +1130,14 @@ void StudioShell::installMenus() {
                 w_->statusBar()->showMessage(w_->presentation()->lastRefusal());
         });
     }
+    // MG-597: Studio / Panels (owner decision 2026-12-02: Ctrl+Tab, tab-style). Window scope, so it works wherever the
+    // focus is in this window; F6 keeps moving between regions.
+    QAction* topTab = shellAction(view, "actionSwitchStudioPanels", tr("Studio or Panels tab"));
+    topTab->setCheckable(true);
+    topTab->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Tab));
+    topTab->setShortcutContext(Qt::WindowShortcut);
+    topTab->setStatusTip(tr("Switch between the Studio pages and the Panels tab; the song, selection and transport stay as they are"));
+    connect(topTab, &QAction::triggered, this, [this] { toggleTopTab(triggerSource()); });
     // MG-395: level and layout commands.
     view->addSeparator();
     QAction* levelAction = shellAction(view, "actionToggleLevel", tr("Profession&al level"));
@@ -1163,6 +1281,7 @@ bool StudioShell::composeWithAi() {
     if (!aiFlow_) return false;
     auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
     if (!dock) return false;
+    panelRequestedFromPage(dock->objectName());  // MG-597: from the Panels tab, back on its page first
     dock->show();
     dock->raise();
     if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
@@ -1431,7 +1550,8 @@ shell::ViewSession StudioShell::captureViewSession() const {
         v.scrollX = vp.scrollX;
         v.scrollY = vp.scrollY;
     }
-    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) v.inspectorVisible = !insp->isHidden();
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
+        v.inspectorVisible = topTab_ == shell::TopTab::Panels ? studioDocks_.contains(insp->objectName()) : !insp->isHidden();  // MG-597
     if (rollEditor_) {
         for (const auto& l : rollEditor_->layers().layers())
             if (!l.visible) v.hiddenTracks.push_back(l.trackId);
@@ -1729,7 +1849,7 @@ bool StudioShell::eventFilter(QObject* watched, QEvent* event) {
 }
 
 void StudioShell::fitToWindow() {
-    if (!w_->isVisible()) return;
+    if (!w_->isVisible() || topTab_ != shell::TopTab::Studio) return;  // MG-597: no automatic folds behind the Panels tab
     shell::FitInput in;
     in.windowWidth = w_->width();
     in.windowHeight = w_->height();

@@ -62,9 +62,6 @@ public:
     QString heldDock() const;                            // dock whose content is here, empty when none
     bool holds(const QString& dockName) const { return !dockName.isEmpty() && heldDock() == dockName; }
     QString lastMessage() const { return message_; }
-    // The open panel's anchor id saved as a view preference (restored when the tab is next shown, never on its own).
-    QString rememberedPanel() const { return remembered_; }
-    void setRememberedPanel(const QString& id) { remembered_ = id; }
 
     QTreeWidget* tree() const { return tree_; }
     QLabel* titleLabel() const { return title_; }
@@ -91,7 +88,6 @@ private:
     QWidget* empty_ = nullptr;
     QWidget* hostArea_ = nullptr;
     QString current_;
-    QString remembered_;
     QString message_;
     QPointer<QDockWidget> heldFrom_;  // the dock whose content is here
     QPointer<QWidget> held_;          // that content

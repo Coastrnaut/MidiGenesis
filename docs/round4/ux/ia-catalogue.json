@@ -1,9 +1,10 @@
 {
  "schema_version": 1,
  "feature": "MG-584",
- "status": "Design data (MG-584) with built state: MG-596 placed the Studio pages and their panels (current and reachable_today say where each item is now); later homes are targets for MG-597..MG-602.",
+ "status": "Design data (MG-584) with built state: MG-596 placed the Studio pages and their panels, MG-597 built the Panels tab (current and reachable_today say where each item is now); later homes are targets for MG-598..MG-602.",
  "built_features": [
-  "MG-596"
+  "MG-596",
+  "MG-597"
  ],
  "studio_pages": [
   {
@@ -366,7 +367,7 @@
    "frequency": "every_session",
    "task": "navigate",
    "primary": true,
-   "current": "Not built (MG-597)",
+   "current": "Top-level tabs Studio | Panels left of the page tabs; Ctrl+Tab or one click (MG-597)",
    "home": {
     "type": "contextual",
     "target": "header/top-level tabs"
@@ -376,8 +377,10 @@
    "keys": "Ctrl+Tab toggles Studio and Panels",
    "help": "Studio is where you work; Panels lists every panel by task. One key switches; nothing in the song changes.",
    "moved_by": "MG-597",
-   "covers": [],
-   "reachable_today": false
+   "covers": [
+    "action:actionSwitchStudioPanels"
+   ],
+   "reachable_today": true
   },
   {
    "id": "area:transport",
@@ -679,7 +682,7 @@
    "frequency": "rare",
    "task": "create",
    "primary": false,
-   "current": "No page shows it by default; View > Panels mirror (MG-596); Panels tab anchor (MG-597)",
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "create_ai"
@@ -713,7 +716,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "No page shows it by default; View > Panels mirror (MG-596); Panels tab anchor (MG-597)",
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "create_ai"
@@ -1164,7 +1167,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "No page shows it by default; View > Panels mirror (MG-596); Panels tab anchor (MG-597)",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2097,7 +2100,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Role catalogue",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2130,7 +2133,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Task cards",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2196,7 +2199,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Filters",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2361,7 +2364,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Hand-offs",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2460,7 +2463,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Stage history",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2832,7 +2835,7 @@
    "frequency": "sometimes",
    "task": "navigate",
    "primary": false,
-   "current": "Mirror only (MG-596): every panel is placed on its page or anchored in the Panels tab; the submenu still opens them",
+   "current": "Mirror only: every panel is placed on its page (MG-596) and anchored in the Panels tab (MG-597, Ctrl+Tab); the submenu still opens them on their page",
    "home": {
     "type": "retire",
     "target": "Panels tab (Ctrl+Tab)",

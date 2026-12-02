@@ -875,16 +875,20 @@ void MainWindow::buildMenus() {
     textScale_->load();
     view->addMenu(textScale_->buildMenu(view));
     act(view, tr("&Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
+        if (shell_) shell_->panelRequestedFromPage(QStringLiteral("instrumentPreviewDock"));  // MG-597
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Instrument &browser"), "actionInstrumentBrowser", QKeySequence(), [this] {  // MG-515
+        if (shell_) shell_->panelRequestedFromPage(QStringLiteral("instrumentBrowserDock"));  // MG-597
         if (auto* d = findChild<QDockWidget*>("instrumentBrowserDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Trac&k mixer"), "actionTrackMixer", QKeySequence(), [this] {  // MG-516
+        if (shell_) shell_->panelRequestedFromPage(QStringLiteral("trackMixerDock"));  // MG-597
         if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         // MG-568: like View > Panels, bring a folded area back first (else the automatic fit folds the dock away again).
+        if (shell_) shell_->panelRequestedFromPage(QStringLiteral("dockComposerWorkbench"));  // MG-597
         if (shell_) shell_->unfoldForPanel(QStringLiteral("dockComposerWorkbench"));
         if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
@@ -949,6 +953,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (shell_) shell_->panelRequestedFromPage(dockName);  // MG-597: out of the Panels tab, back on its page
     if (shell_) shell_->unfoldForPanel(dockName);  // MG-402: a panel in a folded area brings its area back
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
