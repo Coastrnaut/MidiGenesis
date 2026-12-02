@@ -1,19 +1,19 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "c3ea15399fb6d9df089421a356d8004a181b1624",
+  "revision": "53931ba91615a9e739aaf840ffb7727a1c8bd6a6",
   "result": "incomplete",
-  "plan_count": 610,
-  "ledger_count": 610,
+  "plan_count": 611,
+  "ledger_count": 611,
   "spec_dirs": {
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 24
+    "round4": 25
   },
   "states": {
     "blocked": 2,
-    "pass": 603,
+    "pass": 604,
     "pending": 5
   },
   "not_passed": [
@@ -61,9 +61,9 @@
     }
   ],
   "evidence": {
-    "passed": 603,
-    "checks_verified": 4284,
-    "logs_verified": 377,
+    "passed": 604,
+    "checks_verified": 4291,
+    "logs_verified": 384,
     "real_passes": 14,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -478,11 +478,11 @@
     "ids": "none",
     "count": 0,
     "states": {},
-    "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29)"
+    "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
   },
   "history": {
-    "revision": "c3ea15399fb6d9df089421a356d8004a181b1624",
-    "commits": 939,
+    "revision": "53931ba91615a9e739aaf840ffb7727a1c8bd6a6",
+    "commits": 955,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -526,8 +526,8 @@
   ],
   "scope": {
     "first": "MG-001",
-    "last": "MG-610",
-    "declared_by": "ledger round4: 581 + 29"
+    "last": "MG-611",
+    "declared_by": "ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611)"
   },
   "rounds": [
     {
@@ -563,19 +563,19 @@
     },
     {
       "round": 4,
-      "ids": "MG-582..MG-610",
+      "ids": "MG-582..MG-611",
       "plan": "autocreator.md",
       "states": {
-        "pass": 24,
+        "pass": 25,
         "pending": 5
       },
-      "passed": 24,
-      "source_revisions": 2
+      "passed": 25,
+      "source_revisions": 3
     }
   ],
   "evidence_index": {
     "path": "docs/guides/feature-evidence.md",
-    "ids_listed": 610,
+    "ids_listed": 611,
     "missing": [],
     "fresh": true
   },

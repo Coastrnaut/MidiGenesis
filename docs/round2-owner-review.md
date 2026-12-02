@@ -198,5 +198,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-572 (Workspace format guide): divergence: independent of MG-571 (release readiness gate, recorded with the next gate): the workspace format guide documents shipped behaviour and consumes nothing from the readiness gate
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 - MG-600 (Review hub): divergence: The Review hub's last-section preference (ui/review/section) is not stored when the shell builds the hub, because studioShell() is not yet set during construction; the hub otherwise works (follow-up).
+- MG-611 (Role tool sets and tool-use prompting): divergence: Real-model benefit of the per-role tool sets is not measured yet (mocks only; a real run needs the owner's approval, planned with MG-607). The MG-593 planner keeps one request without tools (no song to inspect yet). An interrupted durable tool loop is recorded but not resumed automatically.
 
-Totals: 2 blocked feature(s), 25 real-validation sub-gate(s) awaiting the owner, 154 recorded decision(s).
+Totals: 2 blocked feature(s), 25 real-validation sub-gate(s) awaiting the owner, 155 recorded decision(s).

@@ -1,0 +1,365 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\Debug\sample_extension.exe
+  agent_filters.cpp
+  agent_findings.cpp
+  bass_specialist.cpp
+  candidate_store.cpp
+  context_compression.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  durable_critique.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  full_song_workflow.cpp
+  genre_specialist.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  lead_composer.cpp
+  llm_song_plan.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  parallel_roles.cpp
+  Generating Code...
+  Compiling...
+  percussion_specialist.cpp
+  proposal_detail.cpp
+  provider_handoff.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  reviewer_dashboard.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  role_catalog_view.cpp
+  role_configuration.cpp
+  role_context.cpp
+  role_task_cards.cpp
+  role_tool_session.cpp
+  role_tools.cpp
+  routing.cpp
+  song_tools.cpp
+  specialist_util.cpp
+  task_assignment.cpp
+  task_dag.cpp
+  Generating Code...
+  Compiling...
+  task_lifecycle.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  workbench.cpp
+  document_bridge.cpp
+  plan_bridge.cpp
+  workbench_bridge.cpp
+  hierarchy.cpp
+  ai_song_flow.cpp
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  Generating Code...
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  workspace_backup_schedule_check.cpp
+  workspace_envelope_check.cpp
+  workspace_branch_switch_check.cpp
+  workspace_restore_check.cpp
+  workspace_history_manifest_check.cpp
+  workspace_journal_lifecycle_check.cpp
+  workspace_history_integration_check.cpp
+  workspace_open_progress_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_open_progress_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\ab_audition_check.exe
+  stress_fixture_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\stress_fixture_tool.exe
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_journal_maintenance_core_check.exe
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_revision_graph_core_check.exe
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_durability_core_check.exe
+  workspace_history_search_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_history_search_core_check.exe
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_named_versions_core_check.exe
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_legacy_import_core_check.exe
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_branch_creation_core_check.exe
+  workspace_storage_budget_check.cpp
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_atomic_core_check.exe
+  workspace_migration_safety_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_migration_safety_core_check.exe
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_health_core_check.exe
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_session_record_core_check.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  workspace_plan_bridge_check.cpp
+  timeline_hierarchy_check.cpp
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_writer_core_check.exe
+  shell_settings_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_settings_check.exe
+  stress_fixtures_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\stress_fixtures_check.exe
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_notifications_check.exe
+  visualization_integration_check.cpp
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_palette_check.exe
+  workspace_shutdown_check.cpp
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_responsive_check.exe
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_lanes_check.exe
+  reviewer_dashboard_check.cpp
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_autosave_core_check.exe
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\section_edit_check.exe
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_budget_link_core_check.exe
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_library_core_check.exe
+  workspace_disk_fault_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_disk_fault_core_check.exe
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_revision_restore_core_check.exe
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\streaming_core_check.exe
+  privacy_summary_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\privacy_summary_check.exe
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\transport_core_check.exe
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\tempo_position_core_check.exe
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_revision_metadata_core_check.exe
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_compare_check.exe
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_checkpoint_core_check.exe
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_merge_conflicts_core_check.exe
+  variant_ranking_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\variant_ranking_check.exe
+  workspace_candidate_promotion_check.cpp
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_drums_check.exe
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_inflight_core_check.exe
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_version_diff_core_check.exe
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_receipt_core_check.exe
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_theme_check.exe
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\variant_jobs_check.exe
+  workspace_archive_import_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_archive_import_core_check.exe
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_simple_check.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\revision_request_check.exe
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\export_assistant_core_check.exe
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\transcript_vault_core_check.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\study_tool.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_switcher_check.exe
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_first_run_check.exe
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_read_model_core_check.exe
+  workspace_agent_provider_check.cpp
+  shell_palette_catalogue_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_palette_catalogue_check.exe
+  shell_guided_tour_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_guided_tour_check.exe
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_aux_windows_check.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_velocity_check.exe
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_backend_check.exe
+  mgl_compile_guard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mgl_compile_guard_check.exe
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_header_check.exe
+  workspace_workbench_bridge_check.cpp
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_view_session_check.exe
+  selective_acceptance_check.cpp
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_persistent_undo_core_check.exe
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_plan_bridge_core_check.exe
+  workspace_backup_check.cpp
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_scene_check.exe
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_selective_merge_core_check.exe
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_storage_budget_core_check.exe
+  workspace_history_integration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_history_integration_core_check.exe
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_snap_check.exe
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\track_ops_check.exe
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_layout_check.exe
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_clipboard_check.exe
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_service_core_check.exe
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_icons_check.exe
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\result_ingestion_check.exe
+  workspace_backup_schedule_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_backup_schedule_core_check.exe
+  region_locks_check.cpp
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_history_manifest_core_check.exe
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_accessible_notes_check.exe
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_audit_core_check.exe
+  shell_levels_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_levels_check.exe
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\task_conflicts_check.exe
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_playhead_check.exe
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_intent_core_check.exe
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\meters_core_check.exe
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_multitrack_check.exe
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_integration_check.exe
+  full_song_check.cpp
+  online_offer_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\online_offer_check.exe
+  composer_workbench_check.cpp
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\region_instructions_check.exe
+  proposal_detail_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\proposal_detail_check.exe
+  workspace_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_restore_core_check.exe
+  agentviz_timeline_events_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agentviz_timeline_events_check.exe
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\stage_history_check.exe
+  role_ingestion.cpp
+  resume_routing_check.cpp
+  arrangement_integration_check.cpp
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_archive_core_check.exe
+  orchestration_check.cpp
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_stress_check.exe
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_create_check.exe
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_proposal_check.exe
+  parallel_roles_check.cpp
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  memory_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\memory_budget_core_check.exe
+  role_tools.cpp
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\noncolor_cues_check.exe
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_markers_check.exe
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_range_check.exe
+  plan_editing_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\plan_editing_check.exe
+  jobs_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\jobs_core_check.exe
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\dependency_invalidation_check.exe
+  shell_review_hub_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_review_hub_check.exe
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_shutdown_core_check.exe
+  workspace_candidate_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_candidate_promotion_core_check.exe
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_recovery_core_check.exe
+  large_song_path_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\large_song_path_check.exe
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_expression_check.exe
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_ghosts_check.exe
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_budget_core_check.exe
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_presentation_check.exe
+  workspace_journal_lifecycle_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_journal_lifecycle_core_check.exe
+  result_summaries_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\result_summaries_check.exe
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_branch_switch_core_check.exe
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_document_bridge_core_check.exe
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\midi_output_core_check.exe
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\run_policy_check.exe
+  agentviz_provenance_badges_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agentviz_provenance_badges_check.exe
+  quality_probe.cpp
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\edit_sync_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\reviewer_dashboard_check.exe
+  shell_pages_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_pages_check.exe
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_multiedit_check.exe
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\region_locks_check.exe
+  project_large_import_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\project_large_import_check.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mixer_core_check.exe
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_overlap_check.exe
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\instrument_browser_core_check.exe
+  claude_connect_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\claude_connect_check.exe
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\visualization_integration_check.exe
+  agent_overlay_check.cpp
+  song_workspace_tools.cpp
+  composer_access_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_access_check.exe
+  agentviz_role_catalog_check.cpp
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\energy_curve_check.exe
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_navigation_check.exe
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_hierarchy_check.exe
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\timeline_navigation_check.exe
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_inspector_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\retry_policy_core_check.exe
+  shell_start_screen_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_start_screen_check.exe
+  fault_autosave_uncertain_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\fault_autosave_uncertain_core_check.exe
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\render_cache_core_check.exe
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_backup_core_check.exe
+  selective_acceptance_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\selective_acceptance_core_check.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  role_configuration_check.cpp
+  pianoroll_render_fallback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_render_fallback_check.exe
+  orchestration_headers_check.cpp
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_viewport_check.exe
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_store_check.exe
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_guides_check.exe
+  Generating Code...
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_move_check.exe
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\conflict_resolution_check.exe
+  collaborative_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\collaborative_mode_check.exe
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\model_parameters_check.exe
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\failover_policy_core_check.exe
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\arrangement_integration_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\preference_feedback_check.exe
+  session_gate_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\session_gate_core_check.exe
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\motif_lane_check.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_layers_check.exe
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\note_diff_check.exe
+  session_controls_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\session_controls_check.exe
+  provider_handoff_check.cpp
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\instrument_source_core_check.exe
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_palette_check.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  role_tool_use_check.cpp
+  mcp_song_workspace_check.cpp
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\parallel_roles_core_check.exe
+  composer_plan_card_check.cpp
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_workbench_bridge_core_check.exe
+  ai_song_flow_check.cpp
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agent_overlay_check.exe
+  composer_brief_check.cpp
+  accessible_arrangement_check.cpp
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_transport_check.exe
+  pause_resume_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pause_resume_check.exe
+  resume_routing_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\resume_routing_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\shell_consolidation_check.exe
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\workspace_agent_provider_core_check.exe
+  composer_history_check.cpp
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\full_song_core_check.exe
+  durable_critique_check.cpp
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_focus_check.exe
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\arrangement_templates_check.exe
+  agentviz_role_catalog_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agentviz_role_catalog_check.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  role_tools_check.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  queue_controls_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\queue_controls_check.exe
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\midi_recording_core_check.exe
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_keyboard_check.exe
+  agent_filters_check.cpp
+  llm_song_plan_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\llm_song_plan_check.exe
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\midi_live_core_check.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  composer_quickstart_check.cpp
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\harmony_lane_check.exe
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\role_configuration_check.exe
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\approval_inbox_check.exe
+  agent_handoff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agent_handoff_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_tasks_check.exe
+  next_action_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\next_action_check.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  agentviz_progress_map_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agentviz_progress_map_check.exe
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\inline_correction_check.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  orchestration_headers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_headers_check.exe
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\pianoroll_selection_check.exe
+  autonomous_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\autonomous_mode_check.exe
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\compare_sync_check.exe
+  offline_fallback_check.cpp
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\loop_region_check.exe
+  connection_status_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\connection_status_check.exe
+  candidate_export_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_export_core_check.exe
+  role_tool_use_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\role_tool_use_check.exe
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_song_workspace_core_check.exe
+  composer_brief_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_brief_check.exe
+  cost_token_view_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\cost_token_view_check.exe
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agent_filters_check.exe
+  comparison_journey_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\comparison_journey_core_check.exe
+  ai_song_flow_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\ai_song_flow_check.exe
+  candidate_rejection_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_rejection_core_check.exe
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_history_check.exe
+  compare_metrics_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\compare_metrics_check.exe
+  provider_handoff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_handoff_check.exe
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\role_tools_check.exe
+  contextual_actions_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\contextual_actions_check.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  agentviz_task_cards_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agentviz_task_cards_check.exe
+  agent_findings_check.cpp
+  composer_quickstart_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_quickstart_check.exe
+  LINK : C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\guided_mode_check.exe not found or not built by the last incremental link; performing full link
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\accessible_arrangement_check.exe
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_browser_check.exe
+  composer_plan_card_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_plan_card_check.exe
+  cancellation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\cancellation_check.exe
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_annotations_check.exe
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\durable_critique_core_check.exe
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\candidate_branch_promotion_core_check.exe
+  guided_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\guided_mode_check.exe
+  composer_templates_check.cpp
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\audio_integration_check.exe
+  ai_activity_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\ai_activity_check.exe
+  offline_fallback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\offline_fallback_check.exe
+  agent_findings_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\agent_findings_check.exe
+  composer_templates_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\composer_templates_check.exe
