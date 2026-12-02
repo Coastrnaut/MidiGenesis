@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "b699fa7ecac3392eb4d9dab3530b80629199552e",
+  "revision": "04ae2f5c70f6558185d76107b3bf067eefb6828f",
   "result": "complete",
   "plan_count": 581,
   "ledger_count": 581,
@@ -426,8 +426,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round3: 301 + 280)"
   },
   "history": {
-    "revision": "b699fa7ecac3392eb4d9dab3530b80629199552e",
-    "commits": 815,
+    "revision": "04ae2f5c70f6558185d76107b3bf067eefb6828f",
+    "commits": 842,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -463,6 +463,12 @@
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
     "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."
   ],
+  "planned": {
+    "ids": "MG-582..MG-610",
+    "count": 29,
+    "plan": "autocreator.md",
+    "note": "planned in the active plan; not in the ledger until the lead runs `python scripts/ledger.py extend`"
+  },
   "scope": {
     "first": "MG-001",
     "last": "MG-581",
@@ -493,7 +499,7 @@
     {
       "round": 3,
       "ids": "MG-302..MG-581",
-      "plan": "autocreator.md",
+      "plan": "docs/archive/autocreator-round3.md",
       "states": {
         "pass": 280
       },

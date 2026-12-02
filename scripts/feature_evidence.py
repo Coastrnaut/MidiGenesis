@@ -130,6 +130,31 @@ def state_cell(feature: dict) -> str:
     return state
 
 
+def round_bounds(ledger: dict) -> list[tuple[int, int, int]]:
+    """(round, first, last) from the ledger's round blocks: round N covers baseline_count+1..baseline_count+new_count;
+    round 1 is everything before the first block."""
+    blocks = sorted((int(k[5:]), b) for k, b in ledger.items() if re.fullmatch(r"round\d+", k) and isinstance(b, dict))
+    out = []
+    for n, b in blocks:
+        if not out and n > 1:
+            out.append((1, 1, b["baseline_count"]))
+        out.append((n, b["baseline_count"] + 1, b["baseline_count"] + b["new_count"]))
+    return out
+
+
+def rounds_table(ledger: dict) -> list[str]:
+    """MG-582: per-round counts, shown once the ledger declares Round 4 (the Round 3 index stays byte-identical)."""
+    if "round4" not in ledger:
+        return []
+    lines = ["", "| Round | IDs | Records | Passed | States |", "|---|---|---:|---:|---|"]
+    for n, lo, hi in round_bounds(ledger):
+        members = [f for f in ledger["features"] if lo <= int(f["id"][3:]) <= hi]
+        st = collections.Counter(f["state"] for f in members)
+        lines.append(f"| {n} | MG-{lo:03d}..MG-{hi:03d} | {len(members)} | {st.get('pass', 0)} | "
+                     + ", ".join(f"{k} {v}" for k, v in sorted(st.items())) + " |")
+    return lines
+
+
 def render(ledger: dict) -> str:
     features = ledger["features"]
     states = collections.Counter(f["state"] for f in features)
@@ -161,6 +186,7 @@ def render(ledger: dict) -> str:
     for key in ("pass", "pending", "blocked"):
         if reals.get(key):
             lines.append(f"| real-validation sub-gates {key} | {reals[key]} |")
+    lines += rounds_table(ledger)
     lines += ["", "| ID | Feature | State | Tests | Evidence | Real validation | Ledger notes |", "|---|---|---|---|---|---|---|"]
     for f in features:
         spec = f.get("spec_path")
