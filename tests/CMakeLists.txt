@@ -1731,6 +1731,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
 
+# Round 4 AI-first studio (MG-585 online-offer policy, MG-586 start screen): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round4_online.cmake")
+
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
 # (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following

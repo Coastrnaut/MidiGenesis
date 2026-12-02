@@ -12,9 +12,35 @@ you ask, and where copies can remain. What a provider keeps is the provider's ow
 
 ## Provider data flow
 
-MidiGenesis sends no provider request unless you enabled a provider. The network mode is offline by default; an offline
-request is refused before any connection (`net.offline`). When a role uses a provider, its request passes these
-layers, outermost first, built by one provider factory:
+### AI offered first, nothing sent before you accept (MG-585)
+
+Since the owner amendment of 2026-12-01 the studio offers AI generation first and falls back to offline; it is no
+longer offline-only until you dig out a setting. The safeguards that stay:
+
+- **Nothing before you accept.** The studio opens no outbound connection before you accept the AI offer in this
+  session for a named provider. A stored earlier "yes" (per-user setting `ai/onlineOffer/choice`, values `undecided`,
+  `ai`, `offline`, holding no provider name, key or prompt text) only preselects AI; reopening the studio never
+  contacts a provider by itself.
+- **Cloud consent recorded.** Claude and servers on other computers still need your recorded consent for that
+  destination and model (step 5 below) in addition to accepting the offer.
+- **The offline fallback is always announced.** Declining, a failed connection, a refused request, revoked consent or
+  a refused provider switch moves the studio to offline composing with a message that names the reason and how to
+  use AI again; it never goes offline silently.
+- **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
+  or local); only you switch, with the new provider's consent.
+- **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+
+The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
+studio, by `python -I scripts/offline_probe.py pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
+studio with the offer pending and passes only with zero outbound endpoints and zero proxy attempts
+(`release.offline_pre_acceptance`; polling observer, so a connection opened and closed between two 5 ms samples outside
+the proxy path could be missed).
+
+### Request layers
+
+Until you accept the offer and a provider is enabled, the transport policy stays in its offline mode and every request
+is refused before any connection (`net.offline`). When a role uses a provider, its request passes these layers,
+outermost first, built by one provider factory:
 
 1. **Validation.** Malformed requests stop before anything is counted or sent.
 2. **Audit.** A hash-only record of the exchange (see "Audit records").
@@ -166,6 +192,8 @@ Checked by `python -I scripts/guide_facts_check.py --guide privacy-security` (CT
 |---|---|---|---|---|
 | The factory builds one chain in a fixed layer order | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
 | Offline mode refuses before any connection | `src/qt/llm.cpp` | `net.offline` | `tests/qt/test_netpolicy.cpp::offlineDefaultMakesZeroConnections` | `net.offline` |
+| Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
+| No automatic switch to another provider (MG-585) | `src/ai/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
 | Paths, e-mail addresses and personal terms are redacted | `src/ai/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
