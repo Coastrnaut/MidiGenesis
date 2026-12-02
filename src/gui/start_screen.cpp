@@ -143,9 +143,9 @@ StartScreenDialog::StartScreenDialog(MainWindow* window, StudioShell* shell) : Q
     lay->addLayout(row);
 
     // MG-603: the guided tour is offered once, as a secondary choice, while the person has never answered it.
-    tour_ = new QPushButton(tr("Take a short &tour"), this);
+    tour_ = new QPushButton(tr("Start a short &tour"), this);
     tour_->setObjectName(QStringLiteral("startTour"));
-    tour_->setAccessibleName(tr("Take a short tour"));
+    tour_->setAccessibleName(tr("Start a short tour"));
     tour_->setAccessibleDescription(tr("Seven short steps: the start screen, AI composing, editing, the Panels tab and Review. "
                                        "Offered once; Help > Guided tour... shows it any time."));
     tour_->setAutoDefault(false);

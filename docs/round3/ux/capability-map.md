@@ -1116,9 +1116,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `startOpenRecent` | control | Start screen (MG-586) | Global | Both | Start screen > Open | 2 | Opens the selected recent song |
 | `startDontShow` | control | Start screen (MG-586) | Global | Both | Start screen > Don't show this again (Alt+D) | 1 | Per-user; File > Start screen... still opens it |
 | `startClose` | control | Start screen (MG-586) | Global | Both | Start screen > Close, or Escape | 1 | Closes without choosing anything |
-| `startTour` | control | Start screen (MG-603) | Global | Both | Start screen > Take a short tour (Alt+T); shown once, while the tour was never answered | 1 | MG-603: closes the start screen without recording a choice and opens the guided tour; closing the screen otherwise records "declined" |
+| `startTour` | control | Start screen (MG-603) | Global | Both | Start screen > Start a short tour (Alt+T); shown once, while the tour was never answered | 1 | MG-603: closes the start screen without recording a choice and opens the guided tour; closing the screen otherwise records "declined" |
 | `actionGuidedTour` | action | Help > Guided tour... (Studio 2.0 shell) | Global | Both | Help menu > Guided tour... (Alt+H, G) | 1 | MG-603: starts the describe-only tour at step 1 in any state |
-| `guidedTour` | control | Guided tour window (MG-603) | Global | Both | Help menu > Guided tour..., or Start screen > Take a short tour | 1 | Non-modal; describes seven places and changes nothing; Escape skips |
+| `guidedTour` | control | Guided tour window (MG-603) | Global | Both | Help menu > Guided tour..., or Start screen > Start a short tour | 1 | Non-modal; describes seven places and changes nothing; Escape skips |
 | `guidedTourPosition` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | "Step N of 7" in words |
 | `guidedTourTitle` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | The place the step describes |
 | `guidedTourText` | control | Guided tour (MG-603) | Global | Both | Guided tour window | 0 | What the place is for |

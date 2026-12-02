@@ -1,5 +1,5 @@
 // MG-603 first-run guided tour in the Studio 2.0 shell (offscreen, keyboard only).
-// - Offer: a fresh profile's start screen shows "Take a short tour" as a secondary choice (Compose with AI stays
+// - Offer: a fresh profile's start screen shows "Start a short tour" as a secondary choice (Compose with AI stays
 //   focused); taking it closes the start screen without recording a start-screen choice and opens the tour at step 1.
 //   Closing the start screen any other way stores "declined" and the offer never comes back.
 // - Journeys (0 pointer events): Enter x7 completes the tour; Escape (or Alt+S) skips it at once; Back/Next move.
@@ -127,7 +127,7 @@ void TestGuidedTour::offerShownOnceWithAiFocused() {
     QPushButton* offer = tourOffer(s);
     QVERIFY(offer);
     QVERIFY(offer->isVisible());
-    QVERIFY(offer->text().remove(QLatin1Char('&')).contains("Take a short tour"));
+    QVERIFY(offer->text().remove(QLatin1Char('&')).contains("Start a short tour"));
     QVERIFY(offer->text().contains(QLatin1Char('&')));
     QVERIFY(!offer->isDefault());
     QTRY_COMPARE(focus(), static_cast<QWidget*>(s->composeAiButton()));  // the tour never takes the first focus

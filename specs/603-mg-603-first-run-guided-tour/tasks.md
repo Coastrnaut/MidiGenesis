@@ -24,7 +24,7 @@
 ## Phase 4: User Story 2 - never repeats (P1)
 
 - [X] T008 [US2] Store the state through a callback writing `ui/guidedTour/state` in the shell's user settings on every end of the tour; ignore write failures
-- [X] T009 [US2] Start screen: "Take a short &tour" button (`startTour`) shown only when `shouldOfferTour(state, smoke)`; activating it closes the start screen without recording a start-screen choice and opens the tour; on any other close store `stateAfterStartScreen(state, false)` in src/gui/start_screen.cpp
+- [X] T009 [US2] Start screen: "Start a short &tour" button (`startTour`) shown only when `shouldOfferTour(state, smoke)`; activating it closes the start screen without recording a start-screen choice and opens the tour; on any other close store `stateAfterStartScreen(state, false)` in src/gui/start_screen.cpp
 
 ## Phase 5: User Story 3 - Help restart (P1)
 
