@@ -53,6 +53,7 @@ struct LocalModelFacts {
     int loadedContextTokens = 0;   // the LOADED context length; 0 = unknown
     int maxContextTokens = 0;      // the model's maximum; 0 = unknown
     std::optional<bool> toolUse;   // v1 capabilities.trained_for_tool_use
+    std::optional<bool> reasoning; // v1 capabilities.reasoning (a bool, or an options object = reasoning model)
     QString baseUrl;               // http://127.0.0.1:<port>/v1 (the compatible chat base)
     ListSource source = ListSource::OpenAiCompatible;
     QString note;                  // why it is not offered (embedding, not loaded, invalid id)

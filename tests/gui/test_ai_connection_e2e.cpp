@@ -398,6 +398,7 @@ void TestAiConnectionE2e::claudeJourney() {
     settle();
     QCOMPARE(adapter->calls(), 1);
     QCOMPARE(QString::fromStdString(adapter->requests().front().model), QString("claude-opus-mock-8"));
+    QCOMPARE(adapter->requests().front().maxTokens, ai::kClaudeDefaultRequestOutputTokens);  // the derived Claude limit
     {
         std::lock_guard<std::mutex> lock(recMutex);
         QVERIFY(!records.empty());
@@ -541,8 +542,8 @@ void TestAiConnectionE2e::localJourney() {
     QCOMPARE(ps.localModel, QString("test/mock-local-27b"));
     QCOMPARE(ps.localEndpoint, QString("http://127.0.0.1:%1/v1").arg(port(lm)));
     QCOMPARE(ps.local.contextTokens, 66048);
-    QCOMPARE(ps.limits.maxOutputTokens, 4096);
-    QCOMPARE(ps.local.timeoutSeconds, 300);
+    QCOMPARE(ps.limits.maxOutputTokens, 16512);  // owner follow-up 2026-12-02: min(max(context/4, 8192), 32768)
+    QCOMPARE(ps.local.timeoutSeconds, 472);
     QVERIFY(ps.local.supportsTools);
     const auto params = qt::ProviderParameterStore(d.filePath("settings.ini")).current(ai::ProviderKind::LocalCompatible);
     QVERIFY(params.has_value());
@@ -568,6 +569,7 @@ void TestAiConnectionE2e::localJourney() {
     QVERIFY(chat.contains("Host: 127.0.0.1:" + QByteArray::number(port(lm))));
     QVERIFY(chat.contains("test/mock-local-27b"));
     QVERIFY(!chat.contains("Authorization"));  // no token configured, nothing else sent
+    QVERIFY2(chat.contains("\"max_tokens\":16512"), chat.right(300).constData());  // the plan request uses the derived limit
     QCOMPARE(other.connections, 0);
     QCOMPARE(models->calls.load(), 0);  // Claude never contacted
     {
@@ -577,7 +579,7 @@ void TestAiConnectionE2e::localJourney() {
         QCOMPARE(int(records.back().kind), int(ai::ProviderKind::LocalCompatible));
         QVERIFY(!records.back().mockAdapter);  // the real OpenAI-compatible adapter, talking to the MOCK server
     }
-    qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 4096, plan request to 127.0.0.1 only", port(lm));
+    qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
 }
 
 QTEST_MAIN(TestAiConnectionE2e)

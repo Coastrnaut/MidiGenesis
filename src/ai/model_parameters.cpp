@@ -78,13 +78,14 @@ ModelMetadata metadataFromListedModel(const ListedClaudeModel& m) {
 }
 
 ModelMetadata metadataFromLocalModel(std::string_view modelId, std::int64_t contextTokens, std::optional<bool> toolUse,
-                                     std::optional<bool> structuredOutput) {
+                                     std::optional<bool> structuredOutput, std::optional<bool> reasoning) {
     ModelMetadata md;
     md.kind = ProviderKind::LocalCompatible;
     md.modelId = std::string(modelId);
     md.contextTokens = std::max<std::int64_t>(0, contextTokens);
     md.toolUse = toolUse;
     md.structuredOutput = structuredOutput;
+    md.reasoning = reasoning;
     md.effortKnown = true;  // OpenAI-compatible local servers take no Claude effort parameter
     md.effortSupported = false;
     return md;
@@ -182,16 +183,38 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
     if (m.maxOutputTokens > 0) p.modelMaxOutputTokens = {m.maxOutputTokens, reported, {}};
     else if (row) p.modelMaxOutputTokens = {row->maxOutputTokens, ParameterSource::CapabilityTable, rowNote};
     else if (claude) p.modelMaxOutputTokens = {kFallbackMaxOutputTokens, ParameterSource::Default, "unknown model family: a conservative ceiling"};
-    else if (p.contextTokens.value > 0) p.modelMaxOutputTokens = {p.contextTokens.value / 2, ParameterSource::Default, "half of the context length"};
-    else p.modelMaxOutputTokens = {kLocalDefaultRequestOutputTokens, ParameterSource::Default, "unknown"};
+    else if (p.contextTokens.value > 0)
+        p.modelMaxOutputTokens = {p.contextTokens.value, reported, "a local server has no separate output ceiling: the loaded context length"};
+    else p.modelMaxOutputTokens = {kLocalMaxRequestOutputTokens, ParameterSource::Default, "unknown"};
 
-    // Per-request output cap: modest, never above the model ceiling, and leaving room for input in the context.
-    {
-        std::int64_t cap = claude ? kClaudeDefaultRequestOutputTokens : kLocalDefaultRequestOutputTokens;
-        cap = std::min<std::int64_t>(cap, p.modelMaxOutputTokens.value);
+    // Per-request output cap, never above the model ceiling and leaving room for input in the context.
+    if (claude) {
+        // Claude: a modest 8192 (the model's own max_tokens is far higher; raise it in Advanced). MG-375 measured cut-off
+        // answers at 4096, so the planning and contextual requests use this derived limit.
+        std::int64_t cap = std::min<std::int64_t>(kClaudeDefaultRequestOutputTokens, p.modelMaxOutputTokens.value);
         if (p.contextTokens.value > 0) cap = std::min<std::int64_t>(cap, std::max<std::int64_t>(1, p.contextTokens.value / 4));
         cap = std::clamp<std::int64_t>(cap, 1, kMaxRequestOutputTokens);
         p.requestOutputTokens = {static_cast<int>(cap), ParameterSource::Default, "modest cap; raise it in Advanced if replies are cut off"};
+    } else {
+        // Local (owner follow-up 2026-12-02): from the loaded context; a reasoning model spends most of its output on
+        // reasoning, so it gets twice the share. A quarter of the context (at least 1024 tokens) stays for the input.
+        const bool reasons = m.reasoning.value_or(false);
+        const std::int64_t ctx = p.contextTokens.value;
+        std::int64_t cap = reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens;
+        std::string note = reasons ? "reasoning model, context unknown: raise it in Advanced if replies are cut off"
+                                   : "context unknown: raise it in Advanced if replies are cut off";
+        if (ctx > 0) {
+            const std::int64_t share = reasons ? ctx / 2 : ctx / 4;
+            cap = std::min<std::int64_t>(std::max<std::int64_t>(share, reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens),
+                                         kLocalMaxRequestOutputTokens);
+            const std::int64_t room = ctx - std::max<std::int64_t>(kLocalMinInputReserveTokens, ctx / 4);
+            cap = room >= 1 ? std::min(cap, room) : ctx / 2;
+            note = std::string(reasons ? "reasoning model: half" : "a quarter") + " of the loaded context (at least " +
+                   withThousands(reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens) + ", at most " +
+                   withThousands(kLocalMaxRequestOutputTokens) + "), leaving room for the input";
+        }
+        cap = std::clamp<std::int64_t>(cap, 1, kMaxRequestOutputTokens);
+        p.requestOutputTokens = {static_cast<int>(cap), ParameterSource::Default, note};
     }
 
     // Effort.
@@ -223,8 +246,13 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
     else p.toolUse = {true, ParameterSource::Default, claude ? "" : "assumed; turn off if the server rejects tools"};
 
     // Budget defaults.
-    p.timeoutSeconds = {claude ? kClaudeDefaultTimeoutSeconds : kLocalDefaultTimeoutSeconds, ParameterSource::Default,
-                        claude ? "per request" : "large local models need minutes for a first token"};
+    if (claude) {
+        p.timeoutSeconds = {kClaudeDefaultTimeoutSeconds, ParameterSource::Default, "per request"};
+    } else {
+        const int t = std::clamp(kLocalTimeoutBaseSeconds + p.requestOutputTokens.value / kLocalTimeoutTokensPerSecond, kLocalDefaultTimeoutSeconds,
+                                 kLocalMaxDerivedTimeoutSeconds);
+        p.timeoutSeconds = {t, ParameterSource::Default, "60 s plus the output limit at 40 tokens per second (300 to 900 s)"};
+    }
     p.maxRequestsPerSession = {claude ? kClaudeDefaultMaxRequestsPerSession : 0, ParameterSource::Default,
                                claude ? "billed provider: a modest cap per session" : "local: no limit"};
     p.sessionTokenBudget = {claude ? kClaudeDefaultSessionTokenBudget : 0, ParameterSource::Default,
@@ -279,6 +307,7 @@ Json metadataToJson(const ModelMetadata& m) {
     j["max_output_tokens"] = m.maxOutputTokens;
     if (m.structuredOutput) j["structured_output"] = *m.structuredOutput;
     if (m.toolUse) j["tool_use"] = *m.toolUse;
+    if (m.reasoning) j["reasoning"] = *m.reasoning;
     j["effort_known"] = m.effortKnown;
     j["effort_supported"] = m.effortSupported;
     Json levels = Json::array();
@@ -303,6 +332,7 @@ Result<ModelMetadata> metadataFromJson(const Json& j) {
     m.maxOutputTokens = std::max<std::int64_t>(0, j["max_output_tokens"].asInt());
     if (j["structured_output"].isBool()) m.structuredOutput = j["structured_output"].asBool();
     if (j["tool_use"].isBool()) m.toolUse = j["tool_use"].asBool();
+    if (j["reasoning"].isBool()) m.reasoning = j["reasoning"].asBool();
     m.effortKnown = j["effort_known"].asBool(false);
     m.effortSupported = j["effort_supported"].asBool(false);
     if (j["effort_levels"].isArray())

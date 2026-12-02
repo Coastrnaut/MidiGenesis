@@ -166,7 +166,7 @@ bool AiSongFlow::askForPlan() {
         announceFallback(c.unavailable);
         return false;
     }
-    auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()));
+    auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
     if (!ask.ok()) {
         setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
         return false;

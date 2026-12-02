@@ -112,12 +112,37 @@ int main() {
     {
         auto p = deriveParameters(metadataFromLocalModel("qwen/qwen3.8-27b", 65'536)).value();
         check(p.kind == ProviderKind::LocalCompatible && p.contextTokens.value == 65'536 && p.contextTokens.source == ParameterSource::LocalServer, "local context");
-        check(p.requestOutputTokens.value == 4'096 && p.timeoutSeconds.value == 300, "local output and timeout");
+        // Owner follow-up 2026-12-02: the output limit follows the loaded context, min(max(context/4, 8192), 32768), and
+        // the timeout follows the output (60 s + output / 40 tokens per second, 300..900 s).
+        check(p.requestOutputTokens.value == 16'384 && p.timeoutSeconds.value == 469, "local output and timeout");
+        check(p.modelMaxOutputTokens.value == 65'536, "local ceiling is the loaded context");
         check(p.maxRequestsPerSession.value == 0 && p.sessionTokenBudget.value == 0, "local unlimited");
         check(p.effort.value.empty() && p.effortLevels.size() == 1, "local no effort");
         check(p.toolUse.value && p.structuredOutput.value, "local flags default on");
         auto unknown = deriveParameters(metadataFromLocalModel("m", 0, false, false)).value();
-        check(unknown.contextTokens.value == 0 && unknown.requestOutputTokens.value == 4'096, "local unknown context");
+        check(unknown.contextTokens.value == 0 && unknown.requestOutputTokens.value == 8'192 && unknown.timeoutSeconds.value == 300,
+              "local unknown context");
+        // The owner's Qwen at 66048 tokens: 16512; as a reasoning model the allowance is context/2 capped at 32768.
+        auto owner = deriveParameters(metadataFromLocalModel("qwen/qwen3.8-27b", 66'048)).value();
+        check(owner.requestOutputTokens.value == 16'512 && owner.timeoutSeconds.value == 472, "owner context 66048");
+        auto reasoning = deriveParameters(metadataFromLocalModel("qwen/qwen3.8-27b", 66'048, std::nullopt, std::nullopt, true)).value();
+        check(reasoning.requestOutputTokens.value == 32'768 && reasoning.timeoutSeconds.value == 879, "reasoning model at 66048");
+        check(reasoning.requestOutputTokens.value + 66'048 / 4 <= 66'048, "room for input kept");
+        auto reasoningUnknown = deriveParameters(metadataFromLocalModel("m", 0, std::nullopt, std::nullopt, true)).value();
+        check(reasoningUnknown.requestOutputTokens.value == 16'384, "reasoning model, unknown context");
+        // Small contexts: never above what the context allows (a quarter, at least 1024 tokens, stays for the input).
+        auto small = deriveParameters(metadataFromLocalModel("m", 8'192)).value();
+        check(small.requestOutputTokens.value == 6'144, "8192 context");
+        auto tiny = deriveParameters(metadataFromLocalModel("m", 2'048)).value();
+        check(tiny.requestOutputTokens.value == 1'024, "2048 context");
+        auto big = deriveParameters(metadataFromLocalModel("m", 1'048'576)).value();
+        check(big.requestOutputTokens.value == 32'768 && big.timeoutSeconds.value == 879, "large context capped");
+        // Overridable, and an override above the context is refused.
+        ParameterOverrides more;
+        more.requestOutputTokens = 40'000;
+        check(deriveParameters(metadataFromLocalModel("m", 66'048), more).value().requestOutputTokens.value == 40'000, "override wins");
+        more.requestOutputTokens = 66'048;
+        check(!deriveParameters(metadataFromLocalModel("m", 66'048), more).ok(), "override must leave room for input");
         check(!unknown.toolUse.value && unknown.toolUse.source == ParameterSource::LocalServer, "local reported tool flag");
     }
     // Overrides and validation.
@@ -182,10 +207,10 @@ int main() {
         auto wrong = Json::parse("{\"request_output_tokens\":\"many\"}").value();
         check(!overridesFromJson(wrong).ok() && overridesFromJson(wrong).error().code == "params.json", "wrong type refused");
         check(overridesFromJson(Json::parse("{\"unknown\":1}").value()).value().empty(), "unknown keys ignored");
-        auto md = metadataFromLocalModel("m", 65'536, true, std::nullopt);
+        auto md = metadataFromLocalModel("m", 65'536, true, std::nullopt, true);
         auto mback = metadataFromJson(metadataToJson(md));
         check(mback.ok() && mback.value().contextTokens == 65'536 && mback.value().kind == ProviderKind::LocalCompatible && mback.value().toolUse == true &&
-                  !mback.value().structuredOutput,
+                  !mback.value().structuredOutput && mback.value().reasoning == true,
               "metadata round trip");
         auto full = metadataFromListedModel(listed(kFull));
         auto fback = metadataFromJson(metadataToJson(full));

@@ -145,12 +145,19 @@ MidiGenesis derives each value in this order:
 | Parameter | Claude default | Local default |
 |---|---|---|
 | Context window | from the model list | from the server; unknown means no pre-send check |
-| Output limit per request | 8,192 tokens, never above the model maximum or a quarter of the context | 4,096 tokens |
+| Output limit per request | 8,192 tokens, never above the model maximum or a quarter of the context | a quarter of the loaded context, at least 8,192 and at most 32,768 tokens (half, at least 16,384, for a model the server reports as reasoning); a quarter of the context (at least 1,024 tokens) always stays for the input; 8,192 when the context is unknown |
 | Effort | medium, when the model offers it | not sent |
 | Structured output, tool use | from the model list; on | the server's flags; on |
-| Timeout | 120 s | 300 s |
+| Timeout | 120 s | 60 s plus the output limit at 40 tokens per second, 300 to 900 s |
 | Requests per session | 50 | no limit |
 | Tokens per session | 2,000,000 | no limit |
+
+Why the local output limit is larger: a local reasoning model spends most of its output on reasoning before it answers.
+In the measured MG-375 runs the owner's local model at a 66,048-token context often filled an 8,192-token limit, so a
+limit of 4,096 would cut most AI song and AI action replies short. For that context the limit is 16,512 tokens (32,768
+when the server reports a reasoning model), and the timeout grows with it (472 s and 879 s). The AI song plan request
+and the AI actions use this limit. The Claude limit stays at 8,192: the model's own maximum is far higher, but a modest
+cap keeps cost predictable, and it is already twice the 4,096 at which MG-375 saw Claude answers cut off.
 
 Open **Advanced parameters** in the Connect Claude dialog to see every value with its source. The source is one of:
 from the Claude model list, reported by the local server, from the documented model table, MidiGenesis default, or
