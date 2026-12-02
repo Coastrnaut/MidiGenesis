@@ -1,0 +1,11 @@
+356/438 Test  #370: test_accessibility_gate ...............***Failed    1.36 sec
+360/438 Test  #374: test_accessible_naming ................***Failed    0.63 sec
+377/438 Test  #422: test_keyboard_action_map ..............***Failed    1.57 sec
+394/438 Test  #494: test_session_view_restore .............***Failed    4.90 sec
+400/438 Test  #504: test_studio ...........................***Failed    2.96 sec
+99% tests passed, 5 tests failed out of 438
+	370 - test_accessibility_gate (Failed)
+	374 - test_accessible_naming (Failed)
+	422 - test_keyboard_action_map (Failed)
+	494 - test_session_view_restore (Failed)
+	504 - test_studio (Failed)

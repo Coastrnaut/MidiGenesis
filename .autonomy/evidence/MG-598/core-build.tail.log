@@ -1,0 +1,5 @@
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc-core\tests\Release\workspace_plan_bridge_core_check.exe
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc-core\tests\Release\workspace_workbench_bridge_core_check.exe
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc-core\tests\Release\workspace_selective_merge_core_check.exe
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc-core\tests\Release\compare_sync_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/CMakeLists.txt

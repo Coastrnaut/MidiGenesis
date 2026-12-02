@@ -1,0 +1,83 @@
+********* Start testing of TestAccessibilityGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAccessibilityGate::initTestCase()
+QWARN  : TestAccessibilityGate::classicShell() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestAccessibilityGate::classicShell() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibilityGate::classicShell() classic: 188 controls, 0 traps, 84 buttons, 0 without Space, 15 naming defects
+FAIL!  : TestAccessibilityGate::classicShell() 'n.findings.isEmpty()' returned FALSE. (naming classic/window: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockQuality: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockVariations: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockModels: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockEvaluation: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockMgl: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockGenerators: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockComposerSession: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockProviderStudio: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/instrumentPreviewDock: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/instrumentBrowserDock: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/trackMixerDock: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockJobs: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockComposerWorkbench: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming classic/window/dockLibrary: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty')
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_accessibility_gate.cpp(171) : failure location
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibilityGate::studio2Shell() studio2: 234 controls, 0 traps, 102 buttons, 0 without Space, 28 naming defects
+FAIL!  : TestAccessibilityGate::studio2Shell() 'n.findings.isEmpty()' returned FALSE. (naming studio2/level 0 page 4: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming studio2/level 1 page 0: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockJobs: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockJobs: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockJobs: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockProviders: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockProviders: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockProviders: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockMgl: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockMgl: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockMgl: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockVariations: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockVariations: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockVariations: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockGenerators: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockGenerators: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockGenerators: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockComposer: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockComposer: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockComposer: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 0/dockNotifications: label.hidden dock:dockProviders/QLabel:panelHelpTabText 'What AI setup (Models) is for'
+naming studio2/level 1 page 0/dockNotifications: label.hidden dock:dockRoles/QLabel:panelHelpTabText 'What Role catalogue is for'
+naming studio2/level 1 page 0/dockNotifications: label.hidden dock:dockComposer/QLabel:panelHelpTabText 'What Composer session is for'
+naming studio2/level 1 page 4: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming studio2/level 1 page 4/dockJobs: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty'
+naming studio2/level 1 page 4/dockNotifications: label.hidden dock:dockLibrary/QLabel:panelHelpEmptyReason 'Why this is empty')
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_accessibility_gate.cpp(179) : failure location
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() light: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() dark: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() high-contrast: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+PASS   : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast()
+QWARN  : TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons() This plugin does not support propagateSizeHints()
+PASS   : TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons()
+PASS   : TestAccessibilityGate::cleanupTestCase()
+Totals: 4 passed, 2 failed, 0 skipped, 0 blacklisted, 1847ms
+********* Finished testing of TestAccessibilityGate *********

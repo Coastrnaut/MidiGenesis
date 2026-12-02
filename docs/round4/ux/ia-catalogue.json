@@ -863,6 +863,36 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockAiActivity",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI activity",
+   "purpose": "What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595).",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "status",
+   "primary": false,
+   "current": "Right dock opened from the AI button in the status bar (classic studio: a tool window)",
+   "home": {
+    "type": "contextual",
+    "target": "header/activity"
+   },
+   "panels_group": "status",
+   "routes": [
+    "Status bar > AI"
+   ],
+   "keys": "Click the AI button in the status bar",
+   "help": "Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockLibrary",
    "kind": "dock",
    "shells": [

@@ -1,0 +1,159 @@
+// Default routes of the catalogue command palette (MG-598). See palette_routes.h.
+#include "palette_routes.h"
+
+#include <QAction>
+#include <QDockWidget>
+#include <QPointer>
+#include <QTabWidget>
+#include <functional>
+
+#include "mainwindow.h"
+#include "shell_presentation.h"
+
+namespace mg::gui {
+
+namespace {
+QString q(std::string_view s) { return QString::fromUtf8(s.data(), static_cast<qsizetype>(s.size())); }
+
+QAction* liveAction(MainWindow& w, const QString& id) { return id.isEmpty() ? nullptr : w.findChild<QAction*>(id); }
+
+QDockWidget* dockOf(QWidget* widget) {
+    for (QWidget* p = widget; p; p = p->parentWidget())
+        if (auto* d = qobject_cast<QDockWidget*>(p)) return d;
+    return nullptr;
+}
+
+// The tab page `tab` of dock `dock` (page property mgTab or roleView); index in *index.
+QTabWidget* findTab(MainWindow& w, const QString& dock, const QString& tab, int* index) {
+    auto* d = w.findChild<QDockWidget*>(dock);
+    if (!d) return nullptr;
+    for (auto* tabs : d->findChildren<QTabWidget*>()) {
+        for (int i = 0; i < tabs->count(); ++i) {
+            QWidget* page = tabs->widget(i);
+            if (page->property("mgTab").toString() == tab || page->property("roleView").toString() == tab) {
+                *index = i;
+                return tabs;
+            }
+        }
+    }
+    return nullptr;
+}
+
+QWidget* findPanelClass(MainWindow& w, const QString& className) {
+    for (auto* x : w.findChildren<QWidget*>()) {
+        const QString cls = QString::fromLatin1(x->metaObject()->className());
+        if (cls == className || cls.endsWith(QStringLiteral("::") + className)) return x;
+    }
+    return nullptr;
+}
+
+// One resolution for both the reason and the opening. Returns an empty reason and fills `open` when it can open.
+QString resolvePanel(MainWindow& w, const mg::shell::IaItem& item, std::function<bool()>* open) {
+    const QString local = q(item.localId());
+    // 1. a command the panel covers (View > Panels, View > Roles); handles consolidated docks and dynamic tabs
+    for (const auto& c : item.covers) {
+        if (std::string_view(c).rfind("action:", 0) != 0) continue;
+        const QString id = q(std::string_view(c).substr(7));
+        if (QAction* a = liveAction(w, id)) {
+            if (!a->isEnabled()) return a->statusTip().isEmpty() ? QObject::tr("Not available now") : a->statusTip();
+            if (open) *open = [&w, id] { return runWindowCommand(w, id); };
+            return {};
+        }
+    }
+    if (item.kind == "dock") {
+        if (w.findChild<QDockWidget*>(local)) {
+            if (open) *open = [&w, local] {
+                w.showPanel(local);
+                return true;
+            };
+            return {};
+        }
+    } else if (item.kind == "tab") {
+        const QString dock = local.section(QLatin1Char('/'), 0, 0);
+        const QString tab = local.section(QLatin1Char('/'), 1);
+        int index = -1;
+        if (findTab(w, dock, tab, &index)) {
+            if (open) *open = [&w, dock, tab] {
+                int i = -1;
+                QTabWidget* tabs = findTab(w, dock, tab, &i);
+                if (!tabs) return false;
+                tabs->setCurrentIndex(i);
+                w.showPanel(dock);
+                tabs->setCurrentIndex(i);
+                return true;
+            };
+            return {};
+        }
+    } else if (item.kind == "panel") {
+        if (QWidget* x = findPanelClass(w, local)) {
+            QPointer<QWidget> guard(x);
+            if (open) *open = [&w, guard] {
+                if (!guard) return false;
+                if (QDockWidget* d = dockOf(guard)) w.showPanel(d->objectName());
+                guard->show();
+                return true;
+            };
+            return {};
+        }
+    }
+    // a covered dock (classic shell: dockModels for the AI setup tab)
+    for (const auto& c : item.covers) {
+        if (std::string_view(c).rfind("dock:", 0) != 0) continue;
+        const QString dock = q(std::string_view(c).substr(5));
+        if (w.findChild<QDockWidget*>(dock)) {
+            if (open) *open = [&w, dock] {
+                w.showPanel(dock);
+                return true;
+            };
+            return {};
+        }
+    }
+    return QObject::tr("This panel is not placed in this window yet.");
+}
+}  // namespace
+
+bool runWindowCommand(MainWindow& w, const QString& id) {
+    QAction* a = liveAction(w, id);
+    if (!a || !a->isEnabled()) return false;
+    auto& disp = w.presentation()->dispatcher();
+    if (disp.has(id.toStdString())) return w.presentation()->dispatch(id, mg::shell::CommandSource::Search);
+    a->trigger();
+    return true;
+}
+
+QString panelUnavailableReason(MainWindow& w, const mg::shell::IaItem& item) { return resolvePanel(w, item, nullptr); }
+
+bool openPanelDefault(MainWindow& w, const mg::shell::IaItem& item) {
+    std::function<bool()> open;
+    if (!resolvePanel(w, item, &open).isEmpty() || !open) return false;
+    return open();
+}
+
+bool openSettingDefault(MainWindow& w, const mg::shell::PaletteEntry& entry) {
+    const auto& cat = mg::shell::embeddedIaCatalogue();
+    // a settings command runs as its menu item
+    if (!entry.commandIds.empty() && entry.kind == mg::shell::PaletteKind::Setting && liveAction(w, q(entry.id))) return runWindowCommand(w, q(entry.id));
+    const mg::shell::IaItem* item = cat.ok() ? cat.value().find(entry.catalogueId) : nullptr;
+    const std::string shell = w.shellName().toStdString();
+    if (item && item->isPanel()) return openPanelDefault(w, *item);
+    if (item && item->kind == "dialog" && !item->keys.empty()) {
+        for (const auto& other : cat.value().items) {
+            if (other.kind != "action" || other.keys != item->keys || !other.inShell(shell)) continue;
+            if (runWindowCommand(w, q(other.localId()))) return true;
+        }
+    }
+    // the section's place
+    const std::string& s = entry.section;
+    if (cat.ok()) {
+        if (s == "ai") {
+            if (const auto* p = cat.value().find("tab:dockProviders/setup")) return openPanelDefault(w, *p);
+        } else if (s == "audio_midi") {
+            if (const auto* p = cat.value().find("dock:instrumentPreviewDock")) return openPanelDefault(w, *p);
+        }
+    }
+    if (s == "keyboard") return runWindowCommand(w, QStringLiteral("actionKeyboardShortcuts"));
+    if (s == "advanced") return runWindowCommand(w, QStringLiteral("actionStorageCleanup"));
+    return false;
+}
+
+}  // namespace mg::gui
