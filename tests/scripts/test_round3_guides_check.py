@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative self-test of scripts/round3_guides_check.py (MG-572..MG-574).
+"""Negative self-test of scripts/round3_guides_check.py (MG-572..MG-574, MG-604 flow and obsolete sections).
 
 For every Round 3 guide that exists, copies the guide and the checker's inputs into a temporary root, confirms the clean
 copy passes, then injects one defect at a time and requires the checker to report it with the expected class.
@@ -17,7 +17,8 @@ CHECKER = REPO / "scripts" / "round3_guides_check.py"
 sys.path.insert(0, str(REPO / "scripts"))
 import round3_guides_check as rgc  # noqa: E402
 
-INPUTS = ["src/workspace/schema", "docs/round3/ux/keyboard.md", "docs/round3/ux/inventory.json"]
+INPUTS = ["src/workspace/schema", "docs/round3/ux/keyboard.md", "docs/round3/ux/inventory.json",
+          "docs/round4/ux/ia-catalogue.json"]
 
 
 def append(text):
@@ -29,6 +30,27 @@ def replace(old, new):
         if old not in s:
             raise AssertionError(f"mutation anchor not found: {old!r}")
         return s.replace(old, new, 1)
+    return f
+
+
+def sub_step(num, new_heading):
+    """Replaces the heading of AI-first step `num` (MG-604) with `new_heading`."""
+    def f(s):
+        out, n = re.subn(rf"^### Step {num}: .*$", new_heading, s, count=1, flags=re.M)
+        if n != 1:
+            raise AssertionError(f"step {num} heading not found")
+        return out
+    return f
+
+
+def swap_steps(a, b):
+    def f(s):
+        ma = re.search(rf"^### Step {a}: (.*)$", s, flags=re.M)
+        mb = re.search(rf"^### Step {b}: (.*)$", s, flags=re.M)
+        if not ma or not mb:
+            raise AssertionError("step headings not found")
+        s = s.replace(ma.group(0), "\0A\0", 1).replace(mb.group(0), f"### Step {a}: {mb.group(1)}", 1)
+        return s.replace("\0A\0", f"### Step {b}: {ma.group(1)}", 1)
     return f
 
 
@@ -56,6 +78,19 @@ MUTATIONS = {
     ],
     "MG-574": COMMON + [
         ("TRACE", "workflow without a test", append("### Untested workflow\n\nDo something without a citation.")),
+    ],
+    "MG-604": COMMON + [
+        ("FLOW", "AI-first step missing", sub_step(5, "### Your words")),
+        ("FLOW", "AI-first steps out of order", swap_steps(2, 3)),
+        ("FLOW", "AI-first step without its subject", sub_step(7, "### Step 7: Wait a moment")),
+        ("FLOW", "AI-first step duplicated", sub_step(9, "### Step 8: Approve again")),
+        ("OBSOLETE", "retired menu (View > Panels)", append("Open **View > Panels > Tracks** to see the tracks.")),
+        ("OBSOLETE", "obsolete first-run path", append("Open **View > Composer workbench** to review.")),
+        ("SHOT", "drawn (non-native) image", "DRAWN_IMAGE"),
+        ("TRACE", "step without a test", append("### Untested note\n\nNo citation here.")),
+        ("FLOW", "offline section missing", replace("## Offline: the same song without AI", "## Other notes")),
+        ("CONSENT", "consent wording missing", replace("Nothing connects to any provider until you choose AI and\nagree.", "The studio is ready.")),
+        ("CONSENT", "billing wording missing", lambda s: s.replace("billed to your", "available with your")),
     ],
 }
 

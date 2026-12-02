@@ -1,106 +1,183 @@
-# Quickstart: your first song in the studio
+# Quickstart: your first song with AI
 
-MG-573. Four short parts: make a song, edit a few notes, review a proposal, export MIDI files. Everything here works
-offline: the studio composes with its own engine and never contacts an AI provider unless you set one up yourself
-(see the AI composer guide, MG-575). The studio opens in Studio 2.0, the default layout since MG-406; the classic
-layout (`--shell=classic`) is not covered here.
+MG-604 (rewrites the MG-573 quickstart). This guide follows the AI-first path: the studio offers to compose with an AI
+model first, and composing offline is always one choice away. Nothing connects to any provider until you choose AI and
+agree. The studio opens in Studio 2.0, the default layout since MG-406; the classic layout (`--shell=classic`) is not
+covered here.
 
-Every step names commands as they appear in the current studio. CTest `docs.round3_guide_mg573` checks every menu
-name and key below against the studio's command map ([keyboard map](../round3/ux/keyboard.md)), every cited test
-against the registered tests, and every picture: only real captures of the studio are used, and a screen without a
-capture is marked as pending.
+Every step names commands as they appear in the current studio. CTest `docs.round4_guide_mg604` (and
+`docs.round3_guide_mg573` for the same file) checks every menu name and key below against the studio's command map
+([keyboard map](../round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
+cited test against the registered tests, the order of the eleven steps, that no retired command is named, and every
+picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending until
+the native re-capture (MG-609).
 
 Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt on `PATH`, see the
-[build guide](build.md)). **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key, and
-**Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command by name.
+[build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
+**Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command or panel by name, and **Help > Guided tour...**
+shows an optional seven-step tour of the same path (it only explains and changes nothing). Every panel starts with a
+help line saying what it is for; the [panel reference](../round4/panel-reference.md) describes every panel and where
+it lives.
 
-## Part 1: make a song
+What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
+reaches your accepted music without your approval. Using Claude is billed to your own Anthropic key; a local model in
+LM Studio runs on this computer.
 
-![Studio 2.0 Compose page (Simple level, dark theme)](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-window-compose-simple-dark.png)
+## The AI-first path
 
-*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
+### Step 1: Open the studio
 
-The studio opens on the Compose workspace (**View > Workspaces > Compose**, <kbd>Ctrl+1</kbd>) with the page
-"Create a song".
+*Screenshot pending (MG-609): the start screen has no native capture yet.*
 
-1. Type what you want in "Describe your song", in your own words, for example `calm piano in C, about two minutes`.
-   On a first run the cursor is already in this field.
-2. Optionally set Style, Tempo, Length or Key. Each starts at "From the description".
-3. Press **Create song** (or <kbd>Ctrl+Enter</kbd> in the description). The page shows the real job state; there is
-   no invented percentage. **Cancel** stops it. Only one song is created at a time, and the button stays disabled
-   while the description is empty.
-4. Press **Listen** to hear it. If playback cannot start (no audio output), the page says so and offers
-   **Open in Edit** instead.
-5. Save: press **Save song** or use **File > Save** (<kbd>Ctrl+S</kbd>). In a song workspace every finished change
-   is already saved as a version, and the page says "Every change is saved as a version in the song workspace";
-   otherwise it says the song is not saved to a file yet and points to **File > Save**. How versions are stored is explained in the
-   [workspace format guide](workspace-format.md).
+With no song open, the studio starts on the start screen. It offers, in this order: **Compose with AI**
+(recommended, focused), **Compose offline**, your recent songs and **Start a short tour** (offered once). The
+connection state is written in words, for example "Not connected". <kbd>Enter</kbd> picks the focused choice and
+<kbd>Esc</kbd> closes the screen without choosing anything. **File > Start screen...** shows it again later.
 
-If saving fails, the page and the project header say so and keep your work; fix the cause (for example free some
-disk space) and use **Edit > Retry save**. If another window already edits the song, this one opens read-only and
-says that nothing here is saved.
+Tested by `test_start_screen`, `core.shell_start_screen` and `test_guided_tour`.
 
-Tested by `test_simple_mode`, `core.shell_simple`, `test_first_run_accessibility` and `ux.studio2_first_song`.
+### Step 2: Choose Compose with AI
 
-## Part 2: edit a few notes
+Press **Compose with AI** on the start screen (or use **File > Compose with AI** at any time). If an AI model is
+already connected and you agreed earlier, the studio goes straight to the AI composer; otherwise it asks how to
+connect (step 3 and step 4). Nothing has been sent at this point.
+
+Tested by `test_start_screen`, `test_ai_connection_e2e` and `core.online_offer`.
+
+### Step 3: Accept the connection
+
+Before anything connects, the studio says what will be sent, to whom and why, and asks you to agree. If you do not
+agree, nothing is sent and the studio says that it continues offline. Your answer is remembered per user; the studio
+never contacts a provider by itself when it reopens, and never switches from one remote provider to another on its
+own.
+
+Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_connection_wiring`.
+
+### Step 4: Connect Claude with your key, or use the local model
+
+*Screenshot pending (MG-609): the Connect Claude dialog has no native capture yet.*
+
+- **Claude**: paste your API key from the Claude Console into "Claude API key" and press **Connect**. The studio
+  checks the key by listing the models (no generation, no cost), keeps it in Windows Credential Manager (never in the
+  song or a file), shows it masked afterwards and picks the newest Opus model. A rejected key is not stored; the
+  dialog says so and you can paste it again. Use is billed to your key.
+- **Local model**: if LM Studio is running on this computer with a model loaded, the studio finds it on the local
+  loopback address only (it never scans the network) and offers it; the status says "Local model ready", "LM Studio
+  running, no model loaded" or "LM Studio not found".
+
+**File > Connect AI...** opens the same connection later, and **Tools > Settings...** (<kbd>Ctrl+,</kbd>) has the AI
+section with the key, the local connection and the consent you gave. The connection state stays visible in the
+status bar.
+
+Tested by `test_connect_claude_dialog`, `core.claude_connect`, `test_local_detect`, `test_connection_status_indicator`
+and `test_settings_window`.
+
+### Step 5: Write a brief
+
+![AI composer, Brief tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png)
+
+*Actual native capture of the Brief tab from the MG-302 batch (2026-12-01, before Round 4; the panel now also shows
+its help line on top). Re-capture: MG-609.*
+
+The AI composer opens on "Compose with AI steps" (step 1 of 5 there). Describe the song in the Brief tab in your own
+words: style, mood, length, key, instruments. The brief is saved in the song before anything is asked. Then choose
+**Ask AI for a plan**.
+
+Tested by `test_ai_song_flow` and `core.ai_song_flow`.
+
+### Step 6: Review the plan
+
+![AI composer, Plan card tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png)
+
+*Actual native capture of the Plan card tab from the MG-302 batch (2026-12-01, before Round 4). Re-capture: MG-609.*
+
+The model answers with a plan in MGL (sections, tracks, harmony). The studio checks it, stores it and only then shows
+it in the Plan card; an invalid plan is sent back once with the reasons, and a plan that is still invalid is refused
+with the reason. Read it in the Plan card and change it in the Plan editor if you like; nothing is generated yet.
+
+Tested by `test_plan_card_panel`, `test_plan_editor_panel` and `core.llm_song_plan`.
+
+### Step 7: Generate the song
+
+Choose **Approve plan and generate**. The AI roles write the parts from the approved plan; progress shows real task
+states ("N of M tasks finished"), never an invented percentage. The AI activity button in the status bar opens what
+the AI is doing now and what it cost. **Cancel step** stops a running step; an uncertain request is never resent
+automatically.
+
+Tested by `test_ai_song_flow`, `test_ai_activity_view` and `core.ai_activity`.
+
+### Step 8: Approve the changes
+
+![AI composer, Approvals tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png)
+
+*Actual native capture of the Approvals tab from the MG-302 batch (2026-12-01, before Round 4). Re-capture: MG-609.*
+
+Every generated change arrives as a candidate. In the Approvals tab (or the Session tab of "Compose with AI steps")
+approve or reject each one. Approving applies exactly that change as one step that **Edit > Undo** (<kbd>Ctrl+Z</kbd>)
+takes back; rejecting changes nothing. Locked tracks, chords and notes are never changed.
+
+Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_flow`.
+
+### Step 9: Edit notes and chords
 
 ![Studio 2.0 Edit page with the layered piano roll (Simple level, dark theme)](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
 
 *Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
-1. Press **Open in Edit**, or switch with **View > Workspaces > Edit** (<kbd>Ctrl+2</kbd>). The piano roll shows the
-   notes of every visible track; the active track is drawn in front and only its notes can be edited.
-2. Pick the track to edit in the Tracks panel (arrow keys, then <kbd>Enter</kbd>), or press <kbd>Alt+Down</kbd> and
+1. Switch with **View > Workspaces > Edit** (<kbd>Ctrl+2</kbd>). The piano roll shows the notes of every visible
+   track; the active track is drawn in front and only its notes can be edited.
+2. Pick the track in the Tracks panel (arrow keys, then <kbd>Enter</kbd>), or press <kbd>Alt+Down</kbd> and
    <kbd>Alt+Up</kbd> in the roll.
-3. Add a note: press <kbd>B</kbd> for the draw tool and click (drag to set the length), or press
-   <kbd>Ctrl+Enter</kbd> to add one after the note cursor.
-4. Change notes: drag a note to move it or its edge to resize it. With the keyboard, select with
-   <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd>, then move pitch with <kbd>Up</kbd> and <kbd>Down</kbd> (add
-   <kbd>Shift</kbd> for an octave), time with <kbd>Right</kbd> and <kbd>Left</kbd>, and remove with
-   <kbd>Delete</kbd>.
-5. Each gesture is one change. Undo it with **Edit > Undo** (<kbd>Ctrl+Z</kbd>) and bring it back with
-   **Edit > Redo** (<kbd>Ctrl+Y</kbd>). Locked notes and tracks are never changed.
-6. Listen with **Transport > Play/Pause** (<kbd>Space</kbd>); **Transport > Stop** stops.
+3. Change notes yourself: press <kbd>B</kbd> for the draw tool, drag notes to move or resize them, or select with
+   <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
+   and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
+4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   You see a preview first, and the result is a candidate for your approval, as in step 8.
+5. **Edit > Redo** (<kbd>Ctrl+Y</kbd>) brings back an undone step; listen with **Transport > Play/Pause**
+   (<kbd>Space</kbd>).
 
-Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_layered_roll_selection` and
-`test_document_workspace`.
+Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_context_ai_actions` and
+`core.contextual_actions`.
 
-## Part 3: review a proposal
+### Step 10: Review the song
 
-![AI composer panel, Workbench tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-workbench.png)
+*Screenshot pending (MG-609): the Round 4 review screens have no native capture yet.*
 
-*Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
+**View > Compare candidates** puts the current song and a candidate side by side with A/B listening and metrics, and
+**View > Workspaces > Analyze** (<kbd>Ctrl+4</kbd>) shows quality and analysis; **View > Workspaces > History**
+(<kbd>Ctrl+5</kbd>) lists every version. The Round 4 layout gathers these into one Review page with approvals,
+compare, alternatives, analysis, AI findings and history; this guide names it once that page is in the studio.
 
-The composer workbench suggests changes with the offline engine; nothing changes in your song until you approve.
+Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_compare_panel`.
 
-1. Open **View > Composer workbench**. In Studio 2.0 this opens the AI composer panel on its Workbench tab.
-2. On the Proposals tab press **Generate proposals**. The list shows each proposed change with its role and title.
-3. Select one and press **Compare** to see the current song and the candidate side by side. **Audition current**
-   and **Audition candidate** play each version.
-4. Press **Approve** to apply exactly the compared candidate as one change (undo removes it again), or simply leave
-   it: proposals you do not approve change nothing.
-
-Tested by `test_composer_workbench` and `test_workbench_workspace`.
-
-## Part 4: export MIDI files
+### Step 11: Export MIDI files
 
 ![Guided export dialog](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png)
 
 *Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
-1. Choose **File > Guided export...**.
-2. Tick what you want: "Full song MIDI", "One MIDI file per track", "Stem metadata and DAW import checklist" and, if
-   you like, "Audio previews (song and each track, WAV)".
-3. Choose the Folder and Name. The list "Files to be written" shows every file before anything is written.
-4. Press **Export**. Existing files are only replaced when you tick "Replace files"; Cancel writes nothing, and the
+1. Save first with **File > Save** (<kbd>Ctrl+S</kbd>); in a song workspace every finished change is already a saved
+   version.
+2. Choose **File > Guided export...**, tick what you want ("Full song MIDI", "One MIDI file per track", stem
+   metadata, audio previews) and choose the folder and name. "Files to be written" lists every file first.
+3. Press **Export**. Existing files are only replaced when you tick "Replace files"; Cancel writes nothing, and the
    song itself is never changed by an export.
 
-**File > Export production MIDI...** writes the same MIDI files directly, and **File > Export bundle...** writes the
-full production bundle described in the [tutorial](tutorial.md#3-export-a-production-bundle-and-reproduce-it).
 Tested by `test_export_assistant` and `core.export_assistant_standalone`.
+
+## Offline: the same song without AI
+
+Choose **Compose offline** on the start screen, or decline the connection in step 3. The studio says that it composes
+offline, opens the "Create a song" page, and the built-in engines work with no setup: describe the song, press
+**Create song** (<kbd>Ctrl+Enter</kbd> in the description), listen, then continue with steps 9 to 11. When AI work
+fails (no key, key rejected, rate limit, no local model, consent declined, budget used up), the studio and the
+requesting panel name the cause and offer **Continue offline**; offline work starts only after that notice, never
+silently.
+
+Tested by `test_offline_fallback_panel`, `core.offline_fallback`, `test_start_screen` and `ux.studio2_first_song`.
 
 ## Next steps
 
+- [AI composer guide](ai-composer.md): modes, roles and providers, consent, cost, what is saved and interrupted work.
 - [Professional guide](professional.md): the piano roll in depth, arrangement, versions, alternatives and shortcuts.
-- [Workspace format guide](workspace-format.md): how songs are stored, backups and restore.
-- [Troubleshooting](troubleshooting.md).
+- [Privacy and security guide](privacy-security.md) and [troubleshooting](troubleshooting.md).

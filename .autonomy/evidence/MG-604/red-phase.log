@@ -1,0 +1,40 @@
+﻿# MG-604 red phase 2026-12-02T11:58:36.2655640-05:00: extended checker against the Round 3 quickstart, then the self-test
+TEST docs/guides/quickstart.md:8 cited test is not registered in CTest (static): docs.round3_guide_mg573
+TEST docs/guides/quickstart.md:43 cited test is not registered in CTest (static): test_simple_mode
+TEST docs/guides/quickstart.md:43 cited test is not registered in CTest (static): core.shell_simple
+TEST docs/guides/quickstart.md:43 cited test is not registered in CTest (static): test_first_run_accessibility
+TEST docs/guides/quickstart.md:65 cited test is not registered in CTest (static): test_layered_roll_create
+TEST docs/guides/quickstart.md:65 cited test is not registered in CTest (static): test_layered_roll_move
+TEST docs/guides/quickstart.md:65 cited test is not registered in CTest (static): test_layered_roll_selection
+TEST docs/guides/quickstart.md:66 cited test is not registered in CTest (static): test_document_workspace
+TEST docs/guides/quickstart.md:83 cited test is not registered in CTest (static): test_composer_workbench
+TEST docs/guides/quickstart.md:83 cited test is not registered in CTest (static): test_workbench_workspace
+TEST docs/guides/quickstart.md:100 cited test is not registered in CTest (static): test_export_assistant
+FLOW docs/guides/quickstart.md:0 missing ### Step 1: (open)
+FLOW docs/guides/quickstart.md:0 missing ### Step 2: (compose with ai)
+FLOW docs/guides/quickstart.md:0 missing ### Step 3: (accept)
+FLOW docs/guides/quickstart.md:0 missing ### Step 4: (connect)
+FLOW docs/guides/quickstart.md:0 missing ### Step 5: (brief)
+FLOW docs/guides/quickstart.md:0 missing ### Step 6: (plan)
+FLOW docs/guides/quickstart.md:0 missing ### Step 7: (generate)
+FLOW docs/guides/quickstart.md:0 missing ### Step 8: (approve)
+FLOW docs/guides/quickstart.md:0 missing ### Step 9: (edit)
+FLOW docs/guides/quickstart.md:0 missing ### Step 10: (review)
+FLOW docs/guides/quickstart.md:0 missing ### Step 11: (export)
+OBSOLETE docs/guides/quickstart.md:76 View > Composer workbench: Round 3 first-run step; proposals are reviewed in the AI composer Approvals tab (MG-592)
+round3 guide MG-604: 23 defects (0 migrations, 15 menu paths, 29 keys, 13 cited tests (static), 0 workflows, 4 screenshots, 0 pending, 11 links, 0 flow steps)
+exit=1
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa4d529d9876b6ee6\tests\scripts\test_round3_guides_check.py", line 62, in <module>
+    ("FLOW", "AI-first step missing", sub_step(5, "### Your words")),
+                                      ^^^^^^^^
+NameError: name 'sub_step' is not defined
+exit=1
+## self-test after moving helpers (still red: the MG-604 clean copy fails on the Round 3 quickstart)
+FLOW docs/guides/quickstart.md:0 missing ### Step 10: (review)
+FLOW docs/guides/quickstart.md:0 missing ### Step 11: (export)
+OBSOLETE docs/guides/quickstart.md:76 View > Composer workbench: Round 3 first-run step; proposals are reviewed in the AI composer Approvals tab (MG-592)
+round3 guide MG-604: 12 defects (0 migrations, 15 menu paths, 29 keys, 13 cited tests (list), 0 workflows, 4 screenshots, 0 pending, 11 links, 0 flow steps)
+
+round3 guides selftest: 1 of 30 defects missed
+exit=1

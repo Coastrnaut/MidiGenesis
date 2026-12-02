@@ -1,5 +1,9 @@
 # AI composer guide (MG-575)
 
+**Start here (MG-604).** For your first song, follow the AI-first steps of the
+[quickstart](quickstart.md#the-ai-first-path) (open, Compose with AI, accept, connect, brief, plan, generate, approve,
+edit, review, export); this guide explains the same path in depth and does not repeat those steps.
+
 MidiGenesis composes fully offline with its own native algorithms. You can also let some composer roles ask a model:
 a local model server on this computer (for example LM Studio with a Qwen model) or Claude over the internet. This
 guide explains what changes when you do that: who receives what, when you are asked, what it costs, what agents may
