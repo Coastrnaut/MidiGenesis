@@ -61,15 +61,43 @@ Status validateEnvelope(const RevisionEnvelope& e) {
     if (auto ce = orch::validateConstraints(e.constraints); !ce.ok()) return fail("ws.envelope.constraints", ce.message);
     if (orch::lockSummaryToJson(e.locks).dump() != orch::lockSummaryToJson(orch::lockSummaryOf(e.score)).dump())
         return fail("ws.envelope.locks", "the lock summary does not match the locks of the score");
-    std::set<StableId> noteIds, trackIds;
-    for (const auto& t : e.score.tracks) {
-        if (!trackIds.insert(t.id).second) return fail("ws.envelope.ids", "duplicate track id " + std::to_string(t.id));
-        for (const auto& n : t.notes) {
-            if (n.id == 0 || n.id >= e.score.nextId)
-                return fail("ws.envelope.ids", "note id " + std::to_string(n.id) + " is zero or not below nextId");
-            if (!noteIds.insert(n.id).second) return fail("ws.envelope.ids", "duplicate note id " + std::to_string(n.id));
+    // MG-551 follow-up (1M-note songs): a sorted copy proves the ids clean without a tree of a million nodes; only a
+    // song with a bad id runs the in-order loop below, which names the same first offending id as before.
+    bool idsClean = true;
+    {
+        std::vector<StableId> tracks, notes;
+        tracks.reserve(e.score.tracks.size());
+        std::size_t total = 0;
+        for (const auto& t : e.score.tracks) total += t.notes.size();
+        notes.reserve(total);
+        for (const auto& t : e.score.tracks) {
+            tracks.push_back(t.id);
+            for (const auto& n : t.notes) {
+                if (n.id == 0 || n.id >= e.score.nextId) idsClean = false;
+                notes.push_back(n.id);
+            }
+        }
+        std::sort(tracks.begin(), tracks.end());
+        std::sort(notes.begin(), notes.end());
+        idsClean = idsClean && std::adjacent_find(tracks.begin(), tracks.end()) == tracks.end() &&
+                   std::adjacent_find(notes.begin(), notes.end()) == notes.end();
+    }
+    if (!idsClean) {
+        std::set<StableId> noteIds, trackIds;
+        for (const auto& t : e.score.tracks) {
+            if (!trackIds.insert(t.id).second) return fail("ws.envelope.ids", "duplicate track id " + std::to_string(t.id));
+            for (const auto& n : t.notes) {
+                if (n.id == 0 || n.id >= e.score.nextId)
+                    return fail("ws.envelope.ids", "note id " + std::to_string(n.id) + " is zero or not below nextId");
+                if (!noteIds.insert(n.id).second) return fail("ws.envelope.ids", "duplicate note id " + std::to_string(n.id));
+            }
         }
     }
+    // MG-551 follow-up: the check needs only the errors; the message of a failing score still lists every diagnostic of
+    // a full run, as before.
+    ValidationOptions errorsOnly;
+    errorsOnly.errorsOnly = true;
+    if (!hasErrors(validateComposition(e.score, errorsOnly))) return okStatus();
     const auto diags = validateComposition(e.score);
     if (hasErrors(diags)) return fail("ws.envelope.score", "the score does not validate: " + formatDiagnostics(diags));
     return okStatus();

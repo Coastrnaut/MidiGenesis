@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 
 namespace mg {
 
@@ -236,9 +237,18 @@ bool inRange(std::int64_t v, std::int64_t lo, std::int64_t hi) { return v >= lo 
 }
 
 Result<Composition> compositionFromJson(const Json& raw) {
-    auto mig = migrateCompositionJson(raw);
-    if (!mig) return mig.error();
-    const Json& j = mig.value();
+    // MG-551 follow-up (1M-note songs): only a v0 document is rewritten by the migration; a current document is read in
+    // place instead of deep-copying its whole tree first (same checks, same result).
+    std::optional<Json> migrated;
+    const Json* src = &raw;
+    if (!(raw.isObject() && raw["schema"].asString() == "midigenesis.composition" && raw["schemaVersion"].isInt() &&
+          raw["schemaVersion"].asInt() >= 1 && raw["schemaVersion"].asInt() <= kSchemaVersion)) {
+        auto mig = migrateCompositionJson(raw);
+        if (!mig) return mig.error();
+        migrated = std::move(mig).take();
+        src = &*migrated;
+    }
+    const Json& j = *src;
     using R = Result<Composition>;
     Composition c;
     c.schemaVersion = static_cast<int>(j["schemaVersion"].asInt());

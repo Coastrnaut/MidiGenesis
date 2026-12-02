@@ -24,6 +24,7 @@ struct ValidationOptions {
     Tick maxDuration = Tick(1) << 36;
     bool requirePercussionChannel = true;  // drum roles must use channel 9
     int maxTracksPerChannel = 4;            // channel collisions beyond this are flagged
+    bool errorsOnly = false;                // MG-551 follow-up: report only Error diagnostics (same errors, same order)
 };
 
 std::vector<Diagnostic> validateComposition(const Composition& c, const ValidationOptions& opt = {});
