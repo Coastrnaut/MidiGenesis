@@ -19,6 +19,12 @@ target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
 add_test(NAME core.provider_routing COMMAND provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-587: Qt-free one-step Claude connect decisions (scripted mock models port; every preset incl. core-only).
+add_executable(claude_connect_check core_standalone/claude_connect_check.cpp)
+target_link_libraries(claude_connect_check PRIVATE mg_core)
+mg_apply_flags(claude_connect_check)
+add_test(NAME core.claude_connect COMMAND claude_connect_check)
+set_tests_properties(core.claude_connect PROPERTIES PASS_REGULAR_EXPRESSION "claude_connect_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 add_executable(orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)

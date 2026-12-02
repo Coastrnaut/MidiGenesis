@@ -14027,6 +14027,56 @@
       "verification_level": "official page",
       "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
       "year": "2026"
+    },
+    {
+      "id": "S1030",
+      "category": "api-spec",
+      "title": "List Models",
+      "authors": "Anthropic",
+      "year": "2026",
+      "venue": "Claude API reference (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/api/models/list",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-587 research); no API request was made",
+      "claim": "GET /v1/models lists the models a credential can use, more recently released models first; limit 1..1000 (default 20), after_id/before_id cursors, has_more/first_id/last_id; each model has id, display_name, created_at (RFC 3339 release time, may be an epoch placeholder), lifecycle (active, deprecated, retired; retired only on request), line (opus, sonnet, haiku, ...; null when none, not to be inferred from the id), max_input_tokens, max_tokens and a capabilities object (effort levels, structured_outputs, thinking, ...).",
+      "locator": "Query parameters; Returns (ModelInfo fields); example response",
+      "method": "Official API reference.",
+      "limitations": "Field set as documented on the access date; older API versions may omit line or capabilities; the real response is checked only by MG-606 under an owner cap.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Listing models both validates a pasted key without spending tokens and gives the catalogue to pick the newest Opus by the provider's own line, lifecycle, release date and order.",
+      "alternatives": "A one-token Messages request (billable, needs a model id); a hard-coded model id (owner: never).",
+      "test": "core.claude_connect; test_claude_connect; test_connect_claude_dialog",
+      "decision": "MG-587: validate with GET /v1/models?limit=1000 (at most 10 pages), select line == opus, active before deprecated, newest created_at, then list order; null line is not Opus.",
+      "informs": [
+        "MG-587"
+      ]
+    },
+    {
+      "id": "S1031",
+      "category": "api-spec",
+      "title": "Claude API errors",
+      "authors": "Anthropic",
+      "year": "2026",
+      "venue": "Claude API reference (platform.claude.com)",
+      "doi": "none",
+      "url": "https://platform.claude.com/docs/en/api/errors",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-587 research)",
+      "claim": "HTTP errors carry a typed body: 400 invalid_request_error, 401 authentication_error (malformed, revoked or expired key), 402 billing_error, 403 permission_error, 404 not_found_error, 429 rate_limit_error, 500 api_error, 504 timeout_error, 529 overloaded_error.",
+      "locator": "HTTP errors",
+      "method": "Official API reference.",
+      "limitations": "Other statuses may reuse invalid_request_error; the mapping is by status and type, never by message text.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Mapping 401, 403, 429/529 and transport failures to distinct connect errors gives the person one clear, actionable sentence per failure.",
+      "alternatives": "One generic failure message (not actionable); parsing message text (fragile).",
+      "test": "core.claude_connect; test_claude_connect typedFailuresStoreNothing",
+      "decision": "MG-587: 401 invalid key, 403 no access, 429/529 rate limited (no automatic retry), other HTTP errors provider error, transport failures network.",
+      "informs": [
+        "MG-587"
+      ]
     }
   ],
   "feature_map": {
@@ -16783,6 +16833,12 @@
     "MG-581": {
       "sources": [],
       "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/round3/research/mg-581-handoff-and-next-steps.md."
+    },
+    "MG-587": {
+      "sources": [
+        "S1030",
+        "S1031"
+      ]
     }
   },
   "excluded": [

@@ -74,6 +74,49 @@ answer is forgotten when MidiGenesis closes. Reopening a project or resuming a t
 behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
 `consent-grant-user-sites-only`).
 
+## Connect Claude in one step (MG-587)
+
+Owner decision 2026-12-01: connecting Claude takes only the API key. Open **Connect Claude**, paste the key and press
+**Connect**. The dialog has one field (the key is masked and never shown again), the consent statement and the Connect
+button. Pressing Connect is the consent: it allows MidiGenesis to send the key to the official Claude API
+(`api.anthropic.com`, secure connection only) to check it.
+
+What happens on Connect:
+
+1. The key's shape is checked on this computer. A malformed key sends nothing.
+2. The key is checked with the official model list (`GET /v1/models`, up to 10 pages of 1000). This uses the
+   same guarded transport and network policy as every other provider request. It admits only the official origin.
+   Listing models generates no tokens.
+3. The newest Opus model the key can use is chosen by the provider's own model line, lifecycle, release date and list
+   order. No model id is built in.
+4. The key is stored in Windows Credential Manager (`MidiGenesis/claude-api-key`) and nowhere else.
+5. Your consent is recorded for the official destination and that model. You can revoke it later.
+6. The provider settings switch to Claude with that model. The network allowlist gains `api.anthropic.com`, and
+   nothing is removed from it. The provider profile is written. The status line then reads "Connected: <model>".
+
+If any of steps 4 to 6 fails, everything is rolled back. The previous key, consent and settings stay as they were.
+
+Errors are typed, and none of them repeats the key:
+
+| Error | Meaning |
+|---|---|
+| key format | Not shaped like a Claude key. Nothing was sent. |
+| invalid key | Claude rejected the key (401): it is invalid, revoked or expired. |
+| no access | The key has no permission (403). |
+| network | Claude could not be reached: network, TLS or the policy refused it. |
+| rate limited | Claude answered 429 or 529. Press Connect again later; nothing is retried automatically. |
+| provider error | Claude answered with another error, such as billing or a server error. |
+| malformed | The model list could not be understood, or did not end after 10 pages. |
+| no models | The key can use no models. |
+| no Opus | No Opus model is available. The dialog offers the best available model, and you must accept it with a second button. |
+| store failed | Credential Manager or the settings could not be written. Everything was rolled back. |
+| cancelled | You stopped the check. Nothing was stored. |
+
+Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
+Qt-free `mg::ai::ClaudeConnector` with the service ports `mg::qt::HttpClaudeModelsPort` and
+`mg::qt::StudioConnectCommitPort`. The tests use a scripted mock transport, labelled mock, and never count as a real
+connection. The first real connect is MG-606, which runs under an owner cap.
+
 ## Claude API keys from a key file (MG-169/MG-172 amendment)
 
 Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that

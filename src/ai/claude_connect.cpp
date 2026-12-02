@@ -1,0 +1,444 @@
+// MG-587 one-step Claude connect: pure decision logic (see the header). No Qt, no network, no I/O.
+#include "midigenesis/ai/claude_connect.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+
+namespace mg::ai {
+
+namespace {
+
+bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v'; }
+
+std::string_view trim(std::string_view s) {
+    while (!s.empty() && isSpace(s.front())) s.remove_prefix(1);
+    while (!s.empty() && isSpace(s.back())) s.remove_suffix(1);
+    return s;
+}
+
+std::string lower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+std::string clip(std::string s, std::size_t n) {
+    if (s.size() > n) s.resize(n);
+    return s;
+}
+
+bool hasControl(const std::string& s) {
+    return std::any_of(s.begin(), s.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == 0x7f; });
+}
+
+// Days since 1970-01-01 for a proleptic Gregorian date (Howard Hinnant's days_from_civil).
+std::int64_t daysFromCivil(std::int64_t y, unsigned m, unsigned d) {
+    y -= m <= 2 ? 1 : 0;
+    const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = static_cast<unsigned>(y - era * 400);
+    const unsigned doy = (153 * (m + (m > 2 ? static_cast<unsigned>(-3) : 9)) + 2) / 5 + d - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + static_cast<std::int64_t>(doe) - 719468;
+}
+
+bool digits(std::string_view s, std::size_t pos, std::size_t n, int& out) {
+    if (pos + n > s.size()) return false;
+    int v = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const char c = s[pos + i];
+        if (c < '0' || c > '9') return false;
+        v = v * 10 + (c - '0');
+    }
+    out = v;
+    return true;
+}
+
+int lineRank(ModelLine l) {
+    switch (l) {
+        case ModelLine::Opus: return 0;
+        case ModelLine::Sonnet: return 1;
+        case ModelLine::Haiku: return 2;
+        default: return 3;
+    }
+}
+
+int lifecycleRank(const std::string& lifecycle) { return lifecycle == "deprecated" ? 1 : 0; }
+
+// true when a should be preferred over b (same line class): active first, newest release, then the provider's order.
+bool newer(const ListedClaudeModel& a, const ListedClaudeModel& b) {
+    if (lifecycleRank(a.lifecycle) != lifecycleRank(b.lifecycle)) return lifecycleRank(a.lifecycle) < lifecycleRank(b.lifecycle);
+    if (a.createdEpoch != b.createdEpoch) return a.createdEpoch > b.createdEpoch;
+    return a.listIndex < b.listIndex;
+}
+
+std::string redacted(std::string text, std::string_view key) { return redactKey(std::move(text), key); }
+
+}  // namespace
+
+Result<std::string> validateKeyShape(std::string_view key) {
+    const auto k = trim(key);
+    auto fail = [](const char* why) { return Result<std::string>::fail("connect.key_format", why); };
+    if (k.empty()) return fail("Paste your Claude API key into the field first.");
+    if (k.size() < kMinClaudeKeyLength) return fail("This does not look like a Claude API key: it is too short. Copy the whole key from the Claude Console.");
+    if (k.size() > kMaxClaudeKeyLength) return fail("This does not look like a Claude API key: it is too long.");
+    for (char c : k)
+        if (static_cast<unsigned char>(c) <= 0x20 || static_cast<unsigned char>(c) >= 0x7f)
+            return fail("This does not look like a Claude API key: it contains spaces or characters a key never has.");
+    return std::string(k);
+}
+
+std::string redactKey(std::string text, std::string_view key) {
+    const std::string marker = kKeyRedactionMarker;
+    const auto k = trim(key);
+    if (!k.empty()) {
+        for (std::size_t pos = text.find(k); pos != std::string::npos; pos = text.find(k, pos + marker.size())) text.replace(pos, k.size(), marker);
+    }
+    // Key-like tokens: sk-ant-... and "Bearer <token>" (case-insensitive prefix match).
+    auto tokenEnd = [&](std::size_t from) {
+        std::size_t e = from;
+        while (e < text.size() && !isSpace(text[e]) && text[e] != '"' && text[e] != '\'' && text[e] != ',' && text[e] != '}') ++e;
+        return e;
+    };
+    for (std::size_t pos = text.find("sk-ant-"); pos != std::string::npos; pos = text.find("sk-ant-", pos + marker.size())) {
+        text.replace(pos, tokenEnd(pos) - pos, marker);
+    }
+    std::string low = lower(text);
+    for (std::size_t pos = low.find("bearer "); pos != std::string::npos; pos = low.find("bearer ", pos + 7)) {
+        const std::size_t start = pos + 7;
+        const std::size_t end = tokenEnd(start);
+        if (end > start && text.compare(start, end - start, marker) != 0) {
+            text.replace(start, end - start, marker);
+            low = lower(text);
+        }
+    }
+    return text;
+}
+
+std::int64_t parseRfc3339(std::string_view s) {
+    int y = 0, mo = 0, d = 0, h = 0, mi = 0, se = 0;
+    if (!digits(s, 0, 4, y) || s.size() < 20 || s[4] != '-' || !digits(s, 5, 2, mo) || s[7] != '-' || !digits(s, 8, 2, d) ||
+        (s[10] != 'T' && s[10] != 't' && s[10] != ' ') || !digits(s, 11, 2, h) || s[13] != ':' || !digits(s, 14, 2, mi) || s[16] != ':' ||
+        !digits(s, 17, 2, se))
+        return 0;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) return 0;
+    std::size_t p = 19;
+    if (p < s.size() && s[p] == '.') {
+        ++p;
+        const std::size_t start = p;
+        while (p < s.size() && s[p] >= '0' && s[p] <= '9') ++p;
+        if (p == start) return 0;
+    }
+    std::int64_t offset = 0;
+    if (p < s.size() && (s[p] == 'Z' || s[p] == 'z')) {
+        ++p;
+    } else if (p < s.size() && (s[p] == '+' || s[p] == '-')) {
+        int oh = 0, om = 0;
+        if (!digits(s, p + 1, 2, oh) || p + 3 >= s.size() || s[p + 3] != ':' || !digits(s, p + 4, 2, om) || oh > 23 || om > 59) return 0;
+        offset = (s[p] == '+' ? 1 : -1) * (static_cast<std::int64_t>(oh) * 3600 + om * 60);
+        p += 6;
+    } else {
+        return 0;
+    }
+    if (p != s.size()) return 0;
+    const std::int64_t t = daysFromCivil(y, static_cast<unsigned>(mo), static_cast<unsigned>(d)) * 86400 + h * 3600 + mi * 60 + se - offset;
+    return t > 0 ? t : 0;
+}
+
+Result<ClaudeModelsPage> parseModelsPage(std::string_view body, int indexBase) {
+    auto bad = [](const char* why) { return Result<ClaudeModelsPage>::fail("connect.malformed", why); };
+    Json::Limits lim;
+    lim.maxBytes = 8u * 1024u * 1024u;
+    lim.maxDepth = 32;
+    auto parsed = Json::parse(body, lim);
+    if (!parsed.ok() || !parsed.value().isObject()) return bad("the model list is not a JSON object");
+    const Json& root = parsed.value();
+    if (!root["data"].isArray()) return bad("the model list has no data array");
+    ClaudeModelsPage page;
+    page.hasMore = root["has_more"].asBool(false);
+    page.lastId = root["last_id"].isString() ? clip(root["last_id"].asString(), kMaxListedModelIdLength * 2) : std::string();
+    if (page.hasMore && page.lastId.empty()) return bad("the model list says there is more but gives no cursor");
+    int index = indexBase;
+    for (const auto& e : root["data"].asArray()) {
+        if (!e.isObject() || !e["id"].isString()) continue;
+        ListedClaudeModel m;
+        m.id = e["id"].asString();
+        if (m.id.empty() || m.id.size() > kMaxListedModelIdLength || hasControl(m.id)) continue;
+        m.displayName = e["display_name"].isString() ? clip(e["display_name"].asString(), kMaxListedModelNameLength) : std::string();
+        if (m.displayName.empty() || hasControl(m.displayName)) m.displayName = m.id;
+        m.createdAt = e["created_at"].isString() ? clip(e["created_at"].asString(), 64) : std::string();
+        m.createdEpoch = parseRfc3339(m.createdAt);
+        if (e["lifecycle"].isString()) m.lifecycle = lower(clip(e["lifecycle"].asString(), 32));
+        m.lineKnown = e.contains("line");
+        if (e["line"].isString()) m.line = lower(clip(e["line"].asString(), 32));
+        if (e["max_input_tokens"].isNumber()) m.maxInputTokens = std::max<std::int64_t>(0, e["max_input_tokens"].asInt());
+        if (e["max_tokens"].isNumber()) m.maxTokens = std::max<std::int64_t>(0, e["max_tokens"].asInt());
+        if (e["capabilities"].isObject()) m.capabilities = e["capabilities"];
+        m.listIndex = index++;
+        page.models.push_back(std::move(m));
+    }
+    return page;
+}
+
+std::string modelsPageQuery(std::string_view afterId) {
+    std::string q = "limit=" + std::to_string(kModelsPageLimit);
+    if (afterId.empty()) return q;
+    q += "&after_id=";
+    static const char* hex = "0123456789ABCDEF";
+    for (char c : afterId) {
+        const auto u = static_cast<unsigned char>(c);
+        if (std::isalnum(u) || c == '-' || c == '_' || c == '.' || c == '~') {
+            q += c;
+        } else {
+            q += '%';
+            q += hex[u >> 4];
+            q += hex[u & 0xF];
+        }
+    }
+    return q;
+}
+
+ModelLine modelLineOf(const ListedClaudeModel& m) {
+    std::string l;
+    if (m.lineKnown) {
+        l = m.line;
+        if (l.empty()) return ModelLine::None;  // null line: the provider says no line; never guessed from the id
+    } else {
+        const std::string name = lower(m.displayName);  // older responses without "line"
+        if (name.find("opus") != std::string::npos) return ModelLine::Opus;
+        if (name.find("sonnet") != std::string::npos) return ModelLine::Sonnet;
+        if (name.find("haiku") != std::string::npos) return ModelLine::Haiku;
+        return ModelLine::Other;
+    }
+    if (l == "opus") return ModelLine::Opus;
+    if (l == "sonnet") return ModelLine::Sonnet;
+    if (l == "haiku") return ModelLine::Haiku;
+    return ModelLine::Other;
+}
+
+std::string modelLineName(ModelLine l) {
+    switch (l) {
+        case ModelLine::Opus: return "opus";
+        case ModelLine::Sonnet: return "sonnet";
+        case ModelLine::Haiku: return "haiku";
+        case ModelLine::Other: return "other";
+        case ModelLine::None: return "none";
+    }
+    return "none";
+}
+
+ModelSelection selectNewestOpus(const std::vector<ListedClaudeModel>& models) {
+    ModelSelection s;
+    const ListedClaudeModel* best = nullptr;
+    for (const auto& m : models) {
+        if (m.lifecycle == "retired" || modelLineOf(m) != ModelLine::Opus) continue;
+        if (!best || newer(m, *best)) best = &m;
+    }
+    if (!best) {
+        s.reason = "no Opus model is available to this key";
+        return s;
+    }
+    s.found = true;
+    s.isOpus = true;
+    s.model = *best;
+    s.reason = "newest Opus model available to this key (by the provider's release date and list order)";
+    return s;
+}
+
+ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models) {
+    ModelSelection s;
+    const ListedClaudeModel* best = nullptr;
+    for (const auto& m : models) {
+        if (m.lifecycle == "retired") continue;
+        if (!best) {
+            best = &m;
+            continue;
+        }
+        const int ra = lineRank(modelLineOf(m)), rb = lineRank(modelLineOf(*best));
+        if (ra < rb || (ra == rb && newer(m, *best))) best = &m;
+    }
+    if (!best) {
+        s.reason = "no model is available to this key";
+        return s;
+    }
+    s.found = true;
+    s.model = *best;
+    s.isOpus = modelLineOf(*best) == ModelLine::Opus;
+    s.reason = "best available model: highest model line, then newest";
+    return s;
+}
+
+std::string connectErrorName(ConnectErrorKind k) {
+    switch (k) {
+        case ConnectErrorKind::None: return "none";
+        case ConnectErrorKind::KeyFormat: return "key_format";
+        case ConnectErrorKind::ConsentMissing: return "consent_missing";
+        case ConnectErrorKind::InvalidKey: return "invalid_key";
+        case ConnectErrorKind::NoAccess: return "no_access";
+        case ConnectErrorKind::Network: return "network";
+        case ConnectErrorKind::RateLimited: return "rate_limited";
+        case ConnectErrorKind::ProviderError: return "provider_error";
+        case ConnectErrorKind::Malformed: return "malformed";
+        case ConnectErrorKind::NoOpus: return "no_opus";
+        case ConnectErrorKind::NoModels: return "no_models";
+        case ConnectErrorKind::StoreFailed: return "store_failed";
+        case ConnectErrorKind::Cancelled: return "cancelled";
+    }
+    return "none";
+}
+
+std::string connectErrorMessage(ConnectErrorKind k) {
+    switch (k) {
+        case ConnectErrorKind::None: return "";
+        case ConnectErrorKind::KeyFormat: return "This does not look like a Claude API key. Copy the whole key from the Claude Console and paste it again.";
+        case ConnectErrorKind::ConsentMissing: return "Confirm that MidiGenesis may contact the Claude API before connecting. Nothing was sent.";
+        case ConnectErrorKind::InvalidKey: return "Claude rejected this API key (invalid, revoked or expired). Check the key in the Claude Console and paste it again.";
+        case ConnectErrorKind::NoAccess: return "This API key has no permission to list Claude models. Check the key's workspace and organization access in the Claude Console.";
+        case ConnectErrorKind::Network: return "The Claude API could not be reached (network, secure connection or network policy). Check your connection and try again.";
+        case ConnectErrorKind::RateLimited: return "Claude is rate limiting or busy right now. Wait a moment and press Connect again; nothing is retried automatically.";
+        case ConnectErrorKind::ProviderError: return "The Claude API returned an error. Try again later; if it persists, check the Claude status page or your account.";
+        case ConnectErrorKind::Malformed: return "The Claude model list could not be understood. Nothing was stored. Try again later.";
+        case ConnectErrorKind::NoOpus: return "No Opus model is available to this key.";
+        case ConnectErrorKind::NoModels: return "This key can use no Claude models. Check the key's workspace in the Claude Console.";
+        case ConnectErrorKind::StoreFailed: return "The connection could not be saved securely (Windows Credential Manager or settings). Nothing was changed.";
+        case ConnectErrorKind::Cancelled: return "Connecting was cancelled. Nothing was stored.";
+    }
+    return "";
+}
+
+ConnectError makeConnectError(ConnectErrorKind k, std::string detail, int httpStatus) {
+    ConnectError e;
+    e.kind = k;
+    e.code = "connect." + connectErrorName(k);
+    e.message = connectErrorMessage(k);
+    if (!detail.empty()) e.message += " " + detail;
+    e.httpStatus = httpStatus;
+    return e;
+}
+
+ConnectErrorKind classifyModelsFailure(const ProviderFailure& f) {
+    switch (f.kind) {
+        case FailureKind::None: return ConnectErrorKind::None;
+        case FailureKind::Authentication:
+        case FailureKind::CredentialMissing: return ConnectErrorKind::InvalidKey;
+        case FailureKind::Permission: return ConnectErrorKind::NoAccess;
+        case FailureKind::RateLimited:
+        case FailureKind::Overloaded: return ConnectErrorKind::RateLimited;
+        case FailureKind::Network:
+        case FailureKind::Timeout:
+        case FailureKind::PolicyRefused:
+        case FailureKind::Offline: return ConnectErrorKind::Network;
+        case FailureKind::Cancelled: return ConnectErrorKind::Cancelled;
+        case FailureKind::MalformedResponse:
+        case FailureKind::LimitExceeded: return ConnectErrorKind::Malformed;
+        case FailureKind::ConsentRequired: return ConnectErrorKind::ConsentMissing;
+        default: break;
+    }
+    if (f.httpStatus == 401) return ConnectErrorKind::InvalidKey;
+    if (f.httpStatus == 403) return ConnectErrorKind::NoAccess;
+    if (f.httpStatus == 429 || f.httpStatus == 529) return ConnectErrorKind::RateLimited;
+    return ConnectErrorKind::ProviderError;
+}
+
+ValidationOutcome ClaudeConnector::validate(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel) const {
+    ValidationOutcome out;
+    out.mockTransport = models_.isMock();
+    auto shaped = validateKeyShape(key);
+    if (!shaped.ok()) {
+        out.error = makeConnectError(ConnectErrorKind::KeyFormat);
+        out.error.message = shaped.error().message;  // fixed text, never the key
+        return out;
+    }
+    const std::string k = shaped.value();
+    if (!consentAccepted) {
+        out.error = makeConnectError(ConnectErrorKind::ConsentMissing);
+        return out;
+    }
+    std::string after;
+    for (int pageNo = 0;; ++pageNo) {
+        if (cancel.load()) {
+            out.error = makeConnectError(ConnectErrorKind::Cancelled);
+            return out;
+        }
+        if (pageNo >= kMaxModelsPages) {
+            out.error = makeConnectError(ConnectErrorKind::Malformed, "(the list did not end after " + std::to_string(kMaxModelsPages) + " pages)");
+            return out;
+        }
+        ++out.requests;
+        auto resp = models_.fetchPage(k, after, cancel);
+        if (resp.failure.kind != FailureKind::None) {
+            const auto kind = classifyModelsFailure(resp.failure);
+            out.error = makeConnectError(kind == ConnectErrorKind::None ? ConnectErrorKind::ProviderError : kind, {}, resp.failure.httpStatus);
+            out.error.message = redacted(out.error.message, k);
+            return out;
+        }
+        auto page = parseModelsPage(resp.body, static_cast<int>(out.models.size()));
+        resp.body.clear();
+        if (!page.ok()) {
+            out.error = makeConnectError(ConnectErrorKind::Malformed);
+            return out;
+        }
+        ++out.pages;
+        auto& p = page.value();
+        for (auto& m : p.models) out.models.push_back(std::move(m));
+        if (!p.hasMore) break;
+        after = p.lastId;
+    }
+    if (out.models.empty()) {
+        out.error = makeConnectError(ConnectErrorKind::NoModels);
+        return out;
+    }
+    out.selection = selectNewestOpus(out.models);
+    if (out.selection.found) {
+        out.ok = true;
+        return out;
+    }
+    out.selection = selectBestAvailable(out.models);
+    if (!out.selection.found) {
+        out.error = makeConnectError(ConnectErrorKind::NoModels);
+        return out;
+    }
+    out.error = makeConnectError(ConnectErrorKind::NoOpus, "Best available: " + out.selection.model.displayName + " (" + out.selection.model.id +
+                                                               "). Use it instead?");
+    return out;
+}
+
+ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative) {
+    ConnectResult r;
+    r.mockTransport = v.mockTransport;
+    const bool usable = v.ok || (acceptAlternative && v.error.kind == ConnectErrorKind::NoOpus && v.selection.found);
+    if (!usable) {
+        r.error = v.error.kind == ConnectErrorKind::None ? makeConnectError(ConnectErrorKind::ProviderError) : v.error;
+        r.statusText = r.error.message;
+        return r;
+    }
+    auto shaped = validateKeyShape(key);
+    if (!shaped.ok()) {
+        r.error = makeConnectError(ConnectErrorKind::KeyFormat);
+        r.statusText = r.error.message;
+        return r;
+    }
+    const std::string k = shaped.value();
+    const auto& m = v.selection.model;
+    auto failStep = [&](const Error& e, bool rollback) {
+        if (rollback) commit_.rollback();
+        r.error = makeConnectError(ConnectErrorKind::StoreFailed, "(" + redacted(e.code + ": " + e.message, k) + ")");
+        r.statusText = r.error.message;
+        return r;
+    };
+    if (auto s = commit_.storeKey(k); !s.ok()) return failStep(s.error(), true);
+    if (auto s = commit_.recordConsent(m); !s.ok()) return failStep(s.error(), true);
+    if (auto s = commit_.applyProfile(m); !s.ok()) return failStep(s.error(), true);
+    r.connected = true;
+    r.model = m;
+    r.isOpus = v.selection.isOpus;
+    r.statusText = "Connected: " + m.displayName;
+    if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";
+    return r;
+}
+
+ConnectResult ClaudeConnector::connect(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel, bool acceptAlternative) {
+    const auto v = validate(key, consentAccepted, cancel);
+    return commit(key, v, acceptAlternative);
+}
+
+}  // namespace mg::ai

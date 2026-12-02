@@ -6667,6 +6667,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-566 | S924 (reused: S435, S438) |
 | MG-567 | S925 (reused: S081) |
 
+### Round 4 one-step Claude connect sources (MG-587)
+
+**S1030** Anthropic (2026). *List Models*. Claude API reference (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/models/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-587 research); no API request was made)
+
+- Claim (Query parameters; Returns (ModelInfo fields); example response): GET /v1/models lists the models a credential can use, more recently released models first; limit 1..1000 (default 20), after_id/before_id cursors, has_more/first_id/last_id; each model has id, display_name, created_at (RFC 3339 release time, may be an epoch placeholder), lifecycle (active, deprecated, retired; retired only on request), line (opus, sonnet, haiku, ...; null when none, not to be inferred from the id), max_input_tokens, max_tokens and a capabilities object (effort levels, structured_outputs, thinking, ...).
+- Method: Official API reference.
+- Limitations / opposing findings: Field set as documented on the access date; older API versions may omit line or capabilities; the real response is checked only by MG-606 under an owner cap.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Listing models both validates a pasted key without spending tokens and gives the catalogue to pick the newest Opus by the provider's own line, lifecycle, release date and order.
+- Alternatives: A one-token Messages request (billable, needs a model id); a hard-coded model id (owner: never).
+- Test: core.claude_connect; test_claude_connect; test_connect_claude_dialog
+- Decision: MG-587: validate with GET /v1/models?limit=1000 (at most 10 pages), select line == opus, active before deprecated, newest created_at, then list order; null line is not Opus.
+- Informs: MG-587
+
+**S1031** Anthropic (2026). *Claude API errors*. Claude API reference (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-587 research))
+
+- Claim (HTTP errors): HTTP errors carry a typed body: 400 invalid_request_error, 401 authentication_error (malformed, revoked or expired key), 402 billing_error, 403 permission_error, 404 not_found_error, 429 rate_limit_error, 500 api_error, 504 timeout_error, 529 overloaded_error.
+- Method: Official API reference.
+- Limitations / opposing findings: Other statuses may reuse invalid_request_error; the mapping is by status and type, never by message text.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Mapping 401, 403, 429/529 and transport failures to distinct connect errors gives the person one clear, actionable sentence per failure.
+- Alternatives: One generic failure message (not actionable); parsing message text (fragile).
+- Test: core.claude_connect; test_claude_connect typedFailuresStoreNothing
+- Decision: MG-587: 401 invalid key, 403 no access, 429/529 rate limited (no automatic retry), other HTTP errors provider error, transport failures network.
+- Informs: MG-587
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |
