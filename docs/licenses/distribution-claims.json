@@ -141,12 +141,13 @@
     {
       "id": "DC-15",
       "component": "Qt third-party attributions",
-      "claim": "Qt-third-party-attributions.html covers every third-party component inside the deployed Qt modules and plugins.",
-      "status": "open-owner-decision",
+      "claim": "share/midigenesis/licenses/Qt-third-party-attributions.html, generated at install time from the deployed release tree and the Qt documentation installed with Qt, lists every shipped Qt DLL and plugin (including the optional Qt OpenGL / OpenGLWidgets modules that MG-429 links) and, for each of their documentation modules, every third-party component with its copyright notices and full license texts.",
+      "status": "verified",
       "owner_decision": "OD-3",
+      "decided": "2026-12-01",
+      "decision": "Owner decision 2026-12-01: \"Generate full page\". scripts/qt_attribution.py generates the page as the last install step (an unmapped Qt DLL or plugin stops the install); scripts/check_package.py and ctest governance.qt_attribution refuse a shipped Qt DLL or plugin that the page does not cover. Supersedes the 2026-11-30 overview copy (licenses-used-in-qt.html), whose gap was the missing notices and license texts. Distribution stays on hold (OD-4).",
       "dependencies": ["Qt"],
-      "gaps": "Checked 2026-11-30 (reversible default, no owner choice given): the shipped page is byte-identical to Qt's licenses-used-in-qt.html and lists every third-party component of the deployed modules and plugins (59 of 62 attribution pages of Core, Gui, Widgets, Network, Multimedia, Sql, Svg; the 3 unlisted are build-system or Android items with no code in the Windows DLLs), but only by name, version and license name. The copyright notices and full license texts (for example BSD, MIT, zlib, libjpeg, FreeType) are in the per-module attribution pages it links to, which the package does not ship.",
-      "evidence_partial": [".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"]
+      "evidence": [".autonomy/evidence/MG-579/packaging-follow-up/od3-qt-attribution.log", ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log", ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md", ".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"]
     },
     {
       "id": "DC-16",
@@ -172,7 +173,7 @@
       "owner_decision": "OD-4",
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: hold for now; no tag, no release, no publication.",
-      "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 (still open) must also be closed",
+      "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 must also be closed (closed by the owner on 2026-12-01)",
       "dependencies": [],
       "evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },

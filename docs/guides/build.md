@@ -11,7 +11,8 @@ MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses the
 | Visual Studio | 2026 (generator `Visual Studio 18 2026`) or 2022 (`Visual Studio 17 2022`) | Workload *Desktop development with C++* (MSVC x64, Windows SDK) |
 | CMake | 3.25 or newer | The copy bundled with Visual Studio works |
 | Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer) |
-| Python | 3.10 or newer, **optional** | Development tests only (ledger validator, independent oracles, package check). The product never needs Python |
+| Python | 3.10 or newer, **optional** for building, **required for packaging** | Development tests (ledger validator, independent oracles, package check) and the install step that generates the Qt third-party attribution page. The installed product never needs Python |
+| Qt documentation | same version as the Qt kit (`C:\Qt\Docs\Qt-<version>`), **required for packaging** | Source of the per-module attribution pages (owner decision OD-3); without it install warns and the package check fails |
 | Git | any | |
 
 The reference host used Qt 6.11.1 `msvc2022_64` and Python 3.12.
@@ -56,6 +57,8 @@ Build outputs (multi-config, `build/windows-msvc/<Config>/`):
 |---|---|
 | `build\windows-msvc\Release\midigenesis.exe` | Command-line tool |
 | `build\windows-msvc\Release\midigenesis_studio.exe` | Qt studio |
+| `build\windows-msvc\Release\midigenesis_ws.exe` | Workspace command line (Qt Core + Qt Sql, no window) |
+| `build\windows-msvc\Release\midigenesis_mcp.exe` | MCP stdio server (Qt-free) |
 | `build\windows-msvc\Release\sample_extension.exe` | Sample out-of-process extension |
 
 The build tree does not contain Qt DLLs. CTest adds Qt to `PATH` only for the tests. Before you run the
@@ -82,8 +85,14 @@ composition core never links Qt (MG-009).
 
 ## 5. Install and package
 
-Install puts the CLI, the studio, the Qt runtime (via windeployqt), the VC++ runtime, the model and SoundFont
-manifests (JSON only, no weights or SoundFonts), the sample extension and the notices under one prefix:
+Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the Qt
+runtime (via windeployqt, one deployment step for the studio and one for the workspace CLI), the app-local VC++
+runtime (owner decision OD-2), the model and SoundFont manifests (JSON only, no weights or SoundFonts), the sample
+extension and the notices under one prefix. The last install step generates
+`share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
+2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
+module and plugin, with copyright notices and full license texts (`scripts/qt_attribution.py`). A Qt DLL or plugin
+that the script cannot map stops the install, so a new module always gets a license review:
 
 ```powershell
 cmake --build --preset windows-msvc-release
@@ -92,7 +101,7 @@ C:\MidiGenesis\bin\midigenesis.exe --version                                  # 
 ```
 
 Layout: `bin\` (executables, DLLs, `qt.conf`, `models\`, `extensions\sample_extension\`), `plugins\` (Qt
-plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES).
+plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES, `licenses\`).
 
 ZIP package (no installer and no code signing):
 
@@ -106,8 +115,13 @@ To check an install tree or a ZIP (requires Python):
 ```powershell
 python -I scripts/check_package.py C:\MidiGenesis
 python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
-# add --launch to smoke-start the CLI and studio with a PATH holding only bin\ and System32
+# add --launch to smoke-start the CLI, midigenesis_ws, midigenesis_mcp and the studio with a PATH holding only
+# bin\ and System32; add --no-gui as well to skip the studio smoke test (it shows a window)
+python -I scripts/qt_attribution.py check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
 ```
+
+The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. Publication
+stays on hold (owner decision OD-4): no tag, no release.
 
 On the reference host, install, cpack and `check_package.py <prefix>` all exited 0 (`problems: 0`). A
 launch on a clean Windows VM without Qt or Visual Studio has not been done yet (MG-123 real-validation
