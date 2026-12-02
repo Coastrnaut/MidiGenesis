@@ -34,10 +34,10 @@ dock's header.
 
 | Condition | Panels (catalogue ids in `emptyRules()`) | Reason shown | Primary action |
 |---|---|---|---|
-| No song workspace open | Compare tabs, Roles views (except the catalogue), workspace-hosted AI composer tabs (approvals, plan editor, run controls, ...), prompt history, offline fallback, cost and tokens | No song workspace is open, so there is nothing to show yet. | New song... (else Open...) |
+| No song workspace open | AI activity, Compare tabs, Roles views (except the catalogue), workspace-hosted AI composer tabs (approvals, plan editor, run controls, ...), prompt history, offline fallback, cost and tokens | No song workspace is open, so there is nothing to show yet. | New song... (else Open...) |
 | The song has no notes | Tracks, Chords, Quality, Variations, Evaluation, Track mixer, lanes, Context inspector, Section inspector, Track manager, Region locks | The song has no notes yet. | Compose... |
 | No stored songs | Library | No songs are stored on this computer yet. | New song... |
-| Never empty (reason recorded) | Generators, Sound, Instrument browser, MGL plan, AI setup and Provider studio, Brief, Templates, Plan card, Composer session and workbench, Jobs and Notifications (an empty list is normal), Role catalogue, Arrangement templates, the AI composer container | - | - |
+| Never empty (reason recorded) | Generators, Sound, Instrument browser, MGL plan, AI setup and Provider studio, Brief, Templates, Plan card, Composer session and workbench, Compose with AI steps, Jobs and Notifications (an empty list is normal), Role catalogue, Arrangement templates, the AI composer container | - | - |
 
 The button follows the command's availability. When the command is disabled, the button is disabled too, and its
 tooltip and spoken description give the reason. Empty states update when the song changes, when a song workspace is
