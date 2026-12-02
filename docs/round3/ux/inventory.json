@@ -1650,7 +1650,7 @@
       "modal": true,
       "entries": [
         "dock:dockProviderStudio",
-        "function:ComposerSessionService::chooseProvider",
+        "function:ComposerSessionService::grantProvider",
         "function:MainWindow::build",
         "function:MainWindow::ensureConsent",
         "function:requestConsent"
