@@ -1,5 +1,7 @@
 // real_validation: owner-approved real-provider validation runs (owner, 2026-12-01: "Qwen + capped Claude", hard total
-// Claude spend cap of 10 USD across every run). Developer tool, never run by CTest: it contacts LM Studio on loopback
+// Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
+// MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
+// effort-medium tool-use run, a hard total of 79.231769 USD). Developer tool, never run by CTest: it contacts LM Studio on loopback
 // (qwen/qwen3.8-27b) and, when asked, the Claude API (first key-file account only). Every chain comes from the shared
 // MG-482 provider factory; directly around the adapter sits a wire guard that
 //   - computes each Claude request's worst case before sending (pessimistic input estimate plus 400 tokens, priced at
@@ -13,6 +15,12 @@
 //            N-th request is in flight (after its acknowledged turn_dispatched record).
 //   resolve  MG-494: the person's decision on an unknown turn (retry with the duplicate-charge acknowledgement, or abandon).
 //   fullsong MG-375: one full-song workflow variant against a real provider.
+//   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
+// Checkpoint (--checkpoint FILE): every answer is saved before the run proceeds; a restarted run replays saved answers
+// instead of sending again, and a request that was dispatched without a saved answer (outcome unknown) is never resent
+// (that request fails and its window or cell is recorded as failed with real.uncertain; the rest of the run continues).
+// The cap is clamped to kHardCapUsd whatever --cap says; the spend check and the dispatch line are written under a
+// cross-process lock so that concurrent runs cannot both pass the check.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QDateTime>
@@ -24,8 +32,10 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <set>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -38,10 +48,14 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/evolution/comparative_benchmark.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -67,7 +81,12 @@ namespace {
 constexpr const char* kQwenModel = "qwen/qwen3.8-27b";
 constexpr const char* kLocalEndpoint = "http://127.0.0.1:1234/v1";
 constexpr const char* kPriceSource = "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01)";
-constexpr const char* kApproval = "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD)";
+constexpr const char* kApproval =
+    "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD), raised the same day: MG-375 \"Qwen + raise cap\", "
+    "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
+    "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
+    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50)";
+constexpr double kHardCapUsd = 79.231769;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
@@ -122,6 +141,25 @@ double spendTotal(const QString& path) {
     return t;
 }
 
+// Serializes the spend check and the dispatch line across concurrent real_validation processes.
+class SpendLock {
+public:
+    SpendLock() : h_(::CreateMutexW(nullptr, FALSE, L"Local\\MidiGenesisRealSpendLedger")) {
+        if (h_) ::WaitForSingleObject(h_, INFINITE);
+    }
+    ~SpendLock() {
+        if (h_) {
+            ::ReleaseMutex(h_);
+            ::CloseHandle(h_);
+        }
+    }
+    SpendLock(const SpendLock&) = delete;
+    SpendLock& operator=(const SpendLock&) = delete;
+
+private:
+    HANDLE h_;
+};
+
 // ---------------- the wire guard (innermost decorator, directly around the adapter) ----------------
 struct WireState {
     std::mutex m;
@@ -131,7 +169,7 @@ struct WireState {
     std::optional<Price> price;  // Claude only
     QString spendFile;           // Claude only (cross-run total)
     QString wireLog;             // every request of this run
-    double cap = 10.0;
+    double cap = kHardCapUsd;
     double inflight = 0;
     double chargedThisRun = 0;
     bool halted = false;
@@ -156,6 +194,8 @@ public:
         std::string id;
         {
             std::lock_guard<std::mutex> lk(s_->m);
+            std::optional<SpendLock> spendLock;
+            if (s_->provider == "claude") spendLock.emplace();
             if (s_->halted)
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted",
                                                                  "an earlier failure stopped this run; nothing was sent"));
@@ -240,6 +280,14 @@ public:
         o["cache_read_tokens"] = r.usage.cacheReadInputTokens;
         o["reasoning_tokens"] = r.usage.reasoningTokens;
         o["tool_calls"] = static_cast<std::int64_t>(r.toolCalls.size());
+        if (!r.toolCalls.empty()) {
+            Json names = Json::array();
+            for (const auto& c : r.toolCalls) names.push(Json(c.name));
+            o["tool_names"] = names;
+        }
+        if (!req.turns.empty())
+            if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
+                o["window"] = pj.value()["task"].asString();
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = charged;
         if (!r.ok) {
@@ -288,6 +336,222 @@ Json wireSummary(const WireState& s) {
     return j;
 }
 
+// Totals over every line of a wire log (all processes of a resumed run; replayed answers are not sends).
+Json wireLogTotals(const QString& path) {
+    Json j = Json::object();
+    QFile f(path);
+    std::int64_t dispatched = 0, results = 0, ok = 0, input = 0, output = 0, cacheWrite = 0, cacheRead = 0, reasoning = 0, wallMs = 0, toolCalls = 0,
+                 refused = 0, uncertain = 0;
+    double charged = 0;
+    std::set<std::string> resulted, dispatchedIds;
+    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        while (!f.atEnd()) {
+            const QByteArray line = f.readLine().trimmed();
+            if (line.isEmpty()) continue;
+            auto p = Json::parse(line.toStdString());
+            if (!p.ok() || !p.value().isObject()) continue;
+            const auto& o = p.value();
+            const std::string ev = o["event"].asString();
+            if (ev == "dispatch") {
+                ++dispatched;
+                dispatchedIds.insert(o["id"].asString());
+            } else if (ev == "result") {
+                ++results;
+                resulted.insert(o["id"].asString());
+                if (o["ok"].asBool()) ++ok;
+                input += o["input_tokens"].asInt();
+                output += o["output_tokens"].asInt();
+                cacheWrite += o["cache_creation_tokens"].asInt();
+                cacheRead += o["cache_read_tokens"].asInt();
+                reasoning += o["reasoning_tokens"].asInt();
+                wallMs += o["wall_ms"].asInt();
+                toolCalls += o["tool_calls"].asInt();
+                charged += o["charged_usd"].asDouble();
+            } else if (ev == "refused") {
+                ++refused;
+            } else if (ev == "uncertain_not_resent") {
+                ++uncertain;
+            }
+        }
+    }
+    std::int64_t noResult = 0;
+    for (const auto& id : dispatchedIds) noResult += resulted.count(id) ? 0 : 1;
+    j["dispatched"] = dispatched;
+    j["results"] = results;
+    j["results_ok"] = ok;
+    j["dispatched_without_result"] = noResult;
+    j["input_tokens"] = input;
+    j["output_tokens"] = output;
+    j["cache_creation_tokens"] = cacheWrite;
+    j["cache_read_tokens"] = cacheRead;
+    j["reasoning_tokens"] = reasoning;
+    j["wall_ms_sum"] = wallMs;
+    j["tool_calls_in_answers"] = toolCalls;
+    j["charged_usd"] = charged;
+    j["refused_by_cap"] = refused;
+    j["uncertain_not_resent"] = uncertain;
+    return j;
+}
+
+// ---------------- checkpoint: saved answers are replayed, uncertain requests are never resent ----------------
+Json responseToJson(const ai::StructuredResponse& r) {
+    Json j = Json::object();
+    j["ok"] = r.ok;
+    j["text"] = r.text;
+    Json calls = Json::array();
+    for (const auto& c : r.toolCalls) {
+        Json x = Json::object();
+        x["id"] = c.id;
+        x["name"] = c.name;
+        x["input"] = c.input;
+        calls.push(x);
+    }
+    j["tool_calls"] = calls;
+    j["stop_reason"] = static_cast<std::int64_t>(r.stopReason);
+    j["stop_reason_raw"] = r.stopReasonRaw;
+    Json u = Json::object();
+    u["input"] = r.usage.inputTokens;
+    u["output"] = r.usage.outputTokens;
+    u["cache_write"] = r.usage.cacheCreationInputTokens;
+    u["cache_read"] = r.usage.cacheReadInputTokens;
+    u["reasoning"] = r.usage.reasoningTokens;
+    u["reported"] = r.usage.reported;
+    j["usage"] = u;
+    j["model"] = r.model;
+    j["provider_name"] = r.providerName;
+    j["provider_kind"] = static_cast<std::int64_t>(r.providerKind);
+    j["request_id"] = r.requestId;
+    Json fl = Json::object();
+    fl["kind"] = static_cast<std::int64_t>(r.failure.kind);
+    fl["code"] = r.failure.code;
+    fl["message"] = r.failure.message;
+    fl["http_status"] = r.failure.httpStatus;
+    j["failure"] = fl;
+    return j;
+}
+
+ai::StructuredResponse responseFromJson(const Json& j) {
+    ai::StructuredResponse r;
+    r.ok = j["ok"].asBool();
+    r.text = j["text"].asString();
+    for (const auto& c : j["tool_calls"].asArray()) r.toolCalls.push_back(ai::ToolCall{c["id"].asString(), c["name"].asString(), c["input"]});
+    r.stopReason = static_cast<ai::StopReason>(j["stop_reason"].asInt());
+    r.stopReasonRaw = j["stop_reason_raw"].asString();
+    const auto& u = j["usage"];
+    r.usage.inputTokens = u["input"].asInt();
+    r.usage.outputTokens = u["output"].asInt();
+    r.usage.cacheCreationInputTokens = u["cache_write"].asInt();
+    r.usage.cacheReadInputTokens = u["cache_read"].asInt();
+    r.usage.reasoningTokens = u["reasoning"].asInt();
+    r.usage.reported = u["reported"].asBool();
+    r.model = j["model"].asString();
+    r.providerName = j["provider_name"].asString();
+    r.providerKind = static_cast<ai::ProviderKind>(j["provider_kind"].asInt());
+    r.isMock = false;
+    r.requestId = j["request_id"].asString();
+    const auto& fl = j["failure"];
+    r.failure.kind = static_cast<ai::FailureKind>(fl["kind"].asInt());
+    r.failure.code = fl["code"].asString();
+    r.failure.message = fl["message"].asString();
+    r.failure.httpStatus = static_cast<int>(fl["http_status"].asInt());
+    return r;
+}
+
+struct Checkpoint {
+    QString path;
+    std::mutex m;
+    std::map<std::string, Json> saved;  // key#ordinal -> answer
+    std::set<std::string> dispatched;   // key#ordinal dispatched in an earlier process
+    std::map<std::string, int> ordinals;
+    int replayed = 0, uncertain = 0;
+    void load() {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+        while (!f.atEnd()) {
+            const QByteArray line = f.readLine().trimmed();
+            if (line.isEmpty()) continue;
+            auto p = Json::parse(line.toStdString());
+            if (!p.ok() || !p.value().isObject()) continue;  // a torn last line (crash while writing) is ignored
+            const auto& o = p.value();
+            const std::string ev = o["event"].asString();
+            if (ev == "dispatch") dispatched.insert(o["key"].asString());
+            else if (ev == "answer") saved[o["key"].asString()] = o["response"];
+            // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
+            // outcome is known and nothing was answered, so it is not an uncertain request
+            else if (ev == "failed" && (o["before_sending"].asBool() || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
+                dispatched.erase(o["key"].asString());
+        }
+    }
+};
+
+// Outermost decorator (outside the chain): replays saved answers, records every new one, refuses to resend an
+// uncertain request. keyOf names the logical request (window key or benchmark cell); the n-th send per key is keyed n.
+class ReplayProvider : public ai::ModelProvider {
+public:
+    ReplayProvider(ai::ModelProvider& inner, std::shared_ptr<Checkpoint> cp, std::shared_ptr<WireState> wire,
+                   std::function<std::string(const ai::StructuredRequest&)> keyOf)
+        : inner_(inner), cp_(std::move(cp)), wire_(std::move(wire)), keyOf_(std::move(keyOf)) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::string key;
+        {
+            std::lock_guard<std::mutex> lk(cp_->m);
+            const std::string base = keyOf_(req);
+            key = base + "#" + std::to_string(++cp_->ordinals[base]);
+            if (auto it = cp_->saved.find(key); it != cp_->saved.end()) {
+                ++cp_->replayed;
+                return responseFromJson(it->second);
+            }
+            if (cp_->dispatched.count(key)) {
+                // Outcome unknown (the earlier process ended while it was in flight): never resent. This request fails
+                // (its window or cell is recorded as failed with real.uncertain); the rest of the run continues.
+                ++cp_->uncertain;
+                Json n = Json::object();
+                n["event"] = "uncertain_not_resent";
+                n["key"] = key;
+                n["utc"] = nowUtc();
+                appendLine(wire_->wireLog, n);
+                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
+                                                                 "an earlier process dispatched this request without a saved answer; not resent"));
+            }
+            Json d = Json::object();
+            d["event"] = "dispatch";
+            d["key"] = key;
+            d["utc"] = nowUtc();
+            appendLine(cp_->path, d);
+        }
+        ai::StructuredResponse r = inner_.send(req);
+        std::lock_guard<std::mutex> lk(cp_->m);
+        if (r.ok || r.failure.code == "response.truncated") {
+            Json a = Json::object();
+            a["event"] = "answer";
+            a["key"] = key;
+            a["response"] = responseToJson(r);
+            appendLine(cp_->path, a);
+        } else {
+            Json f = Json::object();
+            f["event"] = "failed";
+            f["key"] = key;
+            f["provider"] = wire_->provider;
+            f["code"] = r.failure.code;
+            f["http_status"] = r.failure.httpStatus;
+            f["before_sending"] = ai::failedBeforeSending(r.failure);
+            f["utc"] = nowUtc();
+            appendLine(cp_->path, f);
+        }
+        return r;
+    }
+
+private:
+    ai::ModelProvider& inner_;
+    std::shared_ptr<Checkpoint> cp_;
+    std::shared_ptr<WireState> wire_;
+    std::function<std::string(const ai::StructuredRequest&)> keyOf_;
+};
+
 class NoCredentialStore : public qt::CredentialStore {
 public:
     std::optional<QString> read(const QString&) const override { return std::nullopt; }
@@ -314,6 +578,15 @@ struct Args {
         return ok ? n : def;
     }
 };
+
+std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
+    if (a.get("checkpoint").isEmpty()) return nullptr;
+    auto cp = std::make_shared<Checkpoint>();
+    cp->path = a.get("checkpoint");
+    QDir().mkpath(QFileInfo(cp->path).absolutePath());
+    cp->load();
+    return cp;
+}
 
 // ---------------- provider chains ----------------
 struct ChainBuilder {
@@ -456,7 +729,7 @@ std::shared_ptr<WireState> makeWire(const Args& a, const std::string& provider, 
     w->target = a.get("target", "run").toStdString();
     w->wireLog = QDir(outDir).filePath("wire.jsonl");
     w->spendFile = a.get("spend-file");
-    w->cap = a.dbl("cap", 10.0);
+    w->cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
     if (provider == "claude") w->price = claudePrice(model);
     return w;
 }
@@ -516,7 +789,7 @@ int cmdResume(const Args& a) {
         tx.reset();
         task = tr.id;
         ws::BudgetLimitValues lim;
-        lim.maxCostMicros = static_cast<std::int64_t>(a.dbl("cap", 10.0) * 1e6);
+        lim.maxCostMicros = static_cast<std::int64_t>(std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd) * 1e6);
         if (!ws::ProviderBudgetLedger(*store, ids).openSession(kResumeBudget, lim).ok()) return 4;
         Json j = Json::object();
         j["task"] = task.str();
@@ -750,6 +1023,238 @@ private:
     std::string model_;
 };
 
+// ---------------- MG-375 effort-medium run (owner, 2026-12-02): curated per-window read/analyze tools ----------------
+// The registry's score.* and evaluate.* tools address an MCP file-workspace session (session_id + project_id of an opened
+// .mgl project) and cannot read a workflow draft branch, so the score readers below are harness tools with the same
+// meaning, bound to the window job's base snapshot (read only). metrics_catalog is the registry tool itself (no target).
+// window_check_draft runs the workflow's own ingestion check (orch::ingestRoleResultJson) on a draft and measures one
+// metric family on base + draft. No write, propose, shell, network or file tool.
+Json strictObject(std::vector<std::pair<std::string, Json>> props) {
+    Json p = Json::object();
+    Json req = Json::array();
+    for (auto& [k, v] : props) {
+        p[k] = v;
+        req.push(Json(k));
+    }
+    Json s = Json::object();
+    s["type"] = "object";
+    s["properties"] = p;
+    s["required"] = req;
+    s["additionalProperties"] = false;
+    return s;
+}
+Json typed(const char* type, const char* description) {
+    Json j = Json::object();
+    j["type"] = type;
+    j["description"] = description;
+    return j;
+}
+ai::ToolOutcome toolJson(const Json& j) { return ai::ToolOutcome{true, j.dump()}; }
+ai::ToolOutcome toolError(const std::string& m) { return ai::ToolOutcome{false, m}; }
+
+int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(t).bar + 1; }
+
+std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
+                                        const orch::IngestScope& scope) {
+    std::vector<ai::ClientTool> tools;
+    tools.push_back({{"score_summary",
+                      "Summarize the current song version this window is written against: key, tempo, meter, bars, sections and per "
+                      "track name, role, program, note count and pitch range (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         const Composition& c = *base;
+                         Json j = Json::object();
+                         j["key_tonic_pc"] = c.key.tonic;
+                         j["key_scale"] = c.key.scale;
+                         j["bpm"] = c.timeMap.bpmAt(0);
+                         j["meter"] = std::to_string(c.timeMap.meterAtBar(0).numerator) + "/" + std::to_string(c.timeMap.meterAtBar(0).denominator);
+                         j["ppq"] = c.timeMap.ppq();
+                         j["bars"] = c.totalBars();
+                         j["sections"] = static_cast<std::int64_t>(c.sections.size());
+                         Json tr = Json::array();
+                         for (const auto& t : c.tracks) {
+                             Json x = Json::object();
+                             x["name"] = t.name;
+                             x["role"] = roleName(t.role);
+                             x["program"] = t.program;
+                             x["notes"] = static_cast<std::int64_t>(t.notes.size());
+                             int lo = 128, hi = -1;
+                             for (const auto& n : t.notes) {
+                                 lo = std::min(lo, n.pitch);
+                                 hi = std::max(hi, n.pitch);
+                             }
+                             x["low"] = hi < 0 ? -1 : lo;
+                             x["high"] = hi;
+                             tr.push(x);
+                         }
+                         j["tracks"] = tr;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_sections", "List the sections of the current song version: label, type, 1-based start bar, bars, energy, tension (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         Json a = Json::array();
+                         for (const auto& s : base->sections) {
+                             Json x = Json::object();
+                             x["label"] = s.label;
+                             x["type"] = s.type;
+                             x["start_bar"] = s.startBar + 1;
+                             x["bars"] = s.bars;
+                             x["energy"] = s.energy;
+                             x["tension"] = s.tension;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["sections"] = a;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_notes",
+                      "List the notes of one track of the current song version that start in a 1-based inclusive bar range: start tick, "
+                      "duration, bar, pitch, velocity; at most 200 notes (read only).",
+                      strictObject({{"track", typed("string", "track name as in score_summary")},
+                                    {"from_bar", typed("integer", "first bar (1-based)")},
+                                    {"to_bar", typed("integer", "last bar (1-based, inclusive)")}}),
+                      true},
+                     [base](const Json& in) {
+                         const Composition& c = *base;
+                         const auto fb = in["from_bar"].asInt(), tb = in["to_bar"].asInt();
+                         if (fb < 1 || tb < fb || tb > c.totalBars() + 1) return toolError("bar range must satisfy 1 <= from_bar <= to_bar <= bars");
+                         const Tick t0 = c.timeMap.barToTick(static_cast<int>(fb) - 1), t1 = c.timeMap.barToTick(static_cast<int>(tb));
+                         for (const auto& t : c.tracks) {
+                             if (t.name != in["track"].asString()) continue;
+                             Json a = Json::array();
+                             std::size_t n = 0;
+                             bool truncated = false;
+                             for (const auto& note : t.notes) {
+                                 if (note.start < t0 || note.start >= t1) continue;
+                                 if (n++ >= 200) {
+                                     truncated = true;
+                                     break;
+                                 }
+                                 Json x = Json::object();
+                                 x["start"] = note.start;
+                                 x["duration"] = note.duration;
+                                 x["bar"] = barOf(c, note.start);
+                                 x["pitch"] = note.pitch;
+                                 x["velocity"] = note.velocity;
+                                 a.push(x);
+                             }
+                             Json j = Json::object();
+                             j["track"] = t.name;
+                             j["notes"] = a;
+                             j["truncated"] = truncated;
+                             return toolJson(j);
+                         }
+                         return toolError("unknown track; see score_summary");
+                     }});
+    tools.push_back({{"score_harmony",
+                      "List the chords of the current song version in a 1-based inclusive bar range: bar, start tick, duration, symbol, "
+                      "roman numeral, pitch classes (read only).",
+                      strictObject({{"from_bar", typed("integer", "first bar (1-based)")}, {"to_bar", typed("integer", "last bar (1-based, inclusive)")}}),
+                      true},
+                     [base](const Json& in) {
+                         const Composition& c = *base;
+                         const auto fb = in["from_bar"].asInt(), tb = in["to_bar"].asInt();
+                         if (fb < 1 || tb < fb) return toolError("bar range must satisfy 1 <= from_bar <= to_bar");
+                         const Tick t0 = c.timeMap.barToTick(static_cast<int>(fb) - 1), t1 = c.timeMap.barToTick(static_cast<int>(tb));
+                         Json a = Json::array();
+                         for (const auto& ch : c.chords) {
+                             if (ch.start + ch.duration <= t0 || ch.start >= t1) continue;
+                             Json x = Json::object();
+                             x["bar"] = barOf(c, ch.start);
+                             x["start"] = ch.start;
+                             x["duration"] = ch.duration;
+                             x["symbol"] = ch.symbol;
+                             x["roman"] = ch.roman;
+                             Json pcs = Json::array();
+                             for (int pc : ch.pitchClasses) pcs.push(Json(pc));
+                             x["pitch_classes"] = pcs;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["chords"] = a;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_motifs", "List the motif definitions of the current song version: id, scale degrees, durations in ticks (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         Json a = Json::array();
+                         for (const auto& m : base->motifs) {
+                             Json x = Json::object();
+                             x["id"] = m.id;
+                             Json d = Json::array();
+                             for (int v : m.degrees) d.push(Json(v));
+                             x["degrees"] = d;
+                             Json du = Json::array();
+                             for (Tick v : m.durations) du.push(Json(static_cast<std::int64_t>(v)));
+                             x["durations"] = du;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["motifs"] = a;
+                         return toolJson(j);
+                     }});
+    if (const mcp::ToolSpec* spec = registry.find("metrics.catalog")) {
+        auto schema = mcp::strictProjection(spec->inputSchema, {"family", "kind"});
+        if (schema.ok())
+            tools.push_back({{"metrics_catalog", spec->description, schema.value(), true}, [&registry](const Json& in) {
+                                 mcp::ToolContext ctx;
+                                 auto out = registry.call("metrics.catalog", in, ctx);
+                                 if (!out) return toolError("unknown tool");
+                                 return ai::ToolOutcome{!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+                             }});
+    }
+    tools.push_back({{"window_check_draft",
+                      "Check a draft answer for this window before giving it: runs the same validation the workflow applies to the final "
+                      "answer (schema, track, tick range, pitch, velocity, duration, scope) and, when the draft is accepted, measures one "
+                      "metric family on the song with the draft added, next to the song without it (read only; nothing is stored).",
+                      strictObject({{"draft", typed("string", "the complete mg.role.result/1 JSON document as text")},
+                                    {"family", typed("string", "metric family to measure, e.g. pitch, rhythm, harmony, melody, groove")}}),
+                      true},
+                     [base, scope](const Json& in) {
+                         auto parsed = Json::parse(in["draft"].asString());
+                         Json j = Json::object();
+                         if (!parsed.ok()) {
+                             j["accepted"] = false;
+                             j["issues"] = Json(JsonArray{Json("ingest.json: the draft is not valid JSON")});
+                             return toolJson(j);
+                         }
+                         const orch::IngestResult r = orch::ingestRoleResultJson(*base, scope, parsed.value());
+                         j["accepted"] = r.ok();
+                         j["outcome"] = std::string(orch::ingestOutcomeName(r.outcome));
+                         Json is = Json::array();
+                         for (std::size_t i = 0; i < r.issues.size() && i < 20; ++i)
+                             is.push(Json(r.issues[i].code + " " + r.issues[i].path + ": " + r.issues[i].message));
+                         j["issues"] = is;
+                         j["notes_added"] = static_cast<std::int64_t>(r.patch.add.size());
+                         if (r.candidate) {
+                             const std::string family = in["family"].asString();
+                             std::map<std::string, double> before;
+                             for (const auto& v : analysis::computeSymbolicMetrics(*base)) {
+                                 const auto* s = analysis::findMetricSpec(v.id);
+                                 if (s && s->family == family && !v.unknown && std::isfinite(v.value)) before[v.id] = v.value;
+                             }
+                             Json ms = Json::array();
+                             for (const auto& v : analysis::computeSymbolicMetrics(*r.candidate)) {
+                                 const auto* s = analysis::findMetricSpec(v.id);
+                                 if (!s || s->family != family) continue;
+                                 Json x = Json::object();
+                                 x["id"] = v.id;
+                                 if (!v.unknown && std::isfinite(v.value)) x["with_draft"] = v.value;
+                                 if (auto it = before.find(v.id); it != before.end()) x["without_draft"] = it->second;
+                                 x["unknown"] = v.unknown;
+                                 ms.push(x);
+                             }
+                             j["family"] = family;
+                             j["metrics"] = ms;
+                             j["aesthetic_judgement"] = false;
+                         }
+                         return toolJson(j);
+                     }});
+    (void)w;
+    return tools;
+}
+
 // Holds a pre-built chain (built on the main thread, used by one worker at a time).
 class ForwardProvider : public ai::ModelProvider {
 public:
@@ -764,6 +1269,42 @@ private:
     ai::ModelProvider& p_;
 };
 
+// A chain (owned) behind the optional checkpoint replay layer.
+class ChainWithReplay : public ai::ModelProvider {
+public:
+    ChainWithReplay(std::unique_ptr<ai::ModelProvider> chain, std::shared_ptr<Checkpoint> cp, std::shared_ptr<WireState> wire,
+                    std::function<std::string(const ai::StructuredRequest&)> keyOf)
+        : chain_(std::move(chain)) {
+        if (cp) replay_ = std::make_unique<ReplayProvider>(*chain_, std::move(cp), std::move(wire), std::move(keyOf));
+    }
+    std::string name() const override { return chain_->name(); }
+    bool isMock() const override { return chain_->isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return chain_->capabilities(); }
+    void cancel() override { chain_->cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override { return replay_ ? replay_->send(req) : chain_->send(req); }
+
+private:
+    std::unique_ptr<ai::ModelProvider> chain_;
+    std::unique_ptr<ReplayProvider> replay_;
+};
+
+std::string windowKeyOf(const ai::StructuredRequest& req) {
+    if (req.turns.empty()) return "unknown";
+    auto j = Json::parse(req.turns.front().text);
+    return j.ok() ? j.value()["task"].asString() : std::string("unknown");
+}
+
+Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
+    Json j = Json::object();
+    j["enabled"] = static_cast<bool>(cp);
+    if (cp) {
+        j["answers_saved_before_this_process"] = static_cast<std::int64_t>(cp->saved.size());
+        j["replayed_this_process"] = cp->replayed;
+        j["uncertain_not_resent_this_process"] = cp->uncertain;
+    }
+    return j;
+}
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -776,8 +1317,15 @@ int cmdFullSong(const Args& a) {
     else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
     else if (variantName != "plan_only") return 2;
 
-    auto opened = ws::SqliteWorkspaceStore::open(QDir(outDir).filePath("study.sqlite").toStdString());
+    // The study project is rebuilt by every process (a resumed run replays the saved answers into a fresh project).
+    const QString workDir = a.get("work", outDir);
+    QDir().mkpath(workDir);
+    const QString dbPath = QDir(workDir).filePath("study.sqlite");
+    for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
+        if (QFileInfo::exists(f)) QFile::remove(f);
+    auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
     if (!opened.ok()) return 4;
+    const auto checkpoint = makeCheckpoint(a);
     auto store = std::move(opened).take();
     auto svcR = ws::WorkspaceService::create(*store, "real full song");
     if (!svcR.ok()) return 4;
@@ -801,18 +1349,40 @@ int cmdFullSong(const Args& a) {
     }
     const double remaining = cb.wire->cap - (provider == "claude" ? spendTotal(cb.wire->spendFile) : 0.0);
     std::unique_ptr<qt::ProviderChain> sharedChain;
+    std::unique_ptr<ReplayProvider> sharedReplay;
     std::mutex buildMutex;
     std::atomic<int> buildFailures{0};
     orch::FullSongOptions o;
     o.variant = variant;
     o.providersAreMocks = false;
     o.workers = a.num("workers", 1);  // LM Studio failed parallel requests (speculative batch error), so one at a time
-    const std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
+    std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
+    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
+    const bool checkDraft = a.get("check-draft") == "yes";
+    if (checkDraft && variant == orch::WorkflowVariant::ToolUse)
+        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
+                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
+                        "fix the problems the tools report, then give the final answer.";
+    else if (checkDraft)
+        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
+                        "give the final answer.";
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    const bool richTools = a.get("rich-tools") == "yes" && variant == orch::WorkflowVariant::ToolUse;
     o.maxRepairs = a.num("repairs", 2);
     o.critiqueRounds = a.num("critique", 1);
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
+    // windows=keys:<comma-separated window keys> (a matched subset: the same windows in both variants)
+    if (selection.startsWith("keys:")) {
+        auto keys = std::make_shared<std::set<std::string>>();
+        for (const auto& k : selection.mid(5).split(',', Qt::SkipEmptyParts)) keys->insert(k.toStdString());
+        o.providerWindows = [keys](const orch::StudyWindow& w) { return keys->count(w.key) > 0; };
+    }
+    if (richTools)
+        o.extraWindowTools = [](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope);
+        };
     if (variant != orch::WorkflowVariant::Offline) {
         if (provider == "claude") {
             auto c = cb.build(remaining);
@@ -821,9 +1391,11 @@ int cmdFullSong(const Args& a) {
                 return 3;
             }
             sharedChain = std::move(c).take();
+            if (checkpoint) sharedReplay = std::make_unique<ReplayProvider>(*sharedChain, checkpoint, cb.wire, windowKeyOf);
             o.workers = 1;  // one pre-built chain (consent store is main-thread only), used by one worker at a time
             o.providers = [&]() -> std::unique_ptr<ai::ModelProvider> {
-                auto w = std::make_unique<WindowContextProvider>(nullptr, sharedChain.get(), reference, windows, model);
+                ai::ModelProvider* p = sharedReplay ? static_cast<ai::ModelProvider*>(sharedReplay.get()) : sharedChain.get();
+                auto w = std::make_unique<WindowContextProvider>(nullptr, p, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 return w;
             };
@@ -835,7 +1407,8 @@ int cmdFullSong(const Args& a) {
                     ++buildFailures;
                     return nullptr;
                 }
-                auto w = std::make_unique<WindowContextProvider>(std::move(c).take(), nullptr, reference, windows, model);
+                auto owned = std::make_unique<ChainWithReplay>(std::move(c).take(), checkpoint, cb.wire, windowKeyOf);
+                auto w = std::make_unique<WindowContextProvider>(std::move(owned), nullptr, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 return w;
             };
@@ -857,6 +1430,14 @@ int cmdFullSong(const Args& a) {
     out["effort"] = cb.effort.toStdString();
     out["workers"] = o.workers;
     out["system_suffix"] = systemSuffix;
+    out["check_draft_instruction"] = checkDraft;
+    if (richTools) {
+        Json names = Json::array();
+        for (const char* n : {"evaluate_metrics", "evaluate_diagnose", "evaluate_compare"}) names.push(Json(n));
+        for (const auto& t : windowTools(registry, std::make_shared<const Composition>(reference), windows.front(), orch::windowScope(reference, windows.front())))
+            names.push(Json(t.definition.name));
+        out["offered_tools"] = names;
+    }
     out["repairs"] = o.maxRepairs;
     out["critique_rounds"] = o.critiqueRounds;
     out["wall_ms"] = static_cast<std::int64_t>(wall);
@@ -874,10 +1455,188 @@ int cmdFullSong(const Args& a) {
     }
     out["transport_attempts_delta"] = static_cast<std::int64_t>(after.attempts - before.attempts);
     out["wire"] = wireSummary(*cb.wire);
+    out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
+    out["checkpoint"] = checkpointSummary(checkpoint);
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
-    return r.ok() ? 0 : 3;
+    return r.ok() && !cb.wire->halted ? 0 : 3;
+}
+
+// ---------------- MG-286 real-model arms ----------------
+// One cell as the report serializes it (the merge step in compare_tool reads these lines back).
+Json cellJson(const bench::Cell& c) {
+    bench::BenchReport one;
+    one.cells.push_back(c);
+    Json j = bench::reportToJson(one)["cells"].asArray().front();
+    j["millis"] = std::round(c.millis);
+    return j;
+}
+
+std::vector<std::uint64_t> parseSeedList(const QString& s) {
+    std::vector<std::uint64_t> v;
+    for (const auto& part : s.split(',', Qt::SkipEmptyParts)) v.push_back(part.trimmed().toULongLong());
+    return v;
+}
+
+int cmdBench(const Args& a) {
+    const QString outDir = a.get("out");
+    const std::string provider = a.get("provider", "local").toStdString();
+    const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    if (outDir.isEmpty()) return 2;
+    QDir().mkpath(outDir);
+    QDir().mkpath(QDir(outDir).filePath("mgl"));
+    std::vector<std::string> arms;
+    for (const auto& s : a.get("arms").split(',', Qt::SkipEmptyParts)) {
+        const auto* ra = bench::findRealArm(s.toStdString());
+        if (!ra || ra->provider != provider) {
+            std::fprintf(stderr, "arm %s is not a real arm of provider %s\n", s.toStdString().c_str(), provider.c_str());
+            return 2;
+        }
+        arms.push_back(ra->id);
+    }
+    if (arms.empty()) return 2;
+    QFile pf(QDir(a.get("repo", ".")).filePath("docs/protocol/prompts/tuning.json"));
+    if (!pf.open(QIODevice::ReadOnly)) return 4;
+    auto set = bench::loadPromptSet(pf.readAll().toStdString(), "", bench::PromptMode::Development);
+    if (!set.ok()) {
+        std::fprintf(stderr, "prompts: %s\n", set.error().code.c_str());
+        return 4;
+    }
+    bench::BenchConfig cfg;
+    cfg.critiqueBudget = a.num("critique-budget", 24);
+    const auto seeds = parseSeedList(a.get("seeds", "2026,7,99"));
+    const int maxPrompts = a.num("prompts", 0);
+    bench::RealArmBudget budget;
+    budget.maxTokens = a.num("max-tokens", 8192);
+    budget.maxRepairs = a.num("repairs", 2);
+    budget.maxToolIterations = a.num("tool-iterations", 6);
+    if (auto st = bench::validateRealBudget(budget); !st) return 2;
+    const bool a4 = a.get("a4", "yes") == "yes" && provider == "claude";
+
+    ChainBuilder cb;
+    cb.provider = provider;
+    cb.model = model;
+    cb.maxTokens = budget.maxTokens;
+    cb.effort = a.get("effort", provider == "claude" ? "low" : "");
+    cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
+    cb.wire = makeWire(a, provider, model, outDir);
+    if (!cb.init(a.get("key-file"))) {
+        std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
+        return 3;
+    }
+    const double remaining = cb.wire->cap - (provider == "claude" ? spendTotal(cb.wire->spendFile) : 0.0);
+    auto chainR = cb.build(remaining);
+    if (!chainR.ok()) {
+        std::fprintf(stderr, "chain: %s\n", chainR.error().code.c_str());
+        return 3;
+    }
+    std::unique_ptr<qt::ProviderChain> chain = std::move(chainR).take();
+    const auto checkpoint = makeCheckpoint(a);
+    std::string currentKey;
+    std::unique_ptr<ReplayProvider> replay;
+    if (checkpoint) replay = std::make_unique<ReplayProvider>(*chain, checkpoint, cb.wire, [&currentKey](const ai::StructuredRequest&) { return currentKey; });
+    ai::ModelProvider& p = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
+    const auto price = claudePrice(model);
+
+    // finished cells (durable): a restarted run skips them
+    const QString cellsPath = QDir(outDir).filePath("cells.jsonl");
+    std::set<std::string> done;
+    {
+        QFile f(cellsPath);
+        if (f.open(QIODevice::ReadOnly | QIODevice::Text))
+            while (!f.atEnd()) {
+                const QByteArray line = f.readLine().trimmed();
+                auto j = Json::parse(line.toStdString());
+                if (j.ok() && j.value().isObject())
+                    done.insert(j.value()["arm"].asString() + "|" + j.value()["prompt"].asString() + "|" + std::to_string(j.value()["seed"].asInt()));
+            }
+    }
+    const std::size_t n = maxPrompts > 0 ? std::min<std::size_t>(static_cast<std::size_t>(maxPrompts), set.value().prompts.size()) : set.value().prompts.size();
+    int ran = 0, skipped = 0;
+    std::string stopReason;
+    const auto before = qt::transportCounters();
+    const auto t0 = std::chrono::steady_clock::now();
+    for (std::size_t i = 0; i < n && stopReason.empty(); ++i) {
+        const auto& prompt = set.value().prompts[i];
+        for (auto seed : seeds) {
+            if (!stopReason.empty()) break;
+            for (const auto& arm : arms) {
+                const std::string key = arm + "|" + prompt.id + "|" + std::to_string(seed);
+                if (done.count(key)) {
+                    ++skipped;
+                    continue;
+                }
+                currentKey = key;
+                bench::Cell cell;
+                std::string mgl;
+                auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
+                // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
+                // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
+                const bool refusedBeforeAnything = cell.requests == 0 && !cell.error.empty() && cell.error.rfind("bench.", 0) != 0;
+                if ((cell.error.rfind("real.", 0) == 0 || refusedBeforeAnything) && cell.error != "real.uncertain") {
+                    stopReason = cell.error;
+                    break;
+                }
+                if (price)
+                    cell.usd = (static_cast<double>(cell.inputTokens) * price->in + static_cast<double>(cell.outputTokens) * price->out +
+                                static_cast<double>(cell.cacheWriteTokens) * price->cacheWrite + static_cast<double>(cell.cacheReadTokens) * price->cacheRead) /
+                               1e6;
+                if (!mgl.empty()) writeFile(QDir(outDir).filePath("mgl/" + QString::fromStdString(arm + "_" + prompt.id + "_" + std::to_string(seed)) + ".mgl"), mgl);
+                appendLine(cellsPath, cellJson(cell));
+                done.insert(key);
+                ++ran;
+                if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
+                    bench::Cell c4;
+                    bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
+                    appendLine(cellsPath, cellJson(c4));
+                }
+                std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
+                            static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
+                std::fflush(stdout);
+                if (cb.wire->halted) {
+                    stopReason = cb.wire->haltReason;
+                    break;
+                }
+            }
+        }
+    }
+    const auto wall = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    const auto after = qt::transportCounters();
+    Json out = Json::object();
+    out["command"] = "bench";
+    out["approval"] = kApproval;
+    out["provider"] = provider;
+    out["model"] = model;
+    Json al = Json::array();
+    for (const auto& x : arms) al.push(Json(x));
+    out["arms"] = al;
+    out["a4_from_claude_direct_mgl"] = a4;
+    out["prompts"] = static_cast<std::int64_t>(n);
+    Json sl = Json::array();
+    for (auto s : seeds) sl.push(static_cast<std::int64_t>(s));
+    out["seeds"] = sl;
+    Json bj = Json::object();
+    bj["max_tokens"] = budget.maxTokens;
+    bj["repairs"] = budget.maxRepairs;
+    bj["tool_iterations"] = budget.maxToolIterations;
+    bj["critique_budget_a4"] = cfg.critiqueBudget;
+    bj["effort"] = cb.effort.toStdString();
+    bj["system_prompt_sha256"] = sha256Hex(bench::realArmSystemPrompt());
+    bj["system_prompt_chars"] = static_cast<std::int64_t>(bench::realArmSystemPrompt().size());
+    out["budget"] = bj;
+    out["cells_run_this_process"] = ran;
+    out["cells_already_done"] = skipped;
+    out["stopped"] = stopReason;
+    out["wall_ms_this_process"] = static_cast<std::int64_t>(wall);
+    out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+    out["transport_attempts_delta"] = static_cast<std::int64_t>(after.attempts - before.attempts);
+    out["wire"] = wireSummary(*cb.wire);
+    out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
+    out["checkpoint"] = checkpointSummary(checkpoint);
+    writeFile(QDir(outDir).filePath("result.json"), out.dump());
+    std::printf("done: ran %d, skipped %d, stopped '%s'\n", ran, skipped, stopReason.c_str());
+    return stopReason.empty() ? 0 : 3;
 }
 
 }  // namespace
@@ -898,5 +1657,6 @@ int main(int argc, char** argv) {
     if (cmd == "resume") return cmdResume(a);
     if (cmd == "resolve") return cmdResolve(a);
     if (cmd == "fullsong") return cmdFullSong(a);
+    if (cmd == "bench") return cmdBench(a);
     return 2;
 }

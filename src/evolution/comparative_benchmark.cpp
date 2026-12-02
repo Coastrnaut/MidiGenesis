@@ -3,6 +3,7 @@
 #include "midigenesis/evolution/comparative_benchmark.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +12,11 @@
 #include <sstream>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/project.h"
@@ -260,19 +266,369 @@ Result<Composition> generateArm(const std::string& arm, const Prompt& p, std::ui
     }
 }
 
+// ---------------- real-model arms ----------------
+namespace {
+
+void finishCell(const Composition& out, Cell* cell) {
+    if (!cell) return;
+    const auto all = analysis::computeSymbolicMetrics(out);
+    const auto m = byId(all);
+    for (const auto& o : outcomes()) {
+        auto it = m.find(o.metric);
+        if (it == m.end() || it->second->unknown) cell->outcomes[o.id] = std::nullopt;
+        else cell->outcomes[o.id] = round6(it->second->value);
+    }
+    cell->midiSha256 = midiHash(out);
+    cell->status = "ok";
+}
+
+struct PlanCheck {
+    std::optional<Composition> composition;
+    std::vector<std::string> diagnostics;   // formatted errors first, at most 20
+    int bars = 0;
+};
+
+PlanCheck checkPlan(const std::string& text, std::uint64_t seed) {
+    PlanCheck out;
+    auto add = [&out](const std::vector<mgl::Diagnostic>& ds) {
+        for (const auto& d : ds)
+            if (d.severity == mgl::Severity::Error && out.diagnostics.size() < 20) out.diagnostics.push_back(mgl::formatDiagnostic(d));
+    };
+    if (text.empty()) {
+        out.diagnostics.push_back("no MGL document found in the answer (it must start with 'MGL 1')");
+        return out;
+    }
+    auto parsed = mgl::parseAny(text);
+    if (!parsed.ok()) {
+        add(parsed.diagnostics);
+        if (out.diagnostics.empty()) out.diagnostics.push_back("the plan did not parse");
+        return out;
+    }
+    mgl::CompileOptions opt;
+    opt.seed = seed;
+    try {
+        auto res = mgl::compile(*parsed.document, opt);
+        if (!res.ok()) {
+            add(res.diagnostics);
+            if (out.diagnostics.empty()) out.diagnostics.push_back("the plan did not compile");
+            return out;
+        }
+        out.bars = res.composition->totalBars();
+        out.composition = std::move(res.composition);
+    } catch (const std::exception& e) {
+        out.diagnostics.push_back(std::string("compiler exception: ") + e.what());
+    }
+    return out;
+}
+
+// Counts every provider answer of one cell (both modes, every iteration of a tool loop).
+class CellCounter : public ai::ModelProvider {
+public:
+    CellCounter(ai::ModelProvider& inner, Cell& cell) : inner_(inner), cell_(cell) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = inner_.send(req);
+        if (!r.ok && ai::failedBeforeSending(r.failure)) {
+            lastFailure = r.failure;
+            return r;
+        }
+        ++cell_.requests;
+        cell_.inputTokens += r.usage.inputTokens;
+        cell_.outputTokens += r.usage.outputTokens;
+        cell_.reasoningTokens += r.usage.reasoningTokens;
+        cell_.cacheWriteTokens += r.usage.cacheCreationInputTokens;
+        cell_.cacheReadTokens += r.usage.cacheReadInputTokens;
+        if (!r.usage.reported) cell_.usageComplete = false;
+        if (!r.model.empty()) cell_.model = r.model;
+        cell_.stopReasons.push_back(r.ok ? (r.stopReasonRaw.empty() ? std::string("none") : r.stopReasonRaw) : r.failure.code);
+        if (!r.ok) lastFailure = r.failure;
+        return r;
+    }
+    ai::ProviderFailure lastFailure;
+
+private:
+    ai::ModelProvider& inner_;
+    Cell& cell_;
+};
+
+Json strictStringSchema(const char* name, const char* description) {
+    Json prop = Json::object();
+    prop["type"] = "string";
+    prop["description"] = description;
+    Json props = Json::object();
+    props[name] = prop;
+    Json s = Json::object();
+    s["type"] = "object";
+    s["properties"] = props;
+    s["required"] = Json(JsonArray{Json(name)});
+    s["additionalProperties"] = false;
+    return s;
+}
+
+}  // namespace
+
+const std::vector<RealArm>& realArms() {
+    static const std::vector<RealArm> a = {
+        {"local-llm", "local", RealArmMode::DirectMgl, "Local Qwen model (LM Studio, loopback) writing an MGL plan directly"},
+        {"local-llm-tools", "local", RealArmMode::ToolLoop, "Local Qwen model writing an MGL plan with the two read-only MGL tools"},
+        {"claude-direct-mgl", "claude", RealArmMode::DirectMgl, "Claude writing an MGL plan directly (official API)"},
+        {"claude-tools", "claude", RealArmMode::ToolLoop, "Claude writing an MGL plan with the two read-only MGL tools (official API)"}};
+    return a;
+}
+
+const RealArm* findRealArm(const std::string& id) {
+    for (const auto& a : realArms())
+        if (a.id == id) return &a;
+    return nullptr;
+}
+
+Status validateRealBudget(const RealArmBudget& b) {
+    if (b.maxTokens < 256 || b.maxTokens > 64000) return Status::fail("bench.bad_config", "max tokens must be 256..64000");
+    if (b.maxRepairs < 0 || b.maxRepairs > 4) return Status::fail("bench.bad_config", "repairs must be 0..4");
+    if (b.maxToolIterations < 1 || b.maxToolIterations > 32) return Status::fail("bench.bad_config", "tool iterations must be 1..32");
+    return okStatus();
+}
+
+std::string realArmSystemPrompt() {
+    std::string s =
+        "You are a composer working in MidiGenesis. Write a plan in MGL 1, the MidiGenesis plan language, for the person's prompt; "
+        "the MidiGenesis compiler turns the plan into an original multi-track MIDI piece with the cell's seed. Write a complete piece "
+        "(typically 32 to 128 bars) with several sections, a harmony and three to six tracks that use registered engines or themes. "
+        "Your final answer must be exactly one MGL 1 document as plain text starting with the line `MGL 1`, with no prose and no code "
+        "fences. Do not imitate any artist and do not copy existing music. The engines named in the examples are registered; "
+        "the catalog holds " + std::to_string(gen::GeneratorRegistry::builtin().list().size()) +
+        " registered engines in all, and the compiler names the nearest registered id for an unknown one. If tools are offered "
+        "you may use them before answering.\n\n";
+    // The catalog itself is not listed: it would triple the prompt (measured: about 5,700 input tokens with the list), and
+    // the local model's 8,192-token context window then left too little room for the answer.
+    s += mgl::modelReference();
+    return s;
+}
+
+std::string realArmUserText(const Prompt& p) {
+    Json j = Json::object();
+    j["prompt"] = p.text;
+    Json h = Json::object();
+    if (p.genreHint) h["genre"] = *p.genreHint;
+    if (p.tempoHint) h["tempo"] = *p.tempoHint;
+    j["hints"] = h;
+    j["instruction"] = "Write the MGL 1 plan for this prompt. Hints only fill what the prompt text leaves open.";
+    return j.dump();
+}
+
+std::vector<ai::ClientTool> realArmTools(std::uint64_t seed) {
+    std::vector<ai::ClientTool> tools;
+    tools.push_back(ai::ClientTool{
+        {"mgl_check", "Parse and compile an MGL 1 plan with the benchmark seed (read only). Returns the error diagnostics or a short summary "
+                      "of the compiled piece (tracks with note counts, bars, sections). No metric values.",
+         strictStringSchema("mgl", "the complete MGL 1 plan text"), true},
+        [seed](const Json& in) {
+            const PlanCheck pc = checkPlan(extractMgl(in["mgl"].asString()), seed);
+            Json j = Json::object();
+            j["ok"] = pc.composition.has_value();
+            Json ds = Json::array();
+            for (const auto& d : pc.diagnostics) ds.push(Json(d));
+            j["diagnostics"] = ds;
+            if (pc.composition) {
+                Json tracks = Json::array();
+                for (const auto& t : pc.composition->tracks) {
+                    Json x = Json::object();
+                    x["name"] = t.name;
+                    x["notes"] = static_cast<std::int64_t>(t.notes.size());
+                    tracks.push(x);
+                }
+                j["tracks"] = tracks;
+                j["bars"] = pc.bars;
+                j["sections"] = static_cast<std::int64_t>(pc.composition->sections.size());
+            }
+            return ai::ToolOutcome{true, j.dump()};
+        }});
+    tools.push_back(ai::ClientTool{
+        {"mgl_engines", "List the registered engines for one track role (read only): id, name, description and parameters.",
+         strictStringSchema("role", "track role, e.g. bass, lead, drums, pad, piano, arpeggio, strings"), true},
+        [](const Json& in) {
+            std::string role = in["role"].asString();
+            std::transform(role.begin(), role.end(), role.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+            Json items = Json::array();
+            for (const auto& info : gen::GeneratorRegistry::builtin().list()) {
+                bool match = false;
+                for (auto r : info.roles) match = match || roleName(r) == role;
+                if (!match) continue;
+                Json x = Json::object();
+                x["id"] = info.id;
+                x["name"] = info.name;
+                x["description"] = info.description;
+                Json ps = Json::array();
+                for (const auto& p : info.params) {
+                    Json q = Json::object();
+                    q["name"] = p.name;
+                    q["min"] = p.min;
+                    q["max"] = p.max;
+                    q["default"] = p.def;
+                    ps.push(q);
+                }
+                x["params"] = ps;
+                items.push(x);
+            }
+            Json j = Json::object();
+            j["role"] = role;
+            j["engines"] = items;
+            return ai::ToolOutcome{true, j.dump()};
+        }});
+    return tools;
+}
+
+std::string extractMgl(const std::string& answer) {
+    std::string t = answer;
+    // JSON plan
+    const auto first = t.find_first_not_of(" \t\r\n");
+    if (first != std::string::npos && t[first] == '{') return t.substr(first);
+    // text plan: from the first line that starts with "MGL 1"
+    std::size_t pos = std::string::npos;
+    if (t.rfind("MGL 1", 0) == 0) pos = 0;
+    else if (auto p = t.find("\nMGL 1"); p != std::string::npos) pos = p + 1;
+    if (pos == std::string::npos) return {};
+    t = t.substr(pos);
+    // up to a closing code fence, if any
+    if (auto f = t.find("\n```"); f != std::string::npos) t = t.substr(0, f + 1);
+    if (t.empty() || t.back() != '\n') t += '\n';
+    return t;
+}
+
+Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std::uint64_t seed, const BenchConfig& cfg, const RealArmBudget& b,
+                                    ai::ModelProvider& provider, Cell* cellOut, std::string* mglOut) {
+    using R = Result<Composition>;
+    const RealArm* ra = findRealArm(arm);
+    if (!ra) return R::fail("bench.unknown_arm", "no real-model arm " + arm);
+    if (auto st = validateRealBudget(b); !st) return R::fail(st.error().code, st.error().message);
+    Cell local;
+    Cell& cell = cellOut ? *cellOut : local;
+    cell = Cell{};
+    cell.arm = arm;
+    cell.promptId = p.id;
+    cell.seed = seed;
+    cell.status = "failed";
+    cell.real = true;
+    cell.mock = provider.isMock();
+    const auto t0 = std::chrono::steady_clock::now();
+    auto done = [&]() { cell.millis = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); };
+    if (provider.isMock() && !b.allowMock) {
+        cell.error = "bench.mock_refused: a scripted mock is never a benchmark result";
+        done();
+        return R::fail("bench.mock_refused", "a scripted mock is never a benchmark result");
+    }
+    if (cell.mock) cell.note = "scripted mock (protocol test): not a result";
+    CellCounter counter(provider, cell);
+    ai::StructuredRequest req;
+    req.system = realArmSystemPrompt();
+    req.turns = {{"user", realArmUserText(p), {}, {}}};
+    req.maxTokens = b.maxTokens;
+    const auto tools = ra->mode == RealArmMode::ToolLoop ? realArmTools(seed) : std::vector<ai::ClientTool>{};
+    std::vector<std::string> lastDiagnostics;
+    for (int attempt = 0; attempt <= b.maxRepairs; ++attempt) {
+        if (attempt > 0) ++cell.repairs;
+        std::string text;
+        if (ra->mode == RealArmMode::DirectMgl) {
+            auto r = counter.send(req);
+            if (!r.ok && r.failure.code != "response.truncated") {
+                cell.error = r.failure.code;
+                done();
+                return R::fail(r.failure.code, "the provider request failed");
+            }
+            text = r.text;
+            req.turns.push_back({"assistant", text.empty() ? std::string("(no answer text)") : text, {}, {}});
+        } else {
+            ai::ToolLoopOptions lo;
+            lo.maxIterations = b.maxToolIterations;
+            auto lr = ai::runToolLoop(counter, req, tools, lo);
+            cell.toolCalls += lr.toolCallsExecuted;
+            if (!lr.ok) {
+                // a provider failure stops the arm; a tool-protocol outcome of the model (loop limit, truncation, unknown
+                // tool) ends this cell without a further request
+                cell.error = lr.failure.code;
+                done();
+                return R::fail(lr.failure.code.empty() ? std::string("bench.real.tool_loop") : lr.failure.code, "the tool loop failed");
+            }
+            text = lr.text;
+            req.turns = lr.transcript;
+            if (req.turns.empty() || req.turns.back().role != "assistant" || !req.turns.back().toolCalls.empty())
+                req.turns.push_back({"assistant", text.empty() ? std::string("(no answer text)") : text, {}, {}});
+        }
+        const std::string mgl = extractMgl(text);
+        PlanCheck pc = checkPlan(mgl, seed);
+        if (pc.composition) {
+            cell.evaluations = 1;
+            cell.mglSha256 = sha256Hex(mgl);
+            if (mglOut) *mglOut = mgl;
+            finishCell(*pc.composition, &cell);
+            done();
+            return *pc.composition;
+        }
+        lastDiagnostics = pc.diagnostics;
+        if (attempt == b.maxRepairs) break;
+        std::string msg = "The plan was not accepted by the MGL compiler. Diagnostics:\n";
+        for (const auto& d : pc.diagnostics) msg += "- " + d + "\n";
+        msg += "Answer again with the complete corrected MGL 1 document only.";
+        req.turns.push_back({"user", msg, {}, {}});
+    }
+    cell.error = "bench.real.invalid_plan: " + (lastDiagnostics.empty() ? std::string("no accepted plan") : lastDiagnostics.front());
+    done();
+    (void)cfg;
+    return R::fail("bench.real.invalid_plan", "no accepted plan after the repairs");
+}
+
+void refineToA4(Composition piece, const Prompt& p, std::uint64_t seed, const BenchConfig& cfg, const Cell& source, Cell* cell) {
+    if (!cell) return;
+    const auto t0 = std::chrono::steady_clock::now();
+    *cell = Cell{};
+    cell->arm = "A4";
+    cell->promptId = p.id;
+    cell->seed = seed;
+    cell->status = "failed";
+    cell->real = true;
+    cell->mock = source.mock;
+    cell->model = source.model;
+    cell->mglSha256 = source.mglSha256;
+    cell->evaluations = 1;
+    refine(piece, seed, cfg.critiqueBudget, cell);
+    const std::string skipped = cell->note;
+    cell->note = "claude-direct-mgl plan of the same prompt and seed followed by the A1 refinement (no further request)" +
+                 (skipped.empty() ? std::string() : "; " + skipped) + (source.mock ? "; scripted mock (protocol test): not a result" : "");
+    finishCell(piece, cell);
+    cell->millis = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
 void computeComparisons(BenchReport& r) {
     r.comparisons.clear();
     std::map<std::string, std::map<std::string, const Cell*>> byArm;   // arm -> prompt#seed -> cell
     for (const auto& c : r.cells) byArm[c.arm][pairKey(c.promptId, c.seed)] = &c;
     static const std::vector<std::pair<std::string, std::pair<std::string, std::string>>> cmps = {
         {"A1 vs A0", {"A1", "A0"}}, {"A2 vs A1", {"A2", "A1"}}, {"A3 vs A1", {"A3", "A1"}}, {"A4 vs A1", {"A4", "A1"}}};
-    for (const auto& [id, arms] : cmps) {
+    // Exploratory real-model comparisons (not preregistered, never in the Holm family): only when both arms have cells.
+    static const std::vector<std::pair<std::string, std::pair<std::string, std::string>>> realCmps = {
+        {"local-llm vs A1", {"local-llm", "A1"}},
+        {"local-llm-tools vs A1", {"local-llm-tools", "A1"}},
+        {"claude-direct-mgl vs A1", {"claude-direct-mgl", "A1"}},
+        {"claude-tools vs A1", {"claude-tools", "A1"}},
+        {"local-llm-tools vs local-llm", {"local-llm-tools", "local-llm"}},
+        {"claude-tools vs claude-direct-mgl", {"claude-tools", "claude-direct-mgl"}},
+        {"claude-direct-mgl vs local-llm", {"claude-direct-mgl", "local-llm"}},
+        {"claude-tools vs local-llm-tools", {"claude-tools", "local-llm-tools"}}};
+    auto all = cmps;
+    for (const auto& c : realCmps)
+        if (byArm.count(c.second.first) && byArm.count(c.second.second)) all.push_back(c);
+    const bool anyReal = std::any_of(r.cells.begin(), r.cells.end(), [](const Cell& c) { return c.real; });
+    for (const auto& [id, arms] : all) {
         for (const auto& o : outcomes()) {
             ComparisonResult res;
             res.comparison = id;
             res.outcome = o.id;
             res.metric = o.metric;
-            res.primary = o.primary;
+            const bool prereg = std::any_of(cmps.begin(), cmps.end(), [&id = id](const auto& c) { return c.first == id; });
+            res.primary = o.primary && prereg;
             auto t = byArm.find(arms.first), ref = byArm.find(arms.second);
             if (t == byArm.end() || ref == byArm.end()) {
                 res.note = "arm " + (t == byArm.end() ? arms.first : arms.second) + " not run (blocked or absent)";
@@ -285,7 +641,8 @@ void computeComparisons(BenchReport& r) {
             std::vector<double> diffs;
             for (const auto& k : keys) {
                 auto a = t->second.find(k), b = ref->second.find(k);
-                if (a == t->second.end() || b == ref->second.end() || a->second->status != "ok" || b->second->status != "ok") { ++res.excluded; continue; }
+                if (a == t->second.end() || b == ref->second.end() || a->second->status != "ok" || b->second->status != "ok" ||
+                    a->second->mock || b->second->mock) { ++res.excluded; continue; }
                 auto va = a->second->outcomes.find(o.id), vb = b->second->outcomes.find(o.id);
                 if (va == a->second->outcomes.end() || vb == b->second->outcomes.end() || !va->second || !vb->second) { ++res.excluded; continue; }
                 diffs.push_back(*va->second - *vb->second);
@@ -324,6 +681,19 @@ void computeComparisons(BenchReport& r) {
         "Human outcome O6 (owner-blocked study, MG-285) and arm A4 (no consent, credentials or budget) are not run and count as p = 1 in the Holm family.",
         "Real-model arms (local LLM, Claude direct MGL, Claude tools) are blocked; no provider was called; mocks are not results.",
         "Wall time is measured on one development machine and reported separately from the deterministic results."};
+    if (anyReal) {
+        r.limitations[4] =
+            "Human outcome O6 (owner-blocked study, MG-285) is not run and counts as p = 1 in the Holm family; A4 vs A1 enters the family only "
+            "when A4 cells exist, on the pairs where both arms have a value.";
+        r.limitations[5] =
+            "Real-model arms ran against real providers (owner, 2026-12-01: \"Build + Qwen + Claude\"); their cells are single samples of "
+            "non-deterministic models, are not regenerable and are not part of any byte-identical check. Each real arm may cover a subset of "
+            "the prompts and seeds; comparisons use only pairs present in both arms.";
+        r.limitations.push_back(
+            "Every real arm used the same system prompt, user text, max_tokens and repair count; the tool arms additionally had the two "
+            "read-only MGL tools and up to the stated tool-loop iterations per attempt. The real-model comparisons are exploratory and "
+            "outside the preregistered Holm family.");
+    }
     std::map<std::string, std::pair<int, std::string>> failed;
     for (const auto& c : r.cells)
         if (c.status != "ok") { auto& f = failed[c.arm]; if (f.first++ == 0) f.second = c.error; }
@@ -432,6 +802,25 @@ Json reportToJson(const BenchReport& r) {
         x["fitness_start"] = num(c.fitnessStart);
         x["fitness_end"] = num(c.fitnessEnd);
         if (!c.note.empty()) x["note"] = c.note;
+        if (c.real) {
+            x["real"] = true;
+            x["mock"] = c.mock;
+            x["model"] = c.model;
+            x["requests"] = c.requests;
+            x["repairs"] = c.repairs;
+            x["tool_calls"] = c.toolCalls;
+            x["input_tokens"] = c.inputTokens;
+            x["output_tokens"] = c.outputTokens;
+            x["reasoning_tokens"] = c.reasoningTokens;
+            x["cache_write_tokens"] = c.cacheWriteTokens;
+            x["cache_read_tokens"] = c.cacheReadTokens;
+            x["usage_complete"] = c.usageComplete;
+            x["usd"] = num(c.usd);
+            x["mgl_sha256"] = c.mglSha256;
+            Json sr = Json::array();
+            for (const auto& s : c.stopReasons) sr.push(Json(s));
+            x["stop_reasons"] = sr;
+        }
         cells.push(x);
     }
     j["cells"] = cells;
@@ -475,23 +864,83 @@ Json reportToJson(const BenchReport& r) {
         fam.push(x);
     }
     j["holm_family"] = fam;
+    // real-model arm summaries (measured usage; mock cells are never counted)
+    std::map<std::string, Json> realSummary;
+    double usdTotal = 0.0;
+    std::int64_t tokTotal = 0, reqTotal = 0;
+    {
+        std::vector<std::string> order;
+        for (const auto& c : r.cells) {
+            if (!c.real || c.mock) continue;
+            if (!realSummary.count(c.arm)) {
+                Json s = Json::object();
+                s["arm"] = c.arm;
+                s["cells"] = 0;
+                s["ok"] = 0;
+                s["failed"] = 0;
+                s["requests"] = 0;
+                s["repairs"] = 0;
+                s["tool_calls"] = 0;
+                s["input_tokens"] = 0;
+                s["output_tokens"] = 0;
+                s["reasoning_tokens"] = 0;
+                s["usd"] = 0.0;
+                s["usage_complete"] = true;
+                realSummary[c.arm] = s;
+            }
+            Json& s = realSummary[c.arm];
+            s["cells"] = s["cells"].asInt() + 1;
+            s[c.status == "ok" ? "ok" : "failed"] = s[c.status == "ok" ? "ok" : "failed"].asInt() + 1;
+            s["requests"] = s["requests"].asInt() + c.requests;
+            s["repairs"] = s["repairs"].asInt() + c.repairs;
+            s["tool_calls"] = s["tool_calls"].asInt() + c.toolCalls;
+            s["input_tokens"] = s["input_tokens"].asInt() + c.inputTokens;
+            s["output_tokens"] = s["output_tokens"].asInt() + c.outputTokens;
+            s["reasoning_tokens"] = s["reasoning_tokens"].asInt() + c.reasoningTokens;
+            s["usd"] = num(s["usd"].asDouble() + c.usd);
+            if (!c.usageComplete) s["usage_complete"] = false;
+            usdTotal += c.usd;
+            tokTotal += c.inputTokens + c.outputTokens;
+            reqTotal += c.requests;
+        }
+    }
     Json blocked = Json::array();
     for (const auto& b : blockedArms()) {
         Json x = Json::object();
         x["id"] = b.id;
         x["description"] = b.description;
-        x["status"] = b.status;
-        x["reason"] = b.reason;
-        x["results"] = Json(nullptr);
+        if (auto it = realSummary.find(b.id); it != realSummary.end()) {
+            x["status"] = "run";
+            x["reason"] = "real-model run (owner, 2026-12-01: \"Build + Qwen + Claude\"); cells are in this report";
+            x["results"] = it->second;
+        } else {
+            x["status"] = b.status;
+            x["reason"] = realSummary.empty() ? b.reason : std::string("not run in this real-model run");
+            x["results"] = Json(nullptr);
+        }
         blocked.push(x);
     }
     j["blocked_arms"] = blocked;
+    if (!realSummary.empty()) {
+        Json ra = Json::array();
+        for (const auto& [id, s] : realSummary) ra.push(s);
+        j["real_arms"] = ra;
+    }
     Json cost = Json::object();
-    cost["usd"] = 0.0;
-    cost["tokens"] = 0;
-    cost["network_calls"] = 0;
-    cost["note"] = "offline arms only; no provider was called";
+    if (realSummary.empty()) {
+        cost["usd"] = 0.0;
+        cost["tokens"] = 0;
+        cost["network_calls"] = 0;
+        cost["note"] = "offline arms only; no provider was called";
+    } else {
+        cost["usd"] = num(usdTotal);
+        cost["tokens"] = tokTotal;
+        cost["network_calls"] = reqTotal;
+        cost["note"] = "offline arms cost 0; real-model arms: measured provider usage (input + output tokens, provider requests), USD from "
+                       "the official price for Claude and 0 for the local model";
+    }
     j["cost"] = cost;
+    if (!r.realRun.isNull()) j["real_run"] = r.realRun;
     Json lim = Json::array();
     for (const auto& l : r.limitations) lim.push(l);
     j["limitations"] = lim;
@@ -549,6 +998,8 @@ Result<BenchReport> reportFromJson(const Json& j) {
         c.status = x["status"].asString();
         c.error = x["error"].asString();
         if (c.arm.empty() || c.promptId.empty() || (c.status != "ok" && c.status != "failed")) return bad("cell needs arm, prompt and status");
+        if (!x["real"].asBool() && std::find(offlineArms().begin(), offlineArms().end(), c.arm) == offlineArms().end())
+            return bad("cell of arm " + c.arm + " is neither an offline arm nor a real-model cell");
         for (const auto& [k, v] : x["outcomes"].asObject()) c.outcomes[k] = v.isNull() ? std::nullopt : std::optional<double>(v.asDouble());
         c.midiSha256 = x["midi_sha256"].asString();
         c.evaluations = static_cast<int>(x["evaluations"].asInt());
@@ -557,8 +1008,26 @@ Result<BenchReport> reportFromJson(const Json& j) {
         c.fitnessStart = x["fitness_start"].asDouble();
         c.fitnessEnd = x["fitness_end"].asDouble();
         c.note = x["note"].asString();
+        if (x["real"].asBool()) {
+            c.real = true;
+            c.mock = x["mock"].asBool();
+            c.model = x["model"].asString();
+            c.requests = static_cast<int>(x["requests"].asInt());
+            c.repairs = static_cast<int>(x["repairs"].asInt());
+            c.toolCalls = static_cast<int>(x["tool_calls"].asInt());
+            c.inputTokens = x["input_tokens"].asInt();
+            c.outputTokens = x["output_tokens"].asInt();
+            c.reasoningTokens = x["reasoning_tokens"].asInt();
+            c.cacheWriteTokens = x["cache_write_tokens"].asInt();
+            c.cacheReadTokens = x["cache_read_tokens"].asInt();
+            c.usageComplete = x["usage_complete"].asBool(true);
+            c.usd = x["usd"].asDouble();
+            c.mglSha256 = x["mgl_sha256"].asString();
+            for (const auto& s : x["stop_reasons"].asArray()) c.stopReasons.push_back(s.asString());
+        }
         r.cells.push_back(c);
     }
+    if (j["real_run"].isObject()) r.realRun = j["real_run"];
     computeComparisons(r);
     return r;
 }
