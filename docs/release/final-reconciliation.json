@@ -1,18 +1,20 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "b699fa7ecac3392eb4d9dab3530b80629199552e",
-  "result": "complete",
-  "plan_count": 581,
-  "ledger_count": 581,
+  "revision": "69620ddd053c5c9b22acff3a3462d554b5a61bd2",
+  "result": "incomplete",
+  "plan_count": 610,
+  "ledger_count": 610,
   "spec_dirs": {
     "round1": 136,
     "round2": 165,
-    "round3": 280
+    "round3": 280,
+    "round4": 1
   },
   "states": {
     "blocked": 2,
-    "pass": 579
+    "pass": 579,
+    "pending": 29
   },
   "not_passed": [
     {
@@ -26,6 +28,180 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
+    },
+    {
+      "id": "MG-582",
+      "name": "Round 4 tooling bootstrap",
+      "state": "pending",
+      "spec_dir": true
+    },
+    {
+      "id": "MG-583",
+      "name": "AI-first onboarding research",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-584",
+      "name": "Information architecture",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-585",
+      "name": "Online-offer default policy",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-586",
+      "name": "Start screen",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-587",
+      "name": "One-step Claude connect",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-588",
+      "name": "Automatic provider parameters",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-589",
+      "name": "Local model auto-detect",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-590",
+      "name": "Connection status and fallback",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-591",
+      "name": "Key and account management",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-592",
+      "name": "AI song creation flow",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-593",
+      "name": "LLM planning in song sessions",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-594",
+      "name": "Contextual AI actions",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-595",
+      "name": "AI activity view",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-596",
+      "name": "Main window layout redesign",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-597",
+      "name": "Panels tab",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-598",
+      "name": "Command palette",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-599",
+      "name": "Panel help and empty states",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-600",
+      "name": "Review hub",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-601",
+      "name": "Settings consolidation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-602",
+      "name": "Simple and professional levels",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-603",
+      "name": "First-run guided tour",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-604",
+      "name": "AI-first user guide",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-605",
+      "name": "Panel reference",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-606",
+      "name": "Round 4 scripted journeys",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-607",
+      "name": "Real provider connect check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-608",
+      "name": "Round 4 accessibility gate",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-609",
+      "name": "Native screenshot re-capture",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-610",
+      "name": "Round 4 integration and reconciliation",
+      "state": "pending",
+      "spec_dir": false
     }
   ],
   "evidence": {
@@ -402,6 +578,27 @@
       "state": "pending",
       "kinds": [],
       "note": ""
+    },
+    {
+      "id": "MG-607",
+      "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
+      "state": "pending",
+      "kinds": [],
+      "note": ""
+    },
+    {
+      "id": "MG-608",
+      "scope": "owner Narrator checks",
+      "state": "pending",
+      "kinds": [],
+      "note": ""
+    },
+    {
+      "id": "MG-609",
+      "scope": "owner visual review of native screenshots",
+      "state": "pending",
+      "kinds": [],
+      "note": ""
     }
   ],
   "blocked": [
@@ -423,18 +620,47 @@
     "ids": "none",
     "count": 0,
     "states": {},
-    "note": "none: the ledger declares the Round 3 extension (ledger round3: 301 + 280)"
+    "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29)"
   },
   "history": {
-    "revision": "b699fa7ecac3392eb4d9dab3530b80629199552e",
-    "commits": 815,
+    "revision": "69620ddd053c5c9b22acff3a3462d554b5a61bd2",
+    "commits": 844,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
+    "Lead: land, gate and record MG-582 (Round 4 tooling bootstrap); ledger state is pending.",
+    "Lead: land, gate and record MG-583 (AI-first onboarding research); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-584 (Information architecture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-585 (Online-offer default policy); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-586 (Start screen); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-587 (One-step Claude connect); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-588 (Automatic provider parameters); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-589 (Local model auto-detect); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-590 (Connection status and fallback); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-591 (Key and account management); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-592 (AI song creation flow); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-593 (LLM planning in song sessions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-594 (Contextual AI actions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-595 (AI activity view); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-596 (Main window layout redesign); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-597 (Panels tab); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-598 (Command palette); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-599 (Panel help and empty states); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-600 (Review hub); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-601 (Settings consolidation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-602 (Simple and professional levels); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-603 (First-run guided tour); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-604 (AI-first user guide); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-605 (Panel reference); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-606 (Round 4 scripted journeys); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-608 (Round 4 accessibility gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-609 (Native screenshot re-capture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
     "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
@@ -459,14 +685,17 @@
     "Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-607 real-validation sub-gate 'approved real Claude and local Qwen connect run within the owner spend cap' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
     "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."
   ],
   "scope": {
     "first": "MG-001",
-    "last": "MG-581",
-    "declared_by": "ledger round3: 301 + 280"
+    "last": "MG-610",
+    "declared_by": "ledger round4: 581 + 29"
   },
   "rounds": [
     {
@@ -493,17 +722,27 @@
     {
       "round": 3,
       "ids": "MG-302..MG-581",
-      "plan": "autocreator.md",
+      "plan": "docs/archive/autocreator-round3.md",
       "states": {
         "pass": 280
       },
       "passed": 280,
       "source_revisions": 15
+    },
+    {
+      "round": 4,
+      "ids": "MG-582..MG-610",
+      "plan": "autocreator.md",
+      "states": {
+        "pending": 29
+      },
+      "passed": 0,
+      "source_revisions": 0
     }
   ],
   "evidence_index": {
     "path": "docs/guides/feature-evidence.md",
-    "ids_listed": 581,
+    "ids_listed": 610,
     "missing": [],
     "fresh": true
   },

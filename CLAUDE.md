@@ -1,6 +1,6 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `autocreator.md` (581 cumulative; MG-302..MG-581 are the 280 Round 3 features; first 301 records preserved; archived plans in docs/archive/). Complete MG-301 if pending before MG-302. Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `autocreator.md` (610 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01; the Round 3 plan MG-302..MG-581 is archived in docs/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
 After every ledger update regenerate `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write` (CTest `governance.owner_review` fails when stale).
 
@@ -10,6 +10,11 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
 - Native Windows x64 only: MSVC + CMake presets + Qt 6 (msvc20xx_64). No WSL, MinGW, Python GUI.
 - `mg_core` (src/core, midi, theory, generators, analysis, evolution, export) must never link Qt.
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
+  Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
+  offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
+  always announced (never silent); no silent switch from one remote provider to another; no automatic resend of
+  uncertain requests. Pasting a Claude API key may connect with the newest Opus and derived parameters (MG-587/588);
+  a running loopback LM Studio model may be auto-detected and offered (MG-589).
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.

@@ -116,7 +116,9 @@ class LedgerValidatorTest(unittest.TestCase):
 
     def test_round3_dependency_and_new_pending_ids(self):
         ids = [f["id"] for f in self.d["features"]]
-        self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, 582)])
+        # MG-582: 581 records before the lead's `extend --round 4`, 610 after (the round4 block declares it)
+        last = 610 if "round4" in self.d else 581
+        self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, last + 1)])
         self.assertEqual(self.d["features"][301]["predecessors"], ["MG-301"])
         self.d["features"][301]["predecessors"] = ["MG-300"]
         self.assertIn("differ from plan", self.validate().stdout)
