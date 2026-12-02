@@ -1257,6 +1257,16 @@ if(Python3_FOUND)
         set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
             PASS_REGULAR_EXPRESSION "round3 guide MG-${_guide_feature}: OK")
     endforeach()
+    # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
+    add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
+    set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
+    add_test(NAME docs.panel_reference_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_panel_reference.py")
+    set_tests_properties(docs.panel_reference_negative PROPERTIES PASS_REGULAR_EXPRESSION "panel reference selftest: all [0-9]+ defects detected")
+    # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
+    # paths, plus the MG-573 rules (menus, keys, cited tests, workflow traceability, native screenshots, links).
+    add_test(NAME docs.round4_guide_mg604 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
+        --feature MG-604 --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
+    set_tests_properties(docs.round4_guide_mg604 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "round3 guide MG-604: OK")
     add_test(NAME docs.round3_guides_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_guides_check.py")
     set_tests_properties(docs.round3_guides_negative PROPERTIES TIMEOUT 300
         PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
@@ -1783,6 +1793,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_online.cmake")
 # Round 4 AI song flow (MG-594, MG-595): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_flow.cmake")
 
+# Round 4 documentation and learning (MG-603 guided tour): Qt-free check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round4_docs.cmake")
 # Round 4 workspace reorganization (MG-596 Studio pages, MG-597 Panels tab, MG-600..MG-602 Review hub, Settings window,
 # Simple and Professional levels): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")

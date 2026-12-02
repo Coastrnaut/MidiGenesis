@@ -1,0 +1,17 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc
+    Start  419: test_guided_tour
+1/6 Test  #419: test_guided_tour .................   Passed   11.28 sec
+    Start  505: test_start_screen
+2/6 Test  #505: test_start_screen ................   Passed    9.92 sec
+    Start  427: test_keyboard_action_map
+3/6 Test  #427: test_keyboard_action_map .........   Passed    1.00 sec
+    Start 1028: core.shell_guided_tour
+    Start 1025: core.shell_start_screen
+4/6 Test #1028: core.shell_guided_tour ...........   Passed    0.04 sec
+5/6 Test #1025: core.shell_start_screen ..........   Passed    0.03 sec
+    Start  380: test_ai_connection_e2e
+6/6 Test  #380: test_ai_connection_e2e ...........   Passed    9.20 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  31.65 sec

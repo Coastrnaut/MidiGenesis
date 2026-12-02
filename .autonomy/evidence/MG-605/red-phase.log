@@ -1,0 +1,20 @@
+﻿# MG-605 red phase 2026-12-02T10:37:20.4456476-05:00 rev 48a5ccd8
+## checker (stub)
+DEFECT undocumented tab:dockComposer/ai_song: no entry
+DEFECT undocumented area:aiActionKeys: no entry
+panel reference: 0 entries, 0 groups, 142 defects
+exit=1
+## selftest (stub)
+======================================================================
+FAIL: test_write_refused_on_input_defect (__main__.PanelReferenceTest.test_write_refused_on_input_defect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa4d529d9876b6ee6\tests\scripts\test_panel_reference.py", line 57, in setUp
+    self.assertEqual(self.run_tool(write=True)[0], 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.077s
+
+FAILED (failures=19)
+exit=1

@@ -1,0 +1,25 @@
+﻿test_anchor_rule (__main__.PanelReferenceTest.test_anchor_rule) ... ok
+test_clean (__main__.PanelReferenceTest.test_clean) ... ok
+test_content (__main__.PanelReferenceTest.test_content) ... ok
+test_deterministic_and_lf (__main__.PanelReferenceTest.test_deterministic_and_lf) ... ok
+test_duplicate_anchor_catalogue (__main__.PanelReferenceTest.test_duplicate_anchor_catalogue) ... ok
+test_duplicate_anchor_document (__main__.PanelReferenceTest.test_duplicate_anchor_document) ... ok
+test_extra (__main__.PanelReferenceTest.test_extra) ... ok
+test_field (__main__.PanelReferenceTest.test_field) ... ok
+test_input_bad_json (__main__.PanelReferenceTest.test_input_bad_json) ... ok
+test_input_empty_field (__main__.PanelReferenceTest.test_input_empty_field) ... ok
+test_input_missing (__main__.PanelReferenceTest.test_input_missing) ... ok
+test_input_unknown_frequency (__main__.PanelReferenceTest.test_input_unknown_frequency) ... ok
+test_input_unknown_group (__main__.PanelReferenceTest.test_input_unknown_group) ... ok
+test_input_unknown_page (__main__.PanelReferenceTest.test_input_unknown_page) ... ok
+test_missing_reference (__main__.PanelReferenceTest.test_missing_reference) ... ok
+test_stale (__main__.PanelReferenceTest.test_stale) ... ok
+test_stale_crlf (__main__.PanelReferenceTest.test_stale_crlf) ... ok
+test_undocumented (__main__.PanelReferenceTest.test_undocumented) ... ok
+test_write_refused_on_input_defect (__main__.PanelReferenceTest.test_write_refused_on_input_defect) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.244s
+
+OK
+panel reference selftest: all 15 defects detected

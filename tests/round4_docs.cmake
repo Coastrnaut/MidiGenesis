@@ -1,0 +1,14 @@
+# Round 4 documentation and learning (MG-603 first-run guided tour). Included from tests/CMakeLists.txt. The Qt-free
+# check links only mg_core and runs in every preset including core-only.
+
+# MG-603: guided tour rules (steps, per-user state codec, offer and transition rules, step navigation).
+add_executable(shell_guided_tour_check core_standalone/shell_guided_tour_check.cpp)
+target_link_libraries(shell_guided_tour_check PRIVATE mg_core)
+mg_apply_flags(shell_guided_tour_check)
+add_test(NAME core.shell_guided_tour COMMAND shell_guided_tour_check)
+set_tests_properties(core.shell_guided_tour PROPERTIES PASS_REGULAR_EXPRESSION "shell_guided_tour_check: OK" TIMEOUT 300)
+
+# MG-603: the tour window starts studio windows (offscreen); serial like the other studio suites.
+if(TEST test_guided_tour)
+    set_tests_properties(test_guided_tour PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

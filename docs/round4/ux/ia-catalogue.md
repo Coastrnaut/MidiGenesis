@@ -34,7 +34,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | In Arrange:  | 12 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
-| In Header:  | 57 |
+| In Header:  | 59 |
 | In Review:  | 41 |
 | In Start:  | 18 |
 | Panels > AI roles | 6 |
@@ -174,7 +174,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (68)
+## Menu commands (69)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -242,12 +242,13 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Editor window (`action:actionOpenEditorWindow`) | Open another editor view of this song in its own window. | producer | rare | navigate | no | View > Undocked views > Editor window | Command palette only | - | Alt+V, U, E | MG-598 | Open a second editor window on the same song, for another monitor. |
 | Analysis window (`action:actionOpenAnalysisWindow`) | Open an analysis view of this song in its own window. | producer, reviewer | rare | navigate | no | View > Undocked views > Analysis window | Command palette only | - | Alt+V, U, A | MG-598 | Open a second window with the song figures, for another monitor. |
 | Keyboard reference (`action:actionKeyboardReference`) | Searchable list of all keys. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
+| Guided tour (`action:actionGuidedTour`) | Start the short describe-only tour of the start screen, AI composing, editing, the Panels tab and Review at step 1. | new_user, composer | rare | help | no | Help > Guided tour... | In Header: help | - | Alt+H, G | MG-603 | Take the seven-step tour again; it only explains and changes nothing. |
 | About (`action:actionAbout`) | Version and license. | new_user, composer, producer, reviewer, developer | rare | help | no | Help > About | In Header: menu bar | - | Alt+H, A | MG-604 | Version, license and credits of MidiGenesis. |
 | Compose with AI (`action:actionComposeWithAi`) | Open the AI composer on its guided steps: brief, AI plan, review, generation, approval. | new_user, composer | every session | create | yes | File > Compose with AI | Studio > Create | - | Alt+F, P | MG-592 | Compose a song with AI step by step: describe it, review the AI plan, then approve each change. |
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (61)
+## Dialogs (62)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -257,6 +258,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Extensions (`dialog:ExtensionsDialog`) | Installed extensions. | producer, developer | rare | settings | no | Tools > Extensions | Settings > Advanced | - | Alt+T, E | MG-601 | See and switch installed extensions. |
 | Search history (`dialog:HistorySearchDialog`) | Search versions and decisions. | composer, reviewer | rare | review | no | Edit > Search history | In Review: history | - | Ctrl+Alt+H | MG-600 | Search the song history. |
 | Keyboard reference (`dialog:KeyboardReferenceDialog`) | Searchable key list. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
+| Guided tour (`dialog:GuidedTourDialog`) | Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review. | new_user, composer | rare | help | no | Help > Guided tour...; offered once on the first start screen | In Header: help | - | Alt+H, G; Enter next, Escape skips | MG-603 | A short tour you can skip at any step. It only explains and never opens again by itself. |
 | Keyboard shortcuts (`dialog:KeyboardShortcutsDialog`) | Change key assignments. | composer, producer, developer | rare | settings | no | Tools > Keyboard shortcuts | Settings > Keyboard | - | Alt+T, K | MG-601 | Change which keys run which commands; conflicts are shown before saving. |
 | Merge from branch (`dialog:MergeDialog`) | Pick tracks and bars to merge from another branch. | composer, producer | rare | review | no | Edit > Merge from branch | In Review: history | - | Alt+E, M | MG-600 | Pick what to take from another branch. You see the result before it is applied. |
 | MIDI devices (`dialog:MidiDevicesDialog`) | MIDI inputs and outputs. | producer | rare | settings | no | Transport > MIDI devices | Settings > Audio and MIDI | - | Alt+N, D | MG-601 | Choose MIDI keyboards and outputs. |

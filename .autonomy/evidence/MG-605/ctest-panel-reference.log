@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc
+    Start 635: docs.panel_reference_negative
+    Start 634: docs.panel_reference
+1/2 Test #634: docs.panel_reference .............   Passed    0.10 sec
+2/2 Test #635: docs.panel_reference_negative ....   Passed    0.31 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.39 sec

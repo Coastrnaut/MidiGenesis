@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc-core
+    Start 541: core.shell_start_screen
+    Start 544: core.shell_guided_tour
+1/2 Test #541: core.shell_start_screen ..........   Passed    0.08 sec
+2/2 Test #544: core.shell_guided_tour ...........   Passed    0.04 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.16 sec

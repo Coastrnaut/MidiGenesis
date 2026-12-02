@@ -4967,6 +4967,36 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionGuidedTour",
+   "kind": "action",
+   "name": "Guided tour",
+   "purpose": "Start the short describe-only tour of the start screen, AI composing, editing, the Panels tab and Review at step 1.",
+   "current": "Help > Guided tour...",
+   "routes": [
+    "Help > Guided tour..."
+   ],
+   "keys": "Alt+H, G",
+   "help": "Take the seven-step tour again; it only explains and changes nothing.",
+   "shells": [
+    "studio2"
+   ],
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "moved_by": "MG-603",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionAbout",
    "kind": "action",
    "shells": [
@@ -5174,6 +5204,34 @@
    "keys": "F1",
    "help": "Search every key and the command it runs.",
    "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:GuidedTourDialog",
+   "kind": "dialog",
+   "name": "Guided tour",
+   "purpose": "Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review.",
+   "current": "Help > Guided tour...; offered once on the first start screen",
+   "routes": [],
+   "keys": "Alt+H, G; Enter next, Escape skips",
+   "help": "A short tour you can skip at any step. It only explains and never opens again by itself.",
+   "shells": [
+    "studio2"
+   ],
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "moved_by": "MG-603",
    "covers": [],
    "reachable_today": true
   },
