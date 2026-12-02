@@ -19,6 +19,7 @@
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/commands.h"
+#include "midigenesis/shell/pages.h"
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
 #include "midigenesis/shell/view_session.h"
@@ -64,6 +65,8 @@ class AiConnectionFlow;
 class StartScreenDialog;
 
 class AiSongFlow;
+class StudioPages;
+class PanelsTab;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -194,11 +197,32 @@ public:
     bool composeWithAi();
     AiSongFlow* aiSongFlow() const;
 
+    // ---- MG-596 Studio tab task pages (Create, Edit, Arrange, Review) ----
+    StudioPages* studioPages() const { return studioPages_; }
+    mg::shell::StudioPage currentPage() const;
+
+    // ---- MG-597 top-level tabs Studio | Panels (Ctrl+Tab or one click) ----
+    QTabBar* topTabs() const { return topTabs_; }  // objectName studioPanelsTabs
+    PanelsTab* panelsTab() const { return panelsTab_; }
+    mg::shell::TopTab topTab() const { return topTab_; }
+    // View state only: never changes the song, revision, selection, locks or transport. Leaving the Studio tab hides
+    // its docks and remembers them; coming back shows exactly those again.
+    bool showTopTab(mg::shell::TopTab t, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    void toggleTopTab(mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+
 signals:
     void workspaceChanged(int workspace);
+    void topTabChanged(int tab);  // MG-597
 
 private:
+    friend class StudioPages;
     MainWindow* w_;
+    StudioPages* studioPages_ = nullptr;           // MG-596
+    PanelsTab* panelsTab_ = nullptr;               // MG-597
+    QTabBar* topTabs_ = nullptr;                   // MG-597
+    QStackedWidget* topStack_ = nullptr;           // MG-597: Studio pages | Panels tab
+    mg::shell::TopTab topTab_ = mg::shell::TopTab::Studio;
+    QStringList studioDocks_;                      // MG-597: docks open in the Studio tab when it was left
     std::unique_ptr<mg::ai::OnlineOfferPolicy> offer_;  // MG-585/586
     std::unique_ptr<AiConnectionFlow> flow_;            // MG-586 seam
     QPointer<StartScreenDialog> start_;                 // MG-586
