@@ -1,0 +1,29 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/build/windows-msvc
+      Start  485: test_review_hub
+ 1/12 Test  #485: test_review_hub ..................   Passed    1.63 sec
+      Start 1025: core.shell_review_hub
+      Start  275: test_role_context
+      Start  276: test_role_routing
+      Start  383: test_approval_inbox_panel
+      Start  395: test_compare_metrics_panel
+      Start  488: test_role_catalog_panel
+ 2/12 Test  #275: test_role_context ................   Passed    0.28 sec
+ 3/12 Test  #276: test_role_routing ................   Passed    0.23 sec
+ 4/12 Test  #383: test_approval_inbox_panel ........   Passed    0.17 sec
+ 5/12 Test  #395: test_compare_metrics_panel .......   Passed    0.11 sec
+      Start  489: test_role_config_panel
+      Start  490: test_role_task_cards_panel
+      Start  525: test_timeline_compare_panel
+ 6/12 Test #1025: core.shell_review_hub ............   Passed    0.50 sec
+ 7/12 Test  #488: test_role_catalog_panel ..........   Passed    0.25 sec
+ 8/12 Test  #489: test_role_config_panel ...........   Passed    0.17 sec
+ 9/12 Test  #525: test_timeline_compare_panel ......   Passed    0.13 sec
+10/12 Test  #490: test_role_task_cards_panel .......   Passed    0.24 sec
+      Start  407: test_dock_consolidation
+11/12 Test  #407: test_dock_consolidation ..........   Passed    1.00 sec
+      Start  491: test_role_views_dock
+12/12 Test  #491: test_role_views_dock .............   Passed    0.70 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =   4.10 sec
