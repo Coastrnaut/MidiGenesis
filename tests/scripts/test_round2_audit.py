@@ -153,7 +153,8 @@ class Round2AuditTest(unittest.TestCase):
         self.assertRejected("MG-181", "owner action")
 
     def test_removed_id(self):
-        self.d["features"].pop()
+        # MG-611: a trailing owner-amendment record may be absent ("planned, not appended"), so remove one before it.
+        del self.d["features"][-2]
         self.assertRejected("feature IDs must be exactly")
 
     def test_owner_review_check_and_stale(self):

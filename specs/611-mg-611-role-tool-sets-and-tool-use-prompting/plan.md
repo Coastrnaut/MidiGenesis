@@ -110,7 +110,7 @@ resolver built in mg_mcp, so the core never links mg_mcp.
    provider profile and tools off; durable runner when the AI flow hands over its adopted session (task matched by role,
    `runDurableToolLoop`), else in-memory loop. Roles panel shows the cost note next to its tools checkbox.
 8. **Docs**: `scripts/role_toolsets_doc.py write|check` generates docs/round4/role-toolsets.md from the table JSON
-   (exported by the core check tool) plus a rationale table; CTest `docs.role_toolsets`.
+   (exported by the core check tool) plus a rationale table; CTest `core.role_toolsets_doc`.
 
 ## Complexity Tracking
 

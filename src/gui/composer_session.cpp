@@ -25,7 +25,6 @@
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
-#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -252,16 +251,16 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
-    const std::string db = doc_->workspaceDatabasePath();
-    if (durableSession_ && !db.empty()) {
+    const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
+    if (durableSession_ && openStore) {
         const ws::SessionId session = *durableSession_;
         auto counter = std::make_shared<std::atomic<int>>(0);
         const auto stamp = std::to_string(QDateTime::currentSecsSinceEpoch() % 100000000);
         policy->loopLabel = "durably on the AI song session's task of the role (in memory when the role has no task)";
-        policy->runner = [db, session, counter, stamp](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+        policy->runner = [openStore, session, counter, stamp](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
                                                       const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
             auto inMemory = [&] { return ai::runToolLoop(provider, req, tools, opts); };
-            auto store = ws::SqliteWorkspaceStore::open(db);
+            auto store = openStore();  // this run's thread gets its own connection
             if (!store.ok()) return inMemory();
             auto view = orch::SessionService(*store.value()).load(session);
             if (!view.ok()) return inMemory();
