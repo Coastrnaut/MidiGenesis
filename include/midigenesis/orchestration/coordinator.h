@@ -28,6 +28,7 @@
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::orch {
@@ -68,6 +69,10 @@ struct SessionConfig {
     ai::ModelProvider* provider = nullptr;    // null = offline
     std::string model;
     double criticThreshold = 0.15;            // MG-216 flag threshold, (0, 1]
+    // MG-611: tool use of provider roles (null = none). A role it allows, with a provider whose capabilities report
+    // tool use, consults the provider through a bounded tool loop (up to the policy's turns, within the session call
+    // and output token budgets); proposals made with the propose tool join the role's proposals in the review merge.
+    std::shared_ptr<const RoleToolPolicy> tools;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -173,6 +178,7 @@ private:
     struct StepOutput;
     bool cancelled(const std::string& role, SessionStage stage);
     RoleContext contextFor(const std::string& role, bool allowProvider);
+    void attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx);  // MG-611
     void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
     std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary);

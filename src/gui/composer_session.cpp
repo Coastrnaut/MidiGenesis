@@ -17,8 +17,15 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <QDateTime>
+#include <atomic>
+
 #include "consentdialog.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -231,6 +238,57 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
 }
 
+QString ComposerSessionService::toolCostNote() {
+    return tr("tool-capable providers only; more requests, about 2x the cost");
+}
+
+// MG-611: the session's tool policy. Registry tools come from the in-app registry (material and catalog tools only);
+// per-role switches come from the Roles panel; with the AI song flow's adopted durable session, each loop is recorded on
+// that session's task of the same role through a store opened on the run's own thread (SQLite stores are thread-bound).
+std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPolicy() {
+    if (!toolRegistry_) toolRegistry_ = std::make_shared<mcp::ToolRegistry>(mcp::inAppRegistry());
+    auto policy = std::make_shared<orch::RoleToolPolicy>();
+    auto registry = toolRegistry_;
+    auto resolve = mcp::registryToolResolver(*registry);
+    policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
+    if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
+    const std::string db = doc_->workspaceDatabasePath();
+    if (durableSession_ && !db.empty()) {
+        const ws::SessionId session = *durableSession_;
+        auto counter = std::make_shared<std::atomic<int>>(0);
+        const auto stamp = std::to_string(QDateTime::currentSecsSinceEpoch() % 100000000);
+        policy->loopLabel = "durably on the AI song session's task of the role (in memory when the role has no task)";
+        policy->runner = [db, session, counter, stamp](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+                                                      const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+            auto inMemory = [&] { return ai::runToolLoop(provider, req, tools, opts); };
+            auto store = ws::SqliteWorkspaceStore::open(db);
+            if (!store.ok()) return inMemory();
+            auto view = orch::SessionService(*store.value()).load(session);
+            if (!view.ok()) return inMemory();
+            const orch::SessionTaskView* task = nullptr;
+            for (const auto& t : view.value().tasks)
+                if (t.assignment.role == role || t.record.role == role) {
+                    task = &t;
+                    break;
+                }
+            if (!task) return inMemory();
+            ws::DurableLoopOptions o;
+            o.loop = opts;
+            o.rerunSafe = [](std::string_view tool) { return tool != orch::songToolProviderName(orch::kSessionProposeTool); };
+            const std::string loopId = "coord-" + stamp + "-" + std::to_string(++*counter);
+            auto r = ws::runDurableToolLoop(*store.value(), task->record.id, loopId, provider, req, tools, o);
+            if (!r.ok()) {
+                ai::ToolLoopResult failed;
+                failed.ok = false;
+                failed.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, r.error().code, r.error().message);
+                return failed;
+            }
+            return r.value().result;
+        };
+    }
+    return policy;
+}
+
 bool ComposerSessionService::mayReplaceRestored() {
     if (!restored_) return true;
     int open = 0;
@@ -257,6 +315,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     setStatus(tr("Starting offline."));
     chooseProvider(cfg);
+    toolPolicy_.reset();
+    if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
     if (auto bad = orch::validateSessionConfig(cfg)) {
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
@@ -628,6 +688,13 @@ void ComposerSessionPanel::build() {
     bform->addRow(tr("Role steps"), steps_);
     bform->addRow(tr("Provider calls"), calls_);
     bform->addRow(useProvider_);
+    // MG-611: tools on by default; only used with a provider that reports tool use.
+    useTools_ = new QCheckBox(tr("Let the AI use musical tools (%1)").arg(ComposerSessionService::toolCostNote()), budgetBox);
+    useTools_->setObjectName("sessionUseTools");
+    useTools_->setAccessibleName(tr("Let the AI use musical tools"));
+    useTools_->setToolTip(tr("Roles read the song, draft with generation tools, check their draft and stage changes for your approval."));
+    useTools_->setChecked(true);
+    bform->addRow(useTools_);
     root->addWidget(budgetBox);
 
     auto* buttons = new QHBoxLayout();
@@ -698,6 +765,7 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
     p.maxSteps = steps_->value();
     p.providerCalls = calls_->value();
     p.useProvider = useProvider_->isChecked();
+    p.useTools = useTools_->isChecked();
     return p;
 }
 

@@ -8,6 +8,7 @@
 // Part of mg_core (ADR 0003): no Qt, no transport, no filesystem.
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -40,8 +41,13 @@ struct ProviderBudget {
     int maxCalls = 1;
     int maxOutputTokens = 1024;
     std::size_t maxPromptBytes = 8192;  // system + all turns
-    std::int64_t maxMillis = 60000;     // answers arriving later are discarded (fallback)
+    std::int64_t maxMillis = 60000;     // answers arriving later are discarded (fallback); per turn in a tool loop
+    // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
+    // session's remaining output tokens.
+    std::int64_t maxLoopOutputTokens = 0;
 };
+
+class RoleToolSession;  // MG-611, orchestration/role_tool_session.h
 
 struct RoleContext {
     SnapshotPtr snapshot;                     // may be null for roles that need no snapshot (lead composer planning)
@@ -49,6 +55,8 @@ struct RoleContext {
     std::string model;                        // model id passed to the provider ("" = provider default)
     ProviderBudget budget;
     std::uint64_t seed = 1;
+    // MG-611: the role step's tool binding (null = no tools: the single-request path).
+    std::shared_ptr<RoleToolSession> tools;
 };
 
 enum class ProvenanceSource { Offline, Mock, Model };
@@ -60,6 +68,8 @@ struct Provenance {
     std::string provider;  // provider name when consulted
     std::string model;
     int calls = 0;
+    int toolCalls = 0;      // MG-611: tool calls executed in tool loops
+    bool toolLoop = false;  // MG-611: the provider was consulted through a tool loop
     ai::TokenUsage usage;
     std::string fallbackReason;  // why a consulted provider's answer was not used
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
@@ -81,6 +91,12 @@ struct ProviderAnswer {
 // One bounded provider call. Refuses before sending when the call budget is spent or the request is not minimized;
 // caps maxTokens; rejects failed, refused, late or non-object answers. On success sets `prov.source` to Mock (mock
 // provider or response) or Model. Never logs or stores prompt contents.
-ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov);
+// MG-611: with `tools` (a role step's tool binding), a provider whose capabilities report tool use and at least two
+// calls left in the budget, the call becomes a bounded strict tool loop: the role's guidance is appended to the system
+// prompt, every turn goes through `provider` (the session's consent/budget/audit chain) and a local guard refuses
+// further turns, unsent, once calls, loop output tokens or the cancellation flag say so; the final answer is parsed as
+// above. Otherwise the single request is sent unchanged.
+ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov,
+                           RoleToolSession* tools = nullptr);
 
 }  // namespace mg::orch

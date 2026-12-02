@@ -1,12 +1,17 @@
 #pragma once
-// Per-role MCP tool sets (MG-361, owner amendment 2026-12-01). Contract: specs/361-mg-361-role-context/contracts/role-context.md.
+// Per-role MCP tool sets (MG-361, owner amendment 2026-12-01; v2 by MG-611, owner amendment 2026-12-02). Contracts:
+// specs/361-mg-361-role-context/contracts/role-context.md and specs/611-mg-611-role-tool-sets-and-tool-use-prompting/
+// contracts/role-tool-use.md.
 // A versioned data table naming, for each of the 20 role profiles, the small curated set of MidiGenesis musical tools
 // (read, analyze, propose) that a Claude or local Qwen provider may be offered through the strict client tool loop -
 // never the whole registry (definitions are sent and billed on every request and long lists lower selection accuracy:
-// sources S580, S581, S584, S586). Offline-only roles get no tools; only roles whose contract proposes changes get a
-// propose tool. Each entry also lists the optional input parameters that are offered (the provider's strict-mode limits
-// count optional parameters across all tools: S582). Admission against the actual registry (classes, side effects,
-// strict projection) is checked by the MCP bridge (include/midigenesis/mcp/role_tools.h). Part of mg_core: data only.
+// sources S580, S581, S584, S586). MG-611 groups the roles by kind: planning and generation roles get the generation
+// or arrangement tools of their domain plus a propose tool (a staged proposal for the person's approval), analysis
+// roles get measurement tools and never propose, offline roles get nothing; every provider role gets the draft check
+// (song.check_draft) and at least one read tool. Entries come from two sources: the MCP registry (validated against it
+// by include/midigenesis/mcp/role_tools.h) and the core song tools (orchestration/song_tools.h). Entries are offered in
+// one of two bindings: the workspace binding (an MCP song workspace, mcp::buildRoleClientTools) and the session binding
+// (a composer session snapshot, orchestration/role_tool_session.h). Part of mg_core: data only.
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -17,18 +22,35 @@
 
 namespace mg::orch {
 
-inline constexpr int kRoleToolSetVersion = 1;
-inline constexpr std::size_t kMaxRoleTools = 12;
+inline constexpr int kRoleToolSetVersion = 2;  // MG-611: kinds, song tools, bindings
+inline constexpr std::size_t kMaxRoleTools = 16;
 inline constexpr const char* kRoleToolsSchema = "mg.role.tools/1";
+inline constexpr const char* kDraftCheckTool = "song.check_draft";
+inline constexpr const char* kSessionProposeTool = "song.propose_change";
 
 enum class ToolClass { Read, Analyze, Propose };
 std::string_view toolClassName(ToolClass c);  // read | analyze | propose
 std::optional<ToolClass> toolClassFromName(std::string_view name);
 
+// MG-611: what a role is for.
+enum class RoleToolKind { Planning, Generation, Analysis, Offline };
+std::string_view roleToolKindName(RoleToolKind k);  // planning | generation | analysis | offline
+// Kind of a built-in role; nullopt for an unknown role.
+std::optional<RoleToolKind> roleToolKind(std::string_view role);
+
+enum class ToolSource { Registry, Song };
+std::string_view toolSourceName(ToolSource s);  // registry | song
+enum class ToolAvailability { Both, WorkspaceOnly, SessionOnly };
+std::string_view toolAvailabilityName(ToolAvailability a);  // both | workspace | session
+enum class ToolBinding { Workspace, Session };
+bool availableIn(ToolAvailability a, ToolBinding b);
+
 struct RoleToolEntry {
-    std::string tool;                   // MCP tool name, e.g. "song.read"
-    ToolClass cls = ToolClass::Read;    // declared class (checked against the registry by the bridge)
-    std::vector<std::string> optional;  // optional input parameters offered to the model
+    std::string tool;                   // MCP-style name, e.g. "song.notes", "melody.motif"
+    ToolClass cls = ToolClass::Read;    // declared class (checked against the registry or the song tool spec)
+    std::vector<std::string> optional;  // registry tools: optional input parameters offered to the model
+    ToolSource source = ToolSource::Registry;
+    ToolAvailability availability = ToolAvailability::Both;
 };
 
 struct RoleToolSet {
@@ -40,11 +62,15 @@ struct RoleToolSet {
 const std::vector<RoleToolSet>& roleToolSets();
 const RoleToolSet* roleToolSet(std::string_view role);  // null for an unknown role
 std::vector<std::string> roleToolNames(std::string_view role);  // MCP names, table order; empty for unknown roles
-// Core rules (no registry): every built-in role exactly once and no unknown role, at most 12 tools, unique names per
-// role, empty sets for roles that never consult a provider, propose entries only for roles that propose changes.
-// One message per problem; empty = valid.
+// The entries of a role offered in one binding (table order).
+std::vector<RoleToolEntry> roleToolEntries(std::string_view role, ToolBinding binding);
+// Core rules (no registry): every built-in role exactly once and no unknown role, at most 16 tools, unique names per
+// role, empty sets for roles that never consult a provider, propose entries exactly for planning and generation roles
+// (which propose changes), every provider role has the draft check and a read tool, song entries name an existing song
+// tool with its class. One message per problem; empty = valid.
 std::vector<std::string> roleToolSetProblems(const std::vector<RoleToolSet>& sets);
-// {"schema":"mg.role.tools/1","version":1,"roles":[{"role","tools":[{"tool","class","optional":[...]}]}]}
+// {"schema":"mg.role.tools/1","version":2,"roles":[{"role","kind","tools":[{"tool","class","source","availability",
+// "optional":[...]}]}]}
 Json roleToolSetsToJson();
 
 }  // namespace mg::orch

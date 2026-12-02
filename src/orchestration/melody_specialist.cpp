@@ -214,7 +214,7 @@ void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx,
                  "object only: {\"hooks\": [{\"degrees\": [integers], \"rhythm\": [\"1/8\", ...]}]}. Never quote existing melodies or songs.";
     req.turns = {{"user", brief.dump()}};
     req.maxTokens = std::min(ctx.budget.maxOutputTokens, 600);
-    const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, res.provenance);
+    const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, res.provenance, ctx.tools.get());
     auto fallback = [&](std::string why) {
         res.provenance.source = ProvenanceSource::Offline;
         res.provenance.fallbackReason = std::move(why);

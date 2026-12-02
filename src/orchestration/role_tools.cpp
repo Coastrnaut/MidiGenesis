@@ -1,61 +1,115 @@
-// Per-role MCP tool sets (MG-361). See include/midigenesis/orchestration/role_tools.h and
-// docs/round3/research/mg-361-role-context.md. The sets are a documented starting point; their benefit is a
-// hypothesis until MG-375 compares plan-only with tool-use runs.
+// Per-role MCP tool sets (MG-361; v2 by MG-611). See include/midigenesis/orchestration/role_tools.h,
+// docs/round3/research/mg-361-role-context.md and docs/round4/role-toolsets.md (generated, with the rationale per role).
+// The sets are a documented starting point; MG-375 measured a benefit of read/analyze tools plus a draft check with a
+// real model, which motivates v2 but is not a claim about these exact sets.
 #include "midigenesis/orchestration/role_tools.h"
 
 #include <set>
 
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/song_tools.h"
 
 namespace mg::orch {
 
 namespace {
 using C = ToolClass;
-RoleToolEntry R(std::string t, std::vector<std::string> opt = {}) { return {std::move(t), C::Read, std::move(opt)}; }
-RoleToolEntry A(std::string t, std::vector<std::string> opt = {}) { return {std::move(t), C::Analyze, std::move(opt)}; }
-RoleToolEntry P() { return {"song.propose", C::Propose, {"reason"}}; }
-RoleToolEntry readScore() { return R("song.read", {"include_score"}); }
+using Av = ToolAvailability;
+// Registry tools (validated against the in-app MCP registry).
+RoleToolEntry A(std::string t, std::vector<std::string> opt = {}) { return {std::move(t), C::Analyze, std::move(opt), ToolSource::Registry, Av::Both}; }
+// Registry song-workspace tools exist only in the workspace binding (they need an MCP song workspace).
+RoleToolEntry wsRead() { return {"song.read", C::Read, {"include_score"}, ToolSource::Registry, Av::WorkspaceOnly}; }
+RoleToolEntry wsHistory() { return {"song.history", C::Read, {}, ToolSource::Registry, Av::WorkspaceOnly}; }
+RoleToolEntry wsPropose() { return {"song.propose", C::Propose, {"reason"}, ToolSource::Registry, Av::WorkspaceOnly}; }
+// Core song tools: class and availability from the spec.
+RoleToolEntry S(const char* name) {
+    const SongToolSpec* s = findSongTool(name);
+    return {name, s ? s->cls : C::Read, {}, ToolSource::Song, s ? s->availability : Av::Both};
+}
+RoleToolEntry check() { return S(kDraftCheckTool); }
+RoleToolEntry proposeChange() { return S(kSessionProposeTool); }
 
 std::vector<RoleToolSet> buildSets() {
     return {
+        // ---- planning: song shape and plan, arrangement/MGL tools, plan or patch proposals ----
         {"lead_composer",
-         {R("song.info"), readScore(), R("song.history"), A("arrangement.templates"), A("arrangement.sections", {"template", "spec"}),
-          A("harmony.progression", {"bars", "style"}), A("mgl.validate"), A("guide.read"), P()}},
+         {S("song.summary"), S("song.sections"), S("song.plan"), S("song.metrics"), A("arrangement.templates"),
+          A("arrangement.sections", {"template", "spec"}), A("harmony.progression", {"bars", "style"}), A("mgl.validate"), A("guide.read"),
+          check(), proposeChange(), wsRead(), wsPropose()}},
+        // ---- generation: domain reads, the domain's generation tools (material only), measurement, check, propose ----
         {"music_theorist",
-         {readScore(), A("harmony.substitute"), A("harmony.voicing"), A("harmony.cadence"), A("harmony.modulation"), A("guide.read"), P()}},
+         {S("song.summary"), S("song.harmony"), S("song.plan"), S("song.metrics"), A("harmony.substitute"), A("harmony.voicing"),
+          A("harmony.cadence"), A("harmony.modulation"), A("guide.read"), check(), proposeChange(), wsRead(), wsPropose()}},
         {"melody_specialist",
-         {readScore(), A("melody.motif", {"bars", "length"}), A("melody.phrase", {"bars_each"}), A("melody.vary"), A("melody.constrained", {"bars"}),
-          A("generator.melody", {"bars"}), P()}},
+         {S("song.summary"), S("song.notes"), S("song.harmony"), S("song.motifs"), S("song.plan"), A("melody.motif", {"bars", "length"}),
+          A("melody.phrase", {"bars_each"}), A("melody.vary"), A("melody.constrained", {"bars"}), A("generator.melody", {"bars"}),
+          S("song.metrics"), check(), proposeChange(), wsRead(), wsPropose()}},
         {"harmony_specialist",
-         {readScore(), A("harmony.progression", {"bars", "style", "cadence"}), A("harmony.substitute"), A("harmony.voicing"),
-          A("harmony.cadence"), A("harmony.modulation"), A("generator.chords", {"bars"}), P()}},
+         {S("song.summary"), S("song.harmony"), S("song.plan"), A("harmony.progression", {"bars", "style", "cadence"}), A("harmony.substitute"),
+          A("harmony.voicing"), A("harmony.cadence"), A("harmony.modulation"), A("generator.chords", {"bars"}), S("song.metrics"), check(),
+          proposeChange(), wsRead(), wsPropose()}},
         {"rhythm_specialist",
-         {readScore(), A("rhythm.drums", {"bars", "style"}), A("rhythm.fill", {"bars"}), A("rhythm.groove", {"template"}), A("rhythm.accent"),
-          A("rhythm.polyrhythm"), P()}},
+         {S("song.summary"), S("song.notes"), S("song.sections"), S("song.plan"), A("rhythm.drums", {"bars", "style"}), A("rhythm.fill", {"bars"}),
+          A("rhythm.groove", {"template"}), A("rhythm.accent"), A("rhythm.polyrhythm"), S("song.metrics"), check(), proposeChange(), wsRead(),
+          wsPropose()}},
         {"bass_specialist",
-         {readScore(), A("generator.bass", {"bars", "chords", "strategy"}), A("harmony.voicing"), A("rhythm.groove", {"template"}), P()}},
+         {S("song.summary"), S("song.notes"), S("song.harmony"), S("song.plan"), A("generator.bass", {"bars", "chords", "strategy"}),
+          A("harmony.voicing"), A("rhythm.groove", {"template"}), S("song.metrics"), check(), proposeChange(), wsRead(), wsPropose()}},
         {"percussion_specialist",
-         {readScore(), A("rhythm.drums", {"bars", "style", "energy"}), A("rhythm.fill", {"bars"}), A("generator.drums", {"bars"}),
-          A("rhythm.polyrhythm"), P()}},
-        {"counterpoint_specialist", {readScore(), A("melody.counterpoint"), A("harmony.voicing"), P()}},
+         {S("song.summary"), S("song.notes"), S("song.sections"), S("song.plan"), A("rhythm.drums", {"bars", "style", "energy"}),
+          A("rhythm.fill", {"bars"}), A("generator.drums", {"bars"}), A("rhythm.polyrhythm"), S("song.metrics"), check(), proposeChange(), wsRead(),
+          wsPropose()}},
+        {"counterpoint_specialist",
+         {S("song.summary"), S("song.notes"), S("song.harmony"), S("song.plan"), A("melody.counterpoint"), A("harmony.voicing"), S("song.metrics"),
+          check(), proposeChange(), wsRead(), wsPropose()}},
         {"orchestrator",
-         {readScore(), A("arrangement.templates"), A("arrangement.sections", {"template"}), A("generator.arpeggio", {"bars", "chords"}),
-          A("harmony.voicing"), P()}},
-        {"expression_specialist", {readScore(), A("rhythm.accent"), A("rhythm.groove", {"template", "amount"}), P()}},
+         {S("song.summary"), S("song.sections"), S("song.plan"), A("arrangement.templates"), A("arrangement.sections", {"template"}),
+          A("generator.arpeggio", {"bars", "chords"}), A("harmony.voicing"), S("song.metrics"), check(), proposeChange(), wsRead(), wsPropose()}},
+        {"expression_specialist",
+         {S("song.summary"), S("song.notes"), S("song.plan"), A("rhythm.accent"), A("rhythm.groove", {"template", "amount"}), S("song.metrics"),
+          check(), proposeChange(), wsRead(), wsPropose()}},
         {"transition_specialist",
-         {readScore(), A("arrangement.transition", {"bars", "kind"}), A("rhythm.fill", {"bars"}), A("harmony.modulation"), P()}},
+         {S("song.summary"), S("song.sections"), S("song.notes"), S("song.plan"), A("arrangement.transition", {"bars", "kind"}),
+          A("rhythm.fill", {"bars"}), A("harmony.modulation"), S("song.metrics"), check(), proposeChange(), wsRead(), wsPropose()}},
+        // ---- planning (form and genre) ----
         {"form_specialist",
-         {R("song.read"), A("arrangement.sections", {"template", "spec"}), A("arrangement.templates"), A("mgl.validate"), A("mgl.format"), P()}},
-        {"genre_specialist", {R("song.read"), A("arrangement.templates"), A("engines.search", {"query", "role"}), A("generator.describe"), P()}},
-        {"independent_critic", {R("song.read"), R("song.history"), A("metrics.catalog", {"family"}), A("guide.read")}},
+         {S("song.summary"), S("song.sections"), S("song.plan"), A("arrangement.sections", {"template", "spec"}), A("arrangement.templates"),
+          A("mgl.validate"), A("mgl.format"), check(), proposeChange(), wsRead(), wsPropose()}},
+        {"genre_specialist",
+         {S("song.summary"), S("song.plan"), S("song.metrics"), A("arrangement.templates"), A("engines.search", {"query", "role"}),
+          A("generator.describe"), check(), proposeChange(), wsRead(), wsPropose()}},
+        // ---- analysis: reads and measurement, never propose ----
+        {"independent_critic",
+         {S("song.summary"), S("song.sections"), S("song.notes"), S("song.harmony"), S("song.motifs"), S("song.metrics"),
+          A("metrics.catalog", {"family"}), A("guide.read"), check(), wsHistory()}},
         {"revision_specialist", {}},  // never consults a provider
-        {"harmonic_analyst", {R("song.read"), A("metrics.catalog", {"family"}), A("harmony.voicing"), A("guide.read")}},
-        {"rhythmic_analyst", {R("song.read"), A("metrics.catalog", {"family"}), A("rhythm.accent")}},
-        {"mix_texture_reviewer", {R("song.read"), A("metrics.catalog", {"family"}), A("arrangement.templates")}},
+        {"harmonic_analyst",
+         {S("song.summary"), S("song.harmony"), S("song.notes"), S("song.metrics"), A("metrics.catalog", {"family"}), A("guide.read"), check()}},
+        {"rhythmic_analyst",
+         {S("song.summary"), S("song.notes"), S("song.sections"), S("song.metrics"), A("metrics.catalog", {"family"}), A("rhythm.accent"), check()}},
+        {"mix_texture_reviewer",
+         {S("song.summary"), S("song.sections"), S("song.notes"), S("song.metrics"), A("metrics.catalog", {"family"}), A("arrangement.templates"),
+          check()}},
         {"reviewer", {}},     // never consults a provider
         {"coordinator", {}},  // never consults a provider
     };
 }
+
+struct KindRow {
+    const char* role;
+    RoleToolKind kind;
+};
+constexpr KindRow kKinds[] = {
+    {"lead_composer", RoleToolKind::Planning},          {"music_theorist", RoleToolKind::Generation},
+    {"melody_specialist", RoleToolKind::Generation},    {"harmony_specialist", RoleToolKind::Generation},
+    {"rhythm_specialist", RoleToolKind::Generation},    {"bass_specialist", RoleToolKind::Generation},
+    {"percussion_specialist", RoleToolKind::Generation}, {"counterpoint_specialist", RoleToolKind::Generation},
+    {"orchestrator", RoleToolKind::Generation},         {"expression_specialist", RoleToolKind::Generation},
+    {"transition_specialist", RoleToolKind::Generation}, {"form_specialist", RoleToolKind::Planning},
+    {"genre_specialist", RoleToolKind::Planning},       {"independent_critic", RoleToolKind::Analysis},
+    {"revision_specialist", RoleToolKind::Offline},     {"harmonic_analyst", RoleToolKind::Analysis},
+    {"rhythmic_analyst", RoleToolKind::Analysis},       {"mix_texture_reviewer", RoleToolKind::Analysis},
+    {"reviewer", RoleToolKind::Offline},                {"coordinator", RoleToolKind::Offline},
+};
 }  // namespace
 
 std::string_view toolClassName(ToolClass c) {
@@ -71,6 +125,38 @@ std::optional<ToolClass> toolClassFromName(std::string_view name) {
     for (auto c : {C::Read, C::Analyze, C::Propose})
         if (toolClassName(c) == name) return c;
     return std::nullopt;
+}
+
+std::string_view roleToolKindName(RoleToolKind k) {
+    switch (k) {
+        case RoleToolKind::Planning: return "planning";
+        case RoleToolKind::Generation: return "generation";
+        case RoleToolKind::Analysis: return "analysis";
+        case RoleToolKind::Offline: return "offline";
+    }
+    return "offline";
+}
+
+std::optional<RoleToolKind> roleToolKind(std::string_view role) {
+    for (const auto& r : kKinds)
+        if (role == r.role) return r.kind;
+    return std::nullopt;
+}
+
+std::string_view toolSourceName(ToolSource s) { return s == ToolSource::Song ? "song" : "registry"; }
+
+std::string_view toolAvailabilityName(ToolAvailability a) {
+    switch (a) {
+        case Av::Both: return "both";
+        case Av::WorkspaceOnly: return "workspace";
+        case Av::SessionOnly: return "session";
+    }
+    return "both";
+}
+
+bool availableIn(ToolAvailability a, ToolBinding b) {
+    if (a == Av::Both) return true;
+    return (a == Av::WorkspaceOnly) == (b == ToolBinding::Workspace);
 }
 
 const std::vector<RoleToolSet>& roleToolSets() {
@@ -91,23 +177,52 @@ std::vector<std::string> roleToolNames(std::string_view role) {
     return out;
 }
 
+std::vector<RoleToolEntry> roleToolEntries(std::string_view role, ToolBinding binding) {
+    std::vector<RoleToolEntry> out;
+    if (const auto* s = roleToolSet(role))
+        for (const auto& e : s->tools)
+            if (availableIn(e.availability, binding)) out.push_back(e);
+    return out;
+}
+
 std::vector<std::string> roleToolSetProblems(const std::vector<RoleToolSet>& sets) {
     std::vector<std::string> out;
     std::set<std::string> seen;
     for (const auto& s : sets) {
         const RoleProfile* p = findRoleProfile(s.role);
-        if (!p) {
+        const auto kind = roleToolKind(s.role);
+        if (!p || !kind) {
             out.push_back("unknown role '" + s.role + "'");
             continue;
         }
         if (!seen.insert(s.role).second) out.push_back("role '" + s.role + "' is listed twice");
-        if (s.tools.size() > kMaxRoleTools) out.push_back("role '" + s.role + "' lists more than 12 tools");
+        if (s.tools.size() > kMaxRoleTools) out.push_back("role '" + s.role + "' lists more than 16 tools");
         if (!p->mayUseProvider && !s.tools.empty()) out.push_back("role '" + s.role + "' never consults a provider and must have no tools");
+        const bool proposer = *kind == RoleToolKind::Planning || *kind == RoleToolKind::Generation;
+        if (proposer && !p->proposesChanges) out.push_back("role '" + s.role + "' is a " + std::string(roleToolKindName(*kind)) + " role but does not propose changes");
         std::set<std::string> names;
+        bool hasCheck = false, hasSessionRead = false, hasSessionPropose = false;
         for (const auto& e : s.tools) {
             if (!names.insert(e.tool).second) out.push_back("role '" + s.role + "' lists '" + e.tool + "' twice");
-            if (e.cls == C::Propose && !p->proposesChanges)
+            if (e.cls == C::Propose && (!p->proposesChanges || !proposer))
                 out.push_back("role '" + s.role + "' does not propose changes but lists the propose tool '" + e.tool + "'");
+            if (e.source == ToolSource::Song) {
+                const SongToolSpec* spec = findSongTool(e.tool);
+                if (!spec) out.push_back("role '" + s.role + "' lists the unknown song tool '" + e.tool + "'");
+                else if (spec->cls != e.cls || spec->availability != e.availability)
+                    out.push_back("role '" + s.role + "' declares '" + e.tool + "' with another class or availability than the song tool");
+                if (!e.optional.empty()) out.push_back("role '" + s.role + "' lists optional parameters for the strict song tool '" + e.tool + "'");
+            }
+            hasCheck = hasCheck || e.tool == kDraftCheckTool;
+            if (availableIn(e.availability, ToolBinding::Session)) {
+                hasSessionRead = hasSessionRead || (e.cls == C::Read && e.tool != kDraftCheckTool);
+                hasSessionPropose = hasSessionPropose || e.cls == C::Propose;
+            }
+        }
+        if (p->mayUseProvider) {
+            if (!hasCheck) out.push_back("role '" + s.role + "' has no draft check (" + std::string(kDraftCheckTool) + ")");
+            if (!hasSessionRead) out.push_back("role '" + s.role + "' has no tool that reads the current song");
+            if (proposer && !hasSessionPropose) out.push_back("role '" + s.role + "' cannot propose in a composer session");
         }
     }
     for (const auto& p : builtinRoleProfiles())
@@ -123,11 +238,14 @@ Json roleToolSetsToJson() {
     for (const auto& s : roleToolSets()) {
         Json r = Json::object();
         r["role"] = Json(s.role);
+        r["kind"] = Json(roleToolKindName(roleToolKind(s.role).value_or(RoleToolKind::Offline)));
         Json tools = Json::array();
         for (const auto& e : s.tools) {
             Json t = Json::object();
             t["tool"] = Json(e.tool);
             t["class"] = Json(toolClassName(e.cls));
+            t["source"] = Json(toolSourceName(e.source));
+            t["availability"] = Json(toolAvailabilityName(e.availability));
             Json opt = Json::array();
             for (const auto& o : e.optional) opt.push(Json(o));
             t["optional"] = opt;

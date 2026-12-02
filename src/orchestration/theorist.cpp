@@ -441,7 +441,7 @@ TheoryReview reviewHarmony(const Snapshot& snapshot, const TheoryOptions& option
         schema["additionalProperties"] = false;
         req.outputSchema = schema;
         req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
-        const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, rv.provenance);
+        const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, rv.provenance, ctx.tools.get());
         std::string why;
         if (!ans.ok) {
             why = ans.failure;

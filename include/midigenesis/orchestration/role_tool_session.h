@@ -1,0 +1,98 @@
+#pragma once
+// Role tool use in a composer session (MG-611). Contract:
+// specs/611-mg-611-role-tool-sets-and-tool-use-prompting/contracts/role-tool-use.md.
+// A RoleToolPolicy says whether provider roles of a session may use their tools (default on), which roles are switched
+// off, how many provider calls one role's tool loop may make (default 4, 2..8; always within the session budget), where
+// registry-backed tools come from (a resolver injected by the MCP layer; the core never links it) and how a loop is run
+// (a runner seam: in memory by default, durable in the studio when a task record exists). A RoleToolSession is one role
+// step's binding: the session-binding tools of the role over the step's immutable snapshot, the proposals the propose
+// tool staged (handed to the coordinator's review merge, never applied) and the tool names called. roleToolGuidance is
+// the compact instruction appended to the role's system prompt so the model actually uses its tools. Part of mg_core:
+// no Qt, no network.
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/state.h"
+
+namespace mg::orch {
+
+inline constexpr int kDefaultRoleToolTurns = 4;
+inline constexpr int kMinRoleToolTurns = 2;
+inline constexpr int kMaxRoleToolTurns = 8;
+inline constexpr std::size_t kMaxToolProposalsPerRole = 4;
+
+// Runs one tool loop (role id for labelling and durable records). Must honour opts and never resend on its own.
+using ToolLoopRunner = std::function<ai::ToolLoopResult(std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+                                                        const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts)>;
+// A registry-backed strict tool for an entry, or nullopt when unavailable (the entry is then not offered).
+using RegistryToolResolver = std::function<std::optional<ai::ClientTool>(const RoleToolEntry& entry)>;
+
+struct RoleToolPolicy {
+    bool enabled = true;
+    std::set<std::string> disabledRoles;
+    int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..8
+    RegistryToolResolver registryTool;            // null: registry entries are not offered
+    ToolLoopRunner runner;                        // null: ai::runToolLoop in memory
+    std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
+    std::shared_ptr<std::atomic<bool>> cancelled;  // set by the session's cancel; refuses further turns
+    // True when `role` may use tools under this policy (enabled, not switched off, has a session set).
+    bool allows(std::string_view role) const;
+    int turns() const;
+};
+
+class RoleToolSession {
+public:
+    RoleToolSession(std::string role, SnapshotPtr snapshot, std::shared_ptr<const RoleToolPolicy> policy);
+
+    const std::string& role() const { return role_; }
+    RoleToolKind kind() const { return kind_; }
+    const RoleToolPolicy& policy() const { return *policy_; }
+    // The session-binding tools of the role (song tools bound to the snapshot; registry tools via the resolver).
+    // `answerSchema` is the role's answer shape for the draft check.
+    std::vector<ai::ClientTool> clientTools(const std::optional<Json>& answerSchema);
+    ai::ToolLoopResult run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                           const ai::ToolLoopOptions& opts);
+    bool cancelled() const;
+    // Extra cancellation source (e.g. the coordinator's cancel), checked before every turn.
+    void setCancelCheck(std::function<bool()> f) { cancelCheck_ = std::move(f); }
+
+    struct Staged {
+        ChangeRequest request;
+        std::string summary;  // "tool proposal: <reason>"
+    };
+    std::vector<Staged> takeProposals();
+    std::size_t proposalCount() const;
+    int toolCalls() const { return toolCalls_; }
+    void addToolCalls(int n) { toolCalls_ += n; }
+
+private:
+    Result<Json> stage(const ProposedChange& c);
+
+    std::string role_;
+    RoleToolKind kind_ = RoleToolKind::Offline;
+    SnapshotPtr snapshot_;
+    std::shared_ptr<const RoleToolPolicy> policy_;
+    mutable std::mutex mutex_;
+    std::vector<Staged> proposals_;
+    std::size_t stagedTotal_ = 0;
+    int toolCalls_ = 0;
+    std::function<bool()> cancelCheck_;
+};
+
+// The instruction appended to a role's system prompt: names every offered tool (provider names) and the steps for the
+// role's kind (inspect first; generation/planning: draft with the domain tools, check the draft and fix every issue,
+// stage with the propose tool, then answer; analysis: measure before claiming, check the answer). Compact and free of
+// path- or secret-like text.
+std::string roleToolGuidance(std::string_view role, const std::vector<std::string>& providerToolNames);
+
+}  // namespace mg::orch

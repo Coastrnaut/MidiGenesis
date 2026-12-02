@@ -837,7 +837,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `roleConfigModel` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 model of the chosen profile |
 | `roleConfigRequests` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 provider requests per task |
 | `roleConfigTokens` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 output tokens per request (0 = role default) |
-| `roleConfigTools` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 offer the role's curated tools (propose only) |
+| `roleConfigTools` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 offer the role's curated tools (propose only); MG-611 on by default for a tool-capable profile |
+| `roleConfigToolsNote` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-611) | Compose | Both | View > Roles > Role settings | 2 | MG-611 cost note under the tools switch (more requests, about 2x the cost) |
 | `roleConfigReason` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 reason for the change |
 | `roleConfigSession` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 session for applying |
 | `roleConfigBudgetLabel` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 session budget charged by applied tasks |
@@ -879,6 +880,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionStartPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionStatus` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionUseProvider` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | Off by default; consent dialog before any request |
+| `sessionUseTools` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | MG-611 on by default; roles of a tool-capable provider use their musical tools; cost note in the label |
 | `soundFontApprove` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `soundFontApprover` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `soundFontBrowse` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |

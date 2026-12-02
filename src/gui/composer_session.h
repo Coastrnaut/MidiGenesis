@@ -23,8 +23,12 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
+#include <string>
 
 #include "document.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/state.h"
@@ -61,7 +65,12 @@ public:
         int maxSteps = 16;
         int providerCalls = 4;
         bool useProvider = false;
+        // MG-611: provider roles use their musical tools when the provider reports tool use (default on). A tool loop
+        // makes up to orch::kDefaultRoleToolTurns provider calls per role, within providerCalls.
+        bool useTools = true;
     };
+    // MG-611: one-line cost note shown next to every tools switch.
+    static QString toolCostNote();
 
     // One row of the proposals view: live (coordinator) or restored (session record).
     struct ProposalRow {
@@ -82,6 +91,13 @@ public:
     // count). Without a prompter the replacement is refused. Stored candidates are never deleted either way.
     using ReplacePrompter = std::function<bool(int openProposals)>;
     void setReplacePrompter(ReplacePrompter f) { replacePrompter_ = std::move(f); }
+    // MG-611: roles whose tools the person switched off (the Roles panel's per-role tools setting).
+    void setRoleToolsDisabled(std::function<std::set<std::string>()> f) { toolsDisabled_ = std::move(f); }
+    // MG-611: the AI song flow's adopted durable session; a role's tool loop is recorded durably on that session's task
+    // of the same role (own store connection on the run's thread). Unset: loops run in memory, labelled not durable.
+    void setDurableLoopSession(std::optional<ws::SessionId> s) { durableSession_ = std::move(s); }
+    // MG-611: the tool policy of the current session (null: no tools).
+    std::shared_ptr<const orch::RoleToolPolicy> toolPolicy() const { return toolPolicy_; }
     bool hasReplacePrompter() const { return static_cast<bool>(replacePrompter_); }
 
     bool startFromBrief(const StartParams& p);
@@ -152,6 +168,12 @@ private:
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
     std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
+    // MG-611 tool use
+    std::function<std::set<std::string>()> toolsDisabled_;
+    std::optional<ws::SessionId> durableSession_;
+    std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
+    std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
+    std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
 
     bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
     void chooseProvider(orch::SessionConfig& cfg);
@@ -202,6 +224,7 @@ public:
     QSpinBox* stepsBox() const { return steps_; }
     QSpinBox* callsBox() const { return calls_; }
     QCheckBox* providerCheck() const { return useProvider_; }
+    QCheckBox* toolsCheck() const { return useTools_; }  // MG-611
     QPushButton* briefButton() const { return startBrief_; }
     QPushButton* planButton() const { return startPlan_; }
     QPushButton* cancelButton() const { return cancel_; }
@@ -223,6 +246,7 @@ private:
     QComboBox* genre_;
     QSpinBox *duration_, *seed_, *steps_, *calls_;
     QCheckBox* useProvider_;
+    QCheckBox* useTools_;  // MG-611
     QPushButton *startBrief_, *startPlan_, *cancel_, *approve_, *reject_;
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;

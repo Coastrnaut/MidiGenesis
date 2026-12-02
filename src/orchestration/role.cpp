@@ -7,6 +7,9 @@
 #include <regex>
 #include <utility>
 
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/orchestration/role_tool_session.h"
+
 namespace mg::orch {
 
 namespace {
@@ -15,6 +18,72 @@ std::string lower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return s;
 }
+
+// MG-611: bounds a tool loop. Every turn goes to the inner provider (the session's chain) unless the call budget, the
+// loop's output tokens or the cancellation flag are spent: then the turn is refused unsent (LimitExceeded/Cancelled with
+// no HTTP status, so durable records keep it sendable). A turn answered later than maxMillis is discarded as a timeout.
+class LoopBudgetGuard : public ai::ModelProvider {
+public:
+    LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, std::int64_t maxMillis, const RoleToolSession& tools)
+        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(maxMillis), tools_(tools) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse refused;
+        refused.ok = false;
+        if (tools_.cancelled()) {
+            refused.failure = ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "the session was cancelled before request");
+            return refused;
+        }
+        if (sent_ >= maxCalls_) {
+            refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.calls", "the role's provider call budget is spent");
+            return refused;
+        }
+        if (outputTokens_ >= maxTokens_) {
+            refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.tokens", "the role's output token budget is spent");
+            return refused;
+        }
+        ai::StructuredRequest r = req;
+        r.maxTokens = static_cast<int>(std::min<std::int64_t>(r.maxTokens > 0 ? r.maxTokens : maxTokens_, maxTokens_ - outputTokens_));
+        const auto t0 = std::chrono::steady_clock::now();
+        ai::StructuredResponse resp = inner_.send(r);
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
+        if (resp.usage.reported) {
+            usage_.reported = true;
+            usage_.inputTokens += resp.usage.inputTokens;
+            usage_.outputTokens += resp.usage.outputTokens;
+            usage_.cacheCreationInputTokens += resp.usage.cacheCreationInputTokens;
+            usage_.cacheReadInputTokens += resp.usage.cacheReadInputTokens;
+            outputTokens_ += resp.usage.outputTokens;
+        } else if (resp.ok) {
+            outputTokens_ += r.maxTokens;  // unreported usage counts as the whole allowance
+        }
+        if (resp.isMock) mockSeen_ = true;
+        if (resp.ok && ms > maxMillis_) {
+            ai::StructuredResponse late;
+            late.ok = false;
+            late.failure = ai::makeFailure(ai::FailureKind::Timeout, "budget.time", "a turn exceeded the time budget");
+            return late;
+        }
+        return resp;
+    }
+    int sent() const { return sent_; }
+    const ai::TokenUsage& usage() const { return usage_; }
+    bool mockSeen() const { return mockSeen_; }
+
+private:
+    ai::ModelProvider& inner_;
+    int maxCalls_;
+    std::int64_t maxTokens_, maxMillis_;
+    const RoleToolSession& tools_;
+    int sent_ = 0;
+    std::int64_t outputTokens_ = 0;
+    ai::TokenUsage usage_;
+    bool mockSeen_ = false;
+};
 
 }  // namespace
 
@@ -187,6 +256,7 @@ std::string Provenance::label() const {
         case ProvenanceSource::Mock: s = "mock provider '" + provider + "' (protocol test, not a real model)"; break;
         case ProvenanceSource::Model: s = "model '" + (model.empty() ? std::string("default") : model) + "' via provider '" + provider + "'"; break;
     }
+    if (toolLoop) s += "; tool loop: " + std::to_string(toolCalls) + " tool call(s)";
     if (!fallbackReason.empty()) s += "; fallback: " + fallbackReason;
     return s;
 }
@@ -201,6 +271,10 @@ Json provenanceToJson(const Provenance& p) {
     j["calls"] = p.calls;
     j["is_real_model"] = p.source == ProvenanceSource::Model;
     j["fallback_reason"] = p.fallbackReason;
+    if (p.toolLoop) {  // MG-611 (absent for single requests, so earlier records are unchanged)
+        j["tool_loop"] = true;
+        j["tool_calls"] = p.toolCalls;
+    }
     Json u = Json::object();
     u["reported"] = p.usage.reported;
     u["input_tokens"] = p.usage.inputTokens;
@@ -228,7 +302,20 @@ std::optional<std::string> promptMinimizationViolation(const ai::StructuredReque
     return std::nullopt;
 }
 
-ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov) {
+namespace {
+Result<Json> parseAnswerText(const std::string& text) {
+    Json::Limits lim;
+    lim.maxBytes = 64 * 1024;
+    lim.maxDepth = 16;
+    lim.maxElements = 10000;
+    auto parsed = Json::parse(text, lim);
+    if (!parsed.ok()) return Result<Json>::fail("orch.role.answer", "answer is not JSON");
+    return parsed.value();
+}
+}  // namespace
+
+ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov,
+                           RoleToolSession* tools) {
     ProviderAnswer out;
     auto failWith = [&](std::string reason) {
         out.ok = false;
@@ -239,8 +326,54 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     if (budget.maxOutputTokens <= 0) return failWith("token budget is zero");
     req.maxTokens = req.maxTokens > 0 ? std::min(req.maxTokens, budget.maxOutputTokens) : budget.maxOutputTokens;
     const auto caps = provider.capabilities();
+    const std::optional<Json> answerSchema = req.outputSchema;
     if (!caps.structuredOutput) req.outputSchema.reset();  // the system prompt still asks for one JSON object
     if (caps.maxOutputTokens > 0) req.maxTokens = std::min(req.maxTokens, caps.maxOutputTokens);
+
+    // MG-611: the tool path.
+    const int callsLeft = budget.maxCalls - prov.calls;
+    if (tools && tools->cancelled()) return failWith("the session was cancelled; nothing sent");
+    if (tools && caps.toolUse && callsLeft >= kMinRoleToolTurns) {
+        std::vector<ai::ClientTool> offered = tools->clientTools(answerSchema);
+        if (!offered.empty()) {
+            std::vector<std::string> names;
+            for (const auto& t : offered) names.push_back(t.definition.name);
+            req.system += roleToolGuidance(tools->role(), names);
+            if (auto v = promptMinimizationViolation(req, budget)) return failWith("payload not minimized: " + *v);
+            prov.provider = provider.name();
+            prov.model = req.model;
+            prov.toolLoop = true;
+            const int turns = std::min(tools->policy().turns(), callsLeft);
+            const std::int64_t tokens = budget.maxLoopOutputTokens > 0 ? budget.maxLoopOutputTokens
+                                                                       : static_cast<std::int64_t>(budget.maxOutputTokens) * turns;
+            LoopBudgetGuard guard(provider, turns, tokens, budget.maxMillis, *tools);
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = turns;
+            const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
+            prov.calls += guard.sent();
+            if (guard.usage().reported) {
+                prov.usage.reported = true;
+                prov.usage.inputTokens += guard.usage().inputTokens;
+                prov.usage.outputTokens += guard.usage().outputTokens;
+                prov.usage.cacheCreationInputTokens += guard.usage().cacheCreationInputTokens;
+                prov.usage.cacheReadInputTokens += guard.usage().cacheReadInputTokens;
+            }
+            prov.toolCalls += r.toolCallsExecuted;
+            tools->addToolCalls(r.toolCallsExecuted);
+            if (!r.ok)
+                return failWith("tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
+                                std::to_string(guard.sent()) + " call(s)");
+            if (r.stopReason == ai::StopReason::Refusal) return failWith("the model refused");
+            auto data = parseAnswerText(r.text);
+            if (!data.ok()) return failWith("answer is not JSON");
+            out.data = data.value();
+            if (!out.data.isObject()) return failWith("answer is not a JSON object");
+            prov.source = (provider.isMock() || guard.mockSeen()) ? ProvenanceSource::Mock : ProvenanceSource::Model;
+            out.ok = true;
+            return out;
+        }
+    }
+
     if (auto v = promptMinimizationViolation(req, budget)) return failWith("payload not minimized: " + *v);
 
     prov.provider = provider.name();
