@@ -9,6 +9,7 @@
 
 #include "mainwindow.h"
 #include "online_offer_store.h"
+#include "studio_shell.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/shell/integration.h"
@@ -38,14 +39,22 @@ int main(int argc, char** argv) {
     opt.shell = QString::fromStdString(choice.shell);
     auto w = mg::gui::MainWindow::launch(opt, smokeTest);
     if (choice.unknown && w) w->statusBar()->showMessage(QString::fromStdString(mg::shell::unknownShellMessage(choice)));
+    mg::gui::StudioShell* studio = w ? w->studioShell() : nullptr;
     if (offerPending) {
+        // MG-586: the start screen is shown with the offer pending (never accepted) so the probe covers it.
+        if (studio) (void)studio->openStartScreen();
         const QSettings settings;
-        const mg::ai::OnlineOfferPolicy offer(mg::gui::loadOfferChoice(settings));
-        std::printf("%s\n", offer.stateLine().c_str());
+        const std::string state = studio ? studio->onlineOffer().stateLine()
+                                         : mg::ai::OnlineOfferPolicy(mg::gui::loadOfferChoice(settings)).stateLine();
+        std::printf("%s\n", state.c_str());
         std::fflush(stdout);
         QTimer::singleShot(1500, &app, &QApplication::quit);
     } else if (smokeTest) {
         QTimer::singleShot(200, &app, &QApplication::quit);
+    } else if (studio) {
+        // MG-586: the start screen on launch when no song is open (and "don't show again" is not set). Queued after the
+        // recovery offer that launch() queued first, so a restored song suppresses it.
+        QTimer::singleShot(0, studio, [studio] { (void)studio->showStartScreenOnLaunch(false); });
     }
     return app.exec();
 }

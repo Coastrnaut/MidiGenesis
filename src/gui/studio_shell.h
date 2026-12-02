@@ -9,11 +9,13 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 #include <array>
 #include <functional>
 #include <memory>
 #include <vector>
 
+#include "midigenesis/ai/online_offer.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/commands.h"
@@ -58,6 +60,8 @@ class TrackManagerPanel;
 class AuxWindow;
 class ExpressionLaneWidget;
 class CompareDock;
+class AiConnectionFlow;
+class StartScreenDialog;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -165,11 +169,33 @@ public:
     // F6: the studio document follows a version that another front end committed on the same workspace service.
     void followStoredSong();
 
+    // ---- MG-586 start screen (MG-585 online-offer policy) ----
+    // The online-offer policy of this window (built from the per-user stored choice; contact refused until accepted).
+    mg::ai::OnlineOfferPolicy& onlineOffer() { return *offer_; }
+    // The connection flow "Compose with AI" runs (MG-587/589 plug in here); default: not available (contacts nothing).
+    void setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow);
+    AiConnectionFlow* connectionFlow() const { return flow_.get(); }
+    // File > Start screen...: opens (or raises) the start screen.
+    StartScreenDialog* openStartScreen();
+    StartScreenDialog* startScreen() const;
+    // On launch: opens the start screen when no song is open, "don't show again" is not set and this is no smoke run.
+    // Returns the dialog or null.
+    StartScreenDialog* showStartScreenOnLaunch(bool smoke);
+    bool songOpen() const;
+    QStringList recentSongs() const;  // locations, newest first
+    // The composing state: Compose workspace current and the keyboard in the song description.
+    void enterComposing();
+    std::unique_ptr<QSettings> userSettings() const { return settings(); }
+
 signals:
     void workspaceChanged(int workspace);
 
 private:
     MainWindow* w_;
+    std::unique_ptr<mg::ai::OnlineOfferPolicy> offer_;  // MG-585/586
+    std::unique_ptr<AiConnectionFlow> flow_;            // MG-586 seam
+    QPointer<StartScreenDialog> start_;                 // MG-586
+    void recordRecentSong();                            // MG-586: on projectOpened
     QSplitter* central_ = nullptr;
     QWidget* header_ = nullptr;
     QTabBar* tabs_ = nullptr;
