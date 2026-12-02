@@ -182,6 +182,16 @@ class ResearchCheckTest(unittest.TestCase):
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_four_digit_source_id_accepted(self):  # MG-587: Round 4 sources use S1000+ ids
+        self.src(0)["id"] = "S1999"
+        self.save()
+        r = self.run_check()
+        self.assertNotIn("S1999.id: must match", r.stdout)
+
+    def test_five_digit_source_id_rejected(self):
+        self.src(0)["id"] = "S12345"
+        self.assertFails("must match")
+
     def test_round4_informs_without_feature_map_entry(self):
         self.src(0)["informs"].append("MG-590")
         self.assertFails("MG-590")

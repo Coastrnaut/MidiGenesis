@@ -1,0 +1,9 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  model_parameters.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad6d4b1404192dd5b\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/tests/CMakeLists.txt
+  model_parameters_check.cpp
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad6d4b1404192dd5b\build\windows-msvc-core\tests\Release\model_parameters_check.exe

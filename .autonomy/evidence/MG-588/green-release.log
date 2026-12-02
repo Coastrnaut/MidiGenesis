@@ -1,0 +1,63 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/build/windows-msvc
+      Start 326: test_provider_settings
+      Start 543: policy.repo_hygiene
+      Start 561: governance.architecture
+      Start 613: docs.round3_guide_mg572
+      Start 614: docs.round3_guide_mg573
+      Start 615: docs.round3_guide_mg574
+ 1/29 Test #326: test_provider_settings ..............   Passed    0.58 sec
+      Start 612: docs.check
+ 2/29 Test #612: docs.check ..........................   Passed   12.48 sec
+      Start 314: test_local_compatible
+ 3/29 Test #613: docs.round3_guide_mg572 .............   Passed   21.09 sec
+      Start 577: governance.research_register
+ 4/29 Test #614: docs.round3_guide_mg573 .............   Passed   21.13 sec
+      Start 616: docs.round3_guides_negative
+ 5/29 Test #615: docs.round3_guide_mg574 .............   Passed   21.60 sec
+      Start 640: docs.guide_facts_negative
+ 6/29 Test #314: test_local_compatible ...............   Passed    8.65 sec
+      Start 639: docs.guide_developer_architecture
+ 7/29 Test #616: docs.round3_guides_negative .........   Passed    4.31 sec
+      Start 638: docs.guide_privacy_security
+ 8/29 Test #639: docs.guide_developer_architecture ...   Passed    4.00 sec
+      Start 617: docs.check_negative
+ 9/29 Test #577: governance.research_register ........   Passed    5.01 sec
+      Start 637: docs.guide_ai_composer
+10/29 Test #640: docs.guide_facts_negative ...........   Passed    5.09 sec
+      Start 305: test_credentials
+11/29 Test #638: docs.guide_privacy_security .........   Passed    2.19 sec
+      Start 300: test_claude_messages
+12/29 Test #561: governance.architecture .............   Passed   27.93 sec
+      Start 302: test_consent
+13/29 Test #637: docs.guide_ai_composer ..............   Passed    1.87 sec
+      Start 301: test_cloud_regression
+14/29 Test #305: test_credentials ....................   Passed    1.38 sec
+      Start 391: test_connect_claude_dialog
+15/29 Test #617: docs.check_negative .................   Passed    2.78 sec
+      Start 934: docs.artwork
+16/29 Test #301: test_cloud_regression ...............   Passed    0.51 sec
+      Start 324: test_provider_parameters
+17/29 Test #934: docs.artwork ........................   Passed    0.12 sec
+      Start 321: test_provider_factory
+18/29 Test #300: test_claude_messages ................   Passed    0.96 sec
+      Start 299: test_claude_connect
+19/29 Test #321: test_provider_factory ...............   Passed    0.07 sec
+      Start 464: test_provider_parameters_panel
+20/29 Test #391: test_connect_claude_dialog ..........   Passed    0.87 sec
+21/29 Test #324: test_provider_parameters ............   Passed    0.72 sec
+22/29 Test #302: test_consent ........................   Passed    1.27 sec
+23/29 Test #299: test_claude_connect .................   Passed    0.63 sec
+      Start   4: core.claude_connect
+      Start 325: test_provider_profiles_store
+      Start 333: test_structured_claude
+      Start   5: core.model_parameters
+24/29 Test   #4: core.claude_connect .................   Passed    0.16 sec
+25/29 Test #333: test_structured_claude ..............   Passed    0.09 sec
+26/29 Test   #5: core.model_parameters ...............   Passed    0.09 sec
+27/29 Test #325: test_provider_profiles_store ........   Passed    1.47 sec
+28/29 Test #464: test_provider_parameters_panel ......   Passed    2.30 sec
+29/29 Test #543: policy.repo_hygiene .................   Passed   74.40 sec
+
+100% tests passed out of 29
+
+Total Test time (real) =  74.70 sec

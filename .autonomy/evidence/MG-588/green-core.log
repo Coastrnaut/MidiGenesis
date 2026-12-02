@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/build/windows-msvc-core
+    Start 5: core.model_parameters
+    Start 4: core.claude_connect
+1/2 Test #4: core.claude_connect ..............   Passed    0.10 sec
+2/2 Test #5: core.model_parameters ............Exit code 0xc0000409***Exception:   2.22 sec
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   2.25 sec
+
+The following tests FAILED:
+	  5 - core.model_parameters (Exit code 0xc0000409)
+ctest : Errors while running CTest
+At line:1 char:755
++ ...  -First 15; ctest --preset windows-msvc-core-release -R "^core\.(mode ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,123 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/build/windows-msvc
+      Start 389: test_connect_claude_dialog
+      Start   4: core.claude_connect
+      Start 298: test_claude_connect
+      Start   3: core.provider_routing
+      Start 299: test_claude_messages
+      Start 300: test_cloud_regression
+ 1/29 Test   #4: core.claude_connect .................   Passed    0.56 sec
+ 2/29 Test   #3: core.provider_routing ...............   Passed    0.12 sec
+      Start 301: test_consent
+      Start 302: test_consent_gate
+ 3/29 Test #389: test_connect_claude_dialog ..........   Passed    0.91 sec
+ 4/29 Test #298: test_claude_connect .................   Passed    0.38 sec
+      Start 304: test_credentials
+      Start 313: test_local_compatible
+ 5/29 Test #302: test_consent_gate ...................   Passed    0.23 sec
+      Start 320: test_provider_factory
+ 6/29 Test #300: test_cloud_regression ...............   Passed    0.77 sec
+      Start 323: test_provider_profiles_store
+ 7/29 Test #299: test_claude_messages ................   Passed    0.85 sec
+      Start 324: test_provider_settings
+ 8/29 Test #301: test_consent ........................   Passed    0.82 sec
+ 9/29 Test #320: test_provider_factory ...............   Passed    0.51 sec
+      Start 331: test_structured_claude
+      Start 540: policy.repo_hygiene
+10/29 Test #323: test_provider_profiles_store ........   Passed    0.14 sec
+      Start 557: governance.architecture_negative
+11/29 Test #331: test_structured_claude ..............   Passed    0.08 sec
+      Start 558: governance.architecture
+12/29 Test #304: test_credentials ....................   Passed    3.81 sec
+      Start 574: governance.research_register
+13/29 Test #324: test_provider_settings ..............   Passed    3.45 sec
+      Start 609: docs.check
+14/29 Test #557: governance.architecture_negative ....   Passed    6.48 sec
+      Start 610: docs.round3_guide_mg572
+15/29 Test #313: test_local_compatible ...............   Passed    8.51 sec
+      Start 611: docs.round3_guide_mg573
+16/29 Test #574: governance.research_register ........***Failed    6.20 sec
+test_bad_access_date (__main__.ResearchCheckTest.test_bad_access_date) ... ok
+test_bad_category (__main__.ResearchCheckTest.test_bad_category) ... ok
+test_bad_id_format (__main__.ResearchCheckTest.test_bad_id_format) ... ok
+test_bad_verification_level (__main__.ResearchCheckTest.test_bad_verification_level) ... ok
+test_beyond_round3_feature_in_informs_rejected (__main__.ResearchCheckTest.test_beyond_round3_feature_in_informs_rejected) ... ok
+test_clearance_claim_in_source (__main__.ResearchCheckTest.test_clearance_claim_in_source) ... ok
+test_committed_register_passes (__main__.ResearchCheckTest.test_committed_register_passes) ... ok
+test_duplicate_doi (__main__.ResearchCheckTest.test_duplicate_doi) ... ok
+test_duplicate_id (__main__.ResearchCheckTest.test_duplicate_id) ... ok
+test_empty_required_field (__main__.ResearchCheckTest.test_empty_required_field) ... ok
+test_feature_references_missing_source (__main__.ResearchCheckTest.test_feature_references_missing_source) ... ok
+test_feature_without_source_or_rationale (__main__.ResearchCheckTest.test_feature_without_source_or_rationale) ... ok
+test_informs_inconsistent_with_map (__main__.ResearchCheckTest.test_informs_inconsistent_with_map) ... ok
+test_invalid_json_exit_2 (__main__.ResearchCheckTest.test_invalid_json_exit_2) ... ok
+test_malformed_doi (__main__.ResearchCheckTest.test_malformed_doi) ... ok
+test_missing_file_exit_2 (__main__.ResearchCheckTest.test_missing_file_exit_2) ... ok
+test_missing_required_field (__main__.ResearchCheckTest.test_missing_required_field) ... ok
+test_register_markdown_in_sync (__main__.ResearchCheckTest.test_register_markdown_in_sync) ... ok
+test_register_markdown_missing_feature (__main__.ResearchCheckTest.test_register_markdown_missing_feature) ... ok
+test_register_markdown_missing_source (__main__.ResearchCheckTest.test_register_markdown_missing_source) ... ok
+test_register_markdown_unknown_source (__main__.ResearchCheckTest.test_register_markdown_unknown_source) ... ok
+test_round3_feature_in_informs_accepted (__main__.ResearchCheckTest.test_round3_feature_in_informs_accepted) ... ok
+test_round3_feature_map_without_informs (__main__.ResearchCheckTest.test_round3_feature_map_without_informs) ... ok
+test_round3_informs_without_feature_map_entry (__main__.ResearchCheckTest.test_round3_informs_without_feature_map_entry) ... ok
+test_round4_feature_and_four_digit_id_accepted (__main__.ResearchCheckTest.test_round4_feature_and_four_digit_id_accepted) ... FAIL
+test_too_few_sources (__main__.ResearchCheckTest.test_too_few_sources) ... ok
+test_uncovered_feature (__main__.ResearchCheckTest.test_uncovered_feature) ... ok
+test_unknown_feature_in_informs (__main__.ResearchCheckTest.test_unknown_feature_in_informs) ... ok
+test_unknown_feature_key (__main__.ResearchCheckTest.test_unknown_feature_key) ... ok
+test_unmodified_copy_passes (__main__.ResearchCheckTest.test_unmodified_copy_passes) ... ok
+test_url_with_whitespace (__main__.ResearchCheckTest.test_url_with_whitespace) ... ok
+test_url_without_scheme (__main__.ResearchCheckTest.test_url_without_scheme) ... ok
+test_wrong_schema_version (__main__.ResearchCheckTest.test_wrong_schema_version) ... ok
+
+======================================================================
+FAIL: test_round4_feature_and_four_digit_id_accepted (__main__.ResearchCheckTest.test_round4_feature_and_four_digit_id_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad6d4b1404192dd5b\tests\scripts\test_research_check.py", line 163, in test_round4_feature_and_four_digit_id_accepted
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR S1030.informs: MG-587 not listing S1030 in feature_map (inconsistent)
+ERROR S1031.informs: MG-587 not listing S1031 in feature_map (inconsistent)
+FAIL: 2 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 33 tests in 5.982s
+
+FAILED (failures=1)
+
+      Start 612: docs.round3_guide_mg574
+17/29 Test #609: docs.check ..........................   Passed   13.51 sec
+      Start 613: docs.round3_guides_negative
+18/29 Test #613: docs.round3_guides_negative .........   Passed    5.37 sec
+      Start 614: docs.check_negative
+19/29 Test #614: docs.check_negative .................   Passed    2.91 sec
+      Start 634: docs.guide_ai_composer
+20/29 Test #634: docs.guide_ai_composer ..............   Passed    2.81 sec
+      Start 635: docs.guide_privacy_security
+21/29 Test #635: docs.guide_privacy_security .........   Passed    3.26 sec
+      Start 636: docs.guide_developer_architecture
+22/29 Test #636: docs.guide_developer_architecture ...   Passed    4.16 sec
+      Start 637: docs.guide_facts_negative
+23/29 Test #610: docs.round3_guide_mg572 .............   Passed   31.74 sec
+      Start 931: docs.artwork
+24/29 Test #612: docs.round3_guide_mg574 .............   Passed   29.02 sec
+25/29 Test #931: docs.artwork ........................   Passed    0.47 sec
+26/29 Test #611: docs.round3_guide_mg573 .............   Passed   30.99 sec
+27/29 Test #558: governance.architecture .............   Passed   39.07 sec
+28/29 Test #637: docs.guide_facts_negative ...........   Passed    4.99 sec
+29/29 Test #540: policy.repo_hygiene .................   Passed  191.59 sec
+
+97% tests passed, 1 tests failed out of 29
+
+Total Test time (real) = 194.00 sec
+
+The following tests FAILED:
+	574 - governance.research_register (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -j 6 -R "^(core\.clau ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

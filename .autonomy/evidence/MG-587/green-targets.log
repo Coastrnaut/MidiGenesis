@@ -1,0 +1,22 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad6d4b1404192dd5b/build/windows-msvc
+    Start   4: core.claude_connect
+    Start 298: test_claude_connect
+    Start 389: test_connect_claude_dialog
+1/3 Test   #4: core.claude_connect ..............   Passed    0.19 sec
+2/3 Test #298: test_claude_connect ..............   Passed    0.19 sec
+3/3 Test #389: test_connect_claude_dialog .......***Failed    0.24 sec
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   0.61 sec
+
+The following tests FAILED:
+	389 - test_connect_claude_dialog (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -j 6 -R "^(core\.clau ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

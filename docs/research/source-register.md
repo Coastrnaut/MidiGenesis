@@ -6935,6 +6935,57 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-606 | S1001, S1003 |
 | MG-607 | S1008 |
 | MG-608 | S1004 |
+### Round 4 one-step Claude connect sources (MG-587)
+
+**S1030** Anthropic (2026). *List Models*. Claude API reference (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/models/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-587 research); no API request was made)
+
+- Claim (Query parameters; Returns (ModelInfo fields); example response): GET /v1/models lists the models a credential can use, more recently released models first; limit 1..1000 (default 20), after_id/before_id cursors, has_more/first_id/last_id; each model has id, display_name, created_at (RFC 3339 release time, may be an epoch placeholder), lifecycle (active, deprecated, retired; retired only on request), line (opus, sonnet, haiku, ...; null when none, not to be inferred from the id), max_input_tokens, max_tokens and a capabilities object (effort levels, structured_outputs, thinking, ...).
+- Method: Official API reference.
+- Limitations / opposing findings: Field set as documented on the access date; older API versions may omit line or capabilities; the real response is checked only by MG-606 under an owner cap.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Listing models both validates a pasted key without spending tokens and gives the catalogue to pick the newest Opus by the provider's own line, lifecycle, release date and order.
+- Alternatives: A one-token Messages request (billable, needs a model id); a hard-coded model id (owner: never).
+- Test: core.claude_connect; test_claude_connect; test_connect_claude_dialog
+- Decision: MG-587: validate with GET /v1/models?limit=1000 (at most 10 pages), select line == opus, active before deprecated, newest created_at, then list order; null line is not Opus.
+- Informs: MG-587, MG-588
+
+**S1031** Anthropic (2026). *Claude API errors*. Claude API reference (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-587 research))
+
+- Claim (HTTP errors): HTTP errors carry a typed body: 400 invalid_request_error, 401 authentication_error (malformed, revoked or expired key), 402 billing_error, 403 permission_error, 404 not_found_error, 429 rate_limit_error, 500 api_error, 504 timeout_error, 529 overloaded_error.
+- Method: Official API reference.
+- Limitations / opposing findings: Other statuses may reuse invalid_request_error; the mapping is by status and type, never by message text.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Mapping 401, 403, 429/529 and transport failures to distinct connect errors gives the person one clear, actionable sentence per failure.
+- Alternatives: One generic failure message (not actionable); parsing message text (fragile).
+- Test: core.claude_connect; test_claude_connect typedFailuresStoreNothing
+- Decision: MG-587: 401 invalid key, 403 no access, 429/529 rate limited (no automatic retry), other HTTP errors provider error, transport failures network.
+- Informs: MG-587
+
+### Round 4 automatic provider parameter sources (MG-588)
+
+**S1032** Anthropic (2026). *Models overview*. Claude API documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/about-claude/models/overview>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-588 research); no API request was made)
+
+- Claim (Latest models comparison; All models table; Using the Models API): The comparison tables list per model the context window and the synchronous maximum output: 1M context and 128K output for the current Fable, Mythos, Opus, Sonnet and Haiku 5.x models and for Opus 4.6-4.8 and Sonnet 4.6; 200K and 64K for Opus 4.5, Sonnet 4.5, Sonnet 4 and Haiku 4.5; 200K and 32K for Opus 4 and 4.1. All current models support tool use. The Models API reports max_input_tokens, max_tokens and a capabilities object for every model and should be queried for capabilities and token limits; read line instead of inferring it from the id.
+- Method: Official documentation.
+- Limitations / opposing findings: A snapshot of the lineup on the access date; new models change it, so the table is only a fallback when the Models API omits a field.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Taking limits from the model list and falling back to a cited family table removes every manual parameter while staying correct for models released after the table.
+- Alternatives: A hand-maintained table only (stale for new models); asking the person to enter limits (owner rejected).
+- Test: core.model_parameters (table fallback, longest prefix, version boundary); test_provider_parameters
+- Decision: MG-588: context and output maximum from max_input_tokens/max_tokens, else the cited family table, else 200K/32K; tool use on for Claude.
+- Informs: MG-588
+
+**S1033** Anthropic (2026). *Effort*. Claude API documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/build-with-claude/effort>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-588 research))
+
+- Claim (Set the effort level; Effort levels table; Recommended effort levels; Availability): Effort is set as output_config.effort (low, medium, high, xhigh, max) on supported models; without it the model default applies (medium on Opus 5.5 and Haiku 5.5, high on the others); xhigh is not available on every model that supports max; max_tokens is a hard limit on total output including thinking; lower effort reduces tokens and cost.
+- Method: Official documentation.
+- Limitations / opposing findings: Effort is a behavioural signal, not a token budget; the quality effect varies by task and is not measured here.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Defaulting to medium where offered matches the newest Opus default and lowers cost on models whose default is high, while the person can raise it in Advanced.
+- Alternatives: Not sending effort (cost varies by model); high (more spend by default).
+- Test: core.model_parameters (effort default, unsupported, medium not offered); test_provider_parameters (effort reaches ClaudeConfig)
+- Decision: MG-588: effort medium when the model offers it, otherwise not sent; offered levels from capabilities.effort or the cited table.
+- Informs: MG-588
 
 ## Excluded candidates (not counted)
 
