@@ -1,18 +1,58 @@
 #!/usr/bin/env python3
 """Bind a ledger feature to its Spec Kit directory (MG-005): create dir, feature.json, plan/tasks templates.
-Usage: python scripts/speckit_feature.py MG-002"""
+Usage: python scripts/speckit_feature.py MG-002
+
+MG-582: a feature that is planned but not yet in the ledger (a new round before the lead runs `ledger.py extend`) is
+bound from its plan entry: the active autocreator.md, then the standalone round plans docs/round*/round*-plan.md.
+The spec directory is specs/NNN-<slug>, the same path the extend command writes into the ledger record. An ID that is
+neither in the ledger nor in a plan is refused (exit 2); nothing is written."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+HEADING = re.compile(r"^#### (MG-\d{3}) (?:—|-) (.+)$")
+DEP = re.compile(r"^\*\*Dependency:\*\* ([^.]+)\. \*\*Spec slug:\*\* ([a-z0-9-]+)\. ")
+
+
+def plan_files(root: Path) -> list:
+    return [root / "autocreator.md", *sorted((root / "docs").glob("round*/round*-plan.md"))]
+
+
+def plan_entry(fid: str, root: Path = ROOT):
+    """The plan entry for fid as a ledger-shaped dict (id, name, slug, spec_path), or None."""
+    for p in plan_files(root):
+        if not p.is_file():
+            continue
+        cur = None
+        for line in p.read_text(encoding="utf-8").splitlines():
+            m = HEADING.match(line)
+            if m:
+                cur = {"id": m.group(1), "name": m.group(2).strip()}
+                continue
+            m = DEP.match(line)
+            if m and cur and cur["id"] == fid:
+                return {**cur, "slug": m.group(2), "spec_path": f"specs/{int(fid[3:]):03d}-{m.group(2)}"}
+    return None
+
+
+def lookup(fid: str, root: Path = ROOT, ledger: Path | None = None):
+    """(record, "ledger") from the ledger, else (plan entry or None, "plan")."""
+    led = json.loads(Path(ledger or root / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
+    f = next((x for x in led["features"] if x["id"] == fid), None)
+    return (f, "ledger") if f else (plan_entry(fid, root), "plan")
 
 
 def main() -> int:
     fid = sys.argv[1]
-    led = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
-    f = next(x for x in led["features"] if x["id"] == fid)
+    f, source = lookup(fid)
+    if f is None:
+        print(f"unknown feature {fid}: not in the ledger or any plan", file=sys.stderr)
+        return 2
+    if source == "plan":
+        print(f"{fid} is not in the ledger yet; binding from its plan entry ({f['spec_path']})")
     num = fid.split("-")[1]
     spec_dir = ROOT / f["spec_path"]
     py = [sys.executable, "-I"]

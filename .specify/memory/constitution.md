@@ -54,7 +54,7 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
 
 ## Scope and Engineering Constraints
 
-- The 581-feature cumulative AutoCreator ledger (280 Round 3 features; first 301 records preserved) (`autocreator.md`) is the authoritative scope. No silent scope
+- The 610-feature cumulative AutoCreator ledger (29 Round 4 features MG-582..MG-610 in the active `autocreator.md`; the first 581 records preserved, earlier plans archived in `docs/archive/`) is the authoritative scope. No silent scope
   reduction: features are implemented, or explicitly blocked with a recorded reason and owner action.
 - Proposed layout: `src/{core,midi,theory,generators,analysis,evolution,ai,audio,storage,cli,gui,
   extensions}`, `include/midigenesis/`, `tests/`, `docs/`, `specs/`, `.autonomy/`.

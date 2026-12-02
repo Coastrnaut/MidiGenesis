@@ -1,0 +1,394 @@
+"""MG-582 acceptance: `ledger.py extend --round 4` appends the 29 Round 4 records from the active plan without altering
+any existing record, refuses every unsafe input without writing, and every ledger-dependent checker passes both on the
+581-record ledger (Round 4 planned) and on a 610-record ledger produced by the extend on a temporary copy.
+
+The repository ledger is never written: every extend runs on a temporary copy (MG_LEDGER_PATH) or in memory. If the
+repository ledger is already extended, the tests derive the pre-extend copy by removing the Round 4 records and block."""
+import copy
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ledger as L  # noqa: E402
+import feature_evidence  # noqa: E402
+import final_reconcile  # noqa: E402
+import handoff_check  # noqa: E402
+import speckit_feature  # noqa: E402
+
+TOOL = ROOT / "scripts" / "ledger.py"
+R4_IDS = [f"MG-{i:03d}" for i in range(582, 611)]
+REAL4 = {"MG-607", "MG-608", "MG-609"}
+
+
+def canon(obj) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def pre_extend_ledger() -> dict:
+    d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
+    d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 581]
+    d.pop("round4", None)
+    return d
+
+
+def manifest() -> dict:
+    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+
+
+def head() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def run(ledger: Path, *args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ, MG_LEDGER_PATH=str(ledger))
+    return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, env=env, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
+
+
+class Fixture:
+    """One simulated extend (in memory) shared by the read-only test classes."""
+    cache = None
+
+    @classmethod
+    def get(cls):
+        if cls.cache is None:
+            pre = pre_extend_ledger()
+            post, errs = L.plan_extend(pre, L.parse_spec(), manifest(), head())
+            if errs:
+                raise AssertionError("simulated extend refused: " + "; ".join(errs))
+            cls.cache = (pre, post)
+        return copy.deepcopy(cls.cache[0]), copy.deepcopy(cls.cache[1])
+
+
+class ExtendCliTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ledger = self.tmp / "ledger.json"
+        self.pre = pre_extend_ledger()
+        self.ledger.write_text(json.dumps(self.pre, indent=2) + "\n", encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def extend(self, *extra):
+        return run(self.ledger, "extend", "--round", "4", "--baseline-rev", "HEAD", *extra)
+
+    def test_extend_appends_29_pending_and_keeps_prior_records(self):
+        before = [canon(f) for f in self.pre["features"]]
+        r = self.extend()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("29 records appended (MG-582..MG-610); 581 prior records unchanged", r.stdout)
+        d = json.loads(self.ledger.read_text(encoding="utf-8"))
+        self.assertEqual(len(d["features"]), 610)
+        self.assertEqual([canon(f) for f in d["features"][:581]], before)
+        new = d["features"][581:]
+        self.assertEqual([f["id"] for f in new], R4_IDS)
+        for f in new:
+            self.assertEqual(f["state"], "pending", f["id"])
+            self.assertEqual((f["checks"], f["evidence"], f["notes"]), ([], [], []), f["id"])
+            self.assertIsNone(f["source_revision"])
+            self.assertEqual(f["spec_path"], f"specs/{f['id'][3:]}-{f['slug']}")
+            self.assertEqual(f["next_action"], "bind feature and execute actual SpecKit workflow")
+            self.assertEqual(list(f), list(self.pre["features"][-1]), "same field set and order as Round 3 records")
+            self.assertFalse(f["scope"].endswith(".") or f["acceptance"].endswith("."), f["id"])
+            want = "pending" if f["id"] in REAL4 else "not_applicable"
+            self.assertEqual(f["real_validation"]["state"], want, f["id"])
+        self.assertEqual(new[0]["predecessors"], ["MG-581"])
+        for a, b in zip(new, new[1:]):
+            self.assertEqual(b["predecessors"], [a["id"]])
+        r4 = d["round4"]
+        self.assertEqual((r4["baseline_count"], r4["new_count"]), (581, 29))
+        self.assertEqual(r4["baseline_revision"], head())
+        self.assertEqual(r4["historical_plan"], "docs/archive/autocreator-round3.md")
+        self.assertEqual(r4["append_manifest"], "docs/round4/ledger-append.json")
+        digest = hashlib.sha256(canon(self.pre["features"]).encode("utf-8")).hexdigest()
+        self.assertEqual(r4["baseline_records_sha256"], digest)
+        for k in ("round2", "round3", "current", "schema", "spec", "created_utc"):
+            self.assertEqual(canon(d[k]), canon(self.pre[k]), k)
+        self.assertEqual(run(self.ledger, "validate").returncode, 0)
+
+    def test_extend_twice_is_refused_and_writes_nothing(self):
+        self.assertEqual(self.extend().returncode, 0)
+        data = self.ledger.read_bytes()
+        r = self.extend()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("round4 already declared", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+    def test_dry_run_writes_nothing(self):
+        data = self.ledger.read_bytes()
+        r = self.extend("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("dry run: would append 29 records (MG-582..MG-610); nothing written", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+    def test_refusal_writes_nothing(self):
+        self.pre["features"].pop(400)
+        self.ledger.write_text(json.dumps(self.pre), encoding="utf-8")
+        data = self.ledger.read_bytes()
+        r = self.extend()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("REFUSED", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+        self.assertFalse(self.ledger.with_suffix(".json.tmp").exists())
+
+    def test_unsupported_round(self):
+        r = run(self.ledger, "extend", "--round", "5")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    def test_manifest_check_and_write(self):
+        r = run(self.ledger, "extend", "--round", "4", "--check-manifest")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        m = manifest()
+        m["features"][5]["scope"] = "drifted"
+        p = self.tmp / "m.json"
+        p.write_text(json.dumps(m), encoding="utf-8")
+        r = run(self.ledger, "extend", "--round", "4", "--check-manifest", "--manifest", str(p))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("STALE", r.stdout)
+        r = run(self.ledger, "extend", "--round", "4", "--write-manifest", "--manifest", str(p))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(canon(json.loads(p.read_text(encoding="utf-8"))), canon(manifest()))
+
+
+class ExtendRefusalTest(unittest.TestCase):
+    """Pure extend core: every refusal names the problem and never mutates its input."""
+
+    def setUp(self):
+        self.pre = pre_extend_ledger()
+        self.plan = L.parse_spec()
+        self.manifest = manifest()
+
+    def refused(self, *needles, d=None, plan=None, man=None):
+        d = self.pre if d is None else d
+        before = canon(d)
+        out, errs = L.plan_extend(d, self.plan if plan is None else plan, self.manifest if man is None else man, head())
+        self.assertIsNone(out)
+        self.assertTrue(errs, "expected a refusal")
+        text = "\n".join(errs)
+        for n in needles:
+            self.assertIn(n, text)
+        self.assertEqual(canon(d), before, "input ledger must not change")
+
+    def entry(self, plan, fid):
+        return next(e for e in plan if e["id"] == fid)
+
+    def test_simulated_extend_ok(self):
+        out, errs = L.plan_extend(self.pre, self.plan, self.manifest, head())
+        self.assertEqual(errs, [])
+        self.assertEqual(len(out["features"]), 610)
+
+    def test_round4_block_present(self):
+        d = copy.deepcopy(self.pre)
+        d["round4"] = {"baseline_count": 581, "new_count": 29}
+        self.refused("round4 already declared", d=d)
+
+    def test_round4_record_already_in_ledger(self):
+        d = copy.deepcopy(self.pre)
+        d["features"].append(L.build_record(self.entry(self.plan, "MG-582")))
+        self.refused("MG-582 already in the ledger", d=d)
+
+    def test_prior_ledger_incomplete(self):
+        d = copy.deepcopy(self.pre)
+        del d["features"][399]
+        self.refused("prior ledger is not MG-001..MG-581", d=d)
+
+    def test_prior_ledger_out_of_order(self):
+        d = copy.deepcopy(self.pre)
+        d["features"][10], d["features"][11] = d["features"][11], d["features"][10]
+        self.refused("prior ledger is not MG-001..MG-581", d=d)
+
+    def test_duplicate_plan_id(self):
+        plan = copy.deepcopy(self.plan)
+        i = next(k for k, e in enumerate(plan) if e["id"] == "MG-590")
+        plan.insert(i + 1, copy.deepcopy(plan[i]))
+        self.refused("MG-590", "duplicate", plan=plan)
+
+    def test_missing_plan_id(self):
+        plan = [e for e in self.plan if e["id"] != "MG-600"]
+        self.refused("MG-600", "missing", plan=plan)
+
+    def test_out_of_order_plan_ids(self):
+        plan = copy.deepcopy(self.plan)
+        i = next(k for k, e in enumerate(plan) if e["id"] == "MG-590")
+        plan[i], plan[i + 1] = plan[i + 1], plan[i]
+        self.refused("MG-590", "order", plan=plan)
+
+    def test_unknown_predecessor(self):
+        plan = copy.deepcopy(self.plan)
+        self.entry(plan, "MG-590")["predecessors"] = ["MG-999"]
+        self.refused("MG-590", "predecessor MG-999", plan=plan)
+
+    def test_later_predecessor(self):
+        plan = copy.deepcopy(self.plan)
+        self.entry(plan, "MG-590")["predecessors"] = ["MG-600"]
+        self.refused("MG-590", "predecessor MG-600", plan=plan)
+
+    def test_missing_dependency_line(self):
+        plan = copy.deepcopy(self.plan)
+        e = self.entry(plan, "MG-595")
+        for k in ("predecessors", "slug", "scope", "acceptance"):
+            e.pop(k, None)
+        self.refused("MG-595", "dependency line", plan=plan)
+
+    def test_manifest_record_drift(self):
+        man = copy.deepcopy(self.manifest)
+        man["features"][3]["acceptance"] = "something else"
+        self.refused("MG-585", "differs from manifest", man=man)
+
+    def test_manifest_header_drift(self):
+        man = copy.deepcopy(self.manifest)
+        man["new_count"] = 30
+        self.refused("manifest new_count", man=man)
+
+    def test_extend_never_changes_existing_records(self):
+        out, errs = L.plan_extend(self.pre, self.plan, self.manifest, head())
+        self.assertEqual(errs, [])
+        for a, b in zip(self.pre["features"], out["features"]):
+            self.assertEqual(canon(a), canon(b), a["id"])
+
+    def test_uncommitted_repository_ledger_detected(self):
+        repo = ROOT / ".autonomy" / "ledger.json"
+        self.assertTrue(L.uncommitted_change(repo, '{"a": 1}\n', '{"a": 2}\n'))
+        self.assertFalse(L.uncommitted_change(repo, '{"a": 1}\r\n', '{"a": 1}\n'))
+        self.assertTrue(L.uncommitted_change(repo, '{"a": 1}\n', None))
+        self.assertFalse(L.uncommitted_change(Path(tempfile.gettempdir()) / "x.json", '{"a": 1}', '{"a": 2}'))
+
+
+class ValidatorScopeTest(unittest.TestCase):
+    def setUp(self):
+        self.pre, self.post = Fixture.get()
+
+    def errors(self, d):
+        return L.validate(d)
+
+    def test_pre_extend_valid_with_round4_planned(self):
+        self.assertEqual(L.declared_total(self.pre), 581)
+        self.assertEqual(self.errors(self.pre), [])
+
+    def test_extended_valid(self):
+        self.assertEqual(L.declared_total(self.post), 610)
+        self.assertEqual(self.errors(self.post), [])
+
+    def test_round4_declared_but_not_appended(self):
+        d = copy.deepcopy(self.pre)
+        d["round4"] = copy.deepcopy(self.post["round4"])
+        self.assertIn("feature IDs must be exactly MG-001..MG-610 in order", "\n".join(self.errors(d)))
+
+    def test_appended_without_declaration(self):
+        d = copy.deepcopy(self.post)
+        del d["round4"]
+        self.assertIn("feature IDs must be exactly MG-001..MG-581 in order", "\n".join(self.errors(d)))
+
+    def test_declared_beyond_plan(self):
+        d = copy.deepcopy(self.post)
+        d["round4"]["new_count"] = 40
+        self.assertIn("declares 621", "\n".join(self.errors(d)))
+
+    def test_round4_record_predecessor_drift(self):
+        d = copy.deepcopy(self.post)
+        d["features"][590]["predecessors"] = ["MG-582"]
+        self.assertIn("differ from plan", "\n".join(self.errors(d)))
+
+
+class BindingTest(unittest.TestCase):
+    def test_plan_fallback_matches_extend_spec_path(self):
+        pre, post = Fixture.get()
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ledger.json"
+            p.write_text(json.dumps(pre), encoding="utf-8")
+            f, src = speckit_feature.lookup("MG-583", ledger=p)
+            self.assertEqual(src, "plan")
+            self.assertEqual(f["spec_path"], "specs/583-mg-583-ai-first-onboarding-research")
+            p.write_text(json.dumps(post), encoding="utf-8")
+            g, src = speckit_feature.lookup("MG-583", ledger=p)
+            self.assertEqual(src, "ledger")
+            self.assertEqual(g["spec_path"], f["spec_path"])
+            self.assertEqual(speckit_feature.lookup("MG-999", ledger=p), (None, "plan"))
+
+    def test_both_heading_separators_accepted(self):
+        self.assertTrue(speckit_feature.HEADING.match("#### MG-583 - AI-first onboarding research"))
+        self.assertTrue(speckit_feature.HEADING.match("#### MG-583 — AI-first onboarding research"))
+
+    def test_unknown_id_exits_2(self):
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "speckit_feature.py"), "MG-999"], cwd=ROOT,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+
+class ReportsTest(unittest.TestCase):
+    def setUp(self):
+        self.pre, self.post = Fixture.get()
+
+    def test_owner_review_title_follows_declared_round(self):
+        self.assertEqual(L.render_owner_review(self.pre).splitlines()[0], "# Cumulative owner review (Rounds 1–3)")
+        self.assertEqual(L.render_owner_review(self.post).splitlines()[0], "# Cumulative owner review (Rounds 1–4)")
+
+    def test_evidence_index_rounds_table_only_when_declared(self):
+        pre = feature_evidence.render(self.pre)
+        self.assertNotIn("| Round | IDs |", pre)
+        post = feature_evidence.render(self.post)
+        self.assertIn("| Round | IDs |", post)
+        self.assertIn("| 4 | MG-582..MG-610 | 29 | 0 | pending 29 |", post)
+        for fid in R4_IDS:
+            self.assertIn(f"| {fid} |", post)
+
+    def test_handoff_scoped_to_round3(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ledger.json"
+            for d in (self.pre, self.post):
+                p.write_text(json.dumps(d), encoding="utf-8")
+                errs, info = handoff_check.check(ROOT, ledger=p)
+                self.assertEqual(errs, [], "\n".join(errs))
+            self.assertTrue(any("MG-582..MG-610" in i for i in info), info)
+
+    def test_release_readiness_both_states(self):
+        import release_readiness
+        saved = release_readiness.LEDGER
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                p = Path(tmp) / "ledger.json"
+                results = []
+                for d in (self.pre, self.post):
+                    p.write_text(json.dumps(d), encoding="utf-8")
+                    release_readiness.LEDGER = str(p)  # absolute path: root / abs == abs
+                    g = release_readiness.summary(ROOT)
+                    self.assertEqual(g["errors"], [], g["errors"][:5])
+                    results.append(g)
+                self.assertEqual(results[0]["areas"], results[1]["areas"], "Round 4 records do not change the areas")
+                self.assertEqual(results[0]["verdict"], results[1]["verdict"])
+        finally:
+            release_readiness.LEDGER = saved
+
+    def test_final_reconciliation_both_states(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ledger.json"
+            p.write_text(json.dumps(self.pre), encoding="utf-8")
+            rec = final_reconcile.Reconciler(ROOT, head(), ledger_path=p)
+            r = rec.run()
+            self.assertEqual(r["errors"], [], r["errors"][:5])
+            self.assertEqual(r["scope"]["last"], "MG-581")
+            self.assertEqual(r["planned"]["ids"], "MG-582..MG-610")
+            self.assertEqual(r["planned"]["count"], 29)
+            p.write_text(json.dumps(self.post), encoding="utf-8")
+            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
+            self.assertEqual(r["scope"]["last"], "MG-610")
+            self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4])
+            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 29])
+            self.assertEqual(r["rounds"][3]["plan"], "autocreator.md")
+            self.assertEqual(r["rounds"][2]["plan"], "docs/archive/autocreator-round3.md")
+            # until the lead regenerates the evidence index, only the 29 new IDs are missing from it
+            other = [e for e in r["errors"] if not (e["rule"] == "R11" and e["id"] in R4_IDS)]
+            self.assertEqual(other, [], other[:5])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
