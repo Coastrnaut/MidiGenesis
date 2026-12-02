@@ -1,0 +1,253 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/build/windows-msvc
+      Start  352: governance.workspace_fault_oracle
+      Start  368: governance.workspace_sqlite_oracle
+      Start  544: governance.screenshot_inventory
+      Start  556: governance.sbom
+ 1/87 Test  #368: governance.workspace_sqlite_oracle ...........   Passed    0.21 sec
+      Start  557: governance.distribution
+ 2/87 Test  #544: governance.screenshot_inventory ..............   Passed    0.86 sec
+      Start  558: governance.qt_attribution
+ 3/87 Test  #352: governance.workspace_fault_oracle ............   Passed    2.02 sec
+      Start  559: governance.baseline_negative
+ 4/87 Test  #558: governance.qt_attribution ....................   Passed    2.89 sec
+      Start  560: governance.baseline_integrity
+ 5/87 Test  #560: governance.baseline_integrity ................   Passed    0.96 sec
+      Start  561: governance.active_scope_negative
+ 6/87 Test  #561: governance.active_scope_negative .............   Passed    0.78 sec
+      Start  562: governance.active_scope
+ 7/87 Test  #562: governance.active_scope ......................   Passed    3.56 sec
+      Start  563: governance.ci_evidence
+ 8/87 Test  #563: governance.ci_evidence .......................   Passed    0.73 sec
+      Start  564: governance.keyboard_journey
+ 9/87 Test  #564: governance.keyboard_journey ..................   Passed    0.09 sec
+      Start  565: governance.keyboard_journey_negative
+10/87 Test  #565: governance.keyboard_journey_negative .........   Passed    0.27 sec
+      Start  566: governance.owner_walkthrough
+11/87 Test  #566: governance.owner_walkthrough .................   Passed    0.08 sec
+      Start  567: governance.owner_walkthrough_negative
+12/87 Test  #567: governance.owner_walkthrough_negative ........   Passed    0.27 sec
+      Start  568: governance.gate_evidence
+13/87 Test  #568: governance.gate_evidence .....................   Passed    0.29 sec
+      Start  569: governance.gate_evidence_negative
+14/87 Test  #569: governance.gate_evidence_negative ............   Passed    1.25 sec
+      Start  570: governance.architecture_negative
+15/87 Test  #557: governance.distribution ......................   Passed   11.90 sec
+      Start  571: governance.architecture
+16/87 Test  #570: governance.architecture_negative .............   Passed    4.32 sec
+      Start  572: governance.edit_paths_negative
+17/87 Test  #572: governance.edit_paths_negative ...............   Passed    0.53 sec
+      Start  573: governance.edit_paths
+18/87 Test  #573: governance.edit_paths ........................   Passed    0.07 sec
+      Start  574: governance.threat_model_negative
+19/87 Test  #556: governance.sbom ..............................   Passed   18.56 sec
+      Start  575: governance.threat_model
+20/87 Test  #574: governance.threat_model_negative .............   Passed    6.00 sec
+      Start  576: governance.protocol_negative
+21/87 Test  #575: governance.threat_model ......................   Passed    7.64 sec
+      Start  577: governance.protocol
+22/87 Test  #577: governance.protocol ..........................   Passed    0.52 sec
+      Start  578: governance.round2_audit
+23/87 Test  #576: governance.protocol_negative .................   Passed    4.98 sec
+      Start  579: governance.owner_review
+24/87 Test  #579: governance.owner_review ......................   Passed    0.13 sec
+      Start  580: governance.daw_reaper_reports
+25/87 Test  #580: governance.daw_reaper_reports ................   Passed    1.12 sec
+      Start  581: governance.daw_ableton_reports
+26/87 Test  #581: governance.daw_ableton_reports ...............   Passed    0.08 sec
+      Start  582: governance.owner_scripts
+27/87 Test  #571: governance.architecture ......................   Passed   20.68 sec
+      Start  583: governance.owner_scripts_selftest
+28/87 Test  #583: governance.owner_scripts_selftest ............   Passed    0.08 sec
+      Start  584: governance.baseline_report
+29/87 Test  #584: governance.baseline_report ...................   Passed    0.10 sec
+      Start  585: governance.round3_migration
+30/87 Test  #582: governance.owner_scripts .....................   Passed    4.01 sec
+      Start  586: governance.round3_migration_negative
+31/87 Test  #586: governance.round3_migration_negative .........   Passed   10.40 sec
+      Start  587: governance.round4_migration
+32/87 Test  #585: governance.round3_migration ..................   Passed   12.96 sec
+      Start  588: governance.round4_migration_negative
+33/87 Test  #587: governance.round4_migration ..................   Passed    9.75 sec
+      Start  589: governance.ledger_extend_negative
+34/87 Test  #588: governance.round4_migration_negative .........   Passed   14.92 sec
+      Start  590: governance.research_register
+35/87 Test  #590: governance.research_register .................   Passed    6.00 sec
+      Start  593: governance.research_backlog
+36/87 Test  #593: governance.research_backlog ..................   Passed    0.30 sec
+      Start  594: governance.research_backlog_negative
+37/87 Test  #594: governance.research_backlog_negative .........   Passed    2.64 sec
+      Start  595: governance.workspace_adr
+38/87 Test  #595: governance.workspace_adr .....................   Passed    0.12 sec
+      Start  596: governance.workspace_adr_negative
+39/87 Test  #596: governance.workspace_adr_negative ............   Passed    0.08 sec
+      Start  597: governance.workspace_schema_oracle
+40/87 Test  #597: governance.workspace_schema_oracle ...........   Passed    0.25 sec
+      Start  598: governance.workspace_envelope_oracle
+41/87 Test  #598: governance.workspace_envelope_oracle .........   Passed    0.31 sec
+      Start  599: governance.workspace_access
+42/87 Test  #599: governance.workspace_access ..................   Passed    0.25 sec
+      Start  600: governance.workspace_access_negative
+43/87 Test  #600: governance.workspace_access_negative .........   Passed    0.06 sec
+      Start  601: governance.workspace_access_negative_sql
+44/87 Test  #601: governance.workspace_access_negative_sql .....   Passed    0.10 sec
+      Start  602: governance.evaluation_protocol
+45/87 Test  #602: governance.evaluation_protocol ...............   Passed    0.11 sec
+      Start  603: governance.evaluation_protocol_negative
+46/87 Test  #559: governance.baseline_negative .................   Passed   73.19 sec
+      Start  604: governance.accessibility_review
+47/87 Test  #604: governance.accessibility_review ..............   Passed    0.12 sec
+      Start  605: governance.accessibility_review_negative
+48/87 Test  #603: governance.evaluation_protocol_negative ......   Passed    4.98 sec
+      Start  606: governance.accessibility_claims
+49/87 Test  #605: governance.accessibility_review_negative .....   Passed    0.88 sec
+      Start  607: governance.accessibility_claims_negative
+50/87 Test  #607: governance.accessibility_claims_negative .....   Passed    0.46 sec
+      Start  608: governance.provider_privacy
+51/87 Test  #608: governance.provider_privacy ..................   Passed    0.09 sec
+      Start  609: governance.provider_privacy_negative
+52/87 Test  #609: governance.provider_privacy_negative .........   Passed    3.35 sec
+      Start  610: governance.final_reconcile_negative
+53/87 Test  #606: governance.accessibility_claims ..............   Passed    4.58 sec
+      Start  611: governance.final_reconcile
+54/87 Test  #611: governance.final_reconcile ...................   Passed    4.97 sec
+      Start  612: governance.final_reconcile_round3_negative
+55/87 Test  #610: governance.final_reconcile_negative ..........   Passed   76.23 sec
+      Start  613: governance.ia_catalogue
+56/87 Test  #613: governance.ia_catalogue ......................***Failed  Required regular expression not found. Regex=[ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects
+]  0.33 sec
+ORPHAN action:actionStartScreen
+DEFECT input gui inventory: ERROR provider_parameters_panel.cpp: unrecognized non-literal naming site 's->setObjectName(QString("paramsEdit_%1").arg(key));' (extend ux_gui_inventory.py)
+DEFECT input gui inventory: ERROR provider_parameters_panel.cpp: unrecognized non-literal naming site 'value->setObjectName(QString("paramsRow_%1").arg(row.key));' (extend ux_gui_inventory.py)
+DEFECT input gui inventory: ERROR provider_parameters_panel.cpp: unrecognized non-literal naming site 'source->setObjectName(QString("paramsSource_%1").arg(row.key));' (extend ux_gui_inventory.py)
+ia catalogue: 215 items, 245 inventory ids covered, 1 orphans, 3 defects
+
+      Start  614: governance.ia_catalogue_negative
+57/87 Test  #614: governance.ia_catalogue_negative .............   Passed    0.86 sec
+      Start  615: governance.release_readiness_negative
+58/87 Test  #589: governance.ledger_extend_negative ............***Failed  115.19 sec
+test_both_heading_separators_accepted (__main__.BindingTest.test_both_heading_separators_accepted) ... ok
+test_plan_fallback_matches_extend_spec_path (__main__.BindingTest.test_plan_fallback_matches_extend_spec_path) ... ok
+test_unknown_id_exits_2 (__main__.BindingTest.test_unknown_id_exits_2) ... ok
+test_dry_run_writes_nothing (__main__.ExtendCliTest.test_dry_run_writes_nothing) ... ok
+test_extend_appends_29_pending_and_keeps_prior_records (__main__.ExtendCliTest.test_extend_appends_29_pending_and_keeps_prior_records) ... ok
+test_extend_twice_is_refused_and_writes_nothing (__main__.ExtendCliTest.test_extend_twice_is_refused_and_writes_nothing) ... ok
+test_manifest_check_and_write (__main__.ExtendCliTest.test_manifest_check_and_write) ... ok
+test_refusal_writes_nothing (__main__.ExtendCliTest.test_refusal_writes_nothing) ... ok
+test_unsupported_round (__main__.ExtendCliTest.test_unsupported_round) ... ok
+test_duplicate_plan_id (__main__.ExtendRefusalTest.test_duplicate_plan_id) ... ok
+test_extend_never_changes_existing_records (__main__.ExtendRefusalTest.test_extend_never_changes_existing_records) ... ok
+test_later_predecessor (__main__.ExtendRefusalTest.test_later_predecessor) ... ok
+test_manifest_header_drift (__main__.ExtendRefusalTest.test_manifest_header_drift) ... ok
+test_manifest_record_drift (__main__.ExtendRefusalTest.test_manifest_record_drift) ... ok
+test_missing_dependency_line (__main__.ExtendRefusalTest.test_missing_dependency_line) ... ok
+test_missing_plan_id (__main__.ExtendRefusalTest.test_missing_plan_id) ... ok
+test_out_of_order_plan_ids (__main__.ExtendRefusalTest.test_out_of_order_plan_ids) ... ok
+test_prior_ledger_incomplete (__main__.ExtendRefusalTest.test_prior_ledger_incomplete) ... ok
+test_prior_ledger_out_of_order (__main__.ExtendRefusalTest.test_prior_ledger_out_of_order) ... ok
+test_round4_block_present (__main__.ExtendRefusalTest.test_round4_block_present) ... ok
+test_round4_record_already_in_ledger (__main__.ExtendRefusalTest.test_round4_record_already_in_ledger) ... ok
+test_simulated_extend_ok (__main__.ExtendRefusalTest.test_simulated_extend_ok) ... ok
+test_uncommitted_repository_ledger_detected (__main__.ExtendRefusalTest.test_uncommitted_repository_ledger_detected) ... ok
+test_unknown_predecessor (__main__.ExtendRefusalTest.test_unknown_predecessor) ... ok
+test_evidence_index_rounds_table_only_when_declared (__main__.ReportsTest.test_evidence_index_rounds_table_only_when_declared) ... ok
+test_final_reconciliation_both_states (__main__.ReportsTest.test_final_reconciliation_both_states) ... ok
+test_handoff_scoped_to_round3 (__main__.ReportsTest.test_handoff_scoped_to_round3) ... ok
+test_owner_review_title_follows_declared_round (__main__.ReportsTest.test_owner_review_title_follows_declared_round) ... ok
+test_release_readiness_both_states (__main__.ReportsTest.test_release_readiness_both_states) ... ok
+test_appended_without_declaration (__main__.ValidatorScopeTest.test_appended_without_declaration) ... ok
+test_declared_beyond_plan (__main__.ValidatorScopeTest.test_declared_beyond_plan) ... ok
+test_extended_valid (__main__.ValidatorScopeTest.test_extended_valid) ... ok
+test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned) ... FAIL
+test_round4_declared_but_not_appended (__main__.ValidatorScopeTest.test_round4_declared_but_not_appended) ... ok
+test_round4_record_predecessor_drift (__main__.ValidatorScopeTest.test_round4_record_predecessor_drift) ... ok
+
+======================================================================
+FAIL: test_pre_extend_valid_with_round4_planned (__main__.ValidatorScopeTest.test_pre_extend_valid_with_round4_planned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\scripts\test_ledger_extend.py", line 275, in test_pre_extend_valid_with_round4_planned
+    self.assertEqual(self.errors(self.pre), [])
+AssertionError: Lists differ: ['current feature invalid'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'current feature invalid'
+
+- ['current feature invalid']
++ []
+
+----------------------------------------------------------------------
+Ran 35 tests in 114.797s
+
+FAILED (failures=1)
+
+      Start  616: governance.release_readiness
+59/87 Test  #616: governance.release_readiness .................   Passed    0.23 sec
+      Start  617: governance.handoff
+60/87 Test  #617: governance.handoff ...........................   Passed    0.12 sec
+      Start  618: governance.handoff_negative
+61/87 Test  #615: governance.release_readiness_negative ........   Passed   11.73 sec
+      Start  619: governance.release_docs
+62/87 Test  #619: governance.release_docs ......................   Passed    0.11 sec
+      Start  620: governance.release_docs_negative
+63/87 Test  #578: governance.round2_audit ......................   Passed  143.31 sec
+      Start  627: docs.check
+64/87 Test  #618: governance.handoff_negative ..................   Passed    1.60 sec
+      Start  628: docs.round3_guide_mg572
+65/87 Test  #620: governance.release_docs_negative .............   Passed    1.59 sec
+      Start  629: docs.round3_guide_mg573
+66/87 Test  #627: docs.check ...................................   Passed    8.44 sec
+      Start  630: docs.round3_guide_mg574
+67/87 Test  #629: docs.round3_guide_mg573 ......................   Passed   22.01 sec
+      Start  631: docs.round3_guides_negative
+68/87 Test  #628: docs.round3_guide_mg572 ......................   Passed   22.43 sec
+      Start  632: docs.check_negative
+69/87 Test  #630: docs.round3_guide_mg574 ......................   Passed   14.54 sec
+      Start  652: docs.guide_ai_composer
+70/87 Test  #632: docs.check_negative ..........................   Passed    1.93 sec
+      Start  653: docs.guide_privacy_security
+71/87 Test  #652: docs.guide_ai_composer .......................   Passed    2.26 sec
+      Start  654: docs.guide_developer_architecture
+72/87 Test  #631: docs.round3_guides_negative ..................   Passed    3.43 sec
+      Start  655: docs.guide_facts_negative
+73/87 Test  #653: docs.guide_privacy_security ..................   Passed    2.21 sec
+      Start  656: docs.round4_research_mg583
+74/87 Test  #656: docs.round4_research_mg583 ...................   Passed    0.08 sec
+      Start  657: docs.round4_research_negative
+75/87 Test  #654: docs.guide_developer_architecture ............   Passed    1.96 sec
+      Start  790: governance.quality_gate
+76/87 Test  #655: docs.guide_facts_negative ....................   Passed    2.42 sec
+      Start  791: governance.quality_gate_negative
+77/87 Test  #657: docs.round4_research_negative ................   Passed    2.41 sec
+      Start  792: governance.offline_probe_selftest
+78/87 Test  #792: governance.offline_probe_selftest ............   Passed    1.22 sec
+      Start  793: governance.offline_probe_negative
+79/87 Test  #612: governance.final_reconcile_round3_negative ...   Passed  115.99 sec
+      Start  794: governance.evidence_map_negative
+80/87 Test  #794: governance.evidence_map_negative .............   Passed    1.12 sec
+      Start  795: governance.evidence_map
+81/87 Test  #795: governance.evidence_map ......................   Passed    0.17 sec
+      Start  951: docs.artwork
+82/87 Test  #951: docs.artwork .................................   Passed    0.15 sec
+      Start 1016: docs.online_offer_policy
+83/87 Test #1016: docs.online_offer_policy .....................   Passed    0.06 sec
+84/87 Test  #793: governance.offline_probe_negative ............   Passed    3.93 sec
+85/87 Test  #790: governance.quality_gate ......................   Passed   51.14 sec
+86/87 Test  #791: governance.quality_gate_negative .............   Passed  128.73 sec
+      Start  555: governance.ledger_validator
+87/87 Test  #555: governance.ledger_validator ..................   Passed    3.47 sec
+
+98% tests passed, 2 tests failed out of 87
+
+Total Test time (real) = 331.19 sec
+
+The following tests FAILED:
+	589 - governance.ledger_extend_negative (Failed)
+	613 - governance.ia_catalogue (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "^(governance|docs ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/build/windows-msvc-core
+    Start 484: core.shell_palette
+    Start 492: core.shell_palette_catalogue
+1/2 Test #484: core.shell_palette ...............   Passed    0.55 sec
+2/2 Test #492: core.shell_palette_catalogue .....   Passed    0.27 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.65 sec

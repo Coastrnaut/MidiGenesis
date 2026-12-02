@@ -1,0 +1,18 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/build/windows-msvc
+    Start 458: test_palette_catalogue
+1/1 Test #458: test_palette_catalogue ...........***Failed    0.68 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.78 sec
+
+The following tests FAILED:
+	458 - test_palette_catalogue (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "^test_palette_cat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

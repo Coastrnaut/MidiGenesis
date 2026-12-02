@@ -143,6 +143,8 @@ public:
     StudioShell* studioShell() { return shell_; }
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
+    // MG-598: the command palette (Ctrl+K), created on first use; MG-597/MG-601 install their routes on it.
+    class CommandPalette* commandPalette();
     // MG-399: the Studio 2.0 shell redirects requests for consolidated docks to their merged dock and tab (classic: none).
     void setPanelRedirect(std::function<bool(const QString&)> r) { panelRedirect_ = std::move(r); }
     void togglePlayback();

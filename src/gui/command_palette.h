@@ -1,12 +1,17 @@
 #pragma once
-// Command palette (MG-401): Tools > Command palette... (Ctrl+K) in both shells. A popup over the window listing the
-// window commands of the MG-527 keyboard action map (plus the studio2 shell commands, which are menu actions too) with
-// their menu path, keyboard path and current availability, searched by the Qt-free mg::shell::searchPalette (labels,
-// music-term aliases, menu paths). Enter runs the selected command through the same object as its menu (dispatcher
-// commands with source "search"); an unavailable command is never run and its reason is shown. Escape closes and
+// Command palette (MG-401, catalogue entries MG-598): Tools > Command palette... (Ctrl+K) in both shells. A popup over
+// the window listing every window command, every catalogued panel ("Open panel: ...") and every catalogued setting
+// ("Settings: ..."), each with its category, the MG-584 catalogue help text as its one-line description, its keyboard
+// path and its current availability. Entries are built at open time from the live QActions (the MG-527 keyboard action
+// map plus menu commands outside it) and the catalogue embedded in mg_core (mg::shell::buildCataloguePalette), so the
+// palette cannot drift from the menus or the catalogue (CTest test_palette_catalogue). Search is the Qt-free
+// mg::shell::searchPalette (labels, aliases, menu paths, categories, description words). Enter runs a command through
+// the same object as its menu (dispatcher commands with source "search"), opens a panel through the panel route and a
+// setting through the settings route; an unavailable entry is never run and its reason is shown. Escape closes and
 // returns focus. Nothing is stored and nothing is contacted.
 #include <QFrame>
 #include <QPointer>
+#include <functional>
 #include <vector>
 
 #include "midigenesis/shell/palette.h"
@@ -20,14 +25,27 @@ namespace mg::gui {
 
 class MainWindow;
 
-// The palette entries for the window's current state (availability and reasons), menu order. `actions` receives the
-// QAction of each entry (same index).
+// MG-401 layer: the key map's window commands for the window's current state (availability and reasons), menu order.
+// `actions` receives the QAction of each entry (same index).
 std::vector<mg::shell::PaletteEntry> paletteEntries(MainWindow& w, std::vector<QAction*>* actions = nullptr);
+
+// MG-598: the live window commands (key map commands, then menu commands outside the key map) and the full catalogue
+// palette of the window's shell (built with the default panel availability of palette_routes.h).
+std::vector<mg::shell::LiveCommand> liveCommands(MainWindow& w);
+mg::shell::CataloguePalette cataloguePalette(MainWindow& w);
+
+// MG-598 seams: how a panel entry opens its panel (MG-597 Panels tab may replace it) and how a settings entry opens
+// its settings place (MG-601 Settings window replaces it). Return false when nothing was opened.
+using PanelRoute = std::function<bool(const QString& catalogueId)>;
+using SettingsRoute = std::function<bool(const QString& section, const QString& catalogueId)>;
 
 class CommandPalette : public QFrame {
     Q_OBJECT
 public:
     explicit CommandPalette(MainWindow* window);
+    void setPanelRoute(PanelRoute route);
+    void setSettingsRoute(SettingsRoute route);
+    void resetRoutes();  // back to the default routes (src/gui/palette_routes.h)
     // Rebuilds the entries, clears the query, shows the popup and focuses the query field.
     void open();
     // Runs the selected entry; false (nothing run) when there is none or it is unavailable.
@@ -46,9 +64,11 @@ private:
     QListWidget* list_ = nullptr;
     QLabel* status_ = nullptr;
     std::vector<mg::shell::PaletteEntry> entries_;
-    std::vector<QAction*> actions_;
     std::vector<mg::shell::PaletteMatch> matches_;
     QPointer<QWidget> returnFocus_;
+    PanelRoute panelRoute_;
+    SettingsRoute settingsRoute_;
+    bool catalogueOk_ = true;
     void filter();
     void closePalette();
 };
