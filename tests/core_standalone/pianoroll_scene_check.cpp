@@ -374,10 +374,118 @@ int checkDrawList() {
     return 0;
 }
 
+// MG-551 follow-up: Scene::rebuild(song, previous) equals Scene::build(song) in every observable (tracks, items, sorted
+// order, interval-index answers, identity lookups, counts, skipped notes, end tick, errors) after random edits, and
+// reuses exactly the tracks whose source did not change.
+bool sameScene(const Scene& a, const Scene& b) {
+    if (a.tracks().size() != b.tracks().size() || a.noteCount() != b.noteCount() || a.rejected() != b.rejected() ||
+        a.endTick() != b.endTick())
+        return false;
+    for (std::size_t t = 0; t < a.tracks().size(); ++t) {
+        const TrackItems& x = a.tracks()[t];
+        const TrackItems& y = b.tracks()[t];
+        if (x.trackId != y.trackId || x.trackLocked != y.trackLocked || x.channel != y.channel || x.role != y.role ||
+            x.items != y.items || x.sourceOrder != y.sourceOrder || x.skipped != y.skipped || x.endTick != y.endTick)
+            return false;
+        for (Tick b0 : {Tick(0), Tick(1000), Tick(50000)}) {
+            std::vector<std::uint32_t> qa, qb;
+            x.query({b0, b0 + 7000}, {30, 90}, qa);
+            y.query({b0, b0 + 7000}, {30, 90}, qb);
+            if (qa != qb) return false;
+        }
+        for (const NoteItem& n : x.items) {
+            const NoteItem* fa = a.findNote(n.noteId);
+            const NoteItem* fb = b.findNote(n.noteId);
+            if (!fa || !fb || !(*fa == *fb) || !(*fa == n)) return false;
+        }
+    }
+    return true;
+}
+
+int checkRebuild() {
+    Lcg g{551};
+    Composition c;
+    for (int t = 0; t < 6; ++t) {
+        Track& tr = addTrack(c, "T" + std::to_string(t));
+        tr.channel = t;
+        for (int i = 0; i < 400; ++i) tr.notes.push_back(mk(c, g.range(0, 60000), g.range(1, 900), int(g.range(20, 100))));
+    }
+    c.tracks[1].notes.push_back(mk(c, 10, 0, 60));  // a skipped note
+    auto first = Scene::build(c);
+    CHECK(first.ok() && first->reusedTracks() == 0);
+    Scene shown = std::move(first).take();
+    for (int round = 0; round < 60; ++round) {
+        Composition next = c;
+        Track& tr = next.tracks[std::size_t(g.range(0, 5))];
+        std::size_t touched = 1;
+        if (round != 21) switch (round % 8) {
+            case 0: tr.notes[std::size_t(g.range(0, 399))].start += g.range(1, 500); break;     // move
+            case 1: tr.notes[std::size_t(g.range(0, 399))].pitch = int(g.range(0, 127)); break;  // transpose
+            case 2: tr.notes[std::size_t(g.range(0, 399))].velocity = int(g.range(1, 127)); break;
+            case 3: tr.notes[std::size_t(g.range(0, 399))].locked = !tr.notes[0].locked; break;
+            case 4: tr.notes.push_back(mk(next, g.range(0, 60000), 120, 64)); break;           // add
+            case 5: tr.notes.pop_back(); break;                                                  // delete
+            case 6: tr.locked = !tr.locked; break;                                               // track lock
+            case 7: tr.notes[0].duration = round % 16 == 7 ? 0 : 33; break;                      // becomes skipped / not
+        }
+        if (round == 13) {  // reorder notes only: same content, different song order -> rebuilt, same items
+            std::reverse(tr.notes.begin(), tr.notes.end());
+        }
+        if (round == 21) {  // a change no scene field keeps (motif id) -> the track is reused
+            tr.notes[3].motifId = "m1";
+            touched = 0;
+        }
+        auto fresh = Scene::build(next);
+        auto inc = Scene::rebuild(next, shown);
+        CHECK(fresh.ok() && inc.ok());
+        CHECK(sameScene(fresh.value(), inc.value()));
+        if (touched) CHECK(inc->reusedTracks() >= next.tracks.size() - 1);  // only the edited track can be rebuilt
+        else CHECK(inc->reusedTracks() == next.tracks.size());
+        c = next;
+        shown = std::move(inc).take();
+    }
+    // Errors stay the same: a duplicated note id across tracks (smallest id named), a duplicated track id, the bound.
+    Composition dup = c;
+    dup.tracks[4].notes.push_back(dup.tracks[2].notes[5]);
+    dup.tracks[3].notes.push_back(dup.tracks[0].notes[1]);
+    auto e1 = Scene::build(dup), e2 = Scene::rebuild(dup, shown);
+    CHECK(!e1.ok() && !e2.ok() && e1.error().code == "pianoroll.duplicate_note_id" && e1.error().message == e2.error().message);
+    const StableId smallest = std::min(dup.tracks[2].notes[5].id, dup.tracks[0].notes[1].id);
+    CHECK(e1.error().message == "note id " + std::to_string(smallest) + " appears twice");
+    Composition dupT = c;
+    dupT.tracks.push_back(dupT.tracks[0]);
+    auto e3 = Scene::rebuild(dupT, shown);
+    CHECK(!e3.ok() && e3.error().code == "pianoroll.duplicate_track_id");
+    auto e4 = Scene::rebuild(c, shown, 10);
+    CHECK(!e4.ok() && e4.error().code == "pianoroll.too_many_notes");
+    // A removed track and a new track id are handled (no stale track survives).
+    Composition fewer = c;
+    fewer.tracks.erase(fewer.tracks.begin() + 2);
+    Track extra;
+    extra.id = fewer.allocateId();
+    extra.notes.push_back(mk(fewer, 0, 10, 60));
+    fewer.tracks.push_back(extra);
+    auto f1 = Scene::build(fewer), f2 = Scene::rebuild(fewer, shown);
+    CHECK(f1.ok() && f2.ok() && sameScene(f1.value(), f2.value()) && f2->reusedTracks() == fewer.tracks.size() - 1);
+    CHECK(f2->findNote(c.tracks[2].notes[0].id) == nullptr && f2->track(c.tracks[2].id) == nullptr);
+    // Note id 0 (never written by the editor) is still found and still reported once repeated.
+    Composition zero;
+    Track& z = addTrack(zero, "Z");
+    Note n0 = mk(zero, 0, 10, 60);
+    n0.id = 0;
+    z.notes.push_back(n0);
+    auto zs = Scene::build(zero);
+    CHECK(zs.ok() && zs->findNote(0) && zs->findNote(0)->pitch == 60);
+    z.notes.push_back(n0);
+    CHECK(!Scene::build(zero).ok());
+    std::puts("rebuild: OK");
+    return 0;
+}
+
 }  // namespace
 
 int main() {
-    if (checkBuild() || checkQueries() || checkHits() || checkDrawList()) return 1;
+    if (checkBuild() || checkQueries() || checkHits() || checkDrawList() || checkRebuild()) return 1;
     std::puts("pianoroll_scene_check: OK");
     return 0;
 }

@@ -222,8 +222,9 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizeText_.clear();
     syncPickList();
     // MG-427: a proposal preview never outlives the content it was computed from.
-    sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
-    if (proposal_ && proposal_->baseFingerprint != sceneFingerprint_) {
+    // MG-551 follow-up: the fingerprint (a pass over every note) is computed only when a proposal needs it.
+    sceneFingerprint_.reset();
+    if (proposal_ && proposal_->baseFingerprint != sceneFingerprint()) {
         proposal_.reset();
         proposalLines_.clear();
         proposalNotice_ = tr("Proposal preview removed: the song changed after it was made. Request a new comparison.");
@@ -336,8 +337,13 @@ void LayeredRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
 
 // MG-427 proposal preview --------------------------------------------------------------------------------------------
 
+std::uint64_t LayeredRollWidget::sceneFingerprint() const {
+    if (!sceneFingerprint_) sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
+    return *sceneFingerprint_;
+}
+
 bool LayeredRollWidget::setProposalPreview(const ProposalDiff& diff, const QStringList& lines) {
-    if (!scene_ || diff.baseFingerprint != sceneFingerprint_) {
+    if (!scene_ || diff.baseFingerprint != sceneFingerprint()) {
         proposal_.reset();
         proposalLines_.clear();
         proposalNotice_ = tr("Proposal preview not shown: it was made for a different version of the song.");

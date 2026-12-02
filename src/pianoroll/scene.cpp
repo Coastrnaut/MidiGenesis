@@ -67,52 +67,143 @@ void IntervalIndex::query(const std::vector<NoteItem>& items, TickRange r, Pitch
     if (examined) *examined = ex;
 }
 
-Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) {
+namespace {
+bool skippedNote(const Note& n) {
+    return n.duration <= 0 || n.pitch < kMinPitch || n.pitch > kMaxPitch || n.start < 0 || n.start > kMaxTick - n.duration;
+}
+
+std::size_t slotOf(StableId id, std::size_t mask) {  // splitmix64 finalizer
+    std::uint64_t x = id + 0x9E3779B97F4A7C15ull;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+    return std::size_t(x ^ (x >> 31)) & mask;
+}
+
+TrackItems buildTrack(const Track& t) {
+    TrackItems ti;
+    ti.trackId = t.id;
+    ti.trackLocked = t.locked;
+    ti.channel = t.channel;  // MG-426
+    ti.role = t.role;
+    struct Keyed {
+        NoteItem item;
+        std::uint32_t source;
+    };
+    std::vector<Keyed> keyed;
+    keyed.reserve(t.notes.size());
+    ti.sourceOrder.assign(t.notes.size(), kSkippedNote);
+    for (std::size_t i = 0; i < t.notes.size(); ++i) {
+        const Note& n = t.notes[i];
+        if (skippedNote(n)) {
+            ++ti.skipped;
+            continue;
+        }
+        keyed.push_back({{n.id, t.id, n.start, n.duration, n.pitch, n.velocity, n.locked || t.locked}, std::uint32_t(i)});
+        ti.endTick = std::max(ti.endTick, n.end());
+    }
+    std::sort(keyed.begin(), keyed.end(), [](const Keyed& a, const Keyed& b) { return itemLess(a.item, b.item); });
+    ti.items.reserve(keyed.size());
+    for (std::size_t k = 0; k < keyed.size(); ++k) {
+        ti.sourceOrder[keyed[k].source] = std::uint32_t(k);
+        ti.items.push_back(keyed[k].item);
+    }
+    ti.index.build(ti.items);
+    return ti;
+}
+
+// True when building `t` again would give exactly `prev` (same id, lock, channel, role, and every kept note field of
+// every note in the same song order, skipped notes still skipped).
+bool sameSource(const Track& t, const TrackItems& prev) {
+    if (prev.trackId != t.id || prev.trackLocked != t.locked || prev.channel != t.channel || prev.role != t.role ||
+        prev.sourceOrder.size() != t.notes.size())
+        return false;
+    for (std::size_t i = 0; i < t.notes.size(); ++i) {
+        const Note& n = t.notes[i];
+        const std::uint32_t k = prev.sourceOrder[i];
+        const bool skip = skippedNote(n);
+        if (k == kSkippedNote) {
+            if (!skip) return false;
+            continue;
+        }
+        if (skip || k >= prev.items.size()) return false;
+        const NoteItem& it = prev.items[k];
+        if (it.noteId != n.id || it.start != n.start || it.duration != n.duration || it.pitch != n.pitch ||
+            it.velocity != n.velocity || it.locked != (n.locked || t.locked))
+            return false;
+    }
+    return true;
+}
+}  // namespace
+
+Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) { return assemble(song, nullptr, maxNotes); }
+
+Result<Scene> Scene::rebuild(const Composition& song, const Scene& previous, std::size_t maxNotes) {
+    return assemble(song, &previous, maxNotes);
+}
+
+Result<Scene> Scene::assemble(const Composition& song, const Scene* previous, std::size_t maxNotes) {
     Scene s;
-    std::vector<StableId> trackIds, noteIds;
+    std::vector<StableId> trackIds;
     std::size_t total = 0;
     for (const auto& t : song.tracks) total += t.notes.size();
     if (total > maxNotes)
         return Result<Scene>::fail("pianoroll.too_many_notes",
                                    std::to_string(total) + " notes exceed the scene bound of " + std::to_string(maxNotes));
-    noteIds.reserve(total);
     s.tracks_.reserve(song.tracks.size());
     for (const auto& t : song.tracks) {
         trackIds.push_back(t.id);
-        TrackItems ti;
-        ti.trackId = t.id;
-        ti.trackLocked = t.locked;
-        ti.channel = t.channel;  // MG-426
-        ti.role = t.role;
-        ti.items.reserve(t.notes.size());
-        for (const auto& n : t.notes) {
-            if (n.duration <= 0 || n.pitch < kMinPitch || n.pitch > kMaxPitch || n.start < 0 || n.start > kMaxTick - n.duration) {
-                ++s.rejected_;
-                continue;
-            }
-            noteIds.push_back(n.id);
-            ti.items.push_back({n.id, t.id, n.start, n.duration, n.pitch, n.velocity, n.locked || t.locked});
-            s.endTick_ = std::max(s.endTick_, n.end());
+        const TrackItems* prev = previous ? previous->track(t.id) : nullptr;
+        if (prev && sameSource(t, *prev)) {
+            s.tracks_.push_back(*prev);
+            ++s.reused_;
+        } else {
+            s.tracks_.push_back(buildTrack(t));
         }
-        std::sort(ti.items.begin(), ti.items.end(), itemLess);
-        ti.index.build(ti.items);
+        const TrackItems& ti = s.tracks_.back();
+        s.rejected_ += ti.skipped;
+        s.endTick_ = std::max(s.endTick_, ti.endTick);
         s.noteCount_ += ti.items.size();
-        s.tracks_.push_back(std::move(ti));
     }
-    // MG-430: O(1) identity lookups (built after validation below would not change their content).
+    // MG-430: O(1) identity lookups. MG-551 follow-up: one flat table, which also detects a repeated note id.
     s.trackIndex_.reserve(s.tracks_.size());
-    s.noteIndex_.reserve(s.noteCount_);
+    std::size_t cap = 16;
+    while (cap < 2 * s.noteCount_) cap <<= 1;
+    s.noteSlots_.assign(cap, NoteSlot{});
+    const std::size_t mask = cap - 1;
+    bool repeatedNote = false;
     for (std::size_t t = 0; t < s.tracks_.size(); ++t) {
         s.trackIndex_.emplace(s.tracks_[t].trackId, std::uint32_t(t));
-        for (std::size_t i = 0; i < s.tracks_[t].items.size(); ++i)
-            s.noteIndex_.emplace(s.tracks_[t].items[i].noteId, NoteLoc{std::uint32_t(t), std::uint32_t(i)});
+        const auto& items = s.tracks_[t].items;
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            const StableId id = items[i].noteId;
+            const NoteLoc loc{std::uint32_t(t), std::uint32_t(i)};
+            if (id == 0) {
+                if (s.hasZeroId_) repeatedNote = true;
+                else s.zeroLoc_ = loc;
+                s.hasZeroId_ = true;
+                continue;
+            }
+            std::size_t k = slotOf(id, mask);
+            while (s.noteSlots_[k].id != 0 && s.noteSlots_[k].id != id) k = (k + 1) & mask;
+            if (s.noteSlots_[k].id == id) {
+                repeatedNote = true;  // the first occurrence keeps the slot (as the node map did)
+                continue;
+            }
+            s.noteSlots_[k] = {id, loc};
+        }
     }
     std::sort(trackIds.begin(), trackIds.end());
     if (auto d = std::adjacent_find(trackIds.begin(), trackIds.end()); d != trackIds.end())
         return Result<Scene>::fail("pianoroll.duplicate_track_id", "track id " + std::to_string(*d) + " appears twice");
-    std::sort(noteIds.begin(), noteIds.end());
-    if (auto d = std::adjacent_find(noteIds.begin(), noteIds.end()); d != noteIds.end())
-        return Result<Scene>::fail("pianoroll.duplicate_note_id", "note id " + std::to_string(*d) + " appears twice");
+    if (repeatedNote) {  // name the smallest repeated id, as before
+        std::vector<StableId> noteIds;
+        noteIds.reserve(s.noteCount_);
+        for (const auto& ti : s.tracks_)
+            for (const auto& it : ti.items) noteIds.push_back(it.noteId);
+        std::sort(noteIds.begin(), noteIds.end());
+        if (auto d = std::adjacent_find(noteIds.begin(), noteIds.end()); d != noteIds.end())
+            return Result<Scene>::fail("pianoroll.duplicate_note_id", "note id " + std::to_string(*d) + " appears twice");
+    }
     return s;
 }
 
@@ -122,8 +213,14 @@ const TrackItems* Scene::track(StableId trackId) const {
 }
 
 const NoteItem* Scene::findNote(StableId noteId) const {
-    const auto it = noteIndex_.find(noteId);
-    return it == noteIndex_.end() ? nullptr : &tracks_[it->second.track].items[it->second.index];
+    if (noteId == 0) return hasZeroId_ ? &tracks_[zeroLoc_.track].items[zeroLoc_.index] : nullptr;
+    if (noteSlots_.empty()) return nullptr;
+    const std::size_t mask = noteSlots_.size() - 1;
+    for (std::size_t k = slotOf(noteId, mask);; k = (k + 1) & mask) {
+        const NoteSlot& slot = noteSlots_[k];
+        if (slot.id == noteId) return &tracks_[slot.loc.track].items[slot.loc.index];
+        if (slot.id == 0) return nullptr;
+    }
 }
 
 }  // namespace mg::roll
