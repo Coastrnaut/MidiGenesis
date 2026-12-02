@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `0b7081f304`.
+**Result: incomplete** at revision `fe57f77c19`.
 
 ## Release hold
 
@@ -37,7 +37,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 ## Release readiness (MG-571)
 
-Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas: 13; readiness integrity errors: 0.
+Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas: 11; readiness integrity errors: 0.
 
 | Area | Status |
 |---|---|
@@ -65,7 +65,7 @@ Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas:
 
 ## Evidence
 
-Passed features verified: 603; checks verified: 4284; distinct logs hashed: 369; real-validation passes with real evidence: 12.
+Passed features verified: 603; checks verified: 4284; distinct logs hashed: 370; real-validation passes with real evidence: 14.
 
 Round-1 passes whose recorded source revision predates the current history root: 130 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -96,7 +96,7 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-181 | real Claude and local Qwen run | pass | real-model | One owner-approved run: Claude Opus 5.5 (3 calls: model listing, plan, one repair; accepted after repair) and local Qwen qwen/qwen3.8-27b (accepted first try); no key material in evidence. |
 | MG-201 | real Claude MCP client session | pass | real-model | Real Claude Code 2.1.312 client (owner's signed-in account) drove midigenesis_mcp over stdio on 2026-11-30: open session, list 9 projects, open, score summary, metrics catalog, close; read-only. |
 | MG-285 | human blind listening | not_applicable | - | Owner decision 2026-11-30: no study with human participants will be run; the study package and analysis remain available. |
-| MG-286 | real model and human comparison | pending | - | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
+| MG-286 | real model and human comparison | pass | real-model | Real-model arms implemented (matched system prompt, user text, max_tokens 8192, 2 repairs); Claude-matched subset 30 prompts x seed 2026 + seed 7 P001-P025: Claude direct/tools/A4 (334 requests, 13.016352 USD), Qwen local-llm/local-llm-tools at a 66048-token context (398 requests); exploratory subset, no quality claim |
 | MG-287 | human metric validation | not_applicable | - | Owner decision 2026-11-30: no human ratings will be collected; human-metric correlation is not required. No-human validity evidence remains. |
 | MG-294 | real speaker and approved instrument validation | pending | - | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-295 | actual DAW import | pass | daw | Observed REAPER 7.86 import 2026-12-01 of production exports and stems (keyswitches, CC/bend/pressure lanes, programs, tempo/meter, markers agree with the independent reader); findings (stem track names, same-key overlaps) being fixed in a versioned follow-up; Ableton Live 12 owner check separate. |
@@ -106,7 +106,7 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-302 | native actual GUI screenshot inventory | pending | - | - |
 | MG-314 | native measured task baseline | pending | - | - |
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner-step | owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run |
-| MG-375 | approved real Claude/Qwen full-song run | pending | real-model | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md |
+| MG-375 | approved real Claude/Qwen full-song run | pass | real-model | Full 140-window plan-only vs tool-use: Claude Opus 5.5 effort low (0 tool calls; 14.768592 USD), Claude effort medium with 10 curated read/analyze tools and the draft-check instruction (520 tool calls, all 140 windows merged in both variants; 32.479964 USD), Qwen qwen3.8-27b at a 66048-token context (391 tool calls) plus an 8192-token-context plan_only record; measured only, no quality claim; cumulative Claude 61.711733 of 79.231769 USD |
 | MG-429 | native GPU and remote desktop evidence | pending | remote-desktop | RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console |
 | MG-431 | native visual/interaction smoke | pending | - | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-496 | approved real Claude/Qwen smoke if needed | pass | real-model | Owner 2026-12-01 'Qwen + capped Claude': provider_smoke on qwen/qwen3.8-27b (accepted first request) and claude-opus-5-5 (accepted after one repair, req_011ChbHX8fm59whX5jmudNH1 / req_011ChbHXZ7RnYktCTreyUCW1), both validated and replayed; 0.040988 USD |
@@ -134,7 +134,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `0b7081f304`; commits: 922; attribution findings: 0; forbidden-wording findings: 0.
+Revision `fe57f77c19`; commits: 938; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -155,27 +155,25 @@ None.
 11. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
 12. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
 13. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
-14. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
-15. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
-16. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
-17. Owner: MG-302 real-validation sub-gate 'native actual GUI screenshot inventory' is pending: provide real evidence or record not_applicable with a reason
-18. Owner: MG-314 real-validation sub-gate 'native measured task baseline' is pending: provide real evidence or record not_applicable with a reason
-19. Owner: MG-351 real-validation sub-gate 'optional actual hardware power-cut validation; simulated tests separate' is pending: owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
-20. Owner: MG-375 real-validation sub-gate 'approved real Claude/Qwen full-song run' is pending: Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md
-21. Owner: MG-429 real-validation sub-gate 'native GPU and remote desktop evidence' is pending: RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
-22. Owner: MG-431 real-validation sub-gate 'native visual/interaction smoke' is pending: Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
-23. Owner: MG-521 real-validation sub-gate 'actual MIDI input device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
-24. Owner: MG-523 real-validation sub-gate 'actual MIDI output device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
-25. Owner: MG-526 real-validation sub-gate 'actual speaker/DAW validation as available' is pending: Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending.
-26. Owner: MG-540 real-validation sub-gate 'owner Narrator walkthrough' is pending: automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
-27. Owner: MG-541 real-validation sub-gate 'owner accessibility walkthrough' is pending: Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
-28. Owner: MG-567 real-validation sub-gate 'clean machine transfer if available' is pending: provide real evidence or record not_applicable with a reason
-29. Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason
-30. Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason
-31. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
-32. Owner: MG-607 real-validation sub-gate 'approved real Claude and local Qwen connect run within the owner spend cap' is pending: provide real evidence or record not_applicable with a reason
-33. Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason
-34. Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason
-35. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
-36. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
-37. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+14. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+15. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+16. Owner: MG-302 real-validation sub-gate 'native actual GUI screenshot inventory' is pending: provide real evidence or record not_applicable with a reason
+17. Owner: MG-314 real-validation sub-gate 'native measured task baseline' is pending: provide real evidence or record not_applicable with a reason
+18. Owner: MG-351 real-validation sub-gate 'optional actual hardware power-cut validation; simulated tests separate' is pending: owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
+19. Owner: MG-429 real-validation sub-gate 'native GPU and remote desktop evidence' is pending: RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
+20. Owner: MG-431 real-validation sub-gate 'native visual/interaction smoke' is pending: Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
+21. Owner: MG-521 real-validation sub-gate 'actual MIDI input device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+22. Owner: MG-523 real-validation sub-gate 'actual MIDI output device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+23. Owner: MG-526 real-validation sub-gate 'actual speaker/DAW validation as available' is pending: Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending.
+24. Owner: MG-540 real-validation sub-gate 'owner Narrator walkthrough' is pending: automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
+25. Owner: MG-541 real-validation sub-gate 'owner accessibility walkthrough' is pending: Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
+26. Owner: MG-567 real-validation sub-gate 'clean machine transfer if available' is pending: provide real evidence or record not_applicable with a reason
+27. Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason
+28. Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason
+29. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
+30. Owner: MG-607 real-validation sub-gate 'approved real Claude and local Qwen connect run within the owner spend cap' is pending: provide real evidence or record not_applicable with a reason
+31. Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason
+32. Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason
+33. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+34. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+35. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.

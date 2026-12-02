@@ -497,7 +497,10 @@ def cmd_real(a) -> int:
     if a.evidence:
         ev = Path(a.evidence)
         rel = str(ev.resolve().relative_to(ROOT)).replace("\\", "/")
-        f["real_validation"]["evidence"].append({"kind": a.kind, "path": rel, "sha256": hashlib.sha256(ev.read_bytes()).hexdigest()})
+        # An updated evidence file replaces its earlier entry (same path): the stored digest must match the file.
+        kept = [e for e in f["real_validation"]["evidence"] if e.get("path") != rel]
+        kept.append({"kind": a.kind, "path": rel, "sha256": hashlib.sha256(ev.read_bytes()).hexdigest()})
+        f["real_validation"]["evidence"] = kept
     errs = [e for e in validate(d) if e.startswith(a.id + ":")]
     if errs:
         print("\n".join("REFUSED " + e for e in errs))
