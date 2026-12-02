@@ -40,3 +40,7 @@ T001 → T002..T004 → T005..T007 → T008 → T009 → T010.
 ## Phase 7: Convergence
 
 - [X] T011 Make the MG-604 check in scripts/round3_guides_check.py require a "## Offline" section citing a registered test and the consent ("nothing connects" before you agree) and billing ("billed to your") wording, with FLOW/CONSENT self-test cases in tests/scripts/test_round3_guides_check.py per US2 and FR-006 (partial)
+
+## Follow-up: MG-611 role tool sets (2026-12-02)
+
+- [X] T012 Document the MG-611 role tool use for users: docs/guides/quickstart.md step 7 (when tools are used, the draft check, proposals staged for approval, locks refused, about 2x cost, the Role settings switch and the Composer session "Let the AI use musical tools" box, link to docs/round4/role-toolsets.md; cites `test_composer_role_tools` and `core.role_tool_use`) and docs/guides/ai-composer.md ("Using the tools, step by step" plus five source-fact rows); IA catalogue help and purpose of the Composer session and Role settings tabs name the tool switch and its cost, docs/round4/ux/ia-catalogue.md and docs/round4/panel-reference.md regenerated (the catalogue is embedded into mg_core at configure time, so the next build picks it up)

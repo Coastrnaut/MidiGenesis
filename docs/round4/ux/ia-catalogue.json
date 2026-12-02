@@ -1356,7 +1356,7 @@
     "classic"
    ],
    "name": "Composer session",
-   "purpose": "In-memory role session from a brief with staged changes to approve (older composer surface).",
+   "purpose": "In-memory role session from a brief with staged changes to approve (older composer surface); the musical tools switch lets roles use tools (MG-611).",
    "users": [
     "composer",
     "reviewer"
@@ -1374,7 +1374,7 @@
     "View > Panels > Composer session"
    ],
    "keys": "Ctrl+1, then Session",
-   "help": "Run the AI roles on a brief without a song workspace. Staged changes apply only when you approve them.",
+   "help": "Run the AI roles on a brief without a song workspace. With tools on, roles may use musical tools (about 2x the cost). Changes apply only when you approve them.",
    "moved_by": "MG-592",
    "covers": [
     "dock:dockComposerSession",
@@ -2255,7 +2255,7 @@
     "studio2"
    ],
    "name": "Role settings",
-   "purpose": "Provider and settings per role.",
+   "purpose": "Provider, budgets and the musical tools switch per role (MG-611).",
    "users": [
     "composer",
     "reviewer",
@@ -2274,7 +2274,7 @@
     "View > Roles > Role settings"
    ],
    "keys": "Ctrl+Tab, then AI roles",
-   "help": "Choose which provider each role uses. A cloud provider needs your consent first.",
+   "help": "Choose which provider each role uses and whether it may use musical tools (about 2x the cost). A cloud provider needs your consent first.",
    "moved_by": "MG-601",
    "covers": [
     "action:actionShowRoleSettings"

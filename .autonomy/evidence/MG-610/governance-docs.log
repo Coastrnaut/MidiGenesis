@@ -1,0 +1,125 @@
+﻿PASS                           governance.screenshot_inventory
+PASS                           governance.ledger_validator
+PASS                           governance.sbom
+PASS                           governance.distribution
+PASS                           governance.qt_attribution
+FAIL (exit 5)                  governance.baseline_negative
+   E
+   ======================================================================
+   ERROR: setUpClass (__main__.BaselineCheckTest)
+   ----------------------------------------------------------------------
+   Traceback (most recent call last):
+     File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests/scripts/test_baseline_check.py", line 19, in setUpClass
+       shutil.copytree(ROOT / ".autonomy", cls.tmp / ".autonomy")
+     File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 600, in copytree
+       return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 554, in _copytree
+       raise Error(errors)
+   shutil.Error: [('C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a6b665078e30223ec\\.autonomy\\evidence\\_selftest.log', 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_baseline_mmg3l8dt\\.autonomy\\evidence\\_selftest.log', '[WinError 2] The system cannot find the file specified')]
+   
+   ----------------------------------------------------------------------
+   Ran 0 tests in 2.228s
+   
+   FAILED (errors=1)
+   
+PASS                           governance.baseline_integrity
+PASS                           governance.active_scope_negative
+PASS                           governance.active_scope
+PASS                           governance.ci_evidence
+PASS                           governance.keyboard_journey
+PASS                           governance.keyboard_journey_negative
+PASS                           governance.owner_walkthrough
+PASS                           governance.owner_walkthrough_negative
+PASS                           governance.gate_evidence
+PASS                           governance.gate_evidence_negative
+PASS                           governance.architecture_negative
+PASS                           governance.architecture
+PASS                           governance.edit_paths_negative
+PASS                           governance.edit_paths
+PASS                           governance.threat_model_negative
+PASS                           governance.threat_model
+PASS                           governance.protocol_negative
+PASS                           governance.protocol
+PASS                           governance.round2_audit
+PASS                           governance.owner_review
+PASS                           governance.owner_scripts
+PASS                           governance.owner_scripts_selftest
+PASS                           governance.baseline_report
+PASS                           governance.round3_migration
+PASS                           governance.round3_migration_negative
+PASS                           governance.round4_migration
+PASS                           governance.round4_migration_negative
+FAIL (exit 1)                  governance.ledger_extend_negative
+   ork'
+   ERROR H10 MG-602 (pending) is not listed under Round 4 '## Open work'
+   ERROR H10 MG-603 (pending) is not listed under Round 4 '## Open work'
+   ERROR H10 MG-604 (pending) is not listed under Round 4 '## Open work'
+   ERROR H10 MG-605 (pending) is not listed under Round 4 '## Open work'
+   ERROR H10 MG-606 (pending) is not listed under Round 4 '## Open work'
+   ERROR H10 MG-608 (pending) is not listed under Round 4 '## Open work'
+   
+   ======================================================================
+   FAIL: test_release_readiness_both_states (__main__.ReportsTest.test_release_readiness_both_states)
+   ----------------------------------------------------------------------
+   Traceback (most recent call last):
+     File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a6b665078e30223ec\tests/scripts/test_ledger_extend.py", line 370, in test_release_readiness_both_states
+       self.assertEqual(results[0]["areas"], results[1]["areas"], "Round 4 records do not change the areas")
+   AssertionError: {'wor[121 chars] 'go', 'ci': 'no-go', 'licensing': 'hold'} != {'wor[121 chars] 'go', 'ci': 'no-go', 'licensing': 'hold', 'round4': 'pending'}
+     {'accessibility': 'go',
+      'ci': 'no-go',
+      'docs': 'go',
+      'faults': 'go',
+      'journeys': 'go',
+      'licensing': 'hold',
+      'performance': 'no-go',
+      'provider': 'go',
+   +  'round4': 'pending',
+      'workspace': 'go'} : Round 4 records do not change the areas
+   
+   ----------------------------------------------------------------------
+   Ran 35 tests in 162.664s
+   
+   FAILED (failures=2)
+   
+PASS                           governance.research_register
+PASS                           governance.research_backlog
+PASS                           governance.research_backlog_negative
+PASS                           governance.workspace_adr
+PASS                           governance.workspace_schema_oracle
+PASS                           governance.workspace_access
+PASS                           governance.evaluation_protocol
+PASS                           governance.evaluation_protocol_negative
+PASS                           governance.accessibility_review
+PASS                           governance.accessibility_review_negative
+PASS                           governance.accessibility_claims
+PASS                           governance.accessibility_claims_negative
+PASS                           governance.round4_accessibility_gate
+PASS                           governance.round4_accessibility_gate_negative
+PASS                           governance.provider_privacy
+PASS                           governance.provider_privacy_negative
+PASS                           governance.final_reconcile_negative
+PASS                           governance.final_reconcile
+PASS                           governance.final_reconcile_round3_negative
+PASS                           governance.final_reconcile_round4_negative
+PASS                           governance.ia_catalogue
+PASS                           governance.ia_catalogue_negative
+PASS                           governance.release_readiness_negative
+PASS                           governance.release_readiness
+PASS                           governance.handoff
+PASS                           governance.handoff_negative
+PASS                           governance.release_docs
+PASS                           governance.release_docs_negative
+PASS                           docs.panel_reference
+PASS                           docs.panel_reference_negative
+PASS                           docs.round4_scripted_journeys
+PASS                           docs.round4_scripted_journeys_negative
+PASS                           docs.round3_guides_negative
+SKIP (needs a built target)    docs.check_negative
+PASS                           governance.quality_gate
+PASS                           governance.quality_gate_negative
+PASS                           governance.offline_probe_selftest
+PASS                           governance.offline_probe_negative
+PASS                           governance.evidence_map_negative
+PASS                           governance.evidence_map
+summary: 71 pass, 2 fail, 1 skipped of 74

@@ -33,6 +33,7 @@ not a CTest because every ledger record would make it stale.
 | Documentation | MG-572..MG-578 | - | - |
 | Continuous integration | MG-570 | MG-142 | newest MG-570 `verify-*.json` verdict other than `verified` |
 | Licensing and distribution | MG-123, MG-133, MG-135, MG-299 | MG-123, MG-135, MG-299, MG-579 clean VM and rights | - (open owner decisions make it "hold") |
+| Round 4 AI-first studio (MG-610; only when the ledger declares Round 4) | MG-582..MG-610 plus recorded owner amendments (MG-611) | MG-607 real connect run, MG-608 Narrator checks, MG-609 screenshot visual review | - |
 
 ## Statuses
 
