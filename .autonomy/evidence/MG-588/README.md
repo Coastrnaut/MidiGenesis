@@ -39,3 +39,17 @@ by the display-name family the provider reports, such as "Claude Opus 4.5". The 
 - The family table reflects the documentation on the access date (S1032, S1033). It is used only when the model list
   omits a field.
 - No real model list was observed. The effect of effort on musical quality is not measured.
+
+## Amendment 2026-12-02: larger local output limit (owner follow-up)
+
+The local derivation now follows the loaded context: min(max(context/4, 8192), 32768) per request, and
+min(max(context/2, 16384), 32768) for a model the server reports as reasoning (`ModelMetadata::reasoning`, saved with
+the metadata; LM Studio REST v1 `capabilities.reasoning`). max(1024, context/4) always stays for the input; the local
+model ceiling is the loaded context (an override may go higher, never past the room for input). The local timeout is
+60 s + output / 40 tokens per second within 300..900 s. Values for the owner's 66048-token context: 16512 tokens and
+472 s (reasoning: 32768 tokens, 879 s). The Claude default stays 8192 (model metadata allows far more; the cap keeps
+cost predictable and is already twice the 4096 at which MG-375 saw cut-off Claude answers); the AI song plan request now
+uses the connection's derived limit instead of the planner's fixed 4096. Reason: the measured MG-375 runs, where the
+owner's local reasoning model often filled max_tokens 8192 with reasoning at a 66k context. Evidence:
+`output-limit-20261202/` (red: 8 core checks, 4 + 1 + 2 Qt slots failing; green: core OK, local detect 27/27, provider
+parameters 10/10, e2e 7/7, parameters panel 9/9, AI song flow 4/4).

@@ -92,6 +92,7 @@ private slots:
     void secondPortIsProbed();
     void interimDerivationValidates();
     void sharedDerivationValidates();
+    void reasoningCapabilityParsed();
     void injectedDeriverUsed();
     void applyOfferSetsOnlyLocalFields();
     void serviceRunsOffThreadAndRefusesPlainLaunch();
@@ -169,8 +170,8 @@ void TestLocalDetect::ownerQwenV1() {
     QCOMPARE(r.offer->label, QString("Use local model Qwen3.8 27B"));
     QCOMPARE(r.offer->params.contextTokens, 66048);
     // Round 4 integration: the MG-588 derivation is the default (modest 4096-token cap, context / 4 bound).
-    QCOMPARE(r.offer->params.maxOutputTokens, 4096);
-    QCOMPARE(r.offer->params.timeoutSeconds, 300);
+    QCOMPARE(r.offer->params.maxOutputTokens, 16512);  // owner follow-up: min(max(context/4, 8192), 32768)
+    QCOMPARE(r.offer->params.timeoutSeconds, 472);     // 60 s + output / 40 tokens per second
     QVERIFY(r.offer->params.supportsTools);
     QCOMPARE(r.offer->params.origin, QString("mg-588"));
     QCOMPARE(r.models.size(), std::size_t(3));
@@ -205,7 +206,7 @@ void TestLocalDetect::compatibleFallback() {
     QCOMPARE(r.offer->model.id, QString("test-model-a"));
     QVERIFY(!r.offer->model.loadedKnown);
     QCOMPARE(r.offer->params.contextTokens, 0);       // context unknown
-    QCOMPARE(r.offer->params.maxOutputTokens, 4096);  // MG-588 local default
+    QCOMPARE(r.offer->params.maxOutputTokens, 8192);  // MG-588 local default (context unknown)
 }
 
 void TestLocalDetect::severalCompatibleModelsNeedAChoice() {
@@ -385,9 +386,9 @@ void TestLocalDetect::interimDerivationValidates() {
 // always yields values the provider settings accept (falling back to the interim rule only where MG-588 refuses).
 void TestLocalDetect::sharedDerivationValidates() {
     struct Case { int ctx; int out; int ctxOut; const char* origin; };
-    for (const auto& c : {Case{66048, 4096, 66048, "mg-588"}, Case{8192, 2048, 8192, "mg-588"}, Case{2048, 512, 2048, "mg-588"},
-                          Case{1000, 250, 1000, "mg-588"}, Case{0, 4096, 0, "mg-588"}, Case{kMaxLocalContextTokens, 4096, kMaxLocalContextTokens, "mg-588"},
-                          Case{kMaxLocalContextTokens + 1, 4096, 0, "mg-588"}, Case{1, 2048, 0, "interim"}}) {
+    for (const auto& c : {Case{66048, 16512, 66048, "mg-588"}, Case{8192, 6144, 8192, "mg-588"}, Case{2048, 1024, 2048, "mg-588"},
+                          Case{1000, 500, 1000, "mg-588"}, Case{0, 8192, 0, "mg-588"}, Case{kMaxLocalContextTokens, 32768, kMaxLocalContextTokens, "mg-588"},
+                          Case{kMaxLocalContextTokens + 1, 8192, 0, "mg-588"}, Case{1, 2048, 0, "interim"}}) {
         LocalModelFacts m;
         m.id = "test-model";
         m.loadedContextTokens = c.ctx;
@@ -396,7 +397,7 @@ void TestLocalDetect::sharedDerivationValidates() {
         if (QLatin1String(c.origin) == QLatin1String("mg-588")) {
             QCOMPARE(p.contextTokens, c.ctxOut);
             QCOMPARE(p.maxOutputTokens, c.out);
-            QCOMPARE(p.timeoutSeconds, 300);
+            QVERIFY(p.timeoutSeconds >= 300 && p.timeoutSeconds <= kMaxLocalTimeoutSeconds);
         }
         ProviderLimits l;
         l.maxOutputTokens = p.maxOutputTokens;
@@ -412,6 +413,38 @@ void TestLocalDetect::sharedDerivationValidates() {
     noTools.toolUse = false;
     QVERIFY(!deriveLocalParameters(noTools).supportsTools);
     QVERIFY(deriveLocalParameters(noTools).supportsStructuredOutput);
+    // A reasoning model at the owner's 66048 tokens: context/2 capped at 32768, with a quarter left for the input.
+    LocalModelFacts reasoning;
+    reasoning.id = "test-reasoning-model";
+    reasoning.loadedContextTokens = 66048;
+    reasoning.reasoning = true;
+    const auto rp = deriveLocalParameters(reasoning);
+    QCOMPARE(rp.maxOutputTokens, 32768);
+    QCOMPARE(rp.timeoutSeconds, 879);
+    QVERIFY(rp.maxOutputTokens + 66048 / 4 <= 66048);
+    LocalModelSettings rs;
+    rs.contextTokens = rp.contextTokens;
+    rs.timeoutSeconds = rp.timeoutSeconds;
+    QVERIFY(validateLocalModelSettings(rs, rp.maxOutputTokens).ok());
+}
+
+// LM Studio REST v1: a reported reasoning capability reaches the facts (bool or an object such as {"allowed_options": ...}).
+void TestLocalDetect::reasoningCapabilityParsed() {
+    const QByteArray body = R"({"models":[
+ {"type":"llm","key":"test/reasoner","display_name":"Test Reasoner","loaded_instances":[{"id":"test/reasoner","config":{"context_length":66048}}],
+  "capabilities":{"trained_for_tool_use":true,"reasoning":{"allowed_options":["off","on"],"default":"on"}}},
+ {"type":"llm","key":"test/plain","loaded_instances":[],"capabilities":{"reasoning":false}},
+ {"type":"llm","key":"test/silent","loaded_instances":[]}
+]})";
+    const auto r = parseNativeV1Models(body, detectBaseUrl(5555));
+    QVERIFY(r.ok());
+    QCOMPARE(r.value().size(), std::size_t(3));
+    QCOMPARE(r.value()[0].reasoning, std::optional<bool>(true));
+    QCOMPARE(r.value()[1].reasoning, std::optional<bool>(false));
+    QVERIFY(!r.value()[2].reasoning.has_value());
+    const auto offer = chooseOffer(r.value(), {});
+    QVERIFY(offer.has_value());
+    QCOMPARE(offer->params.maxOutputTokens, 32768);
 }
 
 void TestLocalDetect::injectedDeriverUsed() {
@@ -445,9 +478,9 @@ void TestLocalDetect::applyOfferSetsOnlyLocalFields() {
     QCOMPARE(s.provider, ProviderChoice::LocalCompatible);
     QCOMPARE(s.localModel, QString("qwen/qwen3.8-27b"));
     QCOMPARE(s.localEndpoint, QString("http://127.0.0.1:5555/v1"));
-    QCOMPARE(s.limits.maxOutputTokens, 4096);  // MG-588 derivation (Round 4 integration)
+    QCOMPARE(s.limits.maxOutputTokens, 16512);  // MG-588 derivation (owner follow-up 2026-12-02)
     QCOMPARE(s.local.contextTokens, 66048);
-    QCOMPARE(s.local.timeoutSeconds, 300);
+    QCOMPARE(s.local.timeoutSeconds, 472);
     QVERIFY(s.local.supportsTools);
     QVERIFY(s.local.supportsStructuredOutput);
     QCOMPARE(s.claudeModel, base.claudeModel);
