@@ -49,6 +49,10 @@ public:
 
     // MG-591: opens (or raises) the AI settings page in a non-modal window; the page uses the window's settings file.
     AiSettingsPage* openAiSettings();
+    // MG-601: a new AI settings page with this wiring's seams (key tester, detection runner, settings file, alerts),
+    // for the Settings window's AI section. When a Settings window is installed, openAiSettings() opens Settings > AI
+    // and returns that page (one AI settings path).
+    AiSettingsPage* createAiSettingsPage(QWidget* parent);
     // Seams for the page: the key check (MG-587) and the local detection runner (tests inject a scripted one).
     void setKeyTester(qt::KeyTester t) { keyTester_ = std::move(t); }
     void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }

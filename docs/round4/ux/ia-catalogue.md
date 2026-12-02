@@ -34,7 +34,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | In Arrange:  | 12 |
 | In Create:  | 20 |
 | In Edit:  | 9 |
-| In Header:  | 53 |
+| In Header:  | 55 |
 | In Review:  | 41 |
 | In Start:  | 17 |
 | Panels > AI roles | 6 |
@@ -171,7 +171,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (64)
+## Menu commands (65)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -239,8 +239,9 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Analysis window (`action:actionOpenAnalysisWindow`) | Open an analysis view of this song in its own window. | producer, reviewer | rare | navigate | no | View > Undocked views > Analysis window | Command palette only | - | Alt+V, U, A | MG-598 | Open a second window with the song figures, for another monitor. |
 | Keyboard reference (`action:actionKeyboardReference`) | Searchable list of all keys. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
 | About (`action:actionAbout`) | Version and license. | new_user, composer, producer, reviewer, developer | rare | help | no | Help > About | In Header: menu bar | - | Alt+H, A | MG-604 | Version, license and credits of MidiGenesis. |
+| Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (60)
+## Dialogs (61)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -304,3 +305,4 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Take review (`dialog:TakeReviewDialog`) | Keep, quantize or discard a recorded take. | composer, producer | rare | edit | no | Shown by Stop after recording | In Edit: recording | - | Shown after recording; Enter keeps | MG-596 | Listen to the recorded take, quantize it if you like, then keep or discard it. |
 | Command palette (`dialog:CommandPalette`) | Search and run commands. | new_user, composer, producer, reviewer | every session | navigate | no | Tools > Command palette | In Header: search | - | Ctrl+K | MG-598 | Type what you want to do and press Enter. |
 | Provider hand-off (`dialog:ProviderHandoffDialog`) | Move unfinished role tasks to another provider or to offline work, with consent and budget shown first. | composer, reviewer | rare | create | no | Built (MG-461), not opened from a menu | In Create: progress | - | Ctrl+1, then Hand off | MG-592 | Move unfinished AI tasks to another provider or offline. You see what moves first; done tasks are never re-sent. |
+| Settings window (`dialog:SettingsWindow`) | All settings in five sections with search; menu commands remain shortcuts into it. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: settings window | - | Ctrl+F searches; Enter opens the first result | MG-601 | Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once. |

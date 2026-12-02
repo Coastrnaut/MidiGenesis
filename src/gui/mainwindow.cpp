@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "settings_window.h"
 #include "command_palette.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
@@ -611,6 +612,7 @@ void MainWindow::build() {
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
     (void)installAiActivity(this);        // MG-595: AI activity dock and its status-bar button
     buildMenus();
+    (void)installSettingsWindow(this);  // MG-601: one Settings window, Tools > Settings... (Ctrl+,)
     // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
     setThemeChoice(shell::parseThemeChoice(loadThemeSetting().toStdString()), false);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { refreshSystemTheme(); });
@@ -778,6 +780,11 @@ void MainWindow::buildMenus() {
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
     auto* tools = menuBar()->addMenu(tr("&Tools"));
+    // MG-601: the one Settings window (installed after the menus); the other menu entries stay as shortcuts into it.
+    act(tools, tr("Sett&ings..."), "actionSettings", QKeySequence(Qt::CTRL | Qt::Key_Comma), [this] {
+        if (auto* s = settingsWindowFor(this)) (void)s->openSection(s->currentSection().isEmpty() ? QStringLiteral("ai") : s->currentSection());
+    });
+    tools->addSeparator();
     act(tools, tr("&Extensions..."), "actionExtensions", QKeySequence(), [this] {
         auto* d = extensionsDialog();
         d->rescan();
