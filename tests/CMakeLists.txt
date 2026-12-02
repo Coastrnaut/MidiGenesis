@@ -1218,6 +1218,10 @@ if(Python3_FOUND)
     # repositories; the MG-301 suite above stays unchanged)
     add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
     set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
+    # MG-610: Round 4 summary of the final reconciliation (611-ID synthetic repositories: incomplete while MG-607/609/610
+    # are pending, complete once they pass, owner checks never counted as passed, R13)
+    add_test(NAME governance.final_reconcile_round4_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round4.py")
+    set_tests_properties(governance.final_reconcile_round4_negative PROPERTIES TIMEOUT 900)
     # MG-584: Round 4 information-architecture catalogue covers every inventory menu, action, dock, dialog and Studio 2.0
     # dock tab; no primary item homed only in the View menu, Panels tab or palette; negative self-test on temp repos.
     add_test(NAME governance.ia_catalogue COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ia_catalogue_check.py")
