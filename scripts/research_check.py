@@ -22,7 +22,8 @@ ACTIVE_SET = set(ACTIVE)
 # Round 3 (MG-302..MG-581): sources may inform these features and the feature map may list them; coverage of
 # every Round 3 feature is not required here (Round 3 notes live in docs/round3/research/).
 ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
-# Round 4 (MG-582..MG-610, owner-started 2026-12-01): same rule as Round 3; source ids may have four digits (S1000+).
+# MG-582: Round 4 (MG-582..MG-610) is informed the same way (Round 4 notes live in docs/round4/research/).
+# MG-587: Round 4 source ids may have four digits (S1000+).
 ROUND4 = [f"MG-{n:03d}" for n in range(582, 611)]
 ALLOWED_SET = ACTIVE_SET | set(ROUND3) | set(ROUND4)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
