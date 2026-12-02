@@ -11,6 +11,7 @@
 
 #include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
+#include "ai_settings_page.h"
 #include "connection_status_indicator.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
@@ -59,6 +60,7 @@ private slots:
     void statusBarShowsOfflineAtStart();
     void realSendsFeedTheStatus();
     void retryRunsOneCheckOfTheSameProvider();
+    void aiSettingsButtonOpensThePage();  // MG-591
 };
 
 void TestAiConnectionWiring::statusBarShowsOfflineAtStart() {
@@ -141,6 +143,31 @@ void TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider() {
     QCOMPARE(localChecks.load(), 1);
     QCOMPARE(claudeChecks.load(), 0);  // never another provider
     QCOMPARE(wiring->checksStarted(), 1);
+}
+
+void TestAiConnectionWiring::aiSettingsButtonOpensThePage() {
+    QTemporaryDir dir;
+    MainWindow w(opts(dir));
+    auto* wiring = w.findChild<AiConnectionWiring*>("aiConnectionWiring");
+    QVERIFY(wiring);
+    std::atomic<int> detects{0};
+    // Scripted detection (mock): opening the page must never reach a real local server from a test.
+    wiring->setDetectRunner([&detects](const qt::LocalDetectOptions& o, const std::atomic<bool>&) {
+        ++detects;
+        qt::LocalDetectResult r;
+        r.trigger = o.trigger;
+        r.state = qt::DetectState::NoServer;
+        return r;
+    });
+    auto* button = w.statusBar()->findChild<QToolButton*>("aiSettingsButton");
+    QVERIFY(button);
+    QCOMPARE(button->focusPolicy(), Qt::StrongFocus);
+    QVERIFY(!button->accessibleName().isEmpty());
+    AiSettingsPage* page = wiring->openAiSettings();
+    QVERIFY(page);
+    QCOMPARE(page->objectName(), QString("aiSettingsPage"));
+    QTRY_COMPARE(detects.load(), 1);  // opening the page is the request to look (AiSettingsOpened)
+    QVERIFY(wiring->openAiSettings() == page);  // one page per window
 }
 
 QTEST_MAIN(TestAiConnectionWiring)

@@ -6705,6 +6705,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: test_connection_status_indicator startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry; test_ai_connection_wiring realSendsFeedTheStatus
 - Decision: MG-590: the connection status is a keyboard-reachable status-bar text with its accessible description, and every fallback is announced through the MG-537 alert center (assertive) without moving focus.
 - Informs: MG-590
+### Round 4 credential removal source (MG-591)
+
+**S1043** Microsoft (2024). *CredDeleteW function (wincred.h)*. Microsoft Learn (Win32 security API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-591 research); syntax, parameters and return value read)
+
+- Claim (Syntax; Parameters; Return value): CredDelete deletes a credential from the credential set of the current logon session; it takes the target name, a CRED_TYPE_* type and zero flags, returns TRUE on success and FALSE on failure with ERROR_NOT_FOUND when no credential has that target name.
+- Method: Official API documentation.
+- Limitations / opposing findings: Says nothing about other copies of a secret (memory, other stores) or roaming; a deleted credential may still exist in backups outside the API's view.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reading the target back after the delete is an independent check that the stored key is really gone from the current user's credential set.
+- Alternatives: Trusting the return value only; overwriting the secret with an empty value (leaves an entry behind).
+- Test: test_ai_account removalDeletesTheCredentialManagerEntry (real Credential Manager, unique fake target), removeKeyReportsLeftovers
+- Decision: MG-591: removing the Claude key calls the MG-169 store's delete (CredDeleteW, generic type) and then reads the target back; a still-readable entry is reported as cred.remove_failed.
+- Informs: MG-591
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |

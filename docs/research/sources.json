@@ -14102,6 +14102,31 @@
       "informs": [
         "MG-590"
       ]
+    },
+    {
+      "id": "S1043",
+      "category": "security",
+      "title": "CredDeleteW function (wincred.h)",
+      "authors": "Microsoft",
+      "year": "2024",
+      "venue": "Microsoft Learn (Win32 security API reference)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-591 research); syntax, parameters and return value read",
+      "claim": "CredDelete deletes a credential from the credential set of the current logon session; it takes the target name, a CRED_TYPE_* type and zero flags, returns TRUE on success and FALSE on failure with ERROR_NOT_FOUND when no credential has that target name.",
+      "locator": "Syntax; Parameters; Return value",
+      "method": "Official API documentation.",
+      "limitations": "Says nothing about other copies of a secret (memory, other stores) or roaming; a deleted credential may still exist in backups outside the API's view.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reading the target back after the delete is an independent check that the stored key is really gone from the current user's credential set.",
+      "alternatives": "Trusting the return value only; overwriting the secret with an empty value (leaves an entry behind).",
+      "test": "test_ai_account removalDeletesTheCredentialManagerEntry (real Credential Manager, unique fake target), removeKeyReportsLeftovers",
+      "decision": "MG-591: removing the Claude key calls the MG-169 store's delete (CredDeleteW, generic type) and then reads the target back; a still-readable entry is reported as cred.remove_failed.",
+      "informs": [
+        "MG-591"
+      ]
     }
   ],
   "feature_map": {
@@ -16868,6 +16893,11 @@
     "MG-590": {
       "sources": [
         "S1042"
+      ]
+    },
+    "MG-591": {
+      "sources": [
+        "S1043"
       ]
     }
   },

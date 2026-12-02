@@ -1,0 +1,93 @@
+#pragma once
+// MG-591 AI settings page: one place to replace, test and remove the Claude key (Windows Credential Manager), set,
+// detect (MG-589) and remove the local connection, and read "what is sent and to whom", generated from the actual
+// payload policy (mg::ai::describeWhatIsSent). The key field is a password field that is cleared after every action;
+// the key is never shown, logged or stored outside the credential store. Opening the page counts as the person's
+// request to look for a local model (ProbeTrigger::AiSettingsOpened); nothing else is contacted until a button is
+// pressed. Every outcome is text (never colour alone) and is also posted to the MG-537 alert center.
+// Contract: specs/591-mg-591-key-and-account-management/contracts/ai-account.md.
+#include <QFutureWatcher>
+#include <QWidget>
+#include <functional>
+#include <memory>
+
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/ai_account.h"
+#include "midigenesis/qt/local_detect.h"
+
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QSpinBox;
+class QPlainTextEdit;
+
+namespace mg::gui {
+
+struct AiSettingsDeps {
+    std::shared_ptr<qt::CredentialStore> store;           // null -> Windows Credential Manager
+    QString settingsFile;                                 // empty -> the user's QSettings
+    qt::KeyTester keyTester;                              // MG-587 seam (runs on a worker thread)
+    qt::LocalDetectService::Runner detectRunner;          // empty -> qt::detectLocalModels (tests inject a scripted runner)
+    std::function<mg::ai::PrivacyPolicy()> privacyPolicy; // empty -> qt::defaultPrivacyPolicy()
+    std::function<void(const QString&, bool)> post;       // MG-537 alert center (text, assertive)
+    bool detectOnOpen = true;                             // detect when the page is first shown
+};
+
+class AiSettingsPage : public QWidget {
+    Q_OBJECT
+public:
+    explicit AiSettingsPage(AiSettingsDeps deps, QWidget* parent = nullptr);
+    ~AiSettingsPage() override;
+
+    // Actions (also the buttons). Each returns the status text it showed.
+    QString replaceKey(const QString& key);
+    QString testKey();  // asynchronous when a tester is set; the result arrives in keyStatus()
+    QString removeKey();
+    QString saveLocalConnection();
+    QString removeLocalConnection();
+    bool detectLocalModel();   // starts detection (AiSettingsOpened); false when one is running
+    QString useDetectedModel();
+
+    QString keyStatus() const;
+    QString localStatus() const;
+    QString privacyText() const;
+    const qt::ProviderSettings& settings() const { return settings_; }
+    qt::LocalDetectService* detector() const { return detector_; }
+    QPushButton* useDetectedButton() const { return useDetected_; }
+    void refreshPrivacy();
+
+signals:
+    void settingsChanged();
+    void keyTested(bool ok);
+
+protected:
+    void showEvent(QShowEvent* e) override;
+
+private:
+    void loadSettings();
+    void saveSettings();
+    void post(const QString& text, bool assertive);
+    void refreshKeyState();
+    void onDetected(const qt::LocalDetectResult& r);
+
+    AiSettingsDeps deps_;
+    std::shared_ptr<qt::CredentialStore> store_;
+    std::unique_ptr<qt::AiAccountService> account_;
+    qt::ProviderSettings settings_;
+    qt::LocalDetectService* detector_ = nullptr;
+    std::optional<qt::LocalModelOffer> offer_;
+    bool detectedOnce_ = false;
+    QFutureWatcher<qt::KeyTestResult>* keyTest_ = nullptr;  // FR-010: the destructor waits for a running test
+
+    QLineEdit* key_ = nullptr;
+    QLabel* keyState_ = nullptr;
+    QLabel* keyStatus_ = nullptr;
+    QLineEdit* endpoint_ = nullptr;
+    QLineEdit* model_ = nullptr;
+    QSpinBox* context_ = nullptr;
+    QLabel* localStatus_ = nullptr;
+    QPushButton* useDetected_ = nullptr;
+    QPlainTextEdit* privacy_ = nullptr;
+};
+
+}  // namespace mg::gui

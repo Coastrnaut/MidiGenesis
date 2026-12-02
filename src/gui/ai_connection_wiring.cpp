@@ -9,7 +9,11 @@
 #include <atomic>
 #include <memory>
 
+#include <QToolButton>
+#include <QVBoxLayout>
+
 #include "accessible_alerts.h"
+#include "ai_settings_page.h"
 #include "connection_status_indicator.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
@@ -38,6 +42,15 @@ AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
     indicator_ = new ConnectionStatusIndicator(post, window);
     window->statusBar()->addPermanentWidget(indicator_);
     connect(indicator_, &ConnectionStatusIndicator::retryRequested, this, &AiConnectionWiring::runCheck);
+    // MG-591: the AI settings page (Claude key, local connection, what is sent and to whom).
+    auto* settingsButton = new QToolButton(window);
+    settingsButton->setObjectName(QStringLiteral("aiSettingsButton"));
+    settingsButton->setText(tr("AI settings"));
+    settingsButton->setAccessibleName(tr("Open the AI settings"));
+    settingsButton->setToolTip(tr("Claude key, local model and what is sent to whom"));
+    settingsButton->setFocusPolicy(Qt::StrongFocus);
+    window->statusBar()->addPermanentWidget(settingsButton);
+    connect(settingsButton, &QToolButton::clicked, this, [this] { (void)openAiSettings(); });
     // Real exchanges feed the status. The observer runs on the sending (job) thread: the event is queued to the
     // application's thread, where the QPointer is checked (the wiring may be gone by then).
     QPointer<AiConnectionWiring> self(this);
@@ -107,6 +120,32 @@ void AiConnectionWiring::runCheck(int providerKind) {
         else indicator_->onFailure(r.failure);
     });
     watcher->setFuture(QtConcurrent::run(check));
+}
+
+AiSettingsPage* AiConnectionWiring::openAiSettings() {
+    if (!window_) return nullptr;
+    if (!settingsWindow_) {
+        auto* host = new QWidget(window_, Qt::Window);
+        host->setObjectName(QStringLiteral("aiSettingsWindow"));
+        host->setWindowTitle(tr("AI settings"));
+        host->setAttribute(Qt::WA_DeleteOnClose);
+        auto* layout = new QVBoxLayout(host);
+        AiSettingsDeps deps;
+        deps.settingsFile = settingsFile_;
+        deps.keyTester = keyTester_;
+        deps.detectRunner = detectRunner_;
+        QPointer<MainWindow> w(window_);
+        deps.post = [w](const QString& text, bool assertive) {
+            if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
+        };
+        settingsPage_ = new AiSettingsPage(std::move(deps), host);
+        layout->addWidget(settingsPage_);
+        settingsWindow_ = host;
+    }
+    settingsWindow_->show();
+    settingsWindow_->raise();
+    settingsWindow_->activateWindow();
+    return settingsPage_;
 }
 
 AiConnectionWiring* installAiConnectionStatus(MainWindow* window, const QString& settingsFile) {
