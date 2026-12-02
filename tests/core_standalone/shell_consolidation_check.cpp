@@ -9,6 +9,7 @@
 
 #include "midigenesis/shell/consolidation.h"
 #include "midigenesis/shell/layout.h"
+#include "midigenesis/shell/pages.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -36,11 +37,11 @@ int main() {
         CHECK(p.tabs.size() == 2);
     }
     CHECK(!redirectFor("dockTracks").has_value() && !isConsolidatedDock("dockTracks") && isConsolidatedDock("dockModels"));
-    // Professional union covers the catalog (no panel lost by the merge)
+    // Professional union covers the catalog (no panel lost by the merge); MG-596: or the panel is anchored only in the Panels tab
     std::set<std::string> uni;
     for (Workspace w : kWorkspaces)
         for (auto d : defaultPanels(w, Level::Professional)) uni.insert(std::string(d));
-    for (const auto& p : panelCatalog()) CHECK(uni.count(std::string(p.dock)) == 1);
+    for (const auto& p : panelCatalog()) CHECK(uni.count(std::string(p.dock)) == 1 || panelsTabOnlyDock(p.dock));
     for (const auto& u : uni) CHECK(findPanel(u) != nullptr);
     // duplicate pairs
     int hidden = 0, kept = 0;

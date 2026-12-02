@@ -29,6 +29,20 @@ Logs: `.autonomy/evidence/MG-406/`. Startup choices: CTest `core.shell_integrati
 Found and fixed by the gate: a panel requested right after the window appeared could be folded away again by the
 pending MG-402 automatic fit; the area holding a requested panel is now kept open until the window has room again.
 
+## Intended differences after the Round 4 page redesign (MG-596)
+
+The parity checks above are unchanged and still pass: every classic command keeps its route and keys, every classic
+panel is still shown in Studio 2.0. These Studio 2.0-only changes are intended and tested (CTest `test_studio_pages`):
+
+| Studio 2.0 change | Why | Classic shell |
+|---|---|---|
+| Four page tabs Create, Edit, Arrange, Review replace the five workspace tabs; Analyze and History are Review sections (Ctrl+4, Ctrl+5) | Owner decision 2026-12-02 (one Review page) | unchanged (no tabs) |
+| View > Workspaces commands read Create, Edit, Arrange, Review, Review > History (same object names and keys) | the menu mirrors the page tabs | not present |
+| The shell's second Transport > Return to start entry is gone; Return to start (Ctrl+Home) and the header To start button remain | one command per task (IA catalogue: retired) | unchanged |
+| Panels shown per page follow the IA catalogue (page table in `src/shell/layout.cpp`); the MGL plan, Generators, Roles and AI providers open from View > Panels (mirror) and the Panels tab instead of the Compose layout | no primary task depends on the View menu; the rest are anchored | unchanged |
+| Region locks, arrangement templates, AI work overlay and timeline comparison are hosted on Edit, Arrange and Review > History | built panels that no menu reached | not present |
+| Saved Studio 2.0 page layouts of version 399 are discarded once (version 596) | stale arrangements would hide the page panels | `window/state` untouched |
+
 ## Preferences
 
 One per-user settings store for both shells (no copies):

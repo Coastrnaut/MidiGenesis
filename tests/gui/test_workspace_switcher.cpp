@@ -3,6 +3,8 @@
 // selection persisted per user and restored, and the song, revision, selection and transport shared: switching never
 // changes music, never stops or rewinds playback and every page reads the same revision. The classic shell stays the
 // default and has no workspace tabs.
+// MG-596 (conscious update): the tab bar shows the four Round 4 pages (Create, Edit, Arrange, Review); the five
+// workspaces stay the persisted view state with their commands and keys; Analyze and History are Review sections.
 #include <QAction>
 #include <QLabel>
 #include <QSettings>
@@ -68,7 +70,7 @@ class TestWorkspaceSwitcher : public QObject {
     Q_OBJECT
 private slots:
     void classicIsDefaultWithoutTabs();
-    void fiveTabsWithNamesAndKeys();
+    void pageTabsWithNamesAndKeys();
     void oneInteractionEachWay();
     void stateAndTransportShared();
     void selectionPersistsAcrossRestart();
@@ -88,23 +90,27 @@ void TestWorkspaceSwitcher::classicIsDefaultWithoutTabs() {
     QCOMPARE(bad.shellName(), QString("classic"));
 }
 
-void TestWorkspaceSwitcher::fiveTabsWithNamesAndKeys() {
+void TestWorkspaceSwitcher::pageTabsWithNamesAndKeys() {
     QTemporaryDir d;
     MainWindow w(opts(d));
     QCOMPARE(w.shellName(), QString("studio2"));
     StudioShell* s = w.studioShell();
     QVERIFY(s);
     QTabBar* tabs = s->workspaceTabs();
-    QCOMPARE(tabs->count(), 5);
+    QCOMPARE(tabs->count(), 4);  // MG-596 pages
+    const QStringList pageLabels{"Create", "Edit", "Arrange", "Review"};
+    for (int i = 0; i < 4; ++i) {
+        QCOMPARE(tabs->tabText(i), pageLabels[i]);
+        QCOMPARE(tabs->accessibleTabName(i), pageLabels[i] + " page");
+    }
     const QStringList labels{"Compose", "Edit", "Arrange", "Analyze", "History"};
+    const QStringList pageOf{"Create", "Edit", "Arrange", "Review", "Review"};
     for (int i = 0; i < 5; ++i) {
-        QCOMPARE(tabs->tabText(i), labels[i]);
-        QCOMPARE(tabs->accessibleTabName(i), labels[i] + " workspace");
         auto* a = w.findChild<QAction*>("actionWorkspace" + labels[i]);
         QVERIFY2(a, qPrintable(labels[i]));
         QCOMPARE(a->shortcut(), QKeySequence(QString("Ctrl+%1").arg(i + 1)));
         QVERIFY(w.presentation()->dispatcher().has(a->objectName().toStdString()));
-        QCOMPARE(s->page(shell::kWorkspaces[std::size_t(i)])->accessibleName(), labels[i] + " workspace");
+        QCOMPARE(s->page(shell::kWorkspaces[std::size_t(i)])->accessibleName(), pageOf[i] + " page");
     }
     QCOMPARE(s->workspace(), Workspace::Compose);  // default
     static_assert(shell::kDefaultWorkspace == Workspace::Compose);
@@ -134,11 +140,11 @@ void TestWorkspaceSwitcher::oneInteractionEachWay() {
     w.findChild<QAction*>("actionWorkspaceAnalyze")->trigger();
     QCOMPARE(s->workspace(), Workspace::Analyze);
     QVERIFY(w.findChild<QAction*>("actionWorkspaceAnalyze")->isChecked());
-    QVERIFY(w.statusBar()->currentMessage().contains("Analyze"));
+    QVERIFY(w.statusBar()->currentMessage().contains("Review"));
     QTest::keyClick(&w, Qt::Key_1, Qt::ControlModifier);
     settle();
     QCOMPARE(s->workspace(), Workspace::Compose);
-    QCOMPARE(s->pages()->currentWidget()->objectName(), QString("composePage"));
+    QCOMPARE(s->pages()->currentWidget()->objectName(), QString("createPage"));  // MG-596: AI card + compose page
 }
 
 void TestWorkspaceSwitcher::stateAndTransportShared() {

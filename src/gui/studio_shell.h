@@ -309,6 +309,11 @@ private:
     std::unique_ptr<QSettings> settings() const;
     void buildHeader();
     void buildPages();
+    QWidget* buildCreatePage();   // MG-596
+    QWidget* buildReviewPage();   // MG-596
+    void refreshCreateCard();     // MG-596: connection words on the Create card
+    QLabel* createAiWords_ = nullptr;
+    int lastPage_ = -1;           // MG-596: page shown last (pageChanged)
     QWidget* buildEditPage(QWidget* legacyEditors);
     QWidget* buildArrangePage();
     QWidget* buildAnalyzePage();

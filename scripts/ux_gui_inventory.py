@@ -60,6 +60,11 @@ KNOWN_DYNAMIC = {
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
     ("template_panel.cpp", 'w->setObjectName(qs("promptTemplateParam_" + p.id));'),  # MG-449 template parameter editors
+    # MG-588 provider parameter rows: one generated name per parameter key (paramsEdit_/paramsRow_/paramsSource_<key>);
+    # the panel itself (providerParametersPanel) and its fixed controls are named literally.
+    ("provider_parameters_panel.cpp", 's->setObjectName(QString("paramsEdit_%1").arg(key));'),
+    ("provider_parameters_panel.cpp", 'value->setObjectName(QString("paramsRow_%1").arg(row.key));'),
+    ("provider_parameters_panel.cpp", 'source->setObjectName(QString("paramsSource_%1").arg(row.key));'),
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
 DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp", "promptTemplateParam_*": "template_panel.cpp"}
