@@ -120,7 +120,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | Id | Found | Modal | Entry points | Source files | Controls |
 |---|---|---|---|---|---:|
 | `dialog:CompositionWizard` | live | yes | action:actionCompose | src/gui/mainwindow.cpp | 14 |
-| `dialog:ConsentDialog` | source-scan | yes | dock:dockProviderStudio, function:ComposerSessionService::chooseProvider, function:MainWindow::build, function:MainWindow::ensureConsent, function:requestConsent | src/gui/composer_session.cpp, src/gui/consentdialog.cpp, src/gui/mainwindow.cpp, src/gui/provider_studio.cpp | 0 |
+| `dialog:ConsentDialog` | source-scan | yes | dock:dockProviderStudio, function:ComposerSessionService::grantProvider, function:MainWindow::build, function:MainWindow::ensureConsent, function:requestConsent | src/gui/composer_session.cpp, src/gui/consentdialog.cpp, src/gui/mainwindow.cpp, src/gui/provider_studio.cpp | 0 |
 | `dialog:ExportAssistantDialog` | live | no | action:actionExportAssistant |  | 10 |
 | `dialog:ExtensionsDialog` | live | no | action:actionExtensions |  | 5 |
 | `dialog:HistorySearchDialog` | source-scan | yes | action:actionSearchHistory | src/gui/mainwindow.cpp | 0 |
