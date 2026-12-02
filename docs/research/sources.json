@@ -16579,6 +16579,10 @@
       "sources": [],
       "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/round3/research/mg-580-final-reconciliation.md."
     },
+    "MG-581": {
+      "sources": [],
+      "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/round3/research/mg-581-handoff-and-next-steps.md."
+    },
     "MG-507": {
       "sources": [
         "S900"

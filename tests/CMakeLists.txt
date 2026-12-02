@@ -1162,6 +1162,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
     set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go); release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
+    # checkpoint current)
+    add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
+    set_tests_properties(governance.handoff PROPERTIES PASS_REGULAR_EXPRESSION "handoff: OK")
+    add_test(NAME governance.handoff_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py" --self-test)
+    set_tests_properties(governance.handoff_negative PROPERTIES PASS_REGULAR_EXPRESSION "handoff selftest: all [0-9]+ defects detected" TIMEOUT 300)
     # MG-579: release and packaging documentation (Qt modules equal the build, owner decisions, owner-only checks
     # separated, README accuracy, no publication claim)
     add_test(NAME governance.release_docs COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py")
