@@ -134,6 +134,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     bar->addWidget(seedLabel);
     seed_ = new QSpinBox(this);
     seed_->setObjectName("mglSeed");
+    seed_->setAccessibleDescription(tr("The same seed compiles the plan to the same notes."));  // MG-608
     seed_->setAccessibleName(tr("Compile seed"));
     seed_->setRange(0, INT_MAX);
     seed_->setValue(1);
@@ -153,9 +154,11 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     text_->setFont(mono);
     list_ = new QListWidget(split);
     list_->setObjectName("mglDiagnostics");
+    list_->setAccessibleDescription(tr("Problems found in the plan; choose one to move the caret to it."));  // MG-608
     list_->setAccessibleName(tr("MGL diagnostics"));
     preview_ = new QPlainTextEdit(split);
     preview_->setObjectName("mglPreview");
+    preview_->setAccessibleDescription(tr("Read-only view of the plan as the studio understands it."));  // MG-608
     preview_->setAccessibleName(tr("MGL plan preview"));
     preview_->setReadOnly(true);
     split->addWidget(text_);

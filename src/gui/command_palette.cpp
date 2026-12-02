@@ -159,6 +159,8 @@ CommandPalette::CommandPalette(MainWindow* window) : QFrame(window, Qt::Popup), 
     query_->setObjectName(QStringLiteral("commandPaletteQuery"));
     query_->setAccessibleName(tr("Search commands, panels and settings"));
     query_->setPlaceholderText(tr("Type a command, panel, setting or music term, e.g. loop, approvals, theme"));
+    // MG-608: the palette has one field, so Tab stays in it; say how to leave (Escape returns to where you were).
+    query_->setAccessibleDescription(tr("Up and Down choose a result, Enter runs it, Escape closes the palette and returns to where you were."));
     root->addWidget(query_);
     list_ = new QListWidget(this);
     list_->setObjectName(QStringLiteral("commandPaletteResults"));
