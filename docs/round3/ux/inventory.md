@@ -190,7 +190,10 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | Alt+R | `shortcut:dock:dockGenerators/Alt+R` |
 | Alt+X | `shortcut:dock:dockGenerators/Alt+X` |
 | Ctrl+Alt+B | `action:actionSwitchBranch` |
+| Ctrl+Alt+E | `shortcut:window/Ctrl+Alt+E` |
+| Ctrl+Alt+G | `shortcut:window/Ctrl+Alt+G` |
 | Ctrl+Alt+H | `action:actionSearchHistory` |
+| Ctrl+Alt+Y | `shortcut:window/Ctrl+Alt+Y` |
 | Ctrl+F | `shortcut:dock:dockGenerators/Ctrl+F` |
 | Ctrl+G | `action:actionCompose` |
 | Ctrl+Home | `action:actionReturnToStart` |
