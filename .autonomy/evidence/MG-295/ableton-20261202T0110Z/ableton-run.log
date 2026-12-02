@@ -1,0 +1,7 @@
+﻿2026-12-01T20:13:08 Stage created %USERPROFILE%\AppData\Roaming\Ableton\Live 12.4.16\Preferences\User Remote Scripts\MidiGenesisCheck
+2026-12-01T20:13:08 Stage created %USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\MidiGenesisCheck Project with a copy of Live's built-in DefaultLiveSet.als (MidiGenesisCheck.als)
+2026-12-01T20:13:12 Stage staged script and config.json; 41 MIDI files (sha256 verified); modes session,arrangement
+2026-12-01T20:25:50 Cleanup removed %USERPROFILE%\AppData\Roaming\Ableton\Live 12.4.16\Preferences\User Remote Scripts\MidiGenesisCheck
+2026-12-01T20:25:50 Cleanup removed %USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\MidiGenesisCheck Project
+2026-12-01T20:25:50 Cleanup staged script folder present: False; project folder present: False
+2026-12-01T20:25:50 Cleanup Ableton Live processes running: 0
