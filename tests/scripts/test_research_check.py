@@ -84,6 +84,21 @@ class ResearchCheckTest(unittest.TestCase):
         self.src(2)["id"] = "X-2"
         self.assertFails("X-2.id")
 
+    # --- MG-583: four-digit IDs (lead range S990..S1009) accepted, five digits rejected ------
+    def test_five_digit_id_rejected(self):
+        self.src(2)["id"] = "S10000"
+        self.assertFails("S10000.id")
+
+    def test_four_digit_id_accepted(self):
+        old = self.src(2)["id"]
+        self.src(2)["id"] = "S1999"
+        for e in self.d["feature_map"].values():
+            if isinstance(e, dict) and old in (e.get("sources") or []):
+                e["sources"] = ["S1999" if x == old else x for x in e["sources"]]
+        self.save()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_duplicate_doi(self):
         dois = [s for s in self.d["sources"] if s["doi"] != "none"]
         dois[1]["doi"] = dois[0]["doi"]
@@ -159,7 +174,7 @@ class ResearchCheckTest(unittest.TestCase):
     # --- MG-582: Round 4 features may be informed like Round 3 ones ------------------------------
     def test_round4_feature_in_informs_accepted(self):
         self.src(0)["informs"].append("MG-583")
-        self.d["feature_map"]["MG-583"] = {"sources": [self.src(0)["id"]]}
+        self.d["feature_map"].setdefault("MG-583", {"sources": []})["sources"].append(self.src(0)["id"])
         self.src(1)["category"] = "hci"
         self.src(2)["category"] = "accessibility"
         self.src(3)["category"] = "daw-practice"
@@ -218,9 +233,9 @@ class ResearchCheckTest(unittest.TestCase):
 
     def test_register_markdown_unknown_source(self):
         md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")
-        r = self.run_register(md + "\n**S998** invented entry\n")
+        r = self.run_register(md + "\n**S9998** invented entry\n")  # MG-583: S998 is now registered
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("S998", r.stdout)
+        self.assertIn("S9998", r.stdout)
 
     def test_register_markdown_missing_feature(self):
         md = (ROOT / "docs" / "research" / "source-register.md").read_text(encoding="utf-8")

@@ -6423,6 +6423,248 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-567: the archive is imported by a separate process with another user profile into a path with spaces and non-ASCII characters; the canonical state must be byte-identical; no transcript, key text or source path may travel.
 - Informs: MG-567
 
+### Round 4 AI-first onboarding research sources (MG-583)
+
+**S990** Anthropic (2026). *List Models (Claude API reference)*. Claude Platform documentation (API reference). No DOI; <https://platform.claude.com/docs/en/api/models/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (GET /v1/models: description; Query parameters (lifecycle, limit); Returns (ModelInfo fields)): The models list returns available models with the most recently released first; each entry has id, display_name, created_at, lifecycle (active, deprecated, retired; retired only when requested), line (for example opus; not to be inferred from the id; may be null), max_input_tokens, max_tokens and a capabilities object (effort levels, thinking types, structured outputs, image and PDF input, batch).
+- Method: Official API reference.
+- Limitations / opposing findings: Reference page only; no live response inspected (no provider call in research); example values on the page are illustrative; fields may be null and the API version can add fields.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Validating a pasted key with the model list costs nothing and also yields everything needed to choose the newest Opus and its limits automatically.
+- Alternatives: Hard-coded model ID and limits (rejected: stale when models change); a test generation call (rejected: billable).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-587/MG-588 fake-server fixtures
+- Decision: MG-583 R4-D05, R4-D06, R4-D07, R4-D24: key validation by listing models; newest active Opus by line and lifecycle; parameters from max_input_tokens/max_tokens; lifecycle changes announced.
+- Informs: MG-583, MG-587, MG-588, MG-590, MG-591
+
+**S991** Anthropic (2026). *Get a Model (Claude API reference)*. Claude Platform documentation (API reference). No DOI; <https://platform.claude.com/docs/en/api/models/retrieve>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (GET /v1/models/{model_id}: description; Path parameters; Returns): Get a Model returns the same model object for a model ID or alias and can resolve an alias to a model ID; lifecycle, deprecated_at and retires_at describe retirement, and a retired model fails inference.
+- Method: Official API reference.
+- Limitations / opposing findings: Reference page only; no live call; retirement dates can be revised before retirement as the page notes.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Re-reading the selected model's lifecycle lets the app announce deprecation instead of failing at generation time.
+- Alternatives: Rely on errors at generation time (rejected: surprise failure).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 deprecated-model fixture
+- Decision: MG-583 R4-D06, R4-D24: alias resolution and lifecycle-based announcement.
+- Informs: MG-583, MG-588, MG-590
+
+**S992** Anthropic (2026). *Context windows (Claude Platform documentation)*. Claude Platform documentation (Build with Claude). No DOI; <https://platform.claude.com/docs/en/build-with-claude/context-windows>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (How the context window works; Context window sizes by model; Context window overflow behavior): Everything in a request counts toward the context window, including tool definitions and the generated output with thinking; input above the window is refused with HTTP 400; on Claude 4.5 and newer, input plus max_tokens above the window is accepted and generation stops with model_context_window_exceeded; token counting estimates usage before sending.
+- Method: Official documentation.
+- Limitations / opposing findings: Sizes per model change with new releases; the page states sizes for current models only; behaviour differs for earlier models.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Budgeting input from max_input_tokens minus max_tokens and counting before sending avoids refused or truncated requests.
+- Alternatives: Send and react to errors (rejected: wasted cost and confusing failures).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 over-length and stop-reason fixtures
+- Decision: MG-583 R4-D07, R4-D08: input budget and local refusal of over-long input; truncation shown as such.
+- Informs: MG-583, MG-588, MG-590
+
+**S993** Anthropic (2026). *Effort (Claude Platform documentation)*. Claude Platform documentation (Build with Claude). No DOI; <https://platform.claude.com/docs/en/build-with-claude/effort>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Set the effort level; How effort works (Effort levels table); Recommended effort levels; Best practices): output_config.effort takes low, medium, high, xhigh or max; omitting it applies the model's default (medium on the newest Opus, high on most others); not every model supports every level; at high effort and above a large max_tokens is advised because it caps thinking plus response text; the page recommends evaluating levels on one's own tasks.
+- Method: Official documentation.
+- Limitations / opposing findings: Defaults and supported levels are model-specific and change with releases; the recommendation to run evaluations conflicts with a fully automatic choice, which is therefore a documented default, not an optimum.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Choosing effort per task profile from the model's supported levels, or omitting it for the model default, gives automatic parameters without invalid requests.
+- Alternatives: Always max (rejected: cost and latency); a user-facing effort control on the connect screen (rejected by OD-R4-2; may live in advanced settings).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 fixture without effort support
+- Decision: MG-583 R4-D07: effort limited to supported levels or omitted; conflict recorded.
+- Informs: MG-583, MG-588
+
+**S994** LM Studio (Element Labs) (2026). *LM Studio REST API: List models (GET /api/v1/models)*. LM Studio developer documentation. No DOI; <https://lmstudio.ai/docs/developer/rest/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Response fields (type, key, display_name, max_context_length, format, loaded_instances with config context_length)): GET /api/v1/models lists the LLMs, embedding and other models on the machine with type, key, display name, format, max_context_length and loaded_instances; an empty loaded_instances list means the model is not loaded, and each loaded instance's config gives the context_length it was loaded with.
+- Method: Official documentation.
+- Limitations / opposing findings: Reference page only; no local call made in research; the REST API is versioned separately from the OpenAI-compatible endpoints and may change; the page states no default port.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Treating a model as usable only when it has a loaded instance, and using that instance's context length, prevents offering a local model that cannot answer or overrunning its loaded context.
+- Alternatives: OpenAI-compatible /v1/models only (rejected: no loaded state or loaded context length).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-589 fake local server fixtures
+- Decision: MG-583 R4-D09: LM Studio detection and context budget from the loaded instance.
+- Informs: MG-583, MG-589
+
+**S995** Microsoft (Visual Studio Code) (2026). *Command Palette (VS Code extension UX guidelines)*. Visual Studio Code extension API documentation. No DOI; <https://code.visualstudio.com/api/ux-guidelines/command-palette>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Command Palette guideline: Do and Don't lists): Commands in the palette should have clear names, be grouped under a shared category, carry keyboard shortcuts where sensible, avoid emoji in names and not override existing shortcuts.
+- Method: Official design guidance.
+- Limitations / opposing findings: Written for VS Code extension authors; no evidence base is cited on the page.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Category prefixes and plain names make the palette scannable and shortcuts stable.
+- Alternatives: Free-form command names (rejected: hard to scan).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette completeness test
+- Decision: MG-583 R4-D15: category prefix, plain names, no shortcut override.
+- Informs: MG-583, MG-598
+
+**S996** Microsoft (Visual Studio Code) (2026). *Walkthroughs (VS Code extension UX guidelines)*. Visual Studio Code extension API documentation. No DOI; <https://code.visualstudio.com/api/ux-guidelines/walkthroughs>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Walkthroughs: description; Do and Don't lists): Walkthroughs are short multi-step getting-started checklists; each step should offer an action whose label starts with a verb; too many steps or several walkthroughs are discouraged.
+- Method: Official design guidance.
+- Limitations / opposing findings: Extension-author guidance; no step limit or evidence given.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An opt-in tour of a few action steps teaches by doing without blocking first use.
+- Alternatives: Multi-page startup tutorial (rejected by S1000/S1001).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-603 tour test
+- Decision: MG-583 R4-D02: opt-in tour of a few action steps.
+- Informs: MG-583, MG-599, MG-603
+
+**S997** Microsoft (Visual Studio Code) (2026). *Views (VS Code extension UX guidelines), including Welcome views*. Visual Studio Code extension API documentation. No DOI; <https://code.visualstudio.com/api/ux-guidelines/views>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Views; View containers; The Panel; Welcome views (Do and Don't)): Views live in containers that users can move; authors should keep views few, give each an icon and short name and not duplicate functionality; welcome views appear when a view is empty, prefer links, keep buttons for primary actions, use specific link text, stay short and avoid promotion.
+- Method: Official design guidance.
+- Limitations / opposing findings: Extension-author guidance for one editor; no evidence base cited.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An empty panel that says what it is for and offers one primary action turns a blank area into a next step.
+- Alternatives: Blank panels (rejected: no pathway); full tutorial inside each panel (rejected: noise).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-599 empty-state test
+- Decision: MG-583 R4-D13, R4-D19, R4-D20: few named panels, help per panel, guided empty states.
+- Informs: MG-583, MG-584, MG-597, MG-599, MG-605
+
+**S998** Microsoft (Visual Studio Code) (2026). *User interface (Visual Studio Code documentation)*. Visual Studio Code documentation. No DOI; <https://code.visualstudio.com/docs/getstarted/userinterface>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Basic layout; Command Palette; Views): VS Code arranges the activity bar, primary and secondary side bars and a panel; the Command Palette (Ctrl+Shift+P) gives keyboard access to nearly every function and shows shortcuts; any view can be opened by name and shown, hidden or reordered.
+- Method: Official product documentation.
+- Limitations / opposing findings: Describes one code editor; layout conventions of DAWs differ.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A palette over all commands with visible shortcuts and open-by-name panels makes every function findable without menus.
+- Alternatives: Menu-only discovery (rejected by OD-R4-4).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette tests
+- Decision: MG-583 R4-D13, R4-D15, R4-D16, R4-D17: palette with shortcuts and panel entries.
+- Informs: MG-583, MG-584, MG-597, MG-598
+
+**S999** Microsoft (Visual Studio Code) (2026). *Custom layout (Visual Studio Code documentation)*. Visual Studio Code documentation. No DOI; <https://code.visualstudio.com/docs/configure/custom-layout>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Moving views and panels; Panel alignment; Maximize panel size; Resetting the layout (Reset View Locations)): Views and panels can be moved by drag or by keyboard commands, the panel can be maximised, and a single command resets every view to its default location.
+- Method: Official product documentation.
+- Limitations / opposing findings: One editor's layout model; MidiGenesis anchors panels instead of free docking.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Anchored areas plus a reset command keep panels findable even after changes.
+- Alternatives: Free floating docks without reset (rejected: panels get lost).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-596 reset-layout test
+- Decision: MG-583 R4-D12, R4-D14: anchored panel areas and Reset layout.
+- Informs: MG-583, MG-584, MG-596, MG-597
+
+**S1000** Page Laubheimer (Nielsen Norman Group) (2023). *Onboarding Tutorials vs. Contextual Help*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/onboarding-tutorials/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Tutorials: Disruptive, Often Skipped, and Easily Forgotten; Why Tutorials Don't Work; What Works: Pull Revelations; Guidelines): Push tutorials interrupt people who want to start (the paradox of the active user), are often skipped and forgotten and do not reliably improve performance; pull revelations shown when the person reaches a feature work better, should be easy to dismiss and recall, and walkthroughs suit genuinely novel interactions.
+- Method: Practitioner research article (NN/g).
+- Limitations / opposing findings: Practitioner research, mostly mobile and web apps; not peer-reviewed; populations not MidiGenesis users.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Contextual, dismissible help at first use teaches more than a startup tutorial for an AI MIDI studio.
+- Alternatives: Mandatory first-run tutorial (rejected).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-603 and MG-599 tests
+- Decision: MG-583 R4-D02, R4-D19: pull-style help, opt-in tour.
+- Informs: MG-583, MG-599, MG-603, MG-605
+
+**S1001** Alita Kendrick (Nielsen Norman Group) (2020). *Mobile-App Onboarding: An Analysis of Components and Techniques*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/mobile-app-onboarding/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Skip Onboarding Whenever Possible; When Does a Mobile App Need Onboarding?; Onboarding components (feature promotion, customization, instructions)): Onboarding should be skipped when the interface can stand alone because it adds interaction cost and the authors' research found tutorials did not improve task performance; when needed it should be short, focused on unfamiliar parts and skippable; content customization can come early, appearance choices later.
+- Method: Practitioner research article (NN/g).
+- Limitations / opposing findings: Mobile apps; practitioner research, not peer-reviewed.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A start screen with two clear choices and no setup wizard serves first-time and returning users.
+- Alternatives: Setup wizard at first launch (rejected).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-606 zero-setup journey
+- Decision: MG-583 R4-D01: no blocking setup.
+- Informs: MG-583, MG-586, MG-606
+
+**S1002** Google People + AI Research (PAIR) (2021). *Errors + Graceful Failure (People + AI Guidebook)*. People + AI Guidebook. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Define errors and failure; Identify error sources; Provide paths forward): AI systems fail in user, system and context errors and failstates; every failure should offer a path forward, return control to the person with the context needed, and be communicated honestly and humbly.
+- Method: Industry design guidance (Google PAIR).
+- Limitations / opposing findings: Guidance, not empirical results; written for consumer AI products; the publication year is that of the guidebook's current edition as shown on the site and may differ per chapter.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Naming the cause and offering the offline alternative in every AI failure keeps the person working and trusting the tool.
+- Alternatives: Generic error dialogs (rejected); silent fallback (rejected by project rules).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-590 fault-injection matrix
+- Decision: MG-583 R4-D21, R4-D22, R4-D23: announced fallback and actionable error classes.
+- Informs: MG-583, MG-586, MG-590, MG-592, MG-595
+
+**S1003** Apple (2026). *Onboarding (Apple Human Interface Guidelines)*. Apple Human Interface Guidelines. No DOI; <https://developer.apple.com/design/human-interface-guidelines/onboarding>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Best practices; Additional requests (postpone nonessential setup; request permissions at the right time)): Onboarding should teach by doing, prefer short contextual tips to one long walkthrough, keep required onboarding brief, make tutorials optional and not repeat a skipped one, postpone nonessential setup behind sensible defaults, and request permissions when the feature that needs them is first used unless the app cannot work without them.
+- Method: Official design guidance (read through the page's documentation JSON at developer.apple.com because the HTML page renders with JavaScript).
+- Limitations / opposing findings: Apple platform guidance; sign-in is not covered on the page; no evidence base cited.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Asking for AI consent and a key at first AI use, with offline defaults, removes setup from first launch.
+- Alternatives: Ask for consent and key at first launch (rejected: MidiGenesis works offline).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-585 probe and MG-606 journey
+- Decision: MG-583 R4-D01, R4-D02, R4-D03: deferred setup, optional tour, consent at first AI use.
+- Informs: MG-583, MG-585, MG-586, MG-599, MG-603, MG-606
+
+**S1004** Microsoft (2026). *Tab View (Windows apps design guidance)*. Microsoft Learn (Windows apps). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/tab-view>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Is this the right control? (static vs document tabs); Recommendations: Tab selection, Keyboard navigation; Keyboard guidance for developers): Static tabs have a fixed set and order; there should always be an active tab; Ctrl+Tab and Ctrl+Shift+Tab cycle tabs, Ctrl+1..8 select by position and Ctrl+9 the last; arrow keys move focus within the tab strip and Tab leaves it.
+- Method: Official design guidance.
+- Limitations / opposing findings: WinUI guidance; MidiGenesis uses Qt Widgets, so behaviour must be implemented and tested there; shortcut collisions with existing commands must be checked.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Two static, non-closable top-level tabs with Ctrl+1/Ctrl+2 give one-step switching that matches Windows conventions.
+- Alternatives: Document-style closable tabs (rejected: panels could be lost).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-596 tab test; MG-608 accessibility gate
+- Decision: MG-583 R4-D11, R4-D27: static Studio and Panels tabs with Windows keyboard behaviour.
+- Informs: MG-583, MG-596, MG-597, MG-608
+
+**S1005** Microsoft (2025). *Teaching tips (Windows apps design guidance)*. Microsoft Learn (Windows apps). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/teaching-tip>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Is this the right control?; Recommendations): Teaching tips are transient, contextual and for non-critical information; they should not report errors or important status, should be shown rarely and staggered across sessions, and be succinct because people read only a few words before deciding to interact.
+- Method: Official design guidance.
+- Limitations / opposing findings: The page cites research for the reading claim without a reference; WinUI-specific control.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Rare, short first-use tips help without nagging and keep errors in proper status areas.
+- Alternatives: Modal tips (rejected: interrupt).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-599 help tests
+- Decision: MG-583 R4-D02, R4-D19: rare, short, dismissible tips; never for errors.
+- Informs: MG-583, MG-599, MG-603, MG-605
+
+**S1006** Bitwig GmbH (2026). *Bitwig Studio User Guide: The Window Body*. Bitwig Studio User Guide. No DOI; <https://www.bitwig.com/userguide/latest/the_window_body/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Central panel; secondary panel area; access panel area; Inspector panel): The window body has a central panel that cannot be hidden, a secondary panel area below it, access panels on the right for content beyond the project (browser, project, monitoring, mappings) and an inspector on the left; empty areas give their space to the central panels.
+- Method: Official product documentation.
+- Limitations / opposing findings: One DAW's layout; display profiles alter placement; no usability evidence.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Fixed panel areas around a central workspace make every panel's location predictable.
+- Alternatives: Free floating windows (rejected: discoverability).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-597 Panels tab test
+- Decision: MG-583 R4-D12, R4-D13: anchored panel areas.
+- Informs: MG-583, MG-584, MG-597
+
+**S1007** Bitwig GmbH (2026). *Bitwig Studio User Guide: The Window Footer*. Bitwig Studio User Guide. No DOI; <https://www.bitwig.com/userguide/latest/the_window_footer/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Panel icons; View words): Footer icons toggle panels and several have single-key shortcuts (for example Inspector, Detail Editor, Mixer, Browser); only one panel per icon cluster shows at a time, and the cluster's position determines where the panel appears.
+- Method: Official product documentation.
+- Limitations / opposing findings: One DAW; view switching is not described on the page.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: One visible toggle and shortcut per anchored panel gives one-step switching.
+- Alternatives: Panels only in menus (rejected by OD-R4-4).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-597 Panels tab test
+- Decision: MG-583 R4-D12: one toggle per panel, one panel per area cluster.
+- Informs: MG-583, MG-584, MG-597
+
+**S1008** Tovi Grossman, George Fitzmaurice, Ramtin Attar (2009). *A Survey of Software Learnability: Metrics, Methodologies and Guidelines*. Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI 2009). DOI 10.1145/1518701.1518803; <https://research.autodesk.com/publications/a-survey-of-software-learnability-metrics-methodologies-and-guidelines>. Accessed 2026-12-01; verification: abstract (Read-only fetches on 2026-12-01 (MG-583 research): institution page abstract and Semantic Scholar record)
+
+- Claim (Abstract (authors' institution publication page); bibliographic record via the Semantic Scholar metadata service): Learnability lacks agreed definitions and metrics; the authors survey them, propose a question-suggestion protocol that found significantly more learnability problems than think-aloud in their study, derive a classification of learnability issues and show how it can guide design.
+- Method: Peer-reviewed conference paper; abstract read (full text not read; the ACM page refused automated fetches).
+- Limitations / opposing findings: Abstract level only; the study population and software are not described in the abstract; the issue categories were not read.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Treating learnability as distinct from first use justifies investing in findability (palette, panel entries) and paths to faster methods (visible shortcuts).
+- Alternatives: Rely on first-run tutorials only (rejected: S1000/S1001).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette tests; MG-607 owner review
+- Decision: MG-583 R4-D16, R4-D17, R4-D18, R4-D26: findability and shortcut visibility; learnability not claimed from automation.
+- Informs: MG-583, MG-584, MG-597, MG-598, MG-602, MG-607
+
+**S1009** Google People + AI Research (PAIR) (2021). *Mental Models (People + AI Guidebook)*. People + AI Guidebook. No DOI; <https://pair.withgoogle.com/chapter/mental-models/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-583 research))
+
+- Claim (Onboarding guidance: set expectations for adaptation; explain the benefit, not the technology; onboard in stages; be upfront about limits; plan for co-learning): AI onboarding should start from how people already work, explain benefits rather than technology, introduce features in stages when relevant, state limits early without overstating capability, and keep a non-AI path when the AI fails.
+- Method: Industry design guidance (Google PAIR).
+- Limitations / opposing findings: Guidance, not empirical results; consumer-product focus; edition year as shown on the site.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: An AI offer that states plainly what the AI does and keeps an equal offline path sets accurate expectations.
+- Alternatives: AI-only start (rejected by OD-R4-1's offline fallback).
+- Test: scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-586 start-screen review; MG-592 journeys
+- Decision: MG-583 R4-D03, R4-D04, R4-D18, R4-D21: consent with benefits and limits, staged disclosure, equal offline path.
+- Informs: MG-583, MG-584, MG-585, MG-586, MG-592, MG-602, MG-604
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6667,6 +6909,33 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-566 | S924 (reused: S435, S438) |
 | MG-567 | S925 (reused: S081) |
 
+### Round 4 features (sources added so far)
+
+| Feature | Sources or rationale |
+|---|---|
+| MG-583 | S990, S991, S992, S993, S994, S995, S996, S997, S998, S999, S1000, S1001, S1002, S1003, S1004, S1005, S1006, S1007, S1008, S1009 |
+| MG-584 | S997, S998, S999, S1006, S1007, S1008, S1009 |
+| MG-585 | S1003, S1009 |
+| MG-586 | S1001, S1002, S1003, S1009 |
+| MG-587 | S990 |
+| MG-588 | S990, S991, S992, S993 |
+| MG-589 | S994 |
+| MG-590 | S990, S991, S992, S1002 |
+| MG-591 | S990 |
+| MG-592 | S1002, S1009 |
+| MG-595 | S1002 |
+| MG-596 | S999, S1004 |
+| MG-597 | S997, S998, S999, S1004, S1006, S1007, S1008 |
+| MG-598 | S995, S998, S1008 |
+| MG-599 | S996, S997, S1000, S1003, S1005 |
+| MG-602 | S1008, S1009 |
+| MG-603 | S996, S1000, S1003, S1005 |
+| MG-604 | S1009 |
+| MG-605 | S997, S1000, S1005 |
+| MG-606 | S1001, S1003 |
+| MG-607 | S1008 |
+| MG-608 | S1004 |
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |
@@ -6690,6 +6959,9 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
 | Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
 | Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
+| Scarr, Cockburn, Gutwin and Quinn, Dips and ceilings (CHI 2011) | Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on. |
+| Kelleher and Pausch, Stencils-based tutorials (CHI 2005) | Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on. |
+| Logic Pro User Guide: Main window interface (Apple) | Automated retrieval (2026-12-01, MG-583) returned only the guide's navigation, not the article body; not relied on. |
 
 **S815** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
 
