@@ -15,7 +15,7 @@ import research_review_check as rrc  # noqa: E402
 
 SOURCES = json.loads((ROOT / "docs/research/sources.json").read_text(encoding="utf-8"))
 REVIEW = (ROOT / "docs/round3/research/research-review.md").read_text(encoding="utf-8")
-PLAN = (ROOT / "autocreator.md").read_text(encoding="utf-8")
+PLAN = (ROOT / "docs" / "archive" / "autocreator-round3.md").read_text(encoding="utf-8")
 
 
 def r3(data):

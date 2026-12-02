@@ -1,0 +1,7 @@
+MG-582 preflight (2026-12-01)
+HEAD: 04ae2f5c70f6558185d76107b3bf067eefb6828f (main, Round 4 plan commit)
+Ledger (read only): 581 records MG-001..MG-581; states pass 579, blocked 2 (MG-010, MG-135); blocks round2, round3; no round4.
+autocreator.md: Round 3 plan, 5206 lines (archived byte-identical by this feature).
+docs/round4/round4-plan.md: 29 entries MG-582..MG-610, hyphen headings.
+Binding: python -I scripts/speckit_feature.py MG-582 -> "MG-582 is not in the ledger yet; binding from its plan entry (specs/582-mg-582-round-4-tooling-bootstrap)"; bound.
+Checklists: requirements.md 16 and bootstrap-audit.md 31 items left unchecked for the lead (lead rule).

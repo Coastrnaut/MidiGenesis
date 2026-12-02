@@ -1,0 +1,10 @@
+﻿EXIT docs/guides/workspace-format.md:172 exit 3221225781, documented 0: midigenesis_ws create song.mgworkspace --title "Format demo"
+DRIFT docs/guides/workspace-format.md:173 documented output not found (in order): created workspace wsp_...
+EXIT docs/guides/workspace-format.md:199 exit 3221225781, documented 0: midigenesis_ws import samples/morning_canon.mid --into canon
+DRIFT docs/guides/workspace-format.md:200 documented output not found (in order): imported midi morning_canon.mid as version #2 of workspace wsp_...
+COUNT docs/guides/api-mcp-setup.md:50 mcp-tools: documented 69, product reports 70
+COUNT README.md:29 mcp-tools: documented 69, product reports 70
+SAMPLE docs/samples/samples.json:1 ambient_piano_sketch: regenerated sha256 30cc12f9f933 != manifest c0500d173edd
+SAMPLE docs/samples/samples.json:1 folk_waltz_sketch: regenerated sha256 e9e6fdad7ae3 != manifest ff26796f7008
+SAMPLE docs/samples/samples.json:1 cool_jazz_sketch: regenerated sha256 f2e891d3ddba != manifest c5c954115841
+docs check: 22 blocks/46 commands verified, 13 count markers, 3 generated pages, 4 samples, 1544 links; 9 defects
