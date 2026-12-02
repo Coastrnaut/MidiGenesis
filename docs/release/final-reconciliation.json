@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "53931ba91615a9e739aaf840ffb7727a1c8bd6a6",
+  "revision": "b804a949ad4c0bae1ec6f1a70538dbf6c2ef3d38",
   "result": "incomplete",
   "plan_count": 611,
   "ledger_count": 611,
@@ -9,12 +9,12 @@
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 25
+    "round4": 27
   },
   "states": {
     "blocked": 2,
-    "pass": 604,
-    "pending": 5
+    "pass": 606,
+    "pending": 3
   },
   "not_passed": [
     {
@@ -30,20 +30,8 @@
       "spec_dir": null
     },
     {
-      "id": "MG-606",
-      "name": "Round 4 scripted journeys",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-607",
       "name": "Real provider connect check",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-608",
-      "name": "Round 4 accessibility gate",
       "state": "pending",
       "spec_dir": false
     },
@@ -61,8 +49,8 @@
     }
   ],
   "evidence": {
-    "passed": 604,
-    "checks_verified": 4291,
+    "passed": 606,
+    "checks_verified": 4305,
     "logs_verified": 384,
     "real_passes": 14,
     "round1_outside_history": 130,
@@ -481,17 +469,15 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
   },
   "history": {
-    "revision": "53931ba91615a9e739aaf840ffb7727a1c8bd6a6",
-    "commits": 955,
+    "revision": "b804a949ad4c0bae1ec6f1a70538dbf6c2ef3d38",
+    "commits": 967,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-606 (Round 4 scripted journeys); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-608 (Round 4 accessibility gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-609 (Native screenshot re-capture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
@@ -566,10 +552,10 @@
       "ids": "MG-582..MG-611",
       "plan": "autocreator.md",
       "states": {
-        "pass": 25,
-        "pending": 5
+        "pass": 27,
+        "pending": 3
       },
-      "passed": 25,
+      "passed": 27,
       "source_revisions": 3
     }
   ],
