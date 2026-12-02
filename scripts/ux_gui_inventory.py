@@ -60,9 +60,14 @@ KNOWN_DYNAMIC = {
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
     ("template_panel.cpp", 'w->setObjectName(qs("promptTemplateParam_" + p.id));'),  # MG-449 template parameter editors
+    ("review_hub.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"),  # MG-600 families
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
-DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp", "promptTemplateParam_*": "template_panel.cpp"}
+DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp", "promptTemplateParam_*": "template_panel.cpp",
+                    # MG-600 Review hub: one name per section, view and action of the Qt-free review table
+                    "reviewPage_*": "review_hub.cpp", "reviewActions_*": "review_hub.cpp", "reviewAction_*": "review_hub.cpp",
+                    "reviewViews_*": "review_hub.cpp", "reviewView_*": "review_hub.cpp", "reviewPlaceholder_*": "review_hub.cpp",
+                    "reviewShowHere_*": "review_hub.cpp"}
 
 LIT = re.compile(r'^\s*(?:QStringLiteral\()?"([A-Za-z_][A-Za-z0-9_]*)"\)?\s*$')
 SET_LIT = re.compile(r'setObjectName\(\s*(?:QStringLiteral\(\s*)?"([A-Za-z_][A-Za-z0-9_]*)"')
