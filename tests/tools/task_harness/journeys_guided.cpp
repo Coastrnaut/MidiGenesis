@@ -41,10 +41,13 @@ void checkMain(Harness& h, const QString& before, int versionsBefore, bool expec
     const bool ok = expectNew ? (after != before && versions == versionsBefore + 1) : (after == before && versions == versionsBefore);
     g_guided.mainOk = g_guided.mainOk && ok;
     QString view;
-    if (expectNew)  // observation only: does the studio's own song view follow an approval made in the Approvals tab?
-        if (auto snap = svc->snapshot("main"); snap.ok())
-            view = songJson(h.doc()->comp()) == songJson(snap.value().envelope.score) ? QStringLiteral(" (studio song view shows it)")
-                                                                                     : QStringLiteral(" (studio song view still shows the earlier song)");
+    if (expectNew)  // finding F6 fixed: the studio's own song view and revision follow an approval made in the Approvals tab
+        if (auto snap = svc->snapshot("main"); snap.ok()) {
+            const bool follows = songJson(h.doc()->comp()) == songJson(snap.value().envelope.score) &&
+                                 h.doc()->committedRevisionToken() == QString::fromStdString(snap.value().token.str());
+            view = follows ? QStringLiteral(" (studio song view and revision show it)") : QStringLiteral(" (studio song view still shows the earlier song)");
+            h.oracle(QStringLiteral("studio shows the approved version after %1").arg(what), follows);
+        }
     g_guided.heads << QStringLiteral("%1: %2 version(s)%3").arg(what).arg(versions).arg(view);
     h.oracle(QStringLiteral("main %1 after %2").arg(expectNew ? QStringLiteral("advanced once") : QStringLiteral("unchanged"), what), ok,
              QStringLiteral("%1 -> %2 versions").arg(versionsBefore).arg(versions));
@@ -175,10 +178,12 @@ void guidedRun(Harness& h) {
     h.step("approve_stale_candidate_3", "click", true);
     const int waiting = panel->itemCount();
     h.click(panel->findChild<QPushButton*>(QStringLiteral("approvalInboxApprove")));
-    if (stale && panel->itemCount() == waiting)
-        h.refusedExpected(QStringLiteral("refused: the candidate is listed as STALE (base changed); the studio's reason is not shown (status now: %1)")
-                              .arg(panel->statusText()));
-    else h.error(QStringLiteral("stale candidate: stale %1, items %2 -> %3").arg(stale).arg(waiting).arg(panel->itemCount()));
+    // Findings F4 (fixed) and F5 (expected): the refusal states its reason, and the reason stays after the list refresh.
+    const bool reasonShown = panel->statusText().startsWith(QStringLiteral("Not done:")) && !panel->lastRefusal().isEmpty();
+    if (stale && panel->itemCount() == waiting && reasonShown)
+        h.refusedExpected(QStringLiteral("refused: the candidate is listed as STALE (base changed); the studio says: %1").arg(panel->statusText()));
+    else h.error(QStringLiteral("stale candidate: stale %1, items %2 -> %3, status: %4").arg(stale).arg(waiting).arg(panel->itemCount()).arg(panel->statusText()));
+    h.oracle(QStringLiteral("refusal reason visible after the list refresh"), reasonShown, panel->statusText());
     checkMain(h, head, versions, false, QStringLiteral("the refused stale approval"));
     h.step("reject_candidate_3", "click", true);
     decide(h, panel, false, QStringLiteral("candidate 3"));

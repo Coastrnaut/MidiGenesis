@@ -1,4 +1,4 @@
-journey first_song run 0: completed
+﻿journey first_song run 0: completed
 journey first_song run 1: completed
 journey first_song run 2: completed
 journey edit run 0: completed
@@ -7,9 +7,9 @@ journey edit run 2: completed
 journey arrangement run 0: completed
 journey arrangement run 1: completed
 journey arrangement run 2: completed
-journey compare run 0: completed_with_gaps
-journey compare run 1: completed_with_gaps
-journey compare run 2: completed_with_gaps
+journey compare run 0: completed
+journey compare run 1: completed
+journey compare run 2: completed
 journey restore run 0: completed
 journey restore run 1: completed
 journey restore run 2: completed
@@ -18,4 +18,3 @@ journey resume run 1: completed
 journey resume run 2: completed
 task_success_harness: OK journeys=6 runs=3 stable=yes (scripted automation of the UI; not a usability result)
 harness exit 0
-task_success_check: OK journeys=6 runs=3

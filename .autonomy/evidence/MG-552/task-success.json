@@ -2,7 +2,7 @@
     "build_config": "Release",
     "counts_only": false,
     "host": {
-        "busy_fraction_before": 0.9636488340192044,
+        "busy_fraction_before": 0.7793269230769231,
         "cpu": "Intel(R) Core(TM) i9-14900K",
         "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
         "logical_cpus": 32
@@ -16,7 +16,9 @@
             "id": "first_song",
             "runs": [
                 {
-                    "elapsed_ms": 724.5786,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 631.8666,
                     "errors": [
                     ],
                     "index": 0,
@@ -108,7 +110,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 1087.8583,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 630.2709,
                     "errors": [
                     ],
                     "index": 1,
@@ -200,7 +204,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 633.5203,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 625.512,
                     "errors": [
                     ],
                     "index": 2,
@@ -312,9 +318,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 1087.8583,
-                    "median": 724.5786,
-                    "min": 633.5203
+                    "max": 631.8666,
+                    "median": 630.2709,
+                    "min": 625.512
                 }
             },
             "title": "First song"
@@ -327,7 +333,9 @@
             "id": "edit",
             "runs": [
                 {
-                    "elapsed_ms": 675.195,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 624.385,
                     "errors": [
                     ],
                     "index": 0,
@@ -433,7 +441,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 586.98,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 622.6315,
                     "errors": [
                     ],
                     "index": 1,
@@ -539,7 +549,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 1013.2252,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 702.0671,
                     "errors": [
                     ],
                     "index": 2,
@@ -665,9 +677,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 1013.2252,
-                    "median": 675.195,
-                    "min": 586.98
+                    "max": 702.0671,
+                    "median": 624.385,
+                    "min": 622.6315
                 }
             },
             "title": "Edit a note"
@@ -680,7 +692,9 @@
             "id": "arrangement",
             "runs": [
                 {
-                    "elapsed_ms": 643.0827,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 652.1056,
                     "errors": [
                     ],
                     "index": 0,
@@ -795,7 +809,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 625.6233,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 684.7593,
                     "errors": [
                     ],
                     "index": 1,
@@ -910,7 +926,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 655.0958,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 661.4118,
                     "errors": [
                     ],
                     "index": 2,
@@ -1045,9 +1063,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 655.0958,
-                    "median": 643.0827,
-                    "min": 625.6233
+                    "max": 684.7593,
+                    "median": 661.4118,
+                    "min": 652.1056
                 }
             },
             "title": "Arrange a section"
@@ -1055,22 +1073,29 @@
         {
             "feature": "MG-552",
             "gaps": [
-                {
-                    "missing": "candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not placed in the Studio 2.0 shell yet",
-                    "owner": "MG-511",
-                    "step": "candidate_comparison_panels"
-                }
             ],
             "goal": "Generate offline alternatives, compare one with the song and accept it",
             "id": "compare",
             "runs": [
                 {
-                    "elapsed_ms": 133.5125,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 319.1148,
                     "errors": [
                     ],
                     "index": 0,
                     "oracles": [
                         {
+                            "detail": "base version -> candidate 307d41bc8a18: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
                             "detail": "1187 characters",
                             "name": "comparison named differences",
                             "ok": true
@@ -1086,7 +1111,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "compare and approve: 2 -> 3 versions (expected +1)",
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
                             "name": "versions",
                             "ok": true
                         },
@@ -1101,7 +1126,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -1175,22 +1200,6 @@
                         },
                         {
                             "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "candidate_comparison_panels",
-                            "method": "gap",
-                            "missing": "candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not placed in the Studio 2.0 shell yet",
-                            "outcome": "gap",
-                            "owner": "MG-511",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
                                 "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
@@ -1202,25 +1211,121 @@
                             "method": "click",
                             "outcome": "ok",
                             "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 307d41bc8a1803e4 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 7,
+                        "clicks": 14,
                         "dialogs": 0,
                         "key_chords": 0,
                         "keystrokes": 0,
-                        "primary": 5,
-                        "steps": 7,
+                        "primary": 11,
+                        "steps": 12,
                         "typed_chars": 0
                     }
                 },
                 {
-                    "elapsed_ms": 128.9517,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 335.8818,
                     "errors": [
                     ],
                     "index": 1,
                     "oracles": [
                         {
+                            "detail": "base version -> candidate 18bb7332619f: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
                             "detail": "1187 characters",
                             "name": "comparison named differences",
                             "ok": true
@@ -1236,7 +1341,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "compare and approve: 2 -> 3 versions (expected +1)",
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
                             "name": "versions",
                             "ok": true
                         },
@@ -1251,7 +1356,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -1325,22 +1430,6 @@
                         },
                         {
                             "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "candidate_comparison_panels",
-                            "method": "gap",
-                            "missing": "candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not placed in the Studio 2.0 shell yet",
-                            "outcome": "gap",
-                            "owner": "MG-511",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
                                 "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
@@ -1352,25 +1441,121 @@
                             "method": "click",
                             "outcome": "ok",
                             "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 18bb7332619fec12 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 7,
+                        "clicks": 14,
                         "dialogs": 0,
                         "key_chords": 0,
                         "keystrokes": 0,
-                        "primary": 5,
-                        "steps": 7,
+                        "primary": 11,
+                        "steps": 12,
                         "typed_chars": 0
                     }
                 },
                 {
-                    "elapsed_ms": 129.0398,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 377.3849,
                     "errors": [
                     ],
                     "index": 2,
                     "oracles": [
                         {
+                            "detail": "base version -> candidate 59d09a3367fd: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
                             "detail": "1187 characters",
                             "name": "comparison named differences",
                             "ok": true
@@ -1386,7 +1571,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "compare and approve: 2 -> 3 versions (expected +1)",
+                            "detail": "compare and approve: 3 -> 4 versions (expected +1)",
                             "name": "versions",
                             "ok": true
                         },
@@ -1401,7 +1586,7 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
@@ -1475,22 +1660,6 @@
                         },
                         {
                             "counts": {
-                                "clicks": 0,
-                                "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "candidate_comparison_panels",
-                            "method": "gap",
-                            "missing": "candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) are not placed in the Studio 2.0 shell yet",
-                            "outcome": "gap",
-                            "owner": "MG-511",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
                                 "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
@@ -1502,42 +1671,126 @@
                             "method": "click",
                             "outcome": "ok",
                             "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 59d09a3367fdea10 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 7,
+                        "clicks": 14,
                         "dialogs": 0,
                         "key_chords": 0,
                         "keystrokes": 0,
-                        "primary": 5,
-                        "steps": 7,
+                        "primary": 11,
+                        "steps": 12,
                         "typed_chars": 0
                     }
                 }
             ],
             "stats": {
-                "attempted_steps": 18,
+                "attempted_steps": 36,
                 "completed": 3,
                 "completion_rate": 1,
                 "counts_stable": true,
                 "error_steps": 0,
-                "gap_steps": 3,
+                "gap_steps": 0,
                 "interactions": {
-                    "clicks": 7,
+                    "clicks": 14,
                     "dialogs": 0,
                     "key_chords": 0,
                     "keystrokes": 0,
-                    "primary": 5,
-                    "steps": 7,
+                    "primary": 11,
+                    "steps": 12,
                     "typed_chars": 0
                 },
                 "refused_expected": 0,
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 133.5125,
-                    "median": 129.0398,
-                    "min": 128.9517
+                    "max": 377.3849,
+                    "median": 335.8818,
+                    "min": 319.1148
                 }
             },
             "title": "Compare alternatives"
@@ -1550,7 +1803,9 @@
             "id": "restore",
             "runs": [
                 {
-                    "elapsed_ms": 208.2652,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 171.7475,
                     "errors": [
                     ],
                     "index": 0,
@@ -1656,7 +1911,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 150.2406,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 140.5045,
                     "errors": [
                     ],
                     "index": 1,
@@ -1762,7 +2019,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 154.8369,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 120.6553,
                     "errors": [
                     ],
                     "index": 2,
@@ -1888,9 +2147,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 208.2652,
-                    "median": 154.8369,
-                    "min": 150.2406
+                    "max": 171.7475,
+                    "median": 140.5045,
+                    "min": 120.6553
                 }
             },
             "title": "Restore a version"
@@ -1903,7 +2162,9 @@
             "id": "resume",
             "runs": [
                 {
-                    "elapsed_ms": 433.1812,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 365.7744,
                     "errors": [
                     ],
                     "index": 0,
@@ -1971,7 +2232,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 239.681,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 311.8669,
                     "errors": [
                     ],
                     "index": 1,
@@ -2039,7 +2302,9 @@
                     }
                 },
                 {
-                    "elapsed_ms": 252.3239,
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 358.0243,
                     "errors": [
                     ],
                     "index": 2,
@@ -2127,9 +2392,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 433.1812,
-                    "median": 252.3239,
-                    "min": 239.681
+                    "max": 365.7744,
+                    "median": 358.0243,
+                    "min": 311.8669
                 }
             },
             "title": "Resume later"
@@ -2142,5 +2407,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "04673b17+working-tree"
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
 }

@@ -1,9 +1,10 @@
 // MG-557 autonomous journey: the person sets an autonomous run with a finite request limit in the AI composer's Run
 // policy tab and starts it in the Run controls tab; the agent works on the session draft until the limit stops it; the
-// person cancels the run and finally promotes the draft into main with Edit > Merge from branch. The agent side is a
+// person promotes the draft into main with the session's own Promote draft... control (Run controls tab, MG-369
+// follow-up; confirmation) and then cancels the rest of the run. The agent side is a
 // scripted MOCK (session, candidate, autonomy and request-journal services of the product; no provider, nothing is
 // sent: a "request" is only the journal intent the dispatcher would write before sending). Oracles: main is never
-// overwritten (it changes only by the person's merge, whose parent is the previous main head) and no request is admitted
+// overwritten (it changes only by the person's promotion, whose parent is the previous main head) and no request is admitted
 // beyond the person's limit or after the cancellation. Scripted automation of the real studio; not a usability result.
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -173,6 +174,55 @@ void autoRun(Harness& h) {
     checkMainUntouched(h, QStringLiteral("the MOCK agent's run"));
     const std::int64_t afterRun = journalRequests(h);
 
+    // The person's promotion with the session's own control (Run controls > Promote draft..., MG-369 follow-up).
+    const QString mainBefore = autoHead(h, "main");
+    QString revBefore;
+    if (auto hist = h.doc()->workspaceService()->history("main", 1); hist.ok() && !hist.value().empty())
+        revBefore = QString::fromStdString(hist.value().front().record.id.str());
+    h.step("promote_draft", "click", true);
+    h.expectDialog([&h](QWidget* d) {
+        h.step("confirm_promote", "dialog", true);
+        auto* mb = qobject_cast<QMessageBox*>(d);
+        auto* yes = mb ? qobject_cast<QPushButton*>(mb->button(QMessageBox::Yes)) : nullptr;
+        if (yes) h.click(yes);
+        else h.error(QStringLiteral("promotion confirmation without Yes"));
+    });
+    h.click(controls->findChild<QPushButton*>(QStringLiteral("sessionPromote")));
+    h.ok(controls->statusText());
+    (void)h.waitCommitted(5000);
+    bool promoted = false;
+    QString promotionEvidence;
+    {
+        auto& song = *h.doc()->workspaceService();
+        auto snapMain = song.snapshot("main");
+        auto snapDraft = song.snapshot(kAutoDraft);
+        if (snapMain.ok() && snapDraft.ok()) {
+            auto hist = song.history("main", 2);
+            const bool parentOk = hist.ok() && hist.value().size() == 2 && QString::fromStdString(hist.value()[1].record.id.str()) == revBefore;
+            const bool content = songJson(snapMain.value().envelope.score) == songJson(snapDraft.value().envelope.score);
+            bool decision = false;
+            if (auto rd = song.store().read(); rd.ok())
+                if (auto ds = orch::sessionDecisions(*rd.value(), g_auto.session); ds.ok())
+                    for (const auto& x : ds.value())
+                        if (x.subject == orch::DecisionSubject::Promotion && x.actor == "user") decision = true;
+            const bool shown = songJson(h.doc()->comp()) == songJson(snapMain.value().envelope.score);
+            promoted = autoHead(h, "main") != mainBefore && parentOk && content && decision && autoVersions(h, "main") == g_auto.mainVersions + 1;
+            promotionEvidence = QStringLiteral("main +%1 version by the person's promotion; previous main head is its parent: %2; main equals "
+                                               "the draft: %3; promotion decision on the session: %4; studio shows it: %5")
+                                    .arg(autoVersions(h, "main") - g_auto.mainVersions)
+                                    .arg(parentOk ? QStringLiteral("yes") : QStringLiteral("no"))
+                                    .arg(content ? QStringLiteral("yes") : QStringLiteral("no"))
+                                    .arg(decision ? QStringLiteral("yes") : QStringLiteral("no"))
+                                    .arg(shown ? QStringLiteral("yes") : QStringLiteral("no"));
+            h.oracle(QStringLiteral("studio shows the promoted song"), shown);
+        }
+    }
+    h.oracle(QStringLiteral("the person's promotion is the only change to main"), promoted, promotionEvidence);
+    g_auto.checks << QStringLiteral("promotion: main +1 by the person");
+    // From here main must keep the promoted version.
+    g_auto.mainToken = autoHead(h, "main");
+    g_auto.mainVersions = autoVersions(h, "main");
+
     // Cancel the run (with the studio's confirmation).
     h.step("cancel_run", "click", true);
     h.expectDialog([&h](QWidget* d) {
@@ -198,56 +248,6 @@ void autoRun(Harness& h) {
     checkMainUntouched(h, QStringLiteral("cancelling the run"));
     const std::int64_t afterCancel = journalRequests(h);
 
-    // Final promotion by the person: merge the draft into main.
-    h.gap("session_promote_control",
-          QStringLiteral("the autonomous session's own Promote (the person's promotion decision recorded on the session) has no control in "
-                         "the Studio 2.0 shell; the person merges the draft with Edit > Merge from branch instead"),
-          "MG-369");
-    const QString mainBefore = autoHead(h, "main");
-    QString revBefore;
-    if (auto hist = h.doc()->workspaceService()->history("main", 1); hist.ok() && !hist.value().empty())
-        revBefore = QString::fromStdString(hist.value().front().record.id.str());
-    h.step("merge_from_draft", "menu", true);
-    h.expectDialog([&h](QWidget* d) {
-        h.step("choose_draft", "dialog", true);
-        auto* source = d->findChild<QComboBox*>(QStringLiteral("mergeSource"));
-        const int idx = source ? source->findText(QString::fromLatin1(kAutoDraft)) : -1;
-        if (idx < 0) {
-            h.error(QStringLiteral("the draft is not offered as a merge source"));
-            if (auto* dd = qobject_cast<QDialog*>(d)) dd->reject();
-            return;
-        }
-        if (source->currentIndex() != idx) h.chooseInCombo(source, idx);
-        h.ok(QString::fromLatin1(kAutoDraft));
-        h.step("prepare_merge", "click", true);
-        h.click(d->findChild<QPushButton*>(QStringLiteral("mergePrepare")));
-        auto* commit = d->findChild<QPushButton*>(QStringLiteral("mergeCommit"));
-        if (commit && commit->isEnabled()) h.ok(d->findChild<QLabel*>(QStringLiteral("mergeStatus"))->text());
-        else {
-            h.error(QStringLiteral("merge not prepared: %1").arg(d->findChild<QLabel*>(QStringLiteral("mergeStatus"))->text()));
-            if (auto* dd = qobject_cast<QDialog*>(d)) dd->reject();
-            return;
-        }
-        h.step("commit_merge", "click", true);
-        h.click(commit);
-    });
-    h.menu("actionMergeFromBranch");
-    h.ok(QStringLiteral("Edit > Merge from branch"));
-    (void)h.waitCommitted(5000);
-    auto& song = *h.doc()->workspaceService();
-    bool promoted = false;
-    QString promotionEvidence;
-    if (auto snapMain = song.snapshot("main"), snapDraft = song.snapshot(kAutoDraft); snapMain.ok() && snapDraft.ok()) {
-        auto hist = song.history("main", 2);
-        const bool parentOk = hist.ok() && hist.value().size() == 2 && QString::fromStdString(hist.value()[1].record.id.str()) == revBefore;
-        const bool content = songJson(snapMain.value().envelope.score) == songJson(snapDraft.value().envelope.score);
-        promoted = autoHead(h, "main") != mainBefore && parentOk && content && autoVersions(h, "main") == g_auto.mainVersions + 1;
-        promotionEvidence = QStringLiteral("main +%1 version by the person's merge; previous main head is its parent: %2; main equals the draft: %3")
-                                .arg(autoVersions(h, "main") - g_auto.mainVersions)
-                                .arg(parentOk ? QStringLiteral("yes") : QStringLiteral("no"))
-                                .arg(content ? QStringLiteral("yes") : QStringLiteral("no"));
-    }
-    h.oracle(QStringLiteral("the person's promotion is the only change to main"), promoted, promotionEvidence);
 
     const bool budgetOk = before == 0 && afterRun == kLimit && afterCancel == afterRun && g_auto.admitted == kLimit && g_auto.refused == 2;
     const QString budgetEvidence = QStringLiteral("limit %1; request intents %2 after the run, %3 after the cancellation; %4")
@@ -266,7 +266,7 @@ void autoRun(Harness& h) {
 
 void registerAutonomousJourneys(std::vector<Journey>& out) {
     out.push_back({QStringLiteral("autonomous"), QStringLiteral("Autonomous draft"),
-                   QStringLiteral("Autonomous run with a request limit and cancellation (MOCK agent), then the person's promotion of the draft"),
+                   QStringLiteral("Autonomous run with a request limit (MOCK agent), the person's promotion of the draft, then cancellation"),
                    QStringLiteral("MG-557"), autoSetup, autoRun, Launch::Workspace});
 }
 

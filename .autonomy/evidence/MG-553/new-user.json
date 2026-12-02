@@ -2,7 +2,7 @@
     "build_config": "Release",
     "counts_only": false,
     "host": {
-        "busy_fraction_before": 0.9738863287250384,
+        "busy_fraction_before": 0.1872755259107235,
         "cpu": "Intel(R) Core(TM) i9-14900K",
         "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
         "logical_cpus": 32
@@ -11,36 +11,41 @@
         {
             "feature": "MG-553",
             "gaps": [
-                {
-                    "missing": "no command creates a song workspace from a first launch: the quick-start wizard (New song) is not wired into the Studio 2.0 shell, so the default launch opens an unsaved legacy song",
-                    "owner": "MG-448",
-                    "step": "create_song_workspace"
-                }
             ],
-            "goal": "First launch without a song workspace: describe, create, listen and save a song offline",
+            "goal": "First launch without a song workspace: File > New song..., then describe, create, listen and save a song offline",
             "id": "new_user",
             "runs": [
                 {
                     "acceptance": [
                         {
-                            "condition": "no_credentials",
-                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
                             "status": "met"
                         },
                         {
-                            "condition": "workspace_before_compose",
-                            "evidence": "the default first launch composes into an unsaved legacy song; no in-app command creates a song workspace (quick-start wizard not in the shell, MG-448)",
-                            "status": "gap"
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
                         }
                     ],
-                    "elapsed_ms": 860.9434,
+                    "elapsed_ms": 257.2722,
                     "errors": [
                     ],
                     "index": 0,
                     "oracles": [
                         {
-                            "detail": "4970 notes",
-                            "name": "saved file opens with the same song",
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
                             "ok": true
                         },
                         {
@@ -59,11 +64,123 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
-                                "clicks": 0,
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
                                 "keystrokes": 15,
@@ -107,92 +224,58 @@
                             "counts": {
                                 "clicks": 0,
                                 "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "create_song_workspace",
-                            "method": "gap",
-                            "missing": "no command creates a song workspace from a first launch: the quick-start wizard (New song) is not wired into the Studio 2.0 shell, so the default launch opens an unsaved legacy song",
-                            "outcome": "gap",
-                            "owner": "MG-448",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 1,
                                 "key_chords": 1,
                                 "keystrokes": 2,
                                 "typed_chars": 0
                             },
-                            "detail": "cancelled: no file written, the song is kept",
-                            "id": "save_cancel_probe",
-                            "method": "keys",
-                            "outcome": "refused_expected",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 1,
-                                "key_chords": 1,
-                                "keystrokes": 2,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
+                            "detail": "Save: every change is a version in the song workspace",
                             "id": "save",
                             "method": "keys",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 1,
-                                "keystrokes": 18,
-                                "typed_chars": 17
-                            },
-                            "detail": "saved first song.mgproj",
-                            "id": "name_file",
-                            "method": "dialog",
                             "outcome": "ok",
                             "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 4,
-                        "dialogs": 2,
-                        "key_chords": 3,
-                        "keystrokes": 37,
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
                         "primary": 5,
-                        "steps": 7,
-                        "typed_chars": 32
+                        "steps": 12,
+                        "typed_chars": 40
                     }
                 },
                 {
                     "acceptance": [
                         {
-                            "condition": "no_credentials",
-                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
                             "status": "met"
                         },
                         {
-                            "condition": "workspace_before_compose",
-                            "evidence": "the default first launch composes into an unsaved legacy song; no in-app command creates a song workspace (quick-start wizard not in the shell, MG-448)",
-                            "status": "gap"
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
                         }
                     ],
-                    "elapsed_ms": 863.7125,
+                    "elapsed_ms": 261.9872,
                     "errors": [
                     ],
                     "index": 1,
                     "oracles": [
                         {
-                            "detail": "4970 notes",
-                            "name": "saved file opens with the same song",
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
                             "ok": true
                         },
                         {
@@ -211,11 +294,123 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
-                                "clicks": 0,
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
                                 "keystrokes": 15,
@@ -259,92 +454,58 @@
                             "counts": {
                                 "clicks": 0,
                                 "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "create_song_workspace",
-                            "method": "gap",
-                            "missing": "no command creates a song workspace from a first launch: the quick-start wizard (New song) is not wired into the Studio 2.0 shell, so the default launch opens an unsaved legacy song",
-                            "outcome": "gap",
-                            "owner": "MG-448",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 1,
                                 "key_chords": 1,
                                 "keystrokes": 2,
                                 "typed_chars": 0
                             },
-                            "detail": "cancelled: no file written, the song is kept",
-                            "id": "save_cancel_probe",
-                            "method": "keys",
-                            "outcome": "refused_expected",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 1,
-                                "key_chords": 1,
-                                "keystrokes": 2,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
+                            "detail": "Save: every change is a version in the song workspace",
                             "id": "save",
                             "method": "keys",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 1,
-                                "keystrokes": 18,
-                                "typed_chars": 17
-                            },
-                            "detail": "saved first song.mgproj",
-                            "id": "name_file",
-                            "method": "dialog",
                             "outcome": "ok",
                             "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 4,
-                        "dialogs": 2,
-                        "key_chords": 3,
-                        "keystrokes": 37,
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
                         "primary": 5,
-                        "steps": 7,
-                        "typed_chars": 32
+                        "steps": 12,
+                        "typed_chars": 40
                     }
                 },
                 {
                     "acceptance": [
                         {
-                            "condition": "no_credentials",
-                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
                             "status": "met"
                         },
                         {
-                            "condition": "workspace_before_compose",
-                            "evidence": "the default first launch composes into an unsaved legacy song; no in-app command creates a song workspace (quick-start wizard not in the shell, MG-448)",
-                            "status": "gap"
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
                         }
                     ],
-                    "elapsed_ms": 760.7231,
+                    "elapsed_ms": 264.4172,
                     "errors": [
                     ],
                     "index": 2,
                     "oracles": [
                         {
-                            "detail": "4970 notes",
-                            "name": "saved file opens with the same song",
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
                             "ok": true
                         },
                         {
@@ -363,11 +524,123 @@
                             "ok": true
                         }
                     ],
-                    "outcome": "completed_with_gaps",
+                    "outcome": "completed",
                     "steps": [
                         {
                             "counts": {
-                                "clicks": 0,
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
                                 "dialogs": 0,
                                 "key_chords": 0,
                                 "keystrokes": 15,
@@ -411,95 +684,51 @@
                             "counts": {
                                 "clicks": 0,
                                 "dialogs": 0,
-                                "key_chords": 0,
-                                "keystrokes": 0,
-                                "typed_chars": 0
-                            },
-                            "detail": "not reachable in the Studio 2.0 shell on this build; not performed and not faked",
-                            "id": "create_song_workspace",
-                            "method": "gap",
-                            "missing": "no command creates a song workspace from a first launch: the quick-start wizard (New song) is not wired into the Studio 2.0 shell, so the default launch opens an unsaved legacy song",
-                            "outcome": "gap",
-                            "owner": "MG-448",
-                            "primary": false
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 1,
                                 "key_chords": 1,
                                 "keystrokes": 2,
                                 "typed_chars": 0
                             },
-                            "detail": "cancelled: no file written, the song is kept",
-                            "id": "save_cancel_probe",
-                            "method": "keys",
-                            "outcome": "refused_expected",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 0,
-                                "dialogs": 1,
-                                "key_chords": 1,
-                                "keystrokes": 2,
-                                "typed_chars": 0
-                            },
-                            "detail": "",
+                            "detail": "Save: every change is a version in the song workspace",
                             "id": "save",
                             "method": "keys",
-                            "outcome": "ok",
-                            "primary": true
-                        },
-                        {
-                            "counts": {
-                                "clicks": 1,
-                                "dialogs": 0,
-                                "key_chords": 1,
-                                "keystrokes": 18,
-                                "typed_chars": 17
-                            },
-                            "detail": "saved first song.mgproj",
-                            "id": "name_file",
-                            "method": "dialog",
                             "outcome": "ok",
                             "primary": true
                         }
                     ],
                     "totals": {
-                        "clicks": 4,
-                        "dialogs": 2,
-                        "key_chords": 3,
-                        "keystrokes": 37,
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
                         "primary": 5,
-                        "steps": 7,
-                        "typed_chars": 32
+                        "steps": 12,
+                        "typed_chars": 40
                     }
                 }
             ],
             "stats": {
-                "attempted_steps": 18,
+                "attempted_steps": 36,
                 "completed": 3,
                 "completion_rate": 1,
                 "counts_stable": true,
                 "error_steps": 0,
-                "gap_steps": 3,
+                "gap_steps": 0,
                 "interactions": {
-                    "clicks": 4,
-                    "dialogs": 2,
-                    "key_chords": 3,
-                    "keystrokes": 37,
+                    "clicks": 12,
+                    "dialogs": 1,
+                    "key_chords": 1,
+                    "keystrokes": 43,
                     "primary": 5,
-                    "steps": 7,
-                    "typed_chars": 32
+                    "steps": 12,
+                    "typed_chars": 40
                 },
-                "refused_expected": 3,
+                "refused_expected": 0,
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 863.7125,
-                    "median": 860.9434,
-                    "min": 760.7231
+                    "max": 264.4172,
+                    "median": 261.9872,
+                    "min": 257.2722
                 }
             },
             "title": "New user, default first launch"
@@ -524,7 +753,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 928.9394,
+                    "elapsed_ms": 436.115,
                     "errors": [
                     ],
                     "index": 0,
@@ -656,7 +885,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 964.4473,
+                    "elapsed_ms": 458.9495,
                     "errors": [
                     ],
                     "index": 1,
@@ -788,7 +1017,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 1031.4428,
+                    "elapsed_ms": 448.5768,
                     "errors": [
                     ],
                     "index": 2,
@@ -928,9 +1157,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 1031.4428,
-                    "median": 964.4473,
-                    "min": 928.9394
+                    "max": 458.9495,
+                    "median": 448.5768,
+                    "min": 436.115
                 }
             },
             "title": "New user, song workspace launch"
@@ -943,5 +1172,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "c8b31c5f+working-tree"
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
 }

@@ -2,7 +2,7 @@
     "build_config": "Release",
     "counts_only": false,
     "host": {
-        "busy_fraction_before": 0.11869436201780414,
+        "busy_fraction_before": 0.66650390625,
         "cpu": "Intel(R) Core(TM) i9-14900K",
         "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
         "logical_cpus": 32
@@ -19,7 +19,7 @@
                     "acceptance": [
                         {
                             "condition": "main_only_when_authorized",
-                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "status": "met"
                         },
                         {
@@ -28,7 +28,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 384.9793,
+                    "elapsed_ms": 964.6877,
                     "errors": [
                     ],
                     "index": 0,
@@ -59,8 +59,18 @@
                             "ok": true
                         },
                         {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
                             "detail": "2 -> 3 versions",
                             "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
                             "ok": true
                         },
                         {
@@ -79,7 +89,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "name": "main changed only with approvals",
                             "ok": true
                         },
@@ -309,7 +319,7 @@
                                 "keystrokes": 0,
                                 "typed_chars": 0
                             },
-                            "detail": "refused: the candidate is listed as STALE (base changed); the studio's reason is not shown (status now: 1 item(s) waiting for your decision.)",
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
                             "id": "approve_stale_candidate_3",
                             "method": "click",
                             "outcome": "refused_expected",
@@ -344,7 +354,7 @@
                     "acceptance": [
                         {
                             "condition": "main_only_when_authorized",
-                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "status": "met"
                         },
                         {
@@ -353,7 +363,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 335.5263,
+                    "elapsed_ms": 895.9675,
                     "errors": [
                     ],
                     "index": 1,
@@ -384,8 +394,18 @@
                             "ok": true
                         },
                         {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
                             "detail": "2 -> 3 versions",
                             "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
                             "ok": true
                         },
                         {
@@ -404,7 +424,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "name": "main changed only with approvals",
                             "ok": true
                         },
@@ -634,7 +654,7 @@
                                 "keystrokes": 0,
                                 "typed_chars": 0
                             },
-                            "detail": "refused: the candidate is listed as STALE (base changed); the studio's reason is not shown (status now: 1 item(s) waiting for your decision.)",
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
                             "id": "approve_stale_candidate_3",
                             "method": "click",
                             "outcome": "refused_expected",
@@ -669,7 +689,7 @@
                     "acceptance": [
                         {
                             "condition": "main_only_when_authorized",
-                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "evidence": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "status": "met"
                         },
                         {
@@ -678,7 +698,7 @@
                             "status": "met"
                         }
                     ],
-                    "elapsed_ms": 332.1169,
+                    "elapsed_ms": 1116.3412,
                     "errors": [
                     ],
                     "index": 2,
@@ -709,8 +729,18 @@
                             "ok": true
                         },
                         {
+                            "detail": "",
+                            "name": "studio shows the approved version after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
                             "detail": "2 -> 3 versions",
                             "name": "main advanced once after approving candidate 1 after reopening",
+                            "ok": true
+                        },
+                        {
+                            "detail": "Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
+                            "name": "refusal reason visible after the list refresh",
                             "ok": true
                         },
                         {
@@ -729,7 +759,7 @@
                             "ok": true
                         },
                         {
-                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view still shows the earlier song); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
+                            "detail": "plan approval: 2 version(s); MOCK agent candidates: 2 version(s); rejecting candidate 2: 2 version(s); approving candidate 1 after reopening: 3 version(s) (studio song view and revision show it); the refused stale approval: 3 version(s); rejecting candidate 3: 3 version(s)",
                             "name": "main changed only with approvals",
                             "ok": true
                         },
@@ -959,7 +989,7 @@
                                 "keystrokes": 0,
                                 "typed_chars": 0
                             },
-                            "detail": "refused: the candidate is listed as STALE (base changed); the studio's reason is not shown (status now: 1 item(s) waiting for your decision.)",
+                            "detail": "refused: the candidate is listed as STALE (base changed); the studio says: Not done: change was prepared against w1-2-cb49e2c5c9c9e6f2b8afccacdaf9a6fe1c3a441674d4513a576611d4241a4e02 but branch 'main' is at w1-6-df5be8e076cba7cc27fc52cb3243c15d2c92f26b03254ab14154dbc8c0786be1; prepare it again. 1 item(s) waiting for your decision.",
                             "id": "approve_stale_candidate_3",
                             "method": "click",
                             "outcome": "refused_expected",
@@ -1011,9 +1041,9 @@
                 "runs": 3,
                 "step_error_rate": 0,
                 "time_ms": {
-                    "max": 384.9793,
-                    "median": 335.5263,
-                    "min": 332.1169
+                    "max": 1116.3412,
+                    "median": 964.6877,
+                    "min": 895.9675
                 }
             },
             "title": "Guided session"
@@ -1026,5 +1056,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "86399ee7+working-tree"
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
 }
