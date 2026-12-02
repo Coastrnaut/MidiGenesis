@@ -1,0 +1,54 @@
+﻿{
+    "feature":  "MG-286",
+    "run_id":  "20261202T183520Z",
+    "source_revision":  "fe57f77c19556368ce01817ff12fda3e06e83a04",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-286/20261202T183520Z/configure.log",
+                      "log_sha256":  "c4cbf11b3ebc9bccd048129135436df88b6ecca72224f43b3977dae8440d2f0b",
+                      "duration_s":  50.45,
+                      "finished_utc":  "2026-12-02T18:36:11.0007493Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-286/20261202T183520Z/build-debug.log",
+                      "log_sha256":  "b20b6296164777c07872cccd7cbd8d9970eebf6117f37874697437ace00dca12",
+                      "duration_s":  52.1,
+                      "finished_utc":  "2026-12-02T18:37:03.1362164Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-286/20261202T183520Z/build-release.log",
+                      "log_sha256":  "19e57cdc5d59e4d607de7fc6f8d96cae6fe25c079244daea91aefff718693b1e",
+                      "duration_s":  89.89,
+                      "finished_utc":  "2026-12-02T18:38:33.0469043Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  8,
+                      "log":  ".autonomy/evidence/MG-286/20261202T183520Z/test-release.log",
+                      "log_sha256":  "c1e5e3162c2a81be79c01f6b7f8b33a80a793fa441162bf51f9dc6a0c3846e66",
+                      "duration_s":  443.85,
+                      "finished_utc":  "2026-12-02T18:45:56.8900531Z"
+                  }
+              ]
+}

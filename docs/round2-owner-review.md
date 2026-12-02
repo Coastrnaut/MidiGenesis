@@ -20,13 +20,11 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-127 | human listening review | pending | Human listening review not performed. |
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | not started |
-| MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-299 | clean Windows VM | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 | MG-302 | native actual GUI screenshot inventory | pending | not started |
 | MG-314 | native measured task baseline | pending | not started |
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run |
-| MG-375 | approved real Claude/Qwen full-song run | pending | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md |
 | MG-429 | native GPU and remote desktop evidence | pending | RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-521 | actual MIDI input device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
@@ -201,4 +199,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 - MG-600 (Review hub): divergence: The Review hub's last-section preference (ui/review/section) is not stored when the shell builds the hub, because studioShell() is not yet set during construction; the hub otherwise works (follow-up).
 
-Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 154 recorded decision(s).
+Totals: 2 blocked feature(s), 25 real-validation sub-gate(s) awaiting the owner, 154 recorded decision(s).
