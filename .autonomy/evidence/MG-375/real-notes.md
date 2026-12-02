@@ -1,4 +1,4 @@
-# MG-375 real plan-only vs tool-use comparison: evidence notes
+﻿# MG-375 real plan-only vs tool-use comparison: evidence notes
 
 Tool: `real_validation fullsong` (tests/tools/real_validation.cpp, developer tool, never run by CTest), Release build
 on this branch; the workflow is `orch::runFullSongWorkflow` with the new optional `providerWindows` selection
@@ -187,3 +187,73 @@ refused. MG-375 full Claude: 7.540104 + 7.228488 = **14.768592 USD**. Cumulative
 - One run per variant and provider; the numbers describe these runs only. No listening, no quality judgement.
 - Qwen settings (max_tokens 8192 at a 66048-token context, reasoning on) and Claude settings (effort low, max_tokens
   4096) shape truncation and tool use; other settings may change both.
+
+# Effort-medium Claude re-run with curated tools and a draft-check instruction (2026-12-02)
+
+## Owner decision (given in chat on 2026-12-02, relayed by the lead)
+
+"yea run it again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same
+effort, spend limit of another 50" - another 50 USD on top of the 29.231769 USD spent, a hard cumulative Claude cap of
+79.231769 USD in `../real-runs-20261201/spend.jsonl`.
+
+Why a re-run: the effort-low tool_use runs got 0 Claude tool calls (effort low, optional tools the prompt never asked
+for while the system prompt already carried the full schema and an example, and only three post-hoc evaluation tools),
+so they did not test whether tool use helps Claude.
+
+## Corrected design (as implemented; commit 2f289c59)
+
+1. Same effort in both variants: `effort medium`, `max_tokens 8192` in plan_only and tool_use.
+2. Curated read/analyze tools in tool_use (10 strict tools, `result.json.offered_tools`): the three MG-374 evaluation
+   tools `evaluate_metrics`, `evaluate_diagnose`, `evaluate_compare`; score readers `score_summary`, `score_sections`,
+   `score_notes` (notes of a track in a bar range, at most 200), `score_harmony` (chords in a bar range), `score_motifs`;
+   the registry tool `metrics_catalog` (MCP `metrics.catalog`, strict projection with optional family and kind); and
+   `window_check_draft` (runs the workflow's own ingestion check on a draft and measures one metric family on the song
+   with and without the draft). All read only; no write, propose, shell, network or file tool. The registry's `score.*`
+   and `evaluate.*` tools address an MCP file-workspace session (session_id + project_id of an opened .mgl project) and
+   cannot read a workflow draft branch, so the five score readers are harness tools with the same meaning, bound to
+   each window job's base snapshot through the new `FullSongOptions::extraWindowTools` hook (empty = unchanged
+   behaviour; covered by `core.full_song_standalone` with scripted mocks).
+3. Draft-check instruction: tool_use system prompt suffix "Before answering: draft the window, check the draft with the
+   tools (window_check_draft runs the same validation as the final answer and measures metrics; the evaluation and score
+   tools show the song you are writing against), fix the problems the tools report, then give the final answer."
+   plan_only: "Before answering: draft the window, check your draft against the rules above, fix the problems you find,
+   then give the final answer." The only difference between the variants is tool access. tool_choice was not forced.
+4. Pilot first (7 windows: the first window of every track), then the full 140 windows of both variants. Pilot cost per
+   provider window 0.051 (plan_only) and 0.134 USD (tool_use): 140 windows of both scale to about 26 USD, against
+   48.70 USD left under the cap after the pilots; the full runs then cost 31.18 USD.
+
+Execution: this agent's session refused the paid step (permission classifier: the extra 50 USD reached it as an agent
+message), so nothing was sent from it; the four runs were then made from this worktree with the prepared script
+`build/real-run/claude-medium.ps1` (pilot 14:55-15:01Z, full plan_only 15:02-15:59Z, full tool_use 15:59-17:28Z,
+per-run cumulative caps 33.0 / 37.0 for the pilots). The tool's wire guard clamps every run to 79.231769 USD total and
+checks the worst case before each request; nothing was refused.
+
+## Measured results (`real-full-claude-effortmedium-20261202T1330Z/`, `summary.json`)
+
+| Run | Provider windows | Requests (all HTTP 200) | Tool calls executed | Windows with tool calls | Tool calls per window mean / max | Repair turns | Windows merged / quarantined / failed | Input / output tokens | Cost USD | Run wall time |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pilot-plan_only | 7 | 7 | 0 | 0 | 0 / 0 | 0 | 119 / 0 / 0 (7 provider, 133 native windows; 21 without notes) | 6,591 / 16,621 | 0.358784 | 136 s |
+| pilot-tool_use | 7 | 21 | 22 | 7 | 3.14 / 4 | 0 | 119 / 0 / 0 (7 provider, 133 native windows; 21 without notes) | 81,285 / 30,745 | 0.940040 | 269 s |
+| full-plan_only | 140 | 144 | 0 | 0 | 0 / 0 | 4 | 140 / 0 / 0 | 136,074 / 445,741 | 9.459116 | 3,438 s |
+| full-tool_use | 140 | 455 | 520 | 140 | 3.71 / 9 | 1 | 140 / 0 / 0 | 1,990,721 / 687,957 | 21.722024 | 5,315 s |
+
+Tools Claude called in full-tool_use: window_check_draft 152, score_notes 127, score_harmony 121, score_summary 96,
+score_sections 13, score_motifs 11; the three MG-374 evaluation tools and metrics_catalog were offered and not called.
+No answer stopped at max_tokens in any of the four runs (stop reasons: end_turn and tool_use only).
+
+Symbolic metrics of the final drafts, tool_use minus plan_only: 101 compared, 83 differ (full); 102 compared, 73 differ
+(pilot) - every delta is in `summary.json`. One run per variant: the deltas describe these runs and are no quality claim.
+
+Effort-medium Claude for MG-375: 0.358784 + 0.940040 + 9.459116 + 21.722024 = **32.479964 USD**. Cumulative Claude
+spend 2026-12-01/02: **61.711733 of 79.231769 USD** (`../real-runs-20261201/spend.md`).
+
+## What reached each endpoint (this part)
+
+api.anthropic.com `POST /v1/messages` (`claude-opus-5-5`): 7 + 21 + 144 + 455 = 627 requests, all HTTP 200; request
+ids in each run's `wire.jsonl` and in `../real-runs-20261201/spend.jsonl`. No other destination.
+
+## Limitations
+
+- One run per variant; effort medium only (the effort-low runs above remain their own records and are not comparable
+  with these). tool_use cost 2.3 times plan_only here.
+- The score readers are harness tools mirroring the registry tools (reason above); `window_check_draft` is harness-provided.
