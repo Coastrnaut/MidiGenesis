@@ -1,0 +1,442 @@
+********* Start testing of TestKeyboardActionMap *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestKeyboardActionMap::initTestCase()
+PASS   : TestKeyboardActionMap::conflictKindsAreDetected()
+PASS   : TestKeyboardActionMap::reservedKeys()
+QWARN  : TestKeyboardActionMap::defaultMapHasNoConflictsAndKnownFixes() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestKeyboardActionMap::defaultMapHasNoConflictsAndKnownFixes()
+PASS   : TestKeyboardActionMap::everyCriticalCommandReachable()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() QFont::setPointSizeF: Point size <= 0 (-0.750000), must be greater than 0
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::panelsReopenFromKeyboard() This plugin does not support grabbing the keyboard
+PASS   : TestKeyboardActionMap::panelsReopenFromKeyboard()
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support setting window opacity
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support raise()
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands() This plugin does not support setting window opacity
+PASS   : TestKeyboardActionMap::accessKeyAndShortcutDriveCommands()
+QWARN  : TestKeyboardActionMap::assignClearResetAndRefusals() This plugin does not support propagateSizeHints()
+PASS   : TestKeyboardActionMap::assignClearResetAndRefusals()
+PASS   : TestKeyboardActionMap::overridesPersistAndCorruptDataSkipped()
+PASS   : TestKeyboardActionMap::shortcutsDialog()
+QWARN  : TestKeyboardActionMap::trackListEnterSelectsTrack() This plugin does not support propagateSizeHints()
+PASS   : TestKeyboardActionMap::trackListEnterSelectsTrack()
+PASS   : TestKeyboardActionMap::referenceTableMatchesLiveMap()
+PASS   : TestKeyboardActionMap::studio2TableMatchesLiveMap()
+PASS   : TestKeyboardActionMap::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 1345ms
+********* Finished testing of TestKeyboardActionMap *********

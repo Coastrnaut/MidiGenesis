@@ -1,0 +1,22 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab8b62d04e4e95e1c/build/windows-msvc
+    Start 318: test_local_detect
+    Start 380: test_ai_connection_e2e
+1/2 Test #380: test_ai_connection_e2e ...........***Failed    2.02 sec
+
+2/2 Test #318: test_local_detect ................***Failed    3.72 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.94 sec
+
+The following tests FAILED:
+	318 - test_local_detect (Failed)
+	380 - test_ai_connection_e2e (Failed)
+ctest : Errors while running CTest
+At line:1 char:501
++ ... | Out-Null; ctest --preset windows-msvc-release -R "^(test_ai_connect ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -18,3 +18,14 @@ because the agent edited `tests/CMakeLists.txt` while that build regenerated its
 Divergence: the Claude Retry check uses the MG-587 key check through `AiConnectionWiring::setClaudeChecker`; until
 MG-587 wires it, the next AI request reports the outcome. The binder has no Round 4 ledger records, so the spec
 directory was created with `create_new_feature.py --number 590`.
+
+## Amendment 2026-12-02: Round 4 integration
+
+The divergence above is resolved: `installStudioAiConnection` sets `setClaudeChecker` to the MG-587 key check (official
+model list with the stored key; ok only when the configured model is listed; refused with `offer.not_accepted` until
+the person chose Claude in this session) and `setKeyTester` to the same check for the MG-591 Test key; the settings page
+gets the window's credential store and its saves refresh the provider route (`providerSettingsChanged`). A successful
+connection from the start screen flow sets the indicator to connected. At large text sizes the indicator shows only the
+state ("AI: connected"; full text in the tooltip and accessible description; `text()` still returns the full text) and
+the AI settings button reads "Settings" (MG-536 follow-up, `status_bar_fit.h`). Evidence:
+`.autonomy/evidence/MG-586/integration-20261202/` (`test_ai_connection_e2e`, mocks only).

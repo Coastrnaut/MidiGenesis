@@ -61,6 +61,7 @@ class AuxWindow;
 class ExpressionLaneWidget;
 class CompareDock;
 class AiConnectionFlow;
+class StudioAiConnection;
 class StartScreenDialog;
 
 class AiSongFlow;
@@ -177,6 +178,10 @@ public:
     // The connection flow "Compose with AI" runs (MG-587/589 plug in here); default: not available (contacts nothing).
     void setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow);
     AiConnectionFlow* connectionFlow() const { return flow_.get(); }
+    // Round 4 integration: the window's AI connection (provider route, key check, connect dialog) and File > Connect
+    // AI...: runs the connection flow outside the start screen (announced fallback on failure).
+    StudioAiConnection* aiConnection() const;
+    bool connectAi();
     // File > Start screen...: opens (or raises) the start screen.
     StartScreenDialog* openStartScreen();
     StartScreenDialog* startScreen() const;

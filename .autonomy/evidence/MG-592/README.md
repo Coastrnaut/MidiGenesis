@@ -48,3 +48,14 @@ land, the AI composer's first tab "Compose with AI" (View > Panels > Composer se
 Limitations: generation reuses the MG-221/MG-330 composer session (coordinator roles over the MGL plan); the durable song
 session started at approval records the plan's tasks and approval. Nothing here measures musical quality, and the
 offscreen run is not a screen-reader walkthrough.
+
+## Amendment 2026-12-02: Round 4 integration
+
+`AiSongFlow::setProviderSource` now uses the studio's connection (`StudioAiConnection::songConnection`): the configured
+Claude or local profile through the MG-482 factory chain (consent gate, budget from the MG-588 derived parameters, audit;
+entry points `studio_compose_claude` / `studio_compose_local`), after the MG-585 online-offer and consent checks, instead
+of the composer-session provider default. The start screen enters `composeWithAi()` after Connected, and File > Compose
+with AI (`actionComposeWithAi`, Alt+F, P) is the menu and palette entry. `test_ai_connection_e2e` drives start screen ->
+Compose with AI -> fake key -> mock models list -> plan through the chain -> approve -> generation, and the local path
+(mock loopback LM Studio, context 66048) with the plan request going to that loopback server only. Evidence:
+`.autonomy/evidence/MG-586/integration-20261202/`.
