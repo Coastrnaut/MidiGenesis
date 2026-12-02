@@ -1,7 +1,11 @@
 // MG-533 studio theme palette and contrast audit. See theme_palette.h.
 #include "theme_palette.h"
 
+#include <QApplication>
 #include <QColor>
+#include <QStyle>
+#include <QStyleFactory>
+#include <QStyleHints>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/pianoroll/palette.h"
@@ -66,6 +70,27 @@ QPalette tokenPalette(const QString& name) {
     for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
         p.setColor(QPalette::Disabled, role, t("textDisabled"));
     return p;
+}
+
+QString styleForTheme(const QString& nativeStyle, bool lightTheme, Qt::ColorScheme scheme) {
+    // Styles that take colours from the colour scheme instead of the palette (Windows 11: Light is light, anything
+    // else is drawn dark).
+    const bool schemeDriven = nativeStyle.compare(QLatin1String("windows11"), Qt::CaseInsensitive) == 0;
+    if (!schemeDriven) return nativeStyle;
+    const bool styleLight = scheme == Qt::ColorScheme::Light;
+    return styleLight == lightTheme ? nativeStyle : QStringLiteral("fusion");
+}
+
+QString matchApplicationStyle(const QString& theme) {
+    static QString native;   // the style the application uses when the studio does not override it
+    static QString applied;  // the style this function left in place last time
+    const QString current = QApplication::style()->name();
+    if (native.isEmpty() || current.compare(applied, Qt::CaseInsensitive) != 0) native = current;  // set elsewhere since
+    const QString want = styleForTheme(native, themeKey(theme) == QLatin1String("light"), QGuiApplication::styleHints()->colorScheme());
+    if (current.compare(want, Qt::CaseInsensitive) != 0)
+        if (QStyle* s = QStyleFactory::create(want)) QApplication::setStyle(s);
+    applied = QApplication::style()->name();
+    return applied;
 }
 
 QList<ContrastRow> contrastAudit(const QPalette& pal, const QString& name) {

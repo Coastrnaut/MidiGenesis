@@ -1,0 +1,76 @@
+********* Start testing of TestContrastAudit *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestContrastAudit::initTestCase()
+QWARN  : TestContrastAudit::liveThemesMeetTargets() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QINFO  : TestContrastAudit::liveThemesMeetTargets() 60 rows audited over 3 themes, 0 below target
+PASS   : TestContrastAudit::liveThemesMeetTargets()
+PASS   : TestContrastAudit::documentEqualsLiveAudit()
+PASS   : TestContrastAudit::plantedFailureIsReported()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() style windows11 platform offscreen
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QComboBox 'combo box': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QPushButton 'Refresh list': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QToolButton 'Apply budget': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QPushButton 'OK': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QPushButton 'Close': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme light, QPushButton 'Cancel': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QComboBox 'combo box': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QPushButton 'Refresh list': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QToolButton 'Apply budget': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QPushButton 'OK': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QPushButton 'Close': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme dark, QPushButton 'Cancel': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QComboBox 'combo box': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QPushButton 'Refresh list': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QToolButton 'Apply budget': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QPushButton 'OK': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QPushButton 'Close': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system dark, theme high-contrast, QPushButton 'Cancel': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QComboBox 'combo box': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QPushButton 'Refresh list': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QToolButton 'Apply budget': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QPushButton 'OK': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QPushButton 'Close': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme light, QPushButton 'Cancel': 1.07:1 (text #ffffff on face #f7f7f8)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QComboBox 'combo box': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QPushButton 'Refresh list': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QToolButton 'Apply budget': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QPushButton 'OK': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QPushButton 'Close': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme dark, QPushButton 'Cancel': 13.96:1 (text #ffffff on face #2b2c2f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() color scheme 0
+QWARN  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() This plugin does not support propagateSizeHints()
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QComboBox 'combo box': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QPushButton 'Refresh list': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QToolButton 'Apply budget': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QPushButton 'OK': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QPushButton 'Close': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() system light, theme high-contrast, QPushButton 'Cancel': 19.17:1 (text #ffffff on face #0f0f0f)
+QINFO  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() 36 rendered controls checked, 12 below 4.5:1
+FAIL!  : TestContrastAudit::renderedControlsReadableUnderEitherSystemScheme() 'failures.isEmpty()' returned FALSE. (system dark, theme light, QComboBox 'combo box': 1.07:1 (text #ffffff on face #f7f7f8)
+system dark, theme light, QPushButton 'Refresh list': 1.07:1 (text #ffffff on face #f7f7f8)
+system dark, theme light, QToolButton 'Apply budget': 1.07:1 (text #ffffff on face #f7f7f8)
+system dark, theme light, QPushButton 'OK': 1.07:1 (text #ffffff on face #f7f7f8)
+system dark, theme light, QPushButton 'Close': 1.07:1 (text #ffffff on face #f7f7f8)
+system dark, theme light, QPushButton 'Cancel': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QComboBox 'combo box': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QPushButton 'Refresh list': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QToolButton 'Apply budget': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QPushButton 'OK': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QPushButton 'Close': 1.07:1 (text #ffffff on face #f7f7f8)
+system light, theme light, QPushButton 'Cancel': 1.07:1 (text #ffffff on face #f7f7f8))
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af7334bf52614bed0\tests\gui\test_contrast_audit.cpp(194) : failure location
+PASS   : TestContrastAudit::tokenPaletteFollowsTokens()
+PASS   : TestContrastAudit::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 422ms
+********* Finished testing of TestContrastAudit *********

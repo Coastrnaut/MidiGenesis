@@ -1043,8 +1043,22 @@ void MainWindow::setThemeChoice(shell::ThemeChoice choice, bool save) {
         s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(choice).data()));
         s->sync();
     }
+    // Light-theme fix (MG-302): Follow system theme reads the system's own scheme (no request of ours in the way); an
+    // explicit theme asks the toolkit for the matching colour scheme, so scheme-driven styles draw for the theme
+    // instead of the Windows setting (matchApplicationStyle falls back to Fusion where the request is not honoured).
+    static bool schemeRequested = false;  // the toolkit's colour scheme is application-wide
+    auto* hints = QGuiApplication::styleHints();
+    if (choice == shell::ThemeChoice::System && schemeRequested) {
+        schemeRequested = false;
+        hints->setColorScheme(Qt::ColorScheme::Unknown);  // back to the system's scheme
+    }
     const auto [dark, highContrast] = readSystemTheme();
-    applyResolvedTheme(shell::resolveTheme(choice, dark, highContrast));
+    const roll::Theme resolved = shell::resolveTheme(choice, dark, highContrast);
+    if (choice != shell::ThemeChoice::System) {
+        schemeRequested = true;
+        hints->setColorScheme(resolved == roll::Theme::Light ? Qt::ColorScheme::Light : Qt::ColorScheme::Dark);
+    }
+    applyResolvedTheme(resolved);
 }
 
 void MainWindow::changeEvent(QEvent* e) {
@@ -1062,6 +1076,7 @@ void MainWindow::applyResolvedTheme(roll::Theme t) {
     // application palette too, so menus, popups and dialogs created later use the theme; and the Studio 2.0 canvases.
     resolvedTheme_ = t;
     theme_ = QString::fromUtf8(roll::themeName(t).data());
+    matchApplicationStyle(theme_);  // before the palette: a style change resets the application palette
     const QPalette p = tokenPalette(theme_);
     QApplication::setPalette(p);
     setPalette(p);
