@@ -1,0 +1,278 @@
+// AI activity view (MG-595). See include/midigenesis/orchestration/ai_activity.h.
+#include "midigenesis/orchestration/ai_activity.h"
+
+#include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/progress_map.h"
+#include "midigenesis/orchestration/result_summaries.h"
+#include "midigenesis/orchestration/role_task_cards.h"
+#include "midigenesis/workspace/cost_token_view.h"
+
+namespace mg::orch {
+
+namespace {
+
+bool openStatus(ws::SessionStatus s) {
+    return s == ws::SessionStatus::Active || s == ws::SessionStatus::Paused || s == ws::SessionStatus::Interrupted;
+}
+
+std::string firstLine(const std::string& s) {
+    std::string out = s.substr(0, s.find('\n'));
+    if (out.size() > 80) out = out.substr(0, 77) + "...";
+    return out;
+}
+
+std::string modeName(ws::SessionMode m) {
+    switch (m) {
+        case ws::SessionMode::Guided: return "guided";
+        case ws::SessionMode::Collaborative: return "collaborative";
+        case ws::SessionMode::Autonomous: return "autonomous";
+    }
+    return "guided";
+}
+
+}  // namespace
+
+std::string_view activityLinkKindName(ActivityLinkKind k) {
+    switch (k) {
+        case ActivityLinkKind::Task: return "task";
+        case ActivityLinkKind::Session: return "session";
+        case ActivityLinkKind::Approval: return "approval";
+        case ActivityLinkKind::Cost: return "cost";
+        case ActivityLinkKind::Action: return "action";
+    }
+    return "session";
+}
+
+std::string ActivityTask::text() const {
+    std::string t = state + " - " + role + " - " + key + " (" + region + ") - " + provider + ", " + model;
+    if (state == "uncertain") t += " - may have been sent; never resent automatically";
+    else if (state == "interrupted") t += " - stopped; continues only when you resume it";
+    else if (dispatchIntent) t += " - a provider request may be in flight";
+    return t;
+}
+
+std::string ActivitySession::progressText() const {
+    std::string t = std::to_string(finished) + " of " + std::to_string(total) + " tasks finished";
+    std::vector<std::string> parts;
+    auto add = [&](std::size_t n, const char* what) {
+        if (n) parts.push_back(std::to_string(n) + " " + what);
+    };
+    add(running, "running");
+    add(waiting, "waiting approval");
+    add(uncertain, "uncertain");
+    add(interrupted, "interrupted");
+    add(failed, "failed");
+    add(queued, "queued");
+    if (!parts.empty()) {
+        t += " (";
+        for (std::size_t i = 0; i < parts.size(); ++i) t += (i ? ", " : "") + parts[i];
+        t += ")";
+    }
+    return t;
+}
+
+std::string ActivitySession::text() const {
+    std::string t = (label.empty() ? std::string("Song session") : label) + " - " + mode + ", " + status + " - " + progressText();
+    if (accepted || rejected || waitingResults)
+        t += "; results: " + std::to_string(accepted) + " accepted, " + std::to_string(rejected) + " rejected, " + std::to_string(waitingResults) +
+             " waiting";
+    return t;
+}
+
+std::string ActivityCost::text() const {
+    std::string t = "Budget period " + label + (budgetExists ? "" : " (no budget recorded)") + ": " + std::to_string(attempts) + " recorded attempt" +
+                    (attempts == 1 ? "" : "s");
+    if (openAttempts) t += ", " + std::to_string(openAttempts) + " open";
+    if (uncertainAttempts) t += ", " + std::to_string(uncertainAttempts) + " uncertain";
+    t += ". " + totals + " Costs are estimates from your prices and the recorded usage; the provider's bill is not known here.";
+    return t;
+}
+
+bool AiActivity::empty() const {
+    return now.empty() && sessions.empty() && settledSessions == 0 && approvals.empty() && !cost && actions.empty();
+}
+
+std::string AiActivity::summary() const {
+    if (empty()) return "idle";
+    std::size_t uncertain = 0, working = 0, interrupted = 0;
+    for (const auto& t : now) {
+        uncertain += t.state == "uncertain" ? 1 : 0;
+        working += t.state == "running" ? 1 : 0;
+        interrupted += t.state == "interrupted" ? 1 : 0;
+    }
+    for (const auto& a : actions) {
+        uncertain += a.state == "uncertain" ? 1 : 0;
+        interrupted += a.state == "interrupted" ? 1 : 0;
+    }
+    std::vector<std::string> parts;
+    if (working) parts.push_back(std::to_string(working) + " working");
+    if (!approvals.empty()) parts.push_back(std::to_string(approvals.size()) + " to approve");
+    if (uncertain) parts.push_back(std::to_string(uncertain) + " uncertain");
+    if (interrupted) parts.push_back(std::to_string(interrupted) + " interrupted");
+    const std::size_t open = sessions.size() + settledSessions;
+    if (parts.empty() && open) parts.push_back(std::to_string(open) + " open session" + (open == 1 ? "" : "s"));
+    if (parts.empty()) parts.push_back("nothing running");
+    std::string t;
+    for (std::size_t i = 0; i < parts.size(); ++i) t += (i ? ", " : "") + parts[i];
+    return t;
+}
+
+std::string AiActivity::text() const {
+    if (empty() && notes.empty()) return "No AI work is recorded for this song.";
+    std::string t = "Working now:\n";
+    if (now.empty()) t += "  nothing is running\n";
+    for (const auto& x : now) t += "  " + x.text() + "\n";
+    t += "Song sessions:\n";
+    if (sessions.empty()) t += "  no open session\n";
+    for (const auto& s : sessions) t += "  " + s.text() + "\n";
+    if (settledSessions)
+        t += "  " + std::to_string(settledSessions) + " other open session" + (settledSessions == 1 ? " has" : "s have") + " every task finished\n";
+    t += "Waiting for your approval:\n";
+    if (approvals.empty()) t += "  nothing waits\n";
+    for (const auto& a : approvals) t += "  " + a.text + "\n";
+    t += "Contextual actions needing attention:\n";
+    if (actions.empty()) t += "  none\n";
+    for (const auto& a : actions) t += "  " + a.label + " - " + a.stateText + "\n";
+    t += "Cost (recorded):\n  " + (cost ? cost->text() : std::string("no provider attempt is recorded")) + "\n";
+    for (const auto& n : notes) t += "Note: " + n + "\n";
+    return t;
+}
+
+Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& sessions, const std::vector<std::string>& configuredLabels) {
+    AiActivity out;
+    auto list = sessions.list();
+    if (!list.ok()) return list.error();
+    for (const auto& rec : list.value()) {
+        if (!openStatus(rec.status)) continue;
+        auto view = sessions.load(rec.id);
+        if (!view.ok()) {
+            out.notes.push_back("session " + rec.id.str() + " could not be read: " + view.error().message);
+            continue;
+        }
+        const SessionView& v = view.value();
+        ActivitySession s;
+        s.session = rec.id.str();
+        s.mode = modeName(rec.mode);
+        s.status = std::string(ws::sessionStatusName(rec.status));
+        auto br = song.snapshot(rec.branch.str());
+        s.branch = br.ok() ? br.value().branch.name : rec.branch.str();
+        s.label = firstLine(v.brief);
+        s.link = ActivityLink{ActivityLinkKind::Session, s.session, s.session};
+        for (const auto& t : v.tasks) {
+            ++s.total;
+            switch (t.state) {
+                case TaskState::Succeeded:
+                case TaskState::Cancelled: ++s.finished; break;
+                case TaskState::Running: ++s.running; break;
+                case TaskState::WaitingApproval: ++s.waiting; break;
+                case TaskState::Failed: ++s.failed; break;
+                case TaskState::Uncertain: ++s.uncertain; break;
+                case TaskState::Interrupted: ++s.interrupted; break;
+                case TaskState::Queued:
+                case TaskState::Ready: ++s.queued; break;
+            }
+        }
+        if (s.total > 0 && s.finished == s.total) {
+            ++out.settledSessions;  // nothing is happening there; counted, not listed
+            continue;
+        }
+        // MG-468 task cards for the tasks working now (provider and model as recorded).
+        auto cards = roleTaskCardsFor(song, rec.id);
+        if (!cards.ok()) {
+            out.notes.push_back("task cards of session " + s.session + " could not be read: " + cards.error().message);
+        } else {
+            for (const auto& c : cards.value().cards) {
+                if (c.state != TaskState::Running && c.state != TaskState::Uncertain && c.state != TaskState::Interrupted) continue;
+                ActivityTask a;
+                a.session = s.session;
+                a.task = c.task.str();
+                a.key = c.key;
+                a.role = c.role;
+                a.state = std::string(taskStateName(c.state));
+                a.region = c.region;
+                a.provider = c.providerText;
+                a.model = c.modelText();
+                a.mock = c.mock;
+                a.dispatchIntent = c.dispatchIntent;
+                // MG-469 status word and reason for the task (e.g. "running").
+                if (const SessionTaskView* tv = v.task(c.task)) {
+                    const TaskProgress p = taskProgress(*tv, v);
+                    if (!p.reason.empty()) a.region += "; " + p.reason;
+                }
+                a.link = ActivityLink{ActivityLinkKind::Task, a.task, s.session};
+                out.now.push_back(std::move(a));
+            }
+        }
+        // MG-475 result counts.
+        auto results = buildResultSummary(song, sessions, rec.id);
+        if (results.ok()) {
+            s.accepted = results.value().accepted;
+            s.rejected = results.value().rejected;
+            s.waitingResults = results.value().waiting;
+        } else {
+            out.notes.push_back("results of session " + s.session + " could not be read: " + results.error().message);
+        }
+        out.sessions.push_back(std::move(s));
+    }
+    // MG-454 approval inbox.
+    auto inbox = buildApprovalInbox(song, sessions);
+    if (!inbox.ok()) return inbox.error();
+    for (const auto& n : inbox.value().notes) out.notes.push_back(n);
+    for (const auto& i : inbox.value().items) {
+        ActivityApproval a;
+        a.title = i.title();
+        a.text = i.text();
+        a.link = ActivityLink{ActivityLinkKind::Approval, i.kind == InboxItemKind::Patch ? i.candidate : i.task ? i.task->str() : i.session.str(),
+                              i.session.str()};
+        out.approvals.push_back(std::move(a));
+    }
+    // MG-463 cost of the newest recorded period.
+    auto periods = ws::budgetPeriods(song.store(), configuredLabels);
+    if (!periods.ok()) return periods.error();
+    for (auto it = periods.value().rbegin(); it != periods.value().rend(); ++it) {
+        auto v = ws::costTokenView(song.store(), it->label);
+        if (!v.ok()) {
+            out.notes.push_back("budget period " + it->label + " could not be read: " + v.error().message);
+            continue;
+        }
+        if (!v.value().budgetExists && v.value().attempts.empty()) continue;
+        ActivityCost c;
+        c.label = it->label;
+        c.budgetExists = v.value().budgetExists;
+        const auto& u = v.value().totals;
+        c.attempts = u.attempts;
+        c.openAttempts = u.openAttempts;
+        c.uncertainAttempts = u.uncertainAttempts;
+        c.unknownCostAttempts = u.unknownCostAttempts;
+        c.requests = u.requests;
+        c.inputTokens = u.inputTokens;
+        c.outputTokens = u.outputTokens;
+        c.knownCostMicros = u.knownCostMicros;
+        c.currency = v.value().currency.empty() ? u.currency : v.value().currency;
+        c.totals = ws::totalsText(v.value());
+        c.link = ActivityLink{ActivityLinkKind::Cost, c.label, {}};
+        out.cost = std::move(c);
+        break;
+    }
+    // MG-594 contextual actions without a final outcome.
+    ContextActionService actions(song, sessions);
+    auto acts = actions.list();
+    if (!acts.ok()) {
+        out.notes.push_back("contextual actions could not be read: " + acts.error().message);
+    } else {
+        for (const auto& a : acts.value()) {
+            if (a.state != ContextActionState::Interrupted && a.state != ContextActionState::Uncertain) continue;
+            ActivityAction x;
+            x.id = a.id;
+            x.label = contextActionLabel(a.action, a.target) + ": " + a.label;
+            x.state = std::string(contextActionStateName(a.state));
+            x.stateText = a.stateText();
+            x.link = ActivityLink{ActivityLinkKind::Action, a.id, a.session.str()};
+            out.actions.push_back(std::move(x));
+        }
+    }
+    return out;
+}
+
+}  // namespace mg::orch
