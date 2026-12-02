@@ -202,6 +202,7 @@ int main(int argc, char** argv) {
     registerGuidedJourneys(all);
     registerCollaborativeJourneys(all);
     registerAutonomousJourneys(all);
+    registerRound4Journeys(all);
     std::vector<Journey> chosen;
     for (const auto& j : all)
         if (only.isEmpty() || only.contains(j.id)) chosen.push_back(j);

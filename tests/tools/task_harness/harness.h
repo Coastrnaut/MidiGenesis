@@ -76,6 +76,7 @@ struct Journey {
     std::function<void(Harness&)> setup;  // untimed preconditions (direct calls allowed); the studio is already open
     std::function<void(Harness&)> run;    // timed: input to the real controls, then oracles
     Launch launch = Launch::Workspace;
+    bool keepCredentials = false;  // MG-606: the run's credential store keeps what is written (fake keys only)
 };
 
 class Harness : public QObject {
@@ -89,6 +90,7 @@ public:
     // MG-553: the run's credential store counts reads and writes (it stays empty: nothing can be read back).
     int credentialReads() const;
     int credentialWrites() const;
+    int credentialsHeld() const;  // MG-606: items held by a keeping store (0 for the default empty store)
     void acceptance(const QString& condition, const QString& status, const QString& evidence);
     void closeStudio();             // normal close path (File > Quit semantics without input)
     gui::MainWindow* studio() const { return mw_.get(); }
@@ -143,6 +145,7 @@ private:
     bool inHandler_ = false;
     QPointer<QWidget> lastModal_;
     std::deque<std::function<void(QWidget*)>> handlers_;
+    std::vector<QPointer<QWidget>> handledModals_;  // MG-606: modals handled in this run
     StepRecord* open();
     void closeOpen();
     void pollModal();
@@ -156,6 +159,7 @@ void registerProfessionalJourneys(std::vector<Journey>& out);  // MG-554: profes
 void registerGuidedJourneys(std::vector<Journey>& out);  // MG-555: guided
 void registerCollaborativeJourneys(std::vector<Journey>& out);  // MG-556: collaborative
 void registerAutonomousJourneys(std::vector<Journey>& out);  // MG-557: autonomous
+void registerRound4Journeys(std::vector<Journey>& out);  // MG-606: r4_* (start screen, connections, AI song, tool loop, tabs, review)
 
 // Shared helpers for journeys.
 int noteCount(const Composition& c);

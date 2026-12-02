@@ -13,6 +13,7 @@
 #include <QNetworkAccessManager>
 #include <QtTest>
 #include <chrono>
+#include <map>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
@@ -24,18 +25,32 @@ namespace {
 
 class CountingCredentialStore : public qt::CredentialStore {
 public:
-    std::optional<QString> read(const QString&) const override {
+    // MG-606: a keeping store (Journey::keepCredentials) holds what is written in memory for the run, so a connection
+    // that stores a fake key can read it back; the default store stays empty (MG-553 oracles unchanged).
+    explicit CountingCredentialStore(bool keep = false) : keep_(keep) {}
+    std::optional<QString> read(const QString& target) const override {
         ++reads;
-        return std::nullopt;
+        if (!keep_) return std::nullopt;
+        auto it = items_.find(target);
+        return it == items_.end() ? std::nullopt : std::optional<QString>(it->second);
     }
-    Result<bool> write(const QString&, const QString&) override {
+    Result<bool> write(const QString& target, const QString& secret) override {
         ++writes;
-        return false;
+        if (!keep_) return false;
+        items_[target] = secret;
+        return true;
     }
-    Result<bool> remove(const QString&) override { return false; }
-    QString backendName() const override { return QStringLiteral("task harness memory store (empty, counting)"); }
+    Result<bool> remove(const QString& target) override { return keep_ && items_.erase(target) > 0; }
+    QString backendName() const override {
+        return keep_ ? QStringLiteral("task harness memory store (kept for the run, counting)") : QStringLiteral("task harness memory store (empty, counting)");
+    }
     mutable int reads = 0;
     int writes = 0;
+    std::size_t size() const { return items_.size(); }
+
+private:
+    bool keep_ = false;
+    std::map<QString, QString> items_;
 };
 
 QString clean(QString s) {
@@ -161,6 +176,11 @@ int Harness::credentialReads() const {
 int Harness::credentialWrites() const {
     auto* c = dynamic_cast<CountingCredentialStore*>(credentials_.get());
     return c ? c->writes : -1;
+}
+
+int Harness::credentialsHeld() const {
+    auto* c = dynamic_cast<CountingCredentialStore*>(credentials_.get());
+    return c ? static_cast<int>(c->size()) : -1;
 }
 
 void Harness::acceptance(const QString& condition, const QString& status, const QString& evidence) {
@@ -365,8 +385,13 @@ void Harness::expectDialog(std::function<void(QWidget*)> handler) { handlers_.pu
 
 void Harness::pollModal() {
     QWidget* w = QApplication::activeModalWidget();
-    if (!w || inHandler_ || w == lastModal_.data()) return;
+    if (!w || inHandler_ || inSetup_ || w == lastModal_.data()) return;  // setup handles its own dialogs (MG-606)
     lastModal_ = w;
+    // MG-606: a dialog already handled in this run that comes back to the front (the dialog over it closed) is known,
+    // not a new dialog: no handler is consumed and nothing is counted.
+    for (const auto& known : handledModals_)
+        if (known.data() == w) return;
+    handledModals_.push_back(w);
     if (handlers_.empty()) {
         error(QStringLiteral("unexpected dialog %1 '%2'").arg(QString::fromLatin1(w->metaObject()->className()), w->windowTitle()));
         if (auto* d = qobject_cast<QDialog*>(w)) d->done(QDialog::Rejected);
@@ -431,10 +456,11 @@ RunRecord Harness::runJourney(const Journey& j, int index, bool timed) {
     timing_ = false;
     handlers_.clear();
     lastModal_.clear();
+    handledModals_.clear();
     tmp_ = std::make_unique<QTemporaryDir>();
     QDir().mkpath(tmp_->filePath(QStringLiteral("manifests")));
     QDir().mkpath(tmp_->filePath(QStringLiteral("out")));
-    credentials_ = std::make_shared<CountingCredentialStore>();
+    credentials_ = std::make_shared<CountingCredentialStore>(j.keepCredentials);
     inSetup_ = true;
     if (j.launch != Launch::Timed) {
         openStudio(j.launch == Launch::Workspace);
