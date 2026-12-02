@@ -1,0 +1,4 @@
+# MG-584 green 2026-12-01 (worktree on 04ae2f5c + MG-584 changes): live catalogue check
+$ python -I scripts/ia_catalogue_check.py
+ia catalogue: 215 items, 245 inventory ids covered, 0 orphans, 0 defects
+exit=0

@@ -1,0 +1,474 @@
+# MG-584 red phase 2026-12-01 at 04ae2f5c (worktree, before the catalogue): checker against an empty catalogue
+$ python -I scripts/ia_catalogue_check.py
+ORPHAN menu:File
+ORPHAN menu:Edit
+ORPHAN menu:Generate
+ORPHAN menu:Tools
+ORPHAN menu:Transport
+ORPHAN menu:View/Text size
+ORPHAN menu:View/Panels
+ORPHAN menu:View
+ORPHAN menu:Help
+ORPHAN action:actionNew
+ORPHAN action:actionOpen
+ORPHAN action:actionSave
+ORPHAN action:actionExportBundle
+ORPHAN action:actionExportProductionMidi
+ORPHAN action:actionExportAssistant
+ORPHAN action:actionBackupNow
+ORPHAN action:actionBackupNamed
+ORPHAN action:actionRestoreBackup
+ORPHAN action:actionExportArchive
+ORPHAN action:actionImportArchive
+ORPHAN action:actionBackupStatus
+ORPHAN action:actionQuit
+ORPHAN action:actionUndo
+ORPHAN action:actionRedo
+ORPHAN action:actionRetrySave
+ORPHAN action:actionSaveRecoveryCopy
+ORPHAN action:actionSwitchBranch
+ORPHAN action:actionRestoreVersion
+ORPHAN action:actionMergeFromBranch
+ORPHAN action:actionPromoteCandidate
+ORPHAN action:actionCandidateDecisions
+ORPHAN action:actionSearchHistory
+ORPHAN action:actionCompose
+ORPHAN action:actionRegenerate
+ORPHAN action:actionMakeVariations
+ORPHAN action:actionExtensions
+ORPHAN action:actionTranscriptControls
+ORPHAN action:actionGenerateExtension
+ORPHAN action:actionStorageCleanup
+ORPHAN action:actionCommandPalette
+ORPHAN action:actionKeyboardShortcuts
+ORPHAN action:actionPlay
+ORPHAN action:actionStop
+ORPHAN action:actionReturnToStart
+ORPHAN action:actionPreviousBar
+ORPHAN action:actionNextBar
+ORPHAN action:actionAnnouncePosition
+ORPHAN action:actionRecordArm
+ORPHAN action:actionRecord
+ORPHAN action:actionPlayExternal
+ORPHAN action:actionMidiPanic
+ORPHAN action:actionMidiDevices
+ORPHAN action:actionThemeSystem
+ORPHAN action:actionThemeLight
+ORPHAN action:actionThemeDark
+ORPHAN action:actionThemeHighContrast
+ORPHAN action:actionReducedMotion
+ORPHAN action:actionFollowPlayhead
+ORPHAN action:actionTextSizeFollowSystem
+ORPHAN action:actionTextSize100
+ORPHAN action:actionTextSize125
+ORPHAN action:actionTextSize150
+ORPHAN action:actionTextSize175
+ORPHAN action:actionTextSize200
+ORPHAN action:actionTextSize225
+ORPHAN action:actionInstrumentPreview
+ORPHAN action:actionInstrumentBrowser
+ORPHAN action:actionTrackMixer
+ORPHAN action:actionComposerWorkbench
+ORPHAN action:actionSaveLayout
+ORPHAN action:actionNextPanel
+ORPHAN action:actionPreviousPanel
+ORPHAN action:actionShowTracks
+ORPHAN action:actionShowChords
+ORPHAN action:actionShowQuality
+ORPHAN action:actionShowVariations
+ORPHAN action:actionShowModels
+ORPHAN action:actionShowEvaluation
+ORPHAN action:actionShowMgl
+ORPHAN action:actionShowGenerators
+ORPHAN action:actionShowComposerSession
+ORPHAN action:actionShowProviderStudio
+ORPHAN action:actionShowJobs
+ORPHAN action:actionShowLibrary
+ORPHAN action:actionKeyboardReference
+ORPHAN action:actionAbout
+ORPHAN dock:dockTracks
+ORPHAN dock:dockChords
+ORPHAN dock:dockQuality
+ORPHAN dock:dockVariations
+ORPHAN dock:dockModels
+ORPHAN dock:dockEvaluation
+ORPHAN dock:dockMgl
+ORPHAN dock:dockGenerators
+ORPHAN dock:dockComposerSession
+ORPHAN dock:dockProviderStudio
+ORPHAN dock:instrumentPreviewDock
+ORPHAN dock:instrumentBrowserDock
+ORPHAN dock:trackMixerDock
+ORPHAN dock:dockJobs
+ORPHAN dock:dockComposerWorkbench
+ORPHAN dock:dockLibrary
+ORPHAN dialog:CompositionWizard
+ORPHAN dialog:ConsentDialog
+ORPHAN dialog:ExportAssistantDialog
+ORPHAN dialog:ExtensionsDialog
+ORPHAN dialog:HistorySearchDialog
+ORPHAN dialog:KeyboardReferenceDialog
+ORPHAN dialog:KeyboardShortcutsDialog
+ORPHAN dialog:MergeDialog
+ORPHAN dialog:MidiDevicesDialog
+ORPHAN dialog:PayloadInspectorDialog
+ORPHAN dialog:QFileDialog:Choose a backup folder
+ORPHAN dialog:QFileDialog:Choose a portable archive
+ORPHAN dialog:QFileDialog:Export evaluation
+ORPHAN dialog:QFileDialog:Export into
+ORPHAN dialog:QFileDialog:Export portable archive
+ORPHAN dialog:QFileDialog:Export preview as MIDI
+ORPHAN dialog:QFileDialog:Export production MIDI into
+ORPHAN dialog:QFileDialog:Export production bundle into
+ORPHAN dialog:QFileDialog:Export song
+ORPHAN dialog:QFileDialog:FluidSynth library
+ORPHAN dialog:QFileDialog:Folder for the new song
+ORPHAN dialog:QFileDialog:Folder for the recovery copy
+ORPHAN dialog:QFileDialog:Load key file
+ORPHAN dialog:QFileDialog:New song workspace folder
+ORPHAN dialog:QFileDialog:Open project
+ORPHAN dialog:QFileDialog:Save alternative as new song
+ORPHAN dialog:QFileDialog:Save project
+ORPHAN dialog:QFileDialog:SoundFont
+ORPHAN dialog:QInputDialog:Generate with extension
+ORPHAN dialog:QInputDialog:Named backup
+ORPHAN dialog:QInputDialog:Promote candidate
+ORPHAN dialog:QInputDialog:Restore version
+ORPHAN dialog:QInputDialog:Switch branch
+ORPHAN dialog:QMessageBox
+ORPHAN dialog:QMessageBox:About MidiGenesis
+ORPHAN dialog:QMessageBox:Backup status
+ORPHAN dialog:QMessageBox:Cancel run
+ORPHAN dialog:QMessageBox:Consent needed
+ORPHAN dialog:QMessageBox:Delete composition
+ORPHAN dialog:QMessageBox:Delete this request?
+ORPHAN dialog:QMessageBox:Delete transcripts
+ORPHAN dialog:QMessageBox:Export portable archive
+ORPHAN dialog:QMessageBox:Import portable archive
+ORPHAN dialog:QMessageBox:Promote candidate
+ORPHAN dialog:QMessageBox:Promote draft
+ORPHAN dialog:QMessageBox:Recover
+ORPHAN dialog:QMessageBox:Remove candidates
+ORPHAN dialog:QMessageBox:Replace the brief?
+ORPHAN dialog:QMessageBox:Reset choices
+ORPHAN dialog:QMessageBox:Restore backup
+ORPHAN dialog:QMessageBox:Restore version
+ORPHAN dialog:QMessageBox:Send again
+ORPHAN dialog:QMessageBox:Start a new composer session
+ORPHAN dialog:QMessageBox:Unsaved changes
+ORPHAN dialog:StorageDialog
+ORPHAN dialog:TranscriptControlsDialog
+ORPHAN action:actionFocusEditor
+ORPHAN action:actionFoldBottom
+ORPHAN action:actionFoldLeft
+ORPHAN action:actionFoldRight
+ORPHAN action:actionNewSong
+ORPHAN action:actionOpenAnalysisWindow
+ORPHAN action:actionOpenEditorWindow
+ORPHAN action:actionResetLayout
+ORPHAN action:actionShowCompare
+ORPHAN action:actionShowEnergyCurve
+ORPHAN action:actionShowHarmonyLane
+ORPHAN action:actionShowInspector
+ORPHAN action:actionShowMotifLane
+ORPHAN action:actionShowNotifications
+ORPHAN action:actionShowProgressMap
+ORPHAN action:actionShowReviewCoverage
+ORPHAN action:actionShowRoleCatalog
+ORPHAN action:actionShowRoleConflicts
+ORPHAN action:actionShowRoleFilters
+ORPHAN action:actionShowRoleFindings
+ORPHAN action:actionShowRoleHandoffs
+ORPHAN action:actionShowRoleQueue
+ORPHAN action:actionShowRoleResults
+ORPHAN action:actionShowRoleSettings
+ORPHAN action:actionShowRoleTaskCards
+ORPHAN action:actionShowSectionEdit
+ORPHAN action:actionShowStageHistory
+ORPHAN action:actionShowTrackManager
+ORPHAN action:actionToggleLevel
+ORPHAN action:actionTransportLoop
+ORPHAN action:actionTransportToStart
+ORPHAN action:actionWorkspaceAnalyze
+ORPHAN action:actionWorkspaceArrange
+ORPHAN action:actionWorkspaceCompose
+ORPHAN action:actionWorkspaceEdit
+ORPHAN action:actionWorkspaceHistory
+ORPHAN dock:dockCompare
+ORPHAN dock:dockComposer
+ORPHAN dock:dockEnergyCurve
+ORPHAN dock:dockHarmonyLane
+ORPHAN dock:dockInspector
+ORPHAN dock:dockMotifLane
+ORPHAN dock:dockNotifications
+ORPHAN dock:dockProviders
+ORPHAN dock:dockRoles
+ORPHAN dock:dockSectionEdit
+ORPHAN dock:dockTrackManager
+ORPHAN tab:dockProviders/setup
+ORPHAN tab:dockProviders/providerStudio
+ORPHAN tab:dockComposer/session
+ORPHAN tab:dockComposer/workbench
+ORPHAN tab:dockComposer/brief
+ORPHAN tab:dockComposer/templates
+ORPHAN tab:dockComposer/history
+ORPHAN tab:dockComposer/plan_card
+ORPHAN tab:dockComposer/plan_editor
+ORPHAN tab:dockComposer/regions
+ORPHAN tab:dockComposer/approvals
+ORPHAN tab:dockComposer/proposal
+ORPHAN tab:dockComposer/correction
+ORPHAN tab:dockComposer/variants
+ORPHAN tab:dockComposer/run_policy
+ORPHAN tab:dockComposer/run_controls
+ORPHAN tab:dockComposer/next_step
+ORPHAN tab:dockComposer/offline_fallback
+ORPHAN tab:dockComposer/cost_tokens
+ORPHAN tab:dockCompare/browser
+ORPHAN tab:dockCompare/diff
+ORPHAN tab:dockCompare/side_by_side
+ORPHAN tab:dockCompare/metrics
+ORPHAN tab:dockCompare/notes
+ORPHAN tab:dockCompare/preferences
+ORPHAN tab:dockCompare/revision
+ORPHAN tab:dockCompare/ranking
+ORPHAN tab:dockCompare/ab
+ORPHAN tab:dockRoles/catalog
+ORPHAN tab:dockRoles/cards
+ORPHAN tab:dockRoles/progress
+ORPHAN tab:dockRoles/filters
+ORPHAN tab:dockRoles/settings
+ORPHAN tab:dockRoles/coverage
+ORPHAN tab:dockRoles/queue
+ORPHAN tab:dockRoles/findings
+ORPHAN tab:dockRoles/handoffs
+ORPHAN tab:dockRoles/conflicts
+ORPHAN tab:dockRoles/results
+ORPHAN tab:dockRoles/stages
+DEFECT owner control:dockTracks/trackPanel: owner 'dock:dockTracks' is not catalogued
+DEFECT owner control:dockChords/chordEditor: owner 'dock:dockChords' is not catalogued
+DEFECT owner control:dockQuality/QTableWidget:Metrics: owner 'dock:dockQuality' is not catalogued
+DEFECT owner control:dockVariations/QTableWidget:Candidates: owner 'dock:dockVariations' is not catalogued
+DEFECT owner control:dockVariations/QPushButton:Use selected: owner 'dock:dockVariations' is not catalogued
+DEFECT owner control:dockModels/QTableWidget:Model manifest entries: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/QLineEdit:http://127.0.0.1:1234/v1 (optional local: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/localLlmModel: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/testLlmConnection: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/networkMode: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerAllowlist: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/addAnthropicProvider: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/removeProvider: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/customProviderHost: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/customProviderPort: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/addCustomProvider: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerKind: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerModel: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerEndpoint: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerMaxTokens: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerTimeout: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerMaxRequests: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/claudeWorkspaceId: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/providerStreaming: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/loopbackConsentRequired: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/apiKeyField: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/saveApiKey: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/removeApiKey: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/keyFilePath: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/loadKeyFile: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/stopUsingKeyFile: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/claudeAccounts: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/switchAccount: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/accountEmail: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/accountKey: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/saveAccountToKeyFile: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/saveAccountToCredentialManager: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/localProfiles: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/localProfileHost: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/localProfilePort: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/addLocalProfile: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockModels/removeLocalProfile: owner 'dock:dockModels' is not catalogued
+DEFECT owner control:dockEvaluation/QTabWidget:Plot ; Self-similarity ; Curves ; Tracks: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/QTableView:Self-similarity matrix: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/QTableView:Tension and energy curves: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/QTableView:Per-track metric breakdown: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/QTableView:Candidate differences: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/evaluationRefresh: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/evaluationExportJson: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockEvaluation/evaluationExportCsv: owner 'dock:dockEvaluation' is not catalogued
+DEFECT owner control:dockMgl/mglCheck: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglFormat: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglPreviewButton: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglApply: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglComplete: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglSaveDraft: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglSeed: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglPreview: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglDiagnostics: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockMgl/mglText: owner 'dock:dockMgl' is not catalogued
+DEFECT owner control:dockGenerators/generatorSearch: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorCategory: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorRole: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorSeedPolicy: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorIncludeDisabled: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorDetails: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorSeed: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorPinSeed: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorPreviewRole: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorTarget: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorStartBar: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorBars: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorPreview: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorKeepA: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorKeepB: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorApply: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorExport: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorResetParams: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorCompare: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockGenerators/generatorTable: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner control:dockComposerSession/sessionGenre: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionDuration: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionSeed: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionMaxSteps: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionProviderCalls: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionUseProvider: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionStartBrief: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionStartPlan: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionCancel: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionApprove: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionReject: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionProposals: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionFindings: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockComposerSession/sessionLog: owner 'dock:dockComposerSession' is not catalogued
+DEFECT owner control:dockProviderStudio/studioMode: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioCheck: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioRevoke: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioRevokeAll: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioAccounts: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioSwitchAccount: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioKeyFilePath: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioLoadKeyFile: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioPriceModel: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioInputPrice: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioOutputPrice: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioCurrency: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioApplyPrices: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioMaxRequests: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioMaxTokens: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioMaxCost: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioRetention: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioShareTitle: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioShareTracks: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/providerStudioInspectPayload: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:dockProviderStudio/studioDeleteTranscripts: owner 'dock:dockProviderStudio' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewTrack: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewProgram: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewMode: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewPlay: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewStop: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/previewApplyProgram: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/instrumentSource: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/fluidLibraryPath: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/fluidLibraryBrowse: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/soundFontPath: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/soundFontBrowse: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/soundFontLicense: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/soundFontApprover: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/soundFontApprove: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/backendApply: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentPreviewDock/approvedSoundFonts: owner 'dock:instrumentPreviewDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentSearch: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentFamily: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentResults: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentPreviewPitch: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentPreviewPitchButton: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentStopPreview: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentTrack: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:instrumentBrowserDock/instrumentSetTrack: owner 'dock:instrumentBrowserDock' is not catalogued
+DEFECT owner control:trackMixerDock/mixerTable: owner 'dock:trackMixerDock' is not catalogued
+DEFECT owner control:trackMixerDock/mixerResetPreview: owner 'dock:trackMixerDock' is not catalogued
+DEFECT owner control:trackMixerDock/mixerMeterReset: owner 'dock:trackMixerDock' is not catalogued
+DEFECT owner control:dockJobs/QTableWidget:Jobs: owner 'dock:dockJobs' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbTabs: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbPlanOutline: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbPlanView: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbPlanInput: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbSeed: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbLoadPlan: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbDiagnostics: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbGenerate: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbCompare: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbApprove: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReject: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbAuditionCandidate: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbAuditionCurrent: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbProposals: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbOps: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseOp: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseBar: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseChords: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseVelocity: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseTranspose: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseProgram: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseSeed: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbReviseMute: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbRevise: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbRemoveOp: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbCompareView: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbToolFilter: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbTools: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockComposerWorkbench/wbRoles: owner 'dock:dockComposerWorkbench' is not catalogued
+DEFECT owner control:dockLibrary/QLineEdit:Search library: owner 'dock:dockLibrary' is not catalogued
+DEFECT owner control:dockLibrary/QTableWidget:Library results: owner 'dock:dockLibrary' is not catalogued
+DEFECT owner control:dockLibrary/libraryOpen: owner 'dock:dockLibrary' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportSongMidi: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportTrackMidi: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportStemMetadata: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportAudioPreviews: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportFolder: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportBrowse: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportName: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportPlan: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/exportRun: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:ExportAssistantDialog/QPushButton:Close: owner 'dialog:ExportAssistantDialog' is not catalogued
+DEFECT owner control:CompositionWizard/wizardPrompt: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QComboBox:Genre: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QComboBox:Key: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QComboBox:Scale: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QSpinBox:Tempo (BPM): owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QSpinBox:Duration (seconds): owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QSpinBox:Seed: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QSlider:Complexity: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QSlider:Creativity: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QListWidget:Instruments: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/planWithLocalLlm: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QPushButton:Apply prompt: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QPushButton:OK: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:CompositionWizard/QPushButton:Cancel: owner 'dialog:CompositionWizard' is not catalogued
+DEFECT owner control:ExtensionsDialog/extensionsTable: owner 'dialog:ExtensionsDialog' is not catalogued
+DEFECT owner control:ExtensionsDialog/extensionEnable: owner 'dialog:ExtensionsDialog' is not catalogued
+DEFECT owner control:ExtensionsDialog/extensionDisable: owner 'dialog:ExtensionsDialog' is not catalogued
+DEFECT owner control:ExtensionsDialog/extensionRescan: owner 'dialog:ExtensionsDialog' is not catalogued
+DEFECT owner control:ExtensionsDialog/QPushButton:Close: owner 'dialog:ExtensionsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/keymapTable: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/QLineEdit:Press shortcut: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/keymapAssign: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/keymapClear: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/keymapReset: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:KeyboardShortcutsDialog/QPushButton:Close: owner 'dialog:KeyboardShortcutsDialog' is not catalogued
+DEFECT owner control:MidiDevicesDialog/midiInputDevice: owner 'dialog:MidiDevicesDialog' is not catalogued
+DEFECT owner control:MidiDevicesDialog/midiRefresh: owner 'dialog:MidiDevicesDialog' is not catalogued
+DEFECT owner control:MidiDevicesDialog/QPushButton:Close: owner 'dialog:MidiDevicesDialog' is not catalogued
+DEFECT owner control:MidiDevicesDialog/midiOutputDevice: owner 'dialog:MidiDevicesDialog' is not catalogued
+DEFECT owner control:KeyboardReferenceDialog/keyboardReferenceSearch: owner 'dialog:KeyboardReferenceDialog' is not catalogued
+DEFECT owner control:KeyboardReferenceDialog/keyboardReferenceTable: owner 'dialog:KeyboardReferenceDialog' is not catalogued
+DEFECT owner control:KeyboardReferenceDialog/QPushButton:Close: owner 'dialog:KeyboardReferenceDialog' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+P: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+K: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+B: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+A: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+X: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Alt+R: owner 'dock:dockGenerators' is not catalogued
+DEFECT owner shortcut:dock:dockGenerators/Ctrl+F: owner 'dock:dockGenerators' is not catalogued
+DEFECT stale_md docs/round4/ux/ia-catalogue.md: differs from the rendering (run with --write-md)
+ia catalogue: 0 items, 0 inventory ids covered, 245 orphans, 225 defects
+exit=1
