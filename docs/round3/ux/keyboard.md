@@ -293,6 +293,7 @@ transport stay as they are.
 | `actionStartScreen` | File > Start screen... | window | none | Alt+F, R |
 | `actionComposeWithAi` | File > Compose with AI | window | none | Alt+F, P |
 | `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
+| `actionGuidedTour` | Help > Guided tour... | window | none | Alt+H, G |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the

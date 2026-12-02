@@ -63,6 +63,7 @@ class CompareDock;
 class AiConnectionFlow;
 class StudioAiConnection;
 class StartScreenDialog;
+class GuidedTourDialog;
 
 class AiSongFlow;
 
@@ -188,6 +189,10 @@ public:
     // On launch: opens the start screen when no song is open, "don't show again" is not set and this is no smoke run.
     // Returns the dialog or null.
     StartScreenDialog* showStartScreenOnLaunch(bool smoke);
+    // MG-603: Help > Guided tour... opens the describe-only tour at step 1 (or raises the open one); the start screen
+    // offers it once. The per-user tour state lives in the user settings.
+    GuidedTourDialog* openGuidedTour();
+    GuidedTourDialog* guidedTour() const;
     bool songOpen() const;
     QStringList recentSongs() const;  // locations, newest first
     // The composing state: Compose workspace current and the keyboard in the song description.
@@ -207,6 +212,7 @@ private:
     std::unique_ptr<mg::ai::OnlineOfferPolicy> offer_;  // MG-585/586
     std::unique_ptr<AiConnectionFlow> flow_;            // MG-586 seam
     QPointer<StartScreenDialog> start_;                 // MG-586
+    QPointer<GuidedTourDialog> tour_;                   // MG-603
     void recordRecentSong();                            // MG-586: on projectOpened
     QSplitter* central_ = nullptr;
     QWidget* header_ = nullptr;

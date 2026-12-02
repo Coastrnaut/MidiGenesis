@@ -3,6 +3,7 @@
 #include "consentdialog.h"
 #include "ai_connection_flow.h"
 #include "online_offer_store.h"
+#include "guided_tour.h"
 #include "start_screen.h"
 #include "midigenesis/shell/start_screen.h"
 #include <QPlainTextEdit>
@@ -986,6 +987,17 @@ void StudioShell::installMenus() {
     compareAction->setStatusTip(tr("Compare stored candidates with their base version: differences, side by side, A/B, metrics and more"));
     connect(compareAction, &QAction::triggered, this, [this] { showCompare(); });
     // Follow-up of MG-448: File > New song... opens the quick-start wizard (after File > New).
+    // MG-603: Help > Guided tour... restarts the describe-only tour at step 1 in any state.
+    if (QMenu* help = menuTitled(w_, QStringLiteral("Help"))) {
+        QAction* tour = shellAction(help, "actionGuidedTour", tr("&Guided tour..."));
+        tour->setStatusTip(tr("A short tour of the start screen, AI composing, editing, the Panels tab and Review; changes nothing"));
+        const QList<QAction*> helpActions = help->actions();
+        if (!helpActions.isEmpty() && helpActions.first() != tour) {
+            help->removeAction(tour);
+            help->insertAction(helpActions.first(), tour);
+        }
+        connect(tour, &QAction::triggered, this, [this] { (void)openGuidedTour(); });
+    }
     if (QMenu* file = menuTitled(w_, QStringLiteral("File"))) {
         QAction* newSong = shellAction(file, "actionNewSong", tr("Ne&w song..."));
         newSong->setStatusTip(tr("Create a song workspace in a few steps (offline by default); it is saved before anything is generated"));
@@ -1142,6 +1154,26 @@ StartScreenDialog* StudioShell::openStartScreen() {
 bool StudioShell::songOpen() const {
     const StudioDocument* doc = w_->document();
     return doc && (doc->attached() || !doc->path().isEmpty());
+}
+
+GuidedTourDialog* StudioShell::guidedTour() const { return tour_.data(); }
+
+GuidedTourDialog* StudioShell::openGuidedTour() {
+    if (tour_ && tour_->isVisible()) {
+        tour_->raise();
+        tour_->activateWindow();
+        return tour_.data();
+    }
+    if (tour_) tour_->deleteLater();  // a finished tour is rebuilt so it starts at step 1
+    auto* t = new GuidedTourDialog(w_, [this](shell::TourState state) {
+        if (auto s = settings()) s->setValue(QString::fromUtf8(shell::kTourStateKey.data(), int(shell::kTourStateKey.size())),
+                                             QString::fromUtf8(shell::tourStateText(state).data(), int(shell::tourStateText(state).size())));
+    });
+    tour_ = t;
+    t->show();
+    t->raise();
+    t->activateWindow();
+    return t;
 }
 
 StartScreenDialog* StudioShell::showStartScreenOnLaunch(bool smoke) {

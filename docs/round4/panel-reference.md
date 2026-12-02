@@ -1408,6 +1408,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Help > Keyboard reference
 - **Moved by:** MG-604
 
+<a id="ref-dialog-guidedtourdialog"></a>
+### Guided tour
+
+- **Id:** `dialog:GuidedTourDialog` (window or dialog)
+- **What it does:** Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review.
+- **When you need it:** Rarely; task: help; for new user, composer
+- **On the Studio tab:** The studio header, on every page; region: help
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+H, G; Enter next, Escape skips
+- **Help line:** A short tour you can skip at any step. It only explains and never opens again by itself.
+- **Today:** Help > Guided tour...; offered once on the first start screen
+- **Moved by:** MG-603
+
 <a id="ref-dialog-qfiledialog-export-into"></a>
 ### Export into
 
