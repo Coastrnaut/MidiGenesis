@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-02T00:52:27+00:00",
+  "ledger_updated_utc": "2026-12-02T21:12:56+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -34,20 +34,7 @@
       "failed": [],
       "holds": [],
       "findings": [],
-      "owner_pending": [
-        {
-          "id": "MG-286",
-          "scope": "real model and human comparison",
-          "state": "pending",
-          "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
-        },
-        {
-          "id": "MG-375",
-          "scope": "approved real Claude/Qwen full-song run",
-          "state": "pending",
-          "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r..."
-        }
-      ],
+      "owner_pending": [],
       "context": []
     },
     {
@@ -231,13 +218,7 @@
       "holds": [
         "MG-135"
       ],
-      "findings": [
-        {
-          "source": "docs/licenses/packaging-review.md",
-          "text": "OD-3 open: Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's \"licenses used in Qt\" page) covers the deployed modules and plugins of the final release...",
-          "blocking": false
-        }
-      ],
+      "findings": [],
       "owner_pending": [
         {
           "id": "MG-123",
@@ -265,6 +246,42 @@
         }
       ],
       "context": []
+    },
+    {
+      "key": "round4",
+      "title": "Round 4 AI-first studio (MG-582..MG-611)",
+      "status": "pending",
+      "features": 30,
+      "passed": 27,
+      "pending": [
+        "MG-607",
+        "MG-609",
+        "MG-610"
+      ],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-607",
+          "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
+          "state": "pending",
+          "note": ""
+        },
+        {
+          "id": "MG-608",
+          "scope": "owner Narrator checks",
+          "state": "pending",
+          "note": ""
+        },
+        {
+          "id": "MG-609",
+          "scope": "owner visual review of native screenshots",
+          "state": "pending",
+          "note": ""
+        }
+      ],
+      "context": []
     }
   ],
   "release": {
@@ -273,12 +290,7 @@
     "tags": []
   },
   "owner_decisions": {
-    "open": [
-      {
-        "id": "OD-3",
-        "text": "Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's \"licenses used in Qt\" page) covers the deployed modules and plugins of the final release..."
-      }
-    ],
+    "open": [],
     "decided": [
       {
         "id": "OD-1",
@@ -293,12 +305,16 @@
         "text": "Publication of a binary package and the `v0.1.0` tag (claim DC-18, MG-135): **hold for now**; no tag, no release, no publication. Revisit after MG-301, the clean Windows Sandbox install test (DC-17..."
       },
       {
+        "id": "OD-3",
+        "text": "Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **\"Generate full page\"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as th..."
+      },
+      {
         "id": "OD-5",
         "text": "Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link."
       }
     ]
   },
-  "owner_pending": 13,
+  "owner_pending": 14,
   "owner_pending_all": [
     {
       "id": "MG-092",
@@ -337,12 +353,6 @@
       "note": ""
     },
     {
-      "id": "MG-286",
-      "scope": "real model and human comparison",
-      "state": "pending",
-      "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
-    },
-    {
       "id": "MG-294",
       "scope": "real speaker and approved instrument validation",
       "state": "pending",
@@ -371,12 +381,6 @@
       "scope": "optional actual hardware power-cut validation; simulated tests separate",
       "state": "pending",
       "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
-    },
-    {
-      "id": "MG-375",
-      "scope": "approved real Claude/Qwen full-song run",
-      "state": "pending",
-      "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r..."
     },
     {
       "id": "MG-429",
@@ -441,6 +445,24 @@
     {
       "id": "MG-579",
       "scope": "clean Windows VM and distribution rights",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-607",
+      "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-608",
+      "scope": "owner Narrator checks",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-609",
+      "scope": "owner visual review of native screenshots",
       "state": "pending",
       "note": ""
     }
