@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cctype>
 #include <cmath>
+#include <iterator>
 #include <utility>
 
 #include "midigenesis/ai/toolloop.h"
@@ -368,7 +369,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                 text = r.text;
                             } else {
-                                const auto tools = critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
+                                auto tools = critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
+                                if (options.extraWindowTools) {
+                                    auto more = options.extraWindowTools(b, w, scope);
+                                    tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+                                }
                                 auto lr = ai::runToolLoop(guarded, req, tools);
                                 toolCalls += lr.toolCallsExecuted;
                                 if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};

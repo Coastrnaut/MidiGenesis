@@ -5,6 +5,9 @@
 //   compare_tool check REPO
 //       rebuilds docs/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
 //       regenerates sample cells exactly; exit 1 on any difference
+//   compare_tool merge-real [--repo DIR] --cells A.jsonl,B.jsonl [--meta META.json] [--out FILE]
+//       adds real-model cells (written by tests/tools/real_validation bench) to the committed offline report and
+//       recomputes every comparison (exploratory real-model comparisons included); no generation, no provider call
 //   compare_tool final-evaluation PROMPTS.json --confirm-sealed-run [--repo DIR] [--out FILE]
 //       OWNER-RUN ONLY: the sealed holdout evaluation. Refuses unless the file's hash equals the holdout commitment
 //       of the frozen preregistration. Never run by tests or in development.
@@ -107,6 +110,61 @@ int main(int argc, char** argv) {
         printSummary(rep.value());
         if (!out.empty() && !writeFile(out, mg::bench::reportToJson(rep.value()).dump(1) + "\n")) return 2;
         if (!timing.empty() && !writeFile(timing, mg::bench::timingToJson(rep.value()).dump(1) + "\n")) return 2;
+        return 0;
+    }
+    if (cmd == "merge-real") {
+        // Combines the committed offline tuning report with real-model cells (JSON lines written by
+        // tests/tools/real_validation bench) and recomputes every comparison. No generation, no provider call.
+        fs::path repo = ".", out, meta;
+        std::vector<fs::path> cellFiles;
+        for (int i = 2; i < argc; ++i) {
+            const std::string k = argv[i];
+            auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : std::string(); };
+            if (k == "--repo") repo = next();
+            else if (k == "--out") out = next();
+            else if (k == "--meta") meta = next();
+            else if (k == "--cells") { std::stringstream ss(next()); std::string f; while (std::getline(ss, f, ',')) if (!f.empty()) cellFiles.emplace_back(f); }
+            else return usage();
+        }
+        std::string text;
+        if (!readFile(repo / "docs" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        auto j = mg::Json::parse(text);
+        if (!j) return 1;
+        mg::Json report = j.value();
+        mg::JsonArray cells = report["cells"].asArray();
+        int added = 0, uncertain = 0;
+        for (const auto& f : cellFiles) {
+            std::string lines;
+            if (!readFile(f, lines)) { std::fprintf(stderr, "cannot read %s\n", f.string().c_str()); return 2; }
+            std::stringstream ss(lines);
+            std::string line;
+            while (std::getline(ss, line)) {
+                if (line.find_first_not_of(" \r\n\t") == std::string::npos) continue;
+                auto c = mg::Json::parse(line);
+                if (!c || !c.value()["real"].asBool()) { std::fprintf(stderr, "not a real-model cell line in %s\n", f.string().c_str()); return 1; }
+                // a request whose outcome was unknown (process stopped while it was in flight) was never resent: not a
+                // model outcome, so the cell is left out of the report (counted here and in the run notes)
+                if (c.value()["error"].asString() == "real.uncertain") { ++uncertain; continue; }
+                mg::Json cell = mg::Json::object();
+                for (const auto& [key, value] : c.value().asObject())
+                    if (key != "millis") cell[key] = value;
+                cells.push_back(cell);
+                ++added;
+            }
+        }
+        report["cells"] = mg::Json(cells);
+        if (!meta.empty()) {
+            std::string m;
+            if (!readFile(meta, m)) return 2;
+            auto mj = mg::Json::parse(m);
+            if (!mj || !mj.value().isObject()) { std::fprintf(stderr, "meta is not a JSON object\n"); return 1; }
+            report["real_run"] = mj.value();
+        }
+        auto rep = mg::bench::reportFromJson(report);
+        if (!rep) { std::fprintf(stderr, "%s: %s\n", rep.error().code.c_str(), rep.error().message.c_str()); return 1; }
+        std::printf("real-model cells added: %d (left out: %d with an unknown request outcome)\n", added, uncertain);
+        printSummary(rep.value());
+        if (!out.empty() && !writeFile(out, mg::bench::reportToJson(rep.value()).dump(1) + "\n")) return 2;
         return 0;
     }
     if (cmd == "check") {

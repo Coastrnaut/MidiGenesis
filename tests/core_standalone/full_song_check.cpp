@@ -4,6 +4,7 @@
 // providers (repair turns, calls, tool calls, tokens, illustrative cost, identical metrics), their comparison, a
 // too-small shared budget, and the real-run gate label. No real provider is constructed. The reports and the
 // comparison are printed as JSON (kept as evidence).
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <exception>
@@ -176,6 +177,55 @@ int checkProviderWindows(const FullSongReport& offline, const Composition& refer
     return 0;
 }
 
+// Records the largest tool set offered in any request (scripted mock underneath).
+class ToolCountingMock final : public ai::ModelProvider {
+public:
+    ToolCountingMock(std::unique_ptr<ai::ModelProvider> inner, std::shared_ptr<std::size_t> maxTools) : inner_(std::move(inner)), maxTools_(std::move(maxTools)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        *maxTools_ = std::max(*maxTools_, req.tools.size());
+        return inner_->send(req);
+    }
+
+private:
+    std::unique_ptr<ai::ModelProvider> inner_;
+    std::shared_ptr<std::size_t> maxTools_;
+};
+
+int checkExtraWindowTools(const FullSongReport& offline, const Composition& reference, const std::vector<StudyWindow>& windows) {
+    // Tool-use jobs offer the extra per-window tools after the MG-374 evaluation tools; they are built per attempt from
+    // the job's base snapshot, window and scope. Without the hook the behaviour is unchanged (checkMockVariants).
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "study").take());
+    FullSongOptions o;
+    o.variant = WorkflowVariant::ToolUse;
+    o.critiqueRounds = 0;
+    o.providerWindows = [](const StudyWindow& x) { return x.section == 0 && x.index == 0; };
+    auto built = std::make_shared<std::vector<std::string>>();
+    o.extraWindowTools = [built](const ws::Snapshot& base, const StudyWindow& x, const IngestScope& scope) {
+        built->push_back(x.key + "|" + std::to_string(scope.fromBar) + "|" + (base.envelope.score.tracks.empty() ? "empty" : "score"));
+        ai::ClientTool t;
+        t.definition.name = "window_probe";
+        t.definition.description = "test tool (read only)";
+        t.definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
+        t.handler = [](const Json&) { return ai::ToolOutcome{true, "{}"}; };
+        return std::vector<ai::ClientTool>{t};
+    };
+    auto maxTools = std::make_shared<std::size_t>(0);
+    o.providers = [&reference, &windows, maxTools]() -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<ToolCountingMock>(std::make_unique<full_song_mocks::WindowMock>(reference, windows, true), maxTools);
+    };
+    auto r = runFullSongWorkflow(*w.svc, o);
+    CHECK(r.ok());
+    CHECK(built->size() == 14);   // 7 windows, one repair attempt each: tools are built per attempt
+    CHECK(*maxTools == 4);        // 3 MG-374 evaluation tools + 1 extra
+    for (const auto& b : *built) CHECK(b.find("|score") != std::string::npos);
+    CHECK(r.value().finalHash == offline.finalHash);
+    return 0;
+}
+
 int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWindow>& windows) {
     FullSongReport small;
     if (runMock(WorkflowVariant::PlanOnly, reference, windows, small, SharedBudgetLimits{30, 0, 0})) return 1;
@@ -208,7 +258,8 @@ int main() {
         const auto windows = studyWindows(reference);
         FullSongReport offline;
         if (checkPlanShape(reference, windows) || checkOffline(offline) || checkMockVariants(offline, reference, windows) ||
-            checkStubbornWindow(offline, reference, windows) || checkProviderWindows(offline, reference, windows) || checkBudgetAndGate(reference, windows))
+            checkStubbornWindow(offline, reference, windows) || checkProviderWindows(offline, reference, windows) || checkExtraWindowTools(offline, reference, windows) ||
+            checkBudgetAndGate(reference, windows))
             return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
