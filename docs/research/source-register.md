@@ -5967,6 +5967,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-501: a loop region is selected bars plus 0-8 bars of lead-in and lead-out (default 1 each), clamped to the song, looped as one window on the transport with no reload or re-render.
 - Informs: MG-501
 
+### Round 3 task success harness sources (MG-552)
+
+**S930** Jeff Sauro (MeasuringU) (2011). *10 Things To Know About Task Times*. MeasuringU articles. No DOI; <https://measuringu.com/task-times/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.)
+
+- Claim (Items on reporting task time, failed attempts, averages and relative comparison): Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.
+- Method: Practitioner summary of usability measurement practice with links to supporting studies.
+- Limitations / opposing findings: Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.
+- Alternatives: Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).
+- Test: scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record
+- Decision: MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.
+- Informs: MG-552
+
+**S931** Jakob Nielsen and Raluca Budiu (Nielsen Norman Group) (2001 (reviewed 2021)). *Success Rate: The Simplest Usability Metric*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/success-rate-the-simplest-usability-metric/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-552 research); the definition, partial-success levels and limitations were read.)
+
+- Claim (Definition of success rate; partial credit; limitations): Task success is a binary measure reported as the share of users who completed a task; partial success should be reported as separate ordinal levels rather than averaged numbers; the metric is coarse and says nothing about why users fail.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: The rates come from people attempting tasks in studies; scripted automation shows only that a path exists and what it costs, so the same word must not suggest a human rate.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.
+- Alternatives: Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).
+- Test: scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json
+- Decision: MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.
+- Informs: MG-552
+
 **S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
 
 - Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
@@ -6084,6 +6110,34 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/variant_ranking_check.cpp (penalty = variety x similarity, explanation names the earlier position, variety 0 equals relevance order); tests/gui/test_variant_ranking_panel.cpp
 - Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
 - Informs: MG-506
+
+### Round 3 new user workflow source (MG-553)
+
+**S932** Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch) (2019). *Local-first software: you own your data, in spite of the cloud*. Onward! 2019 (ACM SIGPLAN), pp. 154-178. DOI 10.1145/3359591.3359737; <https://www.inkandswitch.com/essay/local-first/>. Accessed 2026-12-01; verification: full text (One read-only fetch of the authors' web version on 2026-12-01 (MG-553 research); citation, the seven ideals and the note on optional servers were read.)
+
+- Claim (Seven ideals for local-first software; note on the role of servers): Local-first software keeps the primary copy of the data on the person's device: work responds without waiting for a server, can be read and written offline, stays accessible if the vendor disappears, is private by default and remains under the person's control; servers may hold secondary copies but are not the source of truth or required for work.
+- Method: Design essay with case studies and prototypes by an industrial research lab.
+- Limitations / opposing findings: Argues for an architecture; it does not measure first-run behaviour of a desktop music application and much of it concerns sync and collaboration, which MidiGenesis does not offer.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A first launch that works without any account, key or provider, and that stores the first song in a durable workspace on the person's computer before composing, keeps the song the person's from the first minute.
+- Alternatives: Treat an unsaved in-memory song as acceptable at first launch (rejected: work is not durable until a manual save); require a provider sign-in at first launch (rejected: offline default).
+- Test: task_success_harness journeys new_user and new_user_workspace; usability.new_user_record (acceptance no_credentials and workspace_before_compose)
+- Decision: MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.
+- Informs: MG-553
+
+### Round 3 professional workflow source (MG-554)
+
+**S933** Page Laubheimer (Nielsen Norman Group) (2020). *Flexibility and Efficiency of Use (Usability Heuristic #7)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/flexibility-efficiency-heuristic/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-554 research); the heuristic, accelerators, customization and the caveats were read.)
+
+- Claim (Multiple methods for one task; accelerators; caveats): A system should serve novices and experts: novices need guidance and labelled menus, experts need faster routes such as keyboard shortcuts; accelerators should be discoverable (for example shown next to the menu command) but stay out of a novice's way; shortcuts rely on memory, so efficiency-only design hurts learnability, and whether an accelerator pays off depends on task frequency and interaction cost.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: General heuristic, no measurement of music editing; recommends deciding with evidence from one's own users, which scripted automation does not provide.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripting the expert path with the studio's accelerators and counting key chords apart from pointer clicks shows what the expert route costs compared with the novice journeys, without claiming that experts find it faster.
+- Alternatives: Menu-only professional journey (rejected: that is the novice path); timing only (rejected: interaction counts are the stable measure).
+- Test: task_success_harness journey professional; usability.professional_record
+- Decision: MG-554: the professional journey uses Ctrl+2, X, Alt+Down and Up for layered edits and reports key chords separately from clicks; shared revision and active-track-only changes are checked per edit.
+- Informs: MG-554
 
 ### Round 3 regression and CI evidence sources (MG-570)
 
@@ -6547,6 +6601,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
+| MG-552 | S930, S931 (reused: S430, S431, S432) |
 | MG-467 | S840 (reused: S720, S427) |
 | MG-468 | S841, S842 |
 | MG-469 | S843 (reused: S622, S691) |
@@ -6557,6 +6612,8 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
+| MG-553 | S932 (reused: S931) |
+| MG-554 | S933 (reused: S931) |
 | MG-568 | No external source needed (reused: S410, S411, S412, S783, S784, S785) |
 | MG-569 | No external source needed (reused: S410, S411, S412, S413) |
 | MG-570 | S940, S941, S942 |
