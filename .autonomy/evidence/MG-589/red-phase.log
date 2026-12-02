@@ -1,0 +1,110 @@
+MG-589 red phase: stubs in src/qt/local_detect.cpp; scripted loopback mock servers only (never port 1234); one process per slot
+source revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f
+---- detectPortsRule (exit 1)
+FAIL!  : TestLocalDetect::detectPortsRule() Compared values are not the same
+   Actual   (detectPorts(""))         : std::vector()
+   Expected ((std::vector<int>{1234})): std::vector(1234)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(100) : failure location
+---- probeGateRule (exit 1)
+FAIL!  : TestLocalDetect::probeGateRule() '!probeAllowed(ProbeTrigger::PlainLaunch, [] { return true; })' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(113) : failure location
+---- plainLaunchMakesNoConnection (exit 1)
+FAIL!  : TestLocalDetect::plainLaunchMakesNoConnection() Compared values are not the same
+   Actual   (r.state)                : 3
+   Expected (DetectState::NotAllowed): 0
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(129) : failure location
+---- acceptedGateProbes (exit 1)
+FAIL!  : TestLocalDetect::acceptedGateProbes() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(148) : failure location
+---- ownerQwenV1 (exit 1)
+FAIL!  : TestLocalDetect::ownerQwenV1() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(158) : failure location
+---- ownerQwenV0Fallback (exit 1)
+FAIL!  : TestLocalDetect::ownerQwenV0Fallback() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(185) : failure location
+---- compatibleFallback (exit 1)
+FAIL!  : TestLocalDetect::compatibleFallback() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(200) : failure location
+---- severalCompatibleModelsNeedAChoice (exit 1)
+FAIL!  : TestLocalDetect::severalCompatibleModelsNeedAChoice() Compared values are not the same
+   Actual   (r.state)                   : 3
+   Expected (DetectState::SeveralModels): 7
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(214) : failure location
+---- embeddingsNeverOffered (exit -1073741819)
+---- everyRequestIsLoopback (exit 1)
+FAIL!  : TestLocalDetect::everyRequestIsLoopback() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(242) : failure location
+---- noServerIsTyped (exit 1)
+FAIL!  : TestLocalDetect::noServerIsTyped() Compared values are not the same
+   Actual   (r.requests): 0
+   Expected (1)         : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(252) : failure location
+---- silentServerTimesOut (exit 1)
+FAIL!  : TestLocalDetect::silentServerTimesOut() Compared values are not the same
+   Actual   (r.requests): 0
+   Expected (1)         : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(264) : failure location
+---- tokenRequiredIsRedacted (exit 1)
+FAIL!  : TestLocalDetect::tokenRequiredIsRedacted() Compared values are not the same
+   Actual   (r.state)                   : 3
+   Expected (DetectState::TokenRequired): 4
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(274) : failure location
+---- tokenIsSentWhenStored (exit 1)
+FAIL!  : TestLocalDetect::tokenIsSentWhenStored() Compared values are not the same
+   Actual   (detectLocalModels(o, cancel).state): 3
+   Expected (DetectState::Found)                : 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(290) : failure location
+---- noChatModelLoaded (exit 1)
+FAIL!  : TestLocalDetect::noChatModelLoaded() Compared values are not the same
+   Actual   (r.state)                 : 3
+   Expected (DetectState::NoChatModel): 6
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(301) : failure location
+---- malformedAnswers (exit 1)
+FAIL!  : TestLocalDetect::malformedAnswers() Compared values are not the same
+   Actual   (r.state)               : 3
+   Expected (DetectState::Malformed): 5
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(311) : failure location
+---- consentRequiredUnderRequirePolicy (exit 1)
+FAIL!  : TestLocalDetect::consentRequiredUnderRequirePolicy() Compared values are not the same
+   Actual   (detectLocalModels(o, cancel).state): 3
+   Expected (DetectState::ConsentRequired)      : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(328) : failure location
+---- cancelledBeforeRequest (exit 1)
+FAIL!  : TestLocalDetect::cancelledBeforeRequest() Compared values are not the same
+   Actual   (r.state)               : 3
+   Expected (DetectState::Cancelled): 2
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(342) : failure location
+---- secondPortIsProbed (exit 1)
+FAIL!  : TestLocalDetect::secondPortIsProbed() Compared values are not the same
+   Actual   (r.state)           : 3
+   Expected (DetectState::Found): 8
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(354) : failure location
+---- interimDerivationValidates (exit 1)
+FAIL!  : TestLocalDetect::interimDerivationValidates() Compared values are not the same
+   Actual   (p.contextTokens): 0
+   Expected (c.ctx)          : 66048
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(366) : failure location
+---- injectedDeriverUsed (exit 1)
+FAIL!  : TestLocalDetect::injectedDeriverUsed() Compared values are not the same
+   Actual   (r.offer->params.origin)        : ""
+   Expected (QString("mg-588-test-deriver")): "mg-588-test-deriver"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(395) : failure location
+---- applyOfferSetsOnlyLocalFields (exit 1)
+FAIL!  : TestLocalDetect::applyOfferSetsOnlyLocalFields() 'offer.has_value()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(403) : failure location
+---- serviceRunsOffThreadAndRefusesPlainLaunch (exit 1)
+FAIL!  : TestLocalDetect::serviceRunsOffThreadAndRefusesPlainLaunch() Compared values are not the same
+   Actual   (spy.count()): 0
+   Expected (1)          : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\qt\test_local_detect.cpp(439) : failure location
+slots passed: 0, slots failed: 23

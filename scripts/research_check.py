@@ -22,6 +22,9 @@ ACTIVE_SET = set(ACTIVE)
 # Round 3 (MG-302..MG-581): sources may inform these features and the feature map may list them; coverage of
 # every Round 3 feature is not required here (Round 3 notes live in docs/round3/research/).
 ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
+# Round 4 (MG-582..MG-610, docs/round4/round4-plan.md): same rule as Round 3; the lead assigns four-digit source ids
+# (S1000 and above) to Round 4 agents.
+ROUND3 += [f"MG-{n:03d}" for n in range(582, 611)]
 ALLOWED_SET = ACTIVE_SET | set(ROUND3)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
             "verification_level", "verified_via", "claim", "locator", "limitations",
@@ -32,7 +35,7 @@ CATEGORIES = {"theory", "cognition", "rhythm", "mir-features", "evaluation", "al
 LEVELS = {"full text", "abstract", "official page", "publisher page", "bibliographic record"}
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing")
 RATIONALE_PREFIX = "No external source needed:"
-ID_RE = re.compile(r"^S\d{3}$")
+ID_RE = re.compile(r"^S\d{3,4}$")
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 URL_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d+)?(/\S*)?$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -94,7 +97,7 @@ def check(data):
             inf = []
         for fid in inf:
             if fid not in ALLOWED_SET:
-                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-581)")
+                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-610)")
         informs_of[s.get("id")] = set(inf)
         for f, v in s.items():
             for p in _forbidden(v):
@@ -113,7 +116,7 @@ def check(data):
         fmap = {}
     for fid in fmap:
         if fid not in ALLOWED_SET:
-            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-581)")
+            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-610)")
     for fid in ACTIVE + [f for f in ROUND3 if f in fmap]:
         e = fmap.get(fid)
         if not isinstance(e, dict):
@@ -155,7 +158,7 @@ def check_register_md(data, text):
     """FR-006 drift check: the Markdown register lists exactly the JSON sources and every active feature."""
     errs = []
     known = {s.get("id") for s in data.get("sources", []) if isinstance(s, dict)}
-    seen = set(re.findall(r"\*\*(S\d{3})\*\*", text))
+    seen = set(re.findall(r"\*\*(S\d{3,4})\*\*", text))
     for sid in sorted(known - seen):
         errs.append(f"ERROR register.md: source {sid} missing from Markdown register")
     for sid in sorted(seen - known):

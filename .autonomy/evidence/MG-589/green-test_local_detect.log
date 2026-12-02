@@ -1,0 +1,32 @@
+MG-589 green: test_local_detect (scripted loopback mock servers only, never port 1234; mock replies are not real model results)
+source revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f
+********* Start testing of TestLocalDetect *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestLocalDetect::initTestCase()
+PASS   : TestLocalDetect::detectPortsRule()
+PASS   : TestLocalDetect::probeGateRule()
+PASS   : TestLocalDetect::plainLaunchMakesNoConnection()
+PASS   : TestLocalDetect::acceptedGateProbes()
+PASS   : TestLocalDetect::ownerQwenV1()
+PASS   : TestLocalDetect::ownerQwenV0Fallback()
+PASS   : TestLocalDetect::compatibleFallback()
+PASS   : TestLocalDetect::severalCompatibleModelsNeedAChoice()
+PASS   : TestLocalDetect::embeddingsNeverOffered()
+PASS   : TestLocalDetect::everyRequestIsLoopback()
+PASS   : TestLocalDetect::noServerIsTyped()
+PASS   : TestLocalDetect::silentServerTimesOut()
+PASS   : TestLocalDetect::tokenRequiredIsRedacted()
+PASS   : TestLocalDetect::tokenIsSentWhenStored()
+PASS   : TestLocalDetect::noChatModelLoaded()
+PASS   : TestLocalDetect::malformedAnswers()
+PASS   : TestLocalDetect::consentRequiredUnderRequirePolicy()
+PASS   : TestLocalDetect::cancelledBeforeRequest()
+PASS   : TestLocalDetect::secondPortIsProbed()
+PASS   : TestLocalDetect::interimDerivationValidates()
+PASS   : TestLocalDetect::injectedDeriverUsed()
+PASS   : TestLocalDetect::applyOfferSetsOnlyLocalFields()
+PASS   : TestLocalDetect::serviceRunsOffThreadAndRefusesPlainLaunch()
+PASS   : TestLocalDetect::cleanupTestCase()
+Totals: 25 passed, 0 failed, 0 skipped, 0 blacklisted, 3497ms
+********* Finished testing of TestLocalDetect *********
+exit code: 0
