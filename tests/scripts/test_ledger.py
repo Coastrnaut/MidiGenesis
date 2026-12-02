@@ -110,6 +110,18 @@ class LedgerValidatorTest(unittest.TestCase):
         f["real_validation"].update(state="pass", evidence=[{"kind": "mock"}])
         self.assertIn("real_validation pass requires", self.validate().stdout)
 
+    def test_real_updated_evidence_replaces_same_path_entry(self):
+        # 2026-12-02: re-recording an updated evidence file keeps one entry per path whose digest matches the file.
+        f = self.d["features"][62]  # MG-063 has a real-validation sub-gate
+        f["real_validation"]["evidence"] = [{"kind": "real-model", "path": ".autonomy/evidence/_selftest.log", "sha256": "0" * 64}]
+        self.write()
+        r = run(self.ledger, "real", f["id"], "pending", "--kind", "real-model", "--evidence", str(self.log))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        got = next(x for x in json.loads(self.ledger.read_text(encoding="utf-8"))["features"] if x["id"] == f["id"])
+        ev = got["real_validation"]["evidence"]
+        self.assertEqual(len(ev), 1, ev)
+        self.assertEqual(ev[0]["sha256"], hashlib.sha256(self.log.read_bytes()).hexdigest())
+
     def test_rejects_missing_ids(self):
         # MG-611: dropping the trailing owner-amendment record is a valid "planned, not appended" state, so drop the
         # record before the last one (a gap) instead.
