@@ -1257,6 +1257,11 @@ if(Python3_FOUND)
         set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
             PASS_REGULAR_EXPRESSION "round3 guide MG-${_guide_feature}: OK")
     endforeach()
+    # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
+    add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
+    set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
+    add_test(NAME docs.panel_reference_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_panel_reference.py")
+    set_tests_properties(docs.panel_reference_negative PROPERTIES PASS_REGULAR_EXPRESSION "panel reference selftest: all [0-9]+ defects detected")
     add_test(NAME docs.round3_guides_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_guides_check.py")
     set_tests_properties(docs.round3_guides_negative PROPERTIES TIMEOUT 300
         PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
