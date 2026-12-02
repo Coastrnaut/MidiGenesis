@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
 #include "text_scale.h"
@@ -613,6 +614,7 @@ void MainWindow::build() {
     (void)installAiActivity(this);        // MG-595: AI activity dock and its status-bar button
     buildMenus();
     (void)installSettingsWindow(this);  // MG-601: one Settings window, Tools > Settings... (Ctrl+,)
+    (void)installLevelPresenter(this);  // MG-602: Simple and Professional levels from the catalogue rule (view only)
     // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
     setThemeChoice(shell::parseThemeChoice(loadThemeSetting().toStdString()), false);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { refreshSystemTheme(); });

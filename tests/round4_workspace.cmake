@@ -21,6 +21,19 @@ if(TEST test_settings_window)
     set_tests_properties(test_settings_window PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
 
+# MG-602: Simple and Professional level rule; the run-time tables equal the rule over the catalogue; no hidden data.
+add_executable(shell_levels_check core_standalone/shell_levels_check.cpp)
+target_link_libraries(shell_levels_check PRIVATE mg_core)
+mg_apply_flags(shell_levels_check)
+add_test(NAME core.shell_levels COMMAND shell_levels_check "${PROJECT_SOURCE_DIR}/docs/round4/ux/ia-catalogue.json")
+set_tests_properties(core.shell_levels PROPERTIES PASS_REGULAR_EXPRESSION "shell_levels_check: OK" TIMEOUT 300)
+
+# MG-602: levels in a Studio 2.0 window per level against the catalogue (offscreen).
+if(TEST test_levels)
+    target_compile_definitions(test_levels PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    set_tests_properties(test_levels PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()
+
 # MG-600: the Review hub in a Studio 2.0 window (offscreen); serial like the other studio suites.
 if(TEST test_review_hub)
     target_compile_definitions(test_review_hub PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
