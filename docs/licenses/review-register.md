@@ -49,6 +49,10 @@ and rows 3–5 and 7 have open notice/source-offer/terms obligations even though
 - `opengl32sw.dll` and `D3Dcompiler_47.dll` are no longer deployed (`--no-opengl-sw`,
   `--no-system-d3d-compiler` in `cmake/MidiGenesisInstall.cmake`); rows 8 and 9 are now not-shipped.
 - Only the `qsqlite` SQL driver is deployed (the other five are excluded).
+- Round 3 note (MG-579, 2026-12-01): the studio now links Qt OpenGL and OpenGLWidgets when available (MG-429), so
+  row 8's remark that the studio "does not request OpenGL" no longer holds; `opengl32sw.dll` is still not deployed (the
+  accelerated surface uses the system OpenGL driver and falls back to software raster). Module list:
+  `docs/release/packaging.md`.
 - The package now ships, from the developer's own Qt installation, `share/midigenesis/licenses/`:
   `Qt-LICENSE-LGPL3-GPL3.txt` (LGPL-3.0 + GPL-3.0 texts), `FFmpeg-LGPL-2.1-or-later.txt`,
   `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page, covering zlib, PCRE2, FreeType,
@@ -58,6 +62,24 @@ and rows 3–5 and 7 have open notice/source-offer/terms obligations even though
 
 Rows 3–5 remain **hold** only for the corresponding-source mechanism (action 3) and row 7 for the
 owner's confirmation of the VC++ redistribution terms (action 5).
+
+## Follow-up applied after the owner decisions of 2026-12-01
+
+- **Package contents** (owner: "Add both tools, keep DLLs"): the package now also ships `bin/midigenesis_ws.exe`
+  (workspace command line: Qt Core, Qt Sql and the `qsqlite` driver, deployed by its own windeployqt step with the
+  same exclusions) and `bin/midigenesis_mcp.exe` (MCP stdio server, Qt-free). Both are MIT, original code (row 1;
+  `sbom.py` maps them). The app-local VC++ runtime DLLs stay (row 7, OD-2). `check_package.py` requires both and
+  `--launch` starts each with `--version` on a clean PATH. The deployed Qt libraries (row 3) now also include
+  `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` (optional accelerated roll surface, MG-429); the 2026-12-01 package
+  ships 9 Qt DLLs, 5 FFmpeg DLLs and 14 Qt plugins (85 files).
+- **Qt third-party attributions** (owner, OD-3: "Generate full page"): `Qt-third-party-attributions.html` is no
+  longer a copy of Qt's overview page. The last install step generates it with `scripts/qt_attribution.py` from the
+  deployed tree and the Qt documentation installed with Qt: every shipped Qt DLL and plugin, mapped to its Qt
+  module (including Qt OpenGL / OpenGLWidgets, linked by MG-429), and every third-party component the Qt
+  documentation lists for those modules, with its copyright notices and full license texts. An unmapped Qt DLL or
+  plugin stops the install; `check_package.py` and CTest `governance.qt_attribution` refuse a shipped Qt DLL or
+  plugin that the page does not cover. The attribution gap noted in rows 3 to 5 is closed. Evidence:
+  `.autonomy/evidence/MG-579/packaging-follow-up/`. Distribution stays on hold (OD-4).
 
 ## MG-294 review (2026-11-30): optional FluidSynth and SoundFont
 

@@ -13779,6 +13779,106 @@
       ]
     },
     {
+      "id": "S930",
+      "category": "hci",
+      "title": "10 Things To Know About Task Times",
+      "authors": "Jeff Sauro (MeasuringU)",
+      "year": "2011",
+      "venue": "MeasuringU articles",
+      "doi": "none",
+      "url": "https://measuringu.com/task-times/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.",
+      "claim": "Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.",
+      "locator": "Items on reporting task time, failed attempts, averages and relative comparison",
+      "method": "Practitioner summary of usability measurement practice with links to supporting studies.",
+      "limitations": "Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.",
+      "alternatives": "Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).",
+      "test": "scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record",
+      "decision": "MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.",
+      "informs": [
+        "MG-552"
+      ]
+    },
+    {
+      "id": "S931",
+      "category": "hci",
+      "title": "Success Rate: The Simplest Usability Metric",
+      "authors": "Jakob Nielsen and Raluca Budiu (Nielsen Norman Group)",
+      "year": "2001 (reviewed 2021)",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/success-rate-the-simplest-usability-metric/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-552 research); the definition, partial-success levels and limitations were read.",
+      "claim": "Task success is a binary measure reported as the share of users who completed a task; partial success should be reported as separate ordinal levels rather than averaged numbers; the metric is coarse and says nothing about why users fail.",
+      "locator": "Definition of success rate; partial credit; limitations",
+      "method": "Expert practitioner article.",
+      "limitations": "The rates come from people attempting tasks in studies; scripted automation shows only that a path exists and what it costs, so the same word must not suggest a human rate.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.",
+      "alternatives": "Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).",
+      "test": "scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json",
+      "decision": "MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.",
+      "informs": [
+        "MG-552"
+      ]
+    },
+    {
+      "id": "S932",
+      "category": "hci",
+      "title": "Local-first software: you own your data, in spite of the cloud",
+      "authors": "Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch)",
+      "year": "2019",
+      "venue": "Onward! 2019 (ACM SIGPLAN), pp. 154-178",
+      "doi": "10.1145/3359591.3359737",
+      "url": "https://www.inkandswitch.com/essay/local-first/",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of the authors' web version on 2026-12-01 (MG-553 research); citation, the seven ideals and the note on optional servers were read.",
+      "claim": "Local-first software keeps the primary copy of the data on the person's device: work responds without waiting for a server, can be read and written offline, stays accessible if the vendor disappears, is private by default and remains under the person's control; servers may hold secondary copies but are not the source of truth or required for work.",
+      "locator": "Seven ideals for local-first software; note on the role of servers",
+      "method": "Design essay with case studies and prototypes by an industrial research lab.",
+      "limitations": "Argues for an architecture; it does not measure first-run behaviour of a desktop music application and much of it concerns sync and collaboration, which MidiGenesis does not offer.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A first launch that works without any account, key or provider, and that stores the first song in a durable workspace on the person's computer before composing, keeps the song the person's from the first minute.",
+      "alternatives": "Treat an unsaved in-memory song as acceptable at first launch (rejected: work is not durable until a manual save); require a provider sign-in at first launch (rejected: offline default).",
+      "test": "task_success_harness journeys new_user and new_user_workspace; usability.new_user_record (acceptance no_credentials and workspace_before_compose)",
+      "decision": "MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.",
+      "informs": [
+        "MG-553"
+      ]
+    },
+    {
+      "id": "S933",
+      "category": "hci",
+      "title": "Flexibility and Efficiency of Use (Usability Heuristic #7)",
+      "authors": "Page Laubheimer (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/flexibility-efficiency-heuristic/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-554 research); the heuristic, accelerators, customization and the caveats were read.",
+      "claim": "A system should serve novices and experts: novices need guidance and labelled menus, experts need faster routes such as keyboard shortcuts; accelerators should be discoverable (for example shown next to the menu command) but stay out of a novice's way; shortcuts rely on memory, so efficiency-only design hurts learnability, and whether an accelerator pays off depends on task frequency and interaction cost.",
+      "locator": "Multiple methods for one task; accelerators; caveats",
+      "method": "Expert practitioner article.",
+      "limitations": "General heuristic, no measurement of music editing; recommends deciding with evidence from one's own users, which scripted automation does not provide.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Scripting the expert path with the studio's accelerators and counting key chords apart from pointer clicks shows what the expert route costs compared with the novice journeys, without claiming that experts find it faster.",
+      "alternatives": "Menu-only professional journey (rejected: that is the novice path); timing only (rejected: interaction counts are the stable measure).",
+      "test": "task_success_harness journey professional; usability.professional_record",
+      "decision": "MG-554: the professional journey uses Ctrl+2, X, Alt+Down and Up for layered edits and reports key chords separately from clicks; shared revision and active-track-only changes are checked per edit.",
+      "informs": [
+        "MG-554"
+      ]
+    },
+    {
       "id": "S940",
       "category": "api-spec",
       "title": "ctest(1) command-line reference",
@@ -13852,6 +13952,81 @@
       "informs": [
         "MG-570"
       ]
+    },
+    {
+      "access_date": "2026-12-01",
+      "alternatives": "Maintain the module list by hand (drifts, as the MG-299 list did after MG-429); inspect a staged package (needs a rebuild).",
+      "authors": "The Qt Company",
+      "category": "api-spec",
+      "claim": "windeployqt collects the Qt libraries, plugins and runtime dependencies of an executable by scanning it for its Qt dependencies; it copies the compiler runtime unless --no-compiler-runtime is given, and the page advises that end-user systems get the official Microsoft Visual C++ Redistributable rather than loose runtime DLLs from a developer machine.",
+      "decision": "MG-579: docs/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.",
+      "design_hypothesis": "Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.",
+      "doi": "none",
+      "id": "S970",
+      "informs": [
+        "MG-579"
+      ],
+      "limitations": "Does not list which plugins are selected or document --no-opengl-sw/--exclude-plugins (those come from windeployqt --help); describes the tool, not licensing.",
+      "locator": "The Windows Deployment Tool; Usage; Shared Libraries",
+      "method": "Official documentation.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "test": "scripts/release_docs_check.py --self-test (module missing, extra, wrong group, build gains a module); CTest governance.release_docs",
+      "title": "Qt for Windows - Deployment",
+      "url": "https://doc.qt.io/qt-6/windows-deployment.html",
+      "venue": "Qt 6 documentation",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
+      "year": "2026"
+    },
+    {
+      "access_date": "2026-12-01",
+      "alternatives": "Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).",
+      "authors": "Microsoft",
+      "category": "api-spec",
+      "claim": "Distribution of the redistributable package, merge modules and individual runtime binaries is limited to licensed Visual Studio users; the redistributable package is recommended because it enables automatic updating of the libraries; installing the DLLs in the application-local folder is possible but not recommended for servicing reasons.",
+      "decision": "MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.",
+      "design_hypothesis": "Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.",
+      "doi": "none",
+      "id": "S971",
+      "informs": [
+        "MG-579"
+      ],
+      "limitations": "General guidance; the binding permission list is the Visual Studio distributable-code page (S200); says nothing about this package's exact DLL set.",
+      "locator": "Install the redistributable packages; Install individual redistributable files",
+      "method": "Official documentation.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "test": "scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/release/packaging.md section 4",
+      "title": "Redistribute Visual C++ Files",
+      "url": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files",
+      "venue": "Microsoft Learn (C++ documentation)",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
+      "year": "2026"
+    },
+    {
+      "access_date": "2026-12-01",
+      "alternatives": "Hyper-V VM through scripts/owner/hyperv-clean-vm.ps1 (stronger: no network adapter, power-cut step); dev-host clean PATH (not a clean machine).",
+      "authors": "Microsoft",
+      "category": "api-spec",
+      "claim": "Windows Sandbox is a disposable, hypervisor-isolated desktop: each launch is a fresh Windows, host-installed software is not available inside, everything is discarded on close, networking is on by default but can be disabled by a configuration file, and it needs Windows Pro, Enterprise or Education.",
+      "decision": "MG-579: the packaging document lists Windows Sandbox (networking disabled) as a manual alternative clean-machine check, owner-pending, separate from automated evidence.",
+      "design_hypothesis": "A pristine sandbox without developer tools is a cheap, manual clean-machine check of the ZIP that the owner can run when the Hyper-V script is not wanted.",
+      "doi": "none",
+      "id": "S972",
+      "informs": [
+        "MG-579"
+      ],
+      "limitations": "Not available on Windows Home; one instance at a time; a sandbox shares the host's Windows build, so it is not a different-version or different-language test.",
+      "locator": "Overview; Windows edition and licensing requirements",
+      "method": "Official documentation.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "test": "docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)",
+      "title": "Windows Sandbox",
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-overview",
+      "venue": "Microsoft Learn (Windows security documentation)",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
+      "year": "2026"
     }
   ],
   "feature_map": {
@@ -16573,6 +16748,41 @@
       "sources": [
         "S925"
       ]
+    },
+    "MG-552": {
+      "sources": [
+        "S930",
+        "S931"
+      ]
+    },
+    "MG-553": {
+      "sources": [
+        "S932"
+      ]
+    },
+    "MG-554": {
+      "sources": [
+        "S933"
+      ]
+    },
+    "MG-571": {
+      "sources": [],
+      "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/round3/research/mg-571-release-readiness-gate.md."
+    },
+    "MG-579": {
+      "sources": [
+        "S970",
+        "S971",
+        "S972"
+      ]
+    },
+    "MG-580": {
+      "sources": [],
+      "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/round3/research/mg-580-final-reconciliation.md."
+    },
+    "MG-581": {
+      "sources": [],
+      "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/round3/research/mg-581-handoff-and-next-steps.md."
     }
   },
   "excluded": [
