@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a11159ec0b945714f/build/windows-msvc-core
+    Start 112: core.guided_mode
+    Start 432: core.plan_editing
+    Start 489: core.offline_fallback
+    Start 516: core.composer_brief
+    Start 521: core.llm_song_plan
+1/5 Test #112: core.guided_mode .................   Passed    0.37 sec
+2/5 Test #432: core.plan_editing ................   Passed    0.32 sec
+3/5 Test #489: core.offline_fallback ............   Passed    0.27 sec
+4/5 Test #516: core.composer_brief ..............   Passed    0.21 sec
+5/5 Test #521: core.llm_song_plan ...............   Passed    0.07 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.46 sec

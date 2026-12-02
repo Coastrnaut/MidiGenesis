@@ -15,6 +15,7 @@
 #include "accessible_alerts.h"
 #include "ai_settings_page.h"
 #include "connection_status_indicator.h"
+#include "status_bar_fit.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
@@ -45,9 +46,10 @@ AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
     // MG-591: the AI settings page (Claude key, local connection, what is sent and to whom).
     auto* settingsButton = new QToolButton(window);
     settingsButton->setObjectName(QStringLiteral("aiSettingsButton"));
-    settingsButton->setText(tr("AI settings"));
+    setStatusBarTexts(settingsButton, tr("AI settings"), tr("Settings"));
     settingsButton->setAccessibleName(tr("Open the AI settings"));
     settingsButton->setToolTip(tr("Claude key, local model and what is sent to whom"));
+    settingsButton->setAccessibleDescription(settingsButton->toolTip());
     settingsButton->setFocusPolicy(Qt::StrongFocus);
     window->statusBar()->addPermanentWidget(settingsButton);
     connect(settingsButton, &QToolButton::clicked, this, [this] { (void)openAiSettings(); });
@@ -134,11 +136,13 @@ AiSettingsPage* AiConnectionWiring::openAiSettings() {
         deps.settingsFile = settingsFile_;
         deps.keyTester = keyTester_;
         deps.detectRunner = detectRunner_;
+        deps.store = store_;
         QPointer<MainWindow> w(window_);
         deps.post = [w](const QString& text, bool assertive) {
             if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
         };
         settingsPage_ = new AiSettingsPage(std::move(deps), host);
+        connect(settingsPage_, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
         layout->addWidget(settingsPage_);
         settingsWindow_ = host;
     }

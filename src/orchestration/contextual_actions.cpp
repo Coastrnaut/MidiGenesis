@@ -1,0 +1,760 @@
+// Contextual AI actions (MG-594). See include/midigenesis/orchestration/contextual_actions.h.
+#include "midigenesis/orchestration/contextual_actions.h"
+
+#include <algorithm>
+#include <set>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/region_instructions.h"
+#include "midigenesis/orchestration/task_assignment.h"
+#include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/orchestration/variant_jobs.h"
+
+namespace mg::orch {
+
+namespace {
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+int lastBar(const Composition& c) { return std::max(1, c.totalBars()); }
+
+std::string joinNames(const std::vector<std::string>& v) {
+    std::string out;
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        if (i) out += i + 1 == v.size() ? " and " : ", ";
+        out += v[i];
+    }
+    return out;
+}
+
+std::string barsText(int a, int b) { return a == b ? "bar " + std::to_string(a) : "bars " + std::to_string(a) + "-" + std::to_string(b); }
+
+const Track* trackOfNote(const Composition& c, StableId id, const Note** note) {
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            if (n.id == id) {
+                if (note) *note = &n;
+                return &t;
+            }
+    return nullptr;
+}
+
+const Track* trackById(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+
+// Splits `names` (song order) into unlocked tracks and locked ones.
+void splitLocked(const Composition& c, const std::set<StableId>& ids, ContextTarget& t) {
+    for (const auto& tr : c.tracks) {
+        if (!ids.count(tr.id)) continue;
+        (tr.locked ? t.lockedTracks : t.tracks).push_back(tr.name);
+    }
+}
+
+TaskKind kindForRole(TrackRole r) {
+    switch (r) {
+        case TrackRole::Bass: return TaskKind::Bass;
+        case TrackRole::Drums:
+        case TrackRole::Percussion: return TaskKind::Rhythm;
+        case TrackRole::Lead: return TaskKind::Motif;
+        case TrackRole::Chords:
+        case TrackRole::Piano:
+        case TrackRole::Pad:
+        case TrackRole::Guitar: return TaskKind::Harmony;
+        default: return TaskKind::Orchestration;
+    }
+}
+
+const Track* trackByName(const Composition& c, const std::string& name) {
+    for (const auto& t : c.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+std::string roleFor(const Composition& c, const ContextActionRequest& r, const ContextTarget& t) {
+    if (r.action == ContextActionKind::Revise) return kDefaultInstructionRole;
+    const Track* first = t.tracks.empty() ? nullptr : trackByName(c, t.tracks.front());
+    return std::string(roleForTaskKind(first ? kindForRole(first->role) : TaskKind::Orchestration));
+}
+
+TaskKind kindFor(const Composition& c, const ContextActionRequest& r, const ContextTarget& t) {
+    if (r.action == ContextActionKind::Revise) return TaskKind::Expression;
+    const Track* first = t.tracks.empty() ? nullptr : trackByName(c, t.tracks.front());
+    return first ? kindForRole(first->role) : TaskKind::Orchestration;
+}
+
+IngestScope scopeFor(const ContextTarget& t, const std::string& role) {
+    if (t.kind == ContextTargetKind::Track) return IngestScope::song(role);
+    return IngestScope::bars(role, t.fromBar, t.toBar);
+}
+
+RegionInstruction instructionFor(const ContextActionRequest& r, const ContextTarget& t, const std::string& role) {
+    RegionInstruction in;
+    in.text = r.text.empty() ? contextActionLabel(r.action, r.target) + ": " + t.label : r.text;
+    if (in.text.size() > kMaxInstructionTextBytes) in.text.resize(kMaxInstructionTextBytes);
+    in.fromBar = t.fromBar;
+    in.toBar = t.toBar;
+    in.tracks = t.tracks;
+    if (r.action == ContextActionKind::Revise) in.notes = t.notes;
+    in.role = role;
+    return in;
+}
+
+std::string engineFor(const ContextActionRequest& r) {
+    if (r.route == ContextRoute::Provider) return "provider role result through the host's provider chain (MG-453 payload)";
+    switch (r.action) {
+        case ContextActionKind::Regenerate: return "MG-113 selective regeneration (MG-457 variant job, offline)";
+        case ContextActionKind::Vary: return "MG-457 variant job of MG-113 selective regenerations (offline)";
+        case ContextActionKind::Revise: return "MG-456 native correction (offline)";
+    }
+    return "offline";
+}
+
+std::string routeTextFor(const ContextActionRequest& r) {
+    if (r.route == ContextRoute::Offline) return "offline engine (no model)";
+    std::string t = "provider " + r.providerProfile + (r.model.empty() ? ", model not named" : ", model " + r.model);
+    if (r.mock) t += " (mock provider, not a real model)";
+    return t;
+}
+
+void countPatch(const NotePatch& p, ContextAlternative& a) {
+    a.added = p.add.size();
+    a.removed = p.remove.size();
+    a.modified = p.modify.size();
+}
+
+// Classifies an accepted ingestion against the base: a real change or none.
+void classify(const Composition& base, const IngestResult& r, ContextAlternative& a) {
+    if (r.outcome != IngestOutcome::Accepted || !r.candidate) {
+        a.outcome = "refused";
+        a.code = r.issues.empty() ? "ingest.refused" : r.issues.front().code;
+        return;
+    }
+    a.patch = r.patch;
+    countPatch(r.patch, a);
+    a.outcome = patchBetween(base, *r.candidate).empty() ? "no_change" : "change";
+}
+
+Json idsJson(const std::vector<StableId>& v) {
+    Json a = Json::array();
+    for (auto id : v) a.push(Json(static_cast<std::int64_t>(id)));
+    return a;
+}
+
+std::vector<StableId> idsFrom(const Json& j) {
+    std::vector<StableId> out;
+    if (j.isArray())
+        for (const auto& v : j.asArray()) out.push_back(static_cast<StableId>(v.asInt()));
+    return out;
+}
+
+std::optional<ContextActionKind> actionFromName(const std::string& n) {
+    if (n == "regenerate") return ContextActionKind::Regenerate;
+    if (n == "vary") return ContextActionKind::Vary;
+    if (n == "revise") return ContextActionKind::Revise;
+    return std::nullopt;
+}
+std::optional<ContextTargetKind> targetFromName(const std::string& n) {
+    if (n == "selection") return ContextTargetKind::Selection;
+    if (n == "section") return ContextTargetKind::Section;
+    if (n == "track") return ContextTargetKind::Track;
+    return std::nullopt;
+}
+ContextSurface surfaceFromName(const std::string& n) {
+    if (n == "classic_roll") return ContextSurface::ClassicRoll;
+    if (n == "timeline") return ContextSurface::Timeline;
+    return ContextSurface::LayeredRoll;
+}
+
+}  // namespace
+
+std::string_view contextSurfaceName(ContextSurface s) {
+    switch (s) {
+        case ContextSurface::LayeredRoll: return "layered_roll";
+        case ContextSurface::ClassicRoll: return "classic_roll";
+        case ContextSurface::Timeline: return "timeline";
+    }
+    return "layered_roll";
+}
+std::string_view contextTargetName(ContextTargetKind k) {
+    switch (k) {
+        case ContextTargetKind::Selection: return "selection";
+        case ContextTargetKind::Section: return "section";
+        case ContextTargetKind::Track: return "track";
+    }
+    return "selection";
+}
+std::string_view contextActionName(ContextActionKind k) {
+    switch (k) {
+        case ContextActionKind::Regenerate: return "regenerate";
+        case ContextActionKind::Vary: return "vary";
+        case ContextActionKind::Revise: return "revise";
+    }
+    return "regenerate";
+}
+std::string_view contextRouteName(ContextRoute r) { return r == ContextRoute::Provider ? "provider" : "offline"; }
+std::string contextActionLabel(ContextActionKind a, ContextTargetKind t) {
+    std::string verb = a == ContextActionKind::Regenerate ? "Regenerate" : a == ContextActionKind::Vary ? "Vary" : "Revise";
+    return verb + " " + std::string(contextTargetName(t));
+}
+std::string_view contextActionStateName(ContextActionState s) {
+    switch (s) {
+        case ContextActionState::Interrupted: return "interrupted";
+        case ContextActionState::Uncertain: return "uncertain";
+        case ContextActionState::Stored: return "stored";
+        case ContextActionState::Refused: return "refused";
+        case ContextActionState::Failed: return "failed";
+    }
+    return "interrupted";
+}
+
+// ---------------- targets ----------------
+
+Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& ctx, ContextTargetKind kind) {
+    ContextTarget t;
+    t.kind = kind;
+    std::set<StableId> trackIds;
+    // The bars and tracks of the selected notes (used by the selection target and as fallbacks).
+    int selFrom = 0, selTo = 0;
+    std::vector<std::pair<StableId, StableId>> selected;  // (track, note)
+    for (StableId id : ctx.notes) {
+        const Note* n = nullptr;
+        const Track* tr = trackOfNote(song, id, &n);
+        if (!tr) continue;
+        const int bar = song.timeMap.tickToBar(n->start).bar + 1;
+        selFrom = selFrom == 0 ? bar : std::min(selFrom, bar);
+        selTo = std::max(selTo, bar);
+        selected.emplace_back(tr->id, id);
+    }
+    switch (kind) {
+        case ContextTargetKind::Selection: {
+            if (selected.empty()) return fail("ctx.empty", "select notes first");
+            t.fromBar = selFrom;
+            t.toBar = selTo;
+            for (const auto& [tr, n] : selected) trackIds.insert(tr);
+            splitLocked(song, trackIds, t);
+            for (const auto& [tr, n] : selected) {
+                const Track* x = trackById(song, tr);
+                if (x && !x->locked) t.notes.push_back(n);
+            }
+            break;
+        }
+        case ContextTargetKind::Section: {
+            if (ctx.fromBar != 0 || ctx.toBar != 0) {
+                if (ctx.fromBar < 1 || ctx.toBar < ctx.fromBar || ctx.toBar > kMaxInstructionBar)
+                    return fail("ctx.bars", "the bar range " + std::to_string(ctx.fromBar) + "-" + std::to_string(ctx.toBar) + " is not valid");
+                t.fromBar = ctx.fromBar;
+                t.toBar = ctx.toBar;
+            } else if (!selected.empty()) {
+                t.fromBar = selFrom;
+                t.toBar = selTo;
+            } else {
+                return fail("ctx.empty", "choose a section or a bar range first");
+            }
+            for (StableId id : ctx.tracks)
+                if (trackById(song, id)) trackIds.insert(id);
+            if (trackIds.empty()) {
+                const Tick a = song.timeMap.barToTick(t.fromBar - 1), b = song.timeMap.barToTick(t.toBar);
+                for (const auto& tr : song.tracks)
+                    for (const auto& n : tr.notes)
+                        if (n.start >= a && n.start < b) {
+                            trackIds.insert(tr.id);
+                            break;
+                        }
+            }
+            if (trackIds.empty())
+                for (const auto& tr : song.tracks) trackIds.insert(tr.id);
+            splitLocked(song, trackIds, t);
+            break;
+        }
+        case ContextTargetKind::Track: {
+            StableId id = ctx.activeTrack;
+            if (!id && !ctx.tracks.empty()) id = ctx.tracks.front();
+            if (!id && !selected.empty()) id = selected.front().first;
+            if (!id || !trackById(song, id)) return fail("ctx.empty", "choose a track first");
+            t.fromBar = 1;
+            t.toBar = lastBar(song);
+            trackIds.insert(id);
+            splitLocked(song, trackIds, t);
+            break;
+        }
+    }
+    if (t.tracks.empty())
+        return fail("ctx.locked", "every track in the target is locked (" + joinNames(t.lockedTracks) + "); unlock one to use AI actions");
+    if (t.toBar > kMaxInstructionBar) return fail("ctx.bars", "the target ends after bar " + std::to_string(kMaxInstructionBar));
+    t.label = joinNames(t.tracks) + ", " + (kind == ContextTargetKind::Track ? "whole song (" + barsText(t.fromBar, t.toBar) + ")" : barsText(t.fromBar, t.toBar));
+    if (kind == ContextTargetKind::Selection) t.label += " (" + std::to_string(t.notes.size()) + " selected notes)";
+    return t;
+}
+
+std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& ctx) {
+    std::vector<TargetAvailability> out;
+    for (auto k : {ContextTargetKind::Selection, ContextTargetKind::Section, ContextTargetKind::Track}) {
+        auto r = resolveContextTarget(song, ctx, k);
+        TargetAvailability a;
+        a.kind = k;
+        a.available = r.ok();
+        if (!r.ok()) {
+            a.code = r.error().code;
+            a.reason = r.error().message;
+        }
+        out.push_back(std::move(a));
+    }
+    return out;
+}
+
+// ---------------- requests ----------------
+
+Status validateContextRequest(const ContextActionRequest& r) {
+    if (r.action == ContextActionKind::Vary) {
+        if (r.count < 1 || r.count > kMaxContextAlternatives) return Status::fail("ctx.count", "ask for 1 to 8 alternatives");
+    } else if (r.count != 1) {
+        return Status::fail("ctx.count", std::string(contextActionName(r.action)) + " makes exactly one candidate");
+    }
+    if (r.seed > kMaxContextSeed) return Status::fail("ctx.seed", "the seed must be at most 2^53-1");
+    if (r.text.size() > kMaxContextTextBytes) return Status::fail("ctx.text", "the words are limited to 2000 bytes");
+    if (r.model.size() > kMaxCandidateModelBytes) return Status::fail("ctx.profile", "the model label is limited to 128 bytes");
+    if (r.route == ContextRoute::Offline) {
+        if (r.providerProfile != kOfflineProfile) return Status::fail("ctx.profile", "the offline route names no provider profile");
+        if (r.action == ContextActionKind::Revise && !r.edit) return Status::fail("ctx.edit", "choose the typed edit to apply offline");
+        if (r.action != ContextActionKind::Revise && r.edit) return Status::fail("ctx.edit", "only revise takes a typed edit");
+    } else {
+        if (r.edit) return Status::fail("ctx.edit", "the provider route takes words, not a typed edit");
+        if (r.text.empty()) return Status::fail("ctx.text", "write what the model should do");
+        if (r.providerProfile == kOfflineProfile || !isValidProviderProfileId(r.providerProfile))
+            return Status::fail("ctx.profile", "choose a provider profile");
+    }
+    return okStatus();
+}
+
+Json contextRequestToJson(const ContextActionRequest& r) {
+    Json j = Json::object();
+    j["action"] = Json(contextActionName(r.action));
+    j["target"] = Json(contextTargetName(r.target));
+    Json c = Json::object();
+    c["surface"] = Json(contextSurfaceName(r.context.surface));
+    c["notes"] = idsJson(r.context.notes);
+    c["tracks"] = idsJson(r.context.tracks);
+    c["activeTrack"] = Json(static_cast<std::int64_t>(r.context.activeTrack));
+    c["fromBar"] = Json(r.context.fromBar);
+    c["toBar"] = Json(r.context.toBar);
+    j["context"] = c;
+    j["text"] = Json(r.text);
+    j["seed"] = Json(static_cast<std::int64_t>(r.seed));
+    j["count"] = Json(r.count);
+    if (r.edit) {
+        Json e = Json::object();
+        e["kind"] = Json(nativeCorrectionName(r.edit->kind));
+        e["amount"] = Json(r.edit->amount);
+        j["edit"] = e;
+    }
+    j["route"] = Json(contextRouteName(r.route));
+    j["providerProfile"] = Json(r.providerProfile);
+    j["model"] = Json(r.model);
+    j["mock"] = Json(r.mock);
+    return j;
+}
+
+int ContextActionPreview::changing() const {
+    return static_cast<int>(std::count_if(alternatives.begin(), alternatives.end(), [](const ContextAlternative& a) { return a.outcome == "change"; }));
+}
+
+std::string ContextActionPreview::text() const {
+    std::string t = contextActionLabel(request.action, request.target) + ": " + target.label + "\n";
+    t += "Song version: " + base.str() + " on " + branch + "\n";
+    t += "Route: " + routeText + "\n";
+    t += "Engine: " + engine + "\n";
+    if (!target.lockedTracks.empty()) t += "Locked and left alone: " + joinNames(target.lockedTracks) + "\n";
+    if (request.action != ContextActionKind::Revise && request.target == ContextTargetKind::Selection && request.route == ContextRoute::Offline)
+        t += "Regeneration replaces every unlocked note starting in " + barsText(target.fromBar, target.toBar) + " of the target tracks.\n";
+    for (const auto& a : alternatives) {
+        t += "Alternative " + std::to_string(a.index + 1);
+        if (request.action != ContextActionKind::Revise) t += " (seed " + std::to_string(a.seed) + ")";
+        t += ": ";
+        if (a.outcome == "change")
+            t += std::to_string(a.added) + " added, " + std::to_string(a.removed) + " removed, " + std::to_string(a.modified) + " changed";
+        else if (a.outcome == "no_change")
+            t += "no change";
+        else
+            t += "refused (" + a.code + ")";
+        if (!a.skipped.empty()) t += "; " + std::to_string(a.skipped.size()) + " locked notes skipped";
+        t += "\n";
+    }
+    if (request.route == ContextRoute::Provider) {
+        t += "Sent only after you press Create: " + std::to_string(payload.size()) + " bytes, fingerprint " + payloadHash.substr(0, 12) + "\n";
+        t += scopeText + "\n";
+    }
+    t += "Nothing has been stored or sent. Creating stores the request, then candidates that wait for your approval; the song itself does not change.";
+    return t;
+}
+
+std::string ContextActionView::stateText() const {
+    switch (state) {
+        case ContextActionState::Interrupted: return "interrupted: the request was saved but no outcome was recorded; nothing continues without you";
+        case ContextActionState::Uncertain:
+            return "uncertain: a provider request may have been sent (and charged); it is never resent automatically";
+        case ContextActionState::Stored:
+            return "stored: " + std::to_string(candidates.size()) + " candidate" + (candidates.size() == 1 ? "" : "s") + " waiting for approval";
+        case ContextActionState::Refused: return "refused (" + code + "): no candidate was stored";
+        case ContextActionState::Failed: return "failed (" + code + "): no candidate was stored";
+    }
+    return "interrupted";
+}
+
+// ---------------- service ----------------
+
+ContextActionService::ContextActionService(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)
+    : song_(&song), sessions_(&sessions), ids_(&ids), clock_(std::move(clock)) {}
+
+ws::UtcTime ContextActionService::now() const { return clock_ ? clock_() : ws::utcNow(); }
+
+Status ContextActionService::append(const char* kind, const Json& payload) {
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, song_->info().id.str(), payload.dump(), now()}); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Result<ContextActionPreview> ContextActionService::preview(std::string_view branch, const ContextActionRequest& req, bool providerAvailable) {
+    if (auto s = validateContextRequest(req); !s.ok()) return s.error();
+    auto snap = song_->snapshot(branch);
+    if (!snap.ok()) return snap.error();
+    const Composition& base = snap.value().envelope.score;
+    auto target = resolveContextTarget(base, req.context, req.target);
+    if (!target.ok()) return target.error();
+    if (req.action != ContextActionKind::Revise && target.value().tracks.size() > kMaxVariantTracks)
+        return fail("ctx.tracks", "regeneration works on at most 8 tracks at once; select fewer tracks");
+    if (req.route == ContextRoute::Provider && !providerAvailable)
+        return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
+
+    ContextActionPreview p;
+    p.request = req;
+    p.target = target.value();
+    p.branch = std::string(branch);
+    p.base = snap.value().revision.id;
+    p.role = roleFor(base, req, p.target);
+    p.engine = engineFor(req);
+    p.routeText = routeTextFor(req);
+    const RegionInstruction instruction = instructionFor(req, p.target, p.role);
+    if (req.route == ContextRoute::Offline) {
+        if (req.action == ContextActionKind::Revise) {
+            ContextAlternative a;
+            a.seed = req.seed;
+            auto patch = nativeCorrectionPatch(base, instruction, *req.edit);
+            if (!patch.ok()) {
+                a.outcome = "refused";
+                a.code = patch.error().code;
+            } else {
+                a.skipped = patch.value().skipped;
+                if (patch.value().patch.empty()) {
+                    a.outcome = "no_change";
+                } else {
+                    classify(base, checkInstructionPatch(base, instruction, patch.value().patch), a);
+                }
+            }
+            p.alternatives.push_back(std::move(a));
+        } else {
+            const auto generator = nativeVariantGenerator();
+            for (int i = 0; i < req.count; ++i) {
+                ContextAlternative a;
+                a.index = i;
+                a.seed = req.seed + static_cast<std::uint64_t>(i);
+                VariantWork w;
+                w.index = i;
+                w.seed = a.seed;
+                w.base = snap.value();
+                w.scope = scopeFor(p.target, p.role);
+                w.tracks = p.target.tracks;
+                w.role = p.role;
+                auto product = generator(w);
+                if (!product.ok()) {
+                    a.outcome = "refused";
+                    a.code = product.error().code;
+                } else {
+                    classify(base, ingestRoleResultJson(base, w.scope, product.value().roleResult), a);
+                }
+                p.alternatives.push_back(std::move(a));
+            }
+        }
+    } else {
+        auto ip = instructionPayload(base, instruction, snap.value().revision.id.str());
+        if (!ip.ok()) return fail("ctx.target", ip.error().message);
+        Json j = Json::object();
+        j["schema"] = Json(kContextPayloadSchema);
+        j["action"] = Json(contextActionName(req.action));
+        j["text"] = Json(req.text);
+        j["count"] = Json(req.count);
+        j["seed"] = Json(static_cast<std::int64_t>(req.seed));
+        j["region"] = ip.value().payload;
+        p.payload = j.dump();
+        p.payloadHash = sha256Hex(p.payload);
+        p.scopeText = ip.value().scopeText;
+    }
+    p.digest = sha256Hex(p.base.str() + "\n" + p.branch + "\n" + contextRequestToJson(req).dump());
+    return p;
+}
+
+Result<ContextActionView> ContextActionService::create(std::string_view branch, const ContextActionRequest& req, std::string_view digest,
+                                                       const TaskActor& actor, const ContextProviderSeam& seam) {
+    if (actor.kind != TaskActorKind::User) return fail("ctx.not_permitted", "only the person creates AI actions");
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only; AI actions cannot store candidates");
+    auto pv = preview(branch, req, static_cast<bool>(seam));
+    if (!pv.ok()) return pv.error();
+    const ContextActionPreview& p = pv.value();
+    if (p.digest != digest) return fail("ctx.stale", "the song or the request changed since the preview; preview again");
+    if (req.route == ContextRoute::Offline && p.changing() == 0)
+        return fail("ctx.no_change", "no alternative changes anything (locked or identical material); nothing was stored");
+
+    auto snap = song_->snapshotAt(p.base.str());
+    if (!snap.ok()) return snap.error();
+    const Composition& base = snap.value().envelope.score;
+    const RegionInstruction instruction = instructionFor(req, p.target, p.role);
+
+    // 1. The person's request first (MG-453 record).
+    auto saved = saveRegionInstruction(*song_, *ids_, branch, instruction, actor, now());
+    if (!saved.ok()) return saved.error();
+
+    // 2. One guided session with one task over the target; creating after the preview is the person's plan approval.
+    TaskGraph graph;
+    PlannedTask task;
+    task.key = "context." + std::string(contextActionName(req.action));
+    task.kind = kindFor(base, req, p.target);
+    task.region = p.target.kind == ContextTargetKind::Track
+                      ? TaskRegion::wholeSong()
+                      : TaskRegion::section(std::string(contextTargetName(req.target)) + " " + barsText(p.target.fromBar, p.target.toBar),
+                                            p.target.fromBar, p.target.toBar);
+    task.role = p.role;
+    if (auto s = graph.addTask(task); !s.ok()) return s.error();
+    DurableSessionConfig cfg;
+    cfg.mode = ws::SessionMode::Guided;
+    cfg.branch = std::string(branch);
+    cfg.brief = contextActionLabel(req.action, req.target) + " from the " + std::string(contextSurfaceName(req.context.surface)) + ": " +
+                p.target.label + (req.text.empty() ? std::string() : "\n" + req.text);
+    cfg.seed = req.seed;
+    auto session = sessions_->create(cfg, graph, actor);
+    if (!session.ok()) return session.error();
+    const ws::SessionId sid = session.value().record.id;
+    const ws::TaskId tid = session.value().tasks.front().record.id;
+
+    ContextActionView view;
+    Json rec = Json::object();
+    rec["schema"] = Json(kContextActionSchema);
+    rec["request"] = contextRequestToJson(req);
+    rec["label"] = Json(p.target.label);
+    rec["branch"] = Json(p.branch);
+    rec["base"] = Json(p.base.str());
+    rec["role"] = Json(p.role);
+    rec["engine"] = Json(p.engine);
+    rec["session"] = Json(sid.str());
+    rec["task"] = Json(tid.str());
+    rec["instruction"] = Json(saved.value().hash);
+    rec["digest"] = Json(p.digest);
+    if (auto s = append(kContextActionEvent, rec); !s.ok()) return s.error();
+    auto listed = list();
+    if (!listed.ok()) return listed.error();
+    const std::string actionId = listed.value().back().id;
+
+    GuidedMode guided(*song_, *sessions_, *ids_, clock_);
+    if (auto d = guided.decidePlan(sid, DecisionChoice::Approve, actor, "created by the person after the preview of a contextual AI action"); !d.ok())
+        return d.error();
+    auto move = [&](TaskState from, TaskState to, const std::string& why) -> Status {
+        auto v = sessions_->load(sid);
+        if (!v.ok()) return v.error();
+        const auto* t = v.value().task(tid);
+        auto r = guided.transition(tid, from, t->transitionCount(), to, TaskActor::systemActor(), why);
+        if (!r.ok()) return r.error();
+        return okStatus();
+    };
+    if (auto s = move(TaskState::Queued, TaskState::Ready, "contextual AI action created"); !s.ok()) return s.error();
+    if (auto s = move(TaskState::Ready, TaskState::Running, "contextual AI action started"); !s.ok()) return s.error();
+
+    // 3. Results.
+    std::vector<std::string> stored;
+    std::string code;
+    std::string outcome = "stored";
+    std::int64_t requests = 0;
+    std::optional<std::int64_t> tokens = 0;
+    const IngestScope scope = scopeFor(p.target, p.role);
+    auto keep = [&](const std::string& hash) {
+        if (std::find(stored.begin(), stored.end(), hash) == stored.end()) stored.push_back(hash);
+    };
+    if (req.route == ContextRoute::Offline && req.action != ContextActionKind::Revise) {
+        VariantJobService jobs(*song_, *sessions_, *ids_, clock_);
+        VariantJobSpec spec;
+        spec.task = tid;
+        spec.count = req.count;
+        spec.baseSeed = req.seed;
+        spec.tracks = p.target.tracks;
+        auto job = jobs.request(spec, actor);
+        if (!job.ok()) return job.error();
+        auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor);
+        if (!ran.ok()) return ran.error();
+        for (const auto& row : ran.value().rows) {
+            if (!row.result) continue;
+            if (row.result->outcome == VariantOutcome::Stored) keep(row.result->candidate);
+            else if (code.empty()) code = row.result->code;
+        }
+    } else if (req.route == ContextRoute::Offline) {
+        auto patch = nativeCorrectionPatch(base, instruction, *req.edit);
+        if (!patch.ok()) {
+            code = patch.error().code;
+        } else {
+            IngestResult accepted = checkInstructionPatch(base, instruction, patch.value().patch);
+            if (accepted.outcome != IngestOutcome::Accepted) {
+                code = accepted.issues.empty() ? "ingest.refused" : accepted.issues.front().code;
+            } else {
+                CandidateStoreOptions o;
+                o.requireTaskRow = true;
+                auto c = storeIngestedCandidate(*song_, *ids_, tid, CandidateProvenance{p.role, "offline", "native", false}, snap.value(), accepted, now(), o);
+                if (!c.ok()) return c.error();
+                keep(c.value().recordHash);
+            }
+        }
+    } else {
+        // Provider route: the intent is durable before the host's seam is called.
+        auto v = sessions_->load(sid);
+        if (!v.ok()) return v.error();
+        if (auto s = sessions_->markDispatchIntent(tid, v.value().task(tid)->transitionCount()); !s.ok()) return s.error();
+        Json d = Json::object();
+        d["schema"] = Json(kContextDispatchSchema);
+        d["action"] = Json(actionId);
+        d["payloadHash"] = Json(p.payloadHash);
+        d["providerProfile"] = Json(req.providerProfile);
+        d["model"] = Json(req.model);
+        d["mock"] = Json(req.mock);
+        if (auto s = append(kContextDispatchEvent, d); !s.ok()) return s.error();
+        ContextProviderCall call{std::string(contextActionName(req.action)), p.role, req.providerProfile, req.model, req.mock, p.payload, p.payloadHash,
+                                 req.count, req.seed};
+        auto reply = seam(call);
+        if (!reply.ok()) {
+            outcome = "failed";
+            code = reply.error().code;
+            tokens.reset();
+        } else {
+            requests = reply.value().requests;
+            tokens = reply.value().tokens;
+            for (const auto& rr : reply.value().roleResults) {
+                IngestResult r = ingestRoleResultJson(base, scope, rr);
+                if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty())
+                    r = checkInstructionPatch(base, instruction, r.patch);
+                if (r.outcome != IngestOutcome::Accepted || !r.candidate) {
+                    if (code.empty()) code = r.issues.empty() ? "ingest.refused" : r.issues.front().code;
+                    continue;
+                }
+                CandidateStoreOptions o;
+                o.requireTaskRow = true;
+                auto c = storeIngestedCandidate(*song_, *ids_, tid, CandidateProvenance{p.role, req.providerProfile, req.model, req.mock}, snap.value(), r,
+                                                now(), o);
+                if (!c.ok()) return c.error();
+                keep(c.value().recordHash);
+            }
+            if (reply.value().roleResults.empty() && code.empty()) code = "ctx.empty_reply";
+        }
+    }
+
+    // 4. Held for approval, or the task fails.
+    if (!stored.empty()) {
+        ApprovalInboxActions inbox(*song_, *sessions_, *ids_, clock_);
+        auto st = inbox.stageResult(sid, stored.front());
+        if (!st.ok()) return st.error();
+        outcome = "stored";
+        code.clear();
+    } else {
+        if (outcome != "failed") outcome = "refused";
+        if (code.empty()) code = "ctx.no_change";
+        if (auto s = move(TaskState::Running, TaskState::Failed, "contextual AI action " + outcome + ": " + code); !s.ok()) return s.error();
+    }
+    Json res = Json::object();
+    res["schema"] = Json(kContextResultSchema);
+    res["action"] = Json(actionId);
+    res["outcome"] = Json(outcome);
+    Json cands = Json::array();
+    for (const auto& h : stored) cands.push(Json(h));
+    res["candidates"] = cands;
+    res["code"] = Json(code);
+    res["requests"] = Json(requests);
+    res["tokens"] = tokens ? Json(*tokens) : Json(nullptr);
+    if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
+    return load(actionId);
+}
+
+Result<std::vector<ContextActionView>> ContextActionService::list() {
+    auto rd = song_->store().read();
+    if (!rd.ok()) return rd.error();
+    auto evs = rd.value()->events(kMaxCandidateEventsScanned);
+    if (!evs.ok()) return evs.error();
+    std::vector<ContextActionView> out;
+    const auto& all = evs.value();
+    for (auto it = all.rbegin(); it != all.rend(); ++it) {
+        const bool act = it->kind == kContextActionEvent, dis = it->kind == kContextDispatchEvent, res = it->kind == kContextResultEvent;
+        if (!act && !dis && !res) continue;
+        auto parsed = Json::parse(it->payload);
+        if (!parsed.ok() || !parsed->isObject()) return fail("ctx.record", "a contextual action record is unreadable");
+        const Json& j = parsed.value();
+        if (act) {
+            ContextActionView v;
+            v.id = it->id.str();
+            const Json& r = j["request"];
+            auto a = actionFromName(r["action"].asString());
+            auto t = targetFromName(r["target"].asString());
+            auto sid = ws::SessionId::parse(j["session"].asString());
+            auto tid = ws::TaskId::parse(j["task"].asString());
+            if (!a || !t || !sid.ok() || !tid.ok()) return fail("ctx.record", "a contextual action record is incomplete");
+            v.action = *a;
+            v.target = *t;
+            v.surface = surfaceFromName(r["context"]["surface"].asString());
+            v.route = r["route"].asString() == "provider" ? ContextRoute::Provider : ContextRoute::Offline;
+            v.providerProfile = r["providerProfile"].asString();
+            v.model = r["model"].asString();
+            v.mock = r["mock"].asBool();
+            v.count = static_cast<int>(r["count"].asInt(1));
+            v.label = j["label"].asString();
+            v.branch = j["branch"].asString();
+            v.base = j["base"].asString();
+            v.role = j["role"].asString();
+            v.engine = j["engine"].asString();
+            v.digest = j["digest"].asString();
+            v.instruction = j["instruction"].asString();
+            v.session = sid.value();
+            v.task = tid.value();
+            v.at = it->createdAt;
+            out.push_back(std::move(v));
+            continue;
+        }
+        const std::string aid = j["action"].asString();
+        auto st = std::find_if(out.begin(), out.end(), [&](const ContextActionView& v) { return v.id == aid; });
+        if (st == out.end()) return fail("ctx.record", "a contextual action record names an unknown action");
+        if (dis) {
+            st->dispatched = true;
+            if (st->state == ContextActionState::Interrupted) st->state = ContextActionState::Uncertain;
+            continue;
+        }
+        const std::string outcome = j["outcome"].asString();
+        st->state = outcome == "stored" ? ContextActionState::Stored : outcome == "refused" ? ContextActionState::Refused : ContextActionState::Failed;
+        st->candidates.clear();
+        if (j["candidates"].isArray())
+            for (const auto& c : j["candidates"].asArray()) st->candidates.push_back(c.asString());
+        st->code = j["code"].asString();
+        st->requests = j["requests"].asInt(0);
+        if (j["tokens"].isNull()) st->tokens.reset();
+        else st->tokens = j["tokens"].asInt(0);
+    }
+    return out;
+}
+
+Result<ContextActionView> ContextActionService::load(std::string_view actionId) {
+    auto all = list();
+    if (!all.ok()) return all.error();
+    for (auto& v : all.value())
+        if (v.id == actionId) return v;
+    return fail("ctx.unknown", "no contextual action " + std::string(actionId));
+}
+
+}  // namespace mg::orch

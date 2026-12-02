@@ -1,0 +1,417 @@
+// AI song creation flow (MG-592). See ai_song_flow.h.
+#include "ai_song_flow.h"
+
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrent>
+
+#include "composer_session.h"
+#include "document.h"
+
+namespace mg::gui {
+
+namespace {
+QString qs(const std::string& s) { return QString::fromStdString(s); }
+QString qs(std::string_view s) { return QString::fromUtf8(s.data(), static_cast<int>(s.size())); }
+
+QString sourceText(const orch::PlanProvenance& p) {
+    if (p.source == orch::kPlanSourceOffline)
+        return AiSongFlow::tr("the built-in offline planner (fallback: %1)").arg(qs(p.fallbackReason));
+    QString who = qs(p.provider);
+    if (!p.model.empty()) who += QStringLiteral(" / ") + qs(p.model);
+    if (p.mock) who += AiSongFlow::tr(" (mock provider, protocol test, not a real model)");
+    return who;
+}
+}  // namespace
+
+AiSongFlow::AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent) : QObject(parent), doc_(doc), composer_(composer) {
+    watcher_ = new QFutureWatcher<ai::StructuredResponse>(this);
+    connect(watcher_, &QFutureWatcher<ai::StructuredResponse>::finished, this, &AiSongFlow::onReply);
+    if (composer_) connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
+    status_ = tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan.");
+}
+
+AiSongFlow::~AiSongFlow() {
+    if (watcher_->isRunning()) {
+        if (inFlight_) inFlight_->cancel();
+        watcher_->waitForFinished();
+    }
+}
+
+bool AiSongFlow::isBusy() const { return watcher_->isRunning() || (composer_ && composer_->isRunning() && generating_); }
+
+void AiSongFlow::waitForIdle() {
+    for (int i = 0; i < 1000; ++i) {
+        if (watcher_->isRunning()) watcher_->waitForFinished();
+        QCoreApplication::processEvents();
+        if (composer_ && composer_->isRunning()) {
+            composer_->waitForRun();
+            QCoreApplication::processEvents();
+        }
+        if (!watcher_->isRunning() && !(composer_ && composer_->isRunning())) return;
+    }
+}
+
+ws::WorkspaceService* AiSongFlow::song() const { return doc_ ? doc_->workspaceService() : nullptr; }
+
+std::string AiSongFlow::branch() const {
+    const QString b = doc_ ? doc_->activeBranch() : QString();
+    return b.isEmpty() ? std::string("main") : b.toStdString();
+}
+
+void AiSongFlow::setStep(composer::AiFlowStep s) {
+    step_ = s;
+    emit stepChanged(s);
+}
+
+void AiSongFlow::setStatus(const QString& s) {
+    status_ = s;
+    emit statusChanged(s);
+}
+
+void AiSongFlow::announceFallback(const QString& reason) {
+    fallbackReason_ = reason.isEmpty() ? tr("no AI connection") : reason;
+    fallbackShown_ = false;
+    setStep(composer::AiFlowStep::Plan);
+    setStatus(tr("AI planning is not available: %1. You can continue offline with the built-in planner, or fix the "
+                 "connection and ask again. Nothing is sent automatically.")
+                  .arg(fallbackReason_));
+    emit fallbackRequired(fallbackReason_);
+}
+
+bool AiSongFlow::begin() {
+    ws::WorkspaceService* svc = song();
+    if (!svc) {
+        setStep(composer::AiFlowStep::Brief);
+        setStatus(tr("Open or create a song first (File > New song...); the flow saves every step in the song."));
+        return false;
+    }
+    if (isBusy()) {
+        emit stepChanged(step_);
+        return true;
+    }
+    planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    auto snap = composer::flowSnapshot(*svc, branch());
+    if (!snap.ok()) {
+        setStatus(tr("The saved flow could not be read: %1").arg(qs(snap.error().message)));
+        return false;
+    }
+    const auto& s = snap.value();
+    proposal_.reset();
+    attempt_.clear();
+    if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
+        s.latest->draft) {
+        orch::LlmPlanOutcome o;
+        o.status = s.latest->status;
+        o.attempt = s.latest->attempt;
+        o.draft = *s.latest->draft;
+        o.mgl = s.latest->mgl;
+        o.provenance = s.latest->provenance;
+        proposal_ = o;
+        attempt_ = qs(o.attempt);
+    }
+    composer::AiFlowStep step = s.step;
+    if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
+        step = composer::AiFlowStep::Approve;
+    setStep(step);
+    switch (step) {
+        case composer::AiFlowStep::Brief:
+            setStatus(tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan."));
+            break;
+        case composer::AiFlowStep::Plan:
+            setStatus(s.note.empty() ? tr("Step 2 of 5: the brief is saved. Choose Ask AI for a plan.") : qs(s.note));
+            break;
+        case composer::AiFlowStep::Review:
+            setStatus(tr("Step 3 of 5: review the stored plan from %1 in Plan card and Plan editor, then choose Approve plan and generate.")
+                          .arg(sourceText(proposal_->provenance)));
+            emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
+            break;
+        case composer::AiFlowStep::Generate:
+            setStatus(tr("Step 4 of 5: the plan is approved and its session started. Start the generation again from the "
+                         "composer Session tab if it was interrupted."));
+            break;
+        case composer::AiFlowStep::Approve:
+            setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
+            break;
+    }
+    return true;
+}
+
+bool AiSongFlow::askForPlan() {
+    if (isBusy()) {
+        setStatus(tr("The flow is busy; wait for the current step or cancel it."));
+        return false;
+    }
+    ws::WorkspaceService* svc = song();
+    if (!svc) {
+        setStatus(tr("Open or create a song first (File > New song...); the flow saves every step in the song."));
+        return false;
+    }
+    if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    auto ticket = composer::saveForDispatch(*svc, branch(), b);  // saved before anything is asked
+    if (!ticket.ok()) {
+        setStep(composer::AiFlowStep::Brief);
+        setStatus(tr("The brief was not saved, so nothing was asked: %1").arg(qs(ticket.error().message)));
+        return false;
+    }
+    base_ = composer::planDraftFromBrief(b);
+    briefHash_ = ticket.value().hash;
+    fallbackReason_.clear();
+    fallbackShown_ = false;
+    const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (!c.provider) {
+        announceFallback(c.unavailable);
+        return false;
+    }
+    auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()));
+    if (!ask.ok()) {
+        setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
+        return false;
+    }
+    ask_ = std::move(ask).take();
+    inFlight_ = c.provider;
+    setStep(composer::AiFlowStep::Plan);
+    setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
+                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
+    sendAsync();
+    return true;
+}
+
+void AiSongFlow::sendAsync() {
+    std::shared_ptr<ai::ModelProvider> p = inFlight_;
+    ai::StructuredRequest req = ask_->request;
+    watcher_->setFuture(QtConcurrent::run([p, req] { return p->send(req); }));
+}
+
+void AiSongFlow::onReply() {
+    if (!ask_ || !planner_) return;
+    const ai::StructuredResponse reply = watcher_->result();
+    auto step = planner_->receive(*ask_, reply);
+    if (!step.ok()) {
+        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
+        ask_.reset();
+        return;
+    }
+    if (step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+        setStatus(tr("The plan was not valid; asking once more with the reasons (the repair request is recorded)..."));
+        sendAsync();
+        return;
+    }
+    ask_.reset();
+    inFlight_.reset();
+    showOutcome(*step.value().outcome);
+}
+
+void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
+    switch (out.status) {
+        case orch::LlmPlanStatus::Proposed:
+        case orch::LlmPlanStatus::OfflineFallback: {
+            proposal_ = out;
+            attempt_ = qs(out.attempt);
+            fallbackReason_.clear();
+            fallbackShown_ = false;
+            setStep(composer::AiFlowStep::Review);
+            const QString src = sourceText(out.provenance);
+            setStatus(tr("Step 3 of 5: a plan from %1 is stored (%2 sections, %3 repair turn(s)). Review it in Plan card and Plan "
+                         "editor, then choose Approve plan and generate.")
+                          .arg(src)
+                          .arg(qulonglong(out.draft.sections.size()))
+                          .arg(out.provenance.repairTurns));
+            emit planReady(out.draft, qs(out.mgl), src);
+            break;
+        }
+        case orch::LlmPlanStatus::Refused: {
+            QStringList rs;
+            for (const auto& r : out.reasons) rs << qs(r.code) + (r.where.empty() ? QString() : QStringLiteral(" (") + qs(r.where) + QStringLiteral(")"));
+            announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
+            break;
+        }
+        case orch::LlmPlanStatus::ProviderFailed:
+            announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)));
+            break;
+        default: break;
+    }
+}
+
+bool AiSongFlow::continueOffline() {
+    if (isBusy()) return false;
+    if (!fallbackAnnounced() || !fallbackShown_) {
+        setStatus(tr("The offline planner is used only after the fallback was announced; ask for a plan first."));
+        return false;
+    }
+    ws::WorkspaceService* svc = song();
+    if (!svc || !planner_ || !base_) {
+        setStatus(tr("Ask for a plan first; the brief is saved then."));
+        return false;
+    }
+    auto out = planner_->planOffline(*base_, briefHash_, orch::FallbackAnnouncement{fallbackReason_.toStdString(), true});
+    if (!out.ok()) {
+        setStatus(tr("The offline plan was not made: %1").arg(qs(out.error().message)));
+        return false;
+    }
+    showOutcome(out.value());
+    return true;
+}
+
+bool AiSongFlow::approvePlan() {
+    if (isBusy()) return false;
+    ws::WorkspaceService* svc = song();
+    orch::SessionService* sessions = sessions_ ? sessions_() : nullptr;
+    if (!svc || !planner_ || !proposal_ || !sessions || !composer_) {
+        setStatus(tr("There is no stored plan to approve yet."));
+        return false;
+    }
+    const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
+    const orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    // The generation plan is checked before anything is stored, so a plan the roles cannot run is never approved.
+    auto mgl = composer::generationPlanText(proposal_->mgl, draft);
+    if (!mgl.ok()) {
+        setStatus(tr("Not approved: %1").arg(qs(mgl.error().message)));
+        return false;
+    }
+    orch::DurableSessionConfig cfg;
+    cfg.mode = ws::SessionMode::Guided;
+    cfg.branch = branch();
+    auto adopted = planner_->adoptAndStart(proposal_->attempt, draft, cfg, *sessions, orch::TaskActor::user());
+    if (!adopted.ok()) {
+        setStatus(tr("Not approved: %1 (%2)").arg(qs(adopted.error().message), qs(adopted.error().code)));
+        return false;
+    }
+    ComposerSessionService::StartParams p;
+    p.seed = 1;
+    std::shared_ptr<ai::ModelProvider> roleProvider;
+    QString generationNote;
+    if (proposal_->provenance.source == orch::kPlanSourceModel) {
+        // The roles use the same connection that planned (its consent was given there); without one the generation
+        // runs offline and the status says so.
+        const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+        roleProvider = c.provider;
+        if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(c.unavailable);
+    } else {
+        generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
+    }
+    p.useProvider = roleProvider != nullptr;
+    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
+    generating_ = started;  // set after the start: a refused start must not look like a finished generation
+    if (!started) {
+        setStatus(tr("The plan is approved (session %1) but the generation did not start: %2")
+                      .arg(qs(adopted.value().start.session.record.id.str()), composer_->statusText()));
+        return false;
+    }
+    setStep(composer::AiFlowStep::Generate);
+    setStatus(tr("Step 4 of 5: generating the song through the roles from the approved plan (session %1, %2 task(s) ready, %3)...%4")
+                  .arg(qs(adopted.value().start.session.record.id.str()))
+                  .arg(qulonglong(adopted.value().readied.size()))
+                  .arg(composer_->providerModeText(), generationNote));
+    emit generationStarted();
+    return true;
+}
+
+void AiSongFlow::composerUpdated() {
+    if (!generating_ || !composer_ || composer_->isRunning()) return;
+    generating_ = false;
+    int open = 0;
+    for (const auto& r : composer_->proposalRows()) open += r.approvable ? 1 : 0;
+    setStep(composer::AiFlowStep::Approve);
+    setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
+                  .arg(composer_->statusText()));
+}
+
+void AiSongFlow::cancel() {
+    if (watcher_->isRunning() && inFlight_) {
+        inFlight_->cancel();
+        setStatus(tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));
+    }
+    if (generating_ && composer_) composer_->cancel();
+}
+
+// ======================================================================= panel
+
+AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(parent), flow_(flow) {
+    auto* lay = new QVBoxLayout(this);
+    auto* title = new QLabel(tr("Compose a song with AI: brief, AI plan, plan review, generation through the roles, approval. "
+                                "Every step is saved in the song before it is shown."),
+                             this);
+    title->setWordWrap(true);
+    lay->addWidget(title);
+    steps_ = new QLabel(this);
+    steps_->setObjectName(QStringLiteral("aiSongSteps"));
+    steps_->setAccessibleName(tr("Compose with AI steps"));
+    steps_->setTextFormat(Qt::PlainText);
+    lay->addWidget(steps_);
+    status_ = new QLabel(this);
+    status_->setObjectName(QStringLiteral("aiSongStatus"));
+    status_->setAccessibleName(tr("Compose with AI status"));
+    status_->setWordWrap(true);
+    status_->setTextFormat(Qt::PlainText);
+    status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    lay->addWidget(status_);
+    auto* row = new QHBoxLayout;
+    primary_ = new QPushButton(this);
+    primary_->setObjectName(QStringLiteral("aiSongPrimary"));
+    offline_ = new QPushButton(tr("Continue offline"), this);
+    offline_->setObjectName(QStringLiteral("aiSongOffline"));
+    offline_->setAccessibleName(tr("Continue offline with the built-in planner"));
+    auto* cancel = new QPushButton(tr("Cancel step"), this);
+    cancel->setObjectName(QStringLiteral("aiSongCancel"));
+    cancel->setAccessibleName(tr("Cancel the running step"));
+    row->addWidget(primary_);
+    row->addWidget(offline_);
+    row->addWidget(cancel);
+    row->addStretch(1);
+    lay->addLayout(row);
+    lay->addStretch(1);
+    connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
+    connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
+    connect(flow_, &AiSongFlow::stepChanged, this, [this] { refresh(); });
+    connect(flow_, &AiSongFlow::statusChanged, this, [this] { refresh(); });
+    connect(flow_, &AiSongFlow::fallbackRequired, this, [this] { refresh(); });
+    refresh();
+}
+
+void AiSongFlowPanel::showEvent(QShowEvent* e) {
+    QWidget::showEvent(e);
+    refresh();  // a fallback announced while the tab was hidden counts as shown only now
+}
+
+bool AiSongFlowPanel::triggerPrimary() {
+    switch (flow_->step()) {
+        case composer::AiFlowStep::Brief:
+        case composer::AiFlowStep::Plan: return flow_->askForPlan();
+        case composer::AiFlowStep::Review: return flow_->approvePlan();
+        case composer::AiFlowStep::Generate:
+        case composer::AiFlowStep::Approve: return flow_->begin();
+    }
+    return false;
+}
+
+void AiSongFlowPanel::refresh() {
+    const int current = composer::aiFlowStepNumber(flow_->step());
+    QStringList lines;
+    for (int i = 0; i < composer::kAiFlowStepCount; ++i) {
+        const auto s = static_cast<composer::AiFlowStep>(i);
+        const int n = i + 1;
+        const QString state = n < current ? tr("done") : n == current ? tr("current step") : tr("to do");
+        lines << tr("%1. %2 - %3").arg(n).arg(qs(composer::aiFlowStepLabel(s)), state);
+    }
+    steps_->setText(lines.join(QLatin1Char('\n')));
+    status_->setText(flow_->statusText());
+    switch (flow_->step()) {
+        case composer::AiFlowStep::Brief:
+        case composer::AiFlowStep::Plan: primary_->setText(tr("Ask AI for a plan")); break;
+        case composer::AiFlowStep::Review: primary_->setText(tr("Approve plan and generate")); break;
+        case composer::AiFlowStep::Generate: primary_->setText(tr("Show progress")); break;
+        case composer::AiFlowStep::Approve: primary_->setText(tr("Show the changes")); break;
+    }
+    primary_->setAccessibleName(primary_->text());
+    primary_->setEnabled(!flow_->isBusy());
+    offline_->setVisible(flow_->fallbackAnnounced());
+    // The status line above is the announcement; it counts as shown once this panel is on screen.
+    if (flow_->fallbackAnnounced() && isVisible()) flow_->noteFallbackShown();
+}
+
+}  // namespace mg::gui

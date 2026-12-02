@@ -1,0 +1,43 @@
+#pragma once
+// AI song creation flow (MG-592, Round 4): the Qt-free part of the guided flow "Compose with AI" (brief, LLM plan,
+// plan review, full-song generation through the roles, approval). Contract:
+// specs/592-mg-592-ai-song-creation-flow/contracts/ai-song-flow.md.
+// - The flow keeps no state of its own: flowSnapshot() derives the step from the durable records it was built on (the
+//   MG-447 brief draft, the MG-593 plan attempts and their adoption), so reopening a song shows the step its saved work
+//   reached and never contacts a provider.
+// - generationPlanText() turns the reviewed (possibly edited) plan back into the MGL plan the roles generate from: the
+//   proposed MGL with the person's title, key, tempo, metre and sections; it must validate (mgl::checkPlan), otherwise
+//   the reasons are returned and nothing is generated.
+// Part of mg_core: no Qt, no network.
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::composer {
+
+enum class AiFlowStep { Brief, Plan, Review, Generate, Approve };
+inline constexpr int kAiFlowStepCount = 5;
+std::string_view aiFlowStepName(AiFlowStep s);   // brief | plan | review | generate | approve
+std::string_view aiFlowStepLabel(AiFlowStep s);  // Brief | AI plan | Plan review | Generate the song | Approve
+int aiFlowStepNumber(AiFlowStep s);              // 1..5
+
+struct AiFlowSnapshot {
+    AiFlowStep step = AiFlowStep::Brief;
+    bool briefSaved = false;
+    std::optional<orch::PlanAttemptView> latest;  // newest plan attempt (any status)
+    std::string note;  // plain sentence for the status line (e.g. an uncertain request)
+};
+// Errors: ws.store.*, composer.brief.stored.
+Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch);
+
+// Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.plan (the edited plan does not validate;
+// message lists the first reason codes).
+Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);
+
+}  // namespace mg::composer

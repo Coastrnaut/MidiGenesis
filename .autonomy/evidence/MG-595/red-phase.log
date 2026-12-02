@@ -1,0 +1,6 @@
+# MG-595 red phase: ai_activity_check against the stub (buildAiActivity returns act.unimplemented), base 7c143150 + working tree
+empty song: check failed: a.ok() (line 48)
+session activity: check failed: built.ok() (line 103)
+contextual actions needing attention: exception: Result::take on error: act.unimplemented: not implemented yet
+ai_activity_check: 3 case(s) failed
+exit 1

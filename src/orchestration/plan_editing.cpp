@@ -626,6 +626,7 @@ Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draf
     auto id = appendRevision(w, *ids_, subject, std::string(plan), draft, parent, std::nullopt, at);
     if (!id.ok()) return id.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
+    tx.value().reset();  // MG-592 follow-up: a store has one transaction at a time (SQLite); release it before reading
     return recordOf(*song_, id.value());
 }
 
@@ -647,6 +648,7 @@ Result<PlanRecord> PlanEditor::reject(std::string_view plan, std::string_view ex
     if (auto s = appendDecision(w, *ids_, subject, r.value()->id, "reject", r.value()->headHash, rationale, std::nullopt, at); !s.ok())
         return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
+    tx.value().reset();  // MG-592 follow-up: a store has one transaction at a time (SQLite); release it before reading
     return recordOf(*song_, std::string(plan));
 }
 
@@ -671,6 +673,7 @@ Result<PlanRecord> PlanEditor::createAlternative(std::string_view plan, std::str
     auto id = appendRevision(w, *ids_, subject, "", copy, std::nullopt, std::make_pair(r.value()->id, r.value()->headHash), at);
     if (!id.ok()) return id.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
+    tx.value().reset();  // MG-592 follow-up: a store has one transaction at a time (SQLite); release it before reading
     return recordOf(*song_, id.value());
 }
 
@@ -722,6 +725,7 @@ Result<PlanStart> PlanEditor::start(std::string_view plan, std::string_view expe
             recorded = a;
         else recorded = w.commit();
     }
+    if (tx.ok()) tx.value().reset();  // MG-592 follow-up: release the transaction before reading the record back
     if (!recorded.ok())
         return fail("orch.plan.start_record", "session " + view.value().record.id.str() +
                                                   " was created but the plan's start could not be recorded (" + recorded.error().code +

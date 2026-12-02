@@ -1,0 +1,38 @@
+********* Start testing of TestAiConnectionE2e *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAiConnectionE2e::initTestCase()
+QWARN  : TestAiConnectionE2e::installedInStudioShell() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestAiConnectionE2e::installedInStudioShell()
+QWARN  : TestAiConnectionE2e::nothingContactedBeforeAcceptance() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::nothingContactedBeforeAcceptance() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::nothingContactedBeforeAcceptance() This plugin does not support propagateSizeHints()
+QINFO  : TestAiConnectionE2e::nothingContactedBeforeAcceptance() before acceptance: 0 loopback connections, 0 model-list requests, 0 chains built
+PASS   : TestAiConnectionE2e::nothingContactedBeforeAcceptance()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeJourney() This plugin does not support raise()
+QINFO  : TestAiConnectionE2e::claudeJourney() claude journey (MOCK models list, MOCK adapter behind the real chain): connected newest mock Opus, plan through studio_compose_claude, approved, generated; network requests to Claude: 0
+PASS   : TestAiConnectionE2e::claudeJourney()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::claudeFailureFallsBackOffline() This plugin does not support raise()
+PASS   : TestAiConnectionE2e::claudeFailureFallsBackOffline()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support propagateSizeHints()
+QWARN  : TestAiConnectionE2e::localJourney() This plugin does not support raise()
+QINFO  : TestAiConnectionE2e::localJourney() local journey (MOCK loopback LM Studio on port 54831): offered, used, context 66048 -> output 4096, plan request to 127.0.0.1 only
+PASS   : TestAiConnectionE2e::localJourney()
+PASS   : TestAiConnectionE2e::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 2719ms
+********* Finished testing of TestAiConnectionE2e *********

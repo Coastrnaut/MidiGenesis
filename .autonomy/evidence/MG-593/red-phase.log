@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a11159ec0b945714f/build/windows-msvc
+    Start 987: core.llm_song_plan
+1/1 Test #987: core.llm_song_plan ...............***Failed  Required regular expression not found. Regex=[llm_song_plan_check: OK
+]  0.04 sec
+llm_song_plan_check: FAIL req.turns.size() == 1 && req.turns[0].role == "user" (line 111)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.22 sec
+
+The following tests FAILED:
+	987 - core.llm_song_plan (Failed)
+ctest : Errors while running CTest
+At line:1 char:401
++ ... offscreen'; ctest --preset windows-msvc-release -R "^core\.llm_song_p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

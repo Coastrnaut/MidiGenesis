@@ -1,0 +1,277 @@
+// MG-592 AI song creation flow gate (offscreen Studio 2.0 window over a real song workspace folder). The provider is a
+// scripted mock (ai::ScriptedModelProvider, isMock true) injected at the flow's provider seam: nothing is sent over any
+// network and no result here describes a real model (the real run is MG-606/MG-607 within the owner cap).
+// Journey: Compose with AI -> brief saved before anything is asked -> the request recorded, the checked plan stored and
+// only then shown in the plan card and opened in the plan editor -> approval adopts the plan (session started, root
+// tasks ready) and generates through the roles from it -> the staged changes are stored before they are listed and one
+// approval changes main by one version -> reopening derives the step from the saved work without any provider call.
+// Fallback: with no connection the reason is announced in the step tab and Continue offline appears; the offline
+// planner runs only after that choice.
+#include <QDockWidget>
+#include <QLabel>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <memory>
+
+#include "ai_song_flow.h"
+#include "brief_panel.h"
+#include "composer_session.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "plan_card_panel.h"
+#include "plan_editor_panel.h"
+#include "composer_tabs.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+
+MainWindow::Options opts(QTemporaryDir& d, const QString& folder) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath(folder);
+    return o;
+}
+
+std::string exampleMgl() {
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") return e.text;
+    return {};
+}
+
+std::shared_ptr<ai::ScriptedModelProvider> mockProvider(const std::string& text) {
+    ai::StructuredResponse r;
+    r.text = text;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.usage.inputTokens = 800;
+    r.usage.outputTokens = 100;
+    r.usage.reported = true;
+    return std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                       std::vector<ai::StructuredResponse>{r});
+}
+
+QTabWidget* composerTabs(MainWindow& w) { return w.findChild<QDockWidget*>("dockComposer")->findChild<QTabWidget*>("composerTabs"); }
+QString currentTab(MainWindow& w) { return composerTabs(w)->currentWidget()->property("mgTab").toString(); }
+QWidget* tab(MainWindow& w, const char* id) {
+    auto* tabs = composerTabs(w);
+    for (int i = 0; i < tabs->count(); ++i)
+        if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) return tabs->widget(i);
+    return nullptr;
+}
+
+std::size_t events(ws::WorkspaceService& svc, const char* kind) {
+    auto rd = std::move(svc.store().read()).take();
+    std::size_t n = 0;
+    for (const auto& e : rd->events(100000).value()) n += e.kind == kind ? 1 : 0;
+    return n;
+}
+
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+
+}  // namespace
+
+class TestAiSongFlow : public QObject {
+    Q_OBJECT
+private slots:
+    void journey();
+    void fallbackIsAnnouncedBeforeOffline();
+};
+
+void TestAiSongFlow::journey() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const std::string mglText = exampleMgl();
+    QVERIFY(!mglText.empty());
+    composer::SongBrief brief;
+    brief.prompt = "A warm evening song with a walking bass line and soft keys.";
+    brief.tempo = 96;
+    QString attempt;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "flow.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        ws::WorkspaceService* svc = w->document()->workspaceService();
+        QVERIFY(svc);
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        QVERIFY(flow);
+        auto mock = mockProvider(mglText);
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+
+        // Entry point: the AI composer opens; nothing is saved yet, so the Brief step selects the Brief tab.
+        QVERIFY(w->composeWithAi());
+        settle();
+        QVERIFY(w->findChild<QDockWidget*>("dockComposer")->isVisible());
+        QCOMPARE(flow->step(), composer::AiFlowStep::Brief);
+        QCOMPARE(currentTab(*w), QStringLiteral("brief"));
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(panel);
+        QCOMPARE(composerTabs(*w)->indexOf(panel), 2);  // first composer tab after Session and Workbench
+        QVERIFY2(!panel->primaryButton()->accessibleName().isEmpty(), qPrintable(panel->primaryButton()->text()));
+        // Labels speak their text (MG-529 exposeLabelText moves a label's name into its description).
+        QVERIFY(!panel->statusLabel()->text().isEmpty() && !panel->statusLabel()->accessibleDescription().isEmpty());
+        QVERIFY(panel->stepsLabel()->text().contains(QStringLiteral("1. Brief - current step")));
+        QVERIFY(!panel->offlineButton()->isVisibleTo(panel));
+
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+        QVERIFY(briefTab);
+        briefTab->setBrief(brief);
+        QVERIFY(!composer::loadBriefDraft(*svc, "main").value().has_value());
+
+        // AI plan: the stored result exists when planReady is emitted (saved before display).
+        std::size_t resultsAtDisplay = 0, requestsAtDisplay = 0;
+        bool shown = false;
+        connect(flow, &AiSongFlow::planReady, this, [&](const orch::PlanDraft&, const QString&, const QString& source) {
+            resultsAtDisplay = events(*svc, orch::kLlmPlanResultEvent);
+            requestsAtDisplay = events(*svc, orch::kLlmPlanRequestEvent);
+            shown = source.contains(QStringLiteral("mock"));
+        });
+        const std::string mainBefore = svc->snapshot("main").value().token.str();
+        QVERIFY(panel->triggerPrimary());
+        flow->waitForIdle();
+        settle();
+        auto stored = composer::loadBriefDraft(*svc, "main");
+        QVERIFY(stored.ok() && stored.value() && *stored.value() == brief);  // the brief was saved first
+        QCOMPARE(mock->calls(), 1);
+        QVERIFY(shown);
+        QCOMPARE(requestsAtDisplay, std::size_t(1));
+        QCOMPARE(resultsAtDisplay, std::size_t(1));
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        QVERIFY(flow->proposal().has_value());
+        attempt = flow->attempt();
+        QCOMPARE(currentTab(*w), QStringLiteral("plan_card"));
+        auto* card = qobject_cast<PlanCardPanel*>(tab(*w, "plan_card"));
+        QVERIFY(card && card->card().has_value());
+        QVERIFY2(card->sourceText().contains(QStringLiteral("mock")), qPrintable(card->sourceText()));
+        QCOMPARE(int(card->card()->sections.size()), 2);
+        auto* host = qobject_cast<WorkspacePanelHost*>(tab(*w, "plan_editor"));
+        auto* editor = host ? qobject_cast<PlanEditorPanel*>(host->ensurePanel()) : nullptr;
+        QVERIFY(editor);
+        QVERIFY(editor->currentPlanId().isEmpty());  // reviewed in the editor, not saved yet
+        QVERIFY(editor->draft() == flow->proposal()->draft);
+        QCOMPARE(editor->draft().brief.tempoBpm, 96);
+        QCOMPARE(svc->snapshot("main").value().token.str(), mainBefore);
+        QVERIFY(panel->primaryButton()->text().contains(QStringLiteral("Approve")));
+
+        // The person edits one section length in the plan editor and approves: plan saved, session started from it,
+        // root tasks ready, generation through the roles from the approved plan.
+        orch::PlanDraft reviewed = editor->draft();
+        reviewed.sections[1].bars = 12;
+        editor->setDraft(reviewed);
+        QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+        QCOMPARE(flow->step(), composer::AiFlowStep::Generate);
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Approve);
+        QCOMPARE(currentTab(*w), QStringLiteral("session"));
+        orch::SongSessionPlanner planner(*svc);
+        auto view = planner.attempt(attempt.toStdString()).take();
+        QVERIFY(view && view->adoptedPlan && view->session);
+        auto pv = planner.provenanceOf(*view->adoptedPlan).take();
+        QVERIFY(pv && pv->source == orch::kPlanSourceModel && pv->mock && pv->edited && pv->provider == "scripted-flow-mock");
+        {
+            orch::SessionService sessions(svc->store());
+            orch::GuidedMode guided(*svc, sessions);
+            QVERIFY(guided.status(*view->session).value().planApproved);
+            auto sv = sessions.load(*view->session).take();
+            int ready = 0;
+            for (const auto& t : sv.tasks) ready += t.state == orch::TaskState::Ready ? 1 : 0;
+            QVERIFY(ready > 0);
+            int bars = 0;
+            for (const auto& r : orch::previewPlan(reviewed).ranges) bars = std::max(bars, r.toBar);
+            QCOMPARE(bars, 20);  // 8 + 12: the session holds the reviewed plan
+        }
+        ComposerSessionService* composer = w->composerSession()->service();
+        QVERIFY(composer->providerModeText().contains(QStringLiteral("mock")));
+        int approvable = -1, open = 0;
+        const auto rows = composer->proposalRows();
+        for (int i = 0; i < int(rows.size()); ++i)
+            if (rows[std::size_t(i)].approvable) {
+                ++open;
+                if (approvable < 0) approvable = i;
+            }
+        QVERIFY2(open > 0, qPrintable(composer->statusText()));
+        QCOMPARE(svc->snapshot("main").value().token.str(), mainBefore);  // nothing applied without the person
+        QVERIFY(flow->statusText().contains(QStringLiteral("Step 5 of 5")));
+        // One approval changes main by one version, by the person.
+        QVERIFY2(composer->approveRow(approvable), qPrintable(composer->statusText()));
+        const auto head = svc->snapshot("main").value();
+        QVERIFY(head.token.str() != mainBefore);
+        QCOMPARE(QString::fromStdString(head.revision.author), QStringLiteral("user"));
+    }
+
+    // Reopen: the step comes from the saved work; the new mock is never called.
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "flow.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        auto mock = mockProvider(exampleMgl());
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        QVERIFY(flow->step() == composer::AiFlowStep::Approve || flow->step() == composer::AiFlowStep::Generate);
+        QCOMPARE(mock->calls(), 0);
+        orch::SongSessionPlanner planner(*w->document()->workspaceService());
+        QVERIFY(planner.attempt(attempt.toStdString()).take()->adoptedPlan.has_value());
+    }
+    qInfo("ai song flow: brief saved, request recorded, plan stored before display, adopted (edited), generated through the roles, "
+          "one approval; reopen sent nothing. Provider: scripted mock (not a real model); network requests: 0");
+}
+
+void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    auto w = std::make_unique<MainWindow>(opts(d, "fallback.mgworkspace"));
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    flow->setProviderSource([] { return AiSongFlow::Connection{nullptr, QStringLiteral("Claude is not connected"), {}}; });
+    QVERIFY(w->composeWithAi());
+    settle();
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+    composer::SongBrief brief;
+    brief.prompt = "A short calm piano piece.";
+    briefTab->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(!flow->continueOffline());  // nothing announced yet
+    QCOMPARE(events(*svc, orch::kLlmPlanResultEvent), std::size_t(0));
+    QVERIFY(!panel->triggerPrimary());  // no connection: announced, nothing planned
+    settle();
+    QVERIFY(flow->fallbackAnnounced());
+    QCOMPARE(currentTab(*w), QStringLiteral("ai_song"));
+    QVERIFY(panel->isVisible());
+    QVERIFY2(panel->statusLabel()->text().contains(QStringLiteral("Claude is not connected")), qPrintable(panel->statusLabel()->text()));
+    QVERIFY(panel->offlineButton()->isVisible());
+    QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));
+    QCOMPARE(events(*svc, orch::kLlmPlanResultEvent), std::size_t(0));
+    QVERIFY(composer::loadBriefDraft(*svc, "main").value().has_value());  // the brief itself was saved
+    panel->offlineButton()->click();
+    settle();
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QVERIFY(flow->proposal() && flow->proposal()->provenance.source == orch::kPlanSourceOffline);
+    QCOMPARE(QString::fromStdString(flow->proposal()->provenance.fallbackReason), QStringLiteral("Claude is not connected"));
+    auto* card = qobject_cast<PlanCardPanel*>(tab(*w, "plan_card"));
+    QVERIFY(card->sourceText().contains(QStringLiteral("offline")));
+    QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));  // the offline plan sends nothing
+}
+
+QTEST_MAIN(TestAiSongFlow)
+#include "test_ai_song_flow.moc"

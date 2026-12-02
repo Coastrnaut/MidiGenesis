@@ -141,6 +141,8 @@ public:
     ShellPresentation* presentation() { return presentation_; }
     // MG-393: the Studio 2.0 shell when started with shell "studio2", else null (classic studio).
     StudioShell* studioShell() { return shell_; }
+    // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
+    bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     // MG-598: the command palette (Ctrl+K), created on first use; MG-597/MG-601 install their routes on it.

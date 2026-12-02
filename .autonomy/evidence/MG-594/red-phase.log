@@ -1,0 +1,10 @@
+# MG-594 red phase: contextual_actions_check against the stub implementation (every entry point ctx.unimplemented), base fcbe57fa + working tree
+targets: check failed: sel.ok() (line 119)
+validation: check failed: code(r) == "ok" (line 179)
+regenerate selection: check failed: p.ok() (line 224)
+vary section: check failed: p.ok() (line 307)
+revise selection: check failed: p.ok() (line 337)
+provider route (mock seam): check failed: !unavailable.ok() && unavailable.error().code == "ctx.provider_unavailable" (line 395)
+replay: exception: Result::take on error: ctx.unimplemented: not implemented yet
+contextual_actions_check: 7 case(s) failed
+exit 1

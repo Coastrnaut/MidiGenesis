@@ -1,0 +1,18 @@
+********* Start testing of TestAiConnectionE2e *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAiConnectionE2e::initTestCase()
+QWARN  : TestAiConnectionE2e::installedInStudioShell() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+FAIL!  : TestAiConnectionE2e::installedInStudioShell() 'conn' returned FALSE. (the Round 4 connection is installed in the Studio 2.0 shell)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\gui\test_ai_connection_e2e.cpp(260) : failure location
+FAIL!  : TestAiConnectionE2e::nothingContactedBeforeAcceptance() 'conn' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\gui\test_ai_connection_e2e.cpp(281) : failure location
+FAIL!  : TestAiConnectionE2e::claudeJourney() 'conn' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\gui\test_ai_connection_e2e.cpp(324) : failure location
+FAIL!  : TestAiConnectionE2e::claudeFailureFallsBackOffline() 'conn' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\gui\test_ai_connection_e2e.cpp(472) : failure location
+FAIL!  : TestAiConnectionE2e::localJourney() 'conn' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\gui\test_ai_connection_e2e.cpp(513) : failure location
+PASS   : TestAiConnectionE2e::cleanupTestCase()
+Totals: 2 passed, 5 failed, 0 skipped, 0 blacklisted, 1453ms
+********* Finished testing of TestAiConnectionE2e *********

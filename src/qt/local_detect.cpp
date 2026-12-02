@@ -12,6 +12,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 #include <algorithm>
 
+#include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 
@@ -60,6 +61,27 @@ DerivedLocalParameters interimDeriveLocalParameters(const LocalModelFacts& m) {
     p.supportsStructuredOutput = true;
     p.origin = QStringLiteral("interim");
     return p;
+}
+
+DerivedLocalParameters deriveLocalParameters(const LocalModelFacts& m) {
+    // Round 4 integration: the MG-588 derivation is MG-589's parameter seam (one rule for Claude and local models).
+    const int ctx = (m.loadedContextTokens > 0 && m.loadedContextTokens <= kMaxLocalContextTokens) ? m.loadedContextTokens : 0;
+    const auto d = mg::ai::deriveParameters(mg::ai::metadataFromLocalModel(m.id.toStdString(), ctx, m.toolUse));
+    if (!d.ok()) {
+        // A context too small to leave room for input: unknown context with the interim output limit (always valid).
+        LocalModelFacts unknown = m;
+        unknown.loadedContextTokens = 0;
+        return interimDeriveLocalParameters(unknown);
+    }
+    const auto& p = d.value();
+    DerivedLocalParameters out;
+    out.contextTokens = static_cast<int>(std::clamp<std::int64_t>(p.contextTokens.value, 0, kMaxLocalContextTokens));
+    out.maxOutputTokens = std::clamp(p.requestOutputTokens.value, 1, 64000);
+    out.timeoutSeconds = std::clamp(p.timeoutSeconds.value, 1, kMaxLocalTimeoutSeconds);
+    out.supportsTools = p.toolUse.value;
+    out.supportsStructuredOutput = p.structuredOutput.value;
+    out.origin = QStringLiteral("mg-588");
+    return out;
 }
 
 QString detectStateName(DetectState s) {
@@ -234,7 +256,7 @@ bool offerable(const LocalModelFacts& m) { return m.chat && validateModelId(m.id
 LocalModelOffer makeOffer(const LocalModelFacts& m, const LocalParameterDeriver& deriver) {
     LocalModelOffer o;
     o.model = m;
-    o.params = deriver ? deriver(m) : interimDeriveLocalParameters(m);
+    o.params = deriver ? deriver(m) : deriveLocalParameters(m);
     o.label = offerLabel(m);
     return o;
 }

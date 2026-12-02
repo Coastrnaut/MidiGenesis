@@ -61,7 +61,10 @@ class AuxWindow;
 class ExpressionLaneWidget;
 class CompareDock;
 class AiConnectionFlow;
+class StudioAiConnection;
 class StartScreenDialog;
+
+class AiSongFlow;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -175,6 +178,10 @@ public:
     // The connection flow "Compose with AI" runs (MG-587/589 plug in here); default: not available (contacts nothing).
     void setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow);
     AiConnectionFlow* connectionFlow() const { return flow_.get(); }
+    // Round 4 integration: the window's AI connection (provider route, key check, connect dialog) and File > Connect
+    // AI...: runs the connection flow outside the start screen (announced fallback on failure).
+    StudioAiConnection* aiConnection() const;
+    bool connectAi();
     // File > Start screen...: opens (or raises) the start screen.
     StartScreenDialog* openStartScreen();
     StartScreenDialog* startScreen() const;
@@ -186,6 +193,11 @@ public:
     // The composing state: Compose workspace current and the keyboard in the song description.
     void enterComposing();
     std::unique_ptr<QSettings> userSettings() const { return settings(); }
+
+    // MG-592: the AI song creation flow ("Compose with AI"): shows the AI composer on its first tab and derives the
+    // step from the saved work (no provider contact). The entry point for the start screen (MG-586), menus and palette.
+    bool composeWithAi();
+    AiSongFlow* aiSongFlow() const;
 
 signals:
     void workspaceChanged(int workspace);
@@ -211,6 +223,7 @@ private:
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
     QPointer<CompareDock> compare_;                // journey follow-up: Compare dock
+    QPointer<AiSongFlow> aiFlow_;                  // MG-592 AI song creation flow
     std::unique_ptr<QSettings> wizardSettings_;    // MG-448 wizard draft settings (alive while a wizard is open)
     std::function<void(const QString& briefText)> planFromBrief_;  // opens the plan editor on a brief
     QPointer<TaskEventStrip> taskStrip_;          // MG-481 MG-470 strip under the arrangement timeline

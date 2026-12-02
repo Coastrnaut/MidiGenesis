@@ -1,0 +1,71 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a04dd2e31acd58331/build/windows-msvc
+      Start 388: test_context_ai_actions
+      Start 994: core.contextual_actions
+      Start 330: test_studio_prefs
+      Start 407: test_journey_followups
+      Start 489: test_studio_autosave
+      Start 491: test_studio_branch_switch
+ 1/33 Test #388: test_context_ai_actions ..........   Passed    0.27 sec
+ 2/33 Test #330: test_studio_prefs ................   Passed    0.24 sec
+      Start 492: test_studio_checkpoint
+      Start 495: test_studio_merge
+ 3/33 Test #994: core.contextual_actions ..........   Passed    0.41 sec
+      Start 498: test_studio_restore
+ 4/33 Test #495: test_studio_merge ................   Passed    0.19 sec
+      Start 865: core.region_instructions
+ 5/33 Test #491: test_studio_branch_switch ........   Passed    0.70 sec
+ 6/33 Test #498: test_studio_restore ..............   Passed    0.50 sec
+      Start 866: core.approval_inbox
+      Start 868: core.inline_correction
+ 7/33 Test #865: core.region_instructions .........   Passed    0.30 sec
+      Start 939: core.variant_jobs
+ 8/33 Test #866: core.approval_inbox ..............   Passed    0.20 sec
+      Start 991: core.revision_request
+ 9/33 Test #868: core.inline_correction ...........   Passed    0.20 sec
+10/33 Test #939: core.variant_jobs ................   Passed    0.12 sec
+11/33 Test #991: core.revision_request ............   Passed    0.06 sec
+12/33 Test #407: test_journey_followups ...........   Passed    2.58 sec
+13/33 Test #489: test_studio_autosave .............   Passed    3.36 sec
+14/33 Test #492: test_studio_checkpoint ...........   Passed    5.96 sec
+      Start 361: test_accessibility_gate
+15/33 Test #361: test_accessibility_gate ..........   Passed    2.03 sec
+      Start 362: test_accessibility_review
+16/33 Test #362: test_accessibility_review ........   Passed    0.38 sec
+      Start 381: test_command_palette
+17/33 Test #381: test_command_palette .............   Passed    1.14 sec
+      Start 384: test_composer_journey
+18/33 Test #384: test_composer_journey ............   Passed    3.81 sec
+      Start 392: test_dock_consolidation
+19/33 Test #392: test_dock_consolidation ..........   Passed    1.15 sec
+      Start 399: test_first_run_accessibility
+20/33 Test #399: test_first_run_accessibility .....   Passed    1.43 sec
+      Start 400: test_focus_traversal
+21/33 Test #400: test_focus_traversal .............   Passed    1.29 sec
+      Start 410: test_keyboard_action_map
+22/33 Test #410: test_keyboard_action_map .........   Passed    2.56 sec
+      Start 411: test_keyboard_journey
+23/33 Test #411: test_keyboard_journey ............   Passed    3.51 sec
+      Start 451: test_professional_mode
+24/33 Test #451: test_professional_mode ...........   Passed    5.61 sec
+      Start 483: test_shortcut_help
+25/33 Test #483: test_shortcut_help ...............   Passed    0.58 sec
+      Start 488: test_studio
+26/33 Test #488: test_studio ......................   Passed    2.70 sec
+      Start 490: test_studio_backup
+27/33 Test #490: test_studio_backup ...............   Passed    1.22 sec
+      Start 493: test_studio_disk_fault
+28/33 Test #493: test_studio_disk_fault ...........   Passed   11.41 sec
+      Start 494: test_studio_history_search
+29/33 Test #494: test_studio_history_search .......   Passed    0.40 sec
+      Start 496: test_studio_promotion
+30/33 Test #496: test_studio_promotion ............   Passed    1.64 sec
+      Start 497: test_studio_recovery
+31/33 Test #497: test_studio_recovery .............   Passed    0.48 sec
+      Start 499: test_studio_shutdown
+32/33 Test #499: test_studio_shutdown .............   Passed    1.53 sec
+      Start 500: test_studio_storage
+33/33 Test #500: test_studio_storage ..............   Passed    0.42 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =  50.45 sec
