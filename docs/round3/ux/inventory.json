@@ -1372,6 +1372,7 @@
         "control:dockComposerSession/sessionMaxSteps",
         "control:dockComposerSession/sessionProviderCalls",
         "control:dockComposerSession/sessionUseProvider",
+        "control:dockComposerSession/sessionUseTools",
         "control:dockComposerSession/sessionStartBrief",
         "control:dockComposerSession/sessionStartPlan",
         "control:dockComposerSession/sessionCancel",
@@ -3807,6 +3808,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockComposerSession/sessionUseTools",
+      "owner": "dock:dockComposerSession",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Let the AI use musical tools (tool-capable providers only; more requests, about 2x the cost)",
+      "tool_tip": "Roles read the song, draft with generation tools, check their draft and stage changes for your approval.",
+      "accessible_name": "Let the AI use musical tools",
+      "spoken_name": "Let the AI use musical tools",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockComposerSession/sessionStartBrief",
       "owner": "dock:dockComposerSession",
       "type": "QPushButton",
@@ -6209,7 +6225,7 @@
     "menus": 9,
     "actions": 78,
     "docks": 16,
-    "controls": 220,
+    "controls": 221,
     "dialogs": 56
   }
 }
