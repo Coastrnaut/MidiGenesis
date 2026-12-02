@@ -6,6 +6,11 @@ Usage:
   python -I scripts/offline_probe.py watch [--allow-loopback|--deny-loopback] [--expect-exit N] [--timeout S] -- CMD...
   python -I scripts/offline_probe.py smoke --origin build-tree --cli EXE --mcp EXE --studio EXE [--qt-bin DIR] --out JSON
   python -I scripts/offline_probe.py smoke --package-zip ZIP --mcp EXE --qt-bin DIR --out JSON
+  python -I scripts/offline_probe.py pre-acceptance --studio EXE [--qt-bin DIR] [--out JSON]   (MG-585)
+
+MG-585 (owner amendment 2026-12-01): the studio offers AI generation first. The `smoke` command still proves the
+offline paths stay offline; `pre-acceptance` proves the launched studio opens no outbound connection while the AI
+offer is pending (not accepted).
 
 Observer: while the command runs, the Windows IP Helper tables (GetExtendedTcpTable for IPv4 and IPv6 with
 TCP_TABLE_OWNER_PID_ALL, GetExtendedUdpTable with UDP_TABLE_OWNER_PID; layouts from the Windows SDK headers
@@ -401,6 +406,77 @@ def _smoke_run(a) -> int:
     return 1
 
 
+# ---------------------------------------------------------------- MG-585 pre-acceptance
+# Owner amendment 2026-12-01: the studio offers AI generation first, so "offline forever" is no longer the rule.
+# What stays provable is "no outbound connection before the person accepts": the studio is launched with the online
+# offer pending (`--smoke-offer-pending`, nothing accepted) and must open no non-loopback endpoint and make no proxy
+# attempt, while printing the policy state line with contact=refused.
+PRE_ACCEPTANCE_FLAG = "--smoke-offer-pending"
+STATE_PREFIX = "online-offer:"
+
+
+def pre_acceptance_verdict(rec: dict, proxy_attempts: int) -> tuple[bool, str]:
+    """(passed, reason) for one pre-acceptance watch record; reason is empty when it passed."""
+    if rec.get("observer_error"):
+        return False, f"observer error: {rec['observer_error']}"
+    if rec.get("timed_out"):
+        return False, "studio timed out"
+    if not rec.get("samples"):
+        return False, "observer took no samples"
+    if rec.get("exit_code") != 0:
+        return False, f"studio exit code {rec.get('exit_code')}"
+    if rec.get("violations"):
+        return False, f"{len(rec['violations'])} outbound endpoint(s) before acceptance"
+    if proxy_attempts:
+        return False, f"{proxy_attempts} proxy attempt(s) before acceptance"
+    lines = [ln.strip() for ln in str(rec.get("stdout_tail", "")).splitlines() if ln.strip().startswith(STATE_PREFIX)]
+    if not lines:
+        return False, "online-offer state line missing"
+    if "contact=refused" not in lines[-1].split():
+        return False, f"policy reports contact not refused: {lines[-1]}"
+    return True, ""
+
+
+def _pre_acceptance(a) -> int:
+    studio = Path(a.studio).resolve()
+    if not studio.is_file():
+        print(f"pre-acceptance: FAILED (missing {studio.name})")
+        return 1
+    with ProxySink() as sink, tempfile.TemporaryDirectory(prefix="mg585_pre_") as work:
+        env, stripped = scrub_env(dict(os.environ), sink.port)
+        for k in ("QT_QPA_PLATFORM", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH", "QTDIR"):
+            env.pop(k, None)
+        env["QT_QPA_PLATFORM"] = "offscreen"
+        if a.qt_bin:
+            qt_bin = Path(a.qt_bin).resolve()
+            env["PATH"] = os.pathsep.join([str(qt_bin), str(studio.parent), env.get("PATH", "")])
+            env["QT_PLUGIN_PATH"] = str(qt_bin.parent / "plugins")
+        # The studio reads the per-user stored offer choice and never writes it in this mode; whatever was stored
+        # (undecided, ai, offline), nothing is accepted in this session, so the policy must report contact=refused.
+        rec = watch([str(studio), PRE_ACCEPTANCE_FLAG], allow_loopback=True, expect_exit=0, timeout=a.timeout, env=env, cwd=work)
+        sink.wait_idle()
+        attempts = sink.attempts
+    passed, why = pre_acceptance_verdict(rec, attempts)
+    report = {"schema": "midigenesis.offline-pre-acceptance", "version": 1, "flag": PRE_ACCEPTANCE_FLAG,
+              "sample_period_ms": SAMPLE_PERIOD_S * 1000, "proxy_sink_attempts": attempts,
+              "stripped_variable_count": len(stripped), "record": rec, "verdict": "pass" if passed else "failed",
+              "reason": why,
+              "limits": "polling observer: a connection opened and closed between two samples outside the proxy path can be missed"}
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    state = [ln for ln in rec["stdout_tail"].splitlines() if ln.startswith(STATE_PREFIX)]
+    print(f"studio {PRE_ACCEPTANCE_FLAG}: exit={rec['exit_code']} samples={rec['samples']} endpoints={len(rec['endpoints'])} "
+          f"violations={len(rec['violations'])} proxy_attempts={attempts}")
+    if state:
+        print(state[-1])
+    if passed:
+        print("pre-acceptance: NO OUTBOUND CONNECTION (offer pending; 0 violations, 0 proxy attempts)")
+        return 0
+    print(f"pre-acceptance: FAILED ({why})")
+    return 1
+
+
 # ---------------------------------------------------------------- selftest
 _SEEDED = ("import socket,time\ns=socket.socket();s.bind(('127.0.0.1',0));s.listen(1)\n"
            "c=socket.create_connection(s.getsockname());a,_=s.accept()\ntime.sleep(0.4)\nc.close();a.close();s.close()\n")
@@ -450,10 +526,17 @@ def main() -> int:
     s.add_argument("--qt-bin")
     s.add_argument("--timeout", type=float, default=180.0)
     s.add_argument("--out")
+    pa = sub.add_parser("pre-acceptance", help="MG-585: launched studio with the AI offer pending opens no outbound connection")
+    pa.add_argument("--studio", required=True)
+    pa.add_argument("--qt-bin")
+    pa.add_argument("--timeout", type=float, default=120.0)
+    pa.add_argument("--out")
     a = ap.parse_args()
     try:
         if a.cmd == "selftest":
             return _selftest()
+        if a.cmd == "pre-acceptance":
+            return _pre_acceptance(a)
         if a.cmd == "smoke":
             return _smoke(a)
         cmd = a.command[1:] if a.command and a.command[0] == "--" else a.command

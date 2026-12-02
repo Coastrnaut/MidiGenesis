@@ -1,6 +1,7 @@
 # Provider operations: budgets, resilience, local servers, privacy and audit
 
-MidiGenesis works fully offline. This guide covers what happens once a user explicitly enables a model
+MidiGenesis works fully offline, and since the owner amendment of 2026-12-01 (MG-585) the studio offers AI generation
+first with an announced offline fallback. This guide covers what happens once a user accepts the offer and enables a model
 provider (Claude over the official API, a local OpenAI-compatible server such as LM Studio, or an
 approved compatible HTTPS host). Every provider request goes through the same guarded transport
 (networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
@@ -30,8 +31,22 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
    refused and nothing is sent.
 6. **Account failover** (Claude with key-file accounts, on Compose and Check status). It switches accounts only
    when a key is rejected (HTTP 401/403), never on rate limits (429), spend limits or overload (529).
-7. **Adapter and guarded transport.** The network policy (offline by default, loopback, allowlist, DNS and TLS
-   checks, no redirects) is applied before any connection exists.
+7. **Adapter and guarded transport.** The network policy (offline mode until a provider is enabled, loopback,
+   allowlist, DNS and TLS checks, no redirects) is applied before any connection exists.
+
+### Online-offer default (MG-585)
+
+Before any of these layers runs, the studio-level rule `mg::ai::OnlineOfferPolicy` (Qt-free, in `mg_core`) decides
+whether a provider path may start at all. The studio offers AI generation first; nothing is contacted before the person
+accepts the offer in this session for one named provider (`offer.not_accepted`), a stored earlier choice never allows
+contact by itself, and the MG-486 consent rule still applies (`offer.consent_missing`). Every move to offline is always
+announced with a reason id (`declined`, `stored_offline`, `connection_failed`, `provider_refused`, `consent_revoked`,
+`switch_refused`, `not_configured`), a message and a retry hint, once per transition. An automatic switch to another
+provider, remote or loopback, is refused (`offer.switch_refused`) and falls back offline with the `switch_refused`
+announcement; the MG-493 "switch provider" pause choice stays a person's choice and needs the new provider's consent.
+Only a request that never left the process may be resent automatically; uncertain requests never are (MG-494). The
+connect flows (MG-587..591) and the start screen (MG-586) call this policy; the probe
+`python -I scripts/offline_probe.py pre-acceptance` checks the launched studio with the offer pending.
 
 A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
 guarded transport may create network objects (`python -I scripts/arch_check.py`, ADR 0007).

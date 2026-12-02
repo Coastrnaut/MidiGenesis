@@ -1,11 +1,15 @@
 #include <QApplication>
+#include <QSettings>
 #include <QStatusBar>
 #include <QStringList>
 #include <QTimer>
+#include <cstdio>
 #include <string>
 #include <vector>
 
 #include "mainwindow.h"
+#include "online_offer_store.h"
+#include "midigenesis/ai/online_offer.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/shell/integration.h"
 
@@ -17,7 +21,11 @@ int main(int argc, char** argv) {
     QApplication::setApplicationVersion(MIDIGENESIS_VERSION);
     // --smoke-test: start, show the window, exit 0 (used by CTest startup check). It never prompts, so the
     // recovery-journal offer is skipped in that mode only.
-    const bool smokeTest = QApplication::arguments().contains("--smoke-test");
+    // MG-585 --smoke-offer-pending: the smoke start with the AI offer pending (nothing accepted). It prints the
+    // online-offer policy state line on stdout and stays up 1.5 s so scripts/offline_probe.py pre-acceptance can prove
+    // that no outbound connection is opened before the person accepts. The stored choice is read, never written.
+    const bool offerPending = QApplication::arguments().contains("--smoke-offer-pending");
+    const bool smokeTest = offerPending || QApplication::arguments().contains("--smoke-test");
     mg::gui::MainWindow::Options opt;
     // MG-327 migration flag: --workspace <folder> opens (or creates) a song workspace instead of the legacy document.
     const QStringList args = QApplication::arguments();
@@ -30,6 +38,14 @@ int main(int argc, char** argv) {
     opt.shell = QString::fromStdString(choice.shell);
     auto w = mg::gui::MainWindow::launch(opt, smokeTest);
     if (choice.unknown && w) w->statusBar()->showMessage(QString::fromStdString(mg::shell::unknownShellMessage(choice)));
-    if (smokeTest) QTimer::singleShot(200, &app, &QApplication::quit);
+    if (offerPending) {
+        const QSettings settings;
+        const mg::ai::OnlineOfferPolicy offer(mg::gui::loadOfferChoice(settings));
+        std::printf("%s\n", offer.stateLine().c_str());
+        std::fflush(stdout);
+        QTimer::singleShot(1500, &app, &QApplication::quit);
+    } else if (smokeTest) {
+        QTimer::singleShot(200, &app, &QApplication::quit);
+    }
     return app.exec();
 }

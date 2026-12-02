@@ -5,6 +5,11 @@ a local model server on this computer (for example LM Studio with a Qwen model) 
 guide explains what changes when you do that: who receives what, when you are asked, what it costs, what agents may
 do in each mode, and exactly what is saved if the work is interrupted.
 
+Since the owner amendment of 2026-12-01 (MG-585) the studio offers AI generation first and falls back to offline. You
+are offered AI as the recommended way to compose and offline right next to it; nothing is contacted until you accept,
+consent for a cloud provider is still recorded first, and the offline fallback is always announced with its reason. There
+is no automatic switch from one provider to another, and a request whose outcome is uncertain is never resent by itself.
+
 For the full reference of every provider layer, see [provider operations](provider-operations.md). For what each
 provider says it keeps, see the [provider privacy notice](provider-privacy-notice.md).
 
@@ -20,8 +25,8 @@ provider says it keeps, see the [provider privacy notice](provider-privacy-notic
 | **Saved by MidiGenesis** | The musical work in your workspace project. | The same, plus counts, fingerprints and outcomes of every request (no prompt or answer text unless you switch transcripts on). | The same as local. | The same as local. |
 
 What is the same for all of them: requests go through one shared pipeline (validation, audit, privacy redaction,
-budget, consent, guarded transport). There is no silent switch from one provider to another, and no switch from a
-provider to offline without your choice. Model answers are not reproducible: sending the same request again can give a
+budget, consent, guarded transport). There is no silent switch from one provider to another, and when a provider cannot
+be used the studio continues offline only with a message that says so and why (never silently). Model answers are not reproducible: sending the same request again can give a
 different answer, for Claude and local models alike.
 
 ## Two composer surfaces

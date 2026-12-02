@@ -1,0 +1,46 @@
+# utc: 2026-12-02T04:09:34+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-release -j 4 -R ^(core\.online_offer|docs\.online_offer_policy|governance\.offline_probe_selftest|governance\.offline_probe_negative|release\.offline_pre_acceptance|release\.offline_smoke|test_consent_policy|test_failover_policy|test_netpolicy|docs\.guide_privacy_security|docs\.guide_ai_composer|docs\.guide_facts_negative|docs\.release_docs|ux\.capability_map)$ --output-on-failure --timeout 600
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc
+      Start 136: test_consent_policy
+      Start 313: test_netpolicy
+      Start 619: ux.capability_map
+      Start 632: docs.guide_ai_composer
+ 1/12 Test #136: test_consent_policy .................   Passed    0.08 sec
+      Start 633: docs.guide_privacy_security
+ 2/12 Test #313: test_netpolicy ......................   Passed    0.48 sec
+      Start 635: docs.guide_facts_negative
+ 3/12 Test #619: ux.capability_map ...................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.86 sec
+ERROR extractor start_screen.cpp: unrecognized non-literal naming site 'b->setObjectName(QString::fromLatin1(name));' (extend ux_gui_inventory.py)
+ERROR field startScreen: dialog rows must be named 'dialog:<id>' or 'menu:<id>'
+ERROR stale startComposeAi: mapped but not found in src/gui
+ERROR stale startComposeOffline: mapped but not found in src/gui
+MG-302 cross-check: 94 inventory names checked from inventory.json
+capability map: 1116 mapped, 1101 extracted, 0 orphans, 2 stale, 4 defects
+
+      Start 770: governance.offline_probe_selftest
+ 4/12 Test #770: governance.offline_probe_selftest ...   Passed    1.24 sec
+      Start 771: governance.offline_probe_negative
+ 5/12 Test #771: governance.offline_probe_negative ...   Passed    3.98 sec
+      Start 774: release.offline_smoke
+ 6/12 Test #774: release.offline_smoke ...............   Passed    3.39 sec
+      Start 991: core.online_offer
+ 7/12 Test #991: core.online_offer ...................   Passed    0.06 sec
+      Start 992: docs.online_offer_policy
+ 8/12 Test #992: docs.online_offer_policy ............   Passed    0.08 sec
+ 9/12 Test #632: docs.guide_ai_composer ..............   Passed   10.56 sec
+10/12 Test #633: docs.guide_privacy_security .........   Passed   10.59 sec
+11/12 Test #635: docs.guide_facts_negative ...........   Passed   11.01 sec
+      Start 993: release.offline_pre_acceptance
+12/12 Test #993: release.offline_pre_acceptance ......   Passed    2.07 sec
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) =  13.75 sec
+
+The following tests FAILED:
+	619 - ux.capability_map (Failed)
+Errors while running CTest
+
+# exit_code: 8

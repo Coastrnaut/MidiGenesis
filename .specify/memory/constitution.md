@@ -22,7 +22,7 @@ Provider-generated output may vary and MUST be labeled as nondeterministic.
 
 Generators, analysis, evolution, AI, audio, persistence, GUI, CLI and extensions are separate modules
 with enforced dependency directions. Every model, plugin, SoundFont, dataset or external worker is
-optional, disabled by default, isolated and gated by a recorded license and provenance review. No automatic downloads, telemetry or required servers. Offline is default. Explicitly opted-in Claude HTTPS and user-approved compatible HTTPS providers, plus loopback HTTP, are permitted solely in the transport layer. TLS validation, allowlisted destinations, consent, secure credentials, data minimization, rate/cost budgets, cancellation and no hidden fallback are mandatory. No specialized neural music models, training or token-vocabulary modification in active scope. Generated or experimental code is never loaded automatically.
+optional, disabled by default, isolated and gated by a recorded license and provenance review. No automatic downloads, telemetry or required servers. The studio offers AI generation first and falls back to offline: it MUST open zero outbound connections before the person accepts the offer, cloud consent MUST be recorded before a remote provider is contacted, the offline fallback is always announced (never silent), there is no automatic switch from one provider to another (only the person switches, with the new provider's consent) and uncertain requests are never resent automatically; reopening a project never contacts a provider by itself. Explicitly opted-in Claude HTTPS and user-approved compatible HTTPS providers, plus loopback HTTP, are permitted solely in the transport layer. TLS validation, allowlisted destinations, consent, secure credentials, data minimization, rate/cost budgets, cancellation and no hidden fallback are mandatory. No specialized neural music models, training or token-vocabulary modification in active scope. Generated or experimental code is never loaded automatically.
 
 ### IV. Verified MIDI Correctness
 
@@ -92,4 +92,11 @@ consistent. Every plan MUST include a Constitution Check; violations need writte
 the plan's complexity tracking. Runtime guidance for agents lives in `CLAUDE.md`; the execution
 ledger lives in `.autonomy/ledger.json`.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
+Amendment 2.2.0 (2026-12-01): owner amendment for Round 4 (MG-585). Principle III no longer makes offline the
+default; the studio offers AI generation first with the safeguards stated there (no outbound connection before
+acceptance, cloud consent recorded, announced offline fallback, no automatic provider switch, no automatic resend of
+uncertain requests). Principle II is unchanged: the composition core still works fully offline. Rationale: the owner
+asked for an AI-first studio with a visible offline fallback. Verified by `scripts/online_offer_docs_check.py` and the
+offline probe's `pre-acceptance` check.
+
+**Version**: 2.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-01

@@ -1,0 +1,52 @@
+# utc: 2026-12-02T04:39:04+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-core-release -j 4 -R ^(core\.online_offer|core\.failover_policy_standalone|core\.pause_resume|core\.shell_) --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc-core
+      Start  38: core.failover_policy_standalone
+      Start 110: core.pause_resume
+      Start 463: core.shell_presentation
+      Start 464: core.shell_switcher
+ 1/21 Test  #38: core.failover_policy_standalone ...   Passed    0.30 sec
+ 2/21 Test #110: core.pause_resume .................   Passed    0.25 sec
+      Start 465: core.shell_simple
+      Start 466: core.shell_first_run
+ 3/21 Test #463: core.shell_presentation ...........   Passed    0.27 sec
+      Start 467: core.shell_layout
+ 4/21 Test #464: core.shell_switcher ...............   Passed    0.19 sec
+ 5/21 Test #465: core.shell_simple .................   Passed    0.12 sec
+      Start 468: core.shell_transport
+      Start 469: core.shell_header
+ 6/21 Test #466: core.shell_first_run ..............   Passed    0.18 sec
+      Start 470: core.shell_inspector
+ 7/21 Test #467: core.shell_layout .................   Passed    0.22 sec
+ 8/21 Test #468: core.shell_transport ..............   Passed    0.18 sec
+      Start 471: core.shell_consolidation
+      Start 472: core.shell_notifications
+ 9/21 Test #469: core.shell_header .................   Passed    0.50 sec
+      Start 473: core.shell_palette
+10/21 Test #470: core.shell_inspector ..............   Passed    0.50 sec
+11/21 Test #471: core.shell_consolidation ..........   Passed    0.44 sec
+      Start 474: core.shell_responsive
+      Start 475: core.shell_icons
+12/21 Test #472: core.shell_notifications ..........   Passed    0.75 sec
+      Start 476: core.shell_theme
+13/21 Test #473: core.shell_palette ................   Passed    0.58 sec
+14/21 Test #474: core.shell_responsive .............   Passed    0.38 sec
+      Start 478: core.shell_view_session
+      Start 479: core.shell_aux_windows
+15/21 Test #475: core.shell_icons ..................   Passed    0.66 sec
+      Start 480: core.shell_integration
+16/21 Test #476: core.shell_theme ..................   Passed    0.62 sec
+17/21 Test #478: core.shell_view_session ...........   Passed    0.35 sec
+      Start 523: core.online_offer
+      Start 525: core.shell_start_screen
+18/21 Test #479: core.shell_aux_windows ............   Passed    0.16 sec
+19/21 Test #480: core.shell_integration ............   Passed    0.10 sec
+20/21 Test #523: core.online_offer .................   Passed    0.06 sec
+21/21 Test #525: core.shell_start_screen ...........   Passed    0.03 sec
+
+100% tests passed out of 21
+
+Total Test time (real) =   2.36 sec
+
+# exit_code: 0
