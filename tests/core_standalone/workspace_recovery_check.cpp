@@ -301,12 +301,52 @@ int checkInFlightWithoutCheckpoint() {
     return 0;
 }
 
+// MG-551 follow-up (1M-note open): the open reads the head once and the recovery scan reuses it. The scan given the
+// head the open already read and verified must not read the head again (proved by damaging the stored score after the
+// read: the scan still answers with the known head, while a scan without it reports the damage), must give the same
+// classification as a scan that reads, and must read the head again when the branch moved since (never a stale head).
+int checkSharedHead() {
+    World w;
+    CHECK(w.open());
+    w.autosave->completed(seed(3), "edit", 0);  // stored, no close: dirty
+    const Snapshot known = w.bridge->head();
+    auto plain = scanRecovery(*w.svc);
+    CHECK(plain.ok());
+    auto shared = scanRecovery(*w.svc, "main", &known);
+    CHECK(shared.ok());
+    CHECK(shared->condition == plain->condition && shared->reasons == plain->reasons);
+    CHECK(shared->head.token == plain->head.token && canonical(shared->head.envelope.score) == canonical(plain->head.envelope.score));
+    // Damage the stored score of the head: only a scan that reads the head again can notice it.
+    auto enc = encodeEnvelope(known.envelope);
+    CHECK(enc.ok());
+    CHECK(w.store.corruptBlobForTest(enc->score.hash, "{\"damaged\":true}"));
+    CHECK(!scanRecovery(*w.svc).ok());                  // reads the head: the damage is reported
+    auto reused = scanRecovery(*w.svc, "main", &known);  // reuses the verified head: no second read
+    CHECK(reused.ok() && reused->head.token == known.token && reused->condition == SessionCondition::Dirty);
+    // The branch moved after the known head was read: the scan reads the new head (never reports a stale one).
+    World v;
+    CHECK(v.open());
+    v.autosave->completed(seed(4), "edit", 0);
+    const Snapshot old = v.bridge->head();
+    CHECK(v.bridge->edit(seed(6), "another edit").ok());
+    auto moved = scanRecovery(*v.svc, "main", &old);
+    CHECK(moved.ok() && moved->head.token == v.bridge->head().token && !(moved->head.token == old.token));
+    CHECK(canonical(moved->head.envelope.score) == canonical(v.bridge->score()));
+    // recoverSession reuses the known head too (its marks never move the head).
+    RequestJournal journal(v.store);
+    const Snapshot now = v.bridge->head();
+    auto rec = recoverSession(*v.svc, journal, "main", &now);
+    CHECK(rec.ok() && rec->head.token == now.token);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
     if (checkCleanAndInterrupted()) return 1;
     if (checkCrashAndRecover()) return 1;
     if (checkInFlightWithoutCheckpoint()) return 1;
+    if (checkSharedHead()) return 1;
     std::puts("workspace_recovery_check: OK");
     return 0;
 }

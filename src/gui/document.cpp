@@ -910,7 +910,8 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();
-    if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch()); scan.ok()) {
+    // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
+    if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch(), &link->bridge->head()); scan.ok()) {
         scan_ = std::make_shared<const ws::RecoveryScan>(std::move(scan).take());
         if (!link->bridge->readOnly() && scan_->needsAttention()) {
             const RecoveryChoice choice = recoveryDecider_ ? recoveryDecider_(*scan_) : RecoveryChoice{ws::RecoveryAction::Recover, {}};
@@ -930,7 +931,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
             // Cancellable only here, before the recovery marks are written as one committed step.
             if (!proceed(ws::OpenPhase::Recovery)) return cancelled;
             ws::RequestJournal journal(*link->store);
-            auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch());
+            auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch(), &link->bridge->head());
             if (!rec.ok()) return rec.error();
             scan_ = std::make_shared<const ws::RecoveryScan>(std::move(rec).take());
         }

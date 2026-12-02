@@ -1,0 +1,11 @@
+# Red phase: new checks against the implementation with reuse disabled (temporary guards in startup_recovery.cpp and scene.cpp); both must fail, 2026-12-02T00:52Z
+$ workspace_recovery_core_check
+CHECK failed: reused.ok() && reused->head.token == known.token && reused->condition == SessionCondition::Dirty (C:\GIT\MidiGenesis\.claude\worktrees\agent-aebc6b6be3b2d9c0e\tests\core_standalone\workspace_recovery_check.cpp:325)
+exit 1
+$ pianoroll_scene_check
+CHECK failed: inc->reusedTracks() >= next.tracks.size() - 1 (C:\GIT\MidiGenesis\.claude\worktrees\agent-aebc6b6be3b2d9c0e\tests\core_standalone\pianoroll_scene_check.cpp:442)
+build: OK
+queries: OK (1000 random windows match brute force; worst one-screen examined 363 of 100000)
+hits: OK (legacy single-track equivalence over 420000 pixels)
+drawlist: OK
+exit 1
