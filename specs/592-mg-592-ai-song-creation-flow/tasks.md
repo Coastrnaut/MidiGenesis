@@ -35,7 +35,7 @@
 - [X] T013 Release build; ctest of the feature tests plus composer accessibility, composer access, dock consolidation, composer journey, composer session, plan card, plan editor, brief, focus traversal, accessible naming; logs in .autonomy/evidence/MG-592/
 - [X] T014 Core-only Release build and `core.ai_song_flow`; logs
 - [X] T015 Evidence README (.autonomy/evidence/MG-592/README.md): divergence, mocks labelled, real run pending MG-606/MG-607, MG-466 divergence closure, seams for MG-586..MG-590
-- [ ] T016 `git merge main` (never reset) before finishing; rebuild and rerun the targeted tests
+- [X] T016 `git merge main` (never reset) before finishing; rebuild and rerun the targeted tests (2026-12-02: main had no new commits since fcbe57f; nothing to merge)
 
 ## Optional real validation (not in this feature)
 
