@@ -1,6 +1,7 @@
 // real_validation: owner-approved real-provider validation runs (owner, 2026-12-01: "Qwen + capped Claude", hard total
 // Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
-// MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"). Developer tool, never run by CTest: it contacts LM Studio on loopback
+// MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
+// effort-medium tool-use run, a hard total of 79.231769 USD). Developer tool, never run by CTest: it contacts LM Studio on loopback
 // (qwen/qwen3.8-27b) and, when asked, the Claude API (first key-file account only). Every chain comes from the shared
 // MG-482 provider factory; directly around the adapter sits a wire guard that
 //   - computes each Claude request's worst case before sending (pessimistic input estimate plus 400 tokens, priced at
@@ -47,6 +48,8 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
@@ -80,8 +83,10 @@ constexpr const char* kLocalEndpoint = "http://127.0.0.1:1234/v1";
 constexpr const char* kPriceSource = "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01)";
 constexpr const char* kApproval =
     "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD), raised the same day: MG-375 \"Qwen + raise cap\", "
-    "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend)";
-constexpr double kHardCapUsd = 30.0;
+    "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
+    "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
+    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50)";
+constexpr double kHardCapUsd = 79.231769;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
@@ -275,6 +280,14 @@ public:
         o["cache_read_tokens"] = r.usage.cacheReadInputTokens;
         o["reasoning_tokens"] = r.usage.reasoningTokens;
         o["tool_calls"] = static_cast<std::int64_t>(r.toolCalls.size());
+        if (!r.toolCalls.empty()) {
+            Json names = Json::array();
+            for (const auto& c : r.toolCalls) names.push(Json(c.name));
+            o["tool_names"] = names;
+        }
+        if (!req.turns.empty())
+            if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
+                o["window"] = pj.value()["task"].asString();
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = charged;
         if (!r.ok) {
@@ -1010,6 +1023,238 @@ private:
     std::string model_;
 };
 
+// ---------------- MG-375 effort-medium run (owner, 2026-12-02): curated per-window read/analyze tools ----------------
+// The registry's score.* and evaluate.* tools address an MCP file-workspace session (session_id + project_id of an opened
+// .mgl project) and cannot read a workflow draft branch, so the score readers below are harness tools with the same
+// meaning, bound to the window job's base snapshot (read only). metrics_catalog is the registry tool itself (no target).
+// window_check_draft runs the workflow's own ingestion check (orch::ingestRoleResultJson) on a draft and measures one
+// metric family on base + draft. No write, propose, shell, network or file tool.
+Json strictObject(std::vector<std::pair<std::string, Json>> props) {
+    Json p = Json::object();
+    Json req = Json::array();
+    for (auto& [k, v] : props) {
+        p[k] = v;
+        req.push(Json(k));
+    }
+    Json s = Json::object();
+    s["type"] = "object";
+    s["properties"] = p;
+    s["required"] = req;
+    s["additionalProperties"] = false;
+    return s;
+}
+Json typed(const char* type, const char* description) {
+    Json j = Json::object();
+    j["type"] = type;
+    j["description"] = description;
+    return j;
+}
+ai::ToolOutcome toolJson(const Json& j) { return ai::ToolOutcome{true, j.dump()}; }
+ai::ToolOutcome toolError(const std::string& m) { return ai::ToolOutcome{false, m}; }
+
+int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(t).bar + 1; }
+
+std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
+                                        const orch::IngestScope& scope) {
+    std::vector<ai::ClientTool> tools;
+    tools.push_back({{"score_summary",
+                      "Summarize the current song version this window is written against: key, tempo, meter, bars, sections and per "
+                      "track name, role, program, note count and pitch range (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         const Composition& c = *base;
+                         Json j = Json::object();
+                         j["key_tonic_pc"] = c.key.tonic;
+                         j["key_scale"] = c.key.scale;
+                         j["bpm"] = c.timeMap.bpmAt(0);
+                         j["meter"] = std::to_string(c.timeMap.meterAtBar(0).numerator) + "/" + std::to_string(c.timeMap.meterAtBar(0).denominator);
+                         j["ppq"] = c.timeMap.ppq();
+                         j["bars"] = c.totalBars();
+                         j["sections"] = static_cast<std::int64_t>(c.sections.size());
+                         Json tr = Json::array();
+                         for (const auto& t : c.tracks) {
+                             Json x = Json::object();
+                             x["name"] = t.name;
+                             x["role"] = roleName(t.role);
+                             x["program"] = t.program;
+                             x["notes"] = static_cast<std::int64_t>(t.notes.size());
+                             int lo = 128, hi = -1;
+                             for (const auto& n : t.notes) {
+                                 lo = std::min(lo, n.pitch);
+                                 hi = std::max(hi, n.pitch);
+                             }
+                             x["low"] = hi < 0 ? -1 : lo;
+                             x["high"] = hi;
+                             tr.push(x);
+                         }
+                         j["tracks"] = tr;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_sections", "List the sections of the current song version: label, type, 1-based start bar, bars, energy, tension (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         Json a = Json::array();
+                         for (const auto& s : base->sections) {
+                             Json x = Json::object();
+                             x["label"] = s.label;
+                             x["type"] = s.type;
+                             x["start_bar"] = s.startBar + 1;
+                             x["bars"] = s.bars;
+                             x["energy"] = s.energy;
+                             x["tension"] = s.tension;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["sections"] = a;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_notes",
+                      "List the notes of one track of the current song version that start in a 1-based inclusive bar range: start tick, "
+                      "duration, bar, pitch, velocity; at most 200 notes (read only).",
+                      strictObject({{"track", typed("string", "track name as in score_summary")},
+                                    {"from_bar", typed("integer", "first bar (1-based)")},
+                                    {"to_bar", typed("integer", "last bar (1-based, inclusive)")}}),
+                      true},
+                     [base](const Json& in) {
+                         const Composition& c = *base;
+                         const auto fb = in["from_bar"].asInt(), tb = in["to_bar"].asInt();
+                         if (fb < 1 || tb < fb || tb > c.totalBars() + 1) return toolError("bar range must satisfy 1 <= from_bar <= to_bar <= bars");
+                         const Tick t0 = c.timeMap.barToTick(static_cast<int>(fb) - 1), t1 = c.timeMap.barToTick(static_cast<int>(tb));
+                         for (const auto& t : c.tracks) {
+                             if (t.name != in["track"].asString()) continue;
+                             Json a = Json::array();
+                             std::size_t n = 0;
+                             bool truncated = false;
+                             for (const auto& note : t.notes) {
+                                 if (note.start < t0 || note.start >= t1) continue;
+                                 if (n++ >= 200) {
+                                     truncated = true;
+                                     break;
+                                 }
+                                 Json x = Json::object();
+                                 x["start"] = note.start;
+                                 x["duration"] = note.duration;
+                                 x["bar"] = barOf(c, note.start);
+                                 x["pitch"] = note.pitch;
+                                 x["velocity"] = note.velocity;
+                                 a.push(x);
+                             }
+                             Json j = Json::object();
+                             j["track"] = t.name;
+                             j["notes"] = a;
+                             j["truncated"] = truncated;
+                             return toolJson(j);
+                         }
+                         return toolError("unknown track; see score_summary");
+                     }});
+    tools.push_back({{"score_harmony",
+                      "List the chords of the current song version in a 1-based inclusive bar range: bar, start tick, duration, symbol, "
+                      "roman numeral, pitch classes (read only).",
+                      strictObject({{"from_bar", typed("integer", "first bar (1-based)")}, {"to_bar", typed("integer", "last bar (1-based, inclusive)")}}),
+                      true},
+                     [base](const Json& in) {
+                         const Composition& c = *base;
+                         const auto fb = in["from_bar"].asInt(), tb = in["to_bar"].asInt();
+                         if (fb < 1 || tb < fb) return toolError("bar range must satisfy 1 <= from_bar <= to_bar");
+                         const Tick t0 = c.timeMap.barToTick(static_cast<int>(fb) - 1), t1 = c.timeMap.barToTick(static_cast<int>(tb));
+                         Json a = Json::array();
+                         for (const auto& ch : c.chords) {
+                             if (ch.start + ch.duration <= t0 || ch.start >= t1) continue;
+                             Json x = Json::object();
+                             x["bar"] = barOf(c, ch.start);
+                             x["start"] = ch.start;
+                             x["duration"] = ch.duration;
+                             x["symbol"] = ch.symbol;
+                             x["roman"] = ch.roman;
+                             Json pcs = Json::array();
+                             for (int pc : ch.pitchClasses) pcs.push(Json(pc));
+                             x["pitch_classes"] = pcs;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["chords"] = a;
+                         return toolJson(j);
+                     }});
+    tools.push_back({{"score_motifs", "List the motif definitions of the current song version: id, scale degrees, durations in ticks (read only).",
+                      strictObject({}), true},
+                     [base](const Json&) {
+                         Json a = Json::array();
+                         for (const auto& m : base->motifs) {
+                             Json x = Json::object();
+                             x["id"] = m.id;
+                             Json d = Json::array();
+                             for (int v : m.degrees) d.push(Json(v));
+                             x["degrees"] = d;
+                             Json du = Json::array();
+                             for (Tick v : m.durations) du.push(Json(static_cast<std::int64_t>(v)));
+                             x["durations"] = du;
+                             a.push(x);
+                         }
+                         Json j = Json::object();
+                         j["motifs"] = a;
+                         return toolJson(j);
+                     }});
+    if (const mcp::ToolSpec* spec = registry.find("metrics.catalog")) {
+        auto schema = mcp::strictProjection(spec->inputSchema, {"family", "kind"});
+        if (schema.ok())
+            tools.push_back({{"metrics_catalog", spec->description, schema.value(), true}, [&registry](const Json& in) {
+                                 mcp::ToolContext ctx;
+                                 auto out = registry.call("metrics.catalog", in, ctx);
+                                 if (!out) return toolError("unknown tool");
+                                 return ai::ToolOutcome{!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+                             }});
+    }
+    tools.push_back({{"window_check_draft",
+                      "Check a draft answer for this window before giving it: runs the same validation the workflow applies to the final "
+                      "answer (schema, track, tick range, pitch, velocity, duration, scope) and, when the draft is accepted, measures one "
+                      "metric family on the song with the draft added, next to the song without it (read only; nothing is stored).",
+                      strictObject({{"draft", typed("string", "the complete mg.role.result/1 JSON document as text")},
+                                    {"family", typed("string", "metric family to measure, e.g. pitch, rhythm, harmony, melody, groove")}}),
+                      true},
+                     [base, scope](const Json& in) {
+                         auto parsed = Json::parse(in["draft"].asString());
+                         Json j = Json::object();
+                         if (!parsed.ok()) {
+                             j["accepted"] = false;
+                             j["issues"] = Json(JsonArray{Json("ingest.json: the draft is not valid JSON")});
+                             return toolJson(j);
+                         }
+                         const orch::IngestResult r = orch::ingestRoleResultJson(*base, scope, parsed.value());
+                         j["accepted"] = r.ok();
+                         j["outcome"] = std::string(orch::ingestOutcomeName(r.outcome));
+                         Json is = Json::array();
+                         for (std::size_t i = 0; i < r.issues.size() && i < 20; ++i)
+                             is.push(Json(r.issues[i].code + " " + r.issues[i].path + ": " + r.issues[i].message));
+                         j["issues"] = is;
+                         j["notes_added"] = static_cast<std::int64_t>(r.patch.add.size());
+                         if (r.candidate) {
+                             const std::string family = in["family"].asString();
+                             std::map<std::string, double> before;
+                             for (const auto& v : analysis::computeSymbolicMetrics(*base)) {
+                                 const auto* s = analysis::findMetricSpec(v.id);
+                                 if (s && s->family == family && !v.unknown && std::isfinite(v.value)) before[v.id] = v.value;
+                             }
+                             Json ms = Json::array();
+                             for (const auto& v : analysis::computeSymbolicMetrics(*r.candidate)) {
+                                 const auto* s = analysis::findMetricSpec(v.id);
+                                 if (!s || s->family != family) continue;
+                                 Json x = Json::object();
+                                 x["id"] = v.id;
+                                 if (!v.unknown && std::isfinite(v.value)) x["with_draft"] = v.value;
+                                 if (auto it = before.find(v.id); it != before.end()) x["without_draft"] = it->second;
+                                 x["unknown"] = v.unknown;
+                                 ms.push(x);
+                             }
+                             j["family"] = family;
+                             j["metrics"] = ms;
+                             j["aesthetic_judgement"] = false;
+                         }
+                         return toolJson(j);
+                     }});
+    (void)w;
+    return tools;
+}
+
 // Holds a pre-built chain (built on the main thread, used by one worker at a time).
 class ForwardProvider : public ai::ModelProvider {
 public:
@@ -1111,12 +1356,33 @@ int cmdFullSong(const Args& a) {
     o.variant = variant;
     o.providersAreMocks = false;
     o.workers = a.num("workers", 1);  // LM Studio failed parallel requests (speculative batch error), so one at a time
-    const std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
+    std::string systemSuffix = a.get("no-think") == "yes" ? std::string(" /no_think") : std::string();
+    // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
+    const bool checkDraft = a.get("check-draft") == "yes";
+    if (checkDraft && variant == orch::WorkflowVariant::ToolUse)
+        systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
+                        "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
+                        "fix the problems the tools report, then give the final answer.";
+    else if (checkDraft)
+        systemSuffix += " Before answering: draft the window, check your draft against the rules above, fix the problems you find, then "
+                        "give the final answer.";
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    const bool richTools = a.get("rich-tools") == "yes" && variant == orch::WorkflowVariant::ToolUse;
     o.maxRepairs = a.num("repairs", 2);
     o.critiqueRounds = a.num("critique", 1);
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
+    // windows=keys:<comma-separated window keys> (a matched subset: the same windows in both variants)
+    if (selection.startsWith("keys:")) {
+        auto keys = std::make_shared<std::set<std::string>>();
+        for (const auto& k : selection.mid(5).split(',', Qt::SkipEmptyParts)) keys->insert(k.toStdString());
+        o.providerWindows = [keys](const orch::StudyWindow& w) { return keys->count(w.key) > 0; };
+    }
+    if (richTools)
+        o.extraWindowTools = [](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope);
+        };
     if (variant != orch::WorkflowVariant::Offline) {
         if (provider == "claude") {
             auto c = cb.build(remaining);
@@ -1164,6 +1430,14 @@ int cmdFullSong(const Args& a) {
     out["effort"] = cb.effort.toStdString();
     out["workers"] = o.workers;
     out["system_suffix"] = systemSuffix;
+    out["check_draft_instruction"] = checkDraft;
+    if (richTools) {
+        Json names = Json::array();
+        for (const char* n : {"evaluate_metrics", "evaluate_diagnose", "evaluate_compare"}) names.push(Json(n));
+        for (const auto& t : windowTools(registry, std::make_shared<const Composition>(reference), windows.front(), orch::windowScope(reference, windows.front())))
+            names.push(Json(t.definition.name));
+        out["offered_tools"] = names;
+    }
     out["repairs"] = o.maxRepairs;
     out["critique_rounds"] = o.critiqueRounds;
     out["wall_ms"] = static_cast<std::int64_t>(wall);
