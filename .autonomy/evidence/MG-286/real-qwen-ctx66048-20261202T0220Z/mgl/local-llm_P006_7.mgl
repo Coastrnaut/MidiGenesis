@@ -1,0 +1,20 @@
+MGL 1
+COMPOSITION "Gentle C Major Lullaby"
+PPQ 480
+KEY C_MAJOR
+TEMPO 72
+METER 4/4
+SECTION INTRO 4 BARS { HARMONY intro; ENERGY 0.25 }
+SECTION A 8 BARS { HARMONY lullaby_a; ENERGY 0.4 }
+SECTION B 8 BARS { HARMONY lullaby_b; ENERGY 0.5 }
+SECTION C 8 BARS { HARMONY lullaby_c; ENERGY 0.45 }
+SECTION OUTRO 4 BARS { HARMONY outro; ENERGY 0.25 }
+HARMONY intro { C | G | Am | F }
+HARMONY lullaby_a { C | G | Am | F | C | G | F | G }
+HARMONY lullaby_b { F | G | C | Am | F | G | C | G }
+HARMONY lullaby_c { C | F | G | Am | C | F | G | C }
+HARMONY outro { C | G | Am | C }
+THEME TUNE { MOTIF C5 E5 G5 A5 G5 E5 C5 C5; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }
+TRACK MUSIC_BOX { ROLE LEAD; REGISTER C5..C6; THEME TUNE; PROGRAM 73 }
+TRACK PAD { ENGINE pad_voice_led; ROLE PAD; INSTRUMENT synth_pad; DENSITY 0.6 }
+TRACK LOW_PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C3; INSTRUMENT synth_pad; DENSITY 0.35 }

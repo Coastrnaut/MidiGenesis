@@ -1,0 +1,23 @@
+{
+ "approval": "owner, 2026-12-01 (chat): MG-286 \"Build + Qwen + Claude\"; hard total Claude spend cap 30 USD shared with MG-375 (\"Qwen + raise cap\") and including the earlier 1.446825 USD",
+ "tool": "tests/tools/real_validation.cpp bench (developer tool, never run by CTest); merged with compare_tool merge-real",
+ "matched_budget": {
+  "system_prompt": "bench::realArmSystemPrompt() (instruction + MG-163 MGL reference), identical for every arm and provider, 6466 characters",
+  "user_text": "bench::realArmUserText(prompt) (prompt text and hints), identical for every arm",
+  "max_tokens": 8192,
+  "repairs": 2,
+  "tool_iterations_per_attempt": 6,
+  "tools": "tool arms only: mgl_check (parse and compile with the cell seed; diagnostics or track/bar summary, no metric values) and mgl_engines (engine catalog per role); read only",
+  "compile_seed": "the cell seed (2026, 7, 99)",
+  "a4": "claude-direct-mgl plan of the same prompt and seed followed by the A1 critique refinement, budget 24 proposals; no further request"
+ },
+ "providers": {
+  "local": "qwen/qwen3.8-27b (Q4_K_M) in LM Studio at http://127.0.0.1:1234 (loopback), one request at a time, loaded_context_length 66048 tokens (the owner reloaded the model on 2026-12-02 from 8192; every MG-286 Qwen cell ran at 66048)",
+  "claude": "claude-opus-5-5, official API (api.anthropic.com), effort low, no streaming, first key-file account only; price: https://platform.claude.com/docs/en/about-claude/pricing read 2026-12-01 (input 4, output 20 USD per million tokens)"
+ },
+ "coverage": {
+  "local-llm, local-llm-tools": "Claude-matched subset at the 66048-token context: 30 prompts x seed 2026, seed 7 for P001-P025, plus seeds 7 and 99 for P001-P004 from the first prompt-major pass; one local-llm-tools cell (P005, seed 2026) left out: its request was in flight when the run order was switched and was never resent",
+  "claude-direct-mgl, claude-tools, A4": "matched subset cut by the 30 USD cap: 30 prompts x seed 2026, plus seed 7 for P001-P025 (claude-direct-mgl also P026)"
+ },
+ "statement": "Measured metric outcomes of single samples from non-deterministic models; exploratory; no quality claim."
+}
