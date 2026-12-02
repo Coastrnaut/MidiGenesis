@@ -54,3 +54,15 @@ skipped by the host the song exists and its brief is there after reopening.
 - Folder checks are string rules plus existence facts; permission and disk errors are reported at creation (covered in
   the core check by a failing saver, not by a real permission error).
 - No provider was contacted; no usability claim is made from automation.
+
+## Amendment 2026-12-01: File > New song... in the Studio 2.0 shell (gap of the MG-553 journey)
+
+The new-user journey recorded a gap: no in-app command created a song workspace from a first launch. The spec placed
+the wizard as a dialog with a "New song" entry as a shell seam; it is now File > New song... (Alt+F, W; `actionNewSong`,
+directly after File > New). It opens the quick-start wizard on the window's document when no song is open (window
+modal); with a song open it says so in the status bar and opens nothing (the wizard itself also refuses then). Create
+song attaches and saves the song workspace before anything is generated; "Start planning now" opens the AI composer's
+plan editor on the stored brief (MG-466 brief-to-plan mapping). Limitation: the window's autosave pause uses the
+document default rather than the `--autosave-debounce` launch option. Test (written first): `test_journey_followups`
+(newSongCommandOnFirstLaunch); the MG-553 default-launch journey now creates the workspace with the wizard before
+composing. Keyboard map and capability map updated. Also recorded in `docs/round3/migration.md`.
