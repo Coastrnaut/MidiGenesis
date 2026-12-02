@@ -33,6 +33,10 @@ MG-587 amendment (2026-12-01): the one-step Claude connect (`src/qt/claude_conne
 "Connect Claude" dialog after the person pressed Connect with the consent statement shown) records that answer as a
 persistent grant for the official destination and the selected model; it is rolled back when the connect fails.
 
+Round 4 integration amendment (2026-12-02): the studio's AI connection route (`src/gui/ai_connection.cpp`) asks the
+person with the MG-171 consent dialog (or the window's consent prompter) when the configured provider needs consent that
+is not recorded, and writes the grant only from that answer, on the window's thread, in the person's AI request.
+
 ## Rules
 - provider-adapter-factory-only
 - network-objects-transport-only

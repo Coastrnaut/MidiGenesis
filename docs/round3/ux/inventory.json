@@ -1653,13 +1653,17 @@
         "function:ComposerSessionService::grantProvider",
         "function:MainWindow::build",
         "function:MainWindow::ensureConsent",
+        "function:StudioAiConnection::route",
+        "function:StudioShell::StudioShell",
         "function:requestConsent"
       ],
       "files": [
+        "src/gui/ai_connection.cpp",
         "src/gui/composer_session.cpp",
         "src/gui/consentdialog.cpp",
         "src/gui/mainwindow.cpp",
-        "src/gui/provider_studio.cpp"
+        "src/gui/provider_studio.cpp",
+        "src/gui/studio_shell.cpp"
       ],
       "controls": []
     },

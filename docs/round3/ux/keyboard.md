@@ -290,6 +290,9 @@ transport stay as they are.
 | `actionShowStageHistory` | View > Roles > Stage history | window | none | Alt+V, R, T |
 | `actionShowCompare` | View > Compare candidates | window | none | Alt+V, C |
 | `actionNewSong` | File > New song... | window | none | Alt+F, W |
+| `actionStartScreen` | File > Start screen... | window | none | Alt+F, R |
+| `actionComposeWithAi` | File > Compose with AI | window | none | Alt+F, P |
+| `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the

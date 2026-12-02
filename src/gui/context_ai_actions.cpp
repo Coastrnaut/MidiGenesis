@@ -1,6 +1,8 @@
 // MG-594 contextual AI actions in the editors. See context_ai_actions.h.
 #include "context_ai_actions.h"
 
+#include "ai_connection.h"
+
 #include <QAction>
 #include <QContextMenuEvent>
 #include <QDateTime>
@@ -310,6 +312,8 @@ ContextAiActions* installContextAiActions(MainWindow* w) {
     QObject::connect(acts, &ContextAiActions::statusPosted, w, [w](const QString& text) {
         if (auto* alerts = w->alertCenter()) alerts->post(AlertKind::Provider, AlertLevel::Polite, text);
     });
+    // Round 4 integration: the provider route is the studio's connection chain (consent, budget, audit; MG-590 status).
+    if (StudioAiConnection* c = findStudioAiConnection(w)) c->bindContextActions(acts);
     return acts;
 }
 

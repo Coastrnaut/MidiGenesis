@@ -2,6 +2,8 @@
 
 #include <QAccessible>
 
+#include "status_bar_fit.h"
+
 namespace mg::gui {
 
 using transport::PlayState;
@@ -44,9 +46,18 @@ QString TransportStatusLabel::compose() {
     return state + sep + who + sep + tr("track %1").arg(track);
 }
 
+void TransportStatusLabel::showStatus(const QString& full) {
+    if (full == full_) return;
+    full_ = full;
+    // MG-536 follow-up: while the status bar is crowded (large text) its last part (the track) is left out of the shown text; the
+    // whole status is then the accessible name.
+    const int cut = int(full.lastIndexOf(QStringLiteral(" · ")));  // the last part (track, or "nothing to play")
+    setStatusBarSpokenTexts(this, full, cut > 0 ? full.left(cut) : full);
+}
+
 void TransportStatusLabel::announce() {
     ++announcements_;
-    lastAnnounced_ = text();
+    lastAnnounced_ = full_;
     lastAnnounceMs_ = now();
     if (QAccessible::isActive()) {  // notify only when a client listens (S609); never touches focus
         QAccessibleEvent ev(this, QAccessible::NameChanged);
@@ -55,10 +66,9 @@ void TransportStatusLabel::announce() {
 }
 
 void TransportStatusLabel::refresh() {
-    const QString t = compose();
-    if (t != text()) setText(t);  // updating the text never moves focus
+    showStatus(compose());  // updating the text never moves focus
     const int state = static_cast<int>(transport_->snapshot().state);
-    if (text() == lastAnnounced_) {
+    if (full_ == lastAnnounced_) {
         lastState_ = state;
         return;
     }
@@ -68,8 +78,7 @@ void TransportStatusLabel::refresh() {
 }
 
 void TransportStatusLabel::announceNow() {
-    const QString t = compose();
-    if (t != text()) setText(t);
+    showStatus(compose());
     lastState_ = static_cast<int>(transport_->snapshot().state);
     announce();
 }
