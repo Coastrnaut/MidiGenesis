@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <optional>
 #include <tuple>
 
 namespace mg::roll {
@@ -35,10 +36,19 @@ public:
     }
 
     DrawBatch& batch(DrawLayer layer, CmdKind kind, const DrawStyle& s) {
+        // MG-551 follow-up: consecutive commands of one layer usually share a style; the batch found last is reused
+        // while nothing could have changed the answer of the searches below (same layer, kind, style and merge run,
+        // no batch added since). Same draw list as the full search.
+        if (memo_ && memo_->layer == layer && memo_->kind == kind && memo_->style == s && memo_->first == firstOfLayer_ &&
+            memo_->batches == dl_.batches.size())
+            return dl_.batches[memo_->index];
         const std::uint32_t si = style(s);
         for (std::size_t i = firstOfLayer_; i < dl_.batches.size(); ++i) {
             DrawBatch& b = dl_.batches[i];
-            if (b.layer == layer && b.kind == kind && b.style == si) return b;
+            if (b.layer == layer && b.kind == kind && b.style == si) {
+                memo_ = Memo{layer, kind, s, firstOfLayer_, dl_.batches.size(), i};
+                return b;
+            }
         }
         if (dl_.batches.empty() || dl_.batches.back().layer != layer) firstOfLayer_ = dl_.batches.size();
         DrawBatch b;
@@ -46,6 +56,7 @@ public:
         b.kind = kind;
         b.style = si;
         dl_.batches.push_back(std::move(b));
+        memo_ = Memo{layer, kind, s, firstOfLayer_, dl_.batches.size(), dl_.batches.size() - 1};
         return dl_.batches.back();
     }
 
@@ -73,8 +84,17 @@ public:
     }
 
 private:
+    struct Memo {
+        DrawLayer layer;
+        CmdKind kind;
+        DrawStyle style;
+        std::size_t first;    // firstOfLayer_ when found
+        std::size_t batches;  // batch count when found
+        std::size_t index;
+    };
     DrawList& dl_;
     std::size_t firstOfLayer_ = 0;
+    std::optional<Memo> memo_;
 };
 
 void grid(Builder& b, const Viewport& vp, const RenderTheme& th, const TimeMap& tm) {
