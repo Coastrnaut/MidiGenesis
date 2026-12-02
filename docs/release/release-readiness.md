@@ -19,13 +19,13 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | Area | Status | Passed | Pending | Failed | Holds | Owner-pending |
 |---|---|---:|---|---|---|---:|
 | Workspace and durability (MG-317..MG-356) | go | 40/40 | - | - | - | 1 |
-| Provider safety and privacy (MG-357..MG-376, MG-566, MG-576) | pending | 20/22 | MG-566, MG-576 | - | - | 2 |
+| Provider safety and privacy (MG-357..MG-376, MG-566, MG-576) | go | 22/22 | - | - | - | 2 |
 | Performance (MG-542..MG-551) | no-go | 10/10 | - | - | - | 1 |
-| Accessibility (MG-537..MG-541, MG-568) | pending | 5/6 | MG-568 | - | - | 2 |
-| Fault suites (MG-558..MG-567) | pending | 0/10 | MG-558, MG-559, MG-560, MG-561, MG-562, MG-563, MG-564, MG-565, MG-566, MG-567 | - | - | 1 |
-| Journeys (MG-466, MG-481, MG-511, MG-552..MG-557) | pending | 1/9 | MG-481, MG-511, MG-552, MG-553, MG-554, MG-555, MG-556, MG-557 | - | - | 2 |
-| Documentation (MG-572..MG-578) | pending | 1/7 | MG-572, MG-573, MG-574, MG-575, MG-576, MG-577 | - | - | 0 |
-| Continuous integration (MG-570) | no-go | 0/1 | MG-570 | - | - | 0 |
+| Accessibility (MG-537..MG-541, MG-568) | go | 6/6 | - | - | - | 2 |
+| Fault suites (MG-558..MG-567) | go | 10/10 | - | - | - | 1 |
+| Journeys (MG-466, MG-481, MG-511, MG-552..MG-557) | go | 9/9 | - | - | - | 2 |
+| Documentation (MG-572..MG-578) | go | 7/7 | - | - | - | 0 |
+| Continuous integration (MG-570) | no-go | 1/1 | - | - | - | 0 |
 | Licensing and distribution (MG-123, MG-133, MG-135, MG-299) | hold | 3/4 | - | - | MG-135 | 4 |
 
 ## Findings and context

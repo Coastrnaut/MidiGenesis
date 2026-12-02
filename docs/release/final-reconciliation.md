@@ -1,9 +1,9 @@
-# Final reconciliation (MG-301)
+# Final reconciliation (MG-580, MG-001..MG-581)
 
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `fba6c869bc`.
+**Result: complete** at revision `b699fa7eca`.
 
 ## Release hold
 
@@ -15,11 +15,40 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 ## Inventory
 
-- Plan feature definitions: 301 (MG-001..MG-301)
-- Ledger entries: 301
-- Spec directories: 136 round 1, 165 round 2
-- States: blocked 2, pass 299
-- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pass 270, pending 10
+- Plan feature definitions: 581 (MG-001..MG-581)
+- Ledger entries: 581
+- Spec directories: 136 round 1, 165 round 2, 280 round 3
+- States: blocked 2, pass 579
+- Scope: MG-001..MG-581 (ledger round3: 301 + 280)
+
+## Rounds
+
+| Round | IDs | Plan | Passed | States | Distinct source revisions |
+|---|---|---|---:|---|---:|
+| 1 | MG-001..MG-136 | `docs/archive/autocreator-round1.md` | 134 | blocked 2, pass 134 | 19 |
+| 2 | MG-137..MG-301 | `docs/archive/autocreator-round2.md` | 165 | pass 165 | 16 |
+| 3 | MG-302..MG-581 | `autocreator.md` | 280 | pass 280 | 15 |
+
+## Evidence index and owner review
+
+- Evidence index `docs/guides/feature-evidence.md`: 581 of 581 IDs listed; missing: none; current.
+- Owner review `docs/round2-owner-review.md`: current.
+
+## Release readiness (MG-571)
+
+Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas: 13; readiness integrity errors: 0.
+
+| Area | Status |
+|---|---|
+| workspace | go |
+| provider | go |
+| performance | no-go |
+| accessibility | go |
+| faults | go |
+| journeys | go |
+| docs | go |
+| ci | no-go |
+| licensing | hold |
 
 ## Features not passed
 
@@ -30,7 +59,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 ## Evidence
 
-Passed features verified: 299; checks verified: 2156; distinct logs hashed: 251; real-validation passes with real evidence: 11.
+Passed features verified: 579; checks verified: 4116; distinct logs hashed: 355; real-validation passes with real evidence: 12.
 
 Round-1 passes whose recorded source revision predates the current history root: 130 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -68,6 +97,22 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-296 | real VisualCore/projectM integration | pass | real-integration | Same observed projectM run as MG-130; VisualCore not performed; no visual-quality claim. |
 | MG-298 | real authorized Claude smoke | pass | real-model | Actual authorized smoke = MG-181 owner-approved run (Claude Opus 5.5 remote, accepted after one repair; local Qwen accepted first); classified real by the MG-298 classifier; mocks classified separately. |
 | MG-299 | clean Windows VM | pending | owner-step | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
+| MG-302 | native actual GUI screenshot inventory | pending | - | - |
+| MG-314 | native measured task baseline | pending | - | - |
+| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner-step | owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run |
+| MG-375 | approved real Claude/Qwen full-song run | pending | real-model | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md |
+| MG-429 | native GPU and remote desktop evidence | pending | remote-desktop | RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console |
+| MG-431 | native visual/interaction smoke | pending | - | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
+| MG-496 | approved real Claude/Qwen smoke if needed | pass | real-model | Owner 2026-12-01 'Qwen + capped Claude': provider_smoke on qwen/qwen3.8-27b (accepted first request) and claude-opus-5-5 (accepted after one repair, req_011ChbHX8fm59whX5jmudNH1 / req_011ChbHXZ7RnYktCTreyUCW1), both validated and replayed; 0.040988 USD |
+| MG-521 | actual MIDI input device | pending | owner-step | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
+| MG-523 | actual MIDI output device | pending | owner-step | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
+| MG-526 | actual speaker/DAW validation as available | pending | daw | Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending. |
+| MG-540 | owner Narrator walkthrough | pending | automated-scan | automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to) |
+| MG-541 | owner accessibility walkthrough | pending | automated-scan | Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending |
+| MG-567 | clean machine transfer if available | pending | - | - |
+| MG-569 | owner feedback/listening, optional | pending | - | - |
+| MG-571 | owner release approvals and real validation | pending | - | - |
+| MG-579 | clean Windows VM and distribution rights | pending | - | - |
 
 ## Blocked
 
@@ -80,7 +125,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `fba6c869bc`; commits: 791; attribution findings: 0; forbidden-wording findings: 0.
+Revision `b699fa7eca`; commits: 815; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -88,16 +133,32 @@ None.
 
 ## Next actions
 
-1. Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.
-2. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
-3. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
-4. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
-5. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
-6. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
-7. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
-8. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
-9. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
-10. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
-11. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
-12. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
-13. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+1. Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.
+2. Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.
+3. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
+4. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
+5. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
+6. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
+7. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
+8. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
+9. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
+10. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+11. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+12. Owner: MG-302 real-validation sub-gate 'native actual GUI screenshot inventory' is pending: provide real evidence or record not_applicable with a reason
+13. Owner: MG-314 real-validation sub-gate 'native measured task baseline' is pending: provide real evidence or record not_applicable with a reason
+14. Owner: MG-351 real-validation sub-gate 'optional actual hardware power-cut validation; simulated tests separate' is pending: owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
+15. Owner: MG-375 real-validation sub-gate 'approved real Claude/Qwen full-song run' is pending: Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md
+16. Owner: MG-429 real-validation sub-gate 'native GPU and remote desktop evidence' is pending: RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
+17. Owner: MG-431 real-validation sub-gate 'native visual/interaction smoke' is pending: Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
+18. Owner: MG-521 real-validation sub-gate 'actual MIDI input device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+19. Owner: MG-523 real-validation sub-gate 'actual MIDI output device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+20. Owner: MG-526 real-validation sub-gate 'actual speaker/DAW validation as available' is pending: Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending.
+21. Owner: MG-540 real-validation sub-gate 'owner Narrator walkthrough' is pending: automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
+22. Owner: MG-541 real-validation sub-gate 'owner accessibility walkthrough' is pending: Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
+23. Owner: MG-567 real-validation sub-gate 'clean machine transfer if available' is pending: provide real evidence or record not_applicable with a reason
+24. Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason
+25. Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason
+26. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
+27. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+28. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+29. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
