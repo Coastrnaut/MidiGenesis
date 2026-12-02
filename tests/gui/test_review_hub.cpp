@@ -9,6 +9,9 @@
 // - History: showHistory (Ctrl+5 seam) shows History; buttons mirror the window commands' enabled state.
 // - Moves: views are the window's widgets (same objects, no copies); a view taken by another parent shows a placeholder
 //   and "Show here" brings the same object back; docks keep a "Moved to Review" placeholder.
+// - Restart (MG-600 follow-up 2026-12-02): the section chosen in the shell's hub (list, Ctrl+5, Ctrl+4) is stored in
+//   the window's settings file (ui/review/section) and restored by a new window over the same settings; at the Simple
+//   level Ctrl+5 reveals History, the level presenter keeps it shown, and a restart reopens Review > History.
 // - Invariants: revision unchanged across every section switch; no network object; accessible names and descriptions.
 // - Level seam (MG-602): Simple hides non-Simple sections and actions only; an explicit request reveals a section.
 #include <QAbstractButton>
@@ -132,6 +135,8 @@ private slots:
     void inboxAndHistoryCommands();
     void movesAndPlaceholders();
     void commandKeyPathAndLevel();
+    void shellSectionSurvivesRestart();
+    void simpleLevelHistoryByCtrl5();
 };
 
 void TestReviewHub::defaultsAndPreference() {
@@ -355,6 +360,101 @@ void TestReviewHub::commandKeyPathAndLevel() {
     hub.setLevel(shell::Level::Professional);
     for (const auto& s : rv::sections()) QVERIFY(hub.sectionVisible(qs(s.id)));
     for (const auto& a : rv::actions()) QVERIFY(hub.actionVisible(qs(a.id)));
+}
+
+namespace {
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+QString storedSection(const QTemporaryDir& d) {
+    return QSettings(d.filePath("settings.ini"), QSettings::IniFormat).value(qs(rv::kReviewSectionKey)).toString();
+}
+void showWindow(MainWindow& w) {
+    w.resize(1600, 1000);
+    w.show();
+    w.activateWindow();
+    (void)QTest::qWaitForWindowActive(&w);
+    settle();
+}
+}  // namespace
+
+// MG-600 follow-up 2026-12-02: the shell builds the hub before window->studioShell() is set; the section must still be
+// stored in the window's settings and restored by the next window.
+void TestReviewHub::shellSectionSurvivesRestart() {
+    QTemporaryDir d, song;
+    const auto* compare = rv::findSection("compare");
+    QVERIFY(compare);
+    {
+        MainWindow w(opts(d, song.filePath("song")));
+        ReviewHub* hub = shellHub(w);
+        QVERIFY(hub);
+        hub->sectionList()->setCurrentRow(compare->key - 1);  // the person chooses Compare in the list
+        settle();
+        QCOMPARE(hub->currentSection(), QStringLiteral("compare"));
+        QCOMPARE(storedSection(d), QStringLiteral("compare"));
+    }
+    {
+        MainWindow w(opts(d, song.filePath("song")));
+        showWindow(w);
+        ReviewHub* hub = w.studioShell()->reviewHub();
+        QVERIFY(hub);
+        QCOMPARE(w.studioShell()->workspace(), mg::shell::Workspace::Analyze);
+        QCOMPARE(hub->currentSection(), QStringLiteral("compare"));
+        QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);  // Ctrl+5: Review > History
+        settle();
+        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QCOMPARE(storedSection(d), QStringLiteral("history"));
+    }
+    {
+        MainWindow w(opts(d, song.filePath("song")));
+        showWindow(w);
+        ReviewHub* hub = w.studioShell()->reviewHub();
+        QCOMPARE(w.studioShell()->workspace(), mg::shell::Workspace::History);
+        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QTest::keyClick(&w, Qt::Key_4, Qt::ControlModifier);  // Ctrl+4 from History: the hub's default section
+        settle();
+        QCOMPARE(hub->currentSection(), qs(rv::defaultSection()));
+        QCOMPARE(storedSection(d), qs(rv::defaultSection()));
+    }
+    MainWindow w(opts(d, song.filePath("song")));
+    showWindow(w);
+    QCOMPARE(w.studioShell()->reviewHub()->currentSection(), qs(rv::defaultSection()));
+}
+
+// Simple level: Ctrl+5 reveals History even when the level hides it; the level presenter (which hears every view-state
+// change) keeps it shown; the choice survives a restart at the same level.
+void TestReviewHub::simpleLevelHistoryByCtrl5() {
+    QTemporaryDir d, song;
+    {
+        MainWindow w(opts(d, song.filePath("song")));
+        showWindow(w);
+        StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(mg::shell::Level::Simple));
+        settle();
+        ReviewHub* hub = s->reviewHub();
+        QVERIFY(hub);
+        QCOMPARE(hub->level(), mg::shell::Level::Simple);
+        QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);
+        settle();
+        QCOMPARE(s->workspace(), mg::shell::Workspace::History);
+        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QVERIFY(hub->sectionVisible(QStringLiteral("history")));
+        QCOMPARE(storedSection(d), QStringLiteral("history"));
+        // Another view-state change reaches the level presenter: History stays revealed and in front.
+        (void)s->switchTo(mg::shell::Workspace::History);
+        settle();
+        QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+        QVERIFY(hub->sectionVisible(QStringLiteral("history")));
+    }
+    MainWindow w(opts(d, song.filePath("song")));
+    showWindow(w);
+    StudioShell* s = w.studioShell();
+    ReviewHub* hub = s->reviewHub();
+    QCOMPARE(hub->level(), mg::shell::Level::Simple);
+    QCOMPARE(s->workspace(), mg::shell::Workspace::History);
+    QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+    QVERIFY(hub->sectionVisible(QStringLiteral("history")));
+    QCOMPARE(storedSection(d), QStringLiteral("history"));
 }
 
 QTEST_MAIN(TestReviewHub)

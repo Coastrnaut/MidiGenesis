@@ -106,6 +106,28 @@ provider calls per role, within the session budget) when "Let the AI use musical
 makes more requests, about twice the cost. Switch it off for the session, or per role in the Roles panel. The full
 table with the reason for each role is in [Role tool sets](../round4/role-toolsets.md).
 
+**Using the tools, step by step (MG-611).**
+
+- **When tools are used.** Only with a provider that supports tool use: Claude, or a local model that reports tool use
+  (LM Studio states this per model when the studio detects it; the provider parameters show it as "Tool use"). With
+  any other provider, or offline, roles answer with a single request as before, and the switches below change nothing.
+- **AI song flow.** "Compose with AI steps" uses tools whenever the connected model supports them. Before the roles
+  start, the step says so with its request budget: up to 12 provider calls for the generation, with the cost note
+  "more requests, about 2x the cost". The spend limit of your connection still applies.
+- **Composer session.** The Composer session panel (AI composer, Session tab) has "Let the AI use musical tools" in
+  "Budgets and provider", ticked by default; it only matters when "Use the selected provider" is ticked too. Every tool
+  turn counts against "Provider calls".
+- **Roles panel.** In Role settings (View > Roles > Role settings, or the AI roles group of the Panels tab), each role
+  has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
+  tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
+  song" to switch tools off for that role in every session of the song.
+- **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
+  check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
+  asked, compares a metric family with and without the change); it stores and changes nothing.
+- **Proposals and locks.** The propose tool only stages the change: it waits for your approval (in the Approvals tab or
+  the session's staged changes) like any other candidate. A change that touches a locked track, chord or note is
+  refused and nothing is staged. Analysis roles are never offered the propose tool.
+
 ## Task map
 
 A song session's plan is a dependency graph of tasks, not 20 separate chats. Each task has a kind, a region (the whole
@@ -275,6 +297,11 @@ Each row names where the statement is implemented and a test that covers it (che
 | At most 20 strict tools per request | `include/midigenesis/ai/toolloop.h` | `kMaxStrictTools = 20` | `tests/unit/test_mcp_role_tools.cpp::allRoleSetsValidate` | - |
 | Tool classes are read, analyze and propose; propose only stages | `include/midigenesis/mcp/role_tools.h` | `classifyTool` | `tests/unit/test_mcp_role_tools.cpp::toolLoopStagesProposalOnly` | - |
 | A tool not offered never runs | `include/midigenesis/mcp/role_tools.h` | `buildRoleClientTools` | `tests/unit/test_mcp_role_tools.cpp::notOfferedToolNeverRuns` | - |
+| The composer session's tools switch is on by default with its cost note | `src/gui/composer_session.cpp` | `Let the AI use musical tools` | `tests/gui/test_composer_role_tools.cpp::toolsSwitchDefaultsOn` | - |
+| Switched off, a session sends no tools | `src/gui/composer_session.cpp` | `params_.useTools` | `tests/gui/test_composer_role_tools.cpp::switchedOffSendsNoTools` | - |
+| The Roles panel switch follows the provider and shows the cost note | `src/gui/role_config_panel.cpp` | `Offer the role's curated musical tools (propose only)` | `tests/gui/test_composer_role_tools.cpp::rolesPanelDefaultsAndNote` | - |
+| The draft check validates and lock-checks without storing anything | `src/orchestration/song_tools.cpp` | `song.check_draft` | `core.role_tool_use` | - |
+| A proposal touching locked material is refused and nothing is staged | `src/orchestration/song_tools.cpp` | `touching locked material` | `core.role_tool_use` | - |
 | Task kinds map to roles | `src/orchestration/task_dag.cpp` | `roleForTaskKind` | `core.orchestration_tasks` | - |
 | Prerequisite kinds of each task kind | `src/orchestration/task_dag.cpp` | `prerequisiteKinds` | `core.orchestration_tasks` | - |
 | The song plan per section | `include/midigenesis/orchestration/task_dag.h` | `planSongDag` | `core.orchestration_tasks` | - |
