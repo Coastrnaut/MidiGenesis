@@ -1,6 +1,6 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `autocreator.md` (610 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01; the Round 3 plan MG-302..MG-581 is archived in docs/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; the Round 3 plan MG-302..MG-581 is archived in docs/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
 After every ledger update regenerate `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write` (CTest `governance.owner_review` fails when stale).
 

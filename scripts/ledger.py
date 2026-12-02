@@ -7,6 +7,9 @@ Commands:
                             MG-582: append the Round 4 plan entries (MG-582..MG-610) as pending records after the 581
                             existing ones, checked against the provenance manifest docs/round4/ledger-append.json, and
                             declare `round4`; never alters an existing record, refuses a second run (lead only)
+  amend-round4 ID [--dry-run] MG-611: append one owner-amendment plan entry (ROUND4_AMENDMENTS, e.g. MG-611 from the
+                            owner's chat request of 2026-12-02) as a pending record after the Round 4 records; the
+                            manifest, the round4 block and every existing record stay unchanged (lead only)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
   set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
@@ -165,7 +168,12 @@ def declared_total(d: dict) -> int | None:
     tots = [b["baseline_count"] + b["new_count"] for k, b in d.items()
             if re.fullmatch(r"round\d+", str(k)) and isinstance(b, dict)
             and isinstance(b.get("baseline_count"), int) and isinstance(b.get("new_count"), int)]
-    return max(tots) if tots else None
+    if not tots:
+        return None
+    # MG-611: owner amendments appended after the Round 4 records (amend-round4) extend the declared scope by the
+    # amendment records actually present; the round blocks themselves never change.
+    ids = {f.get("id") for f in d.get("features", []) if isinstance(f, dict)}
+    return max(tots) + (sum(1 for a in ROUND4_AMENDMENTS if a in ids) if "round4" in d else 0)
 
 
 def parse_spec() -> list[dict]:
@@ -534,6 +542,9 @@ ROUND4 = {
                    "`ledger.py extend --round 4`; never re-append."),
 }
 NEXT_ACTION_NEW = "bind feature and execute actual SpecKit workflow"
+# MG-611: owner amendments to Round 4 (ID -> date of the owner's chat request), appended after MG-610 in both plan
+# documents and as one pending record each by `amend-round4`, in this order. Never part of the extend manifest.
+ROUND4_AMENDMENTS = {"MG-611": "2026-12-02"}
 
 
 def _mg(n: int) -> str:
@@ -581,7 +592,7 @@ def round4_records(plan: list[dict], prior_ids: list) -> tuple[list[dict], list[
     n = cfg["baseline_count"]
     if [e["id"] for e in plan[:n]] != list(prior_ids):
         errs.append(f"plan MG-001..MG-{n:03d} differ from the prior ledger IDs")
-    entries = plan[n:]
+    entries = [e for e in plan[n:] if e["id"] not in ROUND4_AMENDMENTS]  # MG-611: amendments are not extend records
     errs += _id_problems([e["id"] for e in entries], [_mg(i) for i in range(cfg["first"], cfg["last"] + 1)],
                          "the Round 4 plan")
     known = set(prior_ids)
@@ -730,6 +741,55 @@ def cmd_extend(a) -> int:
     return 0
 
 
+def plan_amend(d: dict, plan: list[dict], fid: str) -> tuple[dict | None, list[str]]:
+    """Pure core of `amend-round4 ID` (MG-611): returns (amended copy, []) or (None, refusals). Never mutates `d`."""
+    import copy
+    errs = []
+    if fid not in ROUND4_AMENDMENTS:
+        return None, [f"{fid} is not a listed Round 4 owner amendment ({', '.join(ROUND4_AMENDMENTS)})"]
+    if not isinstance(d.get("round4"), dict):
+        return None, ["round4 is not declared; extend the ledger with `extend --round 4` first"]
+    ids = [f.get("id") for f in d.get("features", [])]
+    if fid in ids:
+        return None, [f"{fid} already in the ledger (never re-append)"]
+    order = list(ROUND4_AMENDMENTS)
+    want_before = [_mg(i) for i in range(1, ROUND4["last"] + 1)] + order[:order.index(fid)]
+    if ids != want_before:
+        errs.append(f"ledger is not {want_before[0]}..{want_before[-1]} in order before {fid}")
+    entry = next((e for e in plan if e["id"] == fid), None)
+    if entry is None:
+        errs.append(f"{fid} is not defined in the plan")
+    elif not entry.get("slug") or "predecessors" not in entry:
+        errs.append(f"{fid} has no dependency line in the plan")
+    else:
+        for p in entry.get("predecessors", []):
+            if p not in ids:
+                errs.append(f"{fid}: predecessor {p} is not in the ledger")
+    if errs:
+        return None, errs
+    before = [canon(f) for f in d["features"]]
+    out = copy.deepcopy(d)
+    out["features"].append(build_record(entry))
+    errs += [f"validator: {e}" for e in validate(out)]
+    errs += [f"{f['id']}: prior record would change" for f, b in zip(out["features"], before) if canon(f) != b]
+    return (None, errs) if errs else (out, [])
+
+
+def cmd_amend_round4(a) -> int:
+    out, errs = plan_amend(load(), parse_spec(), a.id)
+    if errs:
+        for e in errs:
+            print("REFUSED", e)
+        print(f"amend refused ({len(errs)} problem(s)); nothing written")
+        return 1
+    if a.dry_run:
+        print(f"dry run: would append {a.id} as a pending record; nothing written")
+        return 0
+    save(out)
+    print(f"amended round 4: {a.id} appended pending (owner amendment {ROUND4_AMENDMENTS[a.id]}); prior records unchanged")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -748,6 +808,8 @@ def main() -> int:
     p.add_argument("--baseline-rev", default="HEAD"); p.add_argument("--manifest", default=None)
     g = p.add_mutually_exclusive_group(); g.add_argument("--write-manifest", action="store_true")
     g.add_argument("--check-manifest", action="store_true"); p.set_defaults(fn=cmd_extend)
+    p = sub.add_parser("amend-round4", help="MG-611: append one Round 4 owner amendment as a pending record (lead only)")
+    p.add_argument("id"); p.add_argument("--dry-run", action="store_true"); p.set_defaults(fn=cmd_amend_round4)
     p = sub.add_parser("owner-review", help="MG-146 owner-review report (print, --write or --check)")
     g = p.add_mutually_exclusive_group(); g.add_argument("--write", action="store_true"); g.add_argument("--check", action="store_true")
     p.set_defaults(fn=cmd_owner_review)
