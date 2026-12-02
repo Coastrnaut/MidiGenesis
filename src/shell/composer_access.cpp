@@ -15,6 +15,7 @@ std::string_view composerControlKindName(ComposerControlKind k) {
 
 const std::vector<ComposerTab>& composerTabs() {
     static const std::vector<ComposerTab> k{
+        {"ai_song", "Compose with AI", false, false},        // MG-592 (Round 4): the AI song creation flow
         {"brief", "Brief", false, false},                    // MG-447
         {"templates", "Templates", false, false},            // MG-449
         {"history", "History", false, false},                // MG-450
@@ -38,6 +39,7 @@ const std::vector<ComposerControl>& composerControls() {
     using K = ComposerControlKind;
     static const std::vector<ComposerControl> k{
         // Prompt: describe the song and instruct changes.
+        {"ai_song", "aiSongPrimary", K::Prompt, false},
         {"brief", "briefPrompt", K::Prompt, false},
         {"brief", "briefPlan", K::Prompt, false},
         {"templates", "promptTemplateApply", K::Prompt, false},
@@ -60,6 +62,7 @@ const std::vector<ComposerControl>& composerControls() {
         {"run_controls", "sessionPause", K::Progress, false},
         {"run_controls", "sessionResume", K::Progress, false},
         {"run_controls", "sessionCancel", K::Progress, false},
+        {"ai_song", "aiSongStatus", K::Progress, true},
         {"run_controls", "sessionCounts", K::Progress, true},
         {"next_step", "nextActionHeadline", K::Progress, true},
         {"variants", "variantGenerate", K::Progress, false},

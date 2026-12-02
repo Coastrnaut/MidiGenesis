@@ -125,6 +125,20 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
         emit updated();
         return false;
     }
+    return startFromPlanText(text, p);
+}
+
+bool ComposerSessionService::startFromPlanText(const QString& text, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider) {
+    if (isRunning()) {
+        setStatus(tr("A session is running; cancel it first."));
+        emit updated();
+        return false;
+    }
+    if (text.trimmed().isEmpty()) {
+        setStatus(tr("Cannot start: the plan is empty."));
+        emit updated();
+        return false;
+    }
     QString why;
     auto project = compilePlan(text, &why);
     if (!project) {
@@ -135,7 +149,57 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
     if (!mayReplaceRestored()) return false;
     params_ = p;
     origin_ = QStringLiteral("plan");
-    return start(std::move(*project), std::nullopt);
+    overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
+    const bool started = start(std::move(*project), std::nullopt);
+    overrideProvider_.reset();
+    return started;
+}
+
+ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
+    ProviderGrant g;
+    if (!providerSupplier_) {
+        g.notice = tr("Offline: no provider is configured.");
+        return g;
+    }
+    auto access = providerSupplier_();
+    if (!access.provider) {
+        g.notice = tr("Offline: provider unavailable (%1).").arg(access.unavailable);
+        return g;
+    }
+    std::shared_ptr<ai::ModelProvider> inner = access.provider;
+    g.profile = q(ai::providerKindName(inner->capabilities().kind));
+    g.model = access.request.model.isEmpty() ? QStringLiteral("unreported") : access.request.model;
+    if (inner->capabilities().requiresConsent) {
+        if (!consentStore_) {
+            g.notice = tr("Offline: provider use needs consent and no consent store is available.");
+            return g;
+        }
+        auto scope = consentStore_->grantFor(access.request);
+        if (scope == qt::ConsentScope::None) {
+            scope = consentPrompter_ ? consentPrompter_(access.request) : [&] {
+                ConsentDialog dlg(access.request, nullptr);
+                dlg.exec();
+                return dlg.chosenScope();
+            }();
+            if (scope == qt::ConsentScope::None) {
+                g.notice = tr("Offline: network use was not allowed; nothing is sent.");
+                return g;
+            }
+            consentStore_->grant(access.request, scope);
+        }
+        // The gate refers to the inner provider: one holder keeps both alive as long as the returned pointer.
+        struct Holder {
+            std::shared_ptr<ai::ModelProvider> inner;
+            std::shared_ptr<qt::ConsentGatedProvider> gate;
+        };
+        auto h = std::make_shared<Holder>();
+        h->inner = inner;
+        h->gate = std::make_shared<qt::ConsentGatedProvider>(*h->inner, *consentStore_, access.request);
+        g.provider = std::shared_ptr<ai::ModelProvider>(h, h->gate.get());
+    } else {
+        g.provider = inner;
+    }
+    return g;
 }
 
 void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
@@ -148,43 +212,21 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     providerProfile_ = QStringLiteral("offline");
     providerModel_ = QStringLiteral("native-coordinator");
     if (!params_.useProvider) return;
-    if (!providerSupplier_) {
-        setStatus(providerNotice_ = tr("Offline: no provider is configured."));
-        return;
-    }
-    auto access = providerSupplier_();
-    if (!access.provider) {
-        setStatus(providerNotice_ = tr("Offline: provider unavailable (%1).").arg(access.unavailable));
-        return;
-    }
-    innerProvider_ = access.provider;
-    providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
-    providerModel_ = access.request.model.isEmpty() ? QStringLiteral("unreported") : access.request.model;
-    if (innerProvider_->capabilities().requiresConsent) {
-        if (!consentStore_) {
-            setStatus(providerNotice_ = tr("Offline: provider use needs consent and no consent store is available."));
-            innerProvider_.reset();
+    if (overrideProvider_) {  // MG-592: the AI song flow's connection (consented by the flow's provider source)
+        innerProvider_ = overrideProvider_;
+        providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
+        providerModel_ = QStringLiteral("unreported");
+    } else {
+        auto g = grantProvider();
+        if (!g.provider) {
+            setStatus(providerNotice_ = g.notice);
             return;
         }
-        auto scope = consentStore_->grantFor(access.request);
-        if (scope == qt::ConsentScope::None) {
-            scope = consentPrompter_ ? consentPrompter_(access.request) : [&] {
-                ConsentDialog dlg(access.request, nullptr);
-                dlg.exec();
-                return dlg.chosenScope();
-            }();
-            if (scope == qt::ConsentScope::None) {
-                setStatus(providerNotice_ = tr("Offline: network use was not allowed; nothing is sent."));
-                innerProvider_.reset();
-                return;
-            }
-            consentStore_->grant(access.request, scope);
-        }
-        gated_ = std::make_shared<qt::ConsentGatedProvider>(*innerProvider_, *consentStore_, access.request);
-        provider_ = gated_;
-    } else {
-        provider_ = innerProvider_;
+        innerProvider_ = g.provider;
+        providerProfile_ = g.profile;
+        providerModel_ = g.model;
     }
+    provider_ = innerProvider_;
     cfg.provider = provider_.get();
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
 }

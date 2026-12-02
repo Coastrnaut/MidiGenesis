@@ -27,6 +27,8 @@ public:
 
     bool showStoredPlan();     // false when there is no workspace or no plan (the card says so)
     bool previewFromBrief();   // false when the brief cannot be planned (the card says why)
+    // MG-592: shows a stored AI plan proposal (MGL text) as a preview card naming its source; writes nothing.
+    bool showProposedPlan(const QString& mglText, const QString& source);
     void setAdvancedVisible(bool visible);
     // MG-466 follow-up ("Edit plan"): emits editPlanRequested with composer::planDraftFromCard of the shown card and the
     // brief panel's brief (when not empty); false when no card is shown. Writes nothing.

@@ -8,6 +8,8 @@
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
 #include "accessible_alerts.h"
+#include "ai_song_flow.h"
+#include "composer_session.h"
 #include <QDir>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
@@ -515,6 +517,14 @@ void StudioShell::consolidateDocks() {
         auto host = [provider, composer](const QString& what, WorkspacePanelHost::Factory f) {
             return new WorkspacePanelHost(what, std::move(f), provider, composer);
         };
+        // MG-592: the AI song creation flow's step tab comes first among the composer tabs; it guides through the
+        // existing panels below (Brief, Plan card, Plan editor, Session, Approvals) and owns no musical state.
+        ComposerSessionService* composerService = w_->composerSession() ? w_->composerSession()->service() : nullptr;
+        auto* flow = new AiSongFlow(w_->document(), composerService, w_);
+        flow->setObjectName(QStringLiteral("aiSongFlow"));
+        aiFlow_ = flow;
+        auto* flowPanel = new AiSongFlowPanel(flow, composer);
+        addTab(flowPanel, "ai_song", tr("Compose with AI"));
         auto* brief = new BriefPanel(w_->document(), composer);
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
@@ -549,6 +559,51 @@ void StudioShell::consolidateDocks() {
             auto b = composer::parseBrief(text.toStdString());
             if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the new song's brief"));
         };
+        // MG-592 wiring: the flow reads the Brief tab, plans through the composer session's provider (consent as in
+        // MG-221; MG-587..MG-590 replace this source), adopts through the composer services' session service and reviews
+        // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
+        flow->setBriefSource([brief] { return brief->brief(); });
+        flow->setProviderSource([composerService]() -> AiSongFlow::Connection {
+            AiSongFlow::Connection c;
+            if (!composerService) {
+                c.unavailable = tr("no AI connection is set up");
+                return c;
+            }
+            auto g = composerService->grantProvider();
+            c.provider = g.provider;
+            c.unavailable = g.notice.startsWith(QStringLiteral("Offline: ")) ? g.notice.mid(9) : g.notice;
+            if (c.unavailable.endsWith(QLatin1Char('.'))) c.unavailable.chop(1);
+            return c;
+        });
+        flow->setSessionsSource([provider]() -> orch::SessionService* {
+            auto* s = provider->services();
+            return s ? &s->sessions : nullptr;
+        });
+        flow->setReviewSource([planHost, flow]() -> std::optional<orch::PlanDraft> {
+            auto* editor = qobject_cast<PlanEditorPanel*>(planHost->panel());
+            if (!editor || !editor->currentPlanId().isEmpty()) return std::nullopt;  // an unrelated stored plan is open
+            if (!flow->proposal()) return std::nullopt;
+            return editor->draft();
+        });
+        auto selectTab = [composer](const char* id) {
+            for (int i = 0; i < composer->count(); ++i)
+                if (composer->widget(i)->property("mgTab").toString() == QLatin1String(id)) composer->setCurrentIndex(i);
+        };
+        connect(flow, &AiSongFlow::planReady, this,
+                [planCard, openInPlanEditor, selectTab](const orch::PlanDraft& d, const QString& mglText, const QString& source) {
+                    (void)planCard->showProposedPlan(mglText, source);
+                    openInPlanEditor(d, tr("the AI plan"));
+                    selectTab("plan_card");
+                });
+        connect(flow, &AiSongFlow::stepChanged, this, [selectTab](composer::AiFlowStep s) {
+            if (s == composer::AiFlowStep::Brief) selectTab("brief");
+            else if (s == composer::AiFlowStep::Approve) selectTab("session");
+        });
+        connect(flow, &AiSongFlow::fallbackRequired, this, [this, selectTab](const QString& reason) {
+            selectTab("ai_song");  // the step tab's status line is the visible announcement
+            if (auto* alerts = w_->alertCenter())
+                alerts->post(AlertKind::Provider, AlertLevel::Assertive, tr("AI planning is not available: %1. Continue offline is offered.").arg(reason));
+        });
         addTab(host(tr("region instructions"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new RegionInstructionPanel(s.song, QStringLiteral("main"), p); }),
                "regions", tr("Regions"));
         addTab(host(tr("the approval inbox"),
@@ -969,6 +1024,22 @@ QWidget* StudioShell::openNewSongWizard() {
     });
     wizard->open();
     return wizard;
+}
+
+AiSongFlow* StudioShell::aiSongFlow() const { return aiFlow_.data(); }
+
+bool StudioShell::composeWithAi() {
+    if (!aiFlow_) return false;
+    auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
+    if (!dock) return false;
+    dock->show();
+    dock->raise();
+    if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_song")) tabs->setCurrentIndex(i);
+    const bool ok = aiFlow_->begin();
+    // The Brief step selects the Brief tab; every other step keeps the step tab in front.
+    return ok;
 }
 
 void StudioShell::followStoredSong() {
