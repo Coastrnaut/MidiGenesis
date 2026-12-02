@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
         if (!j) return 1;
         mg::Json report = j.value();
         mg::JsonArray cells = report["cells"].asArray();
-        int added = 0;
+        int added = 0, uncertain = 0;
         for (const auto& f : cellFiles) {
             std::string lines;
             if (!readFile(f, lines)) { std::fprintf(stderr, "cannot read %s\n", f.string().c_str()); return 2; }
@@ -142,6 +142,9 @@ int main(int argc, char** argv) {
                 if (line.find_first_not_of(" \r\n\t") == std::string::npos) continue;
                 auto c = mg::Json::parse(line);
                 if (!c || !c.value()["real"].asBool()) { std::fprintf(stderr, "not a real-model cell line in %s\n", f.string().c_str()); return 1; }
+                // a request whose outcome was unknown (process stopped while it was in flight) was never resent: not a
+                // model outcome, so the cell is left out of the report (counted here and in the run notes)
+                if (c.value()["error"].asString() == "real.uncertain") { ++uncertain; continue; }
                 mg::Json cell = mg::Json::object();
                 for (const auto& [key, value] : c.value().asObject())
                     if (key != "millis") cell[key] = value;
@@ -159,7 +162,7 @@ int main(int argc, char** argv) {
         }
         auto rep = mg::bench::reportFromJson(report);
         if (!rep) { std::fprintf(stderr, "%s: %s\n", rep.error().code.c_str(), rep.error().message.c_str()); return 1; }
-        std::printf("real-model cells added: %d\n", added);
+        std::printf("real-model cells added: %d (left out: %d with an unknown request outcome)\n", added, uncertain);
         printSummary(rep.value());
         if (!out.empty() && !writeFile(out, mg::bench::reportToJson(rep.value()).dump(1) + "\n")) return 2;
         return 0;
