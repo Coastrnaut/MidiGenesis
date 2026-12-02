@@ -1,0 +1,16 @@
+MGL 1
+COMPOSITION "Synthwave night drive"
+PPQ 480
+KEY F_MINOR
+TEMPO 100
+METER 4/4
+SECTION INTRO 8 BARS { ENERGY 0.3 }
+SECTION A 8 BARS { ENERGY 0.6 }
+SECTION B 8 BARS { ENERGY 0.8 }
+SECTION OUTRO 8 BARS { ENERGY 0.4 }
+HARMONY drive { Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Db | Fm | Ab | Bb | Fm }
+TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }
+TRACK BASS { ENGINE arp_up; ROLE BASS; REGISTER F1..F2 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO }
+TRACK PAD { ENGINE pad_voice_led; ROLE PAD }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD; SECTIONS B }
