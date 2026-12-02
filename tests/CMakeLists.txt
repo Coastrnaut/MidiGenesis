@@ -936,6 +936,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessibility_review PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
     set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-608: Round 4 accessibility gate over every new or moved Round 4 surface (MOCK providers; offscreen).
+    set_tests_properties(test_round4_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
@@ -1195,6 +1197,11 @@ if(Python3_FOUND)
     set_tests_properties(governance.accessibility_claims PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims: OK")
     add_test(NAME governance.accessibility_claims_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py" --self-test)
     set_tests_properties(governance.accessibility_claims_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims selftest: all [0-9]+ claims detected")
+    # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
+    add_test(NAME governance.round4_accessibility_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py")
+    set_tests_properties(governance.round4_accessibility_gate PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate: OK surfaces=18")
+    add_test(NAME governance.round4_accessibility_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py" --self-test)
+    set_tests_properties(governance.round4_accessibility_gate_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate selftest: all 6 defects detected")
     # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
     # zero-retention claims) and its negative self-test.
     add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
@@ -1274,6 +1281,11 @@ if(Python3_FOUND)
     set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
     add_test(NAME docs.panel_reference_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_panel_reference.py")
     set_tests_properties(docs.panel_reference_negative PROPERTIES PASS_REGULAR_EXPRESSION "panel reference selftest: all [0-9]+ defects detected")
+    # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
+    add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
+    set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
+    set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
     # paths, plus the MG-573 rules (menus, keys, cited tests, workflow traceability, native screenshots, links).
     add_test(NAME docs.round4_guide_mg604 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"

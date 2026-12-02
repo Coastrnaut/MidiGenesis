@@ -649,16 +649,19 @@ void ComposerSessionPanel::build() {
     auto* form = new QFormLayout(briefBox);
     genre_ = new QComboBox(briefBox);
     genre_->setObjectName("sessionGenre");
+    genre_->setAccessibleDescription(tr("Genre the roles compose in when the session starts from the brief."));  // MG-608
     genre_->setAccessibleName(tr("Genre"));
     genre_->addItem(tr("(lead composer chooses)"), QString());
     for (const auto& p : gen::genrePresets()) genre_->addItem(q(p.id), q(p.id));
     duration_ = new QSpinBox(briefBox);
     duration_->setObjectName("sessionDuration");
+    duration_->setAccessibleDescription(tr("Target length of the song in seconds."));  // MG-608
     duration_->setAccessibleName(tr("Duration in seconds"));
     duration_->setRange(10, 1200);
     duration_->setValue(60);
     seed_ = new QSpinBox(briefBox);
     seed_->setObjectName("sessionSeed");
+    seed_->setAccessibleDescription(tr("The same seed gives the same offline result."));  // MG-608
     seed_->setAccessibleName(tr("Seed"));
     seed_->setRange(1, 1000000);
     seed_->setValue(1);
@@ -672,16 +675,19 @@ void ComposerSessionPanel::build() {
     auto* bform = new QFormLayout(budgetBox);
     steps_ = new QSpinBox(budgetBox);
     steps_->setObjectName("sessionMaxSteps");
+    steps_->setAccessibleDescription(tr("The session stops after this many role steps."));  // MG-608
     steps_->setAccessibleName(tr("Maximum role steps"));
     steps_->setRange(1, orch::kMaxSessionSteps);
     steps_->setValue(16);
     calls_ = new QSpinBox(budgetBox);
     calls_->setObjectName("sessionProviderCalls");
+    calls_->setAccessibleDescription(tr("Upper limit of requests to the connected model in this session; tool loops count every call."));  // MG-608
     calls_->setAccessibleName(tr("Maximum provider calls per session"));
     calls_->setRange(0, 32);
     calls_->setValue(4);
     useProvider_ = new QCheckBox(tr("Use the selected provider (asks for consent; offline otherwise)"), budgetBox);
     useProvider_->setObjectName("sessionUseProvider");
+    useProvider_->setAccessibleDescription(tr("Lets the roles ask the connected model; without it the roles compose offline."));  // MG-608
     useProvider_->setAccessibleName(tr("Use the selected provider"));
     useProvider_->setChecked(false);  // offline by default
     bform->addRow(tr("Role steps"), steps_);
@@ -722,6 +728,8 @@ void ComposerSessionPanel::build() {
     findings_ = makeTable(this, {tr("Id"), tr("Role"), tr("Code"), tr("Severity"), tr("Bars"), tr("Tracks"), tr("Finding")}, "sessionFindings",
                           tr("Role findings"));
     root->addWidget(findings_, 2);
+    proposals_->setAccessibleDescription(tr("Changes the roles staged; select one and approve or reject it. Nothing is applied without you."));  // MG-608
+    findings_->setAccessibleDescription(tr("What the roles found in the song, with the bars and tracks concerned."));  // MG-608
     budget_ = new QLabel(this);
     budget_->setObjectName("sessionBudget");
     budget_->setAccessibleName(tr("Budget usage"));

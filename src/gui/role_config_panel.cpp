@@ -40,12 +40,14 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     auto* form = new QFormLayout();
     role_ = new QComboBox(this);
     role_->setObjectName("roleConfigRole");
+    role_->setAccessibleDescription(tr("The role whose provider, budget and tools you change."));  // MG-608
     role_->setAccessibleName(tr("Role to configure"));
     for (const auto& p : orch::builtinRoleProfiles())
         role_->addItem(p.mayUseProvider ? q(p.title) : tr("%1 (native algorithms only)").arg(q(p.title)), q(p.id));
     form->addRow(tr("&Role"), role_);
     provider_ = new QComboBox(this);
     provider_->setObjectName("roleConfigProvider");
+    provider_->setAccessibleDescription(tr("Offline, or a provider profile you set up; nothing is sent until you agree."));  // MG-608
     provider_->setAccessibleName(tr("Provider and model for this role"));
     for (const auto& p : registry_->all()) {
         QString text;
@@ -67,11 +69,13 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     form->addRow(tr("Model"), model_);
     requests_ = new QSpinBox(this);
     requests_->setObjectName("roleConfigRequests");
+    requests_->setAccessibleDescription(tr("How many requests one task of this role may make."));  // MG-608
     requests_->setAccessibleName(tr("Provider requests per task"));
     requests_->setRange(0, orch::kMaxRoleTaskRequests);
     form->addRow(tr("Re&quests per task"), requests_);
     tokens_ = new QSpinBox(this);
     tokens_->setObjectName("roleConfigTokens");
+    tokens_->setAccessibleDescription(tr("Longest answer per request; 0 uses the role default."));  // MG-608
     tokens_->setAccessibleName(tr("Output tokens per request, 0 for the role default"));
     tokens_->setRange(0, orch::kMaxRoleOutputTokens);
     tokens_->setSpecialValueText(tr("role default"));
@@ -86,22 +90,27 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
                             this);
     toolsNote_->setObjectName("roleConfigToolsNote");
     toolsNote_->setWordWrap(true);
+    tools_->setAccessibleDescription(toolsNote_->text());  // MG-608: the cost note is read with the switch
     form->addRow(toolsNote_);
     reason_ = new QLineEdit(this);
     reason_->setObjectName("roleConfigReason");
+    reason_->setAccessibleDescription(tr("Saved with the change in the song's history."));  // MG-608
     reason_->setAccessibleName(tr("Reason for the change (optional)"));
     form->addRow(tr("Reas&on"), reason_);
     session_ = new QComboBox(this);
     session_->setObjectName("roleConfigSession");
+    session_->setAccessibleDescription(tr("Apply reassigns this session's unfinished tasks of the role."));  // MG-608
     session_->setAccessibleName(tr("Session whose unfinished tasks of this role would be reassigned"));
     form->addRow(tr("Sess&ion"), session_);
     budgetLabel_ = new QLineEdit(this);
     budgetLabel_->setObjectName("roleConfigBudgetLabel");
+    budgetLabel_->setAccessibleDescription(tr("The name of the session budget; Apply charges the reassigned tasks' requests to it."));  // MG-608
     budgetLabel_->setAccessibleName(tr("Session budget that provider requests of the applied tasks are charged to"));
     form->addRow(tr("Session &budget"), budgetLabel_);
     root->addLayout(form);
     preview_ = new QPlainTextEdit(this);
     preview_->setObjectName("roleConfigPreview");
+    preview_->setAccessibleDescription(tr("Read-only summary of what Save or Apply would change."));  // MG-608
     preview_->setAccessibleName(tr("What saving would change and what stays the same"));
     preview_->setReadOnly(true);
     preview_->setTabChangesFocus(true);

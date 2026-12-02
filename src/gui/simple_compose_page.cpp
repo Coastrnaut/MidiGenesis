@@ -55,6 +55,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
 
     prompt_ = new QPlainTextEdit(this);
     prompt_->setObjectName(QStringLiteral("simplePrompt"));
+    prompt_->setAccessibleDescription(tr("A few words about the song you want, for example a style, mood or instruments. Ctrl+Enter creates the song."));  // MG-608
     prompt_->setAccessibleName(tr("Describe your song"));
     prompt_->setPlaceholderText(tr("Describe the music in your own words, e.g. 'calm piano in C, about two minutes'"));
     prompt_->setMaximumHeight(110);
@@ -63,23 +64,27 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     auto* form = new QFormLayout;
     style_ = new QComboBox(this);
     style_->setObjectName(QStringLiteral("simpleStyle"));
+    style_->setAccessibleDescription(tr("The musical style the song is composed in."));  // MG-608
     style_->setAccessibleName(tr("Style"));
     style_->addItem(tr("From the description"), QString());
     for (const auto& p : gen::genrePresets()) style_->addItem(QString::fromStdString(p.name), QString::fromStdString(p.id));
     tempo_ = new QSpinBox(this);
     tempo_->setObjectName(QStringLiteral("simpleTempo"));
+    tempo_->setAccessibleDescription(tr("Speed of the song in beats per minute."));  // MG-608
     tempo_->setAccessibleName(tr("Tempo (BPM)"));
     tempo_->setRange(kTempoUnset, mg::shell::kMaxTempo);
     tempo_->setSpecialValueText(tr("From the description"));
     tempo_->setValue(kTempoUnset);
     length_ = new QSpinBox(this);
     length_->setObjectName(QStringLiteral("simpleLength"));
+    length_->setAccessibleDescription(tr("How long the song should be, in seconds."));  // MG-608
     length_->setAccessibleName(tr("Length (seconds)"));
     length_->setRange(kLengthUnset, mg::shell::kMaxSeconds);
     length_->setSpecialValueText(tr("From the description"));
     length_->setValue(kLengthUnset);
     key_ = new QComboBox(this);
     key_->setObjectName(QStringLiteral("simpleKey"));
+    key_->setAccessibleDescription(tr("The key the song is written in."));  // MG-608
     key_->setAccessibleName(tr("Key"));
     key_->addItem(tr("From the description"), -1);
     for (int scale = 0; scale < 2; ++scale)

@@ -41,6 +41,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     auto* root = new QVBoxLayout(this);
     list_ = new QTreeWidget(this);
     list_->setObjectName("approvalInboxList");
+    list_->setAccessibleDescription(tr("Choose an item to see what it changes; approve or reject it with the buttons below."));  // MG-608
     list_->setAccessibleName(tr("Items waiting for your decision, by stage and musical scope"));
     list_->setHeaderLabels({tr("Stage"), tr("Item"), tr("Scope"), tr("Role"), tr("Source"), tr("State")});
     list_->setRootIsDecorated(false);
@@ -49,10 +50,12 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     auto* form = new QFormLayout();
     rationale_ = new QLineEdit(this);
     rationale_->setObjectName("approvalInboxRationale");
+    rationale_->setAccessibleDescription(tr("Saved with your approval or rejection; it is never sent anywhere."));  // MG-608
     rationale_->setAccessibleName(tr("Reason for your decision (optional)"));
     form->addRow(tr("Rea&son"), rationale_);
     compareWith_ = new QComboBox(this);
     compareWith_->setObjectName("approvalInboxCompareWith");
+    compareWith_->setAccessibleDescription(tr("Another candidate to compare the selected one with."));  // MG-608
     compareWith_->setAccessibleName(tr("Compare the selected candidate with"));
     form->addRow(tr("Compare &with"), compareWith_);
     root->addLayout(form);
@@ -74,6 +77,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     root->addLayout(buttons);
     compareText_ = new QPlainTextEdit(this);
     compareText_->setObjectName("approvalInboxCompareText");
+    compareText_->setAccessibleDescription(tr("Differences between the selected candidate and the one chosen for comparison."));  // MG-608
     compareText_->setAccessibleName(tr("Comparison of candidates"));
     compareText_->setReadOnly(true);
     compareText_->setTabChangesFocus(true);
