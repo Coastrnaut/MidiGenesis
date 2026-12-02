@@ -47,6 +47,7 @@ private:
     AlertPoster post_;
     QLabel* label_ = nullptr;
     QToolButton* retry_ = nullptr;
+    QString full_;  // the whole status text (the label may show the compact form)
 };
 
 }  // namespace mg::gui

@@ -6637,6 +6637,160 @@
    "reachable_today": false
   },
   {
+   "id": "action:actionStartScreen",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Start screen",
+   "purpose": "Open the start screen again: compose with AI, compose offline or open a recent song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "File > Start screen...",
+   "home": {
+    "type": "contextual",
+    "target": "start/screen"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Start screen..."
+   ],
+   "keys": "Alt+F, R",
+   "help": "Show the start screen again to compose with AI, compose offline or open a recent song.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionComposeWithAi",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compose with AI",
+   "purpose": "Open the AI composer on its guided steps: brief, AI plan, review, generation, approval.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "File > Compose with AI",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Compose with AI",
+    "Start screen > Compose with AI"
+   ],
+   "keys": "Alt+F, P",
+   "help": "Compose a song with AI step by step: describe it, review the AI plan, then approve each change.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionConnectAi",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Connect AI",
+   "purpose": "Connect Claude with an API key or use a model running on this computer.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "File > Connect AI...",
+   "home": {
+    "type": "contextual",
+    "target": "header/connection"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Connect AI...",
+    "Start screen > Compose with AI"
+   ],
+   "keys": "Alt+F, E",
+   "help": "Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/ai_song",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compose with AI steps",
+   "purpose": "The guided AI song steps and their status; Continue offline when AI is not available.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Compose with AI",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "File > Compose with AI"
+   ],
+   "keys": "Ctrl+1",
+   "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "area:aiActionKeys",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI action keys",
+   "purpose": "Window-wide keys for the AI actions on the current selection, section or track.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "AI actions toolbar and editor context menus",
+   "home": {
+    "type": "contextual",
+    "target": "edit/selection actions"
+   },
+   "panels_group": null,
+   "routes": [
+    "Editor context menu > AI actions"
+   ],
+   "keys": "Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E",
+   "help": "Regenerate, vary or revise the selection with AI. You see a preview first and approve every change.",
+   "moved_by": "MG-594",
+   "covers": [
+    "window"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionSettings",
    "kind": "action",
    "shells": [

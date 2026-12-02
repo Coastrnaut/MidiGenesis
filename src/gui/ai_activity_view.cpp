@@ -1,5 +1,6 @@
 // MG-595 AI activity view. See ai_activity_view.h.
 #include "ai_activity_view.h"
+#include "status_bar_fit.h"
 
 #include <QDockWidget>
 #include <functional>
@@ -159,7 +160,9 @@ AiActivityButton::AiActivityButton(AiActivityView* view, QWidget* parent) : QToo
 }
 
 void AiActivityButton::sync() {
-    setText(view_->summaryText());
+    // MG-536 follow-up: "AI" alone while the status bar is crowded (large text); the summary stays in the tooltip.
+    setStatusBarTexts(this, view_->summaryText(), tr("AI"));
+    setToolTip(view_->summaryText() + tr(". Opens the AI activity view."));
     setAccessibleDescription(view_->summaryText() + tr(". Opens the AI activity view."));
 }
 

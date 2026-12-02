@@ -56,6 +56,12 @@ public:
     // Seams for the page: the key check (MG-587) and the local detection runner (tests inject a scripted one).
     void setKeyTester(qt::KeyTester t) { keyTester_ = std::move(t); }
     void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }
+    // Round 4 integration: the window's credential store for the page (null = Windows Credential Manager).
+    void setCredentialStore(std::shared_ptr<qt::CredentialStore> s) { store_ = std::move(s); }
+
+signals:
+    // The AI settings page changed the provider settings (key, local connection, detected model).
+    void providerSettingsChanged();
 
 private:
     void runCheck(int providerKind);
@@ -69,6 +75,7 @@ private:
     int checks_ = 0;
     qt::KeyTester keyTester_;
     qt::LocalDetectService::Runner detectRunner_;
+    std::shared_ptr<qt::CredentialStore> store_;
     QPointer<QWidget> settingsWindow_;
     QPointer<AiSettingsPage> settingsPage_;
 };

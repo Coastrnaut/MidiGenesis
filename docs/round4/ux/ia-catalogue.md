@@ -17,7 +17,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, Compose with AI steps |
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
@@ -33,10 +33,10 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Command palette only | 14 |
 | In Arrange:  | 12 |
 | In Create:  | 20 |
-| In Edit:  | 9 |
-| In Header:  | 55 |
+| In Edit:  | 10 |
+| In Header:  | 56 |
 | In Review:  | 41 |
-| In Start:  | 17 |
+| In Start:  | 18 |
 | Panels > AI roles | 6 |
 | Panels > Create and AI composer | 3 |
 | Retire | 2 |
@@ -46,7 +46,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Settings > Audio and MIDI | 5 |
 | Settings > Keyboard | 2 |
 | Studio > Arrange | 1 |
-| Studio > Create | 2 |
+| Studio > Create | 4 |
 | Studio > Edit | 2 |
 | Studio > Review | 5 |
 
@@ -61,7 +61,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Analyze workspace (`page:analyze`) | Song summary with buttons to Quality and Evaluation. | composer, reviewer | sometimes | review | no | Studio 2.0 Analyze workspace | Studio > Review | - | Ctrl+4 (Review) | MG-600 | Quality figures for the song now live in Review. They are estimates from the notes, not a judgement of taste. |
 | History workspace (`page:history`) | Current revision, undo and redo, revisions of this session. | composer, reviewer | sometimes | review | no | Studio 2.0 History workspace | Studio > Review | - | Ctrl+5 (Review > History) | MG-600 | See and restore what happened: undo steps, versions and branches, in Review > History. |
 
-## Window areas (7)
+## Window areas (8)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -72,6 +72,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Professional level switch (`area:levelToggle`) | Shows or hides the professional panels on every page. | composer, producer | sometimes | navigate | no | Header check box 'Professional' | In Header: level switch | - | Ctrl+Shift+L | MG-602 | Show more tools for detailed work, or fewer for a simple view. The song stays as it is. |
 | Classic timeline and single-track roll (`area:classicCentral`) | Central area of the classic studio. | composer, producer | sometimes | edit | no | Classic window centre | Studio > Edit | - | Ctrl+2 (Edit > Single-track roll) | MG-596 | The single-track roll and timeline of the classic studio, kept as a view on the Edit page. |
 | Task event strip (`area:taskStrip`) | AI task events on the arrangement bar axis. | composer, reviewer | sometimes | review | no | Under the Arrange timeline | In Arrange: below timeline | - | Tab from the timeline | MG-595 | Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details. |
+| AI action keys (`area:aiActionKeys`) | Window-wide keys for the AI actions on the current selection, section or track. | composer, producer | sometimes | edit | no | AI actions toolbar and editor context menus | In Edit: selection actions | - | Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E | MG-594 | Regenerate, vary or revise the selection with AI. You see a preview first and approve every change. |
 
 ## Docks (23)
 
@@ -101,7 +102,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Section inspector (`dock:dockSectionEdit`) | Rename, move, resize and split song sections. | composer, producer | sometimes | arrange | no | Right dock (professional) | In Arrange: right | Arrange and sound | Ctrl+3, then F6 | MG-596 | Change the sections of the song: name, length, order. Each change is one undo step. |
 | Track manager (`dock:dockTrackManager`) | Add, remove, rename and reorder tracks. | composer, producer | sometimes | arrange | no | Left dock (professional) | In Arrange: left | Arrange and sound | Ctrl+3, then F6 | MG-596 | Add, remove, rename and reorder tracks. Removing a track asks first. |
 
-## Dock tabs (40)
+## Dock tabs (41)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -145,6 +146,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Conflicts (`tab:dockRoles/conflicts`) | Overlapping task changes to resolve. | composer, reviewer, developer | sometimes | review | no | Roles > Conflicts | In Review: conflicts | AI roles | Ctrl+0, then AI roles | MG-600 | Tasks whose changes overlap. Choose which one to keep. |
 | Results (`tab:dockRoles/results`) | Result summary of the session. | composer, reviewer, developer | sometimes | review | no | Roles > Results | In Review: results | AI roles | Ctrl+0, then AI roles | MG-600 | A summary of what the session produced. |
 | Stage history (`tab:dockRoles/stages`) | Stages the session went through. | composer, reviewer, developer | sometimes | create | no | Roles > Stage history | Panels > AI roles | AI roles | Ctrl+0, then AI roles | MG-597 | The stages of the session in order, with times. |
+| Compose with AI steps (`tab:dockComposer/ai_song`) | The guided AI song steps and their status; Continue offline when AI is not available. | new_user, composer | every session | create | yes | AI composer > Compose with AI | Studio > Create | Create and AI composer | Ctrl+1 | MG-592 | Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline. |
 
 ## Built panels not hosted today (4)
 
@@ -171,7 +173,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (65)
+## Menu commands (68)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -239,6 +241,9 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Analysis window (`action:actionOpenAnalysisWindow`) | Open an analysis view of this song in its own window. | producer, reviewer | rare | navigate | no | View > Undocked views > Analysis window | Command palette only | - | Alt+V, U, A | MG-598 | Open a second window with the song figures, for another monitor. |
 | Keyboard reference (`action:actionKeyboardReference`) | Searchable list of all keys. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
 | About (`action:actionAbout`) | Version and license. | new_user, composer, producer, reviewer, developer | rare | help | no | Help > About | In Header: menu bar | - | Alt+H, A | MG-604 | Version, license and credits of MidiGenesis. |
+| Start screen (`action:actionStartScreen`) | Open the start screen again: compose with AI, compose offline or open a recent song. | new_user, composer | sometimes | create | no | File > Start screen... | In Start: screen | - | Alt+F, R | MG-586 | Show the start screen again to compose with AI, compose offline or open a recent song. |
+| Compose with AI (`action:actionComposeWithAi`) | Open the AI composer on its guided steps: brief, AI plan, review, generation, approval. | new_user, composer | every session | create | yes | File > Compose with AI | Studio > Create | - | Alt+F, P | MG-592 | Compose a song with AI step by step: describe it, review the AI plan, then approve each change. |
+| Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
 ## Dialogs (61)

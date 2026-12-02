@@ -60,18 +60,27 @@ KNOWN_DYNAMIC = {
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
     ("template_panel.cpp", 'w->setObjectName(qs("promptTemplateParam_" + p.id));'),  # MG-449 template parameter editors
+    ("provider_parameters_panel.cpp", 's->setObjectName(QString("paramsEdit_%1").arg(key));'),  # MG-588 parameter editors
+    ("provider_parameters_panel.cpp", 'value->setObjectName(QString("paramsRow_%1").arg(row.key));'),  # MG-588 value cells
+    ("provider_parameters_panel.cpp", 'source->setObjectName(QString("paramsSource_%1").arg(row.key));'),  # MG-588 source cells
     ("review_hub.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"),  # MG-600 families
     ("settings_window.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"),  # MG-601 families
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
-DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp", "promptTemplateParam_*": "template_panel.cpp",
-                    # MG-600 Review hub: one name per section, view and action of the Qt-free review table
-                    "reviewPage_*": "review_hub.cpp", "reviewActions_*": "review_hub.cpp", "reviewAction_*": "review_hub.cpp",
-                    "reviewViews_*": "review_hub.cpp", "reviewView_*": "review_hub.cpp", "reviewPlaceholder_*": "review_hub.cpp",
-                    "reviewShowHere_*": "review_hub.cpp",
-                    # MG-601 Settings window: one name per section, entry and bound command of the Qt-free settings table
-                    "settingsSection_*": "settings_window.cpp", "settingsEntry_*": "settings_window.cpp",
-                    "settingsControl_*": "settings_window.cpp"}
+DYNAMIC_FAMILIES = {
+    "generatorParam_*": "generator_browser.cpp",
+    "promptTemplateParam_*": "template_panel.cpp",
+    "paramsEdit_*": "provider_parameters_panel.cpp",  # MG-588: one editor per derived parameter key
+    "paramsRow_*": "provider_parameters_panel.cpp",
+    "paramsSource_*": "provider_parameters_panel.cpp",
+    # MG-600 Review hub: one name per section, view and action of the Qt-free review table
+    "reviewPage_*": "review_hub.cpp", "reviewActions_*": "review_hub.cpp", "reviewAction_*": "review_hub.cpp",
+    "reviewViews_*": "review_hub.cpp", "reviewView_*": "review_hub.cpp", "reviewPlaceholder_*": "review_hub.cpp",
+    "reviewShowHere_*": "review_hub.cpp",
+    # MG-601 Settings window: one name per section, entry and bound command of the Qt-free settings table
+    "settingsSection_*": "settings_window.cpp", "settingsEntry_*": "settings_window.cpp",
+    "settingsControl_*": "settings_window.cpp",
+}
 
 LIT = re.compile(r'^\s*(?:QStringLiteral\()?"([A-Za-z_][A-Za-z0-9_]*)"\)?\s*$')
 SET_LIT = re.compile(r'setObjectName\(\s*(?:QStringLiteral\(\s*)?"([A-Za-z_][A-Za-z0-9_]*)"')

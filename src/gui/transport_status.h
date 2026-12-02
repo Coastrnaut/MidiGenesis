@@ -37,6 +37,8 @@ public:
 private:
     qint64 now() const { return clock_ ? clock_() : mono_.elapsed(); }
     void announce();
+    void showStatus(const QString& full);
+    QString full_;  // the whole status (the label may show the compact form)
     qt::TransportService* transport_;
     StudioDocument* doc_;
     TrackFn activeTrack_;
