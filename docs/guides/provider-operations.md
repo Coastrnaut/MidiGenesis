@@ -259,6 +259,16 @@ under its own license; MidiGenesis neither ships nor downloads models.
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.
 
+**Automatic detection (MG-589).** After you accept AI on the start screen, or whenever you open the AI settings,
+MidiGenesis looks for a running LM Studio on this computer only: `127.0.0.1` on port 1234 and on the port of your
+configured local endpoint, never another address and never at a plain launch before you accepted AI. It asks LM
+Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`) with a 1.5-second timeout, ignores
+embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
+context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
+limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
+offer; then the values above become your local provider settings and stay editable. If the server needs a token,
+lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
 a remote HTTPS host on the allowlist in approved-remote mode, with consent for that destination and

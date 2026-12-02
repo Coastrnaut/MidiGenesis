@@ -6667,6 +6667,31 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-566 | S924 (reused: S435, S438) |
 | MG-567 | S925 (reused: S081) |
 
+### Round 4 local model detection sources (MG-589)
+
+**S1040** LM Studio (Element Labs) (2026). *List Models (LM Studio REST API v1)*. LM Studio developer documentation. No DOI; <https://lmstudio.ai/docs/developer/rest/list>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-589 research); response fields and example read)
+
+- Claim (List Models: response fields; loaded_instances; example response): GET /api/v1/models returns models[] with type (llm, embedding or decision), key, display_name, max_context_length, capabilities.trained_for_tool_use and loaded_instances[]; each loaded instance has an id and config.context_length, the context length the instance was loaded with, separate from the model maximum; an unloaded model has an empty loaded_instances list. The v1 API ships with LM Studio 0.4.0 and is the recommended one.
+- Method: Official API documentation.
+- Limitations / opposing findings: Describes the response shape only; nothing about what an older LM Studio build returns (it answers 404), and no guarantee the field set stays stable across releases.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Reading the loaded instance's context length gives the window the server really uses, so a detected model needs no manual context entry and is never offered with an overstated window.
+- Alternatives: max_context_length (overstates the loaded window); the OpenAI-compatible /v1/models list (no loaded state, no context); asking the person (status quo, MG-178).
+- Test: test_local_detect ownerQwenV1, embeddingsNeverOffered, noChatModelLoaded
+- Decision: MG-589: the detector asks /api/v1/models first, offers the first llm with a loaded instance, takes its config.context_length and excludes embedding and decision models.
+- Informs: MG-589
+
+**S1041** LM Studio (Element Labs) (2026). *REST API v0 (LM Studio)*. LM Studio developer documentation. No DOI; <https://lmstudio.ai/docs/developer/rest/endpoints>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-589 research); models endpoint example read)
+
+- Claim (REST API v0: GET /api/v0/models example response): The beta REST API lists loaded and downloaded models at GET /api/v0/models with id, object, type (examples: llm, vlm, embeddings), publisher, arch, compatibility_type, quantization, state (example: not-loaded) and max_context_length.
+- Method: Official API documentation.
+- Limitations / opposing findings: The page does not list every type or state value and does not show loaded_context_length; the owner's LM Studio reports loaded_context_length (66048 for qwen/qwen3.8-27b), which is therefore an observed, undocumented field.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Older LM Studio builds without the v1 API still expose loaded state and, on current builds, the loaded context, so a v0 fallback keeps detection working there.
+- Alternatives: v1 only (older builds show nothing); OpenAI-compatible list only (no loaded state).
+- Test: test_local_detect ownerQwenV0Fallback, malformedAnswers
+- Decision: MG-589: after a 404 or an unexpected shape from v1 the detector reads /api/v0/models, treats state loaded as loaded and uses loaded_context_length when present (unknown otherwise).
+- Informs: MG-589
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |
