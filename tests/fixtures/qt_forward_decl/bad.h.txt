@@ -1,0 +1,39 @@
+// Negative fixture for scripts/qt_forward_decl_check.py --self-test (not compiled).
+// Every line marked with the EXPECT tag must be reported; nothing else may be.
+#pragma once
+#include <QWidget>
+
+class QPushButton* globalButton = nullptr;  // allowed: global scope
+
+namespace mg::gui {
+
+class Panel : public QWidget {
+    class QLabel* status_ = nullptr;  // EXPECT
+    struct QPoint* where_ = nullptr;  // EXPECT
+    QPushButton* fine_ = nullptr;
+    void attach(class QTimer& timer);  // EXPECT
+    // class QLabel* in a comment is ignored
+    const char* text_ = "class QLabel* in a string is ignored";
+};
+
+namespace {
+void helper() {
+    class QAction *a = nullptr;  // EXPECT
+    (void)a;
+}
+}  // namespace
+
+}  // namespace mg::gui
+
+class GlobalOnly {
+    class QMenu* menu_ = nullptr;  // allowed: global-scope class
+};
+
+namespace mg {
+inline namespace v1 {
+struct Holder {
+    class QTabWidget*  // EXPECT (inline namespace, declarator on the next line)
+        tabs_ = nullptr;
+};
+}  // namespace v1
+}  // namespace mg
