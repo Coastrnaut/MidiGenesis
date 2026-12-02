@@ -393,6 +393,51 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("STALE", r.stdout)
 
+    # MG-610 Round 4 area ----------------------------------------------------------------------------------------
+    def extend_round4(self, amendment=True):
+        model = self.f("MG-005")
+        last = 611 if amendment else 610
+        for i in range(582, last + 1):
+            fid = f"MG-{i:03d}"
+            rv = ({"state": "pending", "scope": REAL_GATES[fid], "evidence": [], "note": "owner action"}
+                  if fid in REAL_GATES else {"state": "not_applicable"})
+            self.d["features"].append({"id": fid, "name": f"Feature {i}", "state": "pass",
+                                       "source_revision": model["source_revision"], "blocker": None, "notes": [],
+                                       "real_validation": rv, "checks": [dict(model["checks"][0])]})
+        self.d["round4"] = {"baseline_count": 581, "new_count": 29, "plan": "autocreator.md"}
+
+    def test_round4_area_absent_without_declaration(self):
+        rep = self.report()
+        self.assertNotIn("round4", [a["key"] for a in rep["areas"]])
+        self.assertEqual(rep["errors"], [])
+
+    def test_round4_area_present_with_owner_subgates(self):
+        self.extend_round4()
+        rep = self.report()
+        area = next(a for a in rep["areas"] if a["key"] == "round4")
+        self.assertEqual(area["features"], 30)  # MG-582..MG-611 with the owner amendment
+        self.assertEqual(area["status"], "go")
+        self.assertEqual({x["id"] for x in area["owner_pending"]}, {"MG-607", "MG-608", "MG-609"})
+        self.assertIn("MG-582..MG-611", area["title"])
+        self.assertEqual(rep["release"]["decision"], "HOLD")
+
+    def test_round4_pending_member_makes_area_pending(self):
+        self.extend_round4()
+        for fid in ("MG-607", "MG-609", "MG-610"):
+            self.f(fid).update(state="pending", checks=[], source_revision=None)
+        r, out = self.verify()
+        self.assertEqual(r.returncode, 0, out)
+        line = self.area_line(out, "round4")
+        self.assertIn(": pending", line)
+        self.assertIn("MG-607, MG-609, MG-610", line)
+        self.assertIn("release readiness: pending; release: HOLD (OD-4)", out)
+
+    def test_round4_area_without_amendment_ends_at_610(self):
+        self.extend_round4(amendment=False)
+        area = next(a for a in self.report()["areas"] if a["key"] == "round4")
+        self.assertEqual(area["features"], 29)
+        self.assertIn("MG-582..MG-610", area["title"])
+
     # cross-cutting ----------------------------------------------------------------------------------------------
     def test_report_makes_no_quality_claim(self):
         rep = self.report()

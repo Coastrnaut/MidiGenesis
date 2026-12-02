@@ -15,6 +15,12 @@ Checks docs/round3/handoff.md and the newest checkpoint against the live ledger:
   H8 the newest .autonomy/checkpoints/*.md has a "Next action" line, and a checkpoint links the handoff with the first
      resume command (later lead checkpoints in the usual format stay valid)
   H9 no user-profile path and no e-mail address in the handoff or the checkpoint
+MG-610, when the ledger declares Round 4, docs/round4/handoff.md is checked the same way for the Round 4 records:
+  H10 sections (plus "## What changed in Round 4" and "## Real-run results" citing the spend ledger), status, resume
+      block, one-shot prompt, limitation evidence paths, backlog, and every not-passed Round 4 record under "## Open work"
+  H11 "## Owner actions" names every pending or blocked Round 4 real-validation sub-gate and every owner check key of
+      final_reconcile.ROUND4_OWNER_CHECKS in a table row
+  H12 the Round 3 handoff links the Round 4 handoff, and a checkpoint links it with the first resume command
 IDs listed as open that have passed since are reported as 'info' lines, never as errors (the lead keeps recording).
 Exit 0 OK, 1 violations ('ERROR H<n> ...' lines), 2 missing input. Never touches the network; never edits the ledger.
 """
@@ -32,8 +38,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from ledger import REAL_GATES  # noqa: E402
 from quality_gate import ATTRIBUTION  # noqa: E402
+from final_reconcile import ROUND4_OWNER_CHECKS  # noqa: E402
 
 HANDOFF = "docs/round3/handoff.md"
+HANDOFF4 = "docs/round4/handoff.md"
+SPEND = ".autonomy/evidence/real-runs-20261201/spend.md"
+SECTIONS4 = ("## What changed in Round 4", "## Real-run results")
 CHECKPOINTS = ".autonomy/checkpoints"
 LEDGER = ".autonomy/ledger.json"
 HOLDS = ("MG-010", "MG-135")
@@ -184,7 +194,88 @@ def check(root: Path, ledger: Path | None = None) -> tuple[list[str], list[str]]
                 errs.append(f"ERROR H9 {name}:{i} e-mail address")
             if PROFILE.search(ln):
                 errs.append(f"ERROR H9 {name}:{i} user-profile path")
+    if isinstance(data.get("round4"), dict):
+        check_round4(root, data, text, cps, errs, info)
     return errs, info
+
+
+def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: list[str], info: list[str]) -> None:
+    """MG-610: the Round 4 handoff (docs/round4/handoff.md) against the Round 4 ledger records (MG-582..last)."""
+    rp = root / HANDOFF4
+    if not rp.is_file():
+        errs.append(f"ERROR H10 {HANDOFF4} missing while the ledger declares Round 4")
+        return
+    r4 = data["round4"]
+    first = (r4.get("baseline_count") or 581) + 1
+    feats = [f for f in data["features"] if re.fullmatch(r"MG-\d{3,}", str(f.get("id")))
+             and int(str(f["id"])[3:]) >= first]
+    text = rp.read_text(encoding="utf-8")
+    secs = {h: section(text, h) for h in SECTIONS + SECTIONS4}
+    for h, body in secs.items():
+        if body is None:
+            errs.append(f"ERROR H10 {HANDOFF4}: missing section '{h}'")
+    st = secs["## Status"] or ""
+    if not re.search(r"research preview", st, re.I) or "HOLD" not in st or not re.search(r"\b[0-9a-f]{8,40}\b", st):
+        errs.append("ERROR H10 Round 4 status must state the research preview, the release HOLD and a source revision")
+    resume = "\n".join(FENCE.findall(secs["## Resume"] or ""))
+    for c in RESUME_COMMANDS:
+        if c not in resume:
+            errs.append(f"ERROR H10 Round 4 resume block lacks '{c}'")
+    prompt = "\n".join(FENCE.findall(secs["## One-shot prompt for the next session"] or ""))
+    for n in PROMPT_NAMES + (HANDOFF4,):
+        if n not in prompt:
+            errs.append(f"ERROR H10 Round 4 one-shot prompt does not name {n}")
+    if any(rx.search(prompt) for rx in ATTRIBUTION):
+        errs.append("ERROR H10 Round 4 one-shot prompt carries attribution text")
+    open_body = secs["## Open work"] or ""
+    open_ids = set(ID_RE.findall(open_body))
+    by_id = {str(f.get("id")): f for f in feats}
+    for f in feats:
+        if f.get("state") != "pass" and str(f.get("id")) not in open_ids:
+            errs.append(f"ERROR H10 {f.get('id')} ({f.get('state')}) is not listed under Round 4 '## Open work'")
+    for fid in sorted(open_ids):
+        if by_id.get(fid, {}).get("state") == "pass":
+            info.append(f"info: {fid} is listed as Round 4 open work but has passed since the handoff was written")
+    own = secs["## Owner actions"] or ""
+    own_ids = set(ID_RE.findall(own))
+    for f in feats:
+        fid, rv = str(f.get("id")), f.get("real_validation") or {}
+        if fid in REAL_GATES and rv.get("state") in ("pending", "blocked") and fid not in own_ids:
+            errs.append(f"ERROR H11 {fid} real-validation sub-gate ({rv.get('state')}) is not listed under Round 4 "
+                        "'## Owner actions'")
+    for key, *_ in ROUND4_OWNER_CHECKS:
+        if not re.search(rf"\|\s*{re.escape(key)}\s*\|", own):
+            errs.append(f"ERROR H11 owner check {key} is not listed under Round 4 '## Owner actions'")
+    runs = secs["## Real-run results"] or ""
+    cited = re.findall(r"`([^`]+)`", runs)
+    if SPEND not in cited:
+        errs.append(f"ERROR H10 Round 4 real-run results do not cite {SPEND}")
+    for p in cited:
+        if "/" in p and not (root / p).exists():
+            errs.append(f"ERROR H10 Round 4 real-run results cite a missing path {p}")
+    rows = table_rows(secs["## Known limitations"] or "")
+    if not rows:
+        errs.append("ERROR H10 Round 4 known limitations table is empty")
+    for r in rows:
+        paths = re.findall(r"`([^`]+)`", r[-1] if r else "")
+        if not paths:
+            errs.append(f"ERROR H10 Round 4 limitation '{r[0] if r else ''}' cites no evidence path")
+        for p in paths:
+            if not (root / p).exists():
+                errs.append(f"ERROR H10 Round 4 limitation '{r[0]}' cites a missing path {p}")
+    items = re.findall(r"^\d+\.\s+(.+)$", secs["## Future backlog"] or "", re.M)
+    if len(items) < 5:
+        errs.append(f"ERROR H10 Round 4 future backlog has {len(items)} numbered items (at least 5)")
+    if "round4/handoff.md" not in r3_text:
+        errs.append(f"ERROR H12 {HANDOFF} does not link the Round 4 handoff ({HANDOFF4})")
+    cdir = root / CHECKPOINTS
+    if not [n for n in cps if HANDOFF4 in (t := (cdir / n).read_text(encoding="utf-8")) and RESUME_COMMANDS[0] in t]:
+        errs.append(f"ERROR H12 no checkpoint links {HANDOFF4} with the resume command")
+    for i, ln in enumerate(text.splitlines(), 1):
+        if EMAIL.search(ln):
+            errs.append(f"ERROR H9 {HANDOFF4}:{i} e-mail address")
+        if PROFILE.search(ln):
+            errs.append(f"ERROR H9 {HANDOFF4}:{i} user-profile path")
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -196,8 +287,17 @@ def self_test() -> int:
         (root / ".autonomy").mkdir()
         shutil.copyfile(ROOT / LEDGER, root / LEDGER)
         shutil.copytree(ROOT / CHECKPOINTS, root / CHECKPOINTS)
-        for p in re.findall(r"`([^`]+)`", section((ROOT / HANDOFF).read_text(encoding="utf-8"),
-                                                  "## Known limitations") or ""):
+        cited = re.findall(r"`([^`]+)`", section((ROOT / HANDOFF).read_text(encoding="utf-8"),
+                                                 "## Known limitations") or "")
+        if (ROOT / HANDOFF4).is_file():
+            (root / "docs" / "round4").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / HANDOFF4, root / HANDOFF4)
+            t4 = (ROOT / HANDOFF4).read_text(encoding="utf-8")
+            cited += re.findall(r"`([^`]+)`", (section(t4, "## Known limitations") or "")
+                                + (section(t4, "## Real-run results") or ""))
+        for p in cited:
+            if "/" not in p and not (ROOT / p).exists():
+                continue
             src, dst = ROOT / p, root / p
             if src.is_file():
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -244,6 +344,19 @@ def self_test() -> int:
         new_body = "\n".join(ln for ln in body.splitlines() if "MG-351" not in ln)
         p.write_text(s.replace(body, new_body, 1), encoding="utf-8")
 
+    def drop_lines(root, rel, heading, needle):
+        p = root / rel
+        s = p.read_text(encoding="utf-8")
+        body = section(s, heading)
+        new_body = "\n".join(ln for ln in body.splitlines() if needle not in ln)
+        if new_body == body:
+            raise AssertionError(f"self-test mutation did not apply: {needle!r} in {heading}")
+        p.write_text(s.replace(body, new_body, 1), encoding="utf-8")
+
+    def round4_open_id(root):
+        d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
+        return next(f["id"] for f in d["features"] if int(f["id"][3:]) > 581 and f["state"] != "pass")
+
     def newer_checkpoint(root):
         (root / CHECKPOINTS / "2099-01-01-01.md").write_text("# Checkpoint\n\nNothing.\n", encoding="utf-8")
 
@@ -275,6 +388,26 @@ def self_test() -> int:
         ("profile path", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),
         ("section missing", "H0", lambda r: edit(r, HANDOFF, "## Owner actions", "## Owner things")),
     ]
+    if (ROOT / HANDOFF4).is_file():
+        cases += [
+            ("round 4 open item dropped", "H10", lambda r: drop_lines(r, HANDOFF4, "## Open work", round4_open_id(r))),
+            ("round 4 ledger gains a pending feature", "H10", lambda r: ledger(r, lambda feats: next(
+                x for x in feats if x["id"] == "MG-583").update(state="pending"))),
+            ("round 4 what-changed section missing", "H10",
+             lambda r: edit(r, HANDOFF4, "## What changed in Round 4", "## Changes")),
+            ("round 4 spend ledger not cited", "H10", lambda r: edit(r, HANDOFF4, f"`{SPEND}`", "the spend ledger")),
+            ("round 4 owner sub-gate dropped", "H11", lambda r: drop_lines(r, HANDOFF4, "## Owner actions", "MG-609")),
+            ("round 4 owner check key dropped", "H11",
+             lambda r: drop_lines(r, HANDOFF4, "## Owner actions", "ABLETON-IMPORT")),
+            ("round 3 handoff does not link round 4", "H12",
+             lambda r: (r / HANDOFF).write_text((r / HANDOFF).read_text(encoding="utf-8")
+                                                .replace("round4/handoff.md", "round4/other.md"), encoding="utf-8")),
+            ("no checkpoint links the round 4 handoff", "H12",
+             lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF4, "docs/round4/other.md"),
+                                     encoding="utf-8") for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
+            ("round 4 profile path", "H9",
+             lambda r: edit(r, HANDOFF4, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),
+        ]
     missed, ran = [], 0
     with tempfile.TemporaryDirectory(prefix="mg_handoff_") as t:
         errs, _ = check(fixture(Path(t)))

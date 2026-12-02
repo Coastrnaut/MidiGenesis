@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "b804a949ad4c0bae1ec6f1a70538dbf6c2ef3d38",
+  "revision": "ae7e1761152a3d2a012225dbd2736e69dd40bb6f",
   "result": "incomplete",
   "plan_count": 611,
   "ledger_count": 611,
@@ -9,7 +9,7 @@
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 27
+    "round4": 28
   },
   "states": {
     "blocked": 2,
@@ -45,7 +45,7 @@
       "id": "MG-610",
       "name": "Round 4 integration and reconciliation",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     }
   ],
   "evidence": {
@@ -469,17 +469,18 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
   },
   "history": {
-    "revision": "b804a949ad4c0bae1ec6f1a70538dbf6c2ef3d38",
-    "commits": 967,
+    "revision": "ae7e1761152a3d2a012225dbd2736e69dd40bb6f",
+    "commits": 974,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.",
+    "Lead: regenerate the evidence index (`python -I scripts/feature_evidence.py`); docs/guides/feature-evidence.md differs from the ledger.",
+    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
     "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-609 (Native screenshot re-capture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
@@ -506,6 +507,16 @@
     "Owner: MG-607 real-validation sub-gate 'approved real Claude and local Qwen connect run within the owner spend cap' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/guides/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).",
     "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
     "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."
@@ -563,7 +574,7 @@
     "path": "docs/guides/feature-evidence.md",
     "ids_listed": 611,
     "missing": [],
-    "fresh": true
+    "fresh": false
   },
   "owner_review": {
     "path": "docs/round2-owner-review.md",
@@ -582,9 +593,154 @@
       "journeys": "go",
       "docs": "go",
       "ci": "no-go",
-      "licensing": "hold"
+      "licensing": "hold",
+      "round4": "pending"
     },
-    "owner_pending": 11,
+    "owner_pending": 14,
     "errors": 0
+  },
+  "round4": {
+    "ids": "MG-582..MG-611",
+    "count": 30,
+    "states": {
+      "pass": 27,
+      "pending": 3
+    },
+    "passed": 27,
+    "open": [
+      {
+        "id": "MG-607",
+        "name": "Real provider connect check",
+        "state": "pending"
+      },
+      {
+        "id": "MG-609",
+        "name": "Native screenshot re-capture",
+        "state": "pending"
+      },
+      {
+        "id": "MG-610",
+        "name": "Round 4 integration and reconciliation",
+        "state": "pending"
+      }
+    ],
+    "result": "incomplete",
+    "real_subgates": [
+      {
+        "id": "MG-607",
+        "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
+        "state": "pending",
+        "note": ""
+      },
+      {
+        "id": "MG-608",
+        "scope": "owner Narrator checks",
+        "state": "pending",
+        "note": ""
+      },
+      {
+        "id": "MG-609",
+        "scope": "owner visual review of native screenshots",
+        "state": "pending",
+        "note": ""
+      }
+    ],
+    "owner_pending": 3,
+    "owner_checks": [
+      {
+        "key": "NR-R4",
+        "title": "Narrator over the Round 4 surfaces",
+        "ids": [
+          "MG-608"
+        ],
+        "source": "docs/round4/accessibility-gate.md",
+        "state": "owner-pending"
+      },
+      {
+        "key": "HC-R4",
+        "title": "High-contrast walk-through of the Round 4 surfaces",
+        "ids": [
+          "MG-608"
+        ],
+        "source": "docs/round4/accessibility-gate.md",
+        "state": "owner-pending"
+      },
+      {
+        "key": "AX-R4",
+        "title": "Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)",
+        "ids": [
+          "MG-608"
+        ],
+        "source": "docs/round4/accessibility-gate.md",
+        "state": "owner-pending"
+      },
+      {
+        "key": "SCREENSHOT-REVIEW",
+        "title": "Owner visual review of the native screenshots",
+        "ids": [
+          "MG-609"
+        ],
+        "source": "docs/round4/handoff.md",
+        "state": "owner-pending"
+      },
+      {
+        "key": "LISTENING",
+        "title": "Owner listening with approved instruments and speakers",
+        "ids": [
+          "MG-092",
+          "MG-127",
+          "MG-294"
+        ],
+        "source": "docs/guides/owner-validation.md",
+        "state": "owner-pending"
+      },
+      {
+        "key": "MIDI-DEVICE",
+        "title": "Actual MIDI input and output device (loopMIDI, then a physical device)",
+        "ids": [
+          "MG-521",
+          "MG-523"
+        ],
+        "source": "scripts/owner/midi-device-check.ps1",
+        "state": "owner-pending"
+      },
+      {
+        "key": "GPU-CONSOLE",
+        "title": "GPU check at the physical console on a quiet host",
+        "ids": [
+          "MG-429"
+        ],
+        "source": "scripts/owner/gpu-console-check.ps1",
+        "state": "owner-pending"
+      },
+      {
+        "key": "CLEAN-VM",
+        "title": "Clean Windows VM install and launch",
+        "ids": [
+          "MG-123",
+          "MG-299",
+          "MG-579"
+        ],
+        "source": "scripts/owner/hyperv-clean-vm.ps1",
+        "state": "owner-pending"
+      },
+      {
+        "key": "POWER-CUT",
+        "title": "Power-cut recovery (virtual power cut; physical optional)",
+        "ids": [
+          "MG-351"
+        ],
+        "source": "scripts/owner/hyperv-clean-vm.ps1",
+        "state": "owner-pending"
+      },
+      {
+        "key": "ABLETON-IMPORT",
+        "title": "Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)",
+        "ids": [],
+        "source": "docs/production/daw-import-checklist.md",
+        "state": "owner-pending"
+      }
+    ],
+    "release_hold": "Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads."
   }
 }

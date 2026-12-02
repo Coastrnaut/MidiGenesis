@@ -8,6 +8,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -351,6 +352,9 @@ class ReportsTest(unittest.TestCase):
             for d in (self.pre, self.post):
                 p.write_text(json.dumps(d), encoding="utf-8")
                 errs, info = handoff_check.check(ROOT, ledger=p)
+                # MG-610: the Round 4 handoff rules (H10..H12) check docs/round4/handoff.md against the live Round 4
+                # states; this synthetic post-extend ledger (all 29 pending) is only about the Round 3 scope
+                errs = [e for e in errs if not re.match(r"ERROR H1[0-2] ", e)]
                 self.assertEqual(errs, [], "\n".join(errs))
             self.assertTrue(any("MG-582..MG-610" in i for i in info), info)
 
@@ -367,8 +371,11 @@ class ReportsTest(unittest.TestCase):
                     g = release_readiness.summary(ROOT)
                     self.assertEqual(g["errors"], [], g["errors"][:5])
                     results.append(g)
-                self.assertEqual(results[0]["areas"], results[1]["areas"], "Round 4 records do not change the areas")
-                self.assertEqual(results[0]["verdict"], results[1]["verdict"])
+                # MG-610: the Round 4 records add one area (round4, pending while they are) and change no other area
+                post_areas = dict(results[1]["areas"])
+                self.assertEqual(post_areas.pop("round4", None), "pending")
+                self.assertNotIn("round4", results[0]["areas"])
+                self.assertEqual(results[0]["areas"], post_areas, "Round 4 records do not change the other areas")
         finally:
             release_readiness.LEDGER = saved
 

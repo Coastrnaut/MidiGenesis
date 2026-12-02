@@ -104,7 +104,21 @@ states ("N of M tasks finished"), never an invented percentage. The AI activity 
 the AI is doing now and what it cost. **Cancel step** stops a running step; an uncertain request is never resent
 automatically.
 
-Tested by `test_ai_song_flow`, `test_ai_activity_view` and `core.ai_activity`.
+**Musical tools (MG-611).** When the connected model supports tools (Claude, or an LM Studio model that reports tool
+use), each AI role works with its own small set of musical tools: it reads the part of the song it works on, drafts
+material with the tools of its job (melody, harmony, rhythm, arrangement and so on), runs the draft check (the same
+validation and lock check the studio applies; the role fixes every issue it reports) and then stages its change. The
+step says so before it starts, with the number of requests it may make: tools mean more requests, about twice the
+cost. Every tool change is only a proposal that waits for your approval in step 8, and locked tracks, chords and notes
+are refused. To switch tools off for one role, open **View > Roles > Role settings**, untick "Offer the role's curated
+musical tools (propose only)" and choose "Save for this song". In the older Composer session panel (the Create
+page, <kbd>Ctrl+1</kbd>, or the Panels tab, group "Create and AI composer"; see the
+[panel reference](../round4/panel-reference.md#composer-session)) the "Let the AI use musical tools" box,
+ticked by default, switches them off for that session.
+Which tools each role gets is listed in [role tool sets](../round4/role-toolsets.md).
+
+Tested by `test_ai_song_flow`, `test_ai_activity_view`, `core.ai_activity`, `test_composer_role_tools` and
+`core.role_tool_use`.
 
 ### Step 8: Approve the changes
 
