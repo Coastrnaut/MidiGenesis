@@ -1173,6 +1173,12 @@ if(Python3_FOUND)
     # repositories; the MG-301 suite above stays unchanged)
     add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
     set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
+    # MG-584: Round 4 information-architecture catalogue covers every inventory menu, action, dock, dialog and Studio 2.0
+    # dock tab; no primary item homed only in the View menu, Panels tab or palette; negative self-test on temp repos.
+    add_test(NAME governance.ia_catalogue COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ia_catalogue_check.py")
+    set_tests_properties(governance.ia_catalogue PROPERTIES PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
+    add_test(NAME governance.ia_catalogue_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ia_catalogue_check.py")
+    set_tests_properties(governance.ia_catalogue_negative PROPERTIES PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
     # MG-571: release readiness gate (negative suite on synthetic temp repositories; live verify: one status per area,
     # owner-pending listed, release always HOLD; only integrity errors fail)
     add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
