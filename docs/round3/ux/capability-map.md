@@ -1234,6 +1234,21 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiLocalUseDetected` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, after a detection | 1 | MG-591/MG-589: "Use local model <name>"; nothing is sent |
 | `aiLocalSave` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: saves address, model and context length |
 | `aiLocalRemove` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: removes the local connection and its token |
+| `actionSwitchStudioPanels` | action | View > Studio or Panels tab (Studio 2.0 shell) | Global | Both | Ctrl+Tab, the Studio and Panels tabs or View menu | 1 | MG-597 view switch; song, selection and transport unchanged |
+| `studioPanelsTabs` | control | Studio 2.0 header, left of the page tabs | Global | Both | Always visible; Tab to the bar, Left/Right switch, Ctrl+Tab | 0 | MG-597 top-level tabs Studio and Panels |
+| `topLevelStack` | control | Studio 2.0 shell centre | Global | Both | Studio and Panels tabs | 0 | MG-597 holds the Studio pages and the Panels tab |
+| `panelsTab` | control | Panels tab | Global | Both | Panels tab or Ctrl+Tab | 1 | MG-597 every catalogued panel by task |
+| `panelsSplitter` | control | Panels tab | Global | Both | Panels tab | 1 | MG-597 list and open panel |
+| `panelsTree` | control | Panels tab, left | Global | Both | Panels tab (focus starts here) | 1 | MG-597 eight groups from the IA catalogue, purpose as description |
+| `panelsTitle` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 catalogue name |
+| `panelsPurpose` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 "What it is for" from the catalogue |
+| `panelsHelp` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 "When you need it" from the catalogue |
+| `panelsShowOnPage` | control | Panels tab, under the help line | Global | Both | Panels tab, then Tab | 2 | MG-597 puts the panel back on its page and goes there |
+| `panelsStack` | control | Panels tab, main area | Global | Both | Panels tab | 1 | MG-597 empty text or the open panel |
+| `panelsEmpty` | control | Panels tab, main area | Global | Both | Panels tab with no panel open | 1 | MG-597 says how moving works; sends nothing |
+| `panelsHost` | control | Panels tab, main area | Global | Both | Panels tab, pick a panel | 2 | MG-597 the moved panel (same widget, same state) |
+| `panelsPlaceholder` | control | A dock whose panel is in the Panels tab | Global | Both | Shown in the dock while its panel is in the Panels tab | 1 | MG-597 says where the panel is |
+| `panelsShowHere` | control | A dock whose panel is in the Panels tab | Global | Both | In the dock's placeholder | 1 | MG-597 brings the panel back into its dock |
 | `createPage` | control | Studio 2.0 shell, Create page (Compose workspace) | Compose | Both | Create tab or Ctrl+1 | 0 | MG-596: Compose with AI card first, the offline compose page beside it |
 | `createAiCard` | control | Create page, left of the offline form | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the AI song flow comes first; showing it contacts nothing |
 | `createAiTitle` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: "Compose with AI (recommended)" |

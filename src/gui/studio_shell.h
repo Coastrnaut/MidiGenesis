@@ -209,6 +209,11 @@ public:
     // its docks and remembers them; coming back shows exactly those again.
     bool showTopTab(mg::shell::TopTab t, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
     void toggleTopTab(mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    // A panel is asked for from its page (MainWindow::showPanel, the View menu mirror, buttons): the Studio tab comes to
+    // the front and a panel held in the Panels tab goes back into its dock first (owner decision 2026-12-02).
+    void panelRequestedFromPage(const QString& dockName);
+    // "Show on its page" / "Show here": back into its dock, the Studio tab and the page that shows it.
+    void showPanelOnPage(const QString& dockName);
 
 signals:
     void workspaceChanged(int workspace);
@@ -223,6 +228,8 @@ private:
     QStackedWidget* topStack_ = nullptr;           // MG-597: Studio pages | Panels tab
     mg::shell::TopTab topTab_ = mg::shell::TopTab::Studio;
     QStringList studioDocks_;                      // MG-597: docks open in the Studio tab when it was left
+    bool syncingTop_ = false;                      // MG-597
+    void applyTopTab(mg::shell::TopTab t);         // MG-597: the view change itself (command handler)
     std::unique_ptr<mg::ai::OnlineOfferPolicy> offer_;  // MG-585/586
     std::unique_ptr<AiConnectionFlow> flow_;            // MG-586 seam
     QPointer<StartScreenDialog> start_;                 // MG-586

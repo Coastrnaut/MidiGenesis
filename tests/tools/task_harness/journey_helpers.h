@@ -138,8 +138,9 @@ inline bool openComposer(Harness& h, const char* stepId) {
     return shown;
 }
 
-// Shows an AI composer tab: a click on the tab when it is in view, otherwise Ctrl+Tab on the tab widget until it
-// is current (each press counted; the tab row scrolls when the dock is narrow).
+// Shows an AI composer tab: a click on the tab when it is in view, otherwise the arrow keys on the tab row until it
+// is current (each press counted; the tab row scrolls when the dock is narrow). MG-597: Ctrl+Tab is the window's
+// Studio/Panels switch (owner decision 2026-12-02), so the tab row is stepped with the arrow key.
 inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString& label) {
     QTabWidget* tabs = composerTabWidget(h);
     h.step(stepId, "click", true);
@@ -150,7 +151,7 @@ inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString
     }
     QTabBar* bar = tabs->tabBar();
     if (tabs->currentIndex() != i && bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
-    for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
+    for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(bar, i > tabs->currentIndex() ? Qt::Key_Right : Qt::Key_Left, Qt::NoModifier);
     if (tabs->currentIndex() == i) {
         h.ok(label);
         return true;
@@ -243,7 +244,7 @@ inline bool compareDockSteps(Harness& h) {
         const int i = tabIndexOf(bar, label);
         if (i >= 0 && tabs->currentIndex() != i) {
             if (bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
-            for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
+            for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(bar, i > tabs->currentIndex() ? Qt::Key_Right : Qt::Key_Left, Qt::NoModifier);
         }
         if (i >= 0 && tabs->currentIndex() == i) {
             h.ok(label);

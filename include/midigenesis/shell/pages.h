@@ -45,7 +45,6 @@ std::string_view topTabId(TopTab t);     // "studio", "panels"
 std::string_view topTabLabel(TopTab t);  // "Studio", "Panels"
 inline constexpr std::string_view kTopTabSwitchKey = "Ctrl+Tab";      // owner decision 2026-12-02 (tab-style switch)
 inline constexpr std::string_view kTopTabActionId = "actionSwitchStudioPanels";
-inline constexpr std::string_view kOpenPanelSettingKey = "shell/panels/open";  // the Panels tab's open panel (view preference)
 
 // ---- panel anchors ----
 // Where a catalogued panel lives in the window: the dock (object name) and, for a dock tab, the tab id (the "mgTab"

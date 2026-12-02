@@ -1,0 +1,5 @@
+build 0
+exit 0
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 1428ms
+
+[exited with code 0]
