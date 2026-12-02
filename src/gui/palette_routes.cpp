@@ -1,5 +1,8 @@
 // Default routes of the catalogue command palette (MG-598). See palette_routes.h.
 #include "palette_routes.h"
+#include "midigenesis/shell/review_hub.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 
 #include <QAction>
 #include <QDockWidget>
@@ -50,6 +53,12 @@ QWidget* findPanelClass(MainWindow& w, const QString& className) {
 // One resolution for both the reason and the opening. Returns an empty reason and fills `open` when it can open.
 QString resolvePanel(MainWindow& w, const mg::shell::IaItem& item, std::function<bool()>* open) {
     const QString local = q(item.localId());
+    // 0. MG-596 x MG-600: an item the Review page's hub serves (approvals, compare, history, ...) opens there.
+    if (StudioShell* sh = w.studioShell(); sh && sh->reviewHub() && mg::shell::review::routeFor(item.id)) {
+        const QString id = q(item.id);
+        if (open) *open = [sh, id] { return sh->openCataloguePanel(id); };
+        return {};
+    }
     // 1. a command the panel covers (View > Panels, View > Roles); handles consolidated docks and dynamic tabs
     for (const auto& c : item.covers) {
         if (std::string_view(c).rfind("action:", 0) != 0) continue;

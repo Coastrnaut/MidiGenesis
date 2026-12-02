@@ -1,0 +1,361 @@
+// MG-600 Review hub in a Studio 2.0 window (offscreen) over a real temporary song workspace.
+// - Default and preference: Approvals first; the chosen section is stored per user and restored; unknown -> Approvals.
+// - Reachability (SC-001/SC-002): every item homed on Review in docs/round4/ux/ia-catalogue.json is walked from a
+//   freshly shown hub with key presses only (Alt+section, then the action letter) and its view, inner tab or command
+//   button is shown after at most 2 steps; 0 pointer events. Commands that open modal dialogs are not pressed here: the
+//   button is checked to be shown and bound to the window's own action; the key path of a command is checked on a bare
+//   hub with a test action.
+// - Inbox: Approve/Reject/Compare say why they are disabled when nothing is selected; no decision is made.
+// - History: showHistory (Ctrl+5 seam) shows History; buttons mirror the window commands' enabled state.
+// - Moves: views are the window's widgets (same objects, no copies); a view taken by another parent shows a placeholder
+//   and "Show here" brings the same object back; docks keep a "Moved to Review" placeholder.
+// - Invariants: revision unchanged across every section switch; no network object; accessible names and descriptions.
+// - Level seam (MG-602): Simple hides non-Simple sections and actions only; an explicit request reveals a section.
+#include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
+#include <QDockWidget>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QListWidget>
+#include <QNetworkAccessManager>
+#include <QSettings>
+#include <QSignalSpy>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <memory>
+
+#include "../core_standalone/session_mode_fixture.h"
+#include "approval_inbox_panel.h"
+#include "compare_dock.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/shell/review_hub.h"
+#include "review_hub.h"
+#include "review_hub_wiring.h"
+#include "role_views_host.h"
+#include "shell_presentation.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace rv = mg::shell::review;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d, const QString& workspace) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = workspace;
+    return o;
+}
+
+QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); }
+
+struct PointerCounter : QObject {
+    int count = 0;
+    bool eventFilter(QObject*, QEvent* e) override {
+        switch (e->type()) {
+            case QEvent::MouseButtonPress:
+            case QEvent::MouseButtonRelease:
+            case QEvent::MouseButtonDblClick:
+                ++count;
+                break;
+            default:
+                break;
+        }
+        return false;
+    }
+};
+
+QStringList reviewItems() {
+    QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const auto doc = QJsonDocument::fromJson(f.readAll());
+    QStringList out;
+    for (const auto& v : doc.object().value("items").toArray()) {
+        const auto o = v.toObject();
+        const QString target = o.value("home").toObject().value("target").toString();
+        if (target.section('/', 0, 0) == QLatin1String("review")) out << o.value("id").toString();
+    }
+    return out;
+}
+
+// The view itself or the panel inside its scroll area (studio docks wrap panels in a scroll area).
+template <class T>
+T* inside(QWidget* w) {
+    if (auto* t = qobject_cast<T*>(w)) return t;
+    return w ? w->findChild<T*>() : nullptr;
+}
+
+// Presses a key on the widget that has focus (or the hub) and lets the event loop run.
+void press(QWidget* hub, int key, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+    QWidget* target = QApplication::focusWidget() ? QApplication::focusWidget() : hub;
+    QTest::keyClick(target, Qt::Key(key), mods);
+    QCoreApplication::processEvents();
+}
+}  // namespace
+
+namespace {
+// MG-596 join: the shell builds the hub on the Review page (buildReviewHub with adoptPages). Shows the window on the
+// Review page at the Professional level (every section and view shown, as before the level rule) and focuses the hub.
+ReviewHub* shellHub(MainWindow& w) {
+    StudioShell* s = w.studioShell();
+    if (!s || !s->reviewHub()) return nullptr;
+    (void)s->setLevel(mg::shell::Level::Professional);
+    w.resize(1600, 1000);
+    w.show();
+    w.activateWindow();
+    (void)QTest::qWaitForWindowActive(&w);
+    (void)s->switchTo(mg::shell::Workspace::Analyze);
+    QCoreApplication::processEvents();
+    s->reviewHub()->sectionList()->setFocus();
+    return s->reviewHub();
+}
+}  // namespace
+
+class TestReviewHub : public QObject {
+    Q_OBJECT
+private slots:
+    void defaultsAndPreference();
+    void reachabilityByKeyboard();
+    void inboxAndHistoryCommands();
+    void movesAndPlaceholders();
+    void commandKeyPathAndLevel();
+};
+
+void TestReviewHub::defaultsAndPreference() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("prefs.ini");
+    auto prefs = [ini] { return std::make_unique<QSettings>(ini, QSettings::IniFormat); };
+    {
+        ReviewHub hub(prefs);
+        QCOMPARE(hub.currentSection(), QStringLiteral("approvals"));
+        QVERIFY(hub.showSection("compare"));
+        QVERIFY(!hub.showSection("nope"));
+    }
+    {
+        ReviewHub hub(prefs);
+        QCOMPARE(hub.currentSection(), QStringLiteral("compare"));
+    }
+    QSettings(ini, QSettings::IniFormat).setValue(qs(rv::kReviewSectionKey), QStringLiteral("garbage"));
+    ReviewHub hub(prefs);
+    QCOMPARE(hub.currentSection(), QStringLiteral("approvals"));
+    // Every section, action and view tab is named in words.
+    QCOMPARE(hub.sectionList()->count(), 7);
+    for (int i = 0; i < hub.sectionList()->count(); ++i) {
+        QVERIFY(!hub.sectionList()->item(i)->text().isEmpty());
+        QVERIFY(!hub.sectionList()->item(i)->data(Qt::AccessibleDescriptionRole).toString().isEmpty());
+    }
+    for (const auto& a : rv::actions()) {
+        auto* b = hub.actionButton(qs(a.id));
+        QVERIFY2(b, a.id.data());
+        QVERIFY(!b->accessibleName().isEmpty());
+        QVERIFY(!b->accessibleDescription().isEmpty());
+        QVERIFY(b->text().startsWith(QStringLiteral("[%1] ").arg(QChar(a.letter))));
+    }
+    for (const auto& s : rv::sections()) {
+        QVERIFY(hub.actionBar(qs(s.id)) && !hub.actionBar(qs(s.id))->accessibleName().isEmpty());
+        QVERIFY(hub.viewTabs(qs(s.id)) && !hub.viewTabs(qs(s.id))->accessibleName().isEmpty());
+    }
+    QVERIFY(hub.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestReviewHub::reachabilityByKeyboard() {
+    QTemporaryDir d, song;
+    MainWindow w(opts(d, song.filePath("song")));
+    QVERIFY(w.document()->workspaceService());
+    // A stored song session (MG-359), so the session views of the AI roles exist (no provider is involved).
+    {
+        orch::SessionService sessions(w.document()->workspaceService()->store());
+        orch::DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto created = sessions.create(cfg, orch::planSongDag({{"whole", 1, 8}}).take(), orch::TaskActor::user());
+        QVERIFY(created.ok());
+    }
+    if (auto* roles = w.findChild<RoleViewsHost*>()) roles->rebuild();
+    // MG-596 join: the hub is the Review page's content (built by the shell); Professional shows every section and view.
+    ReviewHub* hub = shellHub(w);
+    QVERIFY(hub);
+    const QString revision = w.presentation()->revision();
+
+    PointerCounter pointer;
+    qApp->installEventFilter(&pointer);
+    const QStringList items = reviewItems();
+    QCOMPARE(items.size(), 46);
+    int reached = 0, maxSteps = 0;
+    for (const QString& item : items) {
+        auto r = rv::routeFor(item.toStdString());
+        QVERIFY2(r.has_value(), qPrintable(item));
+        // Fresh start: a section other than the target, chosen without counting (as if Review was just opened there).
+        QVERIFY(hub->showSection(r->section == "approvals" ? "history" : "approvals"));
+        const rv::Section* s = rv::findSection(r->section);
+        int steps = 0;
+        press(hub, Qt::Key_0 + s->key, Qt::AltModifier);
+        ++steps;
+        QVERIFY2(hub->currentSection() == qs(s->id), qPrintable(item + " section " + hub->currentSection()));
+        QWidget* bar = hub->actionBar(qs(s->id));
+        QVERIFY2(QApplication::focusWidget() && (QApplication::focusWidget() == bar || bar->isAncestorOf(QApplication::focusWidget())),
+                 qPrintable(item + " focus not in the action bar"));
+        const rv::Action* a = r->action.empty() ? nullptr : rv::findAction(r->action);
+        if (a && a->kind != rv::ActionKind::Command) {
+            press(hub, Qt::Key_A + (a->letter - 'A'));
+            ++steps;
+        } else if (a) {
+            ++steps;  // running the command is the second step; the button is shown and bound (modal dialogs not opened)
+            auto* b = hub->actionButton(qs(a->id));
+            QVERIFY2(b && b->isVisible(), qPrintable(item));
+            QVERIFY2(b->property("mgCommand").toString() == qs(a->target), qPrintable(item));
+            QVERIFY2(w.findChild<QAction*>(qs(a->target)), qPrintable(item + " command missing in window"));
+        }
+        if (!r->view.empty()) {
+            QWidget* v = hub->view(qs(r->view));
+            QVERIFY2(v && v->isVisible(), qPrintable(item + " view not shown"));
+            QCOMPARE(hub->currentView(qs(s->id)), qs(r->view));
+        }
+        if (a && !a->subview.empty()) {
+            if (r->view == "compare") {
+                auto* cmp = inside<CompareDock>(hub->view("compare"));
+                QVERIFY(cmp);
+                QCOMPARE(cmp->tabs()->currentWidget()->property("mgTab").toString(), qs(a->subview));
+            } else {
+                auto* roles = inside<RoleViewsHost>(hub->view("roles"));
+                QVERIFY(roles);
+                QVERIFY2(roles->currentViewId() == qs(a->subview), qPrintable(item + " role view " + roles->currentViewId()));
+            }
+        }
+        QVERIFY(steps <= rv::kMaxReviewSteps);
+        maxSteps = std::max(maxSteps, steps);
+        ++reached;
+    }
+    qApp->removeEventFilter(&pointer);
+    QCOMPARE(reached, 46);
+    QCOMPARE(pointer.count, 0);
+    QVERIFY(maxSteps <= 2);
+    QCOMPARE(w.presentation()->revision(), revision);  // no section switch changed the song
+    QVERIFY(hub->findChildren<QNetworkAccessManager*>().isEmpty());
+    qInfo("reachability: %d/46 Review items within %d steps by keyboard, %d pointer events", reached, maxSteps, pointer.count);
+}
+
+void TestReviewHub::inboxAndHistoryCommands() {
+    QTemporaryDir d, song;
+    MainWindow w(opts(d, song.filePath("song")));
+    ReviewHub* hub = shellHub(w);
+    QVERIFY(hub);
+    QVERIFY(hub->showSection("approvals"));
+    hub->refreshActions();
+    for (const char* id : {"review.approvals.approve", "review.approvals.reject", "review.approvals.compare"}) {
+        auto* b = hub->actionButton(id);
+        QVERIFY(b);
+        QVERIFY2(!b->isEnabled(), id);
+        QVERIFY(!hub->actionReason(id).isEmpty());
+        QVERIFY(!hub->trigger(id));
+    }
+    QVERIFY(hub->actionButton("review.approvals.refresh")->isEnabled());
+    QVERIFY(hub->trigger("review.approvals.refresh"));
+    // History (Ctrl+5 seam) and command mirroring.
+    QVERIFY(hub->showHistory());
+    QCOMPARE(hub->currentSection(), QStringLiteral("history"));
+    for (const auto* a : rv::actionsOf("history")) {
+        if (a->kind != rv::ActionKind::Command) continue;
+        auto* act = w.findChild<QAction*>(qs(a->target));
+        QVERIFY2(act, a->target.data());
+        auto* b = hub->actionButton(qs(a->id));
+        QVERIFY(b->isVisible());
+        QCOMPARE(b->isEnabled(), act->isEnabled());
+        act->setEnabled(!act->isEnabled());
+        QCOMPARE(b->isEnabled(), act->isEnabled());
+        act->setEnabled(!act->isEnabled());
+    }
+}
+
+void TestReviewHub::movesAndPlaceholders() {
+    QTemporaryDir d, song;
+    MainWindow w(opts(d, song.filePath("song")));
+    auto* cmpBefore = w.studioShell()->compareDock();
+    ReviewHub* hub = shellHub(w);  // MG-596 join: built by the shell with adoptPages
+    QVERIFY(hub);
+    // Same objects moved in, docks keep a placeholder.
+    QCOMPARE(inside<CompareDock>(hub->view("compare")), cmpBefore);
+    for (const char* dock : {"dockCompare", "dockQuality", "dockEvaluation", "dockVariations", "dockRoles"}) {
+        auto* dw = w.findChild<QDockWidget*>(dock);
+        QVERIFY2(dw, dock);
+        auto* ph = qobject_cast<QLabel*>(dw->widget());
+        QVERIFY2(ph && ph->text().contains("Review"), dock);
+    }
+    auto* composer = w.findChild<QTabWidget*>("composerTabs");
+    QVERIFY(composer);
+    for (int i = 0; i < composer->count(); ++i)
+        for (const char* t : {"approvals", "workbench", "proposal", "variants"})
+            QVERIFY2(composer->widget(i)->property("mgTab").toString() != QLatin1String(t), t);
+    QVERIFY(hub->view("timeline"));
+    QVERIFY(hub->view("summary") && hub->view("versions"));
+    // Taken elsewhere (as the Panels tab would): placeholder with Show here, then the same object comes back.
+    QWidget elsewhere;
+    QWidget* cmp = hub->view("compare");
+    cmp->setParent(&elsewhere);
+    QCoreApplication::processEvents();
+    QVERIFY(!hub->viewHere("compare"));
+    auto* ph = hub->findChild<QWidget*>("reviewPlaceholder_compare");
+    QVERIFY(ph);
+    QVERIFY(hub->showView("compare"));
+    QVERIFY(hub->viewHere("compare"));
+    QCOMPARE(hub->view("compare"), cmp);
+    // Roles host survives a rebuild (another song).
+    auto* roles = inside<RoleViewsHost>(hub->view("roles"));
+    QVERIFY(roles);
+    roles->rebuild();
+    QVERIFY(hub->viewHere("roles"));
+}
+
+void TestReviewHub::commandKeyPathAndLevel() {
+    ReviewHub hub;
+    QAction backup(QStringLiteral("Back up now"));
+    backup.setObjectName("actionBackupNow");
+    hub.bindCommand("actionBackupNow", &backup);
+    QSignalSpy ran(&backup, &QAction::triggered);
+    hub.show();
+    hub.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&hub));
+    hub.sectionList()->setFocus();
+    press(&hub, Qt::Key_7, Qt::AltModifier);
+    QCOMPARE(hub.currentSection(), QStringLiteral("history"));
+    press(&hub, Qt::Key_B);
+    QCOMPARE(ran.count(), 1);
+    backup.setEnabled(false);
+    press(&hub, Qt::Key_B);
+    QCOMPARE(ran.count(), 1);  // a disabled command never runs
+    QVERIFY(!hub.actionReason("review.history.backupNow").isEmpty());
+    // Unbound command: disabled with a reason.
+    QVERIFY(!hub.actionButton("review.history.restore")->isEnabled());
+    QVERIFY(!hub.trigger("review.history.restore"));
+
+    // Level seam: Simple = approvals and the workbench, compare browser and quality items in this fixture rule.
+    const QSet<QString> simple{"tab:dockComposer/approvals", "tab:dockComposer/workbench", "dock:dockCompare",
+                               "tab:dockCompare/browser", "dock:dockQuality"};
+    hub.setSimpleItems([simple](const QString& item) { return simple.contains(item); });
+    hub.setLevel(shell::Level::Simple);
+    QVERIFY(hub.sectionVisible("approvals") && hub.sectionVisible("proposals") && hub.sectionVisible("compare") && hub.sectionVisible("analysis"));
+    QVERIFY(!hub.sectionVisible("alternatives") && !hub.sectionVisible("findings") && !hub.sectionVisible("history"));
+    QVERIFY(hub.actionVisible("review.compare.browser") && !hub.actionVisible("review.compare.diff"));
+    QVERIFY(hub.actionVisible("review.approvals.approve"));  // inbox verbs follow their view
+    QVERIFY(!hub.actionVisible("review.proposals.proposal"));
+    QVERIFY(hub.showHistory());  // explicit request reveals
+    QVERIFY(hub.sectionVisible("history"));
+    hub.setLevel(shell::Level::Professional);
+    for (const auto& s : rv::sections()) QVERIFY(hub.sectionVisible(qs(s.id)));
+    for (const auto& a : rv::actions()) QVERIFY(hub.actionVisible(qs(a.id)));
+}
+
+QTEST_MAIN(TestReviewHub)
+#include "test_review_hub.moc"

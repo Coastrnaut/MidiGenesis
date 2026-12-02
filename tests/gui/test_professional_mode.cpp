@@ -16,6 +16,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 #include "timeline_view.h"
 #include "velocity_lane.h"
@@ -203,6 +204,15 @@ void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
                 ++opened;
                 continue;
             }
+            // MG-596 x MG-600: a dock whose content the Review hub adopted opens in Review (the dock keeps "Moved to Review").
+            if (!show && shell::reviewHubDock(p.dock)) {
+                w.showPanel(name);
+                settle();
+                QCOMPARE(s->currentPage(), shell::StudioPage::Review);
+                QVERIFY2(s->reviewHub() && s->reviewHub()->viewHere(StudioShell::reviewViewFor(name)), qPrintable(name));
+                ++opened;
+                continue;
+            }
             QVERIFY2(show, qPrintable("no View > Panels command opens " + name));
             ++opened;
         }
@@ -212,7 +222,7 @@ void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
     std::set<std::string> homes;
     for (Workspace ws : shell::kWorkspaces)
         for (auto dname : shell::defaultPanels(ws, Level::Professional)) homes.insert(std::string(dname));
-    for (const auto& p : shell::panelCatalog()) QVERIFY(homes.count(std::string(p.dock)) == 1 || shell::panelsTabOnlyDock(p.dock));
+    for (const auto& p : shell::panelCatalog()) QVERIFY(homes.count(std::string(p.dock)) == 1 || shell::panelsTabOnlyDock(p.dock) || shell::reviewHubDock(p.dock));
 }
 
 void TestProfessionalMode::professionalPartsOfTheEditPage() {
@@ -239,6 +249,7 @@ void TestProfessionalMode::professionalPartsOfTheEditPage() {
 }
 
 void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
+    // MG-596: on the Edit page (the Analyze panels now live in the Review hub, not in a dock layout).
     QTemporaryDir d;
     {
         MainWindow w(opts(d));
@@ -246,18 +257,18 @@ void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         StudioShell* s = w.studioShell();
         QVERIFY(s->setLevel(Level::Professional));
-        QVERIFY(s->switchTo(Workspace::Analyze));
+        QVERIFY(s->switchTo(Workspace::Edit));
         settle();
-        auto* eval = w.findChild<QDockWidget*>("dockEvaluation");
+        auto* eval = w.findChild<QDockWidget*>("dockChords");
         QVERIFY(!eval->isHidden());
         eval->hide();  // the musician closes a default panel
         w.findChild<QAction*>("actionSaveLayout")->trigger();
+        QVERIFY(s->switchTo(Workspace::Arrange));
+        settle();
         QVERIFY(s->switchTo(Workspace::Edit));
         settle();
-        QVERIFY(s->switchTo(Workspace::Analyze));
-        settle();
         QVERIFY(eval->isHidden());                                             // round trip keeps it
-        QVERIFY(!w.findChild<QDockWidget*>("dockQuality")->isHidden());
+        QVERIFY(!w.findChild<QDockWidget*>("dockTracks")->isHidden());
     }
     {
         MainWindow w(opts(d));  // restart with the same per-user settings
@@ -265,15 +276,15 @@ void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         StudioShell* s = w.studioShell();
         QCOMPARE(w.presentation()->model().level(), Level::Professional);  // level restored
-        QCOMPARE(s->workspace(), Workspace::Analyze);
+        QCOMPARE(s->workspace(), Workspace::Edit);
         settle();
-        auto* eval = w.findChild<QDockWidget*>("dockEvaluation");
+        auto* eval = w.findChild<QDockWidget*>("dockChords");
         QVERIFY(eval->isHidden());
         w.findChild<QAction*>("actionResetLayout")->trigger();
         settle();
         QVERIFY(!eval->isHidden());  // default again
         QSettings st(d.filePath("settings.ini"), QSettings::IniFormat);
-        QVERIFY(!st.contains("shell/layout/analyze/professional"));
+        QVERIFY(!st.contains("shell/layout/edit/professional"));
     }
 }
 

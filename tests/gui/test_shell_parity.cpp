@@ -36,6 +36,7 @@
 #include "pianoroll_edit.h"
 #include "provider_studio.h"
 #include "simple_compose_page.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -236,6 +237,12 @@ void TestShellParity::everyClassicCommandAndPanelIsReachable() {
                                 .arg(studio.tabifiedDockWidgets(merged).size())
                                 .arg(merged->visibleRegion().isEmpty());
             }
+        } else if (const QString view = StudioShell::reviewViewFor(name); !view.isEmpty() && studio.studioShell()->reviewHub() &&
+                   studio.studioShell()->reviewHub()->viewHere(view) && studio.studioShell()->reviewHub()->isVisible()) {
+            // MG-596 x MG-600 (intended difference, docs/round3/ux/shell-parity.md): the panel's content lives in the
+            // Review page's hub; showing the panel opens Review at that view.
+            row.reach = Reach::MergedDock;
+            row.route = "Review > " + view.toStdString();
         } else if (auto* same = studio.findChild<QDockWidget*>(name); same && same->isVisible()) {
             row.reach = Reach::SameDock;
             row.route = name.toStdString();

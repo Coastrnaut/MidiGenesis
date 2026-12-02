@@ -29,6 +29,7 @@ namespace mg::gui {
 
 class MainWindow;
 class PanelHelpHeader;
+class ReviewHub;
 
 class PanelsTab : public QWidget {
     Q_OBJECT
@@ -41,6 +42,7 @@ public:
         QString help;     // catalogue help line
         QString dock;     // dock object name
         QString tab;      // tab id inside the dock, empty for the whole dock
+        QString hubView;  // MG-600: the Review hub view that holds this panel's content (empty when a dock holds it)
     };
 
     explicit PanelsTab(MainWindow* window, QWidget* parent = nullptr);
@@ -61,8 +63,14 @@ public:
     // Returns every held panel to its page (Reset layout, closing the window).
     void returnAll();
     QString currentPanel() const { return current_; }  // anchor id of the open panel, empty when none
-    QString heldDock() const;                            // dock whose content is here, empty when none
-    bool holds(const QString& dockName) const { return !dockName.isEmpty() && heldDock() == dockName; }
+    // Key of what is here: the dock name, or "review:<view>" for a Review hub view; empty when none.
+    QString heldDock() const;
+    // True when `dockName` (or "review:<view>") is here; a dock whose content the hub adopted matches its hub view.
+    bool holds(const QString& dockName) const;
+    // MG-600 join: panels whose content the Review hub holds are taken from the hub (it shows "Show here") and given
+    // back to it. Call syncHeld() when the hub may have taken a view back by itself.
+    void setReviewHub(ReviewHub* hub);
+    void syncHeld();
     QString lastMessage() const { return message_; }
 
     QTreeWidget* tree() const { return tree_; }
@@ -100,6 +108,9 @@ private:
     QPointer<QDockWidget> heldFrom_;  // the dock whose content is here
     QPointer<QWidget> held_;          // that content
     QPointer<QWidget> placeholder_;   // what the dock shows meanwhile
+    QString heldHubView_;             // MG-600: the hub view here (heldFrom_ is null then)
+    QPointer<ReviewHub> hub_;
+    void clearHeld();
     bool selecting_ = false;
     void buildUi();
     void addCatalogueAnchors();

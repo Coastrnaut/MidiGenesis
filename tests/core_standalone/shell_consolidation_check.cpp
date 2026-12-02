@@ -41,7 +41,7 @@ int main() {
     std::set<std::string> uni;
     for (Workspace w : kWorkspaces)
         for (auto d : defaultPanels(w, Level::Professional)) uni.insert(std::string(d));
-    for (const auto& p : panelCatalog()) CHECK(uni.count(std::string(p.dock)) == 1 || panelsTabOnlyDock(p.dock));
+    for (const auto& p : panelCatalog()) CHECK(uni.count(std::string(p.dock)) == 1 || panelsTabOnlyDock(p.dock) || reviewHubDock(p.dock));
     for (const auto& u : uni) CHECK(findPanel(u) != nullptr);
     // duplicate pairs
     int hidden = 0, kept = 0;

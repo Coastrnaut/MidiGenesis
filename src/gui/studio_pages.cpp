@@ -6,6 +6,9 @@
 #include <QTabBar>
 #include <QTabWidget>
 
+#include "midigenesis/shell/review_hub.h"
+#include "review_hub.h"
+
 #include "mainwindow.h"
 #include "studio_shell.h"
 
@@ -57,54 +60,42 @@ QStringList StudioPages::addedPanels() const {
     return out;
 }
 
-void StudioPages::setReviewTabs(QTabWidget* tabs) {
-    review_ = tabs;
-    connect(tabs, &QTabWidget::currentChanged, this, [this](int i) {
-        if (syncing_ || i < 0) return;
-        const QString id = review_->widget(i)->property("mgReviewSection").toString();
+void StudioPages::setReviewHub(ReviewHub* hub) {
+    hub_ = hub;
+    if (!hub) return;
+    connect(hub, &ReviewHub::sectionChanged, this, [this](const QString& id) {
+        if (syncing_) return;
+        // A section chosen in the hub is one interaction: its workspace becomes current (view state only).
         const shell::Workspace ws = shell::workspaceForReviewSection(id.toStdString());
-        // A click on a section tab is one interaction: the section's workspace becomes current (view state only).
-        if (shell_->workspace() != ws) (void)shell_->switchTo(ws, shell::CommandSource::Button);
-        else emit reviewSectionChanged(id);
+        if (shell_->currentPage() == shell::StudioPage::Review && shell_->workspace() != ws)
+            (void)shell_->switchTo(ws, shell::CommandSource::Button);
+        emit reviewSectionChanged(id);
     });
 }
 
-int StudioPages::addReviewSection(const QString& id, const QString& label, QWidget* section) {
-    if (!review_ || !section || id.isEmpty() || reviewSectionIds().contains(id)) return -1;
-    section->setProperty("mgReviewSection", id);
-    syncing_ = true;
-    const int i = review_->addTab(section, label);
-    syncing_ = false;
-    return i;
-}
-
 bool StudioPages::showReviewSection(const QString& id) {
-    if (!review_) return false;
-    for (int i = 0; i < review_->count(); ++i) {
-        if (review_->widget(i)->property("mgReviewSection").toString() != id) continue;
-        if (shell_->topTab() != shell::TopTab::Studio) (void)shell_->showTopTab(shell::TopTab::Studio);
-        const shell::Workspace ws = shell::workspaceForReviewSection(id.toStdString());
-        // The workspace first (it selects the overview or History section), then the asked section.
-        if (shell_->workspace() != ws) (void)shell_->switchTo(ws, shell::CommandSource::Script);
-        syncing_ = true;
-        review_->setCurrentIndex(i);
-        syncing_ = false;
-        emit reviewSectionChanged(id);
-        return true;
-    }
-    return false;
+    if (!hub_ || !reviewSectionIds().contains(id)) return false;
+    if (shell_->topTab() != shell::TopTab::Studio) (void)shell_->showTopTab(shell::TopTab::Studio);
+    const shell::Workspace ws = shell::workspaceForReviewSection(id.toStdString());
+    // The workspace first (it selects History or the default section), then the asked section.
+    if (shell_->workspace() != ws) (void)shell_->switchTo(ws, shell::CommandSource::Script);
+    syncing_ = true;
+    const bool ok = hub_->showSection(id);
+    syncing_ = false;
+    if (ok) emit reviewSectionChanged(id);
+    return ok;
 }
 
-QString StudioPages::reviewSection() const {
-    QWidget* w = review_ ? review_->currentWidget() : nullptr;
-    return w ? w->property("mgReviewSection").toString() : QString();
-}
+QString StudioPages::reviewSection() const { return hub_ ? hub_->currentSection() : QString(); }
 
 QStringList StudioPages::reviewSectionIds() const {
     QStringList out;
-    if (review_)
-        for (int i = 0; i < review_->count(); ++i) out << review_->widget(i)->property("mgReviewSection").toString();
+    for (const auto& sec : shell::review::sections()) out << QString::fromUtf8(sec.id.data(), int(sec.id.size()));
     return out;
 }
 
+}  // namespace mg::gui
+
+namespace mg::gui {
+ReviewHub* StudioPages::reviewHub() const { return hub_.data(); }
 }  // namespace mg::gui

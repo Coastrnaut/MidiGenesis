@@ -1,0 +1,129 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/build/windows-msvc
+      Start  646: ux.capability_map_negative
+      Start  650: ux.wireframes_negative
+      Start  648: ux.glossary_negative
+      Start  654: ux.trust_language_negative
+      Start  598: ux.task_analysis_negative
+      Start  620: governance.ia_catalogue_negative
+ 1/47 Test  #620: governance.ia_catalogue_negative ...   Passed    1.14 sec
+      Start  381: test_ai_connection_wiring
+ 2/47 Test  #598: ux.task_analysis_negative ..........   Passed    1.74 sec
+      Start  952: core.shell_notifications
+ 3/47 Test  #952: core.shell_notifications ...........   Passed    0.20 sec
+      Start  950: core.shell_inspector
+ 4/47 Test  #950: core.shell_inspector ...............   Passed    0.11 sec
+      Start  954: core.shell_responsive
+ 5/47 Test  #381: test_ai_connection_wiring ..........   Passed    1.73 sec
+      Start  655: ux.usability_baseline_negative
+ 6/47 Test  #954: core.shell_responsive ..............   Passed    0.31 sec
+      Start  551: ux.inventory_negative
+ 7/47 Test  #551: ux.inventory_negative ..............   Passed    0.21 sec
+      Start  958: core.shell_view_session
+ 8/47 Test  #655: ux.usability_baseline_negative .....   Passed    0.80 sec
+      Start  953: core.shell_palette
+ 9/47 Test  #958: core.shell_view_session ............   Passed    0.36 sec
+      Start  951: core.shell_consolidation
+10/47 Test  #953: core.shell_palette .................   Passed    0.13 sec
+      Start  647: ux.glossary
+11/47 Test  #951: core.shell_consolidation ...........   Passed    0.08 sec
+      Start  956: core.shell_theme
+12/47 Test  #956: core.shell_theme ...................   Passed    0.12 sec
+      Start  955: core.shell_icons
+13/47 Test  #647: ux.glossary ........................   Passed    0.40 sec
+      Start  949: core.shell_header
+14/47 Test  #955: core.shell_icons ...................   Passed    0.18 sec
+      Start  653: ux.trust_language
+15/47 Test  #949: core.shell_header ..................   Passed    0.06 sec
+      Start  960: core.shell_integration
+16/47 Test  #960: core.shell_integration .............   Passed    0.04 sec
+      Start  619: governance.ia_catalogue
+17/47 Test  #653: ux.trust_language ..................   Passed    0.12 sec
+      Start  645: ux.capability_map
+18/47 Test  #654: ux.trust_language_negative .........   Passed    4.55 sec
+      Start  948: core.shell_transport
+19/47 Test  #948: core.shell_transport ...............   Passed    0.06 sec
+      Start 1028: core.shell_review_hub
+20/47 Test #1028: core.shell_review_hub ..............   Passed    0.05 sec
+      Start  649: ux.wireframes
+21/47 Test  #619: governance.ia_catalogue ............   Passed    0.36 sec
+      Start  943: core.shell_presentation
+22/47 Test  #645: ux.capability_map ..................   Passed    0.51 sec
+      Start  959: core.shell_aux_windows
+23/47 Test  #649: ux.wireframes ......................   Passed    0.36 sec
+      Start  947: core.shell_layout
+24/47 Test  #943: core.shell_presentation ............   Passed    0.24 sec
+      Start  597: ux.task_analysis
+25/47 Test  #959: core.shell_aux_windows .............   Passed    0.11 sec
+      Start  946: core.shell_first_run
+26/47 Test  #947: core.shell_layout ..................   Passed    0.11 sec
+      Start  944: core.shell_switcher
+27/47 Test  #946: core.shell_first_run ...............   Passed    0.13 sec
+28/47 Test  #597: ux.task_analysis ...................   Passed    0.17 sec
+      Start  945: core.shell_simple
+      Start 1030: core.shell_levels
+29/47 Test  #944: core.shell_switcher ................   Passed    0.15 sec
+      Start 1029: core.shell_settings
+30/47 Test  #945: core.shell_simple ..................   Passed    0.12 sec
+      Start 1025: core.shell_start_screen
+31/47 Test #1030: core.shell_levels ..................   Passed    0.13 sec
+32/47 Test #1029: core.shell_settings ................   Passed    0.09 sec
+33/47 Test #1025: core.shell_start_screen ............   Passed    0.04 sec
+34/47 Test  #648: ux.glossary_negative ...............   Passed    5.51 sec
+35/47 Test  #650: ux.wireframes_negative .............   Passed    5.52 sec
+36/47 Test  #646: ux.capability_map_negative .........   Passed   29.20 sec
+      Start  553: ux.usability_baseline
+37/47 Test  #553: ux.usability_baseline ..............   Passed   26.69 sec
+      Start 1007: usability.task_success_smoke
+38/47 Test #1007: usability.task_success_smoke .......***Failed  Required regular expression not found. Regex=[task_success smoke: OK
+] 18.21 sec
+journey first_song run 0: completed
+journey edit run 0: completed
+journey arrangement run 0: failed (unexpected dialog QProgressDialog 'Opening song workspace')
+journey compare run 0: completed
+journey restore run 0: completed
+journey resume run 0: completed
+journey new_user run 0: completed
+journey new_user_workspace run 0: completed
+journey professional run 0: completed
+journey guided run 0: completed
+journey collaborative run 0: completed
+journey autonomous run 0: completed
+task_success_harness: FAIL journeys=12 runs=1 stable=yes (scripted automation of the UI; not a usability result)
+
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/tests/usability/task_success_smoke.cmake:9 (message):
+  task_success_harness exited 1
+
+
+
+      Start  552: ux.inventory_drift
+39/47 Test  #552: ux.inventory_drift .................   Passed    3.17 sec
+      Start  380: test_ai_connection_e2e
+40/47 Test  #380: test_ai_connection_e2e .............   Passed    2.16 sec
+      Start  501: test_shell_parity
+41/47 Test  #501: test_shell_parity ..................   Passed    2.29 sec
+      Start  487: test_review_hub
+42/47 Test  #487: test_review_hub ....................   Passed    2.15 sec
+      Start  554: ux.studio2_first_song
+43/47 Test  #554: ux.studio2_first_song ..............   Passed    1.09 sec
+      Start  426: test_keyboard_action_map
+44/47 Test  #426: test_keyboard_action_map ...........   Passed    1.06 sec
+      Start  500: test_settings_window
+45/47 Test  #500: test_settings_window ...............   Passed    0.59 sec
+      Start  448: test_levels
+46/47 Test  #448: test_levels ........................   Passed    0.65 sec
+      Start  502: test_shell_presentation
+47/47 Test  #502: test_shell_presentation ............   Passed    0.41 sec
+
+98% tests passed, 1 tests failed out of 47
+
+Total Test time (real) =  87.94 sec
+
+The following tests FAILED:
+	1007 - usability.task_success_smoke (Failed)
+ctest : Errors while running CTest
+At line:1 char:780
++ ... ts passed"; ctest --preset windows-msvc-release -R "^(core\.shell_|te ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

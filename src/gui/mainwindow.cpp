@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+#include "level_presenter.h"
+#include "settings_window.h"
 #include "command_palette.h"
 #include "panel_help.h"
 #include "text_scale.h"
@@ -613,6 +615,8 @@ void MainWindow::build() {
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
     (void)installAiActivity(this);        // MG-595: AI activity dock and its status-bar button
     buildMenus();
+    (void)installSettingsWindow(this);  // MG-601: one Settings window, Tools > Settings... (Ctrl+,)
+    (void)installLevelPresenter(this);  // MG-602: Simple and Professional levels from the catalogue rule (view only)
     // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
     setThemeChoice(shell::parseThemeChoice(loadThemeSetting().toStdString()), false);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { refreshSystemTheme(); });
@@ -780,6 +784,11 @@ void MainWindow::buildMenus() {
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
     auto* tools = menuBar()->addMenu(tr("&Tools"));
+    // MG-601: the one Settings window (installed after the menus); the other menu entries stay as shortcuts into it.
+    act(tools, tr("Sett&ings..."), "actionSettings", QKeySequence(Qt::CTRL | Qt::Key_Comma), [this] {
+        if (auto* s = settingsWindowFor(this)) (void)s->openSection(s->currentSection().isEmpty() ? QStringLiteral("ai") : s->currentSection());
+    });
+    tools->addSeparator();
     act(tools, tr("&Extensions..."), "actionExtensions", QKeySequence(), [this] {
         auto* d = extensionsDialog();
         d->rescan();
@@ -888,6 +897,7 @@ void MainWindow::buildMenus() {
     act(view, tr("Composer &workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         // MG-568: like View > Panels, bring a folded area back first (else the automatic fit folds the dock away again).
         if (shell_) shell_->panelRequestedFromPage(QStringLiteral("dockComposerWorkbench"));  // MG-597
+        if (shell_ && shell_->showInReviewHub(QStringLiteral("dockComposerWorkbench"))) return;  // MG-596 x MG-600: Review > Proposals
         if (shell_) shell_->unfoldForPanel(QStringLiteral("dockComposerWorkbench"));
         if (panelRedirect_ && panelRedirect_(QStringLiteral("dockComposerWorkbench"))) return;  // MG-399
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
@@ -958,6 +968,7 @@ CommandPalette* MainWindow::commandPalette() {  // MG-598 (MG-401 palette, creat
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
     if (shell_) shell_->panelRequestedFromPage(dockName);  // MG-597: out of the Panels tab, back on its page
+    if (shell_ && shell_->showInReviewHub(dockName)) return;  // MG-596 x MG-600: its content lives in the Review page
     if (shell_) shell_->unfoldForPanel(dockName);  // MG-402: a panel in a folded area brings its area back
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);

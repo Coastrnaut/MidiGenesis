@@ -97,6 +97,7 @@ bool showComposerTab(Harness& h, const char* id, const QString& label) {
         h.error(QStringLiteral("no %1 tab in the AI composer").arg(label));
         return false;
     }
+    revealTab(h, tabs, i);
     if (tabs->currentIndex() != i) h.click(tabs->tabBar(), tabs->tabBar()->tabRect(i).center());
     if (tabs->currentIndex() == i) {
         h.ok(label);
@@ -133,7 +134,7 @@ void proRun(Harness& h) {
     const int versions = static_cast<int>(h.doc()->historyEntries().size());
     const std::string edited = songJson(h.doc()->comp());
     h.step("open_composer", "menu", true);
-    if (h.menu("actionComposerWorkbench") && h.waitFor([&h] { return composerTabs(h) && composerTabs(h)->isVisible(); }, 2000,
+    if (h.menu("actionShowComposerSession") && h.waitFor([&h] { return composerTabs(h) && composerTabs(h)->isVisible(); }, 2000,
                                                        QStringLiteral("the AI composer")))
         h.ok(QStringLiteral("View > Composer workbench"));
     if (showComposerTab(h, "regions_tab", QStringLiteral("Regions"))) {

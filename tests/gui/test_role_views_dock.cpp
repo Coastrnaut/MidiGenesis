@@ -64,7 +64,8 @@ private slots:
         auto* filters = w.findChild<QAction*>(QStringLiteral("actionShowRoleFilters"));
         QVERIFY(filters);
         filters->trigger();
-        QVERIFY(dock->isVisible());
+        // MG-596 x MG-600: the Roles host lives in the Review page (AI findings); View > Roles opens it there.
+        QVERIFY(host->isVisible());
         QCOMPARE(host->currentViewId(), QString("filters"));
 
         // A session appears in the song workspace; the host is rebuilt with every view.

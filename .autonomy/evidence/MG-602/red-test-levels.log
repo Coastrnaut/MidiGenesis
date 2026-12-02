@@ -1,0 +1,21 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\src\Release\mg_mcp.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_levels
+  test_levels.cpp
+test_levels.obj : error LNK2019: unresolved external symbol "public: void __cdecl mg::gui::LevelPresenter::addReviewHub(class mg::gui::ReviewHub *)" (?addReviewHub@LevelPresenter@gui@mg@@QEAAXPEAVReviewHub@23@@Z) referenced in function "private: void __cdecl TestLevels::perLevelAgainstCatalogue(void)" (?perLevelAgainstCatalogue@TestLevels@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\tests\test_levels.vcxproj]
+test_levels.obj : error LNK2019: unresolved external symbol "enum mg::shell::Level __cdecl mg::shell::levels::minimumLevel(struct mg::shell::levels::ItemFacts const &)" (?minimumLevel@levels@shell@mg@@YA?AW4Level@23@AEBUItemFacts@123@@Z) referenced in function "public: bool __cdecl `anonymous namespace'::CatalogueRule::load(void)" (?load@CatalogueRule@?A0x36e34aeb@@QEAA_NXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\tests\test_levels.vcxproj]
+test_levels.obj : error LNK2019: unresolved external symbol "bool __cdecl mg::shell::levels::itemVisibleAt(class std::basic_string_view<char,struct std::char_traits<char> >,enum mg::shell::Level)" (?itemVisibleAt@levels@shell@mg@@YA_NV?$basic_string_view@DU?$char_traits@D@std@@@std@@W4Level@23@@Z) referenced in function "private: void __cdecl TestLevels::perLevelAgainstCatalogue(void)" (?perLevelAgainstCatalogue@TestLevels@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\tests\test_levels.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\Release\test_levels.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ad68b278e94473813\build\windows-msvc\tests\test_levels.vcxproj]

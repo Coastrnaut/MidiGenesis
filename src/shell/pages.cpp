@@ -73,7 +73,6 @@ const std::vector<BuiltPanelDock>& builtPanelDocks() {
     static const std::vector<BuiltPanelDock> k{
         {"RegionLockPanel", "dockRegionLocks", StudioPage::Edit},                 // MG-443, catalogue home edit/right
         {"ArrangementTemplatePanel", "dockArrangementTemplates", StudioPage::Arrange},  // MG-442, arrange/templates
-        {"TimelineComparePanel", "dockTimelineCompare", StudioPage::Review},     // MG-445, review/history
         {"AgentOverlayPanel", "dockAgentOverlay", StudioPage::Arrange},          // MG-444, arrange/timeline overlay
     };
     return k;
@@ -109,6 +108,11 @@ bool listed(Workspace w, Level l, std::string_view dock) {
     return std::find(d.begin(), d.end(), dock) != d.end();
 }
 }  // namespace
+
+bool reviewHubDock(std::string_view dock) {
+    static const std::string_view k[] = {"dockCompare", "dockVariations", "dockQuality", "dockEvaluation", "dockRoles"};
+    return std::find(std::begin(k), std::end(k), dock) != std::end(k);
+}
 
 int stepsToPanel(StudioPage from, Level level, std::string_view dock) {
     if (!findPanel(dock)) return -1;

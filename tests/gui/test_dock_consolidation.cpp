@@ -21,6 +21,8 @@
 
 #include "composer_session.h"
 #include "composer_workbench.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/shell/consolidation.h"
@@ -116,11 +118,12 @@ void TestDockConsolidation::mergedDocksHoldTheSameWidgets() {
     QCOMPARE(inner(prov->widget(0)), static_cast<QWidget*>(w.models()));
     QCOMPARE(inner(prov->widget(1)), static_cast<QWidget*>(w.providerStudio()));
     QCOMPARE(inner(comp->widget(0)), static_cast<QWidget*>(w.composerSession()));
-    QCOMPARE(inner(comp->widget(1)), static_cast<QWidget*>(w.composerWorkbench()));
+    // MG-596 x MG-600: the Workbench tab moved on into the Review page's hub (Proposals); same widget.
+    QVERIFY(w.studioShell()->reviewHub());
+    QCOMPARE(inner(w.studioShell()->reviewHub()->view("workbench")), static_cast<QWidget*>(w.composerWorkbench()));
     QCOMPARE(prov->tabText(0), QStringLiteral("Setup"));
     QCOMPARE(prov->tabText(1), QStringLiteral("Provider studio"));
     QCOMPARE(comp->tabText(0), QStringLiteral("Session"));
-    QCOMPARE(comp->tabText(1), QStringLiteral("Workbench"));
     for (const char* old : {"dockModels", "dockProviderStudio", "dockComposerSession", "dockComposerWorkbench"}) {
         QDockWidget* o = dock(w, old);
         QVERIFY2(o, old);  // the object stays (layouts and lookups by name)
@@ -134,7 +137,8 @@ void TestDockConsolidation::mergedDocksHoldTheSameWidgets() {
         QObject* o = w.findChild<QObject*>(QString::fromLatin1(name));
         QVERIFY2(o, name);
         auto* widget = qobject_cast<QWidget*>(o);
-        QVERIFY2(widget && (dock(w, "dockProviders")->isAncestorOf(widget) || dock(w, "dockComposer")->isAncestorOf(widget)), name);
+        QVERIFY2(widget && (dock(w, "dockProviders")->isAncestorOf(widget) || dock(w, "dockComposer")->isAncestorOf(widget) ||
+                            w.studioShell()->reviewHub()->isAncestorOf(widget)), name);
     }
     QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
 }
@@ -157,6 +161,11 @@ void TestDockConsolidation::oldDocksNeverShownAndCommandsRedirect() {
         QAction* a = w.findChild<QAction*>(cmd);
         QVERIFY2(a, qPrintable(cmd));
         a->trigger();
+        if (c.tab == "workbench") {  // MG-596 x MG-600: shown in the Review page's hub (Proposals)
+            QVERIFY(w.studioShell()->reviewHub()->viewHere("workbench") && w.composerWorkbench()->isVisible());
+            QVERIFY(!dock(w, std::string(c.oldDock).c_str())->isVisible());
+            continue;
+        }
         QDockWidget* merged = dock(w, c.mergedDock == "dockProviders" ? "dockProviders" : "dockComposer");
         QVERIFY(merged->isVisible());
         auto* tabs = qobject_cast<QTabWidget*>(inner(merged->widget()));

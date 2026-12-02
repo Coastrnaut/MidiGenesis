@@ -1,0 +1,47 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/build/windows-msvc-core
+      Start 542: core.shell_review_hub
+      Start 543: core.shell_settings
+      Start 474: core.shell_presentation
+      Start 475: core.shell_switcher
+      Start 476: core.shell_simple
+      Start 477: core.shell_first_run
+ 1/21 Test #542: core.shell_review_hub ............   Passed    0.47 sec
+ 2/21 Test #543: core.shell_settings ..............   Passed    0.43 sec
+ 3/21 Test #474: core.shell_presentation ..........   Passed    0.31 sec
+ 4/21 Test #475: core.shell_switcher ..............   Passed    0.17 sec
+      Start 478: core.shell_layout
+      Start 479: core.shell_transport
+      Start 480: core.shell_header
+      Start 481: core.shell_inspector
+ 5/21 Test #476: core.shell_simple ................   Passed    0.38 sec
+      Start 482: core.shell_consolidation
+ 6/21 Test #477: core.shell_first_run .............   Passed    0.39 sec
+ 7/21 Test #478: core.shell_layout ................   Passed    0.36 sec
+ 8/21 Test #479: core.shell_transport .............   Passed    0.32 sec
+ 9/21 Test #480: core.shell_header ................   Passed    0.26 sec
+      Start 483: core.shell_notifications
+      Start 484: core.shell_palette
+      Start 485: core.shell_responsive
+      Start 486: core.shell_icons
+10/21 Test #481: core.shell_inspector .............   Passed    1.09 sec
+      Start 487: core.shell_theme
+11/21 Test #482: core.shell_consolidation .........   Passed    1.03 sec
+12/21 Test #483: core.shell_notifications .........   Passed    0.85 sec
+13/21 Test #484: core.shell_palette ...............   Passed    0.64 sec
+14/21 Test #485: core.shell_responsive ............   Passed    0.40 sec
+      Start 489: core.shell_view_session
+      Start 490: core.shell_aux_windows
+      Start 491: core.shell_integration
+      Start 539: core.shell_start_screen
+15/21 Test #486: core.shell_icons .................   Passed    0.79 sec
+      Start 544: core.shell_levels
+16/21 Test #487: core.shell_theme .................   Passed    0.72 sec
+17/21 Test #489: core.shell_view_session ..........   Passed    0.46 sec
+18/21 Test #490: core.shell_aux_windows ...........   Passed    0.18 sec
+19/21 Test #491: core.shell_integration ...........   Passed    0.12 sec
+20/21 Test #539: core.shell_start_screen ..........   Passed    0.07 sec
+21/21 Test #544: core.shell_levels ................   Passed    0.03 sec
+
+100% tests passed out of 21
+
+Total Test time (real) =   2.63 sec

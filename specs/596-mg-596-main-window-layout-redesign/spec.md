@@ -38,6 +38,11 @@ Answered autonomously with documented, reversible defaults (owner rule: resolve 
 - Q: What happens to saved dock arrangements from the five-workspace layout? → A: Discarded once (layout version 596);
   defaults apply; per-page saving works as before.
 
+- Amendment (2026-12-02, after MG-600..MG-602 merged; lead join request): the Review page's content is the MG-600
+  Review hub (built with adoptPages); its seven sections replace the interim Overview/History tabs; Ctrl+4 from History
+  opens the hub's default section (Approvals); the hub follows the MG-602 level; Quality, Evaluation, Variations,
+  Compare and the Roles views open in Review; the timeline comparison is the hub's own panel.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a song with AI first (Priority: P1)

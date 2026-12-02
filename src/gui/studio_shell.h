@@ -38,6 +38,7 @@ class QTabWidget;
 class QTimer;
 class QToolButton;
 class QWidget;
+class QVBoxLayout;
 class QDockWidget;
 
 namespace mg::gui {
@@ -67,6 +68,7 @@ class StartScreenDialog;
 
 class AiSongFlow;
 class StudioPages;
+class ReviewHub;
 class PanelsTab;
 
 class StudioShell : public QObject {
@@ -222,6 +224,11 @@ public:
     // MG-598 palette route ("Open panel: ..."): a panel shown by a page opens on that page (its tab in front); a panel
     // anchored only in the Panels tab opens there. False for an id that is not a catalogued panel of this window.
     bool openCataloguePanel(const QString& catalogueId);
+    // MG-600 join: the Review page's hub (null in tests that run without it), and showing a dock whose content the hub
+    // adopted: the Review page with that view in front (false when the hub does not hold the dock's content).
+    ReviewHub* reviewHub() const;
+    bool showInReviewHub(const QString& dockName);
+    static QString reviewViewFor(const QString& dock, const QString& tab = {});
 
 signals:
     void workspaceChanged(int workspace);
@@ -326,6 +333,9 @@ private:
     void buildPages();
     QWidget* buildCreatePage();   // MG-596
     QWidget* buildReviewPage();   // MG-596
+    void buildReviewHub();        // MG-596 x MG-600
+    QPointer<ReviewHub> reviewHub_;
+    QVBoxLayout* reviewLayout_ = nullptr;
     void refreshCreateCard();     // MG-596: connection words on the Create card
     QLabel* createAiWords_ = nullptr;
     int lastPage_ = -1;           // MG-596: page shown last (pageChanged)

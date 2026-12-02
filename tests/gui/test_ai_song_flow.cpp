@@ -122,7 +122,7 @@ void TestAiSongFlow::journey() {
         QCOMPARE(currentTab(*w), QStringLiteral("brief"));
         auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
         QVERIFY(panel);
-        QCOMPARE(composerTabs(*w)->indexOf(panel), 2);  // first composer tab after Session and Workbench
+        QCOMPARE(composerTabs(*w)->indexOf(panel), 1);  // first composer tab after Session (MG-596 x MG-600: Workbench is in Review)
         QVERIFY2(!panel->primaryButton()->accessibleName().isEmpty(), qPrintable(panel->primaryButton()->text()));
         // Labels speak their text (MG-529 exposeLabelText moves a label's name into its description).
         QVERIFY(!panel->statusLabel()->text().isEmpty() && !panel->statusLabel()->accessibleDescription().isEmpty());

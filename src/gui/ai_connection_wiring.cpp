@@ -1,5 +1,6 @@
 // MG-590 wiring of the persistent AI connection status (see the header).
 #include "ai_connection_wiring.h"
+#include "settings_window.h"
 
 #include <QApplication>
 #include <QFutureWatcher>
@@ -124,25 +125,35 @@ void AiConnectionWiring::runCheck(int providerKind) {
     watcher->setFuture(QtConcurrent::run(check));
 }
 
+AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
+    AiSettingsDeps deps;
+    deps.settingsFile = settingsFile_;
+    deps.keyTester = keyTester_;
+    deps.detectRunner = detectRunner_;
+    deps.store = store_;
+    QPointer<MainWindow> w(window_);
+    deps.post = [w](const QString& text, bool assertive) {
+        if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
+    };
+    auto* page = new AiSettingsPage(std::move(deps), parent);
+    connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
+    return page;
+}
+
 AiSettingsPage* AiConnectionWiring::openAiSettings() {
     if (!window_) return nullptr;
+    // MG-601: with the one Settings window installed, the AI settings live in Settings > AI (no second window).
+    if (auto* settings = settingsWindowFor(window_)) {
+        if (!settings->openSection(QStringLiteral("ai"))) return nullptr;
+        return qobject_cast<AiSettingsPage*>(settings->page(QStringLiteral("aiSettings")));
+    }
     if (!settingsWindow_) {
         auto* host = new QWidget(window_, Qt::Window);
         host->setObjectName(QStringLiteral("aiSettingsWindow"));
         host->setWindowTitle(tr("AI settings"));
         host->setAttribute(Qt::WA_DeleteOnClose);
         auto* layout = new QVBoxLayout(host);
-        AiSettingsDeps deps;
-        deps.settingsFile = settingsFile_;
-        deps.keyTester = keyTester_;
-        deps.detectRunner = detectRunner_;
-        deps.store = store_;
-        QPointer<MainWindow> w(window_);
-        deps.post = [w](const QString& text, bool assertive) {
-            if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
-        };
-        settingsPage_ = new AiSettingsPage(std::move(deps), host);
-        connect(settingsPage_, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
+        settingsPage_ = createAiSettingsPage(host);
         layout->addWidget(settingsPage_);
         settingsWindow_ = host;
     }
