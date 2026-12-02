@@ -223,8 +223,10 @@ def self_test() -> int:
     def first_open(root):
         d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
         # any feature that is not pass (pending first; once everything else passes, the owner holds remain)
-        open_ids = [f["id"] for f in d["features"] if f["state"] == "pending"]
-        open_ids += [f["id"] for f in d["features"] if f["state"] not in ("pass", "pending")]
+        # only IDs the handoff covers (MG-001..MG-581); Round 4 records are outside its scope
+        scoped = [f for f in d["features"] if int(f["id"].split("-")[1]) <= 581]
+        open_ids = [f["id"] for f in scoped if f["state"] == "pending"]
+        open_ids += [f["id"] for f in scoped if f["state"] not in ("pass", "pending")]
         return open_ids[0]
 
     def drop_open_row(root):
