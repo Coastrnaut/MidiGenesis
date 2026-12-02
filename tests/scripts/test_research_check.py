@@ -124,8 +124,8 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-582"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-582")
+        self.d["feature_map"]["MG-611"] = {"sources": [], "rationale": "No external source needed: x."}
+        self.assertFails("MG-611")
 
     def test_round3_informs_without_feature_map_entry(self):
         self.src(0)["informs"].append("MG-450")
@@ -152,9 +152,24 @@ class ResearchCheckTest(unittest.TestCase):
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_beyond_round3_feature_in_informs_rejected(self):
-        self.src(0)["informs"].append("MG-582")
-        self.assertFails("MG-582")
+    def test_beyond_round4_feature_in_informs_rejected(self):
+        self.src(0)["informs"].append("MG-611")
+        self.assertFails("MG-611")
+
+    # --- MG-582: Round 4 features may be informed like Round 3 ones ------------------------------
+    def test_round4_feature_in_informs_accepted(self):
+        self.src(0)["informs"].append("MG-583")
+        self.d["feature_map"]["MG-583"] = {"sources": [self.src(0)["id"]]}
+        self.src(1)["category"] = "hci"
+        self.src(2)["category"] = "accessibility"
+        self.src(3)["category"] = "daw-practice"
+        self.save()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_round4_informs_without_feature_map_entry(self):
+        self.src(0)["informs"].append("MG-590")
+        self.assertFails("MG-590")
 
     def test_feature_without_source_or_rationale(self):
         self.d["feature_map"]["MG-221"] = {"sources": [], "rationale": "seems fine"}

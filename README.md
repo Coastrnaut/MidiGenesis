@@ -45,9 +45,11 @@ HTTPS providers such as the Claude API). See [security](docs/security.md).
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
-(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](autocreator.md) defines 581 cumulative
-features: 136 Round 1, 165 Round 2 and 280 Round 3 (Studio 2.0). Most Round 3 features are implemented and gated; the
-remaining ones are still pending in [`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
+(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](autocreator.md) is the Round 4 plan
+(AI-first studio, 29 features MG-582..MG-610, started 2026-12-01); with the archived plans it defines 610 cumulative
+features: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0, [archived plan](docs/archive/autocreator-round3.md)) and
+29 Round 4. Round 3 is implemented and gated apart from two owner holds; Round 4 work is pending in
+[`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
 evidence is listed in [feature evidence](docs/guides/feature-evidence.md), the owner's open decisions in the
 [owner review](docs/round2-owner-review.md), the per-area engineering verdict in the
 [release readiness report](docs/release/release-readiness.md), and the package, Qt modules and legal holds in
@@ -58,7 +60,7 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Still being implemented | The Round 3 features still pending in the ledger; see the live feature evidence and the [Round 3 handoff](docs/round3/handoff.md) |
+| Still being implemented | The Round 4 features (MG-582..MG-610, [Round 4 activation](docs/round4/migration.md)); see the live feature evidence and the [Round 3 handoff](docs/round3/handoff.md) |
 | Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
