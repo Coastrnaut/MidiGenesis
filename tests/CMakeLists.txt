@@ -1152,6 +1152,28 @@ if(Python3_FOUND)
     set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
     set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
+    # MG-580: final reconciliation over all 581 IDs when the ledger declares the Round 3 extension (synthetic 581-ID
+    # repositories; the MG-301 suite above stays unchanged)
+    add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
+    set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
+    # MG-571: release readiness gate (negative suite on synthetic temp repositories; live verify: one status per area,
+    # owner-pending listed, release always HOLD; only integrity errors fail)
+    add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
+    set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
+    add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
+    set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go); release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
+    # checkpoint current)
+    add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
+    set_tests_properties(governance.handoff PROPERTIES PASS_REGULAR_EXPRESSION "handoff: OK")
+    add_test(NAME governance.handoff_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py" --self-test)
+    set_tests_properties(governance.handoff_negative PROPERTIES PASS_REGULAR_EXPRESSION "handoff selftest: all [0-9]+ defects detected" TIMEOUT 300)
+    # MG-579: release and packaging documentation (Qt modules equal the build, owner decisions, owner-only checks
+    # separated, README accuracy, no publication claim)
+    add_test(NAME governance.release_docs COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py")
+    set_tests_properties(governance.release_docs PROPERTIES PASS_REGULAR_EXPRESSION "release docs: OK")
+    add_test(NAME governance.release_docs_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py" --self-test)
+    set_tests_properties(governance.release_docs_negative PROPERTIES PASS_REGULAR_EXPRESSION "release docs selftest: all [0-9]+ defects detected" TIMEOUT 300)
 
     # MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
     add_test(NAME research.round3_mg304 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-304)
@@ -1691,6 +1713,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer_controls.cmake")
 
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
+
+# Round 3 usability and fault-injection testing (MG-552..): scripted journey harness, report checker and smoke.
+include("${CMAKE_CURRENT_SOURCE_DIR}/usability.cmake")
 
 # Round 3 AI composer workspace (MG-447..): Qt-free composer checks in every preset; composer panel tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")

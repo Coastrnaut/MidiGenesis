@@ -310,7 +310,10 @@ int main() {
         const auto r = applyAgentFilter(big, f, &reg);
         const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         std::printf("timing: 512 records, 5 facets, %zu visible, %.3f ms\n", r.visible.size(), ms);
-        CHECK(r.total == 512 && ms < 50.0);
+        CHECK(r.total == 512);
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
+        CHECK(ms < 50.0);
+#endif
     }
 
     std::printf("agent_filters_check: OK\n");

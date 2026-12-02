@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `2f5ddd5b11`.
+**Result: complete** at revision `fba6c869bc`.
 
 ## Release hold
 
@@ -19,7 +19,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 - Ledger entries: 301
 - Spec directories: 136 round 1, 165 round 2
 - States: blocked 2, pass 299
-- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pass 241, pending 39
+- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pass 270, pending 10
 
 ## Features not passed
 
@@ -80,7 +80,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `2f5ddd5b11`; commits: 774; attribution findings: 0; forbidden-wording findings: 0.
+Revision `fba6c869bc`; commits: 791; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

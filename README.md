@@ -31,26 +31,39 @@ HTTPS providers such as the Claude API). See [security](docs/security.md).
 - **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
   editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved
   SoundFont ([instrument preview](docs/guides/instrument-preview.md)).
+- **Studio 2.0 (Round 3).** Durable song workspaces (a `.mgworkspace` folder over SQLite with versions, branches and
+  crash recovery, plus a portable `.mgarchive`), a layered multi-track piano roll, AI-first and professional
+  workspaces, and an AI composer with guided, collaborative and autonomous modes, a provider per role (native
+  algorithms, Claude, or local Qwen) and approval of every change to the accepted song. Guides:
+  [quickstart](docs/guides/quickstart.md), [professional](docs/guides/professional.md),
+  [AI composer](docs/guides/ai-composer.md), [privacy and security](docs/guides/privacy-security.md),
+  [workspace format](docs/guides/workspace-format.md), [developer architecture](docs/guides/developer-architecture.md).
 - **Export.** MIDI, per-track MIDI, MusicXML (validated against the official 4.0 XSD in CTest), oscillator WAV
   preview, reproducible bundles, audiovisual packages with a frame-accurate visual feed that an optional, locally
   installed projectM can render ([visual bridge](docs/guides/visual-bridge.md)).
 
 ## Status
 
-Version 0.1.0, native Windows x64. The [AutoCreator plan](autocreator.md) defines 581 cumulative features: 136 Round 1, 165 Round 2 and 280 new Round 3 features. Studio 2.0 is planned: durable song workspaces, recoverable AI tasks, branching history, a layered piano roll and switchable AI-first/pro workspaces. New features are pending, not implemented. Gate states live in
-[`.autonomy/ledger.json`](.autonomy/ledger.json); every feature with its tests and evidence is listed in
-[feature evidence](docs/guides/feature-evidence.md), and the owner's open decisions in the
-[owner review](docs/round2-owner-review.md). Hosted Windows CI (GitHub Actions) builds and tests every push to main.
+**Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
+(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](autocreator.md) defines 581 cumulative
+features: 136 Round 1, 165 Round 2 and 280 Round 3 (Studio 2.0). Most Round 3 features are implemented and gated; the
+remaining ones are still pending in [`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
+evidence is listed in [feature evidence](docs/guides/feature-evidence.md), the owner's open decisions in the
+[owner review](docs/round2-owner-review.md), the per-area engineering verdict in the
+[release readiness report](docs/release/release-readiness.md), and the package, Qt modules and legal holds in
+[release and packaging](docs/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
+its latest recorded verdict is in the release readiness report.
 
 **Not done or not verified (claims we do not make):**
 
 | Area | State |
 |---|---|
-| Still being implemented | Round 3 Studio 2.0 (MG-302..MG-581); complete Round 2 reconciliation MG-301 if still pending. See the live feature evidence. |
-| Real provider runs | See MG-181 and MG-298 for recorded provider smoke evidence; full-song comparison and listening are separate checks |
+| Still being implemented | The Round 3 features still pending in the ledger; see the live feature evidence and the [Round 3 handoff](docs/round3/handoff.md) |
+| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
-| DAW import | Never observed: no DAW on the reference host. See [DAW compatibility](docs/guides/daw-compatibility.md) |
-| Packaging | The release candidate on a clean machine is blocked (MG-135); no release has been published |
+| DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
+| Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/release/packaging.md)) |
+| Performance | Measured on one development host only; several design targets are missed (see the release readiness report) |
 | Removed scope | Specialized neural music models were removed in round 2 (MG-138); none is bundled, downloaded or used |
 
 ## Quick start
@@ -90,6 +103,7 @@ Batch examples: [examples/](examples/README.md).
 | Guide | Contents |
 |---|---|
 | [Build and install](docs/guides/build.md) | Fresh Windows 11 setup, presets, tests, install, ZIP package |
+| [Release and packaging](docs/release/packaging.md) | Package contents, Qt modules, legal holds, owner-only clean-VM and device checks |
 | [Tutorial](docs/guides/tutorial.md) | Your first song with the command line and in the studio |
 | [Engines](docs/guides/engines.md) | Strategy families, genre profiles, seeds and reproduction, optional models, extension SDK |
 | [API and MCP setup](docs/guides/api-mcp-setup.md) | Claude and local model providers; registering the MCP server in a host |

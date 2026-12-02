@@ -193,6 +193,8 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-527 (Keyboard action map): divergence: Keyboard/accessibility applied to the current studio ahead of MG-512..526 completion; carried into the new shell; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-531 (Accessible arrangement): divergence: Accessible arrangement and keyboard/a11y items done ahead of MG-530 (piano-roll accessibility, in progress in another worktree); disjoint files.
 - MG-542 (Performance baseline): divergence: independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code
+- MG-558 (Crash before dispatch): divergence: independent of MG-552..557 (scripted journeys in a separate branch, merged after this gate; disjoint files): the crash fault-injection harness uses none of the journey harness
+- MG-572 (Workspace format guide): divergence: independent of MG-571 (release readiness gate, recorded with the next gate): the workspace format guide documents shipped behaviour and consumes nothing from the readiness gate
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
+Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 153 recorded decision(s).

@@ -243,7 +243,9 @@ int run() {
         CHECK(bv.ok() && bv.value().findings.size() == 64 * 64);
         std::printf("timing: 4096 findings in %lld ms\n", static_cast<long long>(ms));
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
         CHECK(ms < 2000);
+#endif
 #endif
     }
     std::printf("agent_findings_check: OK\n");
