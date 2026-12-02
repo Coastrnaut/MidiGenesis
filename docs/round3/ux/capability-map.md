@@ -1245,7 +1245,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `reviewView_*` | control-family | Review hub, container of one hosted view | Global | Both | Alt+<section>, then a view action | 2 | MG-600 dynamic family: the panel itself, moved in (never a copy) |
 | `reviewPlaceholder_*` | control-family | Review hub, shown when a view is elsewhere or not available | Global | Both | Shown in the view's place | 2 | MG-600 dynamic family: says where the view is, in words |
 | `reviewShowHere_*` | control-family | Review hub, Show here button of a placeholder | Global | Both | Tab to it in the view's place | 2 | MG-600 dynamic family: brings the view back with its state |
-| `actionSettings` | control | Tools menu > Settings... | Global | Both | Ctrl+, or Alt+T, I | 1 | MG-601: opens the one Settings window |
+| `actionSettings` | action | Tools menu > Settings... | Global | Both | Ctrl+, or Alt+T, I | 1 | MG-601: opens the one Settings window |
 | `settingsWindow` | control | Settings window (non-modal) | Global | Both | Tools > Settings... (Ctrl+,); status bar AI settings opens Settings > AI | 1 | MG-601: AI, Audio and MIDI, Appearance, Keyboard, Advanced |
 | `settingsSearch` | control | Settings window, search field | Global | Both | Ctrl+F in the Settings window | 1 | MG-601: finds every setting by label, description, section or keyword |
 | `settingsResults` | control | Settings window, search results | Global | Both | Shown while searching; Enter opens the first | 2 | MG-601 |
