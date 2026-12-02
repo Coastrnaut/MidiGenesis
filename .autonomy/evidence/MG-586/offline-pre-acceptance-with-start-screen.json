@@ -1,0 +1,30 @@
+{
+  "schema": "midigenesis.offline-pre-acceptance",
+  "version": 1,
+  "flag": "--smoke-offer-pending",
+  "sample_period_ms": 5.0,
+  "proxy_sink_attempts": 0,
+  "stripped_variable_count": 33,
+  "record": {
+    "argv": [
+      "midigenesis_studio.exe",
+      "--smoke-offer-pending"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "timed_out": false,
+    "samples": 101,
+    "observer_error": null,
+    "pids_seen": 1,
+    "endpoints": [],
+    "violations": [],
+    "allow_loopback": true,
+    "duration_s": 1.61,
+    "ok": true,
+    "stdout_tail": "online-offer: mode=offered contact=refused reason=offer.not_accepted\r\n",
+    "stderr_tail": ""
+  },
+  "verdict": "pass",
+  "reason": "",
+  "limits": "polling observer: a connection opened and closed between two samples outside the proxy path can be missed"
+}

@@ -1,0 +1,17 @@
+# utc: 2026-12-02T03:52:20+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-release -R ^test_start_screen$ --output-on-failure --timeout 300
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc
+    Start 486: test_start_screen
+1/1 Test #486: test_start_screen ................***Failed    1.45 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.56 sec
+
+The following tests FAILED:
+	486 - test_start_screen (Failed)
+Errors while running CTest
+
+# exit_code: 8

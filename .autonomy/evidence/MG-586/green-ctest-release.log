@@ -1,0 +1,86 @@
+# utc: 2026-12-02T04:45:16+00:00
+# source_revision: 83e82ada2ad8d56a3d547cb7e2b877ac43ea696e (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-release -j 4 -R ^(core\.shell_start_screen|core\.online_offer|test_start_screen|release\.offline_pre_acceptance|release\.offline_smoke|ux\.capability_map|ux\.capability_map_negative|ux\.glossary|ux\.trust_language|ux\.inventory_drift|ux\.task_analysis|test_first_run_accessibility|test_simple_mode|test_shell_parity|test_shortcut_help|test_accessible_naming|test_focus_traversal|test_contrast_audit|test_studio|docs\.online_offer_policy|docs\.guide_ai_composer|core\.shell_.*)$ --output-on-failure --timeout 900
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc
+      Start 632: docs.guide_ai_composer
+      Start 774: release.offline_smoke
+      Start 991: core.online_offer
+      Start 992: docs.online_offer_policy
+ 1/38 Test #991: core.online_offer ................   Passed    0.06 sec
+      Start 573: ux.task_analysis
+ 2/38 Test #992: docs.online_offer_policy .........   Passed    0.05 sec
+      Start 619: ux.capability_map
+ 3/38 Test #573: ux.task_analysis .................   Passed    0.08 sec
+      Start 620: ux.capability_map_negative
+ 4/38 Test #619: ux.capability_map ................   Passed    0.26 sec
+      Start 621: ux.glossary
+ 5/38 Test #621: ux.glossary ......................   Passed    0.24 sec
+      Start 627: ux.trust_language
+ 6/38 Test #627: ux.trust_language ................   Passed    0.09 sec
+      Start 915: core.shell_presentation
+ 7/38 Test #915: core.shell_presentation ..........   Passed    0.10 sec
+      Start 916: core.shell_switcher
+ 8/38 Test #916: core.shell_switcher ..............   Passed    0.05 sec
+      Start 917: core.shell_simple
+ 9/38 Test #917: core.shell_simple ................   Passed    0.04 sec
+      Start 918: core.shell_first_run
+10/38 Test #918: core.shell_first_run .............   Passed    0.03 sec
+      Start 919: core.shell_layout
+11/38 Test #919: core.shell_layout ................   Passed    0.03 sec
+      Start 920: core.shell_transport
+12/38 Test #920: core.shell_transport .............   Passed    0.05 sec
+      Start 921: core.shell_header
+13/38 Test #921: core.shell_header ................   Passed    0.05 sec
+      Start 922: core.shell_inspector
+14/38 Test #922: core.shell_inspector .............   Passed    0.06 sec
+      Start 923: core.shell_consolidation
+15/38 Test #923: core.shell_consolidation .........   Passed    0.03 sec
+      Start 924: core.shell_notifications
+16/38 Test #924: core.shell_notifications .........   Passed    0.18 sec
+      Start 925: core.shell_palette
+17/38 Test #925: core.shell_palette ...............   Passed    0.05 sec
+      Start 926: core.shell_responsive
+18/38 Test #632: docs.guide_ai_composer ...........   Passed    2.14 sec
+      Start 927: core.shell_icons
+19/38 Test #926: core.shell_responsive ............   Passed    0.32 sec
+      Start 928: core.shell_theme
+20/38 Test #927: core.shell_icons .................   Passed    0.11 sec
+      Start 930: core.shell_view_session
+21/38 Test #928: core.shell_theme .................   Passed    0.51 sec
+      Start 931: core.shell_aux_windows
+22/38 Test #930: core.shell_view_session ..........   Passed    0.28 sec
+      Start 932: core.shell_integration
+23/38 Test #931: core.shell_aux_windows ...........   Passed    0.08 sec
+      Start 994: core.shell_start_screen
+24/38 Test #932: core.shell_integration ...........   Passed    0.06 sec
+25/38 Test #994: core.shell_start_screen ..........   Passed    0.02 sec
+26/38 Test #774: release.offline_smoke ............   Passed    3.18 sec
+27/38 Test #620: ux.capability_map_negative .......   Passed   21.66 sec
+      Start 993: release.offline_pre_acceptance
+28/38 Test #993: release.offline_pre_acceptance ...   Passed    2.08 sec
+      Start 365: test_accessible_naming
+29/38 Test #365: test_accessible_naming ...........   Passed    0.54 sec
+      Start 389: test_contrast_audit
+30/38 Test #389: test_contrast_audit ..............   Passed    0.48 sec
+      Start 398: test_first_run_accessibility
+31/38 Test #398: test_first_run_accessibility .....   Passed    1.75 sec
+      Start 399: test_focus_traversal
+32/38 Test #399: test_focus_traversal .............   Passed    1.06 sec
+      Start 480: test_shell_parity
+33/38 Test #480: test_shell_parity ................   Passed    1.91 sec
+      Start 482: test_shortcut_help
+34/38 Test #482: test_shortcut_help ...............   Passed    0.62 sec
+      Start 484: test_simple_mode
+35/38 Test #484: test_simple_mode .................   Passed    0.88 sec
+      Start 486: test_start_screen
+36/38 Test #486: test_start_screen ................   Passed    2.40 sec
+      Start 488: test_studio
+37/38 Test #488: test_studio ......................   Passed    2.42 sec
+      Start 531: ux.inventory_drift
+38/38 Test #531: ux.inventory_drift ...............   Passed    2.67 sec
+
+100% tests passed out of 38
+
+Total Test time (real) =  39.04 sec
+
+# exit_code: 0

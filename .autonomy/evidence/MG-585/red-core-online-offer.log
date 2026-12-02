@@ -1,0 +1,35 @@
+# utc: 2026-12-02T03:50:15+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-release -R ^core\.online_offer$ --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc
+    Start 991: core.online_offer
+1/1 Test #991: core.online_offer ................***Failed  Required regular expression not found. Regex=[online_offer_check: OK
+]  0.03 sec
+CHECK failed: !d.allowed && d.code == "offer.not_accepted" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:69)
+CHECK failed: !bad.ok() && bad.error().code == "offer.not_a_provider" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:89)
+table: stage 0 accepted claude@api.anthropic.com asked claude@api.anthropic.com consent 0 -> , want offer.not_accepted
+CHECK failed: a.has_value() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:151)
+CHECK failed: !s.ok() && s.error().code == "offer.switch_refused" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:202)
+CHECK failed: !OnlineOfferPolicy::mayAutoResend(RequestOutcome::Uncertain) (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:227)
+CHECK failed: parseOfferChoice(offerChoiceText(c)) == c (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:234)
+CHECK failed: p.connected().ok() == inUse (C:\GIT\MidiGenesis\.claude\worktrees\agent-a03b91893ff9d53dc\tests\core_standalone\online_offer_check.cpp:279)
+[FAIL] defaults
+[FAIL] accept
+[FAIL] table
+[FAIL] fallback
+[FAIL] switches
+[FAIL] resend
+[FAIL] choice
+[FAIL] random
+online_offer_check: FAILED (8 parts)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.17 sec
+
+The following tests FAILED:
+	991 - core.online_offer (Failed)
+Errors while running CTest
+
+# exit_code: 8

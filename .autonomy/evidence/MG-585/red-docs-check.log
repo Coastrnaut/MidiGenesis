@@ -1,0 +1,32 @@
+# utc: 2026-12-02T03:08:40+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: python -I scripts/online_offer_docs_check.py
+FAIL: .specify/memory/constitution.md: missing statement 'offers AI generation first'
+FAIL: .specify/memory/constitution.md: missing statement 'before the person accepts'
+FAIL: .specify/memory/constitution.md: missing statement 'cloud consent'
+FAIL: .specify/memory/constitution.md: missing statement 'always announced'
+FAIL: .specify/memory/constitution.md: missing statement 'no automatic switch'
+FAIL: .specify/memory/constitution.md: missing statement 'uncertain requests'
+FAIL: .specify/memory/constitution.md: missing statement '**Version**: 2.2.0'
+FAIL: .specify/memory/constitution.md: missing statement 'Amendment 2.2.0 (2026-12-01)'
+FAIL: .specify/memory/constitution.md: outdated claim 'Offline is default'
+FAIL: docs/guides/privacy-security.md: missing statement 'offers AI generation first'
+FAIL: docs/guides/privacy-security.md: missing statement 'before you accept'
+FAIL: docs/guides/privacy-security.md: missing statement 'always announced'
+FAIL: docs/guides/privacy-security.md: missing statement 'offline_probe.py pre-acceptance'
+FAIL: docs/guides/privacy-security.md: missing statement 'ai/onlineOffer/choice'
+FAIL: docs/guides/privacy-security.md: outdated claim 'offline by default'
+FAIL: docs/guides/provider-operations.md: missing statement 'offers AI generation first'
+FAIL: docs/guides/provider-operations.md: missing statement 'before the person accepts'
+FAIL: docs/guides/provider-operations.md: missing statement 'always announced'
+FAIL: docs/guides/provider-operations.md: missing statement 'switch_refused'
+FAIL: docs/guides/provider-operations.md: missing statement 'mg::ai::OnlineOfferPolicy'
+FAIL: docs/guides/provider-operations.md: outdated claim 'offline by default'
+FAIL: docs/guides/ai-composer.md: missing statement 'offers AI generation first'
+FAIL: docs/guides/ai-composer.md: missing statement 'always announced'
+FAIL: docs/guides/ai-composer.md: missing statement 'no automatic switch'
+FAIL: docs/release/offline-regression.md: missing statement 'offline_probe.py pre-acceptance'
+FAIL: docs/release/offline-regression.md: missing statement 'release.offline_pre_acceptance'
+online offer docs: FAILED (26 problems)
+
+# exit_code: 1

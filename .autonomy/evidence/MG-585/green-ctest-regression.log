@@ -1,0 +1,24 @@
+# utc: 2026-12-02T04:11:08+00:00
+# source_revision: 04ae2f5c70f6558185d76107b3bf067eefb6828f (+ uncommitted working tree)
+# command: ctest --preset windows-msvc-release -j 3 -R ^(core\.failover_policy_standalone|core\.pause_resume|test_pause_resume|test_consent_policy|core\.online_offer|docs\.online_offer_policy|release\.offline_pre_acceptance)$ --output-on-failure --timeout 600
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a03b91893ff9d53dc/build/windows-msvc
+    Start 993: release.offline_pre_acceptance
+1/7 Test #993: release.offline_pre_acceptance ....   Passed    2.18 sec
+    Start 992: docs.online_offer_policy
+    Start 136: test_consent_policy
+    Start 991: core.online_offer
+2/7 Test #136: test_consent_policy ...............   Passed    0.02 sec
+    Start  38: core.failover_policy_standalone
+3/7 Test #992: docs.online_offer_policy ..........   Passed    0.05 sec
+    Start 110: core.pause_resume
+4/7 Test #991: core.online_offer .................   Passed    0.08 sec
+    Start 255: test_pause_resume
+5/7 Test  #38: core.failover_policy_standalone ...   Passed    0.08 sec
+6/7 Test #110: core.pause_resume .................   Passed    0.05 sec
+7/7 Test #255: test_pause_resume .................   Passed    0.06 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   2.42 sec
+
+# exit_code: 0
