@@ -7,6 +7,7 @@
 #include "button_space_guard.h"
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
+#include "ai_activity_view.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -608,6 +609,7 @@ void MainWindow::build() {
     } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
+    (void)installAiActivity(this);        // MG-595: AI activity dock and its status-bar button
     buildMenus();
     // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
     setThemeChoice(shell::parseThemeChoice(loadThemeSetting().toStdString()), false);
@@ -907,8 +909,7 @@ void MainWindow::buildMenus() {
     act(panels, tr("Composer &session"), "actionShowComposerSession", QKeySequence(), [this] { showPanel("dockComposerSession"); });
     act(panels, tr("&Provider studio"), "actionShowProviderStudio", QKeySequence(), [this] { showPanel("dockProviderStudio"); });
     act(panels, tr("&Jobs"), "actionShowJobs", QKeySequence(), [this] { showPanel("dockJobs"); });
-    act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });
-    auto* help = menuBar()->addMenu(tr("&Help"));
+    act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });    auto* help = menuBar()->addMenu(tr("&Help"));
     // MG-538: searchable keyboard reference from the live key map (F1, the Windows help key); non-modal.
     act(help, tr("&Keyboard reference"), "actionKeyboardReference", QKeySequence(Qt::Key_F1), [this] {
         if (!keyRef_) keyRef_ = new KeyboardReferenceDialog(keymap_, this);

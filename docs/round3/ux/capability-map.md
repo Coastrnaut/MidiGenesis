@@ -714,6 +714,15 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionOpenApprovals` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 opens the AI composer Approvals tab |
 | `contextActionClose` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 closes the dialog |
 | `contextActionStatus` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 outcome in words |
+| `aiActivityButton` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-595 summary of AI work ('AI: idle', 'AI: 1 working, 2 to approve'); one click opens the AI activity view |
+| `dockAiActivity` | control | AI activity dock, Studio 2.0 shell (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 AI activity dock, hidden until opened |
+| `aiActivityView` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 what the AI is doing now, from durable records only |
+| `aiActivitySummary` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 summary line |
+| `aiActivityRefresh` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button > Refresh | 1 | MG-595 re-reads the stored records; nothing is sent |
+| `aiActivityList` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button (list) | 1 | MG-595 working now, approvals, sessions with counted progress, actions needing attention, recorded cost; Enter opens details |
+| `aiActivityHint` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 explains counted progress and Enter |
+| `aiActivityTimer` | control | Main window (no visible widget) | Global | Both | Runs while the window is visible | 0 | MG-595 5-second read-only refresh |
+| `aiActivityWindow` | control | AI activity window (classic studio; the Studio 2.0 shell uses the dock) | Global | Both | Status bar > AI activity button | 1 | MG-595 non-modal tool window holding the AI activity view |
 | `variantRankingPanel` | control | View > Compare candidates > Ranking (Compare dock) | Compose | Both | View menu > Compare candidates > Ranking tab | 2 | MG-506 Variant ranking panel |
 | `variantRankingMetric` | control | View > Compare candidates > Ranking (Compare dock) | Compose | Both | View menu > Compare candidates > Ranking tab | 2 | MG-506 metric to rank by |
 | `variantRankingSense` | control | View > Compare candidates > Ranking (Compare dock) | Compose | Both | View menu > Compare candidates > Ranking tab | 2 | MG-506 more or less of the metric |
