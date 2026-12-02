@@ -61188,9 +61188,35 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-611",
+      "name": "Role tool sets and tool-use prompting",
+      "phase": "Owner amendment 2026-12-02",
+      "predecessors": [
+        "MG-594"
+      ],
+      "slug": "mg-611-role-tool-sets-and-tool-use-prompting",
+      "spec_path": "specs/611-mg-611-role-tool-sets-and-tool-use-prompting",
+      "scope": "Group the 20 role profiles by kind and give each provider role the tools it needs (generation roles: propose-form generation tools; analysis roles: evaluation tools; every provider role: a draft check), run role tasks of tool-capable providers through the durable tool loop with tools on by default and switchable in the Roles panel, and rewrite role prompts so models inspect the song, propose through tools and check their draft",
+      "acceptance": "Every provider role has an admissible set of at most 20 strict tools matching its kind; tool-capable providers run role tasks through the tool loop with per-turn budget, consent and audit; proposals stay approvable candidates; mock-only tests, no paid requests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-02T19:12:43+00:00",
+  "updated_utc": "2026-12-02T19:31:13+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
