@@ -5,7 +5,7 @@ pull-style teaching; the tour is opt-in and short; once skipped it is never show
 Help. R4-D27 / Round 3 accessibility: keyboard operable, accessible names.
 
 ## D1 Opt-in offer, offered once
-- Decision: a secondary "Take a short tour" button on the first start screen while the state is not seen; closing the start screen any other way stores declined.
+- Decision: a secondary "Start a short tour" button on the first start screen while the state is not seen; closing the start screen any other way stores declined.
 - Rationale: R4-D02 forbids an automatic tutorial; offering once and remembering any answer satisfies "never repeats unasked".
 - Alternatives: auto-start on first launch (rejected by R4-D02); a permanent offer on every start screen (repeats unasked).
 

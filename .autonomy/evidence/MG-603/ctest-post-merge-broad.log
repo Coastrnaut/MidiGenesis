@@ -1,0 +1,325 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc
+        Start  587: governance.round2_audit
+        Start  598: governance.ledger_extend_negative
+        Start  803: governance.quality_gate_negative
+        Start  621: governance.final_reconcile_round3_negative
+        Start  568: governance.baseline_negative
+        Start  619: governance.final_reconcile_negative
+  1/138 Test  #619: governance.final_reconcile_negative ..........   Passed   86.82 sec
+        Start  802: governance.quality_gate
+  2/138 Test  #568: governance.baseline_negative .................   Passed   88.94 sec
+        Start  624: governance.release_readiness_negative
+  3/138 Test  #802: governance.quality_gate ......................   Passed   11.96 sec
+        Start  597: governance.round4_migration_negative
+  4/138 Test  #624: governance.release_readiness_negative ........   Passed   11.84 sec
+        Start  565: governance.sbom
+  5/138 Test  #598: governance.ledger_extend_negative ............   Passed  111.41 sec
+        Start  580: governance.architecture
+  6/138 Test  #597: governance.round4_migration_negative .........   Passed   13.82 sec
+        Start  566: governance.distribution
+  7/138 Test  #565: governance.sbom ..............................   Passed   13.82 sec
+        Start  594: governance.round3_migration
+  8/138 Test  #594: governance.round3_migration ..................   Passed    9.04 sec
+        Start  596: governance.round4_migration
+  9/138 Test  #566: governance.distribution ......................   Passed   13.10 sec
+        Start  652: ux.capability_map_negative
+ 10/138 Test  #587: governance.round2_audit ......................   Passed  130.41 sec
+        Start  595: governance.round3_migration_negative
+ 11/138 Test  #803: governance.quality_gate_negative .............   Passed  130.58 sec
+        Start  599: governance.research_register
+ 12/138 Test  #596: governance.round4_migration ..................   Passed    8.11 sec
+        Start  612: governance.evaluation_protocol_negative
+ 13/138 Test  #580: governance.architecture ......................   Passed   21.10 sec
+        Start  571: governance.active_scope
+ 14/138 Test  #571: governance.active_scope ......................   Passed    0.63 sec
+        Start  636: docs.check
+ 15/138 Test  #621: governance.final_reconcile_round3_negative ...   Passed  133.86 sec
+        Start  583: governance.threat_model_negative
+ 16/138 Test  #612: governance.evaluation_protocol_negative ......   Passed    2.83 sec
+        Start  585: governance.protocol_negative
+ 17/138 Test  #599: governance.research_register .................   Passed    4.39 sec
+        Start  579: governance.architecture_negative
+ 18/138 Test  #595: governance.round3_migration_negative .........   Passed    8.19 sec
+        Start  584: governance.threat_model
+ 19/138 Test  #583: governance.threat_model_negative .............   Passed    4.97 sec
+        Start  591: governance.owner_scripts
+ 20/138 Test  #585: governance.protocol_negative .................   Passed    4.43 sec
+        Start  618: governance.provider_privacy_negative
+ 21/138 Test  #579: governance.architecture_negative .............   Passed    4.08 sec
+        Start  620: governance.final_reconcile
+ 22/138 Test  #636: docs.check ...................................   Passed    8.20 sec
+        Start  567: governance.qt_attribution
+ 23/138 Test  #620: governance.final_reconcile ...................   Passed    2.35 sec
+        Start  656: ux.wireframes_negative
+ 24/138 Test  #618: governance.provider_privacy_negative .........   Passed    2.62 sec
+        Start  805: governance.offline_probe_negative
+ 25/138 Test  #591: governance.owner_scripts .....................   Passed    3.64 sec
+        Start  654: ux.glossary_negative
+ 26/138 Test  #567: governance.qt_attribution ....................   Passed    2.05 sec
+        Start  643: docs.round3_guides_negative
+ 27/138 Test  #656: ux.wireframes_negative .......................   Passed    2.99 sec
+        Start  603: governance.research_backlog_negative
+ 28/138 Test  #584: governance.threat_model ......................   Passed    6.08 sec
+        Start  660: ux.trust_language_negative
+ 29/138 Test  #805: governance.offline_probe_negative ............   Passed    3.90 sec
+        Start  629: governance.release_docs_negative
+ 30/138 Test  #654: ux.glossary_negative .........................***Failed    3.63 sec
+....F.....F.....
+======================================================================
+FAIL: test_baseline_passes (__main__.GlossaryTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa4d529d9876b6ee6\tests\scripts\test_ux_glossary_check.py", line 50, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR label capability-map.md:1119: avoided word 'take' in label "Start screen > Take a short tour (Alt+T); shown once, while the tour was never answered" (use 'Alternative')
+ERROR label capability-map.md:1121: avoided word 'take' in label "Help menu > Guided tour..., or Start screen > Take a short tour" (use 'Alternative')
+glossary: 17/17 terms, 6 workflows, 19 files scanned, 2 defects
+
+
+======================================================================
+FAIL: test_today_line_and_code_span_exempt (__main__.GlossaryTests.test_today_line_and_code_span_exempt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa4d529d9876b6ee6\tests\scripts\test_ux_glossary_check.py", line 93, in test_today_line_and_code_span_exempt
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR label capability-map.md:1119: avoided word 'take' in label "Start screen > Take a short tour (Alt+T); shown once, while the tour was never answered" (use 'Alternative')
+ERROR label capability-map.md:1121: avoided word 'take' in label "Help menu > Guided tour..., or Start screen > Take a short tour" (use 'Alternative')
+glossary: 17/17 terms, 6 workflows, 19 files scanned, 2 defects
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.534s
+
+FAILED (failures=2)
+
+        Start  615: governance.accessibility_claims
+ 31/138 Test  #603: governance.research_backlog_negative .........   Passed    1.72 sec
+        Start  644: docs.check_negative
+ 32/138 Test  #615: governance.accessibility_claims ..............   Passed    0.82 sec
+        Start  667: docs.guide_facts_negative
+ 33/138 Test  #629: governance.release_docs_negative .............   Passed    1.55 sec
+        Start  664: docs.guide_ai_composer
+ 34/138 Test  #660: ux.trust_language_negative ...................   Passed    2.78 sec
+        Start  578: governance.gate_evidence_negative
+ 35/138 Test  #644: docs.check_negative ..........................   Passed    1.70 sec
+        Start  666: docs.guide_developer_architecture
+ 36/138 Test  #643: docs.round3_guides_negative ..................   Passed    4.83 sec
+        Start  665: docs.guide_privacy_security
+ 37/138 Test  #578: governance.gate_evidence_negative ............   Passed    1.05 sec
+        Start  669: docs.round4_research_negative
+ 38/138 Test  #664: docs.guide_ai_composer .......................   Passed    2.36 sec
+        Start  627: governance.handoff_negative
+ 39/138 Test  #667: docs.guide_facts_negative ....................   Passed    2.95 sec
+        Start  623: governance.ia_catalogue_negative
+ 40/138 Test  #666: docs.guide_developer_architecture ............   Passed    2.09 sec
+        Start  352: governance.workspace_fault_oracle
+ 41/138 Test  #665: docs.guide_privacy_security ..................   Passed    2.03 sec
+        Start  806: governance.evidence_map_negative
+ 42/138 Test  #623: governance.ia_catalogue_negative .............   Passed    0.52 sec
+        Start  570: governance.active_scope_negative
+ 43/138 Test  #669: docs.round4_research_negative ................   Passed    2.15 sec
+        Start  601: ux.task_analysis_negative
+ 44/138 Test  #652: ux.capability_map_negative ...................   Passed   24.99 sec
+        Start  804: governance.offline_probe_selftest
+ 45/138 Test  #627: governance.handoff_negative ..................   Passed    1.47 sec
+        Start  572: governance.ci_evidence
+ 46/138 Test  #570: governance.active_scope_negative .............   Passed    0.66 sec
+        Start  589: governance.daw_reaper_reports
+ 47/138 Test  #589: governance.daw_reaper_reports ................   Passed    0.26 sec
+        Start  581: governance.edit_paths_negative
+ 48/138 Test  #806: governance.evidence_map_negative .............   Passed    1.14 sec
+        Start  569: governance.baseline_integrity
+ 49/138 Test  #352: governance.workspace_fault_oracle ............   Passed    1.55 sec
+        Start  553: governance.screenshot_inventory
+ 50/138 Test  #572: governance.ci_evidence .......................   Passed    0.56 sec
+        Start  586: governance.protocol
+ 51/138 Test  #553: governance.screenshot_inventory ..............   Passed    0.09 sec
+        Start  576: governance.owner_walkthrough_negative
+ 52/138 Test  #569: governance.baseline_integrity ................   Passed    0.19 sec
+        Start  641: docs.panel_reference_negative
+ 53/138 Test  #601: ux.task_analysis_negative ....................   Passed    1.03 sec
+        Start  602: governance.research_backlog
+ 54/138 Test  #581: governance.edit_paths_negative ...............   Passed    0.42 sec
+        Start  577: governance.gate_evidence
+ 55/138 Test  #576: governance.owner_walkthrough_negative ........   Passed    0.24 sec
+        Start  661: ux.usability_baseline_negative
+ 56/138 Test  #602: governance.research_backlog ..................   Passed    0.17 sec
+        Start  622: governance.ia_catalogue
+ 57/138 Test  #641: docs.panel_reference_negative ................   Passed    0.24 sec
+        Start  639: docs.round3_guide_mg574
+ 58/138 Test  #586: governance.protocol ..........................   Passed    0.41 sec
+        Start  638: docs.round3_guide_mg573
+ 59/138 Test  #804: governance.offline_probe_selftest ............   Passed    1.20 sec
+        Start  614: governance.accessibility_review_negative
+ 60/138 Test  #577: governance.gate_evidence .....................   Passed    0.19 sec
+        Start  574: governance.keyboard_journey_negative
+ 61/138 Test  #622: governance.ia_catalogue ......................   Passed    0.26 sec
+        Start  637: docs.round3_guide_mg572
+ 62/138 Test  #661: ux.usability_baseline_negative ...............   Passed    0.32 sec
+        Start  625: governance.release_readiness
+ 63/138 Test  #614: governance.accessibility_review_negative .....   Passed    0.27 sec
+        Start  606: governance.workspace_schema_oracle
+ 64/138 Test  #574: governance.keyboard_journey_negative .........   Passed    0.25 sec
+        Start  608: governance.workspace_access
+ 65/138 Test  #639: docs.round3_guide_mg574 ......................   Passed    0.35 sec
+        Start  616: governance.accessibility_claims_negative
+ 66/138 Test  #638: docs.round3_guide_mg573 ......................   Passed    0.34 sec
+        Start  651: ux.capability_map
+ 67/138 Test  #625: governance.release_readiness .................   Passed    0.19 sec
+        Start  807: governance.evidence_map
+ 68/138 Test  #616: governance.accessibility_claims_negative .....   Passed    0.12 sec
+        Start  554: ux.inventory_negative
+ 69/138 Test  #606: governance.workspace_schema_oracle ...........   Passed    0.19 sec
+        Start  368: governance.workspace_sqlite_oracle
+ 70/138 Test  #608: governance.workspace_access ..................   Passed    0.21 sec
+        Start  628: governance.release_docs
+ 71/138 Test  #637: docs.round3_guide_mg572 ......................   Passed    0.34 sec
+        Start  626: governance.handoff
+ 72/138 Test  #807: governance.evidence_map ......................   Passed    0.15 sec
+        Start  617: governance.provider_privacy
+ 73/138 Test  #554: ux.inventory_negative ........................   Passed    0.15 sec
+        Start  653: ux.glossary
+ 74/138 Test  #651: ux.capability_map ............................   Passed    0.27 sec
+        Start  588: governance.owner_review
+ 75/138 Test  #628: governance.release_docs ......................   Passed    0.11 sec
+        Start  609: governance.workspace_access_negative
+ 76/138 Test  #368: governance.workspace_sqlite_oracle ...........   Passed    0.15 sec
+        Start  607: governance.workspace_envelope_oracle
+ 77/138 Test  #617: governance.provider_privacy ..................   Passed    0.07 sec
+        Start  593: governance.baseline_report
+ 78/138 Test  #626: governance.handoff ...........................   Passed    0.11 sec
+        Start  573: governance.keyboard_journey
+ 79/138 Test  #609: governance.workspace_access_negative .........   Passed    0.06 sec
+        Start  575: governance.owner_walkthrough
+ 80/138 Test  #588: governance.owner_review ......................   Passed    0.09 sec
+        Start  604: governance.workspace_adr
+ 81/138 Test  #573: governance.keyboard_journey ..................   Passed    0.07 sec
+        Start  659: ux.trust_language
+ 82/138 Test  #653: ux.glossary ..................................***Failed  Required regular expression not found. Regex=[glossary: 17/17 terms, [0-9]+ workflows, [0-9]+ files scanned, 0 defects
+]  0.13 sec
+ERROR label capability-map.md:1119: avoided word 'take' in label "Start screen > Take a short tour (Alt+T); shown once, while the tour was never answered" (use 'Alternative')
+ERROR label capability-map.md:1121: avoided word 'take' in label "Help menu > Guided tour..., or Start screen > Take a short tour" (use 'Alternative')
+glossary: 17/17 terms, 6 workflows, 19 files scanned, 2 defects
+
+        Start  655: ux.wireframes
+ 83/138 Test  #593: governance.baseline_report ...................   Passed    0.09 sec
+        Start  640: docs.panel_reference
+ 84/138 Test  #607: governance.workspace_envelope_oracle .........   Passed    0.11 sec
+        Start  582: governance.edit_paths
+ 85/138 Test  #575: governance.owner_walkthrough .................   Passed    0.07 sec
+        Start  605: governance.workspace_adr_negative
+ 86/138 Test  #604: governance.workspace_adr .....................   Passed    0.07 sec
+        Start  590: governance.daw_ableton_reports
+ 87/138 Test  #640: docs.panel_reference .........................   Passed    0.08 sec
+ 88/138 Test  #659: ux.trust_language ............................   Passed    0.09 sec
+        Start  611: governance.evaluation_protocol
+        Start  613: governance.accessibility_review
+ 89/138 Test  #582: governance.edit_paths ........................   Passed    0.08 sec
+        Start  963: docs.artwork
+ 90/138 Test  #655: ux.wireframes ................................   Passed    0.10 sec
+ 91/138 Test  #605: governance.workspace_adr_negative ............   Passed    0.08 sec
+        Start  592: governance.owner_scripts_selftest
+        Start  668: docs.round4_research_mg583
+ 92/138 Test  #590: governance.daw_ableton_reports ...............   Passed    0.11 sec
+        Start  600: ux.task_analysis
+ 93/138 Test  #611: governance.evaluation_protocol ...............   Passed    0.07 sec
+        Start  610: governance.workspace_access_negative_sql
+ 94/138 Test  #613: governance.accessibility_review ..............   Passed    0.07 sec
+        Start 1030: docs.online_offer_policy
+ 95/138 Test  #592: governance.owner_scripts_selftest ............   Passed    0.07 sec
+        Start 1035: core.shell_guided_tour
+ 96/138 Test  #668: docs.round4_research_mg583 ...................   Passed    0.09 sec
+ 97/138 Test  #963: docs.artwork .................................   Passed    0.10 sec
+        Start 1032: core.shell_start_screen
+        Start  642: docs.round4_guide_mg604
+ 98/138 Test #1035: core.shell_guided_tour .......................   Passed    0.06 sec
+ 99/138 Test  #600: ux.task_analysis .............................   Passed    0.09 sec
+100/138 Test #1030: docs.online_offer_policy .....................   Passed    0.07 sec
+101/138 Test  #610: governance.workspace_access_negative_sql .....   Passed    0.07 sec
+        Start  949: core.shell_presentation
+        Start  950: core.shell_switcher
+        Start  951: core.shell_simple
+        Start  952: core.shell_first_run
+102/138 Test #1032: core.shell_start_screen ......................   Passed    0.22 sec
+        Start  953: core.shell_layout
+103/138 Test  #949: core.shell_presentation ......................   Passed    0.21 sec
+104/138 Test  #950: core.shell_switcher ..........................   Passed    0.13 sec
+105/138 Test  #951: core.shell_simple ............................   Passed    0.08 sec
+        Start  954: core.shell_transport
+        Start  955: core.shell_header
+        Start  956: core.shell_inspector
+106/138 Test  #952: core.shell_first_run .........................   Passed    0.17 sec
+        Start  957: core.shell_consolidation
+107/138 Test  #953: core.shell_layout ............................   Passed    0.17 sec
+108/138 Test  #954: core.shell_transport .........................   Passed    0.13 sec
+109/138 Test  #955: core.shell_header ............................   Passed    0.11 sec
+110/138 Test  #642: docs.round4_guide_mg604 ......................   Passed    0.35 sec
+        Start  958: core.shell_notifications
+        Start  959: core.shell_palette
+        Start  960: core.shell_responsive
+        Start  961: core.shell_icons
+111/138 Test  #956: core.shell_inspector .........................   Passed    0.58 sec
+        Start  962: core.shell_theme
+112/138 Test  #957: core.shell_consolidation .....................   Passed    0.54 sec
+113/138 Test  #958: core.shell_notifications .....................   Passed    0.52 sec
+114/138 Test  #959: core.shell_palette ...........................   Passed    0.35 sec
+115/138 Test  #960: core.shell_responsive ........................   Passed    0.31 sec
+        Start  964: core.shell_view_session
+        Start  965: core.shell_aux_windows
+        Start  966: core.shell_integration
+        Start  970: core.shell_palette_catalogue
+116/138 Test  #961: core.shell_icons .............................   Passed    0.65 sec
+        Start 1036: core.shell_review_hub
+117/138 Test  #962: core.shell_theme .............................   Passed    0.58 sec
+118/138 Test  #964: core.shell_view_session ......................   Passed    0.57 sec
+119/138 Test  #965: core.shell_aux_windows .......................   Passed    0.32 sec
+120/138 Test  #966: core.shell_integration .......................   Passed    0.29 sec
+        Start 1037: core.shell_settings
+        Start 1038: core.shell_levels
+121/138 Test  #970: core.shell_palette_catalogue .................   Passed    0.31 sec
+122/138 Test #1036: core.shell_review_hub ........................   Passed    0.07 sec
+123/138 Test #1037: core.shell_settings ..........................   Passed    0.05 sec
+124/138 Test #1038: core.shell_levels ............................   Passed    0.03 sec
+        Start  419: test_guided_tour
+125/138 Test  #419: test_guided_tour .............................   Passed    5.74 sec
+        Start  556: ux.usability_baseline
+126/138 Test  #556: ux.usability_baseline ........................   Passed   11.09 sec
+        Start  380: test_ai_connection_e2e
+127/138 Test  #380: test_ai_connection_e2e .......................   Passed    2.75 sec
+        Start  510: test_start_screen
+128/138 Test  #510: test_start_screen ............................   Passed    2.33 sec
+        Start  564: governance.ledger_validator
+129/138 Test  #564: governance.ledger_validator ..................   Passed    3.04 sec
+        Start  555: ux.inventory_drift
+130/138 Test  #555: ux.inventory_drift ...........................   Passed    2.55 sec
+        Start  557: ux.studio2_first_song
+131/138 Test  #557: ux.studio2_first_song ........................   Passed    1.16 sec
+        Start  427: test_keyboard_action_map
+132/138 Test  #427: test_keyboard_action_map .....................   Passed    1.19 sec
+        Start  395: test_command_palette
+133/138 Test  #395: test_command_palette .........................   Passed    0.97 sec
+        Start  449: test_levels
+134/138 Test  #449: test_levels ..................................   Passed    0.72 sec
+        Start  464: test_palette_catalogue
+135/138 Test  #464: test_palette_catalogue .......................   Passed    0.82 sec
+        Start  465: test_panel_help
+136/138 Test  #465: test_panel_help ..............................   Passed    1.01 sec
+        Start  490: test_review_hub
+137/138 Test  #490: test_review_hub ..............................   Passed    1.57 sec
+        Start  503: test_settings_window
+138/138 Test  #503: test_settings_window .........................   Passed    0.72 sec
+
+99% tests passed, 2 tests failed out of 138
+
+Total Test time (real) = 190.11 sec
+
+The following tests FAILED:
+	653 - ux.glossary (Failed)
+	654 - ux.glossary_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:336
++ ... offscreen"; ctest --preset windows-msvc-release -R "^(docs\.|governan ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

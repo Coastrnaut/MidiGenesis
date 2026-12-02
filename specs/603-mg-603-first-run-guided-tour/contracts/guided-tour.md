@@ -25,6 +25,6 @@ class TourSession { index(), atFirst(), atLast(), next() -> bool finished, back(
   `guidedTourNext` (Ne&xt / F&inish, default; mnemonics avoid the menu-bar access keys), `guidedTourSkip` (&Skip tour). Escape or close = skipped. Accessors for tests.
 - `StudioShell::openGuidedTour()` returns the open tour or a new one at step 1; `StudioShell::guidedTour()`.
 - Help menu command `actionGuidedTour` "&Guided tour..." (Studio 2.0 shell).
-- Start screen button `startTour` "Take a short &tour" visible only when `shouldOfferTour`; activating it closes the
+- Start screen button `startTour` "Start a short &tour" visible only when `shouldOfferTour`; activating it closes the
   start screen (no start-screen choice recorded) and opens the tour; closing the start screen any other way stores
   `stateAfterStartScreen(state, false)`.

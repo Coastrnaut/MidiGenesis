@@ -21,7 +21,7 @@ from Help.
 
 Autonomous run (worktree agent rules): documented reversible defaults, not owner approvals. No owner blocker.
 
-- Q: When exactly does an ignored offer count as "declined"? → A: When the start screen that showed the offer closes by any path other than "Take a short tour" (Compose with AI, Compose offline, Open recent, Close, Escape). The start screen's own choices keep their behaviour; only the tour state changes.
+- Q: When exactly does an ignored offer count as "declined"? → A: When the start screen that showed the offer closes by any path other than "Start a short tour" (Compose with AI, Compose offline, Open recent, Close, Escape). The start screen's own choices keep their behaviour; only the tour state changes.
 - Q: Does finishing or skipping from Help change a "declined" or "completed" state? → A: Yes: finishing stores completed, skipping stores skipped. Every non-"not seen" state suppresses automatic offers equally, so the overwrite changes nothing the person sees.
 - Q: Is the tour a modal dialog? → A: No. A non-modal tool window over the studio (the person can read a step and look at the studio); it keeps keyboard focus when opened and returns focus to the widget that had it when closed.
 - Q: Should a step "show me" by switching pages? → A: No for this feature: the tour only describes (FR-002), so it cannot interfere with the parallel MG-596..MG-602 layout work or trigger a provider flow; each step names the key that goes there.
@@ -31,7 +31,7 @@ Autonomous run (worktree agent rules): documented reversible defaults, not owner
 
 ### User Story 1 - A new person takes a short tour when they choose to (Priority: P1)
 
-On the first start screen a person sees a small, secondary "Take a short tour" choice beside the main choices (Compose
+On the first start screen a person sees a small, secondary "Start a short tour" choice beside the main choices (Compose
 with AI stays recommended and focused). Choosing it opens a tour of seven short steps: the start screen, Compose with
 AI, connecting Claude by pasting a key or using a detected local model, generating (brief, plan, run, approve), editing
 notes on the Edit page, the Panels tab and its key, and Review. Each step says what the place is for and which key or
