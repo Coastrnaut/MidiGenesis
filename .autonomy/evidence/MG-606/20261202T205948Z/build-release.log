@@ -1,0 +1,1501 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\adversarial_worker.exe
+  1>
+  1>
+  1>
+  1>
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  fault_lock_holder.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_lock_holder.exe
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth\fake_fluidsynth.dll
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mock_worker.exe
+  1>
+  1>
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\projectm_stub_incomplete.dll
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\projectm_stub.dll
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\ab_audition_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  mgl_compile_guard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mgl_compile_guard_check.exe
+  1>
+  agentviz_timeline_events_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agentviz_timeline_events_check.exe
+  1>
+  1>
+  ai_activity_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\ai_activity_check.exe
+  1>
+  1>
+  1>
+  1>
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agent_overlay_check.exe
+  1>
+  1>
+  1>
+  agentviz_role_catalog_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agentviz_role_catalog_check.exe
+  1>
+  1>
+  agent_findings_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agent_findings_check.exe
+  1>
+  1>
+  shell_review_hub_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_review_hub_check.exe
+  1>
+  1>
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_presentation_check.exe
+  1>
+  1>
+  1>
+  autonomous_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\autonomous_mode_check.exe
+  1>
+  1>
+  1>
+  cancellation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\cancellation_check.exe
+  1>
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\audio_integration_check.exe
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_annotations_check.exe
+  agentviz_task_cards_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agentviz_task_cards_check.exe
+  agentviz_provenance_badges_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agentviz_provenance_badges_check.exe
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\arrangement_templates_check.exe
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\parallel_roles_core_check.exe
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_palette_check.exe
+  ai_song_flow_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\ai_song_flow_check.exe
+  composer_quickstart_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_quickstart_check.exe
+  session_controls_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\session_controls_check.exe
+  collaborative_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\collaborative_mode_check.exe
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agent_filters_check.exe
+  1>
+  1>
+  candidate_export_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_export_core_check.exe
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\role_configuration_check.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Release\mg_mcp.lib
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\arrangement_integration_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  1>
+  connection_status_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\connection_status_check.exe
+  1>
+  composer_access_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_access_check.exe
+  composer_plan_card_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_plan_card_check.exe
+  1>
+  1>
+  1>
+  1>
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\baseline_tool.exe
+  1>
+  1>
+  1>
+  agentviz_progress_map_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agentviz_progress_map_check.exe
+  1>
+  compare_metrics_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\compare_metrics_check.exe
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_snap_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_workbench_core_check.exe
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\compare_sync_check.exe
+  composer_templates_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_templates_check.exe
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\dependency_invalidation_check.exe
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\edit_sync_check.exe
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_store_check.exe
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\streaming_core_check.exe
+  1>
+  1>
+  1>
+  1>
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_branch_promotion_core_check.exe
+  1>
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\approval_inbox_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\evaluation_core_check.exe
+  1>
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\motif_lane_check.exe
+  1>
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_visualhost.exe
+  1>
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_expression_check.exe
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\role_tools_check.exe
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_keyboard_check.exe
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\task_conflicts_check.exe
+  comparison_journey_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\comparison_journey_core_check.exe
+  1>
+  1>
+  1>
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\bench_tool.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_mcp.exe
+  orchestration_headers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\orchestration_headers_check.exe
+  1>
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mcp_core_check.exe
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_aux_windows_check.exe
+  1>
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\Release\mg_hybrid_run.lib
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mcp_song_workspace_core_check.exe
+  role_tool_use_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\role_tool_use_check.exe
+  1>
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_history_check.exe
+  1>
+  1>
+  contextual_actions_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\contextual_actions_check.exe
+  1>
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\region_locks_check.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fluidsynth_core_check.exe
+  agent_handoff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\agent_handoff_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  llm_song_plan_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\llm_song_plan_check.exe
+  composer_brief_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\composer_brief_check.exe
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\compare_tool.exe
+  1>
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\instrument_browser_core_check.exe
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_browser_check.exe
+  1>
+  1>
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_proposal_check.exe
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\note_diff_check.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\core_standalone_check.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pipeline_core_check.exe
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fluidsynth_tool.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  midi_roundtrip_probe.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midi_roundtrip_probe.exe
+  1>
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\export_assistant_core_check.exe
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_ghosts_check.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mcp_export_dump.exe
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\hybrid_run.exe
+  1>
+  1>
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\Release\mg_provider_smoke.lib
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\accessible_arrangement_check.exe
+  fault_autosave_uncertain_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_autosave_uncertain_core_check.exe
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_header_check.exe
+  1>
+  1>
+  1>
+  1>
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\strategy_browser_check.exe
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_view_session_check.exe
+  memory_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\memory_budget_core_check.exe
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_switcher_check.exe
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\failover_policy_core_check.exe
+  stress_fixtures_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\stress_fixtures_check.exe
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\durable_critique_core_check.exe
+  jobs_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\jobs_core_check.exe
+  cost_token_view_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\cost_token_view_check.exe
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_theme_check.exe
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\production_midi_check.exe
+  1>
+  1>
+  1>
+  1>
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\inline_correction_check.exe
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\region_instructions_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_layers_check.exe
+  1>
+  1>
+  1>
+  1>
+  queue_controls_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\queue_controls_check.exe
+  claude_connect_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\claude_connect_check.exe
+  1>
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\cloud_regression_check.exe
+  fault_dispatch_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_dispatch_child.exe
+  fault_approval_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_approval_child.exe
+  fault_candidate_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_candidate_child.exe
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\instrument_source_core_check.exe
+  fault_portable_import.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_portable_import.exe
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\conflict_resolution_check.exe
+  midigenesis_ws_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_ws_mcp.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\key_accounts_check.exe
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midi_output_core_check.exe
+  1>
+  1>
+  1>
+  1>
+  candidate_rejection_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\candidate_rejection_core_check.exe
+  1>
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\profile_tool.exe
+  1>
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_multitrack_check.exe
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\section_edit_check.exe
+  session_gate_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\session_gate_core_check.exe
+  mg_ws_cli.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\cli_ws\Release\mg_ws_cli.lib
+  1>
+  1>
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_notifications_check.exe
+  1>
+  guided_mode_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\guided_mode_check.exe
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\reviewer_dashboard_check.exe
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\full_song_core_check.exe
+  large_song_path_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\large_song_path_check.exe
+  1>
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\lab_tool.exe
+  1>
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\energy_curve_check.exe
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midi_live_core_check.exe
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_focus_check.exe
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_move_check.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\metric_tool.exe
+  next_action_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\next_action_check.exe
+  1>
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_simple_check.exe
+  1>
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midi_recording_core_check.exe
+  1>
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mgl_core_check.exe
+  pause_resume_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pause_resume_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  online_offer_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\online_offer_check.exe
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\retry_policy_core_check.exe
+  1>
+  1>
+  offline_fallback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\offline_fallback_check.exe
+  1>
+  1>
+  1>
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_accessible_notes_check.exe
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  1>
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_budget_core_check.exe
+  1>
+  shell_settings_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_settings_check.exe
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_icons_check.exe
+  1>
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\mixer_core_check.exe
+  real_validation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\real_validation.exe
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\meters_core_check.exe
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_smoke.exe
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\harmony_lane_check.exe
+  1>
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_viewport_check.exe
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\preference_feedback_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\orchestration_core_check.exe
+  1>
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_palette_check.exe
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\noncolor_cues_check.exe
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_backend_check.exe
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\loop_region_check.exe
+  1>
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\orchestration_tasks_check.exe
+  1>
+  1>
+  1>
+  1>
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_playhead_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_velocity_check.exe
+  1>
+  1>
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\model_parameters_check.exe
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_guides_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_drums_check.exe
+  shell_levels_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_levels_check.exe
+  plan_editing_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\plan_editing_check.exe
+  frame_budget_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\frame_budget_bench.exe
+  1>
+  1>
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_create_check.exe
+  roll_render_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\roll_render_bench.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis.exe
+  screenshot_inventory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\screenshot_inventory.exe
+  pianoroll_render_fallback_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_render_fallback_check.exe
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_navigation_check.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_routing_check.exe
+  1>
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_studio.exe
+  interaction_latency_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\interaction_latency_bench.exe
+  fault_edit_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\fault_edit_child.exe
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_inspector_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\catalog_tool.exe
+  1>
+  1>
+  1>
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_multiedit_check.exe
+  1>
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_ops_check.exe
+  1>
+  1>
+  privacy_summary_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\privacy_summary_check.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\sample_extension.exe
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\tempo_position_core_check.exe
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\planner_forms_check.exe
+  resume_routing_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\resume_routing_core_check.exe
+  shell_start_screen_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_start_screen_check.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\regression_tool.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  task_success_harness.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\task_success_harness.exe
+  1>
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accompaniment_textures.exe
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_clipboard_check.exe
+  result_summaries_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\result_summaries_check.exe
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_selection_check.exe
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_scene_check.exe
+  1>
+  1>
+  selective_acceptance_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\selective_acceptance_core_check.exe
+  proposal_detail_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\proposal_detail_check.exe
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_overlap_check.exe
+  project_large_import_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\project_large_import_check.exe
+  memory_budget_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\memory_budget_bench.exe
+  1>
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_integration_check.exe
+  1>
+  startup_resume_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\startup_resume_bench.exe
+  midigenesis_ws.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_ws.exe
+  1>
+  shell_guided_tour_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_guided_tour_check.exe
+  1>
+  1>
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_transport_check.exe
+  1>
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\revision_request_check.exe
+  1>
+  1>
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\result_ingestion_check.exe
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\pianoroll_stress_check.exe
+  1>
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai.exe
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\run_policy_check.exe
+  1>
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\study_tool.exe
+  provider_handoff_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_handoff_check.exe
+  1>
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_layout_check.exe
+  1>
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_arpeggio_extensions.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  shell_palette_catalogue_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_palette_catalogue_check.exe
+  1>
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\quality_probe.exe
+  shell_pages_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_pages_check.exe
+  stress_fixture_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\stress_fixture_tool.exe
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_responsive_check.exe
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_consolidation_check.exe
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_arrangement_templates.exe
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\provider_audit_core_check.exe
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_audit.exe
+  1>
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_blind_listening.exe
+  1>
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\stage_history_check.exe
+  1>
+  1>
+  1>
+  1>
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_bass_interaction.exe
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_calibration.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_campaign.exe
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\render_cache_core_check.exe
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_feedback_sqlite.exe
+  1>
+  1>
+  test_candidate_store.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_store.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  studio_baseline.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\studio_baseline.exe
+  1>
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_catalog.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_chunked_render.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_chunked_render.exe
+  1>
+  1>
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_comparative_benchmark.exe
+  1>
+  1>
+  test_comparison_journey_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_comparison_journey_sqlite.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_cancellation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_cancellation.exe
+  test_async_jobs.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_async_jobs.exe
+  1>
+  1>
+  test_aux_windows.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_aux_windows.exe
+  test_command_palette.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_command_palette.exe
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\shell_first_run_check.exe
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_budget.exe
+  test_accessible_arrangement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accessible_arrangement.exe
+  test_candidate_browser_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_browser_panel.exe
+  test_consent_policy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_consent_policy.exe
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_claude_messages.exe
+  1>
+  test_accessibility_review.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accessibility_review.exe
+  test_ab_audition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ab_audition.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_accessible_naming.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accessible_naming.exe
+  test_autonomous_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_autonomous_sqlite.exe
+  1>
+  1>
+  test_composer_accessibility.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_accessibility.exe
+  test_cloud_regression.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_cloud_regression.exe
+  1>
+  test_collaborative_mode.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_collaborative_mode.exe
+  test_accessible_alerts.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accessible_alerts.exe
+  1>
+  1>
+  1>
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_audit_replay.exe
+  1>
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_budget_http.exe
+  test_candidate_store_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_store_sqlite.exe
+  test_composer_journey.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_journey.exe
+  1>
+  1>
+  1>
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_canonic_forms.exe
+  test_cancellation_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_cancellation_sqlite.exe
+  test_connection_status_indicator.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_connection_status_indicator.exe
+  test_agent_overlay_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_agent_overlay_panel.exe
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_consent.exe
+  test_context_chain.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_context_chain.exe
+  1>
+  1>
+  1>
+  test_context_ai_actions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_context_ai_actions.exe
+  test_context_inspector.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_context_inspector.exe
+  1>
+  1>
+  test_context_minimization.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_context_minimization.exe
+  1>
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_analysis.exe
+  test_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_accessibility_gate.exe
+  1>
+  test_candidate_decisions_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_decisions_panel.exe
+  test_contrast_audit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_contrast_audit.exe
+  1>
+  1>
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_core_model.exe
+  test_compare_metrics_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_compare_metrics_panel.exe
+  test_claude_connect.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_claude_connect.exe
+  1>
+  test_cost_token_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_cost_token_panel.exe
+  1>
+  1>
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_counterpoint_expansion.exe
+  1>
+  1>
+  test_ai_song_flow.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_song_flow.exe
+  1>
+  test_agent_handoff_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_agent_handoff_panel.exe
+  1>
+  test_composer_role_tools.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_role_tools.exe
+  test_ai_connection_e2e.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_connection_e2e.exe
+  1>
+  test_candidate_diff_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_diff_panel.exe
+  test_composer_workbench_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_workbench_core.exe
+  test_conflict_resolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_conflict_resolution.exe
+  test_agent_findings_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_agent_findings_panel.exe
+  1>
+  test_agent_filters_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_agent_filters_panel.exe
+  1>
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_critic_guided.exe
+  test_dependency_invalidation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_dependency_invalidation.exe
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_diversity.exe
+  test_comparative_real_arms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_comparative_real_arms.exe
+  1>
+  1>
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_diversity_search.exe
+  1>
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_algorithmic_form.exe
+  test_collaborative_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_collaborative_sqlite.exe
+  test_autonomous_mode.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_autonomous_mode.exe
+  1>
+  1>
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_consent_dialog.exe
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_dynamical_systems.exe
+  1>
+  1>
+  test_composer_session.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_session.exe
+  1>
+  test_document_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_document_workspace.exe
+  1>
+  1>
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_edit.exe
+  1>
+  test_arrangement_integration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_arrangement_integration.exe
+  test_dock_consolidation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_dock_consolidation.exe
+  1>
+  test_ai_settings_page.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_settings_page.exe
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_endpoint_policy.exe
+  test_edit_sync.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_edit_sync.exe
+  1>
+  1>
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_evolution.exe
+  1>
+  1>
+  test_energy_curve_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_energy_curve_panel.exe
+  1>
+  test_ai_activity_view.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_activity_view.exe
+  1>
+  test_composer_workbench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_composer_workbench.exe
+  test_brief_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_brief_panel.exe
+  1>
+  test_ai_connection_wiring.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_connection_wiring.exe
+  test_arrangement_template_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_arrangement_template_panel.exe
+  1>
+  1>
+  test_crash_after_dispatch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crash_after_dispatch.exe
+  test_expression_lane.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_expression_lane.exe
+  1>
+  1>
+  test_crash_before_dispatch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crash_before_dispatch.exe
+  test_export_assistant.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_export_assistant.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_audio_listening.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_export.exe
+  1>
+  1>
+  1>
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_extensions.exe
+  1>
+  test_fault_consent_race.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fault_consent_race.exe
+  test_fault_corruption.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fault_corruption.exe
+  1>
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_credentials.exe
+  1>
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crossover_catalog.exe
+  1>
+  test_candidate_annotation_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_candidate_annotation_panel.exe
+  test_ai_account.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ai_account.exe
+  1>
+  1>
+  1>
+  1>
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fluidsynth_backend.exe
+  test_consent_gate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_consent_gate.exe
+  test_fault_edit_race.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fault_edit_race.exe
+  test_focus_traversal.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_focus_traversal.exe
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_genre_profiles.exe
+  test_first_run_accessibility.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_first_run_accessibility.exe
+  1>
+  1>
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_graph_composition.exe
+  1>
+  test_budget_link_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_budget_link_sqlite.exe
+  test_global_transport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_global_transport.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_generators.exe
+  1>
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_generator_browser.exe
+  1>
+  test_guided_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_guided_sqlite.exe
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_groove_algorithms.exe
+  test_guided_mode.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_guided_mode.exe
+  test_harmony_lane_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_harmony_lane_panel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_audio_integration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_audio_integration.exe
+  1>
+  1>
+  1>
+  test_history_portability.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_history_portability.exe
+  1>
+  1>
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_human_study.exe
+  1>
+  1>
+  test_instrument_browser.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_instrument_browser.exe
+  test_history_integration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_history_integration.exe
+  test_crash_after_candidate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crash_after_candidate.exe
+  test_crash_during_approval.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crash_during_approval.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_key_accounts.exe
+  test_dpi_scaling.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_dpi_scaling.exe
+  test_crash_during_manual_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_crash_during_manual_edit.exe
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_integer_sequences.exe
+  1>
+  test_inline_correction_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_inline_correction_panel.exe
+  test_journey_followups.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_journey_followups.exe
+  1>
+  test_connect_claude_dialog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_connect_claude_dialog.exe
+  1>
+  test_fault_disk_access.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fault_disk_access.exe
+  1>
+  1>
+  test_key_audition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_key_audition.exe
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_key_file.exe
+  test_key_file_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_key_file_panel.exe
+  1>
+  1>
+  test_keyboard_journey.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_keyboard_journey.exe
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_evaluation.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_lab.exe
+  test_instrument_browser_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_instrument_browser_panel.exe
+  test_keyboard_action_map.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_keyboard_action_map.exe
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_accessibility.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_accessibility.exe
+  1>
+  test_approval_inbox_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_approval_inbox_panel.exe
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_harmonic_progressions.exe
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_instrument_idioms.exe
+  test_layered_roll_audition_bridge.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_audition_bridge.exe
+  test_layered_roll_move.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_move.exe
+  test_layered_roll_gate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_gate.exe
+  1>
+  test_layered_roll_drums.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_drums.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_focus.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_focus.exe
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_guides.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_guides.exe
+  1>
+  test_layered_roll_playhead.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_playhead.exe
+  test_layered_roll_overlap.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_overlap.exe
+  test_layered_roll_raster.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_raster.exe
+  test_levels.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_levels.exe
+  test_layered_roll_navigation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_navigation.exe
+  test_layered_roll_multiedit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_multiedit.exe
+  test_layered_roll_snap.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_snap.exe
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_expression_generation.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_llm_client.exe
+  test_layered_roll_stress.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_stress.exe
+  test_instrument_preview.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_instrument_preview.exe
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fluidsynth_loader.exe
+  test_local_detect.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_local_detect.exe
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_local_compatible.exe
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_hybrid_run.exe
+  1>
+  1>
+  test_layered_roll_accel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_accel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_local_refinement.exe
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_localization.exe
+  1>
+  1>
+  1>
+  1>
+  test_math.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_math.exe
+  test_fault_archive_portability.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_fault_archive_portability.exe
+  1>
+  test_loop_region_audition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_loop_region_audition.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_arrangement.exe
+  1>
+  1>
+  1>
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_edit.exe
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_export.exe
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_evolution.exe
+  test_mcp_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_catalog.exe
+  1>
+  1>
+  test_mcp_fuzz.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_fuzz.exe
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_melody.exe
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_permissions.exe
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_registry.exe
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_generators.exe
+  test_instrument_source.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_instrument_source.exe
+  test_mcp_host_config.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_host_config.exe
+  test_mcp_quotas.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_quotas.exe
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_harmony.exe
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_resources.exe
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_inspection.exe
+  1>
+  test_layered_roll_create.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_create.exe
+  1>
+  1>
+  1>
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_protocol.exe
+  1>
+  1>
+  test_mcp_role_ingestion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_role_ingestion.exe
+  test_mcp_role_tools.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_role_tools.exe
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_server.exe
+  test_memory_budget.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_memory_budget.exe
+  1>
+  1>
+  1>
+  1>
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_melodic_expectation.exe
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_workspace.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_guided_tour.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_guided_tour.exe
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_audio.exe
+  test_meters.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_meters.exe
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_development.exe
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_form.exe
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_catalog.exe
+  test_layered_roll_clipboard.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_clipboard.exe
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_expressive.exe
+  1>
+  1>
+  1>
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_groove.exe
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_harmonic.exe
+  test_meter_service.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_meter_service.exe
+  1>
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_pitch.exe
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_interval.exe
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_melody_search.exe
+  1>
+  test_layered_roll_selection.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_selection.exe
+  1>
+  1>
+  1>
+  1>
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_rhythm.exe
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_texture.exe
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_registry.exe
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_rhythm.exe
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_tension.exe
+  test_layered_roll_keyboard.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_keyboard.exe
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_validity.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_proposal.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_layered_roll_proposal.exe
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_metric_voice.exe
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_ast.exe
+  1>
+  1>
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_arrangement.exe
+  test_mgl_advanced_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_advanced_panel.exe
+  1>
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_format.exe
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_decompiler.exe
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mcp_evaluation.exe
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_lexer.exe
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_editor_support.exe
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_coverage.exe
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_harmony.exe
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_editor.exe
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_compiler.exe
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_cli.exe
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_corpus.exe
+  1>
+  1>
+  1>
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_motif.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_parser.exe
+  1>
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_patch.exe
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_preview.exe
+  1>
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_semantic.exe
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_transaction.exe
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_robustness.exe
+  test_mgl_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_workspace.exe
+  1>
+  1>
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_schema.exe
+  1>
+  1>
+  test_midi_input.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_midi_input.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_midi.exe
+  1>
+  1>
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mutation_catalog.exe
+  test_mixer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mixer.exe
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_minimalism_phase.exe
+  1>
+  1>
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_narrative_energy.exe
+  test_midi_recording.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_midi_recording.exe
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_motif_transforms.exe
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_netpolicy.exe
+  test_offline_fallback_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_offline_fallback_panel.exe
+  1>
+  test_noncolor_cues.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_noncolor_cues.exe
+  test_next_action_card.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_next_action_card.exe
+  test_motif_lane_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_motif_lane_panel.exe
+  1>
+  1>
+  test_notifications.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_notifications.exe
+  1>
+  test_open_progress.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_open_progress.exe
+  1>
+  1>
+  test_orch_context.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_context.exe
+  1>
+  1>
+  test_orch_coordination.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_coordination.exe
+  1>
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_bass.exe
+  1>
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_counterpoint.exe
+  1>
+  1>
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_genre.exe
+  1>
+  1>
+  1>
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_expression.exe
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_form.exe
+  1>
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_critic.exe
+  1>
+  1>
+  1>
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_harmony.exe
+  test_orch_iteration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_iteration.exe
+  1>
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_orchestrator.exe
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_percussion.exe
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_melody.exe
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_lead_composer.exe
+  1>
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_state.exe
+  1>
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_transition.exe
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_rhythm.exe
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_revision.exe
+  1>
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orchestration_textures.exe
+  1>
+  1>
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_orch_theorist.exe
+  1>
+  1>
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_paired_stats.exe
+  1>
+  test_palette_catalogue.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_palette_catalogue.exe
+  1>
+  1>
+  test_pause_resume.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_pause_resume.exe
+  1>
+  1>
+  1>
+  test_panels_tab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_panels_tab.exe
+  test_pause_resume_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_pause_resume_sqlite.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_panel_help.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_panel_help.exe
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_phrase_architecture.exe
+  1>
+  test_plan_card_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_plan_card_panel.exe
+  1>
+  1>
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_percussion_composition.exe
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_mgl_time.exe
+  test_payload_inspector_dialog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_payload_inspector_dialog.exe
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_preference_model.exe
+  test_plan_editor_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_plan_editor_panel.exe
+  test_production_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_production_midi.exe
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_playback_library.exe
+  test_preference_feedback_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_preference_feedback_panel.exe
+  test_playback_accessibility.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_playback_accessibility.exe
+  1>
+  1>
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_privacy.exe
+  test_professional_mode.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_professional_mode.exe
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_privacy_payload.exe
+  test_payload_inspector.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_payload_inspector.exe
+  1>
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_project.exe
+  1>
+  1>
+  test_midi_output.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_midi_output.exe
+  test_progress_map_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_progress_map_panel.exe
+  test_project_header.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_project_header.exe
+  1>
+  1>
+  1>
+  test_prompt_history_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_prompt_history_panel.exe
+  1>
+  test_proposal_detail_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_proposal_detail_panel.exe
+  1>
+  test_prompt_history_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_prompt_history_sqlite.exe
+  1>
+  1>
+  1>
+  test_provider_audit_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_audit_sqlite.exe
+  test_provenance_badge_label.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provenance_badge_label.exe
+  1>
+  1>
+  1>
+  1>
+  test_provider_factory_outcome.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_factory_outcome.exe
+  1>
+  test_provider_budget_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_budget_sqlite.exe
+  1>
+  1>
+  1>
+  1>
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_contract.exe
+  1>
+  test_provider_factory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_factory.exe
+  test_provider_entrypoints.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_entrypoints.exe
+  1>
+  test_provider_profile.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_profile.exe
+  test_provider_handoff_dialog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_handoff_dialog.exe
+  test_provider_parameters.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_parameters.exe
+  1>
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_local.exe
+  test_provider_profiles_store.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_profiles_store.exe
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_panel.exe
+  test_provider_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_studio.exe
+  test_provider_parameters_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_parameters_panel.exe
+  test_provider_integration_gate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_integration_gate.exe
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_smoke.exe
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_provider_settings.exe
+  1>
+  1>
+  test_queue_controls_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_queue_controls_panel.exe
+  1>
+  test_quick_start_wizard.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_quick_start_wizard.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_reaction_automata.exe
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ranking.exe
+  1>
+  test_render_cache.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_render_cache.exe
+  test_region_instruction_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_region_instruction_panel.exe
+  test_render_fallback.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_render_fallback.exe
+  1>
+  1>
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_resilience.exe
+  1>
+  test_reduced_motion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_reduced_motion.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_response_isolation_chain.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_response_isolation_chain.exe
+  test_responsive_layout.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_responsive_layout.exe
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_projectm_loader.exe
+  test_role_catalog_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_catalog_panel.exe
+  test_result_summary_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_result_summary_panel.exe
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_rhythm_grammar.exe
+  test_retry_policy_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_retry_policy_sqlite.exe
+  test_result_ingestion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_result_ingestion.exe
+  test_resume_routing_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_resume_routing_sqlite.exe
+  test_role_context.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_context.exe
+  test_response_isolation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_response_isolation.exe
+  test_revision_request_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_revision_request_panel.exe
+  test_role_config_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_config_panel.exe
+  test_reviewer_dashboard_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_reviewer_dashboard_panel.exe
+  test_review_hub.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_review_hub.exe
+  1>
+  test_region_lock_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_region_lock_panel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_role_routing.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_routing.exe
+  1>
+  test_role_task_cards_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_task_cards_panel.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_sandbox.exe
+  test_role_views_dock.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_role_views_dock.exe
+  test_round4_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_round4_accessibility_gate.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_security.exe
+  test_run_policy_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_run_policy_panel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_roll_commit_rebind.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_roll_commit_rebind.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_session_gate_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_gate_sqlite.exe
+  test_session_service.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_service.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_song.exe
+  test_session_controls_bar.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_controls_bar.exe
+  test_smf_export_v2.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_smf_export_v2.exe
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_spectral_mappings.exe
+  test_simple_mode.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_simple_mode.exe
+  test_session_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_sqlite.exe
+  test_side_by_side_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_side_by_side_panel.exe
+  test_shell_presentation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_shell_presentation.exe
+  test_shell_parity.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_shell_parity.exe
+  test_shortcut_help.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_shortcut_help.exe
+  test_session_view_restore.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_view_restore.exe
+  test_session_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_session_workspace.exe
+  test_section_edit_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_section_edit_panel.exe
+  test_settings_window.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_settings_window.exe
+  test_stage_history_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_stage_history_panel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_stream.exe
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_staged_campaign.exe
+  1>
+  1>
+  1>
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_streaming_claude.exe
+  1>
+  1>
+  1>
+  test_start_screen.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_start_screen.exe
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_stochastic_phrases.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_structure_adherence.exe
+  test_streaming_preview.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_streaming_preview.exe
+  1>
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_structured_claude.exe
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_structured.exe
+  1>
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_streaming_studio.exe
+  test_studio_checkpoint.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_checkpoint.exe
+  1>
+  test_studio_backup.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_backup.exe
+  1>
+  1>
+  test_studio_disk_fault.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_disk_fault.exe
+  test_studio_autosave.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_autosave.exe
+  test_studio_branch_switch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_branch_switch.exe
+  test_studio_history_search.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_history_search.exe
+  test_studio_merge.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_merge.exe
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_resilience_http.exe
+  test_studio_recovery.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_recovery.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio.exe
+  test_studio_promotion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_promotion.exe
+  1>
+  test_studio_pages.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_pages.exe
+  test_studio_prefs.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_prefs.exe
+  test_studio_shutdown.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_shutdown.exe
+  1>
+  test_studio_restore.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_restore.exe
+  test_studio_storage.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_studio_storage.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_system_prefs.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_system_prefs.exe
+  test_task_conflict_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_task_conflict_panel.exe
+  1>
+  test_task_dag.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_task_dag.exe
+  1>
+  1>
+  test_task_assignment.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_task_assignment.exe
+  1>
+  1>
+  test_task_event_strip.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_task_event_strip.exe
+  test_text_scale.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_text_scale.exe
+  1>
+  1>
+  test_template_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_template_panel.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_theme_tokens.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_theme_tokens.exe
+  test_timeline_view.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_timeline_view.exe
+  test_timeline_compare_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_timeline_compare_panel.exe
+  test_track_manager_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_track_manager_panel.exe
+  test_tempo_position.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_tempo_position.exe
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_theory.exe
+  test_task_lifecycle.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_task_lifecycle.exe
+  1>
+  1>
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_tonal_motion.exe
+  test_transcript_controls.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transcript_controls.exe
+  test_track_mixer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_track_mixer.exe
+  1>
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_tool_use_claude.exe
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_tool_loop.exe
+  1>
+  1>
+  test_track_naming.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_track_naming.exe
+  1>
+  test_transcript_dpapi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transcript_dpapi.exe
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transition_generation.exe
+  1>
+  1>
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transport_service.exe
+  1>
+  1>
+  test_transport_state.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transport_state.exe
+  test_transport_cache.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_transport_cache.exe
+  test_variant_generation_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_variant_generation_panel.exe
+  1>
+  test_variant_ranking_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_variant_ranking_panel.exe
+  1>
+  test_visualization_integration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_visualization_integration.exe
+  test_velocity_lane.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_velocity_lane.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_visual.exe
+  1>
+  1>
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_voice_leading.exe
+  test_workbench_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workbench_workspace.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_worker_host.exe
+  1>
+  test_workspace_archive.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_archive.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_workspace_archive_import.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_archive_import.exe
+  workspace_crash_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_crash_child.exe
+  1>
+  1>
+  test_workspace_journal.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_journal.exe
+  1>
+  test_workspace_durability.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_durability.exe
+  test_workspace_atomic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_atomic.exe
+  test_workspace_disk_faults.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_disk_faults.exe
+  test_workspace_portable_transcripts.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_portable_transcripts.exe
+  test_workspace_restore.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_restore.exe
+  workspace_migration_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_migration_child.exe
+  workspace_lock_holder.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_lock_holder.exe
+  1>
+  test_workspace_backup.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_backup.exe
+  1>
+  1>
+  1>
+  1>
+  workspace_e2e_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_e2e_child.exe
+  workspace_powerloss_child.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_powerloss_child.exe
+  test_workspace_switcher.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_switcher.exe
+  test_workspace_sqlite.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_sqlite.exe
+  test_workspace_versions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_versions.exe
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_hierarchy_check.exe
+  1>
+  test_ws_cli.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_ws_cli.exe
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_compare_check.exe
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_lanes_check.exe
+  1>
+  test_workspace_writer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_writer.exe
+  1>
+  1>
+  1>
+  1>
+  test_workspace_crash.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_crash.exe
+  1>
+  1>
+  1>
+  1>
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_range_check.exe
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_markers_check.exe
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\timeline_navigation_check.exe
+  test_workspace_lock.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_lock.exe
+  test_workspace_migration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_migration.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_workspace_powerloss.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_powerloss.exe
+  ux_baseline.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\ux_baseline.exe
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\track_ops_check.exe
+  1>
+  variant_ranking_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\variant_ranking_check.exe
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\variant_jobs_check.exe
+  test_workspace_persistence_e2e.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_workspace_persistence_e2e.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\validity_tool.exe
+  1>
+  1>
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\transcript_vault_core_check.exe
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\transport_core_check.exe
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_agent_provider_core_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\visual_feed_check.exe
+  ux_inventory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\ux_inventory.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\visualization_integration_check.exe
+  1>
+  workspace_backup_schedule_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_backup_schedule_core_check.exe
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_archive_core_check.exe
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_branch_creation_core_check.exe
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_durability_core_check.exe
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_atomic_core_check.exe
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_branch_switch_core_check.exe
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_budget_link_core_check.exe
+  workspace_archive_import_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_archive_import_core_check.exe
+  workspace_candidate_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_candidate_promotion_core_check.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_blob_core_check.exe
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_backup_core_check.exe
+  workspace_history_search_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_history_search_core_check.exe
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_autosave_core_check.exe
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_document_bridge_core_check.exe
+  workspace_history_integration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_history_integration_core_check.exe
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_checkpoint_core_check.exe
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_health_core_check.exe
+  workspace_fault_fixture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_fault_fixture.exe
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_history_manifest_core_check.exe
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_identity_core_check.exe
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_inflight_core_check.exe
+  workspace_disk_fault_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_disk_fault_core_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_envelope_core_check.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_receipt_core_check.exe
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_recovery_core_check.exe
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_intent_core_check.exe
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_journal_maintenance_core_check.exe
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_read_model_core_check.exe
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_named_versions_core_check.exe
+  1>
+  1>
+  1>
+  1>
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_merge_conflicts_core_check.exe
+  1>
+  1>
+  workspace_journal_lifecycle_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_journal_lifecycle_core_check.exe
+  1>
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_library_core_check.exe
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_legacy_import_core_check.exe
+  1>
+  1>
+  1>
+  1>
+  workspace_migration_safety_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_migration_safety_core_check.exe
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_revision_metadata_core_check.exe
+  workspace_open_progress_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_open_progress_check.exe
+  workspace_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_restore_core_check.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_schema_core_check.exe
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_shutdown_core_check.exe
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_revision_graph_core_check.exe
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_plan_bridge_core_check.exe
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_session_record_core_check.exe
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_service_core_check.exe
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_selective_merge_core_check.exe
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_revision_restore_core_check.exe
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_persistent_undo_core_check.exe
+  workspace_scale_bench.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_scale_bench.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_version_diff_core_check.exe
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_storage_budget_core_check.exe
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_workbench_bridge_core_check.exe
+  workspace_sqlite_fixture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_sqlite_fixture.exe
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\workspace_writer_core_check.exe
