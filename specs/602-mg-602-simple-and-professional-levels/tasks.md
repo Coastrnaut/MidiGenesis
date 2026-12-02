@@ -42,4 +42,4 @@ US1 + US3.
 
 ## Phase 8: Convergence
 
-- [ ] T010 Call LevelPresenter::addReviewHub for the Review hub when it is added to the MG-596 Review page (same join as MG-600 T021) per FR-002 (partial; blocked: MG-596 not in main at the end of this branch)
+- [x] T010 Call LevelPresenter::addReviewHub for the Review hub when it is added to the MG-596 Review page (same join as MG-600 T021) per FR-002 (partial; blocked: MG-596 not in main at the end of this branch)
