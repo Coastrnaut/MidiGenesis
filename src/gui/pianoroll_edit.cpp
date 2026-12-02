@@ -18,6 +18,10 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     view_->setEditSink(this);
     connect(view_, &LayeredRollWidget::scopeConfirmationRequested, this, &LayeredRollEditor::confirmScope);
     connect(doc_, &StudioDocument::changed, this, &LayeredRollEditor::refresh);
+    connect(doc_, &StudioDocument::saveStateChanged, this, [this] {
+        // the stored score replaced the pending one: rebind (a new pending edit is followed by changed(), which refreshes)
+        if (!doc_->hasPendingEdits() && &doc_->comp() != shown_) refresh();
+    });
     // MG-530: Alt+Up/Down in the roll make another track active; the layer model follows (scope and layers refresh).
     connect(view_, &LayeredRollWidget::activeTrackChanged, this, [this](StableId id) { (void)setActiveTrack(id); });
     refresh();
@@ -108,6 +112,7 @@ QString LayeredRollEditor::scopeDescription() const {
 
 void LayeredRollEditor::refresh() {
     const Composition& song = doc_->comp();
+    shown_ = &song;
     (void)layers_.reconcile(song);  // keeps settings of known IDs; a duplicate-ID song leaves the model unchanged
     // MG-551 follow-up: tracks the edit did not touch are taken over from the shown scene (exact comparison).
     auto built = scene_ ? Scene::rebuild(song, *scene_) : Scene::build(song);

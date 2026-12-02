@@ -61,8 +61,8 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     leadIn_->setObjectName("abAuditionLeadIn");
     leadOut_ = spin(0, transport::kMaxLeadBars, 1, tr("Bars of lead-out after the loop"));
     leadOut_->setObjectName("abAuditionLeadOut");
-    loopForm->addRow(tr("Loop &from bar"), loopFrom_);
-    loopForm->addRow(tr("Loop &to bar"), loopTo_);
+    loopForm->addRow(tr("Loop fro&m bar"), loopFrom_);
+    loopForm->addRow(tr("Loop to ba&r"), loopTo_);
     loopForm->addRow(tr("Lead-&in bars"), leadIn_);
     loopForm->addRow(tr("Lead-&out bars"), leadOut_);
     root->addLayout(loopForm);

@@ -84,7 +84,7 @@ VariantRankingPanel::VariantRankingPanel(ws::WorkspaceService& song, QWidget* pa
     unknownLast_->setObjectName("variantRankingUnknownLast");
     unknownLast_->setAccessibleName(tr("Place candidates with unknown values after the fully measured ones"));
     form->addRow(tr("Your &choices weight"), preferenceWeight_);
-    form->addRow(tr("&Variety"), diversity_);
+    form->addRow(tr("Var&iety"), diversity_);
     form->addRow(QString(), unknownLast_);
     root->addLayout(form);
     rank_ = new QPushButton(tr("&Rank"), this);

@@ -112,6 +112,12 @@ public:
     // agent's provider labels, "" = none) are recorded with the approval.
     bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr,
                  const QString& originBranch = {}, const QString& providerProfile = {}, const QString& providerModel = {});
+    // Follow-up F6 (MG-555 journey): another front end over the same song workspace service (the Approvals tab, the
+    // candidate decisions window, a session promotion) committed on the active branch. Stores pending edits first, then
+    // re-reads the committed head, and observers re-read the song (changed()) and the save state, also when this
+    // document's own bridge made that commit. The other writer's version becomes the next undo step. Legacy mode:
+    // nothing to follow (true). Errors: the pending-edit save error codes, ws.service.*/ws.store.* of the read.
+    bool followCommittedHead(QString* error = nullptr);
     // Code of the last refusal ("" after a success).
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.

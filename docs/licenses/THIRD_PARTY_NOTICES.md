@@ -5,7 +5,7 @@ third-party runtime components. They are dynamically linked and can be replaced 
 
 | Component | Version | License | Where | Source |
 |---|---|---|---|---|
-| Qt (Core, Gui, Widgets, Network, Multimedia, Sql, Svg as deployed) | 6.11.1 | LGPL-3.0-only | `bin/Qt6*.dll`, `plugins/` | https://download.qt.io/official_releases/qt/ |
+| Qt (Core, Gui, Widgets, Network, Multimedia, Sql, Svg, OpenGL, OpenGLWidgets as deployed) | 6.11.1 | LGPL-3.0-only | `bin/Qt6*.dll`, `plugins/` | https://download.qt.io/official_releases/qt/ |
 | FFmpeg libraries bundled by Qt Multimedia (avcodec, avformat, avutil, swresample, swscale) | 7.1.3 (as shipped with Qt 6.11.1) | LGPL-2.1-or-later (Qt's LGPL build) | `bin/av*.dll`, `bin/sw*.dll` | https://code.qt.io/cgit/qt/qtmultimedia.git and https://ffmpeg.org |
 | SQLite (inside the Qt `qsqlite` driver) | as shipped with Qt 6.11.1 | SQLite Blessing (public-domain dedication) | `plugins/sqldrivers/` | https://sqlite.org |
 | Microsoft Visual C++ runtime | 14.51 | Microsoft Visual Studio distributable-code terms (unmodified files from `VC\redist`) | `bin/vcruntime140*.dll`, `bin/msvcp140*.dll`, `bin/concrt140.dll` | Visual Studio (Microsoft.VC145.CRT) |
@@ -21,8 +21,9 @@ third-party runtime components. They are dynamically linked and can be replaced 
   its executables. No key, signature or installer data is needed to run with replaced DLLs.
 - **License texts.** Full license texts ship in `share/midigenesis/licenses/`: `Qt-LICENSE-LGPL3-GPL3.txt`
   (LGPL-3.0 and GPL-3.0), `FFmpeg-LGPL-2.1-or-later.txt`; attributions for the third-party code bundled inside Qt
-  (zlib, PCRE2, FreeType, HarfBuzz, libpng, libjpeg, md4c, FFmpeg parts and others) are in
-  `Qt-third-party-attributions.html` (GNU FDL 1.3, text in `GNU-FDL-1.3.txt`).
+  (zlib, PCRE2, FreeType, HarfBuzz, libpng, libjpeg, md4c, FFmpeg parts and others), with their copyright notices
+  and full license texts, are in `Qt-third-party-attributions.html`, generated from the shipped Qt DLLs and plugins
+  and the Qt documentation (text from the Qt documentation: GNU FDL 1.3, in `GNU-FDL-1.3.txt`).
 - **Upstream source.** Qt 6.11.1 source: https://download.qt.io/official_releases/qt/ (and
   https://code.qt.io for Qt's FFmpeg build scripts); FFmpeg n7.1.3 source: https://ffmpeg.org.
 - **Corresponding-source mechanism.** Corresponding source for these exact versions is provided through the

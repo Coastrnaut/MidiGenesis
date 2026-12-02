@@ -57,14 +57,18 @@ Narrator scripts.
 
 ## Automated result
 
-Run of 2026-12-01 on the worktree branch based on 04673b17 with this feature's files (Release, Qt 6.11.1, offscreen
-platform, Windows 11 x64). Raw output: `.autonomy/evidence/MG-568/test_keyboard_journey.txt`; JSON step report:
-`.autonomy/evidence/MG-568/keyboard-journey.json`. Failed steps are the open rows of the failure register.
+Latest run: 2026-12-01, MG-568 follow-up (owner "Fix a11y findings") on a worktree branch based on fba6c869 (Release,
+Qt 6.11.1, offscreen platform, Windows 11 x64). Raw output and JSON step report:
+`.autonomy/evidence/MG-568/followup-20261201/`. Every step passes in both shells; KJ-F1..KJ-F7 are closed.
 
 | Shell | Steps | Passed | Failed | Pointer events | Evidence class |
 |---|---|---|---|---|---|
-| classic | 21 | 16 | 5 | 0 | automated |
-| studio2 | 21 | 19 | 2 | 0 | automated |
+| classic | 21 | 21 | 0 | 0 | automated |
+| studio2 | 21 | 21 | 0 | 0 | automated |
+
+First run (2026-12-01, branch based on 04673b17, this feature's files): classic 16 of 21, studio2 19 of 21, the failed
+steps being KJ-F1..KJ-F7. Raw output: `.autonomy/evidence/MG-568/test_keyboard_journey.txt`; JSON step report:
+`.autonomy/evidence/MG-568/keyboard-journey.json`.
 
 Harness adjustments (not user input, same as the MG-314 baseline): the offscreen platform does not activate a new
 dialog window or hand activation back when one closes, so the test activates the window a desktop would activate; the
@@ -79,13 +83,13 @@ Owner feature is the feature whose scope would fix it.
 
 | ID | Shell | Step | Observed (automated, offscreen) | Owner feature | Status |
 |---|---|---|---|---|---|
-| KJ-F1 | classic | KJ-07 | The classic piano roll has no note cursor: Ctrl+Right selects nothing, and its note keys (arrows, +/-, Delete) act only on a note selected with the pointer. The Studio 2.0 layered roll passes this step. | MG-530 | open |
-| KJ-F2 | classic | KJ-08 | The classic piano roll has no key for switching the active track (Alt+Down does nothing); the Tracks panel route (KJ-05) works. | MG-530 | open |
-| KJ-F3 | classic | KJ-18 | No Reject control can be reached: the composer workbench offers Approve but no Reject, and the MG-454 approval inbox panel is not added to the window. | MG-454 | open |
-| KJ-F4 | studio2 | KJ-18 | Same as KJ-F3 in the Studio 2.0 shell. | MG-454 | open |
-| KJ-F5 | classic | KJ-20 | In the keyboard reference, Down keeps focus in the search field (the filter works: 4 rows for "save"); MG-540 NR5 step 2 expects Down to move into the table. | MG-538 | open |
-| KJ-F6 | studio2 | KJ-20 | Same as KJ-F5 in the Studio 2.0 shell. | MG-538 | open |
-| KJ-F7 | classic | KJ-21 | After Escape the dialog closes but focus goes to the arrangement timeline, not to the control that had focus before F1 (the proposal list); the dialog does not remember it. In the Studio 2.0 shell focus did return. Seen offscreen; the owner pass KB1 should confirm it on Windows. | MG-538 | open |
+| KJ-F1 | classic | KJ-07 | The classic piano roll has no note cursor: Ctrl+Right selects nothing, and its note keys (arrows, +/-, Delete) act only on a note selected with the pointer. The Studio 2.0 layered roll passes this step. Fixed (follow-up): the classic roll has the MG-530 note cursor (Ctrl+arrows, Esc). | MG-530 | closed |
+| KJ-F2 | classic | KJ-08 | The classic piano roll has no key for switching the active track (Alt+Down does nothing); the Tracks panel route (KJ-05) works. Fixed (follow-up): Alt+Down/Alt+Up switch the classic roll's active track; the Tracks panel row follows. | MG-530 | closed |
+| KJ-F3 | classic | KJ-18 | No Reject control can be reached: the composer workbench offers Approve but no Reject, and the MG-454 approval inbox panel is not added to the window. Fixed (follow-up): the composer workbench has Reject next to Approve (Tab reaches it). | MG-454 | closed |
+| KJ-F4 | studio2 | KJ-18 | Same as KJ-F3 in the Studio 2.0 shell. Fixed (follow-up): same workbench Reject in the Studio 2.0 shell. | MG-454 | closed |
+| KJ-F5 | classic | KJ-20 | In the keyboard reference, Down keeps focus in the search field (the filter works: 4 rows for "save"); MG-540 NR5 step 2 expects Down to move into the table. Fixed (follow-up): Down in the search field moves to the first shown row. | MG-538 | closed |
+| KJ-F6 | studio2 | KJ-20 | Same as KJ-F5 in the Studio 2.0 shell. Fixed (follow-up): same in the Studio 2.0 shell. | MG-538 | closed |
+| KJ-F7 | classic | KJ-21 | After Escape the dialog closes but focus goes to the arrangement timeline, not to the control that had focus before F1 (the proposal list); the dialog does not remember it. In the Studio 2.0 shell focus did return. Seen offscreen; the owner pass KB1 should confirm it on Windows. Fixed (follow-up): the reference remembers the control focused at F1 and gives focus back on close. | MG-538 | closed |
 | KJ-F8 | studio2 | KJ-12 | View > Composer workbench (run from the command palette) showed the AI composer dock, but the automatic panel fit folded the right area away again, so focus never reached the workbench and KJ-13..KJ-17 were blocked. Cause: the command skipped the "bring a folded area back" step that View > Panels does. Fixed in this feature (`src/gui/mainwindow.cpp`); the step passes since. | MG-402 | closed |
 
 ## Owner checks

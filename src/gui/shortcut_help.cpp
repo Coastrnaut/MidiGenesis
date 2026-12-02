@@ -1,7 +1,9 @@
 #include "shortcut_help.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QDialogButtonBox>
+#include <QKeyEvent>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -105,6 +107,7 @@ KeyboardReferenceDialog::KeyboardReferenceDialog(KeyActionMap* map, QWidget* par
     lay->addWidget(count_);
     lay->addWidget(buttons);
     connect(search_, &QLineEdit::textChanged, this, [this] { applyFilter(); });
+    search_->installEventFilter(this);  // MG-568 follow-up (KJ-F5/F6): Down moves to the results
     if (map_) connect(map_, &KeyActionMap::bindingsChanged, this, &KeyboardReferenceDialog::refresh);
     resize(760, 520);
     refresh();
@@ -132,6 +135,49 @@ void KeyboardReferenceDialog::applyFilter() {
     const QString q = search_->text();
     for (int i = 0; i < rows_.size(); ++i) table_->setRowHidden(i, !matchesQuery(rows_[i], q));
     count_->setText(countText());
+}
+
+bool KeyboardReferenceDialog::focusFirstShownRow() {
+    for (int i = 0; i < table_->rowCount(); ++i) {
+        if (table_->isRowHidden(i)) continue;
+        table_->setCurrentCell(i, 1);
+        table_->setFocus(Qt::TabFocusReason);
+        return true;
+    }
+    return false;
+}
+
+bool KeyboardReferenceDialog::eventFilter(QObject* watched, QEvent* event) {
+    // MG-540 NR5 step 2: Down (or Page Down) in the search field moves into the results table, onto the first row the
+    // filter shows (the current row when it is still shown). With no row shown, focus stays in the field.
+    if (watched == search_ && event->type() == QEvent::KeyPress) {
+        const auto* k = static_cast<QKeyEvent*>(event);
+        if ((k->key() == Qt::Key_Down || k->key() == Qt::Key_PageDown) && k->modifiers() == Qt::NoModifier) {
+            const int cur = table_->currentRow();
+            if (cur >= 0 && !table_->isRowHidden(cur)) {
+                table_->setFocus(Qt::TabFocusReason);
+                return true;
+            }
+            return focusFirstShownRow();
+        }
+    }
+    return QDialog::eventFilter(watched, event);
+}
+
+void KeyboardReferenceDialog::setReturnFocusWidget(QWidget* w) {
+    if (!w || w->window() == this) return;  // opened again from inside the reference: keep the original control
+    returnFocus_ = w;
+}
+
+void KeyboardReferenceDialog::done(int r) {
+    QDialog::done(r);
+    // MG-540 NR5 step 3: focus goes back to the control that had it before the reference was opened. When that
+    // window is not active yet, Qt gives the control focus as soon as the window is activated again.
+    if (QWidget* back = returnFocus_.data(); back && back->isVisible() && back->isEnabled()) {
+        back->window()->activateWindow();
+        back->setFocus(Qt::OtherFocusReason);
+    }
+    returnFocus_.clear();
 }
 
 int KeyboardReferenceDialog::visibleRows() const {

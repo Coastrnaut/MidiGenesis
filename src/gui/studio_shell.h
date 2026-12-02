@@ -10,6 +10,7 @@
 #include <QPointer>
 #include <QString>
 #include <array>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -56,6 +57,7 @@ class VelocityLaneWidget;
 class TrackManagerPanel;
 class AuxWindow;
 class ExpressionLaneWidget;
+class CompareDock;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -153,6 +155,16 @@ public:
     QLabel* historyRevision() const { return historyRevision_; }
     QListWidget* historyList() const { return historyList_; }
 
+    // Follow-ups of the MG-552..557 journeys.
+    // View > Compare candidates: the Compare dock (MG-497..506 panels; A/B through the single transport).
+    CompareDock* compareDock() const;
+    void showCompare();
+    // File > New song... (MG-448): the quick-start wizard on this window's document when no song is open; null (with a
+    // status message) when a song is open.
+    QWidget* openNewSongWizard();
+    // F6: the studio document follows a version that another front end committed on the same workspace service.
+    void followStoredSong();
+
 signals:
     void workspaceChanged(int workspace);
 
@@ -172,6 +184,9 @@ private:
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
+    QPointer<CompareDock> compare_;                // journey follow-up: Compare dock
+    std::unique_ptr<QSettings> wizardSettings_;    // MG-448 wizard draft settings (alive while a wizard is open)
+    std::function<void(const QString& briefText)> planFromBrief_;  // opens the plan editor on a brief
     QPointer<TaskEventStrip> taskStrip_;          // MG-481 MG-470 strip under the arrangement timeline
     NotificationHub* notifications_ = nullptr;    // MG-400
     NotificationBanner* banner_ = nullptr;        // MG-400

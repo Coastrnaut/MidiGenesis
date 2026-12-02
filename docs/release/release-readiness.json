@@ -1,0 +1,450 @@
+{
+  "schema": "midigenesis.release_readiness",
+  "version": 1,
+  "ledger_updated_utc": "2026-12-02T00:52:27+00:00",
+  "verdict": "no-go",
+  "areas": [
+    {
+      "key": "workspace",
+      "title": "Workspace and durability (MG-317..MG-356)",
+      "status": "go",
+      "features": 40,
+      "passed": 40,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-351",
+          "scope": "optional actual hardware power-cut validation; simulated tests separate",
+          "state": "pending",
+          "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
+        }
+      ],
+      "context": []
+    },
+    {
+      "key": "provider",
+      "title": "Provider safety and privacy (MG-357..MG-376, MG-566, MG-576)",
+      "status": "go",
+      "features": 22,
+      "passed": 22,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-286",
+          "scope": "real model and human comparison",
+          "state": "pending",
+          "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
+        },
+        {
+          "id": "MG-375",
+          "scope": "approved real Claude/Qwen full-song run",
+          "state": "pending",
+          "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r..."
+        }
+      ],
+      "context": []
+    },
+    {
+      "key": "performance",
+      "title": "Performance (MG-542..MG-551)",
+      "status": "no-go",
+      "features": 10,
+      "passed": 10,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop an...",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen bas...",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "notes100k whole-song zoom misses 33 ms on the raster path (MG-544).",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "Archive import takes seconds to tens of seconds on every size (MG-550).",
+          "blocking": true
+        },
+        {
+          "source": "docs/round3/performance/gate-manifest.json",
+          "text": "The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large.",
+          "blocking": true
+        }
+      ],
+      "owner_pending": [
+        {
+          "id": "MG-429",
+          "scope": "native GPU and remote desktop evidence",
+          "state": "pending",
+          "note": "RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console"
+        }
+      ],
+      "context": [
+        "reference host: none designated (owner-pending)"
+      ]
+    },
+    {
+      "key": "accessibility",
+      "title": "Accessibility (MG-537..MG-541, MG-568)",
+      "status": "go",
+      "features": 6,
+      "passed": 6,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-540",
+          "scope": "owner Narrator walkthrough",
+          "state": "pending",
+          "note": "automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)"
+        },
+        {
+          "id": "MG-541",
+          "scope": "owner accessibility walkthrough",
+          "state": "pending",
+          "note": "Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending"
+        }
+      ],
+      "context": []
+    },
+    {
+      "key": "faults",
+      "title": "Fault suites (MG-558..MG-567)",
+      "status": "go",
+      "features": 10,
+      "passed": 10,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-567",
+          "scope": "clean machine transfer if available",
+          "state": "pending",
+          "note": ""
+        }
+      ],
+      "context": []
+    },
+    {
+      "key": "journeys",
+      "title": "Journeys (MG-466, MG-481, MG-511, MG-552..MG-557)",
+      "status": "go",
+      "features": 9,
+      "passed": 9,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [
+        {
+          "id": "MG-431",
+          "scope": "native visual/interaction smoke",
+          "state": "pending",
+          "note": "Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending."
+        },
+        {
+          "id": "MG-569",
+          "scope": "owner feedback/listening, optional",
+          "state": "pending",
+          "note": ""
+        }
+      ],
+      "context": []
+    },
+    {
+      "key": "docs",
+      "title": "Documentation (MG-572..MG-578)",
+      "status": "go",
+      "features": 7,
+      "passed": 7,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [],
+      "owner_pending": [],
+      "context": []
+    },
+    {
+      "key": "ci",
+      "title": "Continuous integration (MG-570)",
+      "status": "no-go",
+      "features": 1,
+      "passed": 1,
+      "pending": [],
+      "failed": [],
+      "holds": [],
+      "findings": [
+        {
+          "source": ".autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json",
+          "blocking": true,
+          "text": "newest CI verdict refused: ci: run 46697726807 conclusion failure; ci: job build-test failure (steps: Test Release (headless)); ci: step 'Test Release (headless)' failure; ci test log: summary 99% passed, 3 failed; ci test log: not passed: test_accessibility_review, test_accessible_alerts, test_layered_roll_accessibility"
+        }
+      ],
+      "owner_pending": [],
+      "context": [
+        "newest gate evidence report: .autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json (MG-461, run 20261201T165902Z, verdict refused, hosted CI failure)",
+        "hosted CI workflow installs Qt 6.8.3"
+      ]
+    },
+    {
+      "key": "licensing",
+      "title": "Licensing and distribution (MG-123, MG-133, MG-135, MG-299)",
+      "status": "hold",
+      "features": 4,
+      "passed": 3,
+      "pending": [],
+      "failed": [],
+      "holds": [
+        "MG-135"
+      ],
+      "findings": [
+        {
+          "source": "docs/licenses/packaging-review.md",
+          "text": "OD-3 open: Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's \"licenses used in Qt\" page) covers the deployed modules and plugins of the final release...",
+          "blocking": false
+        }
+      ],
+      "owner_pending": [
+        {
+          "id": "MG-123",
+          "scope": "clean Windows VM launch",
+          "state": "pending",
+          "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action)."
+        },
+        {
+          "id": "MG-135",
+          "scope": "clean machine install",
+          "state": "pending",
+          "note": ""
+        },
+        {
+          "id": "MG-299",
+          "scope": "clean Windows VM",
+          "state": "pending",
+          "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
+        },
+        {
+          "id": "MG-579",
+          "scope": "clean Windows VM and distribution rights",
+          "state": "pending",
+          "note": ""
+        }
+      ],
+      "context": []
+    }
+  ],
+  "release": {
+    "decision": "HOLD",
+    "reason": "Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): hold. No tag, no release and no publication without the owner's separate, explicit authorization. This tool cannot change it.",
+    "tags": []
+  },
+  "owner_decisions": {
+    "open": [
+      {
+        "id": "OD-3",
+        "text": "Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's \"licenses used in Qt\" page) covers the deployed modules and plugins of the final release..."
+      }
+    ],
+    "decided": [
+      {
+        "id": "OD-1",
+        "text": "LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in the notices and checked element by element. Counsel review is still advised before public re..."
+      },
+      {
+        "id": "OD-2",
+        "text": "Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official Visual Studio 2026 distributable-code list (S200) and the byte-identical provenance of the 8 CR..."
+      },
+      {
+        "id": "OD-4",
+        "text": "Publication of a binary package and the `v0.1.0` tag (claim DC-18, MG-135): **hold for now**; no tag, no release, no publication. Revisit after MG-301, the clean Windows Sandbox install test (DC-17..."
+      },
+      {
+        "id": "OD-5",
+        "text": "Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link."
+      }
+    ]
+  },
+  "owner_pending": 13,
+  "owner_pending_all": [
+    {
+      "id": "MG-092",
+      "scope": "real rendered audio comparison",
+      "state": "pending",
+      "note": "Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed"
+    },
+    {
+      "id": "MG-099",
+      "scope": "real audio device smoke",
+      "state": "pending",
+      "note": "Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending"
+    },
+    {
+      "id": "MG-123",
+      "scope": "clean Windows VM launch",
+      "state": "pending",
+      "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action)."
+    },
+    {
+      "id": "MG-127",
+      "scope": "human listening review",
+      "state": "pending",
+      "note": "Human listening review not performed."
+    },
+    {
+      "id": "MG-129",
+      "scope": "real overnight campaign",
+      "state": "pending",
+      "note": "Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed."
+    },
+    {
+      "id": "MG-135",
+      "scope": "clean machine install",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-286",
+      "scope": "real model and human comparison",
+      "state": "pending",
+      "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
+    },
+    {
+      "id": "MG-294",
+      "scope": "real speaker and approved instrument validation",
+      "state": "pending",
+      "note": "Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session)."
+    },
+    {
+      "id": "MG-299",
+      "scope": "clean Windows VM",
+      "state": "pending",
+      "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
+    },
+    {
+      "id": "MG-302",
+      "scope": "native actual GUI screenshot inventory",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-314",
+      "scope": "native measured task baseline",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-351",
+      "scope": "optional actual hardware power-cut validation; simulated tests separate",
+      "state": "pending",
+      "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
+    },
+    {
+      "id": "MG-375",
+      "scope": "approved real Claude/Qwen full-song run",
+      "state": "pending",
+      "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r..."
+    },
+    {
+      "id": "MG-429",
+      "scope": "native GPU and remote desktop evidence",
+      "state": "pending",
+      "note": "RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console"
+    },
+    {
+      "id": "MG-431",
+      "scope": "native visual/interaction smoke",
+      "state": "pending",
+      "note": "Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending."
+    },
+    {
+      "id": "MG-521",
+      "scope": "actual MIDI input device",
+      "state": "pending",
+      "note": "owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready"
+    },
+    {
+      "id": "MG-523",
+      "scope": "actual MIDI output device",
+      "state": "pending",
+      "note": "owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready"
+    },
+    {
+      "id": "MG-526",
+      "scope": "actual speaker/DAW validation as available",
+      "state": "pending",
+      "note": "Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending."
+    },
+    {
+      "id": "MG-540",
+      "scope": "owner Narrator walkthrough",
+      "state": "pending",
+      "note": "automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)"
+    },
+    {
+      "id": "MG-541",
+      "scope": "owner accessibility walkthrough",
+      "state": "pending",
+      "note": "Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending"
+    },
+    {
+      "id": "MG-567",
+      "scope": "clean machine transfer if available",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-569",
+      "scope": "owner feedback/listening, optional",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-571",
+      "scope": "owner release approvals and real validation",
+      "state": "pending",
+      "note": ""
+    },
+    {
+      "id": "MG-579",
+      "scope": "clean Windows VM and distribution rights",
+      "state": "pending",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "quality_claim": "This gate reconciles recorded engineering evidence. It makes no claim about musical quality, usability or listening; automated checks are not user research, and owner-pending items are not done."
+}

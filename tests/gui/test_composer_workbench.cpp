@@ -78,6 +78,7 @@ private slots:
     void toolBrowserAndRoles();
     void reviseFormDiscardsPreview();
     void proposalChangesDropCandidateAudio();  // MG-518
+    void rejectDropsTheProposal();             // MG-568 follow-up (KJ-F3/F4)
 };
 
 void TestComposerWorkbench::dockAndAccessibility() {
@@ -411,6 +412,40 @@ void TestComposerWorkbench::proposalChangesDropCandidateAudio() {
     QCOMPARE(candidates(), std::size_t(0));
     QVERIFY(wbp.auditionCurrent());  // the approved piece is rendered as song audio, not served from the candidate
     QCOMPARE(w.transport()->renderCount(), songRenders + 1);
+}
+
+// MG-568 follow-up (KJ-F3/F4): a Reject button next to Approve, reachable by Tab, removes the selected proposal (song
+// unchanged, no undo step) and is disabled without a selection.
+void TestComposerWorkbench::rejectDropsTheProposal() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    QVERIFY(wbp.rejectButton() != nullptr);
+    QCOMPARE(wbp.rejectButton()->objectName(), QStringLiteral("wbReject"));
+    QVERIFY(wbp.rejectButton()->accessibleName().contains(QStringLiteral("Reject")));
+    QVERIFY(wbp.rejectButton()->focusPolicy() & Qt::TabFocus);
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    QVERIFY(!wbp.rejectButton()->isEnabled());
+    QVERIFY(!wbp.rejectSelected());
+    QCOMPARE(wbp.lastError(), QStringLiteral("workbench.no_selection"));
+    const int row = rowOfRole(wbp, "expression_specialist");
+    QVERIFY(row >= 0);
+    const std::string id = wbp.proposals()[std::size_t(row)].id;
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.rejectButton()->isEnabled());
+    const std::string before = dump(doc->comp());
+    const std::size_t count = wbp.proposals().size();
+    QVERIFY(wbp.rejectSelected());
+    QCOMPARE(dump(doc->comp()), before);
+    QCOMPARE(wbp.proposals().size(), count - 1);
+    QCOMPARE(wbp.proposalList()->count(), int(count - 1));
+    for (const auto& p : wbp.proposals()) QVERIFY(p.id != id);
+    QVERIFY(!wbp.currentPreview().has_value());
+    QVERIFY(!wbp.approveButton()->isEnabled());
+    QVERIFY(wbp.statusText().contains(QStringLiteral("Rejected")));
 }
 
 QTEST_MAIN(TestComposerWorkbench)
