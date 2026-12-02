@@ -13,6 +13,7 @@
 #include "ai_activity_view.h"
 
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
 
 #include <QAction>
@@ -383,6 +384,18 @@ void MainWindow::build() {
         ConsentDialog dlg(r, this);
         dlg.exec();
         return dlg.chosenScope();
+    });
+    // MG-611: roles whose stored Roles-panel configuration names a provider profile with tools switched off run without
+    // tools; every other provider role uses its tools when the provider reports tool use.
+    session_->service()->setRoleToolsDisabled([this]() {
+        std::set<std::string> off;
+        if (ws::WorkspaceService* svc = doc_->workspaceService()) {
+            auto all = orch::RoleConfigService(svc->store()).all();
+            if (all.ok())
+                for (const auto& c : all.value())
+                    if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
+        }
+        return off;
     });
     // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
     // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.

@@ -39,6 +39,8 @@ public:
     bool selectProvider(const QString& profileId);
     void setBudget(int requests, int tokens);
     void setToolsEnabled(bool on);
+    bool toolsEnabled() const;                          // MG-611
+    QString toolsNoteText() const;                      // MG-611: the cost note shown under the tools switch
     void setBudgetLabel(const QString& label);
     orch::RoleConfiguration configuration() const;
     QString previewText() const;
@@ -66,6 +68,7 @@ private:
     QSpinBox* requests_ = nullptr;
     QSpinBox* tokens_ = nullptr;
     QCheckBox* tools_ = nullptr;
+    QLabel* toolsNote_ = nullptr;  // MG-611 cost note
     QLineEdit* reason_ = nullptr;
     QPlainTextEdit* preview_ = nullptr;
     QPushButton* save_ = nullptr;

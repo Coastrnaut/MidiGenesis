@@ -37,6 +37,7 @@ struct StudioDocument::WorkspaceLink {
     std::uint64_t storeTicket = 0;
     std::unique_ptr<ws::ProjectLock> lock;  // null when opened read-only (another instance holds it)
     std::unique_ptr<ws::SqliteWorkspaceStore> store;
+    std::string dbPath;  // MG-611: the database file, for stores opened on other threads (one store per thread)
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
@@ -532,6 +533,7 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
+std::string StudioDocument::workspaceDatabasePath() const { return ws_ && ws_->lock ? ws_->dbPath : std::string(); }
 
 bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
@@ -904,6 +906,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
     if (!store.ok()) return store.error();
     link->store = std::move(store).take();
+    link->dbPath = (QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString();
     auto svc = ws::WorkspaceService::open(*link->store);
     if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly)
         svc = ws::WorkspaceService::create(*link->store, title.toStdString());

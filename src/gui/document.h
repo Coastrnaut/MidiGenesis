@@ -123,6 +123,9 @@ public:
     // The bridge while attached (MG-328..MG-331 reuse it), else null.
     ws::DocumentBridge* bridge();
     ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
+    // MG-611: the attached writable workspace database file ("" when detached or read-only); a worker thread opens its
+    // own store on it (SQLite stores are bound to the thread that opened them).
+    std::string workspaceDatabasePath() const;
 
     // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
     // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.

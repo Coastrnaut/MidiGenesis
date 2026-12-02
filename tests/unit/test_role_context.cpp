@@ -198,7 +198,7 @@ private slots:
     }
 
     void toolSetTableRules() {
-        static_assert(kMaxRoleTools == 12);
+        static_assert(kMaxRoleTools == 16);  // MG-611 (v2)
         const auto& sets = roleToolSets();
         QCOMPARE(sets.size(), builtinRoleProfiles().size());
         QVERIFY(roleToolSetProblems(sets).empty());

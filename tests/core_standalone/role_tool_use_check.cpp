@@ -1,0 +1,392 @@
+// MG-611 Qt-free check: role tool sets v2 (kinds, admissibility, limits per binding), the song tools, the tool-use
+// prompt guidance, and the tool path of askProvider and the coordinator: tool-capable provider + tools on -> bounded
+// tool loop; tools off, no tool use or too little budget -> the single request; budget refusal mid-loop sends nothing
+// further; cancellation stops the loop; a propose call becomes a staged session proposal (nothing applied); locked
+// material is refused; analysis roles cannot propose. Scripted mock providers only - no real or paid provider request.
+// `role_tool_use_check --json` prints the table JSON for scripts/role_toolsets_doc.py. Links mg_mcp (registry resolver).
+#include <algorithm>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <set>
+#include <string>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_tool_session.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/state.h"
+
+using namespace mg;
+using namespace mg::orch;
+
+namespace {
+int failures = 0;
+void check(bool ok, const char* what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what);
+        ++failures;
+    }
+}
+
+const char* kPlan = "MGL 1\nCOMPOSITION \"Tool check\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                    "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                    "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
+
+mgl::Project project(bool lockBass = false) {
+    mgl::Project p;
+    p.plan = *mgl::parseText(kPlan).document;
+    p.score = *mgl::compile(p.plan).composition;
+    if (lockBass)
+        for (auto& t : p.score.tracks)
+            if (t.name == "BASS") t.locked = true;
+    return p;
+}
+
+Json parse(const std::string& s) { return Json::parse(s).value(); }
+ai::StructuredResponse toolUse(std::vector<ai::ToolCall> calls) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.toolCalls = std::move(calls);
+    r.stopReason = ai::StopReason::ToolUse;
+    r.stopReasonRaw = "tool_use";
+    r.usage = {10, 5, 0, 0, true};
+    return r;
+}
+ai::StructuredResponse endTurn(const std::string& text) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.stopReasonRaw = "end_turn";
+    r.usage = {20, 7, 0, 0, true};
+    return r;
+}
+const std::string kPatch = R"({"ops":[{"op":"adjust_track","track":"BASS","program":40}]})";
+Json proposeInput(const std::string& reason = "warmer bass program") {
+    Json j = Json::object();
+    j["kind"] = Json("transaction");
+    j["change"] = Json(kPatch);
+    j["reason"] = Json(reason);
+    return j;
+}
+Json checkInput() {
+    Json j = Json::object();
+    j["kind"] = Json("transaction");
+    j["draft"] = Json(kPatch);
+    j["family"] = Json("pitch");
+    return j;
+}
+ai::StructuredRequest request() {
+    ai::StructuredRequest r;
+    r.model = "qwen/qwen3.8-27b";
+    r.system = "You are the harmony specialist. Answer with one JSON object.";
+    r.turns = {{"user", "Improve the harmony.", {}, {}}};
+    r.maxTokens = 400;
+    return r;
+}
+ai::ProviderCapabilities noTools() {
+    auto c = ai::localCompatibleCapabilities(false);
+    c.toolUse = false;
+    return c;
+}
+std::set<std::string> toolNamesOf(const ai::StructuredRequest& r) {
+    std::set<std::string> s;
+    for (const auto& t : r.tools) s.insert(t.name);
+    return s;
+}
+
+// Sets a flag on its first send (the person cancels while the first turn is in flight).
+class CancellingProvider : public ai::ScriptedModelProvider {
+public:
+    CancellingProvider(std::shared_ptr<std::atomic<bool>> flag, std::vector<ai::StructuredResponse> script)
+        : ScriptedModelProvider("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script)), flag_(std::move(flag)) {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        flag_->store(true);
+        return ScriptedModelProvider::send(req);
+    }
+
+private:
+    std::shared_ptr<std::atomic<bool>> flag_;
+};
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc > 1 && std::strcmp(argv[1], "--json") == 0) {
+        std::printf("%s\n", roleToolSetsToJson().dump().c_str());
+        return 0;
+    }
+    const auto registry = mcp::inAppRegistry();
+
+    // ---- table v2: kinds, rules, admissibility, limits per binding ----
+    static_assert(kRoleToolSetVersion == 2);
+    static_assert(kMaxRoleTools == 16);
+    check(roleToolSetProblems(roleToolSets()).empty(), "core rules hold");
+    const auto issues = mcp::validateRoleToolSets(registry);
+    for (const auto& i : issues) std::printf("issue %s %s %s: %s\n", i.role.c_str(), i.tool.c_str(), i.code.c_str(), i.message.c_str());
+    check(issues.empty(), "every set validates against the in-app registry");
+    int withTools = 0;
+    for (const auto& p : builtinRoleProfiles()) {
+        const auto kind = roleToolKind(p.id);
+        check(kind.has_value(), "every role has a kind");
+        const auto* set = roleToolSet(p.id);
+        check(set != nullptr, "every role has a set");
+        if (!kind || !set) continue;
+        check((*kind == RoleToolKind::Offline) == !p.mayUseProvider, "offline kind iff no provider");
+        if (!p.mayUseProvider) {
+            check(set->tools.empty(), "offline roles have no tools");
+            continue;
+        }
+        ++withTools;
+        check(!set->tools.empty() && set->tools.size() <= kMaxRoleTools, "1..16 tools");
+        bool propose = false, draft = false, read = false;
+        for (const auto& e : roleToolEntries(p.id, ToolBinding::Session)) {
+            propose = propose || e.cls == ToolClass::Propose;
+            draft = draft || e.tool == kDraftCheckTool;
+            read = read || (e.cls == ToolClass::Read && e.tool != kDraftCheckTool);
+        }
+        check(draft && read, "draft check and a read tool in the session binding");
+        const bool proposer = *kind == RoleToolKind::Planning || *kind == RoleToolKind::Generation;
+        check(propose == proposer, "propose exactly for planning and generation roles");
+        check(roleToolEntries(p.id, ToolBinding::Session).size() <= 20 && roleToolEntries(p.id, ToolBinding::Workspace).size() <= 20,
+              "at most 20 strict tools per binding");
+    }
+    check(withTools == 17, "17 provider roles have tools");
+    for (const char* r : {"melody_specialist", "harmony_specialist", "rhythm_specialist", "bass_specialist", "percussion_specialist"}) {
+        int material = 0;
+        for (const auto& e : roleToolEntries(r, ToolBinding::Session)) material += e.cls == ToolClass::Analyze ? 1 : 0;
+        check(material >= 2, "generation roles have generation tools");
+    }
+    for (const char* r : {"independent_critic", "harmonic_analyst", "rhythmic_analyst", "mix_texture_reviewer"}) {
+        const auto names = roleToolNames(r);
+        check(std::find(names.begin(), names.end(), "song.metrics") != names.end(), "analysis roles measure");
+    }
+    // Rules catch drift.
+    {
+        auto broken = roleToolSets();
+        for (auto& s : broken)
+            if (s.role == "independent_critic") s.tools.push_back({kSessionProposeTool, ToolClass::Propose, {}, ToolSource::Song, ToolAvailability::SessionOnly});
+            else if (s.role == "harmony_specialist") s.tools.erase(s.tools.begin() + 10);  // the draft check
+            else if (s.role == "melody_specialist") s.tools.push_back({"song.nope", ToolClass::Read, {}, ToolSource::Song, ToolAvailability::Both});
+        check(roleToolSetProblems(broken).size() >= 3, "rules report propose, missing check and unknown song tool");
+        std::vector<RoleToolSet> bad = {{"bass_specialist", {{"export.midi", ToolClass::Analyze, {}, ToolSource::Registry, ToolAvailability::Both}}}};
+        bool inadmissible = false;
+        for (const auto& i : mcp::validateRoleToolSets(registry, bad)) inadmissible = inadmissible || i.code == "inadmissible";
+        check(inadmissible, "export tools stay inadmissible");
+    }
+    {
+        const auto resolve = mcp::registryToolResolver(registry);
+        check(!resolve({"export.midi", ToolClass::Analyze, {}, ToolSource::Registry, ToolAvailability::Both}), "resolver refuses export");
+        check(!resolve({"song.propose", ToolClass::Propose, {}, ToolSource::Registry, ToolAvailability::WorkspaceOnly}), "resolver refuses propose");
+        check(!resolve({"song.read", ToolClass::Read, {}, ToolSource::Registry, ToolAvailability::WorkspaceOnly}), "resolver refuses song workspace tools");
+        auto motif = resolve({"melody.motif", ToolClass::Analyze, {"bars", "length"}, ToolSource::Registry, ToolAvailability::Both});
+        check(motif && motif->definition.name == "melody_motif" && motif->definition.strict, "resolver builds material tools");
+    }
+
+    auto created = CompositionState::create(project());
+    check(created.ok(), "state");
+    if (!created.ok()) return 1;
+    auto& state = *created.state;
+    const auto snap = state.current();
+    auto policy = std::make_shared<RoleToolPolicy>();
+    policy->registryTool = mcp::registryToolResolver(registry);
+
+    // ---- song tools ----
+    {
+        SongToolTarget t{snap, "harmony_specialist", std::nullopt, nullptr};
+        check(runSongTool("song.summary", parse("{}"), t).ok, "summary");
+        auto notes = runSongTool("song.notes", parse(R"({"track":"MEL","from_bar":1,"to_bar":2})"), t);
+        check(notes.ok && notes.content.find("\"pitch\"") != std::string::npos, "notes");
+        check(!runSongTool("song.notes", parse(R"({"track":"NOPE","from_bar":1,"to_bar":2})"), t).ok, "unknown track is an error");
+        check(!runSongTool("song.harmony", parse(R"({"from_bar":3,"to_bar":1})"), t).ok, "bad range is an error");
+        check(runSongTool("song.plan", parse("{}"), t).content.find("TRACK") != std::string::npos, "plan text");
+        check(!runSongTool("song.metrics", parse(R"({"family":"no_such_family"})"), t).ok, "unknown family lists the families");
+        auto c = runSongTool(kDraftCheckTool, checkInput(), t);
+        check(c.ok && c.content.find("\"accepted\":true") != std::string::npos, "valid draft accepted");
+        Json bad = checkInput();
+        bad["draft"] = Json(R"({"ops":[{"op":"adjust_track","track":"NOPE","program":3}]})");
+        check(runSongTool(kDraftCheckTool, bad, t).content.find("\"accepted\":false") != std::string::npos, "invalid draft reported");
+        check(!runSongTool(kSessionProposeTool, proposeInput(), t).ok, "propose without a sink refuses");
+        Json answer = Json::object();
+        answer["kind"] = Json("answer");
+        answer["draft"] = Json(R"({"bar":9,"track":"GHOST"})");
+        answer["family"] = Json("");
+        const auto ac = runSongTool(kDraftCheckTool, answer, t);
+        check(ac.content.find("outside") != std::string::npos && ac.content.find("GHOST") != std::string::npos, "answer references checked");
+    }
+
+    // ---- prompt guidance ----
+    {
+        RoleToolSession s("harmony_specialist", snap, policy);
+        const auto tools = s.clientTools(std::nullopt);
+        std::vector<std::string> names;
+        for (const auto& t : tools) names.push_back(t.definition.name);
+        check(names.size() == roleToolEntries("harmony_specialist", ToolBinding::Session).size(), "every session entry offered");
+        const std::string g = roleToolGuidance("harmony_specialist", names);
+        bool all = true;
+        for (const auto& n : names) all = all && g.find(n) != std::string::npos;
+        check(all, "guidance names every offered tool");
+        check(g.find("song_check_draft") != std::string::npos && g.find("fix every issue") != std::string::npos, "check-draft instruction");
+        check(g.find("song_propose_change") != std::string::npos && g.find("Inspect") != std::string::npos, "propose and inspect steps");
+        auto req = request();
+        req.system += g;
+        check(!promptMinimizationViolation(req, ProviderBudget{}).has_value(), "guidance passes minimization");
+        const std::string a = roleToolGuidance("independent_critic", roleToolNames("independent_critic"));
+        check(a.find("Measure before you claim") != std::string::npos && a.find("song_propose_change") == std::string::npos, "analysis guidance");
+    }
+
+    // ---- askProvider: tool path ----
+    {
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                           {toolUse({{"c1", "song_summary", parse("{}")}, {"c2", "song_check_draft", checkInput()}}),
+                                            toolUse({{"c3", "song_propose_change", proposeInput()}}), endTurn(R"({"done":true})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        Provenance prov;
+        prov.role = "harmony_specialist";
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        check(ans.ok, "tool loop answer");
+        check(prov.toolLoop && prov.calls == 3 && prov.toolCalls == 3, "three calls, three tool calls");
+        check(prov.source == ProvenanceSource::Mock && prov.label().find("protocol test") != std::string::npos, "mock labelled");
+        check(provenanceToJson(prov)["tool_calls"].asInt() == 3, "provenance records tool calls");
+        check(toolNamesOf(provider.lastRequest()).count("song_propose_change") == 1, "propose tool offered");
+        check(provider.lastRequest().system.find("song_check_draft") != std::string::npos, "guidance sent");
+        const auto staged = s->takeProposals();
+        check(staged.size() == 1 && staged[0].request.author == "harmony_specialist" && staged[0].summary.rfind("tool proposal:", 0) == 0,
+              "propose call staged as a proposal by the role");
+        check(state.current() == snap && state.pending().empty(), "nothing applied or staged in the state by the tool");
+    }
+    // ---- askProvider: single request when tools are absent, unsupported or the budget is too small ----
+    {
+        ProviderBudget b;
+        Provenance prov;
+        ai::ScriptedModelProvider p1("qwen-mock", ai::localCompatibleCapabilities(false), {endTurn(R"({"x":1})")});
+        check(askProvider(p1, request(), b, prov).ok && p1.calls() == 1 && p1.lastRequest().tools.empty() && !prov.toolLoop, "no session: single");
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        Provenance prov2;
+        ai::ScriptedModelProvider p2("plain-mock", noTools(), {endTurn(R"({"x":1})")});
+        ProviderBudget b4;
+        b4.maxCalls = 4;
+        check(askProvider(p2, request(), b4, prov2, s.get()).ok && p2.lastRequest().tools.empty() && !prov2.toolLoop, "no tool use: single");
+        Provenance prov3;
+        ai::ScriptedModelProvider p3("qwen-mock", ai::localCompatibleCapabilities(false), {endTurn(R"({"x":1})")});
+        check(askProvider(p3, request(), b, prov3, s.get()).ok && p3.lastRequest().tools.empty() && !prov3.toolLoop, "one call left: single");
+    }
+    // ---- budget refusal mid-loop ----
+    {
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                           {toolUse({{"c1", "song_summary", parse("{}")}}), toolUse({{"c2", "song_summary", parse("{}")}}),
+                                            endTurn(R"({"late":true})")});
+        ProviderBudget b;
+        b.maxCalls = 2;
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        // The loop's iteration bound equals the remaining calls (tool.loop_limit); the guard refuses beyond it (budget.calls).
+        check(!ans.ok && (ans.failure.find("loop_limit") != std::string::npos || ans.failure.find("budget.calls") != std::string::npos),
+              "loop stops at the call budget");
+        check(provider.calls() == 2 && prov.calls == 2, "nothing sent past the budget");
+    }
+    {  // the guard refuses a turn, unsent, once the loop's output tokens are spent
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                           {toolUse({{"c1", "song_summary", parse("{}")}}), endTurn(R"({"late":true})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        b.maxLoopOutputTokens = 5;  // the first turn reports 5 output tokens
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        check(!ans.ok && ans.failure.find("budget.tokens") != std::string::npos, "token budget refusal mid-loop");
+        check(provider.calls() == 1 && prov.calls == 1, "the refused turn was not sent");
+    }
+    // ---- cancellation ----
+    {
+        auto flagged = std::make_shared<RoleToolPolicy>(*policy);
+        flagged->cancelled = std::make_shared<std::atomic<bool>>(false);
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, flagged);
+        CancellingProvider provider(flagged->cancelled, {toolUse({{"c1", "song_summary", parse("{}")}}), endTurn(R"({"x":1})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        check(!ans.ok && provider.calls() == 1, "no turn after cancellation");
+        Provenance prov2;
+        check(!askProvider(provider, request(), b, prov2, s.get()).ok && provider.calls() == 1, "cancelled session sends nothing");
+    }
+    // ---- locked material is refused ----
+    {
+        auto lockedState = CompositionState::create(project(true));
+        auto ls = lockedState.state->current();
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", ls, policy);
+        const auto tools = s->clientTools(std::nullopt);
+        const ai::ClientTool* propose = nullptr;
+        for (const auto& t : tools)
+            if (t.definition.name == "song_propose_change") propose = &t;
+        check(propose != nullptr, "propose tool present");
+        if (propose) {
+            const auto out = propose->handler(proposeInput());
+            check(!out.ok && out.content.find("refused") != std::string::npos && out.content.find("lock") != std::string::npos, "locked change refused");
+        }
+        check(s->takeProposals().empty(), "nothing staged");
+    }
+    // ---- analysis roles cannot propose ----
+    {
+        auto s = std::make_shared<RoleToolSession>("independent_critic", snap, policy);
+        for (const auto& t : s->clientTools(std::nullopt)) check(t.definition.name != "song_propose_change", "critic not offered propose");
+        ai::ScriptedModelProvider provider("claude-mock", ai::claudeCapabilities(), {toolUse({{"c1", "song_propose_change", proposeInput()}}), endTurn("{}")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        check(!ans.ok && ans.failure.find("tool.unknown") != std::string::npos, "unknown tool stops the loop");
+        check(s->takeProposals().empty(), "no proposal from an analysis role");
+    }
+    // ---- coordinator: the music theorist proposes through the tool; review stages it for approval ----
+    {
+        auto st = CompositionState::create(project());
+        auto& cs = *st.state;
+        ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                           {toolUse({{"c1", "song_harmony", parse(R"({"from_bar":1,"to_bar":2})")}}),
+                                            toolUse({{"c2", "song_propose_change", proposeInput("theorist bass colour")}}), endTurn("{}")});
+        SessionConfig cfg;
+        cfg.roles = {"music_theorist"};
+        cfg.provider = &provider;
+        cfg.tools = policy;
+        Coordinator coord(cs, cfg);
+        coord.run();
+        bool staged = false;
+        for (const auto& p : coord.proposals())
+            staged = staged || (p.role == "music_theorist" && p.summary.find("theorist bass colour") != std::string::npos &&
+                                p.status == ProposalStatus::Staged);
+        check(staged, "tool proposal staged by the review for approval");
+        check(cs.current()->sequence == 1, "the score is unchanged until approval");
+        bool offered = false;
+        for (const auto& e : coord.log().entries()) offered = offered || (e.event == "tools" && e.message.find("tool loop offered") != std::string::npos);
+        check(offered, "run log says the tool loop was offered");
+        check(provider.calls() >= 2, "the loop used the provider");
+
+        auto st2 = CompositionState::create(project());
+        ai::ScriptedModelProvider p2("qwen-mock", ai::localCompatibleCapabilities(false), {endTurn("{}"), endTurn("{}")});
+        auto off = std::make_shared<RoleToolPolicy>(*policy);
+        off->enabled = false;
+        SessionConfig cfg2 = cfg;
+        cfg2.provider = &p2;
+        cfg2.tools = off;
+        Coordinator c2(*st2.state, cfg2);
+        c2.run();
+        check(p2.lastRequest().tools.empty(), "tools off: single request without tools");
+        auto off2 = std::make_shared<RoleToolPolicy>(*policy);
+        off2->disabledRoles = {"music_theorist"};
+        check(!off2->allows("music_theorist") && off2->allows("harmony_specialist") && !policy->allows("reviewer"), "per-role switch");
+    }
+
+    if (failures) return 1;
+    std::printf("role_tool_use_check: OK\n");
+    return 0;
+}

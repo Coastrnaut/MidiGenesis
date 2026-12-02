@@ -43,6 +43,12 @@ target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
 add_test(NAME core.role_tools COMMAND role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# MG-611: role tool sets v2, song tools, tool-use prompts and the tool path of role tasks (mock providers only).
+add_executable(role_tool_use_check core_standalone/role_tool_use_check.cpp)
+target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
+mg_apply_flags(role_tool_use_check)
+add_test(NAME core.role_tool_use COMMAND role_tool_use_check)
+set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
 # Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
 add_executable(orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
 target_link_libraries(orchestration_headers_check PRIVATE mg_core)
@@ -99,6 +105,12 @@ add_test(NAME mcp.stdio_noise
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
 find_package(Python3 3.10 COMPONENTS Interpreter)
+# MG-611: docs/round4/role-toolsets.md equals the document generated from the core role tool table.
+if(Python3_EXECUTABLE)
+    add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
+             --exe $<TARGET_FILE:role_tool_use_check>)
+    set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK")
+endif()
 if(Python3_EXECUTABLE)
   add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
   set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")

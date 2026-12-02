@@ -7,6 +7,8 @@
 
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/mcp/song_workspace.h"
+#include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/state.h"
 
 namespace mg::mcp {
 
@@ -92,13 +94,42 @@ orch::ToolClass classOf(ToolAdmission a) {
     }
 }
 
+struct BindingCount {
+    int strict = 0, optional = 0, unions = 0;
+};
+
 void validateOne(const ToolRegistry& registry, const orch::RoleToolSet& set, std::vector<RoleToolIssue>& issues) {
     auto add = [&](const std::string& tool, const char* code, std::string message) {
         issues.push_back({set.role, tool, code, std::move(message)});
     };
-    int strict = 0, optional = 0, unions = 0;
+    BindingCount wsCount, ssCount;  // MG-611: limits per binding (workspace, session)
+    auto count = [&](const orch::RoleToolEntry& e, const ai::ProviderSchemaReport& rep) {
+        for (auto [binding, c] : {std::pair{orch::ToolBinding::Workspace, &wsCount}, std::pair{orch::ToolBinding::Session, &ssCount}})
+            if (orch::availableIn(e.availability, binding)) {
+                ++c->strict;
+                c->optional += rep.optionalParameters;
+                c->unions += rep.unionParameters;
+            }
+    };
     std::set<std::string> names;
     for (const auto& e : set.tools) {
+        if (e.source == orch::ToolSource::Song) {  // MG-611: core song tools (strict by construction, re-checked here)
+            const orch::SongToolSpec* song = orch::findSongTool(e.tool);
+            if (!song) {
+                add(e.tool, "unknown", "no song tool '" + e.tool + "'");
+                continue;
+            }
+            if (registry.find(e.tool)) add(e.tool, "name", "song tool '" + e.tool + "' shadows a registry tool");
+            const std::string pname = providerToolName(e.tool);
+            if (!validProviderName(pname)) add(e.tool, "name", "provider name '" + pname + "' is invalid");
+            if (!names.insert(pname).second) add(e.tool, "name", "provider name '" + pname + "' is used twice");
+            const auto rep = ai::checkProviderSchema(song->inputSchema);
+            if (!rep.ok) add(e.tool, "schema", rep.problems.empty() ? std::string("unsupported schema") : rep.problems.front());
+            for (const auto& f : identityFields())
+                if (song->inputSchema["properties"].contains(f)) add(e.tool, "identity", "'" + e.tool + "' would let the model choose '" + f + "'");
+            count(e, rep);
+            continue;
+        }
         const ToolSpec* spec = registry.find(e.tool);
         if (!spec) {
             add(e.tool, "unknown", "no tool '" + e.tool + "' in the in-app registry");
@@ -124,13 +155,23 @@ void validateOne(const ToolRegistry& registry, const orch::RoleToolSet& set, std
         if (!rep.ok) add(e.tool, "schema", rep.problems.empty() ? std::string("unsupported schema") : rep.problems.front());
         for (const auto& f : identityFields())
             if (projected.value()["properties"].contains(f)) add(e.tool, "identity", "'" + e.tool + "' would let the model choose '" + f + "'");
-        ++strict;
-        optional += rep.optionalParameters;
-        unions += rep.unionParameters;
+        count(e, rep);
     }
-    if (strict > ai::kMaxStrictTools) add("", "limits", "more than 20 strict tools");
-    if (optional > ai::kMaxOptionalParameters) add("", "limits", std::to_string(optional) + " optional parameters exceed 24");
-    if (unions > ai::kMaxUnionParameters) add("", "limits", std::to_string(unions) + " union-typed parameters exceed 16");
+    for (const auto* c : {&wsCount, &ssCount}) {
+        if (c->strict > ai::kMaxStrictTools) add("", "limits", "more than 20 strict tools");
+        if (c->optional > ai::kMaxOptionalParameters) add("", "limits", std::to_string(c->optional) + " optional parameters exceed 24");
+        if (c->unions > ai::kMaxUnionParameters) add("", "limits", std::to_string(c->unions) + " union-typed parameters exceed 16");
+    }
+}
+
+// The strict definition of a registry entry (the caller sets the handler).
+ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntry& e) {
+    ai::ClientTool t;
+    t.definition.name = providerToolName(e.tool);
+    t.definition.description = spec.description;
+    t.definition.inputSchema = strictProjection(spec.inputSchema, e.optional).value();
+    t.definition.strict = true;
+    return t;
 }
 }  // namespace
 
@@ -210,15 +251,42 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
     auto head = song.snapshot("main");
     if (!head.ok()) return head.error();
     run.mainToken = head.value().token.str();
+    // MG-611: the song tools read the head version as a session snapshot (read only; propose_change is session-only).
+    orch::SnapshotPtr snap;
+    {
+        mgl::Project p;
+        p.score = head.value().envelope.score;
+        if (head.value().envelope.plan) p.plan = *head.value().envelope.plan;
+        auto state = orch::CompositionState::create(std::move(p));
+        if (state.ok()) snap = state.state->current();
+    }
+    auto guarded = [&song, &run](const std::string& name, const std::function<ai::ToolOutcome()>& call) -> ai::ToolOutcome {
+        if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
+        ai::ToolOutcome out = call();
+        run.calls.push_back(name);
+        auto after = song.snapshot("main");
+        if (!after.ok() || after.value().token.str() != run.mainToken) {
+            run.mainChanged = true;
+            return {false, "mcp.roletools.main_changed: the main branch changed during this run"};
+        }
+        return out;
+    };
     std::vector<ai::ClientTool> tools;
-    for (const auto& e : set->tools) {
-        const ToolSpec* spec = registry.find(e.tool);
-        ai::ClientTool t;
-        t.definition.name = providerToolName(e.tool);
-        t.definition.description = spec->description;
-        t.definition.inputSchema = strictProjection(spec->inputSchema, e.optional).value();
-        t.definition.strict = true;
+    for (const auto& e : orch::roleToolEntries(role, orch::ToolBinding::Workspace)) {
         const std::string name = e.tool;
+        if (e.source == orch::ToolSource::Song) {
+            if (!snap) continue;  // the head cannot be read as a project: song tools are not offered
+            orch::SongToolTarget target;
+            target.snapshot = snap;
+            target.role = std::string(role);
+            ai::ClientTool t = orch::songClientTool(*orch::findSongTool(name), target);
+            auto inner = t.handler;
+            t.handler = [guarded, inner, name](const Json& input) { return guarded(name, [&] { return inner(input); }); };
+            tools.push_back(std::move(t));
+            continue;
+        }
+        const ToolSpec* spec = registry.find(name);
+        ai::ClientTool t = registryClientTool(*spec, e);
         const bool propose = e.cls == orch::ToolClass::Propose;
         t.handler = [&registry, &song, &run, name, propose](const Json& input) -> ai::ToolOutcome {
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
@@ -242,6 +310,27 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
         tools.push_back(std::move(t));
     }
     return tools;
+}
+
+orch::RegistryToolResolver registryToolResolver(const ToolRegistry& registry) {
+    return [&registry](const orch::RoleToolEntry& e) -> std::optional<ai::ClientTool> {
+        if (e.source != orch::ToolSource::Registry) return std::nullopt;
+        const ToolSpec* spec = registry.find(e.tool);
+        if (!spec) return std::nullopt;
+        const ToolAdmission a = classifyTool(*spec);
+        // Session binding: material and catalog tools only (no song workspace, no propose through the registry).
+        if (a != ToolAdmission::Analyze || e.cls != orch::ToolClass::Analyze) return std::nullopt;
+        if (!strictProjection(spec->inputSchema, e.optional).ok()) return std::nullopt;
+        ai::ClientTool t = registryClientTool(*spec, e);
+        const std::string name = e.tool;
+        t.handler = [&registry, name](const Json& input) -> ai::ToolOutcome {
+            ToolContext ctx;  // no song workspace, no session: the tool only computes from its arguments
+            auto out = registry.call(name, input, ctx);
+            if (!out) return {false, "unknown tool"};
+            return {!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+        };
+        return t;
+    };
 }
 
 }  // namespace mg::mcp

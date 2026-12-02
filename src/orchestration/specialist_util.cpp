@@ -143,7 +143,7 @@ std::string providerCommentary(const RoleContext& ctx, const std::string& roleTi
     schema["additionalProperties"] = false;
     req.outputSchema = schema;
     req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
-    const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, prov);
+    const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, prov, ctx.tools.get());
     std::string why, text;
     if (!ans.ok) {
         why = ans.failure;

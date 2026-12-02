@@ -20,6 +20,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/workspace/service.h"
 
@@ -66,9 +67,15 @@ struct RoleToolRun {
     bool mainChanged = false;
 };
 
-// The role's tools as strict client tools bound to `song`. The registry, `song` and `run` must outlive the tools.
-// Errors: mcp.roletools.role (unknown role), mcp.roletools.invalid (validation issues for this role).
+// The role's workspace-binding tools as strict client tools bound to `song` (MG-611: the core song tools read the main
+// head; session-only tools such as song.propose_change are not offered here). The registry, `song` and `run` must
+// outlive the tools. Errors: mcp.roletools.role (unknown role), mcp.roletools.invalid (validation issues for this role).
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
                                                          RoleToolRun& run);
+
+// MG-611: the resolver a composer session's RoleToolPolicy uses for registry entries in the session binding: only
+// analyze-class material/catalog tools (no song workspace, no session, no propose), strict projection of the entry's
+// optional parameters, handlers call the registry with an empty context. The registry must outlive the resolver.
+orch::RegistryToolResolver registryToolResolver(const ToolRegistry& registry);
 
 }  // namespace mg::mcp

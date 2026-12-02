@@ -1,0 +1,66 @@
+#pragma once
+// Song tools (MG-611). Contract: specs/611-mg-611-role-tool-sets-and-tool-use-prompting/contracts/role-tool-use.md.
+// Qt-free strict client tools a role's model uses on the version it works on (an immutable composer-session snapshot,
+// or the head of an MCP song workspace): read views (summary, sections, notes, harmony, motifs, plan), symbolic
+// measurement (metrics of one family), the draft check (the same MGL dry run and lock check the session review applies,
+// or the role's answer schema) and, in a composer session only, the propose tool that hands a checked change to the
+// session as a proposal for the person's approval. Every schema is strict (all properties required, no additional
+// properties). Nothing here changes a song, opens a file or contacts a network. Errors are tool error results with
+// orch.songtool.* codes, never exceptions. Part of mg_core.
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/footprint.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/state.h"
+
+namespace mg::orch {
+
+inline constexpr std::size_t kSongToolMaxNotes = 200;
+inline constexpr std::size_t kSongToolMaxIssues = 20;
+inline constexpr std::size_t kSongToolMaxPlanBytes = 12000;
+
+struct SongToolSpec {
+    std::string name;  // MCP-style name, e.g. "song.notes"; provider name replaces '.' by '_'
+    ToolClass cls = ToolClass::Read;
+    ToolAvailability availability = ToolAvailability::Both;
+    std::string description;
+    Json inputSchema;  // strict
+};
+const std::vector<SongToolSpec>& songToolSpecs();
+const SongToolSpec* findSongTool(std::string_view name);
+// "song.notes" -> "song_notes"
+std::string songToolProviderName(std::string_view name);
+
+// A checked change handed to the propose sink: the request (author = role, base = the snapshot) and its footprint.
+struct ProposedChange {
+    ChangeRequest request;
+    std::string reason;
+    Footprint footprint;
+};
+// Returns the receipt shown to the model, or an error (shown as an error result).
+using ProposalSink = std::function<Result<Json>(const ProposedChange&)>;
+
+struct SongToolTarget {
+    SnapshotPtr snapshot;              // the version the role works on (required)
+    std::string role;                  // author of proposed changes
+    std::optional<Json> answerSchema;  // the role's answer schema for check_draft kind "answer"
+    ProposalSink propose;              // null: song.propose_change refuses (not offered in that binding)
+};
+
+// Runs one song tool on validated input (strict schema already enforced by the tool loop; handlers re-check ranges).
+ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const SongToolTarget& target);
+// The strict client tool of a spec bound to `target` (captured by value).
+ai::ClientTool songClientTool(const SongToolSpec& spec, SongToolTarget target);
+
+// Parses a draft change as the propose tool and the check do: kind "transaction" (an MGL patch object; mgl_patch and
+// base_revision are filled in) or "plan" (a complete MGL plan text). Errors: orch.songtool.change.
+Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text);
+
+}  // namespace mg::orch

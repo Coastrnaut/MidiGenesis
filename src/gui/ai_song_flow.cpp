@@ -294,6 +294,12 @@ bool AiSongFlow::approvePlan() {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
     }
     p.useProvider = roleProvider != nullptr;
+    // MG-611: the roles use their musical tools when the connection reports tool use; each tool loop is recorded on the
+    // adopted session's task of the same role. A tool loop makes up to 4 provider calls, so the generation gets 12 in
+    // all (the connection's spend limit still applies); without tool use the old single requests stay within the same cap.
+    p.useTools = true;
+    p.providerCalls = 12;
+    composer_->setDurableLoopSession(adopted.value().start.session.record.id);
     const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (!started) {

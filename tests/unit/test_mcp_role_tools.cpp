@@ -13,6 +13,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/song_tools.h"
 #include "midigenesis/workspace/service.h"
 
 using namespace mg;
@@ -83,6 +84,12 @@ private slots:
             int strict = 0, optional = 0, unions = 0;
             std::set<std::string> names;
             for (const auto& e : set.tools) {
+                if (e.source == orch::ToolSource::Song) {  // MG-611: core song tools (strict, every property required)
+                    QVERIFY2(checkProviderSchema(orch::findSongTool(e.tool)->inputSchema).ok, e.tool.c_str());
+                    QVERIFY(names.insert(mcp::providerToolName(e.tool)).second);
+                    ++strict;
+                    continue;
+                }
                 const auto* spec = reg.find(e.tool);
                 QVERIFY(spec != nullptr);
                 QVERIFY(mcp::classifyTool(*spec) != mcp::ToolAdmission::Inadmissible);

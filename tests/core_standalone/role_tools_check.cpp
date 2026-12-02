@@ -30,7 +30,7 @@ int main() {
     check(roleToolSets().size() == 20, "20 role sets");
     std::size_t total = 0;
     for (const auto& s : roleToolSets()) {
-        check(s.tools.size() <= kMaxRoleTools, "at most 12 tools per role");
+        check(s.tools.size() <= kMaxRoleTools, "at most 16 tools per role");
         total += s.tools.size();
     }
     check(total > 0, "some roles have tools");
@@ -50,7 +50,7 @@ int main() {
             check(ctx.ok() && ctx.value().hash.size() == 64 && ctx.value().tools == roleToolNames("harmony_specialist"), "context builds");
             mcp::RoleToolRun run;
             auto tools = mcp::buildRoleClientTools(registry, "harmony_specialist", workspace.value(), run);
-            check(tools.ok() && tools.value().size() == roleToolSet("harmony_specialist")->tools.size(), "client tools built");
+            check(tools.ok() && tools.value().size() == roleToolEntries("harmony_specialist", ToolBinding::Workspace).size(), "client tools built");  // MG-611: workspace binding
         }
     }
 

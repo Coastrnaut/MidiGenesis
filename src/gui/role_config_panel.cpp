@@ -17,6 +17,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/orchestration/task_assignment.h"
 
 namespace mg::gui {
@@ -79,6 +80,13 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     tools_->setObjectName("roleConfigTools");
     tools_->setAccessibleName(tools_->text());
     form->addRow(tools_);
+    // MG-611: tools are on by default for tool-capable providers; the note states the cost.
+    toolsNote_ = new QLabel(tr("On by default with a provider that supports tools; untick and save to switch this role off. "
+                               "More requests, about 2x the cost."),
+                            this);
+    toolsNote_->setObjectName("roleConfigToolsNote");
+    toolsNote_->setWordWrap(true);
+    form->addRow(toolsNote_);
     reason_ = new QLineEdit(this);
     reason_->setObjectName("roleConfigReason");
     reason_->setAccessibleName(tr("Reason for the change (optional)"));
@@ -125,7 +133,15 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     connect(save_, &QPushButton::clicked, this, [this] { save(); });
     connect(apply_, &QPushButton::clicked, this, [this] { applyToSession(); });
     connect(role_, &QComboBox::currentIndexChanged, this, [this] { loadRole(); });
-    connect(provider_, &QComboBox::currentIndexChanged, this, [this] { updatePreview(); });
+    connect(provider_, &QComboBox::currentIndexChanged, this, [this] {
+        if (!loading_) {  // MG-611: a tool-capable profile turns the role's tools on by default; offline turns them off
+            const auto* p = registry_->find(provider_->currentData().toString().toStdString());
+            const bool capable = p && p->kind != ai::ProviderKind::Offline && p->caps.toolUse &&
+                                 !orch::roleToolNames(role_->currentData().toString().toStdString()).empty();
+            tools_->setChecked(capable);
+        }
+        updatePreview();
+    });
     connect(requests_, &QSpinBox::valueChanged, this, [this] { updatePreview(); });
     connect(tokens_, &QSpinBox::valueChanged, this, [this] { updatePreview(); });
     connect(tools_, &QCheckBox::toggled, this, [this] { updatePreview(); });
@@ -217,6 +233,8 @@ void RoleConfigPanel::setBudget(int requests, int tokens) {
 }
 
 void RoleConfigPanel::setToolsEnabled(bool on) { tools_->setChecked(on); }
+bool RoleConfigPanel::toolsEnabled() const { return tools_->isChecked(); }
+QString RoleConfigPanel::toolsNoteText() const { return toolsNote_->text(); }
 void RoleConfigPanel::setBudgetLabel(const QString& label) { budgetLabel_->setText(label); }
 
 bool RoleConfigPanel::save() {

@@ -415,6 +415,27 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     return ctx;
 }
 
+void Coordinator::attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx) {
+    const auto& policy = config_.tools;
+    if (!policy || !ctx.provider || !snap || !policy->allows(role)) return;
+    if (!ctx.provider->capabilities().toolUse) {
+        log_.add(role, sessionStageName(stage), "tools", "single request: the provider does not report tool use");
+        return;
+    }
+    const auto& b = config_.budget;
+    const int calls = std::min(std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls);
+    if (calls < kMinRoleToolTurns) {
+        log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
+        return;
+    }
+    ctx.budget.maxCalls = calls;
+    ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
+    ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
+    ctx.tools->setCancelCheck([this] { return cancelRequested(); });
+    log_.add(role, sessionStageName(stage), "tools",
+             "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel);
+}
+
 void Coordinator::account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs) {
     int calls = 0;
     std::int64_t out = 0;
@@ -714,7 +735,15 @@ SessionStatus Coordinator::run() {
         ++usage_.steps;
         RoleContext ctx = contextFor(role, true);
         ctx.snapshot = snap;
-        collect(role, stage, runRole(role, snap, ctx));
+        attachTools(role, stage, snap, ctx);
+        StepOutput out = runRole(role, snap, ctx);
+        if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
+            auto staged = ctx.tools->takeProposals();
+            log_.add(role, sessionStageName(stage), "tools",
+                     std::to_string(ctx.tools->toolCalls()) + " tool call(s), " + std::to_string(staged.size()) + " tool proposal(s)");
+            for (auto& p : staged) out.proposals.push_back({std::move(p.request), std::move(p.summary)});
+        }
+        collect(role, stage, std::move(out));
         ++next_;
         if (role == kLeadComposerRole) {
             review(snap);

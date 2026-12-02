@@ -536,7 +536,7 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
         req.turns = {{"user", sym.dump()}};
         req.outputSchema = suggestionSchema();
         req.maxTokens = ctx.budget.maxOutputTokens;
-        const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, lp.provenance);
+        const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, lp.provenance, ctx.tools.get());
         if (!ans.ok) {
             lp.provenance.fallbackReason = ans.failure;
         } else if (auto bad = parseSuggestion(ans.data, sug)) {
