@@ -22,7 +22,7 @@ Every panel has one anchor group in the Panels tab.
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [Compose with AI steps](#ref-tab-dockcomposer-ai-song) |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback) |
 | Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
@@ -43,7 +43,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Shown at start; Enter picks the focused choice
 - **Help line:** Start here: compose with AI, compose offline, or open a recent song. Nothing connects until you choose AI and agree.
-- **Today:** Not built (MG-586); today the studio opens on the Compose page
+- **Today:** Start screen shown on launch when no song is open, and File > Start screen... (MG-586)
 - **Moved by:** MG-586
 
 <a id="ref-dock-docklibrary"></a>
@@ -56,7 +56,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Song, files and history
 - **Keys:** On the start screen, Tab to the list
 - **Help line:** Your songs on this computer. Open one to continue; deleting asks first.
-- **Today:** Right dock
+- **Today:** Shown on the Review > History page (both levels) (MG-596)
 - **Moved by:** MG-586
 
 <a id="ref-dialog-qfiledialog-choose-a-backup-folder"></a>
@@ -201,7 +201,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+1
 - **Help line:** Describe the song you want and create it with AI, or offline. Progress shows real task states only.
-- **Today:** Studio 2.0 Compose workspace, page 'Create a song'
+- **Today:** Create page (Ctrl+1): Compose with AI card first (it opens the AI composer), the offline form beside it (MG-596)
 - **Moved by:** MG-592
 
 <a id="ref-dock-dockcomposer"></a>
@@ -214,7 +214,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Create and AI composer
 - **Keys:** Ctrl+1
 - **Help line:** Everything for composing with AI: describe the song, review the plan, run and follow the work.
-- **Today:** Right dock with 17 tabs
+- **Today:** Shown on the Create page at the professional level, and at both levels by the Create page card Compose with AI (MG-596)
 - **Moved by:** MG-592
 
 <a id="ref-tab-dockcomposer-session"></a>
@@ -228,6 +228,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+1, then Session
 - **Help line:** Run the AI roles on a brief without a song workspace. Staged changes apply only when you approve them.
 - **Today:** AI composer > Session (classic: dock)
+- **Moved by:** MG-592
+
+<a id="ref-tab-dockcomposer-ai-song"></a>
+### Compose with AI steps
+
+- **Id:** `tab:dockComposer/ai_song` (panel (tab inside a dock))
+- **What it does:** The guided AI song steps and their status; Continue offline when AI is not available.
+- **When you need it:** Every session; task: create; for new user, composer; a primary task
+- **On the Studio tab:** The Create page (Ctrl+1)
+- **In the Panels tab:** Group Create and AI composer
+- **Keys:** Ctrl+1
+- **Help line:** Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.
+- **Today:** AI composer > Compose with AI
 - **Moved by:** MG-592
 
 <a id="ref-tab-dockcomposer-brief"></a>
@@ -355,7 +368,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** The Create page (Ctrl+1); region: progress
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Which part of the song each task works on and its real state. No invented progress.
 - **Today:** Roles > Progress map
 - **Moved by:** MG-595
@@ -368,7 +381,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** The Create page (Ctrl+1); region: progress
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Tasks waiting to run. Hold or reorder them.
 - **Today:** Roles > Queue
 - **Moved by:** MG-595
@@ -464,19 +477,6 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Built (MG-461), not opened from a menu
 - **Moved by:** MG-592
 
-<a id="ref-tab-dockcomposer-ai-song"></a>
-### Compose with AI steps
-
-- **Id:** `tab:dockComposer/ai_song` (panel (tab inside a dock))
-- **What it does:** The guided AI song steps and their status; Continue offline when AI is not available.
-- **When you need it:** Every session; task: create; for new user, composer; a primary task
-- **On the Studio tab:** The Create page (Ctrl+1)
-- **In the Panels tab:** Group Create and AI composer
-- **Keys:** Ctrl+1
-- **Help line:** Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.
-- **Today:** AI composer > Compose with AI
-- **Moved by:** MG-592
-
 ## Edit
 
 <a id="ref-page-edit"></a>
@@ -489,7 +489,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+2
 - **Help line:** Change notes and chords directly. Only the active track can be edited; locked notes never change.
-- **Today:** Studio 2.0 Edit workspace
+- **Today:** Edit page (Ctrl+2) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-area-classiccentral"></a>
@@ -502,7 +502,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+2 (Edit > Single-track roll)
 - **Help line:** The single-track roll and timeline of the classic studio, kept as a view on the Edit page.
-- **Today:** Classic window centre
+- **Today:** Edit page > Single-track roll tab (Studio 2.0); classic window centre (classic)
 - **Moved by:** MG-596
 
 <a id="ref-dock-docktracks"></a>
@@ -515,7 +515,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Edit
 - **Keys:** Ctrl+2, then F6 to the track list
 - **Help line:** Pick the track to edit and show, hide, mute, solo or lock tracks.
-- **Today:** Left dock
+- **Today:** Shown on the Edit page (both levels); Arrange page (both levels) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockchords"></a>
@@ -528,7 +528,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Edit
 - **Keys:** Ctrl+2, then F6
 - **Help line:** See and change the chords of the song. Locked chords are not changed.
-- **Today:** Right dock (tabbed with Roles in Studio 2.0)
+- **Today:** Shown on the Edit page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockinspector"></a>
@@ -541,7 +541,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Edit
 - **Keys:** Ctrl+2, then F6
 - **Help line:** Shows and edits the properties of what you selected: track, bars, notes or chord.
-- **Today:** Right dock (professional)
+- **Today:** Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-tab-dockcomposer-regions"></a>
@@ -580,7 +580,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Edit
 - **Keys:** Select bars, then Lock
 - **Help line:** Protect bars, tracks, chords or notes from changes, with a reason. Only you can add or remove a lock.
-- **Today:** Built (MG-443), not reachable from a menu
+- **Today:** Hosted in its own panel on the Edit page, right (professional level), tabbed with Chords (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dialog-qmessagebox"></a>
@@ -634,7 +634,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+3
 - **Help line:** Shape sections, tracks, instruments and sound on the timeline.
-- **Today:** Studio 2.0 Arrange workspace
+- **Today:** Arrange page (Ctrl+3) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-area-taskstrip"></a>
@@ -660,7 +660,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Choose how the song sounds here (built-in sound or a SoundFont) and hear an instrument.
-- **Today:** Bottom dock
+- **Today:** Shown on the Arrange page (both levels) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-instrumentbrowserdock"></a>
@@ -673,7 +673,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Search instruments by name or family, hear one, and set it on a track as one change.
-- **Today:** Bottom dock
+- **Today:** Shown on the Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-trackmixerdock"></a>
@@ -686,7 +686,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Set volume and pan of each track, and mute or solo it.
-- **Today:** Bottom dock
+- **Today:** Shown on the Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockenergycurve"></a>
@@ -699,7 +699,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** See how the energy of the song rises and falls, bar by bar, under the timeline.
-- **Today:** Bottom dock (professional)
+- **Today:** Shown on the Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockharmonylane"></a>
@@ -712,7 +712,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** See the chords under the timeline, bar by bar.
-- **Today:** Bottom dock (professional)
+- **Today:** Shown on the Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-dockmotiflane"></a>
@@ -725,7 +725,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** See where melodic ideas come back in the song.
-- **Today:** Bottom dock (professional)
+- **Today:** Shown on the Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-docksectionedit"></a>
@@ -738,7 +738,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Change the sections of the song: name, length, order. Each change is one undo step.
-- **Today:** Right dock (professional)
+- **Today:** Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-dock-docktrackmanager"></a>
@@ -751,7 +751,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then F6
 - **Help line:** Add, remove, rename and reorder tracks. Removing a track asks first.
-- **Today:** Left dock (professional)
+- **Today:** Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-panel-arrangementtemplatepanel"></a>
@@ -764,7 +764,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Arrange and sound
 - **Keys:** Ctrl+3, then Templates
 - **Help line:** Try the song in another arrangement template and keep it as an alternative. The song itself is not changed.
-- **Today:** Built (MG-442), not reachable from a menu
+- **Today:** Hosted in its own panel on the Arrange page, right (professional level), tabbed with Section inspector (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-panel-agentoverlaypanel"></a>
@@ -777,7 +777,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group AI roles
 - **Keys:** Ctrl+3, then the overlay switch
 - **Help line:** Which tasks, proposals and candidates touch each part of the song, with exact note counts.
-- **Today:** Built (MG-444), not reachable from a menu
+- **Today:** Hosted in its own panel on the Arrange page, bottom (professional level) (MG-596)
 - **Moved by:** MG-595
 
 <a id="ref-dialog-qfiledialog-save-alternative-as-new-song"></a>
@@ -805,7 +805,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+4 (Review)
 - **Help line:** Quality figures for the song now live in Review. They are estimates from the notes, not a judgement of taste.
-- **Today:** Studio 2.0 Analyze workspace
+- **Today:** Review page, Overview section (Ctrl+4) (MG-596)
 - **Moved by:** MG-600
 
 <a id="ref-page-history"></a>
@@ -818,7 +818,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+5 (Review > History)
 - **Help line:** See and restore what happened: undo steps, versions and branches, in Review > History.
-- **Today:** Studio 2.0 History workspace
+- **Today:** Review page, History section (Ctrl+5) (MG-596)
 - **Moved by:** MG-600
 
 <a id="ref-dock-dockquality"></a>
@@ -831,7 +831,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Review and compare
 - **Keys:** Ctrl+4
 - **Help line:** Figures about the notes, such as range, repetition and tension, with the bars they refer to. Estimates, not taste.
-- **Today:** Bottom dock
+- **Today:** Review page > Analysis section (MG-600 hub on the MG-596 Review page)
 - **Moved by:** MG-600
 
 <a id="ref-dock-dockvariations"></a>
@@ -844,7 +844,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Review and compare
 - **Keys:** Ctrl+4, then F6
 - **Help line:** Browse alternative versions of the song and keep the ones you like. Nothing changes until you choose.
-- **Today:** Bottom dock
+- **Today:** Review page > Alternatives section (MG-600 hub on the MG-596 Review page)
 - **Moved by:** MG-600
 
 <a id="ref-dock-dockevaluation"></a>
@@ -857,7 +857,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Review and compare
 - **Keys:** Ctrl+4, then F6
 - **Help line:** Detailed charts of the song: structure, tension and energy curves, per-track figures. Export them for a report.
-- **Today:** Bottom dock
+- **Today:** Review page > Analysis section (MG-600 hub on the MG-596 Review page)
 - **Moved by:** MG-600
 
 <a id="ref-dock-dockcompare"></a>
@@ -870,7 +870,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Review and compare
 - **Keys:** Ctrl+4, then Compare
 - **Help line:** Compare a proposed version with the song before you decide: differences, side by side, listening A/B and figures.
-- **Today:** Right dock (tabbed with AI composer)
+- **Today:** Review page > Compare section (MG-600 hub on the MG-596 Review page)
 - **Moved by:** MG-600
 
 <a id="ref-tab-dockcomposer-workbench"></a>
@@ -1050,7 +1050,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: review; for composer, reviewer, developer
 - **On the Studio tab:** The Review page (Ctrl+4); region: coverage
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Which parts of the song have been reviewed and which have not.
 - **Today:** Roles > Review coverage
 - **Moved by:** MG-600
@@ -1063,7 +1063,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: review; for composer, reviewer, developer
 - **On the Studio tab:** The Review page (Ctrl+4); region: findings
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** What the reviewing roles found, linked to bars.
 - **Today:** Roles > Findings
 - **Moved by:** MG-600
@@ -1076,7 +1076,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: review; for composer, reviewer, developer
 - **On the Studio tab:** The Review page (Ctrl+4); region: conflicts
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Tasks whose changes overlap. Choose which one to keep.
 - **Today:** Roles > Conflicts
 - **Moved by:** MG-600
@@ -1089,7 +1089,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: review; for composer, reviewer, developer
 - **On the Studio tab:** The Review page (Ctrl+4); region: results
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** A summary of what the session produced.
 - **Today:** Roles > Results
 - **Moved by:** MG-600
@@ -1104,7 +1104,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Review and compare
 - **Keys:** Ctrl+4, then History, Compare versions
 - **Help line:** Compare two versions of the song on the timeline, side by side or overlaid.
-- **Today:** Built (MG-445), not reachable from a menu
+- **Today:** Review > History, Timeline comparison view (MG-600 hub on the MG-596 Review page)
 - **Moved by:** MG-600
 
 <a id="ref-dialog-historysearchdialog"></a>
@@ -1288,7 +1288,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Ctrl+1..Ctrl+4
 - **Help line:** Switch between Create, Edit, Arrange and Review. The song, selection and playback stay as they are.
-- **Today:** Workspace tabs under the header
+- **Today:** Page tabs Create, Edit, Arrange, Review under the header (Ctrl+1..Ctrl+4; Ctrl+5 Review > History) (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-area-studiopanelstabs"></a>
@@ -1299,9 +1299,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Every session; task: navigate; for new user, composer, producer, reviewer; a primary task
 - **On the Studio tab:** The studio header, on every page; region: top-level tabs
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Ctrl+0 toggles Studio and Panels
+- **Keys:** Ctrl+Tab toggles Studio and Panels
 - **Help line:** Studio is where you work; Panels lists every panel by task. One key switches; nothing in the song changes.
-- **Today:** Not built (MG-597)
+- **Today:** Top-level tabs Studio \| Panels left of the page tabs; Ctrl+Tab or one click (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-area-transport"></a>
@@ -1314,7 +1314,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Space plays or pauses
 - **Help line:** Play, stop, loop and see where you are. The same transport serves every page.
-- **Today:** Transport row in the header
+- **Today:** Transport row in the header, on every page (MG-596)
 - **Moved by:** MG-596
 
 <a id="ref-area-leveltoggle"></a>
@@ -1340,7 +1340,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Status and tasks
 - **Keys:** Click the task status in the header
 - **Help line:** Lists what the studio is doing in the background and lets you cancel it. Only real states are shown.
-- **Today:** Bottom dock
+- **Today:** Shown on the Create page (professional level); Review > History page (professional level) (MG-596)
 - **Moved by:** MG-595
 
 <a id="ref-dock-dockaiactivity"></a>
@@ -1366,7 +1366,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group Status and tasks
 - **Keys:** Click the bell in the header
 - **Help line:** Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost.
-- **Today:** Bottom dock (tabbed with Jobs)
+- **Today:** Shown on the Create page (professional level); Review > History page (professional level) (MG-596)
 - **Moved by:** MG-595
 
 <a id="ref-tab-dockcomposer-cost-tokens"></a>
@@ -1574,9 +1574,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Create and AI composer
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Ctrl+0, then the Create and AI group
+- **Keys:** Ctrl+Tab, then the Create and AI group
 - **Help line:** Edit the song plan as text in the MidiGenesis language. Checked before use; unsaved text is not the stored plan.
-- **Today:** Right dock
+- **Today:** Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-dock-dockgenerators"></a>
@@ -1587,9 +1587,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, producer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Create and AI composer
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Ctrl+0; Alt+P preview, Alt+A apply
+- **Keys:** Ctrl+Tab; Alt+P preview, Alt+A apply
 - **Help line:** Browse the composition strategies, preview one on a track and apply it as one change.
-- **Today:** Right dock
+- **Today:** Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-dock-dockroles"></a>
@@ -1600,9 +1600,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: review; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then the AI roles group
+- **Keys:** Ctrl+Tab, then the AI roles group
 - **Help line:** What each AI role does and did in this song: tasks, findings, hand-offs and results. Nothing here sends a request.
-- **Today:** Right dock (tabbed with Chords)
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-tab-dockroles-catalog"></a>
@@ -1613,9 +1613,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** The AI roles and what each one is for.
-- **Today:** Roles > Role catalogue
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-tab-dockroles-cards"></a>
@@ -1626,9 +1626,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** One card per AI task: role, region and state.
-- **Today:** Roles > Task cards
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-tab-dockroles-filters"></a>
@@ -1639,9 +1639,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Narrow the task lists by role, state or part of the song.
-- **Today:** Roles > Filters
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-tab-dockroles-handoffs"></a>
@@ -1652,9 +1652,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** When work moved from one role or provider to another, and why.
-- **Today:** Roles > Hand-offs
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-tab-dockroles-stages"></a>
@@ -1665,9 +1665,9 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** The stages of the session in order, with times.
-- **Today:** Roles > Stage history
+- **Today:** Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
 
 <a id="ref-dialog-qfiledialog-export-preview-as-midi"></a>
@@ -1678,7 +1678,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, producer
 - **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Create and AI composer
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Ctrl+0, Generators, Export
+- **Keys:** Ctrl+Tab, Generators, Export
 - **Help line:** Save the generator preview as a MIDI file.
 - **Today:** Generators > Export preview
 - **Moved by:** MG-597
@@ -1695,7 +1695,7 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Group AI setup and cost
 - **Keys:** Click the connection status in the header
 - **Help line:** Connect Claude or a local model, see consent, budgets and limits. Opening this never contacts a provider.
-- **Today:** Right dock with tabs Setup and Provider studio
+- **Today:** No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597)
 - **Moved by:** MG-601
 
 <a id="ref-tab-dockproviders-setup"></a>
@@ -1732,7 +1732,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: the Settings window, section AI
 - **In the Panels tab:** Group AI roles
-- **Keys:** Ctrl+0, then AI roles
+- **Keys:** Ctrl+Tab, then AI roles
 - **Help line:** Choose which provider each role uses. A cloud provider needs your consent first.
 - **Today:** Roles > Role settings
 - **Moved by:** MG-601

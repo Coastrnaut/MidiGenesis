@@ -24,6 +24,8 @@
 #include "accessible_naming.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/shell/composer_access.h"
 #include "offline_fallback_panel.h"
@@ -108,6 +110,11 @@ void TestComposerAccessibility::composerTabsAreKeyboardAccessible() {
             QVERIFY(mgtest::moveTask(sessions, sid, "harmony@song", to, sys).ok());
     }
 
+    // MG-596 x MG-600/602: every composer tab shown (Professional); the Approvals, Proposal and Variants tabs live in the
+    // Review page's hub and are checked there.
+    QVERIFY(w.studioShell()->setLevel(shell::Level::Professional));
+    ReviewHub* hub = w.studioShell()->reviewHub();
+    QVERIFY(hub);
     auto* dock = w.findChild<QDockWidget*>("dockComposer");
     QVERIFY(dock);
     dock->show();
@@ -117,11 +124,12 @@ void TestComposerAccessibility::composerTabsAreKeyboardAccessible() {
 
     // Tab order: Session, Workbench, then the catalogue.
     const auto& cat = shell::composerTabs();
-    QVERIFY(tabs->count() >= int(cat.size()) + 2);
     std::map<std::string, int> indexOf;
     for (int i = 0; i < tabs->count(); ++i) indexOf[tabs->widget(i)->property("mgTab").toString().toStdString()] = i;
-    int previous = 1;
+    auto inHub = [&](std::string_view id) { return !indexOf.count(std::string(id)) && hub->view(QString::fromUtf8(id.data(), int(id.size()))); };
+    int previous = 0;
     for (const auto& t : cat) {
+        if (inHub(t.id)) continue;
         QVERIFY2(indexOf.count(std::string(t.id)), t.id.data());
         const int i = indexOf[std::string(t.id)];
         QVERIFY2(i > previous, t.id.data());
@@ -137,10 +145,23 @@ void TestComposerAccessibility::composerTabsAreKeyboardAccessible() {
 
     int controlsChecked = 0, tabsScanned = 0;
     for (const auto& t : cat) {
-        tabs->setCurrentIndex(indexOf[std::string(t.id)]);
-        settle();
-        QWidget* page = tabs->currentWidget();
-        QVERIFY(page->isVisible());
+        QWidget* page = nullptr;
+        if (inHub(t.id)) {
+            const QString id = qs(t.id);
+            QVERIFY(w.studioShell()->switchTo(shell::Workspace::Analyze));
+            QVERIFY(hub->showView(id));
+            settle();
+            page = hub->view(id);
+        } else {
+            if (w.studioShell()->workspace() != shell::Workspace::Compose) {  // back from the Review page
+                QVERIFY(w.studioShell()->switchTo(shell::Workspace::Compose));
+                dock->show();
+            }
+            tabs->setCurrentIndex(indexOf[std::string(t.id)]);
+            settle();
+            page = tabs->currentWidget();
+        }
+        QVERIFY2(page->isVisible(), t.id.data());
         ++tabsScanned;
         // Names: the MG-529 scan on the raised tab.
         const auto defects = namingDefects(page);

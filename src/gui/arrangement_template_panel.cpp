@@ -143,7 +143,9 @@ void ArrangementTemplatePanel::repreview() {
         return;
     }
     preview_->setPlainText(q(a->text()));
-    previewToken_ = doc_->revisionToken();
+    // MG-596 (hosted in the studio): a preview is a display, so it reads the non-flushing token; storing pending edits
+    // on every song change would save each keystroke and, on a failing store, re-enter this preview without end.
+    previewToken_ = doc_->displayToken();
     adaptation_ = std::move(a).take();
     create_->setEnabled(adaptation_->lockViolations.empty() && !doc_->workspaceReadOnly());
 }
@@ -158,11 +160,14 @@ bool ArrangementTemplatePanel::createAlternative(const QString& legacyPath) {
         return false;
     }
     const auto a = *adaptation_;  // copy: storing may emit signals that re-preview
-    if (doc_->revisionToken() != previewToken_) {
+    if (doc_->displayToken() != previewToken_) {
         repreview();
         status_->setText(tr("Nothing stored: the song changed since the preview. The preview was refreshed; check it and try again."));
         return false;
     }
+    // The person asked to store: now pending edits are stored first and the exact revision of the previewed song is
+    // the base of the alternative (MG-327).
+    const QString base = doc_->revisionToken();
     if (doc_->attached()) {
         auto* svc = doc_->workspaceService();
         auto* bridge = doc_->bridge();
@@ -170,7 +175,7 @@ bool ArrangementTemplatePanel::createAlternative(const QString& legacyPath) {
             status_->setText(tr("Nothing stored: the workspace is not available."));
             return false;
         }
-        auto r = arrange::saveTemplateAlternative(*svc, bridge->head(), previewToken_.toStdString(), a);
+        auto r = arrange::saveTemplateAlternative(*svc, bridge->head(), base.toStdString(), a);
         if (!r.ok()) {
             if (r.error().code == "template.stale_preview") repreview();
             status_->setText(tr("Nothing stored: %1").arg(q(r.error().message)));

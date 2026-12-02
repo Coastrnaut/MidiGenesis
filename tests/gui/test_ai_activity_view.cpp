@@ -17,6 +17,8 @@
 #include "ai_activity_view.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 
 using namespace mg;
@@ -107,9 +109,11 @@ private slots:
         QCOMPARE(links.size(), 1);
         QCOMPARE(links.front().kind, ActivityLinkKind::Approval);
         QCOMPARE(QString::fromStdString(links.front().id), QString::fromStdString(v.value().candidates.front()));
-        auto* tabs = w.findChild<QTabWidget*>(QStringLiteral("composerTabs"));
-        QVERIFY(tabs);
-        QCOMPARE(tabs->currentWidget()->property("mgTab").toString(), QStringLiteral("approvals"));
+        // MG-596 x MG-600: the approvals live in the Review page's hub.
+        ReviewHub* hub = w.studioShell()->reviewHub();
+        QVERIFY(hub);
+        QCOMPARE(hub->currentSection(), QStringLiteral("approvals"));
+        QVERIFY(hub->viewHere(QStringLiteral("approvals")) && hub->view(QStringLiteral("approvals"))->isVisible());
         QTreeWidgetItem* session = rowContaining(view->tree(), QStringLiteral("tasks finished"));
         QVERIFY(session && view->activateRow(session));
         QCOMPARE(links.back().kind, ActivityLinkKind::Session);

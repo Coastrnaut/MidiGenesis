@@ -46,4 +46,4 @@ Core rules first (testable in core-only), then the dialog, then the two hooks.
 
 ## Phase 7: Convergence
 
-- [ ] T014 After merging main (MG-596/597 Studio pages and Panels tab), align the step keys and texts in src/shell/guided_tour.cpp with the real shell bindings (Panels tab key, Review page) and rerun core.shell_guided_tour, test_guided_tour and test_start_screen per FR-001 (partial)
+- [x] T014 After merging main (MG-596/597 Studio pages and Panels tab), align the step keys and texts in src/shell/guided_tour.cpp with the real shell bindings (Panels tab key, Review page) and rerun core.shell_guided_tour, test_guided_tour and test_start_screen per FR-001 (partial)

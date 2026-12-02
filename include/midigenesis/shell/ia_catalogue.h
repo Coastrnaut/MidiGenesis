@@ -24,6 +24,10 @@ struct IaItem {
     std::vector<std::string> covers;  // inventory ids covered by this item
     bool reachableToday = true;
     bool primary = false;
+    // MG-596/597 (Panels tab, page placement): what the item is for, where it is now and the feature that moves it.
+    std::string purpose;
+    std::string current;
+    std::string movedBy;
 
     bool inShell(std::string_view shell) const;
     bool isPanel() const;   // dock, tab or panel
@@ -39,10 +43,19 @@ struct IaSection {
     std::string purpose;
 };
 
+// A Studio page of the catalogue (MG-596): id, name, key and purpose.
+struct IaPageInfo {
+    std::string id, name, key, purpose;
+};
+
 struct IaCatalogue {
     std::vector<IaItem> items;
     std::vector<IaSection> settingsSections;
-    std::vector<IaSection> panelsGroups;
+    std::vector<IaSection> panelsGroups;  // Panels tab group order (MG-597)
+    std::vector<IaPageInfo> pages;        // studio_pages (MG-596)
+    const IaSection* group(std::string_view id) const;
+    // Panel items of a Panels group in a shell, not retired; catalogue order (MG-597).
+    std::vector<const IaItem*> panelsIn(std::string_view group, std::string_view shell = "studio2") const;
 
     const IaItem* find(std::string_view id) const;
     // The catalogue owner of an inventory id in a shell: the item itself when it is in the shell and not retired,
@@ -62,5 +75,12 @@ Result<IaCatalogue> parseIaCatalogue(std::string_view json);
 // The embedded catalogue bytes and the parsed catalogue (parsed once, thread-safe static).
 std::string_view embeddedIaCatalogueText();
 const Result<IaCatalogue>& embeddedIaCatalogue();
+// The embedded catalogue, or an empty one when it does not parse (iaCatalogueError() then says why; the governance
+// checker refuses such a catalogue before it is embedded). MG-596/597 convenience over embeddedIaCatalogue().
+const IaCatalogue& iaCatalogue();
+std::string iaCatalogueError();
+// MG-596/597 structural rules the Panels tab relies on (codes): duplicate id (shell.ia.duplicate), a panel group that is
+// not a Panels group (shell.ia.group), an item that is not retired without help (shell.ia.help).
+Status validateIaCatalogue(const IaCatalogue& c);
 
 }  // namespace mg::shell

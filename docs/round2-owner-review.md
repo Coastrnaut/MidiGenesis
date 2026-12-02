@@ -199,5 +199,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-558 (Crash before dispatch): divergence: independent of MG-552..557 (scripted journeys in a separate branch, merged after this gate; disjoint files): the crash fault-injection harness uses none of the journey harness
 - MG-572 (Workspace format guide): divergence: independent of MG-571 (release readiness gate, recorded with the next gate): the workspace format guide documents shipped behaviour and consumes nothing from the readiness gate
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
+- MG-600 (Review hub): divergence: The Review hub's last-section preference (ui/review/section) is not stored when the shell builds the hub, because studioShell() is not yet set during construction; the hub otherwise works (follow-up).
 
-Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 153 recorded decision(s).
+Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 154 recorded decision(s).

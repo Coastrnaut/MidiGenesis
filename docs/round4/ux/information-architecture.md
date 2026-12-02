@@ -1,6 +1,14 @@
 # Round 4 information architecture (MG-584)
 
-Status: design, not built UI (2026-12-01). Nothing here describes behaviour that exists today unless it says "today".
+Status: design (2026-12-01), partly built. MG-596 (2026-12-02) built the four Studio pages and placed their panels (the
+catalogue's `current` and `reachable_today` fields say where each item is now; `built_features` lists the features that
+made their moves). MG-597 (2026-12-02) built the Panels tab (section 2.3) with the owner's move semantics and
+Ctrl+Tab. Anything not marked as built describes the target.
+
+**Owner decisions of 2026-12-02** (they replace section 8's open questions and override this document where it differs):
+1. Opening a panel from the Panels tab moves it there (one place, state kept); it goes back when opened from its page.
+2. One Review page absorbs Analyze, History, Compare, Approvals and the review role views; Ctrl+5 opens Review > History.
+3. Studio/Panels switching is Ctrl+Tab (tab-style) plus a visible tab bar, not Ctrl+0; F6 region jumps (MG-528) stay.
 The moves are made by the Round 4 features named in the catalogue (MG-586..MG-602). Wireframes below are conceptual
 descriptions, not screenshots, and no usability study was run (owner decision: no participant study); step counts are
 design targets.
@@ -45,7 +53,7 @@ competing score). Above the work area sit two top-level tabs:
 - **Panels**: every panel of the studio, anchored in a fixed place, grouped by task, each with its name, purpose and
   when it is needed.
 
-Switching: one click on the tab, or **Ctrl+0** (toggles Studio and Panels; not bound today). Switching changes the view
+Switching: one click on the tab, or **Ctrl+Tab** (toggles Studio and Panels; owner decision 2026-12-02). Switching changes the view
 only: song, revision, selection, locks, draft or accepted state and the transport position (including playback) stay
 as they are. The Studio tab remembers its page and scroll position; the Panels tab remembers its open panel.
 
@@ -58,7 +66,10 @@ as they are. The Studio tab remembers its page and scroll position; the Panels t
 | Arrange | Ctrl+3 | Arrange workspace | Sections, tracks, instruments, mixer, lanes and templates on the timeline |
 | Review | Ctrl+4 | Analyze + History workspaces, Compare dock, Workbench, Approvals, review role views | Decide: approvals, compare, quality, alternatives, AI findings, history |
 
-Analyze and History become sections of Review (MG-600 review hub). Ctrl+5 keeps working and opens Review > History.
+Analyze and History become sections of Review (built: the MG-596 Review page holds the MG-600 Review hub, whose Summary
+and Versions views are the former Analyze and History pages). Ctrl+5 keeps working and opens Review > History. Built page table (MG-596): `src/shell/layout.cpp` and
+specs/596-mg-596-main-window-layout-redesign/data-model.md; a panel may show on more than one page, its Panels-tab anchor
+stays single.
 The level switch (Simple / Professional, MG-602) stays: it shows more or fewer contextual panels on each page; it never
 hides a primary task.
 
@@ -197,7 +208,7 @@ Main moves:
 | Jobs, Cost and tokens, queue, progress map | AI activity view from the header | MG-595 |
 | Library dock | Start screen > Open recent | MG-586 |
 | View > Roles submenu | Panels > AI roles; review views on Review | MG-597, MG-600 |
-| View > Panels submenu | Retired: Panels tab (Ctrl+0) and the pages | MG-597 |
+| View > Panels submenu | Retired as a primary path (kept as a mirror): Panels tab (Ctrl+Tab) and the pages | MG-596, MG-597 |
 | Region locks, templates, timeline comparison, AI work overlay (not reachable) | Edit, Arrange, Review, Arrange | MG-596, MG-600, MG-595 |
 | Theme, text size, reduce motion (View menu) | Settings > Appearance | MG-601 |
 | Second "Return to start" in the Studio 2.0 Transport menu | Retired: Return to start (Ctrl+Home) | MG-596 |
@@ -241,7 +252,7 @@ Space, period, F1, F6, Ctrl+1..5, Ctrl+Shift+L, Ctrl+F7..F11); offline default w
   Evaluation (Plot, Self-similarity, Curves, Tracks, Differences) and individual controls are covered by their panel.
 - Reachability and wording are checked by script; comfort and discoverability for people are not measured.
 
-## 8. Open questions for the owner
+## 8. Open questions for the owner (answered 2026-12-02, see the status block)
 
 1. **Panels tab behaviour**: should a panel opened in the Panels tab move there (one place at a time, as designed) or
    should the Panels tab show a second live copy beside the Studio page? A copy is more flexible but doubles widgets.

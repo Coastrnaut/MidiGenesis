@@ -9,6 +9,22 @@
 #include "midigenesis/shell/start_screen.h"
 #include <QPlainTextEdit>
 #include "role_views_host.h"
+#include "studio_pages.h"
+#include "panels_tab.h"
+#include "review_hub.h"
+#include "review_hub_wiring.h"
+#include "level_presenter.h"
+#include "settings_window.h"
+#include "midigenesis/shell/review_hub.h"
+#include "midigenesis/shell/settings_catalog.h"
+#include "command_palette.h"
+#include "palette_routes.h"
+#include <QTreeWidget>
+#include "region_lock_panel.h"
+#include "arrangement_template_panel.h"
+#include "agent_overlay_panel.h"
+#include "timeline_compare_panel.h"
+#include <QFrame>
 #include "task_event_strip.h"
 #include "aux_window.h"
 #include "project_header_bar.h"
@@ -102,6 +118,8 @@ using shell::Workspace;
 namespace {
 QString wsLabel(Workspace w) { return QString::fromUtf8(shell::workspaceLabel(w).data(), int(shell::workspaceLabel(w).size())); }
 QString wsAction(Workspace w) { return QString::fromStdString(shell::workspaceActionId(w)); }
+QString pgLabel(shell::StudioPage p) { return QString::fromUtf8(shell::pageLabel(p).data(), int(shell::pageLabel(p).size())); }
+QString pgId(shell::StudioPage p) { return QString::fromUtf8(shell::pageId(p).data(), int(shell::pageId(p).size())); }
 QMenu* menuTitled(QMainWindow* w, const QString& title) {
     for (QAction* a : w->menuBar()->actions())
         if (a->menu() && a->menu()->title().remove(QLatin1Char('&')) == title) return a->menu();
@@ -143,27 +161,39 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     central_->setObjectName(QStringLiteral("studioShell"));
     central_->setChildrenCollapsible(false);
     central_->setHandleWidth(1);
+    studioPages_ = new StudioPages(this);  // MG-596 page seam (before the pages so the Review sections register)
     buildHeader();
     pages_ = new QStackedWidget(central_);
     pages_->setObjectName(QStringLiteral("workspacePages"));
-    pages_->setAccessibleName(tr("Workspace"));
+    pages_->setAccessibleName(tr("Studio page"));
+    // MG-596: four task pages over the five workspaces; Analyze and History are sections of the one Review page.
     pageWidgets_.resize(shell::kWorkspaces.size(), nullptr);
-    composePage_ = new SimpleComposePage(w_, pages_);  // MG-394: AI-first first-song flow
-    pageWidgets_[0] = composePage_;
+    composePage_ = new SimpleComposePage(w_, nullptr);  // MG-394 offline first-song flow, beside the AI card on Create
+    pageWidgets_[0] = buildCreatePage();
     pageWidgets_[1] = buildEditPage(legacy);
     pageWidgets_[2] = buildArrangePage();
-    pageWidgets_[3] = buildAnalyzePage();
-    pageWidgets_[4] = buildHistoryPage();
-    for (std::size_t i = 0; i < pageWidgets_.size(); ++i) {
-        pageWidgets_[i]->setAccessibleName(tr("%1 workspace").arg(wsLabel(shell::kWorkspaces[i])));
-        pages_->addWidget(pageWidgets_[i]);
+    pageWidgets_[3] = pageWidgets_[4] = buildReviewPage();
+    for (shell::StudioPage p : shell::kStudioPages) {
+        QWidget* pw = pageWidgets_[static_cast<std::size_t>(shell::workspaceForPage(p))];
+        pw->setAccessibleName(tr("%1 page").arg(pgLabel(p)));
+        pages_->addWidget(pw);
     }
+    // MG-597: the top-level stack holds the Studio pages and the Panels tab; switching changes the view only.
+    topStack_ = new QStackedWidget(central_);
+    topStack_->setObjectName(QStringLiteral("topLevelStack"));
+    topStack_->setAccessibleName(tr("Studio or Panels"));
+    topStack_->addWidget(pages_);
+    panelsTab_ = new PanelsTab(w_, topStack_);
+    topStack_->addWidget(panelsTab_);
+    topStack_->setCurrentWidget(pages_);
+    connect(panelsTab_, &PanelsTab::showOnPageRequested, this, [this](const QString& dock) { showPanelOnPage(dock); });
     central_->addWidget(header_);
-    central_->addWidget(pages_);
+    central_->addWidget(topStack_);
     central_->setStretchFactor(1, 1);
     w_->setCentralWidget(central_);
     buildShellDocks();  // MG-395
     consolidateDocks();  // MG-399
+    buildReviewHub();    // MG-596 x MG-600: the Review page's content (adopts the review docks' contents and pages)
     installAiConnectionStatus(w_, w_->opt_.settingsFile);  // MG-590: persistent AI connection status with Retry
     // Round 4 integration: the real AI connection behind Compose with AI (MG-586 flow: online offer first, loopback model
     // offer, Connect Claude), the provider route of the AI song flow and the AI actions, and the MG-587 key check.
@@ -206,6 +236,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 }
 
 StudioShell::~StudioShell() {
+    if (panelsTab_) panelsTab_->returnAll();  // MG-597: a panel in the Panels tab goes back before the window closes
     // Round 4 integration: the AI connection's cached chain holds a consent gate registered on the window's consent
     // store; drop it (and the connection flow's dialogs) while that store still exists.
     flow_.reset();
@@ -257,20 +288,45 @@ void StudioShell::buildHeader() {
     column->addWidget(rowHost);
     auto* row = new QHBoxLayout(rowHost);
     row->setContentsMargins(6, 4, 6, 0);
+    // MG-597: the top-level tabs Studio | Panels (Ctrl+Tab or one click), left of the page tabs.
+    topTabs_ = new QTabBar(header_);
+    topTabs_->setObjectName(QStringLiteral("studioPanelsTabs"));
+    topTabs_->setAccessibleName(tr("Studio and Panels"));
+    topTabs_->setAccessibleDescription(tr("Ctrl+Tab switches between the Studio pages and the Panels tab"));
+    topTabs_->setExpanding(false);
+    topTabs_->setDrawBase(true);
+    topTabs_->addTab(tr("Studio"));
+    topTabs_->addTab(tr("Panels"));
+    topTabs_->setTabToolTip(0, tr("Studio: the Create, Edit, Arrange and Review pages (Ctrl+Tab switches)"));
+    topTabs_->setTabToolTip(1, tr("Panels: every panel of the studio by task, with what it is for (Ctrl+Tab switches)"));
+    topTabs_->setAccessibleTabName(0, tr("Studio tab"));
+    topTabs_->setAccessibleTabName(1, tr("Panels tab"));
+    connect(topTabs_, &QTabBar::currentChanged, this, [this](int i) {
+        if (syncingTop_ || i < 0) return;
+        (void)showTopTab(i == 1 ? shell::TopTab::Panels : shell::TopTab::Studio, CommandSource::Button);
+    });
+    row->addWidget(topTabs_);
+    row->addSpacing(4);
     tabs_ = new QTabBar(header_);
+    // MG-596: the page tabs (stable object name from MG-393): Create, Edit, Arrange, Review.
     tabs_->setObjectName(QStringLiteral("workspaceTabs"));
-    tabs_->setAccessibleName(tr("Workspaces"));
+    tabs_->setAccessibleName(tr("Studio pages"));
     tabs_->setExpanding(false);
+    tabs_->setUsesScrollButtons(true);  // MG-597: with the Studio / Panels tabs beside them the row still fits 1280 px
     tabs_->setDrawBase(true);
-    for (Workspace ws : shell::kWorkspaces) {
-        const int i = tabs_->addTab(wsLabel(ws));
-        tabs_->setTabData(i, QString::fromUtf8(shell::workspaceId(ws).data()));
-        tabs_->setTabToolTip(i, tr("%1 workspace (Ctrl+%2)").arg(wsLabel(ws)).arg(shell::workspaceDigit(ws)));
-        tabs_->setAccessibleTabName(i, tr("%1 workspace").arg(wsLabel(ws)));
+    for (shell::StudioPage p : shell::kStudioPages) {
+        const int i = tabs_->addTab(pgLabel(p));
+        tabs_->setTabData(i, pgId(p));
+        const QString tip = p == shell::StudioPage::Review ? tr("Review page (Ctrl+4; Ctrl+5 opens Review > History)")
+                                                           : tr("%1 page (Ctrl+%2)").arg(pgLabel(p)).arg(shell::pageDigit(p));
+        tabs_->setTabToolTip(i, tip);
+        tabs_->setAccessibleTabName(i, tr("%1 page").arg(pgLabel(p)));
     }
     connect(tabs_, &QTabBar::currentChanged, this, [this](int i) {
         if (syncingTabs_ || i < 0) return;
-        switchTo(shell::kWorkspaces[static_cast<std::size_t>(i)], CommandSource::Button);
+        const auto p = shell::kStudioPages[static_cast<std::size_t>(i)];
+        if (shell::pageForWorkspace(workspace()) == p) return;
+        switchTo(shell::workspaceForPage(p), CommandSource::Button);
     });
     row->addWidget(tabs_);
     row->addStretch(1);
@@ -403,6 +459,244 @@ QWidget* StudioShell::buildArrangePage() {
     return page;
 }
 
+QWidget* StudioShell::buildCreatePage() {
+    // MG-596: Create puts the AI song flow first (the MG-592 Compose with AI flow, the same entry the MG-586 start screen
+    // uses): a compact card on top, the offline form under it. The card adds no width to the page (docks beside the
+    // page keep their room at 1280x720). Showing the card contacts nothing; the flow asks before any request.
+    auto* page = new QWidget(pages_);
+    page->setObjectName(QStringLiteral("createPage"));
+    auto* column = new QVBoxLayout(page);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    auto* card = new QFrame(page);
+    card->setObjectName(QStringLiteral("createAiCard"));
+    card->setAccessibleName(tr("Compose with AI"));
+    card->setAccessibleDescription(tr("Describe the song, review the plan the AI proposes, then approve what it writes. Nothing "
+                                      "is sent until you connect and agree. The form below composes offline."));
+    card->setFrameShape(QFrame::StyledPanel);
+    card->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Maximum);  // never widens the page
+    auto* row = new QHBoxLayout(card);
+    auto* texts = new QVBoxLayout;
+    auto* title = new QLabel(tr("<b>Compose with AI</b> (recommended): describe the song, review the AI's plan, approve what it "
+                                "writes. Or use the offline form below."), card);
+    title->setObjectName(QStringLiteral("createAiTitle"));
+    title->setWordWrap(true);
+    title->setMinimumWidth(1);
+    texts->addWidget(title);
+    createAiWords_ = new QLabel(card);
+    createAiWords_->setObjectName(QStringLiteral("createAiConnection"));
+    createAiWords_->setWordWrap(true);
+    createAiWords_->setMinimumWidth(1);
+    createAiWords_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    texts->addWidget(createAiWords_);
+    row->addLayout(texts, 1);
+    auto* go = new QPushButton(tr("Compose with AI"), card);
+    go->setObjectName(QStringLiteral("createComposeWithAi"));
+    go->setAccessibleName(tr("Compose with AI (recommended)"));
+    go->setToolTip(tr("Opens the AI composer on its first step; nothing is sent until you agree"));
+    connect(go, &QPushButton::clicked, this, [this] { (void)composeWithAi(); });
+    row->addWidget(go, 0, Qt::AlignVCenter);
+    column->addWidget(card);
+    composePage_->setParent(page);
+    column->addWidget(composePage_, 1);
+    QWidget::setTabOrder(go, composePage_->promptEdit());
+    exposeLabelTextTree(card);
+    refreshCreateCard();
+    return page;
+}
+
+void StudioShell::refreshCreateCard() {
+    if (!createAiWords_) return;
+    const auto& p = *offer_;
+    const auto& a = p.announcements();
+    const std::string provider = p.target() ? p.target()->name : std::string();
+    createAiWords_->setText(QString::fromStdString(shell::connectionStateText(p.mode(), provider, false, a.empty() ? std::string() : a.back().message)));
+}
+
+QWidget* StudioShell::buildReviewPage() {
+    // MG-596 (owner decision 2026-12-02): one Review page. Its content is the MG-600 Review hub (built in the constructor
+    // once the docks it adopts exist); the Round 3 Analyze and History pages become the hub's Summary and Versions views
+    // (adoptPages), so Analyze is the hub's non-History sections and History its History section (Ctrl+5).
+    auto* page = new QWidget(pages_);
+    page->setObjectName(QStringLiteral("reviewPage"));
+    reviewLayout_ = new QVBoxLayout(page);
+    reviewLayout_->setContentsMargins(0, 0, 0, 0);
+    QWidget* analyze = buildAnalyzePage();
+    QWidget* history = buildHistoryPage();
+    for (QWidget* w : {analyze, history}) {
+        w->setParent(page);
+        w->hide();  // adopted by the hub right after the docks exist
+    }
+    return page;
+}
+
+void StudioShell::buildReviewHub() {
+    auto* hub = mg::gui::buildReviewHub(w_, pageWidgets_[static_cast<std::size_t>(Workspace::Analyze)], ReviewHubWiringOptions{true});
+    reviewHub_ = hub;
+    // The hub sits in a frameless scroll area (as the docks, MG-402/MG-534): its sections never force the window past
+    // 1280x720; it scrolls instead.
+    auto* scroll = new QScrollArea(pageWidgets_[static_cast<std::size_t>(Workspace::Analyze)]);
+    scroll->setObjectName(QStringLiteral("reviewScroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setFocusPolicy(Qt::NoFocus);
+    scroll->setWidget(hub);
+    reviewLayout_->addWidget(scroll);
+    studioPages_->setReviewHub(hub);
+    if (panelsTab_) panelsTab_->setReviewHub(hub);
+    // The approval inbox reads the stored decisions when its section is chosen (in the AI composer it was created
+    // when its tab was first shown; the hub may have shown it before anything was stored).
+    connect(hub, &ReviewHub::sectionChanged, this, [this](const QString& id) {
+        if (id != QLatin1String("approvals") || !reviewHub_) return;
+        if (QWidget* v = reviewHub_->view(id)) {
+            if (auto* host = qobject_cast<WorkspacePanelHost*>(v)) (void)host->ensurePanel();  // the open song's services
+            if (auto* inbox = v->findChild<ApprovalInboxPanel*>()) inbox->refresh();
+        }
+    });
+}
+
+bool StudioShell::showInReviewHub(const QString& dockName) {
+    if (!reviewHub_) return false;
+    QString name = dockName, tab;
+    if (const auto r = shell::redirectFor(dockName.toStdString())) {
+        name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
+        tab = QString::fromUtf8(r->tab.data(), int(r->tab.size()));
+    }
+    const QString view = reviewViewFor(name, tab);
+    if (view.isEmpty() || !reviewHub_->view(view)) return false;
+    if (panelsTab_) (void)panelsTab_->returnToPage(name);  // a view held in the Panels tab comes back first
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+    const auto* v = shell::review::findView(view.toStdString());
+    const Workspace ws = v && v->section == shell::review::historySection() ? Workspace::History : Workspace::Analyze;
+    if (workspace() != ws) (void)switchTo(ws, CommandSource::Button);
+    return reviewHub_->showView(view);
+}
+
+QString StudioShell::reviewViewFor(const QString& dock, const QString& tab) {
+    // The docks and composer tabs whose content the MG-600 hub adopted (review_hub_wiring.cpp).
+    if (dock == QLatin1String("dockComposer")) {
+        for (const char* t : {"approvals", "workbench", "proposal", "variants"})
+            if (tab == QLatin1String(t)) return tab;
+        return {};
+    }
+    static const std::pair<const char*, const char*> k[] = {
+        {"dockCompare", "compare"}, {"dockVariations", "variations"}, {"dockQuality", "quality"}, {"dockEvaluation", "evaluation"}, {"dockRoles", "roles"}};
+    for (const auto& [d, v] : k)
+        if (dock == QLatin1String(d)) return QString::fromLatin1(v);
+    return {};
+}
+
+shell::StudioPage StudioShell::currentPage() const { return shell::pageForWorkspace(workspace()); }
+
+// ---- MG-597 top-level tabs ----
+bool StudioShell::showTopTab(shell::TopTab t, CommandSource source) {
+    if (t == topTab_) return true;
+    (void)w_->presentation()->dispatch(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size())), source);
+    return topTab_ == t;
+}
+
+void StudioShell::toggleTopTab(CommandSource source) {
+    (void)w_->presentation()->dispatch(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size())), source);
+}
+
+void StudioShell::applyTopTab(shell::TopTab t) {
+    if (t == topTab_ || !topStack_) return;
+    if (t == shell::TopTab::Panels) {
+        // The Studio docks step aside (remembered by name) so the Panels tab shows one panel in one place.
+        studioDocks_.clear();
+        for (QDockWidget* d : w_->findChildren<QDockWidget*>())
+            if (!d->isHidden() && !d->objectName().isEmpty()) studioDocks_ << d->objectName();
+        for (const QString& name : studioDocks_)
+            if (auto* d = w_->findChild<QDockWidget*>(name)) d->hide();
+        topTab_ = t;
+        if (tabs_) tabs_->hide();
+        if (panelsTab_) panelsTab_->syncHeld();  // the hub may have taken a view back ("Show here")
+        topStack_->setCurrentWidget(panelsTab_);
+        if (panelsTab_ && panelsTab_->tree()) panelsTab_->tree()->setFocus(Qt::ShortcutFocusReason);
+    } else {
+        topTab_ = t;
+        topStack_->setCurrentWidget(pages_);
+        if (tabs_) tabs_->show();
+        for (const QString& name : studioDocks_)
+            if (auto* d = w_->findChild<QDockWidget*>(name)) d->show();
+        studioDocks_.clear();
+        applyLayout();  // a level or page change made meanwhile applies now
+        if (fitTimer_) fitTimer_->start();
+    }
+    syncingTop_ = true;
+    if (topTabs_) topTabs_->setCurrentIndex(t == shell::TopTab::Panels ? 1 : 0);
+    syncingTop_ = false;
+    if (auto* a = w_->findChild<QAction*>(QString::fromUtf8(shell::kTopTabActionId.data(), int(shell::kTopTabActionId.size()))))
+        a->setChecked(t == shell::TopTab::Panels);
+    if (w_->statusBar())
+        w_->statusBar()->showMessage(t == shell::TopTab::Panels ? tr("Panels tab: every panel by task; Ctrl+Tab goes back to the Studio pages.")
+                                                                : workspaceStatus());
+    emit topTabChanged(static_cast<int>(t));
+}
+
+void StudioShell::panelRequestedFromPage(const QString& dockName) {
+    QString name = dockName;
+    if (const auto r = shell::redirectFor(dockName.toStdString())) name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+    if (panelsTab_) (void)panelsTab_->returnToPage(name);
+}
+
+bool StudioShell::openCataloguePanel(const QString& catalogueId) {
+    const shell::IaItem* item = shell::iaCatalogue().find(catalogueId.toStdString());
+    const auto ref = shell::panelRefForItem(catalogueId.toStdString());
+    // An item the Review hub serves opens there (its section, view and inner tab).
+    if (reviewHub_) {
+        if (const auto route = shell::review::routeFor(catalogueId.toStdString())) {
+            const auto* sec = shell::review::findSection(route->section);
+            const Workspace ws = route->section == shell::review::historySection() ? Workspace::History : Workspace::Analyze;
+            if (panelsTab_ && ref) (void)panelsTab_->returnToPage(QString::fromStdString(ref->dock));
+            if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+            if (workspace() != ws) (void)switchTo(ws, CommandSource::Search);
+            if (!route->action.empty()) return reviewHub_->trigger(QString::fromUtf8(route->action.data(), int(route->action.size())));
+            if (!route->view.empty()) return reviewHub_->showView(QString::fromUtf8(route->view.data(), int(route->view.size())));
+            return sec && reviewHub_->showSection(QString::fromUtf8(sec->id.data(), int(sec->id.size())));
+        }
+    }
+    if (!item || !ref || !w_->findChild<QDockWidget*>(QString::fromStdString(ref->dock))) return item ? openPanelDefault(*w_, *item) : false;
+    if (shell::panelsTabOnlyDock(ref->dock)) {
+        if (!showTopTab(shell::TopTab::Panels, CommandSource::Search)) return false;
+        return panelsTab_ && panelsTab_->open(catalogueId);
+    }
+    showPanelOnPage(QString::fromStdString(ref->dock));  // its page, the Studio tab in front, the dock shown
+    (void)openPanelDefault(*w_, *item);                  // and the tab of a tab anchor in front
+    return true;
+}
+
+void StudioShell::showPanelOnPage(const QString& dockName) {
+    if (panelsTab_) (void)panelsTab_->returnToPage(dockName);
+    if (dockName.startsWith(QLatin1String("review:")) && reviewHub_) {  // a Review hub view (MG-600)
+        const QString view = dockName.mid(7);
+        if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+        const auto* v = shell::review::findView(view.toStdString());
+        const Workspace ws = v && v->section == shell::review::historySection() ? Workspace::History : Workspace::Analyze;
+        if (workspace() != ws) (void)switchTo(ws, CommandSource::Button);
+        (void)reviewHub_->showView(view);
+        return;
+    }
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
+    // The page that shows the panel at the current level (else at the professional level); the current page if none.
+    const std::string dock = dockName.toStdString();
+    auto listed = [&](Workspace ws, shell::Level l) {
+        const auto d = shell::defaultPanels(ws, l);
+        return std::find(d.begin(), d.end(), dock) != d.end();
+    };
+    if (!listed(workspace(), level())) {
+        bool moved = false;
+        for (shell::Level l : {level(), shell::Level::Professional})
+            for (Workspace ws : shell::kWorkspaces)
+                if (!moved && listed(ws, l)) {
+                    (void)switchTo(ws, CommandSource::Button);
+                    moved = true;
+                }
+    }
+    w_->showPanel(dockName);
+}
+
 QWidget* StudioShell::buildAnalyzePage() {
     auto* page = new QWidget(pages_);
     page->setObjectName(QStringLiteral("analyzePage"));
@@ -501,8 +795,19 @@ void StudioShell::buildShellDocks() {
     roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
     d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
+    // MG-596: the four built panels that no menu reached are hosted on their catalogue pages (Edit: region locks;
+    // Arrange: arrangement templates and the AI work overlay; Review > History: timeline comparison). Views over the
+    // document; their own commands keep their MG-442..MG-445 rules (locks only by the person, alternatives as new songs).
+    d = shellDock(w_, new RegionLockPanel(w_->document(), w_), tr("Region locks"), "dockRegionLocks", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
+    auto* section = w_->findChild<QDockWidget*>(QStringLiteral("dockSectionEdit"));
+    d = shellDock(w_, new ArrangementTemplatePanel(w_->document(), w_), tr("Arrangement templates"), "dockArrangementTemplates", Qt::RightDockWidgetArea);
+    if (section) w_->tabifyDockWidget(section, d);
+    d = shellDock(w_, new AgentOverlayPanel(w_->document(), w_), tr("AI work overlay"), "dockAgentOverlay", Qt::BottomDockWidgetArea);
+    if (quality) w_->tabifyDockWidget(quality, d);
+    // (Timeline comparison: its one instance lives in Review > History, created by the MG-600 hub.)
     for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
-                             "dockNotifications", "dockRoles"})
+                             "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -779,6 +1084,7 @@ ArrangementTimelineView* StudioShell::editTimeline() const { return editTimeline
 ContextInspectorPanel* StudioShell::inspector() const { return inspector_.data(); }
 
 void StudioShell::applyLayout(bool force) {
+    if (topTab_ == shell::TopTab::Panels) return;  // MG-597: the Studio docks are put back when the Studio tab returns
     const Workspace ws = workspace();
     const shell::Level lv = level();
     if (!force && appliedWorkspace_ == static_cast<int>(ws) && appliedLevel_ == static_cast<int>(lv)) return;
@@ -793,6 +1099,15 @@ void StudioShell::applyLayout(bool force) {
         const bool show = std::find(defaults.begin(), defaults.end(), p.dock) != defaults.end();
         dock->setVisible(show);
         if (show) dock->raise();
+    }
+    // MG-596 page seam: docks later features placed on a page (StudioPages::addToPage) follow the same rule.
+    if (studioPages_) {
+        const QStringList here = studioPages_->addedPanels(shell::pageForWorkspace(ws), lv);
+        for (const QString& name : studioPages_->addedPanels())
+            if (auto* dock = w_->findChild<QDockWidget*>(name)) {
+                dock->setVisible(here.contains(name));
+                if (here.contains(name)) dock->raise();
+            }
     }
     auto s = settings();
     const QByteArray saved = s->value(QString::fromStdString(shell::layoutSettingKey(ws, lv))).toByteArray();
@@ -813,17 +1128,20 @@ void StudioShell::saveCurrentLayout() {
     auto s = settings();
     s->setValue(QString::fromStdString(shell::layoutSettingKey(workspace(), level())), w_->saveState(shell::kLayoutVersion));
     s->sync();
-    w_->statusBar()->showMessage(tr("Layout saved for the %1 workspace (%2 level).").arg(wsLabel(workspace()), level() == shell::Level::Simple ? tr("Simple") : tr("Professional")));
+    w_->statusBar()->showMessage(tr("Layout saved for the %1 page (%2 level).").arg(pgLabel(currentPage()), level() == shell::Level::Simple ? tr("Simple") : tr("Professional")));
 }
 
 void StudioShell::resetLayout() {
+    // MG-597: every panel moved to the Panels tab goes back to its dock; the Studio tab comes to the front.
+    if (panelsTab_) panelsTab_->returnAll();
+    if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
     auto s = settings();
     s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
     s->remove(QString::fromStdString(shell::foldSettingKey(workspace(), level())));      // MG-402
     s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));          // MG-402
     s->sync();
     applyLayout(true);
-    w_->statusBar()->showMessage(tr("Default layout restored for the %1 workspace.").arg(wsLabel(workspace())));
+    w_->statusBar()->showMessage(tr("Default layout restored for the %1 page.").arg(pgLabel(currentPage())));
 }
 
 void StudioShell::registerCommands() {
@@ -870,6 +1188,11 @@ void StudioShell::registerCommands() {
             return okStatus();
         });
     }
+    // MG-597: Studio | Panels (view state only).
+    (void)disp.add({std::string(shell::kTopTabActionId), "Studio or Panels tab", false, false}, [this](const shell::CommandContext&) {
+        applyTopTab(topTab_ == shell::TopTab::Studio ? shell::TopTab::Panels : shell::TopTab::Studio);
+        return okStatus();
+    });
     // MG-395: presentation level (view state only).
     (void)disp.add({"actionToggleLevel", "Professional level", false, false}, [this](const shell::CommandContext&) {
         auto& m = w_->presentation()->model();
@@ -879,6 +1202,7 @@ void StudioShell::registerCommands() {
     for (Workspace ws : shell::kWorkspaces) {
         (void)disp.add({shell::workspaceActionId(ws), std::string(shell::workspaceLabel(ws)) + " workspace", false, false},
                        [this, ws](const shell::CommandContext&) {
+                           if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);  // MG-597
                            (void)w_->presentation()->model().setWorkspace(ws);  // view state only
                            return okStatus();
                        });
@@ -892,25 +1216,24 @@ void StudioShell::installMenus() {
     view->insertMenu(view->actions().value(0), menu);
     auto* group = new QActionGroup(menu);
     group->setExclusive(true);
-    QAction* actions[] = {shellAction(menu, "actionWorkspaceCompose", tr("&Compose")), shellAction(menu, "actionWorkspaceEdit", tr("&Edit")),
-                          shellAction(menu, "actionWorkspaceArrange", tr("&Arrange")), shellAction(menu, "actionWorkspaceAnalyze", tr("A&nalyze")),
-                          shellAction(menu, "actionWorkspaceHistory", tr("&History"))};
+    // MG-596: the page commands keep their MG-393 object names and keys; Analyze is the Review page (overview) and
+    // History is Review > History (Ctrl+5). A mirror of the page tabs, never the only way to a page.
+    QAction* actions[] = {shellAction(menu, "actionWorkspaceCompose", tr("&Create")), shellAction(menu, "actionWorkspaceEdit", tr("&Edit")),
+                          shellAction(menu, "actionWorkspaceArrange", tr("&Arrange")), shellAction(menu, "actionWorkspaceAnalyze", tr("&Review")),
+                          shellAction(menu, "actionWorkspaceHistory", tr("Review > &History"))};
     for (Workspace ws : shell::kWorkspaces) {
         QAction* a = actions[static_cast<int>(ws)];
         Q_ASSERT(a->objectName() == wsAction(ws));
         a->setCheckable(true);
         a->setShortcut(QKeySequence(Qt::CTRL | static_cast<Qt::Key>(Qt::Key_0 + shell::workspaceDigit(ws))));
-        a->setStatusTip(tr("Show the %1 workspace; the song, selection and transport stay as they are").arg(wsLabel(ws)));
+        a->setStatusTip(tr("Show %1; the song, selection and transport stay as they are").arg(a->text().remove(QLatin1Char('&'))));
         group->addAction(a);
         connect(a, &QAction::triggered, this, [this, ws] { switchTo(ws, triggerSource()); });
     }
-    // MG-396: transport commands in the Transport menu (Play/Pause and Stop already there).
+    // MG-396: transport commands in the Transport menu (Play/Pause and Stop already there). MG-596: the shell's second
+    // "Return to start" entry is retired (the classic Return to start, Ctrl+Home, stays); the command id stays for the
+    // header's To start button and scripts.
     if (QMenu* transportMenu = menuTitled(w_, QStringLiteral("Transport"))) {
-        QAction* toStart = shellAction(transportMenu, "actionTransportToStart", tr("Return to s&tart"));
-        toStart->setStatusTip(tr("Move the playhead to the start of the song"));
-        connect(toStart, &QAction::triggered, this, [this] {
-            (void)w_->presentation()->dispatch(QStringLiteral("actionTransportToStart"), triggerSource());
-        });
         QAction* loop = shellAction(transportMenu, "actionTransportLoop", tr("&Loop"));
         loop->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
         loop->setStatusTip(tr("Loop the selected bars, or the whole song; again to turn the loop off"));
@@ -919,6 +1242,25 @@ void StudioShell::installMenus() {
                 w_->statusBar()->showMessage(w_->presentation()->lastRefusal());
         });
     }
+    // MG-597: Studio / Panels (owner decision 2026-12-02: Ctrl+Tab, tab-style). Window scope, so it works wherever the
+    // focus is in this window; F6 keeps moving between regions.
+    QAction* topTab = shellAction(view, "actionSwitchStudioPanels", tr("Studio or Panels tab"));
+    topTab->setCheckable(true);
+    topTab->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Tab));
+    topTab->setShortcutContext(Qt::WindowShortcut);
+    topTab->setStatusTip(tr("Switch between the Studio pages and the Panels tab; the song, selection and transport stay as they are"));
+    connect(topTab, &QAction::triggered, this, [this] { toggleTopTab(triggerSource()); });
+    // MG-598 seam: "Open panel: ..." in the command palette goes to the panel's page or its Panels-tab anchor.
+    w_->commandPalette()->setPanelRoute([this](const QString& id) { return openCataloguePanel(id); });
+    // MG-601 seam: "Settings: ..." opens the one Settings window at the entry that serves the item (or its section).
+    w_->commandPalette()->setSettingsRoute([this](const QString& section, const QString& id) {
+        SettingsWindow* s = settingsWindowFor(w_);
+        if (!s) return false;
+        if (const auto* e = shell::settings::entryForItem(id.toStdString())) return s->openEntry(QString::fromUtf8(e->id.data(), int(e->id.size())));
+        return s->openSection(section);
+    });
+    // MG-602 join: the Review hub follows the Simple / Professional level (the presenter is installed before the menus).
+    if (auto* lp = installLevelPresenter(w_); lp && reviewHub_) lp->addReviewHub(reviewHub_);
     // MG-395: level and layout commands.
     view->addSeparator();
     QAction* levelAction = shellAction(view, "actionToggleLevel", tr("Profession&al level"));
@@ -1084,6 +1426,7 @@ bool StudioShell::composeWithAi() {
     if (!aiFlow_) return false;
     auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
     if (!dock) return false;
+    panelRequestedFromPage(dock->objectName());  // MG-597: from the Panels tab, back on its page first
     dock->show();
     dock->raise();
     if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
@@ -1241,6 +1584,15 @@ void StudioShell::enterComposing() {
 }
 
 void StudioShell::restoreState() {
+    // MG-600 join: the hub was built before the menus; bind its command buttons to the window's actions now.
+    if (reviewHub_) {
+        for (const auto& a : shell::review::actions())
+            if (a.kind == shell::review::ActionKind::Command) {
+                const QString id = QString::fromUtf8(a.target.data(), int(a.target.size()));
+                if (auto* act = w_->findChild<QAction*>(id)) reviewHub_->bindCommand(id, act);
+            }
+        reviewHub_->refreshActions();
+    }
     auto s = settings();
     // Read both saved values before applying either: applying one saves the current state of the other.
     const auto savedLevel = shell::restoreLevel(s->value(QString::fromUtf8(shell::kLevelSettingKey.data())).toString().toStdString());
@@ -1268,16 +1620,38 @@ bool StudioShell::switchTo(Workspace ws, CommandSource source) {
 
 QString StudioShell::workspaceStatus() const {
     const Workspace ws = workspace();
-    return tr("Workspace: %1 (%2 of 5)").arg(wsLabel(ws)).arg(shell::workspaceDigit(ws));
+    const shell::StudioPage p = shell::pageForWorkspace(ws);
+    if (ws == Workspace::History) return tr("Page: Review > History (4 of 4)");
+    return tr("Page: %1 (%2 of 4)").arg(pgLabel(p)).arg(shell::pageDigit(p));
 }
 
 void StudioShell::onViewState() {
     const Workspace ws = workspace();
     const int i = static_cast<int>(ws);
+    const shell::StudioPage page = shell::pageForWorkspace(ws);
+    const int pi = static_cast<int>(page);
     syncingTabs_ = true;
-    if (tabs_ && tabs_->currentIndex() != i) tabs_->setCurrentIndex(i);
+    if (tabs_ && tabs_->currentIndex() != pi) tabs_->setCurrentIndex(pi);
     syncingTabs_ = false;
     if (pages_ && pages_->currentWidget() != pageWidgets_[static_cast<std::size_t>(i)]) pages_->setCurrentWidget(pageWidgets_[static_cast<std::size_t>(i)]);
+    // MG-596: the Review section follows the workspace (History -> History; Analyze -> the overview when History was in
+    // front, otherwise the section the person chose stays).
+    QString sectionChanged;
+    if (studioPages_ && reviewHub_) {
+        const QString current = reviewHub_->currentSection();
+        const QString historyId = QString::fromUtf8(shell::kReviewHistorySection.data());
+        studioPages_->syncing_ = true;
+        if (ws == Workspace::History && current != historyId) {
+            (void)reviewHub_->showHistory();  // Ctrl+5 -> Review > History (MG-600 seam)
+            sectionChanged = historyId;
+        } else if (ws == Workspace::Analyze && (current.isEmpty() || current == historyId)) {
+            const QString overview = QString::fromUtf8(shell::kReviewOverviewSection.data());
+            (void)reviewHub_->showSection(overview);  // Ctrl+4 from History: the hub's default section
+            sectionChanged = overview;
+        }
+        studioPages_->syncing_ = false;
+    }
+    if (page == shell::StudioPage::Create) refreshCreateCard();
     if (auto* a = w_->findChild<QAction*>(wsAction(ws)); a && !a->isChecked()) a->setChecked(true);
     auto s = settings();
     const QString key = QString::fromUtf8(shell::kWorkspaceSettingKey.data());
@@ -1300,6 +1674,13 @@ void StudioShell::onViewState() {
     if (w_->statusBar()) w_->statusBar()->showMessage(workspaceStatus());
     scheduleViewSave();  // MG-404
     emit workspaceChanged(i);
+    if (studioPages_) {
+        if (lastPage_ != pi) {
+            lastPage_ = pi;
+            emit studioPages_->pageChanged(pi);
+        }
+        if (!sectionChanged.isEmpty()) emit studioPages_->reviewSectionChanged(sectionChanged);
+    }
 }
 
 void StudioShell::onSongPublished() {
@@ -1401,7 +1782,8 @@ shell::ViewSession StudioShell::captureViewSession() const {
         v.scrollX = vp.scrollX;
         v.scrollY = vp.scrollY;
     }
-    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) v.inspectorVisible = !insp->isHidden();
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
+        v.inspectorVisible = topTab_ == shell::TopTab::Panels ? studioDocks_.contains(insp->objectName()) : !insp->isHidden();  // MG-597
     if (rollEditor_) {
         for (const auto& l : rollEditor_->layers().layers())
             if (!l.visible) v.hiddenTracks.push_back(l.trackId);
@@ -1699,7 +2081,7 @@ bool StudioShell::eventFilter(QObject* watched, QEvent* event) {
 }
 
 void StudioShell::fitToWindow() {
-    if (!w_->isVisible()) return;
+    if (!w_->isVisible() || topTab_ != shell::TopTab::Studio) return;  // MG-597: no automatic folds behind the Panels tab
     shell::FitInput in;
     in.windowWidth = w_->width();
     in.windowHeight = w_->height();
@@ -1724,4 +2106,8 @@ void StudioShell::fitToWindow() {
     if (!toUnfold.empty()) w_->statusBar()->showMessage(tr("Panels unfolded now that the window has room: %1.").arg(joinAreas(toUnfold)));
 }
 
+}  // namespace mg::gui
+
+namespace mg::gui {
+ReviewHub* StudioShell::reviewHub() const { return reviewHub_.data(); }
 }  // namespace mg::gui

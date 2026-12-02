@@ -24,6 +24,8 @@
 
 #include "command_palette.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/shell/ia_catalogue.h"
 
@@ -215,12 +217,11 @@ void TestPaletteCatalogue::openPanelApprovalsDefaultRoute() {
     QVERIFY(p);
     QVERIFY(selectAndRun(p, QStringLiteral("approvals"), QStringLiteral("tab:dockComposer/approvals")));
     QVERIFY(!p->isVisible());
-    auto* dock = w.findChild<QDockWidget*>(QStringLiteral("dockComposer"));
-    QVERIFY(dock);
-    QTRY_VERIFY(dock->isVisible());
-    auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs"));
-    QVERIFY(tabs && tabs->currentWidget());
-    QCOMPARE(tabs->currentWidget()->property("mgTab").toString(), QStringLiteral("approvals"));
+    // MG-596 x MG-600: the Approvals tab lives in the Review page's hub; the palette opens it there.
+    ReviewHub* hub = w.studioShell()->reviewHub();
+    QVERIFY(hub);
+    QTRY_COMPARE(hub->currentSection(), QStringLiteral("approvals"));
+    QVERIFY(hub->viewHere(QStringLiteral("approvals")) && hub->view(QStringLiteral("approvals"))->isVisible());
     // A panel that is not placed in the window yet is listed, unavailable, with a reason, and never runs.
     p = openPalette(w);
     QVERIFY(p);

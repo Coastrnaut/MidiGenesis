@@ -80,17 +80,12 @@ ReviewHub* buildReviewHub(MainWindow* window, QWidget* parent, ReviewHubWiringOp
     // MG-445 timeline comparison: built but reachable from no menu before; its one instance lives in Review > History.
     (void)hub->adoptView(QStringLiteral("timeline"), new TimelineComparisonPanel(window->document(), hub));
 
-    if (options.adoptPages && shell && shell->pages()) {
-        const struct { mg::shell::Workspace ws; const char* view; } pages[] = {
-            {mg::shell::Workspace::Analyze, "summary"}, {mg::shell::Workspace::History, "versions"}};
-        for (const auto& p : pages) {
-            QWidget* page = shell->page(p.ws);
-            QStackedWidget* stack = shell->pages();
-            const int idx = page ? stack->indexOf(page) : -1;
-            if (idx < 0) continue;
-            stack->insertWidget(idx, placeholderFor(stack, movedText(p.view)));
-            (void)hub->adoptView(QString::fromLatin1(p.view), page);
-        }
+    if (options.adoptPages) {  // (the shell builds the hub in its constructor, before window->studioShell() is set)
+        // MG-596 join: the Review page (which absorbs the Round 3 Analyze and History workspaces) holds this hub; the two
+        // Round 3 pages become its Summary and Versions views (no placeholder: no workspace stack shows them any more).
+        const struct { const char* page; const char* view; } pages[] = {{"analyzePage", "summary"}, {"historyPage", "versions"}};
+        for (const auto& p : pages)
+            if (auto* page = window->findChild<QWidget*>(QString::fromLatin1(p.page))) (void)hub->adoptView(QString::fromLatin1(p.view), page);
     }
 
     if (auto* roles = inside<RoleViewsHost>(hub->view(QStringLiteral("roles")))) {

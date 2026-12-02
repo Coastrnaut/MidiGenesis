@@ -106,6 +106,24 @@ void press(QWidget* hub, int key, Qt::KeyboardModifiers mods = Qt::NoModifier) {
 }
 }  // namespace
 
+namespace {
+// MG-596 join: the shell builds the hub on the Review page (buildReviewHub with adoptPages). Shows the window on the
+// Review page at the Professional level (every section and view shown, as before the level rule) and focuses the hub.
+ReviewHub* shellHub(MainWindow& w) {
+    StudioShell* s = w.studioShell();
+    if (!s || !s->reviewHub()) return nullptr;
+    (void)s->setLevel(mg::shell::Level::Professional);
+    w.resize(1600, 1000);
+    w.show();
+    w.activateWindow();
+    (void)QTest::qWaitForWindowActive(&w);
+    (void)s->switchTo(mg::shell::Workspace::Analyze);
+    QCoreApplication::processEvents();
+    s->reviewHub()->sectionList()->setFocus();
+    return s->reviewHub();
+}
+}  // namespace
+
 class TestReviewHub : public QObject {
     Q_OBJECT
 private slots:
@@ -166,13 +184,9 @@ void TestReviewHub::reachabilityByKeyboard() {
         QVERIFY(created.ok());
     }
     if (auto* roles = w.findChild<RoleViewsHost*>()) roles->rebuild();
-    ReviewHub* hub = buildReviewHub(&w, nullptr, {true});
-    std::unique_ptr<ReviewHub> own(hub);
-    hub->resize(1200, 800);
-    hub->show();
-    hub->activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(hub));
-    hub->sectionList()->setFocus();
+    // MG-596 join: the hub is the Review page's content (built by the shell); Professional shows every section and view.
+    ReviewHub* hub = shellHub(w);
+    QVERIFY(hub);
     const QString revision = w.presentation()->revision();
 
     PointerCounter pointer;
@@ -236,8 +250,8 @@ void TestReviewHub::reachabilityByKeyboard() {
 void TestReviewHub::inboxAndHistoryCommands() {
     QTemporaryDir d, song;
     MainWindow w(opts(d, song.filePath("song")));
-    std::unique_ptr<ReviewHub> hub(buildReviewHub(&w, nullptr, {true}));
-    hub->show();
+    ReviewHub* hub = shellHub(w);
+    QVERIFY(hub);
     QVERIFY(hub->showSection("approvals"));
     hub->refreshActions();
     for (const char* id : {"review.approvals.approve", "review.approvals.reject", "review.approvals.compare"}) {
@@ -269,8 +283,8 @@ void TestReviewHub::movesAndPlaceholders() {
     QTemporaryDir d, song;
     MainWindow w(opts(d, song.filePath("song")));
     auto* cmpBefore = w.studioShell()->compareDock();
-    std::unique_ptr<ReviewHub> hub(buildReviewHub(&w, nullptr, {true}));
-    hub->show();
+    ReviewHub* hub = shellHub(w);  // MG-596 join: built by the shell with adoptPages
+    QVERIFY(hub);
     // Same objects moved in, docks keep a placeholder.
     QCOMPARE(inside<CompareDock>(hub->view("compare")), cmpBefore);
     for (const char* dock : {"dockCompare", "dockQuality", "dockEvaluation", "dockVariations", "dockRoles"}) {

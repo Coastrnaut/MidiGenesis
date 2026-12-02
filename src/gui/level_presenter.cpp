@@ -81,7 +81,9 @@ void LevelPresenter::apply(Level l) {
         if (!hub) continue;
         // Panels moved into the Review hub (the Compare dock) keep following the rule there.
         applyTabs(hub->findChild<QTabWidget*>(QStringLiteral("compareTabs")), QStringLiteral("dockCompare"), l);
-        hub->setLevel(l);
+        // MG-596 join: only a level change re-applies the hub's rule; a page or section change (every view-state
+        // change reaches apply) must keep a section the person revealed (Ctrl+5 opens History at Simple too).
+        if (changed || hub->level() != l) hub->setLevel(l);
     }
 }
 

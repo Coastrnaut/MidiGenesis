@@ -87,7 +87,9 @@ void TestGlobalTransport::oneBarInTheHeader() {
     for (QWidget* c : std::initializer_list<QWidget*>{bar->playButton(), bar->stopButton(), bar->startButton(), bar->loopButton(), bar->seekSlider()})
         QVERIFY2(!c->accessibleName().isEmpty(), qPrintable(c->objectName()));
     QCOMPARE(w.findChild<QAction*>("actionTransportLoop")->shortcut(), QKeySequence("Ctrl+L"));
-    QVERIFY(w.findChild<QAction*>("actionTransportToStart"));
+    // MG-596: the second Transport > Return to start entry is retired; the To start button keeps the command id.
+    QVERIFY(!w.findChild<QAction*>("actionTransportToStart"));
+    QVERIFY(w.presentation()->dispatcher().has("actionTransportToStart"));
     QVERIFY(w.presentation()->dispatcher().has("actionPlay") && w.presentation()->dispatcher().has("actionStop"));
 }
 

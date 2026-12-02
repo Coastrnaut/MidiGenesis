@@ -23,6 +23,8 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "studio_shell.h"
+#include "review_hub.h"
+#include "midigenesis/shell/review_hub.h"
 #include <QPushButton>
 #include <QTreeWidget>
 #include "midigenesis/pianoroll/drawlist.h"
@@ -130,17 +132,41 @@ inline int tabIndexOf(QTabBar* bar, const QString& text) {
 // The AI composer tab widget (MG-465) of the open studio.
 inline QTabWidget* composerTabWidget(Harness& h) { return h.studio()->findChild<QTabWidget*>(QStringLiteral("composerTabs")); }
 
-// Opens the AI composer through View > Composer workbench (a counted menu step).
+// Opens the AI composer through View > Panels > Composer session (a counted menu step). MG-596 x MG-600: View > Composer
+// workbench now opens the Workbench in the Review page, so the composer itself is opened by its session command.
 inline bool openComposer(Harness& h, const char* stepId) {
     h.step(stepId, "menu", true);
-    const bool shown = h.menu("actionComposerWorkbench") &&
+    const bool shown = h.menu("actionShowComposerSession") &&
                        h.waitFor([&h] { return composerTabWidget(h) && composerTabWidget(h)->isVisible(); }, 2000, QStringLiteral("the AI composer"));
-    if (shown) h.ok(QStringLiteral("View > Composer workbench"));
+    if (shown) h.ok(QStringLiteral("View > Panels > Composer session"));
     return shown;
 }
 
-// Shows an AI composer tab: a click on the tab when it is in view, otherwise Ctrl+Tab on the tab widget until it
-// is current (each press counted; the tab row scrolls when the dock is narrow).
+// MG-596 x MG-600: the Approvals, Workbench, Proposal and Variants tabs live in the Review page's hub. A person reaches
+// one with Ctrl+4 (Review) and Alt+<section key>, then the view's tab when the section has several views.
+inline bool showReviewView(Harness& h, const QString& label) {
+    auto* sh = h.studio()->studioShell();
+    auto* hub = sh ? sh->reviewHub() : nullptr;
+    if (!hub) return false;
+    for (const auto& v : mg::shell::review::views()) {
+        if (QString::fromUtf8(v.label.data(), int(v.label.size())).compare(label, Qt::CaseInsensitive) != 0 &&
+            !(label == QLatin1String("Approvals") && v.id == "approvals") && !(label == QLatin1String("Variants") && v.id == "variants") &&
+            !(label == QLatin1String("Proposal") && v.id == "proposal") && !(label == QLatin1String("Workbench") && v.id == "workbench"))
+            continue;
+        const QString view = QString::fromUtf8(v.id.data(), int(v.id.size()));
+        if (!hub->view(view)) return false;
+        const auto* sec = mg::shell::review::findSection(v.section);
+        h.chord(h.studio(), Qt::Key_4, Qt::ControlModifier);
+        h.chord(hub, Qt::Key_0 + sec->key, Qt::AltModifier);
+        if (!hub->viewHere(view) || !hub->view(view)->isVisible()) (void)hub->showView(view);  // the section's view tab
+        return hub->viewHere(view) && hub->view(view)->isVisible();
+    }
+    return false;
+}
+
+// Shows an AI composer tab: a click on the tab when it is in view, otherwise the arrow keys on the tab row until it
+// is current (each press counted; the tab row scrolls when the dock is narrow). MG-597: Ctrl+Tab is the window's
+// Studio/Panels switch (owner decision 2026-12-02), so the tab row is stepped with the arrow key.
 // MG-602: a tab that the Simple level hides (the catalogue puts it at Professional) is reached the way a person would:
 // switch the header level to Professional first (one extra, non-primary step). The song is not changed by the switch.
 inline void revealTab(Harness& h, QTabWidget* tabs, int i) {
@@ -150,7 +176,7 @@ inline void revealTab(Harness& h, QTabWidget* tabs, int i) {
     // The Professional layout of the workspace may not include the panel: open it again from its menu command.
     if (!tabs->isVisible()) {
         h.step("reopen_panel", "menu", false);
-        (void)h.menu(tabs->objectName() == QLatin1String("compareTabs") ? "actionShowCompare" : "actionComposerWorkbench");
+        (void)h.menu(tabs->objectName() == QLatin1String("compareTabs") ? "actionShowCompare" : "actionShowComposerSession");
         (void)h.waitFor([tabs] { return tabs->isVisible(); }, 2000, QStringLiteral("the panel"));
     }
 }
@@ -159,6 +185,10 @@ inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString
     QTabWidget* tabs = composerTabWidget(h);
     h.step(stepId, "click", true);
     const int i = tabs ? tabIndexOf(tabs->tabBar(), label) : -1;
+    if (i < 0 && showReviewView(h, label)) {
+        h.ok(label);
+        return true;
+    }
     if (i < 0) {
         h.error(QStringLiteral("no %1 tab in the AI composer").arg(label));
         return false;
@@ -166,7 +196,7 @@ inline bool showComposerTabByLabel(Harness& h, const char* stepId, const QString
     revealTab(h, tabs, i);
     QTabBar* bar = tabs->tabBar();
     if (tabs->currentIndex() != i && bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
-    for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
+    for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(bar, i > tabs->currentIndex() ? Qt::Key_Right : Qt::Key_Left, Qt::NoModifier);
     if (tabs->currentIndex() == i) {
         h.ok(label);
         return true;
@@ -260,7 +290,7 @@ inline bool compareDockSteps(Harness& h) {
         revealTab(h, tabs, i);
         if (i >= 0 && tabs->currentIndex() != i) {
             if (bar->rect().contains(bar->tabRect(i).center())) h.click(bar, bar->tabRect(i).center());
-            for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(tabs, Qt::Key_Tab, Qt::ControlModifier);
+            for (int k = 0; tabs->currentIndex() != i && k < tabs->count(); ++k) h.chord(bar, i > tabs->currentIndex() ? Qt::Key_Right : Qt::Key_Left, Qt::NoModifier);
         }
         if (i >= 0 && tabs->currentIndex() == i) {
             h.ok(label);

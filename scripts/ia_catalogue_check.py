@@ -10,7 +10,8 @@ the static scan scripts/ux_gui_inventory.py (both shells; --gui-inventory gives 
 tabs, Roles views). Inventory controls and local shortcuts must belong to a covered owner.
 
 Rules (contract: specs/584-mg-584-information-architecture/contracts/ia-catalogue-format.md): orphan, owner,
-duplicate, missing, home, group, view_only, help, feature, stale_md, input. Prints one line per problem and then
+duplicate, missing, home, group, view_only, help, feature, stale_md, input; MG-596 adds reachable (an item moved by a
+feature listed in "built_features" must be reachable today) and prints the reachable count. Prints one line per problem and then
 "ia catalogue: N items, M inventory ids covered, K orphans, D defects"; exit 1 when K + D > 0.
 --write-md re-renders docs/round4/ux/ia-catalogue.md before checking. Reads files only; never touches the network.
 """
@@ -271,8 +272,17 @@ def run(root, gui_inventory=None, write_md=False):
                 covered[x] = it.get("id")
         check_item(it, cat, features, defects)
     orphans = [x for x in required if x not in covered]
+    # MG-596: features listed in "built_features" have made their moves; their items must say where they are now and be
+    # reachable (retired items excepted).
+    built = set(cat.get("built_features", []))
+    for it in items:
+        if it.get("moved_by") in built and (it.get("home") or {}).get("type") != "retire":
+            if it.get("reachable_today") is not True or str(it.get("current", "")).startswith("Not built"):
+                defects.append(f"DEFECT reachable {it.get('id')}: moved by built feature {it.get('moved_by')} but not reachable")
     for oid, owner in owners:
-        if owner != "central" and owner not in covered:
+        # window-scoped shortcuts (QAction shortcuts of the main window, e.g. the MG-594 AI actions) belong to the whole
+        # window, like the central widget's
+        if owner not in ("central", "window") and owner not in covered:
             defects.append(f"DEFECT owner {oid}: owner '{owner}' is not catalogued")
     if all(k in cat for k in ("studio_pages", "panels_groups", "settings_sections")) and not any(d.startswith("DEFECT missing") or d.startswith("DEFECT home") for d in defects):
         text = render(cat)
@@ -288,7 +298,8 @@ def run(root, gui_inventory=None, write_md=False):
     for d in defects:
         print(d)
     print(f"ia catalogue: {len(items)} items, {sum(1 for x in required if x in covered)} inventory ids covered, "
-          f"{len(orphans)} orphans, {len(defects)} defects")
+          f"{len(orphans)} orphans, {len(defects)} defects, "
+          f"{sum(1 for it in items if it.get('reachable_today') is True)} reachable today")
     return 1 if orphans or defects else 0
 
 

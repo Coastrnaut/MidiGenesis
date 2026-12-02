@@ -93,6 +93,11 @@ CASES = {
     "help_prefix": (mutate_items(lambda m, c: m["menu:File"].update(help="See action:actionNew.")), "DEFECT help menu:File: help text names"),
     "feature": (mutate_items(lambda m, c: m["menu:File"].update(moved_by="MG-999")), "DEFECT feature menu:File"),
     "feature_round3": (mutate_items(lambda m, c: m["menu:File"].update(moved_by="MG-406")), "DEFECT feature menu:File"),
+    # MG-596: an item moved by a built feature must be reachable today
+    "reachable": (mutate_items(lambda m, c: (c.update(built_features=["MG-596"]), m["menu:File"].update(reachable_today=False))),
+                  "DEFECT reachable menu:File"),
+    "reachable_not_built": (mutate_items(lambda m, c: (c.update(built_features=["MG-596"]), m["menu:File"].update(current="Not built (MG-596)"))),
+                            "DEFECT reachable menu:File"),
 }
 
 
