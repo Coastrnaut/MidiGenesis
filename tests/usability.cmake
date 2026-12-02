@@ -48,6 +48,14 @@ if(Python3_EXECUTABLE)
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-557/autonomous.json" --record --require autonomous
                      --require-acceptance "autonomous:no_main_overwrite=met;autonomous:no_unapproved_provider_calls=met")
     set_tests_properties(usability.autonomous_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=1 runs=3" TIMEOUT 120)
+    # MG-606: Round 4 journeys (start screen, MOCK Claude connect, MOCK loopback local detect, announced fallback, AI song,
+    # MG-611 role tool loop, Studio/Panels tabs, Review page). Scripted automation with mocks only; not a usability result.
+    add_test(NAME usability.round4_journeys_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-606/round4-journeys.json" --record
+                     --require r4_start_offline,r4_claude_connect,r4_local_detect,r4_fallback,r4_ai_song,r4_tool_loop,r4_tabs,r4_review
+                     --require-acceptance "r4_start_offline:nothing_contacted=met;r4_claude_connect:connected_with_consent=met;r4_local_detect:loopback_only=met;r4_fallback:fallback_announced_once=met;r4_ai_song:main_unchanged_until_approval=met;r4_tool_loop:tool_loop_offered=met")
+    set_tests_properties(usability.round4_journeys_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=8 runs=3" TIMEOUT 120)
 endif()
 
 # MG-552: the harness itself (links the studio GUI library) and a counts-only smoke of every journey (one run).
@@ -57,7 +65,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                                         tools/task_harness/journeys_professional.cpp
                                         tools/task_harness/journeys_guided.cpp
                                         tools/task_harness/journeys_collaborative.cpp
-                                        tools/task_harness/journeys_autonomous.cpp)
+                                        tools/task_harness/journeys_autonomous.cpp
+                                        tools/task_harness/journeys_round4.cpp)
     target_link_libraries(task_success_harness PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(task_success_harness)
@@ -67,7 +76,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                  COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:task_success_harness>"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/task_success_smoke_$<CONFIG>.json"
                          "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
-                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided,collaborative,autonomous"
+                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided,collaborative,autonomous,r4_start_offline,r4_claude_connect,r4_local_detect,r4_fallback,r4_ai_song,r4_tool_loop,r4_tabs,r4_review"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
         set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900
