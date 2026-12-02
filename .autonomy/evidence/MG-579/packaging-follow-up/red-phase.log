@@ -1,0 +1,223 @@
+python : test_check_package_requires_tools_and_attribution_coverage 
+(__main__.QtAttributionTest.test_check_package_requires_tools_and_attribution_coverage) ... FAIL
+At line:1 char:396
++ ... | Out-Null; python -I tests\scripts\test_qt_attribution.py *> .autono ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_check_pack...erage) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_deterministic (__main__.QtAttributionTest.test_deterministic) ... FAIL
+test_generates_complete_page_and_check_passes 
+(__main__.QtAttributionTest.test_generates_complete_page_and_check_passes) ... FAIL
+test_install_rules_ship_tools_and_generate_page 
+(__main__.QtAttributionTest.test_install_rules_ship_tools_and_generate_page) ... FAIL
+test_missing_page_fails_check (__main__.QtAttributionTest.test_missing_page_fails_check) ... FAIL
+test_page_without_license_text_refuses_generation 
+(__main__.QtAttributionTest.test_page_without_license_text_refuses_generation) ... FAIL
+test_removed_component_section_fails_check (__main__.QtAttributionTest.test_removed_component_section_fails_check) ... 
+FAIL
+test_stale_page_fails_docs_check (__main__.QtAttributionTest.test_stale_page_fails_docs_check) ... FAIL
+test_uncovered_plugin_fails_check (__main__.QtAttributionTest.test_uncovered_plugin_fails_check) ... FAIL
+test_uncovered_qt_dll_fails_check (__main__.QtAttributionTest.test_uncovered_qt_dll_fails_check) ... FAIL
+test_unknown_qt_file_refuses_generation (__main__.QtAttributionTest.test_unknown_qt_file_refuses_generation) ... FAIL
+
+======================================================================
+FAIL: test_check_package_requires_tools_and_attribution_coverage 
+(__main__.QtAttributionTest.test_check_package_requires_tools_and_attribution_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 174, 
+in test_check_package_requires_tools_and_attribution_coverage
+    self.assertIn(exe, mod.REQUIRED)
+AssertionError: 'bin/midigenesis_ws.exe' not found in ['bin/midigenesis.exe', 'bin/midigenesis_studio.exe', 
+'bin/Qt6Core.dll', 'bin/Qt6Gui.dll', 'bin/Qt6Widgets.dll', 'bin/Qt6Multimedia.dll', 'bin/Qt6Network.dll', 
+'bin/Qt6Sql.dll', 'bin/vcruntime140.dll', 'bin/msvcp140.dll', 'bin/models/manifests/candidates.json', 
+'bin/models/manifests/soundfonts.json', 'bin/extensions/sample_extension/extension.json', 
+'bin/extensions/sample_extension/sample_extension.exe', 'share/midigenesis/LICENSE', 'share/midigenesis/README.md', 
+'share/midigenesis/THIRD_PARTY_NOTICES.md', 'share/midigenesis/licenses/Qt-LICENSE-LGPL3-GPL3.txt', 
+'share/midigenesis/licenses/FFmpeg-LGPL-2.1-or-later.txt', 
+'share/midigenesis/licenses/Qt-third-party-attributions.html', 'share/midigenesis/licenses/GNU-FDL-1.3.txt']
+
+======================================================================
+FAIL: test_deterministic (__main__.QtAttributionTest.test_deterministic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 114, 
+in test_deterministic
+    first = self.generate()
+            ^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_generates_complete_page_and_check_passes 
+(__main__.QtAttributionTest.test_generates_complete_page_and_check_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 97, 
+in test_generates_complete_page_and_check_passes
+    html = self.generate()
+           ^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_install_rules_ship_tools_and_generate_page 
+(__main__.QtAttributionTest.test_install_rules_ship_tools_and_generate_page)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 193, 
+in test_install_rules_ship_tools_and_generate_page
+    self.assertRegex(rules, r"install\(TARGETS midigenesis_mcp\b")
+AssertionError: Regex didn't match: 'install\\(TARGETS midigenesis_mcp\\b' not found in '# Install/package rules 
+(MG-004, MG-123).\n# Layout (relative to the install prefix):\n#   bin/                       midigenesis.exe, 
+midigenesis_studio.exe, Qt + VC++ runtime DLLs, qt.conf\n#   bin/models/                approved-model and SoundFont 
+manifests (no weights, no SoundFonts)\n#   bin/extensions/<id>/       out-of-process extensions (sample extension 
+only)\n#   plugins/                   Qt plugins deployed by qt_generate_deploy_app_script (windeployqt)\n#   
+share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES\ninclude(GNUInstallDirs)\ninstall(TARGETS midigenesis 
+RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})\ninstall(FILES "${PROJECT_SOURCE_DIR}/LICENSE" 
+"${PROJECT_SOURCE_DIR}/README.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)\nif(EXISTS 
+"${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md")\n    install(FILES 
+"${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md" DESTINATION 
+${CMAKE_INSTALL_DATADIR}/midigenesis)\nendif()\ninstall(DIRECTORY "${PROJECT_SOURCE_DIR}/models/" DESTINATION 
+${CMAKE_INSTALL_BINDIR}/models\n        FILES_MATCHING PATTERN "*.json")\nif(TARGET sample_extension)\n    
+install(TARGETS sample_extension RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/extensions/sample_extension)\n    
+install(FILES "${PROJECT_SOURCE_DIR}/plugins/sample_extension/extension.json"\n            DESTINATION 
+${CMAKE_INSTALL_BINDIR}/extensions/sample_extension)\nendif()\n\n# License texts required by the LGPL components 
+(MG-133), copied from the developer\'s own Qt\n# installation (no download). Missing files fail the package 
+check.\nif(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)\n    get_filename_component(_mg_qt_root 
+"${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)\n    set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)\n    
+foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt"\n                  
+"Docs/Qt-${Qt6_VERSION}/qtdoc/licenses-used-in-qt.html|Qt-third-party-attributions.html")\n        string(REPLACE "|" 
+";" _p "${_pair}")\n        list(GET _p 0 _src)\n        list(GET _p 1 _dst)\n        if(EXISTS 
+"${_mg_qt_root}/${_src}")\n            install(FILES "${_mg_qt_root}/${_src}" DESTINATION ${_mg_lic_dest} RENAME 
+${_dst})\n        else()\n            message(WARNING "License file not found in the Qt installation: 
+${_mg_qt_root}/${_src}")\n        endif()\n    endforeach()\n    set(_mg_lgpl21 
+"${QT6_INSTALL_PREFIX}/share/qt6/wayland/protocols/appmenu/LGPL-2.1-or-later.txt")\n    if(EXISTS "${_mg_lgpl21}")\n   
+     install(FILES "${_mg_lgpl21}" DESTINATION ${_mg_lic_dest} RENAME FFmpeg-LGPL-2.1-or-later.txt)\n    else()\n      
+  message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")\n    endif()\nendif()\n\n# Microsoft VC++ runtime 
+(redistributable under Microsoft\'s terms) so a clean Windows machine can run 
+it.\nset(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})\nset(CMAKE_INSTALL_UCRT_LIBRARIES OFF)  # 
+UCRT is part of Windows 10/11\ninclude(InstallRequiredSystemLibraries)\n\nif(MIDIGENESIS_BUILD_QT AND TARGET 
+midigenesis_studio)\n    install(TARGETS midigenesis_studio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})\n    # Ship 
+only what the studio uses (MG-133 review): no software OpenGL (Mesa), no system D3D compiler,\n    # and only the 
+SQLite SQL driver.\n    qt_generate_deploy_app_script(TARGET midigenesis_studio OUTPUT_SCRIPT _mg_deploy_script 
+NO_UNSUPPORTED_PLATFORM_ERROR\n        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins 
+qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)\n    install(SCRIPT ${_mg_deploy_script})\nendif()\n\n# ZIP package (no 
+installer framework, no signing; publication is an owner action).\nset(CPACK_GENERATOR "ZIP")\nset(CPACK_PACKAGE_NAME 
+"MidiGenesis")\nset(CPACK_PACKAGE_VENDOR "MidiGenesis contributors")\nset(CPACK_PACKAGE_VERSION 
+"${PROJECT_VERSION}")\nset(CPACK_PACKAGE_FILE_NAME 
+"MidiGenesis-${PROJECT_VERSION}-win64")\nset(CPACK_RESOURCE_FILE_LICENSE 
+"${PROJECT_SOURCE_DIR}/LICENSE")\nset(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)\nset(CPACK_PACKAGE_DIRECTORY 
+"${CMAKE_BINARY_DIR}/package")\ninclude(CPack)\n'
+
+======================================================================
+FAIL: test_missing_page_fails_check (__main__.QtAttributionTest.test_missing_page_fails_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 167, 
+in test_missing_page_fails_check
+    self.assertIn("Qt-third-party-attributions.html", r.stdout)
+AssertionError: 'Qt-third-party-attributions.html' not found in ''
+
+======================================================================
+FAIL: test_page_without_license_text_refuses_generation 
+(__main__.QtAttributionTest.test_page_without_license_text_refuses_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 145, 
+in test_page_without_license_text_refuses_generation
+    self.assertIn("libpng", r.stdout + r.stderr)
+AssertionError: 'libpng' not found in "python.exe: 
+can't open file 
+'C:\\\\GIT\\\\MidiGenesis\\\\.claude\\\\worktrees\\\\agent-a18e5f0a1c0a592ce\\\\scripts\\\\qt_attribution.py': [Errno 
+2] No such file or directory\n"
+
+======================================================================
+FAIL: test_removed_component_section_fails_check 
+(__main__.QtAttributionTest.test_removed_component_section_fails_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 148, 
+in test_removed_component_section_fails_check
+    html = self.generate()
+           ^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_stale_page_fails_docs_check (__main__.QtAttributionTest.test_stale_page_fails_docs_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 155, 
+in test_stale_page_fails_docs_check
+    self.generate()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_uncovered_plugin_fails_check (__main__.QtAttributionTest.test_uncovered_plugin_fails_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 118, 
+in test_uncovered_plugin_fails_check
+    self.generate()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_uncovered_qt_dll_fails_check (__main__.QtAttributionTest.test_uncovered_qt_dll_fails_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 126, 
+in test_uncovered_qt_dll_fails_check
+    self.generate()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 93, 
+in generate
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a18e5f0a1c0a592ce\\scripts\\qt_attribution.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_unknown_qt_file_refuses_generation (__main__.QtAttributionTest.test_unknown_qt_file_refuses_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a18e5f0a1c0a592ce\tests\scripts\test_qt_attribution.py", line 136, 
+in test_unknown_qt_file_refuses_generation
+    self.assertIn("Qt6Quantum.dll", r.stdout + r.stderr)
+AssertionError: 'Qt6Quantum.dll' not found in 
+"python.exe: can't open file 
+'C:\\\\GIT\\\\MidiGenesis\\\\.claude\\\\worktrees\\\\agent-a18e5f0a1c0a592ce\\\\scripts\\\\qt_attribution.py': [Errno 
+2] No such file or directory\n"
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.534s
+
+FAILED (failures=11)

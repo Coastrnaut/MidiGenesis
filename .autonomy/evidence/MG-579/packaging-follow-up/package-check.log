@@ -1,0 +1,1 @@
+﻿85 files, 90858701 bytes; launches: [{'command': ['midigenesis.exe', '--version'], 'exit_code': 0}, {'command': ['midigenesis.exe', 'catalog'], 'exit_code': 0}, {'command': ['midigenesis_ws.exe', '--version'], 'exit_code': 0}, {'command': ['midigenesis_mcp.exe', '--version'], 'exit_code': 0}]; problems: 0

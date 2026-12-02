@@ -19,11 +19,14 @@ Facts:
 - Qt 6.11.1 (open-source installation; `C:\Qt\licenseInfo.txt` reports "License type [Opensource]") is used
   under LGPL-3.0-only. The Qt license file in the installation (S171) states that most of Qt is available under
   LGPLv3 and that some tools and add-ons are GPLv3 only; the studio uses only LGPL modules (Core, Gui, Widgets,
-  Network, Multimedia, Sql, Concurrent; Svg plugins as deployed).
+  Network, Multimedia, Sql, Concurrent; Svg plugins as deployed; since MG-429 also the optional OpenGL and
+  OpenGLWidgets modules). The workspace CLI `midigenesis_ws` uses Core and Sql only; the MCP server
+  `midigenesis_mcp` uses no Qt (both shipped since the owner decision of 2026-12-01).
 - Qt and the FFmpeg n7.1.3 libraries bundled by Qt Multimedia are shipped as separate, unmodified DLLs next to
   the executables; nothing is statically linked. A user can replace them with compatible builds (the LGPL-3.0
   section 4(d)(1) "suitable shared library mechanism"); the package already ships the LGPL-3.0/GPL-3.0 and
-  LGPL-2.1 texts and Qt's third-party attribution page (MG-133 follow-up).
+  LGPL-2.1 texts (MG-133 follow-up) and, since OD-3 (2026-12-01), a generated Qt third-party attribution page
+  with every component's copyright notices and license texts.
 - LGPL-3.0 section 4(e) requires "Installation Information" only where GPL-3.0 section 6 would, i.e. when object
   code is conveyed in or with a User Product as part of transferring that product (S171). A downloadable ZIP is
   not conveyed with a device, and in any case running with a replaced DLL needs no keys, signatures or installer
@@ -97,21 +100,11 @@ NOASSERTION).
 
 These need the owner (and counsel where noted); each blocks public distribution.
 
-- **OD-3** Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html`
-  (Qt's "licenses used in Qt" page) covers the deployed modules and plugins of the final release tree. (MG-133
-  owner action 4.) Checked 2026-11-30 with the reversible default (no owner choice given), see
-  `.autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log`: the shipped page is byte-identical to
-  Qt 6.11.1's `licenses-used-in-qt.html` and lists 59 of the 62 attribution pages of the deployed modules (Core,
-  Gui, Widgets, Network, Multimedia, Sql, Svg) and their plugins; the 3 unlisted (Gradle wrapper, extra-cmake-modules,
-  KWin cmake modules) are build-system or Android items with no code in the Windows DLLs. **Gap:** the page gives
-  only component name, version and license name; the copyright notices and full license texts (for example BSD,
-  MIT, zlib, libjpeg, FreeType) are in the per-module attribution pages it links to, which are not in the package.
-  Options: (a) also ship the 59 per-module attribution pages of the deployed modules (or a generated notices file
-  built from them), (b) accept the overview as is, on counsel advice. Stays open.
+None at present. OD-3 was decided on 2026-12-01 (below); OD-4 keeps distribution on hold.
 
 ## Decided owner decisions
 
-Decided by the owner on 2026-11-30 (record: `.autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md`).
+Decided by the owner on 2026-11-30 (OD-3 on 2026-12-01) (record: `.autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md`).
 
 - **OD-1** LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in
   the notices and checked element by element. Counsel review is still advised before public release. (MG-133 owner
@@ -121,7 +114,18 @@ Decided by the owner on 2026-11-30 (record: `.autonomy/evidence/MG-299/owner-dec
   owner action 5.)
 - **OD-4** Publication of a binary package and the `v0.1.0` tag (claim DC-18, MG-135): **hold for now**; no tag, no
   release, no publication. Revisit after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3
-  must also be closed. Distribution stays on hold.
+  must also be closed (closed 2026-12-01, below). Distribution stays on hold.
+- **OD-3** Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **"Generate
+  full page"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as the last install step
+  by `scripts/qt_attribution.py` from the deployed release tree and the Qt documentation installed with Qt (no
+  download): every shipped Qt DLL and plugin with its Qt module (including the optional Qt OpenGL / OpenGLWidgets
+  that MG-429 links) and every third-party component that the documentation lists for those modules, with the
+  copyright notices and full license texts. This closes the 2026-11-30 gap (the overview copy carried names and
+  license names only). An unmapped Qt DLL or plugin stops the install; `check_package.py` and CTest
+  `governance.qt_attribution` refuse a shipped Qt DLL or plugin that the page does not cover. Record:
+  `.autonomy/evidence/MG-579/packaging-follow-up/` (`owner-decisions-2026-12-01.md`, `od3-qt-attribution.log`).
+  Same day, owner: **"Add both tools, keep DLLs"**: the package also ships `midigenesis_ws` (workspace CLI) and
+  `midigenesis_mcp` (MCP server) with their Qt dependencies, and keeps the app-local VC++ runtime (OD-2).
 - **OD-5** Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in
   LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link.
 
