@@ -28,6 +28,12 @@ and follow the round-2 rules (spec directory, revision in history); the report a
 index (R11: every ID listed; stale is a next action), the owner review freshness and the MG-571 release readiness
 summary (R12: its integrity errors). Without the declaration everything above is unchanged (MG-301 scope).
 
+MG-582 extension: once the Round 3 plan is archived (docs/archive/autocreator-round3.md), Round 3 IDs must be defined
+there and the active autocreator.md is the Round 4 plan. A ledger that declares `round4` widens the scope to
+MG-001..MG-610 (per-round summaries for rounds 1..4, round-4 spec directories); without it the Round 4 plan entries
+are reported as planned (not in the ledger yet), never as integrity errors. Without the archive (older checkouts and
+fixtures) the Round 3 plan is the active autocreator.md, as before.
+
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
 """
@@ -58,6 +64,8 @@ ACTIVE = "docs/archive/autocreator-round2.md"
 LEDGER = ".autonomy/ledger.json"
 ACTIVE3 = "autocreator.md"
 ROUND3_FIRST = 302
+ROUND3_ARCHIVE = "docs/archive/autocreator-round3.md"
+ROUND4_FIRST = 582
 EVIDENCE_INDEX = "docs/guides/feature-evidence.md"
 OWNER_REVIEW = "docs/round2-owner-review.md"
 OUT_JSON = "docs/release/final-reconciliation.json"
@@ -118,9 +126,14 @@ def mock_marker(obj, depth: int = 0) -> str | None:
 
 
 class Reconciler:
-    def __init__(self, root: Path, pin: str):
+    def __init__(self, root: Path, pin: str, ledger_path: Path | None = None):
         self.root = root
         self.pin = pin
+        self.ledger_path = ledger_path  # tests: reconcile a ledger copy against this repository
+        archived = (root / ROUND3_ARCHIVE).is_file()
+        self.plan3 = ROUND3_ARCHIVE if archived else ACTIVE3
+        self.plan4 = ACTIVE3 if archived else None
+        self.planned: list[str] = []
         self.errors: list[dict] = []
         self._hash: dict[str, str | None] = {}
         self._exists: dict[str, str | None] = {}
@@ -150,7 +163,9 @@ class Reconciler:
     def plan(self) -> dict[str, str]:
         texts = {ARCHIVE: read_text(self.root, ARCHIVE), ACTIVE: read_text(self.root, ACTIVE)}
         if self.extended:
-            texts[ACTIVE3] = read_text(self.root, ACTIVE3)
+            texts[self.plan3] = read_text(self.root, self.plan3)
+            if self.plan4:
+                texts[self.plan4] = read_text(self.root, self.plan4)
         heads, rows, names = collections.Counter(), collections.Counter(), {}
         where: dict[str, set] = collections.defaultdict(set)
         for rel, text in texts.items():
@@ -162,7 +177,8 @@ class Reconciler:
                 rows[m.group(1)] += 1
         for fid in self.expected:
             n = int(fid[3:])
-            home = ARCHIVE if n < ROUND2_FIRST else (ACTIVE if n < ROUND3_FIRST else ACTIVE3)
+            home = ARCHIVE if n < ROUND2_FIRST else (ACTIVE if n < ROUND3_FIRST else (
+                self.plan3 if not self.plan4 or n < ROUND4_FIRST else self.plan4))
             if heads[fid] != 1:
                 self.err("R1", fid, f"appears {heads[fid]} time(s) among plan feature definitions (expected 1)")
             elif where[fid] != {home}:
@@ -170,13 +186,22 @@ class Reconciler:
             if rows[fid] != 1:
                 self.err("R1", fid, f"appears {rows[fid]} time(s) in the plan feature tables (expected 1)")
         for fid in sorted((set(heads) | set(rows)) - set(self.expected)):
+            if (self.plan4 and int(fid[3:]) > self.last and where.get(fid) == {self.plan4} and heads[fid] == 1
+                    and rows[fid] == 1):
+                self.planned.append(fid)  # planned in the active Round 4 plan, not appended to the ledger yet
+                continue
             self.err("R1", fid, "unexpected ID in the plan")
         return names
 
     # R2 ------------------------------------------------------------------------------------------------------------
     def load_ledger(self) -> dict:
         try:
-            d = json.loads(read_text(self.root, LEDGER))
+            if self.ledger_path is not None:
+                if not Path(self.ledger_path).is_file():
+                    raise Fatal(f"missing input file {self.ledger_path}")
+                d = json.loads(Path(self.ledger_path).read_text(encoding="utf-8"))
+            else:
+                d = json.loads(read_text(self.root, LEDGER))
             assert isinstance(d["features"], list)
         except Fatal:
             raise
@@ -189,6 +214,12 @@ class Reconciler:
             self.last = r3["baseline_count"] + r3["new_count"]
             self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
             self.declared = f"ledger round3: {r3['baseline_count']} + {r3['new_count']}"
+        r4 = d.get("round4")
+        if (self.extended and isinstance(r4, dict) and isinstance(r4.get("baseline_count"), int)
+                and isinstance(r4.get("new_count"), int) and r4["baseline_count"] + r4["new_count"] > self.last):
+            self.last = r4["baseline_count"] + r4["new_count"]
+            self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
+            self.declared = f"ledger round4: {r4['baseline_count']} + {r4['new_count']}"
         return d
 
     def ledger(self, names: dict[str, str], d: dict) -> list[dict]:
@@ -366,7 +397,7 @@ class Reconciler:
         result = "fail" if self.errors else ("incomplete" if open_feats else "complete")
         rep = {
             "schema": SCHEMA, "version": 1, "revision": self.pin, "result": result,
-            "plan_count": len(names), "ledger_count": len(feats),
+            "plan_count": len(names) - len(self.planned), "ledger_count": len(feats),
             "spec_dirs": {"round1": sum(dirs[i] for i in EXPECTED[:ROUND2_FIRST - 1]),
                           "round2": sum(dirs[i] for i in EXPECTED[ROUND2_FIRST - 1:])},
             "states": states, "not_passed": not_passed, "evidence": totals, "real_validation": real_rows,
@@ -379,7 +410,15 @@ class Reconciler:
         }
         if extras is not None:
             rep["spec_dirs"]["round2"] = sum(dirs[i] for i in self.expected[ROUND2_FIRST - 1:ROUND3_FIRST - 1])
-            rep["spec_dirs"]["round3"] = sum(dirs[i] for i in self.expected[ROUND3_FIRST - 1:])
+            r3_end = ROUND4_FIRST - 1 if self.plan4 else self.last
+            rep["spec_dirs"]["round3"] = sum(dirs[i] for i in self.expected[ROUND3_FIRST - 1:r3_end])
+            if self.last >= ROUND4_FIRST:
+                rep["spec_dirs"]["round4"] = sum(dirs[i] for i in self.expected[ROUND4_FIRST - 1:])
+            if self.plan4 and self.planned:
+                rep["planned"] = {"ids": f"{self.planned[0]}..{self.planned[-1]}",
+                                  "count": len(self.planned), "plan": self.plan4,
+                                  "note": "planned in the active plan; not in the ledger until the lead runs "
+                                          "`python scripts/ledger.py extend`"}
             rep["out_of_scope"] = {"ids": "none", "count": 0, "states": {},
                                    "note": f"none: the ledger declares the Round 3 extension ({self.declared})"}
             rep.update(extras)
@@ -398,8 +437,11 @@ class Reconciler:
     def extended_sections(self, feats: list[dict]) -> dict:
         by_id = {str(f.get("id")): f for f in feats}
         rounds = []
-        for rnd, lo, hi, plan in ((1, 1, ROUND2_FIRST - 1, ARCHIVE), (2, ROUND2_FIRST, ROUND3_FIRST - 1, ACTIVE),
-                                  (3, ROUND3_FIRST, self.last, ACTIVE3)):
+        spans = [(1, 1, ROUND2_FIRST - 1, ARCHIVE), (2, ROUND2_FIRST, ROUND3_FIRST - 1, ACTIVE),
+                 (3, ROUND3_FIRST, min(self.last, ROUND4_FIRST - 1) if self.plan4 else self.last, self.plan3)]
+        if self.plan4 and self.last >= ROUND4_FIRST:
+            spans.append((4, ROUND4_FIRST, self.last, self.plan4))
+        for rnd, lo, hi, plan in spans:
             members = [by_id[i] for i in self.expected[lo - 1:hi] if i in by_id]
             revs = {f.get("source_revision") for f in members if f.get("state") == "pass" and f.get("source_revision")}
             rounds.append({"round": rnd, "ids": f"MG-{lo:03d}..MG-{hi:03d}", "plan": plan,
@@ -498,11 +540,16 @@ def render_md(r: dict) -> str:
          f"- Plan feature definitions: {r['plan_count']} (MG-001..{last})",
          f"- Ledger entries: {r['ledger_count']}",
          (f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2, "
-          f"{r['spec_dirs']['round3']} round 3" if ext else
+          f"{r['spec_dirs']['round3']} round 3"
+          + (f", {r['spec_dirs']['round4']} round 4" if "round4" in r["spec_dirs"] else "") if ext else
           f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2"),
          "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items())]
     if ext:
-        L += [f"- Scope: MG-001..{last} ({r['scope']['declared_by']})", "",
+        L += [f"- Scope: MG-001..{last} ({r['scope']['declared_by']})"]
+        if "planned" in r:
+            L += [f"- Planned, not in the ledger yet: {r['planned']['ids']} ({r['planned']['count']}) in "
+                  f"`{r['planned']['plan']}`"]
+        L += ["",
               "## Rounds", "", "| Round | IDs | Plan | Passed | States | Distinct source revisions |",
               "|---|---|---|---:|---|---:|"]
         L += [f"| {x['round']} | {x['ids']} | `{x['plan']}` | {x['passed']} | "
@@ -563,10 +610,13 @@ def print_report(r: dict) -> None:
     last = r["scope"]["last"] if ext else f"MG-{LAST_ID:03d}"
     print(f"plan IDs: {r['plan_count']} (MG-001..{last}); ledger entries: {r['ledger_count']}; "
           f"round-2 spec directories: {r['spec_dirs']['round2']}"
-          + (f"; round-3 spec directories: {r['spec_dirs']['round3']}" if ext else ""))
+          + (f"; round-3 spec directories: {r['spec_dirs']['round3']}" if ext else "")
+          + (f"; round-4 spec directories: {r['spec_dirs']['round4']}" if "round4" in r["spec_dirs"] else ""))
     print("states: " + ", ".join(f"{k}={v}" for k, v in r["states"].items()))
     if ext:
         print(f"scope: MG-001..{last} ({r['scope']['declared_by']})")
+        if "planned" in r:
+            print(f"planned (not in the ledger yet): {r['planned']['ids']} ({r['planned']['count']})")
         for x in r["rounds"]:
             print(f"round {x['round']} {x['ids']}: passed {x['passed']}; "
                   + ", ".join(f"{k}={v}" for k, v in x["states"].items())

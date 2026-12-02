@@ -75,18 +75,29 @@ def table_rows(body: str) -> list[list[str]]:
     return [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows[1:]]
 
 
-def check(root: Path) -> tuple[list[str], list[str]]:
+def check(root: Path, ledger: Path | None = None) -> tuple[list[str], list[str]]:
     errs, info = [], []
     hp = root / HANDOFF
     if not hp.is_file():
         raise Missing(HANDOFF)
-    lp = root / LEDGER
+    lp = Path(ledger) if ledger else root / LEDGER
     if not lp.is_file():
         raise Missing(LEDGER)
     try:
-        feats = json.loads(lp.read_text(encoding="utf-8"))["features"]
+        data = json.loads(lp.read_text(encoding="utf-8"))
+        feats = data["features"]
     except (ValueError, KeyError) as e:
         raise Missing(f"{LEDGER} unreadable: {e}")
+    # MG-582: this handoff covers Round 3 (cumulative MG-001..MG-<round3 total>); later rounds' records are planned
+    # work of their own plan, reported as information, never as lost Round 3 tasks
+    r3 = data.get("round3") if isinstance(data.get("round3"), dict) else {}
+    scope = (r3.get("baseline_count") or 0) + (r3.get("new_count") or 0)
+    if scope:
+        later = [f for f in feats if re.fullmatch(r"MG-\d{3,}", str(f.get("id"))) and int(str(f["id"])[3:]) > scope]
+        feats = [f for f in feats if not any(f is x for x in later)]
+        if later:
+            info.append(f"info: later-round records {later[0]['id']}..{later[-1]['id']} ({len(later)}) are outside this "
+                        f"Round 3 handoff (MG-001..MG-{scope:03d}); their plan is autocreator.md")
     text = hp.read_text(encoding="utf-8")
     secs = {h: section(text, h) for h in SECTIONS}
     for h, body in secs.items():
@@ -212,8 +223,10 @@ def self_test() -> int:
     def first_open(root):
         d = json.loads((root / LEDGER).read_text(encoding="utf-8"))
         # any feature that is not pass (pending first; once everything else passes, the owner holds remain)
-        open_ids = [f["id"] for f in d["features"] if f["state"] == "pending"]
-        open_ids += [f["id"] for f in d["features"] if f["state"] not in ("pass", "pending")]
+        # only IDs the handoff covers (MG-001..MG-581); Round 4 records are outside its scope
+        scoped = [f for f in d["features"] if int(f["id"].split("-")[1]) <= 581]
+        open_ids = [f["id"] for f in scoped if f["state"] == "pending"]
+        open_ids += [f["id"] for f in scoped if f["state"] not in ("pass", "pending")]
         return open_ids[0]
 
     def drop_open_row(root):

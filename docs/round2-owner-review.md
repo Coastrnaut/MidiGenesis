@@ -1,4 +1,4 @@
-# Cumulative owner review (Rounds 1–3)
+# Cumulative owner review (Rounds 1–4)
 
 Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
 Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
@@ -38,6 +38,9 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-569 | owner feedback/listening, optional | pending | not started |
 | MG-571 | owner release approvals and real validation | pending | not started |
 | MG-579 | clean Windows VM and distribution rights | pending | not started |
+| MG-607 | approved real Claude and local Qwen connect run within the owner spend cap | pending | not started |
+| MG-608 | owner Narrator checks | pending | not started |
+| MG-609 | owner visual review of native screenshots | pending | not started |
 
 ## Autonomous decisions recorded in the ledger
 
@@ -197,4 +200,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-572 (Workspace format guide): divergence: independent of MG-571 (release readiness gate, recorded with the next gate): the workspace format guide documents shipped behaviour and consumes nothing from the readiness gate
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 153 recorded decision(s).
+Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 153 recorded decision(s).

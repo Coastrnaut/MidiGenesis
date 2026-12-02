@@ -19,7 +19,7 @@ import ledger as ledger_tool  # noqa: E402
 TOOL = ROOT / "scripts" / "round3_migration_check.py"
 BASELINE, ACTIVATION = "c8955b1", "e637254"
 PLAN_FILES = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
-              ("active", "autocreator.md"))
+              ("round3", "docs/archive/autocreator-round3.md"))  # MG-582: Round 3 plan archived
 
 
 def git_ledger(rev: str) -> dict:
@@ -86,7 +86,7 @@ class AuditTest(unittest.TestCase):
         r = self.assertPasses()
         info = "\n".join(r.info)
         self.assertIn("ledger 581 MG-001..MG-581 contiguous", info)
-        self.assertIn("round1 136, round2 165, active 280", info)
+        self.assertIn("round1 136, round2 165, round3 280", info)
         # the owner-approved MG-316 wording edit (23e49f4) is reported; any other allowance is a known kind
         self.assertTrue(any("MG-316 documented wording edit" in a for a in r.allowed), r.allowed)
         kinds = ("documented wording edit", "final reconciliation record may progress", "re-gated pass",
@@ -114,15 +114,15 @@ class AuditTest(unittest.TestCase):
         r2 = self.plan("round2")
         cut = r2.index("#### MG-301 — ")
         self.set_plan("round2", r2[:cut])
-        self.set_plan("active", r2[cut:] + "\n" + self.plan("active"))
-        self.assertFails("MG-301", "declared in active")
+        self.set_plan("round3", r2[cut:] + "\n" + self.plan("round3"))
+        self.assertFails("MG-301", "declared in round3")
 
     def test_plan_entry_without_dependency_line(self):
-        lines = self.plan("active").splitlines()
+        lines = self.plan("round3").splitlines()
         h = lines.index(next(l for l in lines if l.startswith("#### MG-450 — ")))
         dep = next(k for k in range(h, h + 6) if lines[k].startswith("**Dependency:**"))
         del lines[dep]
-        self.set_plan("active", "\n".join(lines))
+        self.set_plan("round3", "\n".join(lines))
         self.assertFails("MG-450", "dependency")
 
     # --- US2: historical records preserved, no status reset (FR-003, FR-004) ---
@@ -246,11 +246,21 @@ class AuditTest(unittest.TestCase):
         self.assertFails("MG-451", "predecessors")
 
     def test_plan_scope_drift(self):
-        text = self.plan("active")
+        text = self.plan("round3")
         f = rec(self.x["ledger"], "MG-460")
         self.assertIn(f["scope"], text)
-        self.set_plan("active", text.replace(f"**Scope:** {f['scope']}", "**Scope:** Something else.", 1))
+        self.set_plan("round3", text.replace(f"**Scope:** {f['scope']}", "**Scope:** Something else.", 1))
         self.assertFails("MG-460", "scope")
+
+    def test_round4_records_accepted_only_with_round4_block(self):
+        extra = copy.deepcopy(self.x["ledger"]["features"][-1])
+        extra.update(id="MG-582", name="Round 4 tooling bootstrap", predecessors=["MG-581"])
+        self.x["ledger"]["features"] = [f for f in self.x["ledger"]["features"] if int(f["id"][3:]) <= 581] + [extra]
+        self.x["ledger"].pop("round4", None)
+        self.assertFails("MG-582", "unexpected")
+        self.x["ledger"]["round4"] = {"baseline_count": 581, "new_count": 1}
+        r = self.assertPasses()
+        self.assertTrue(any("later rounds: 1 records" in i for i in r.info), r.info)
 
     def test_round3_progress_passes(self):
         rec(self.x["ledger"], "MG-302").update(state="in_progress", started_utc="2026-11-30T00:00:00+00:00",
@@ -267,9 +277,9 @@ class Round3LedgerChangesTest(unittest.TestCase):
         self.d = read_json(".autonomy/ledger.json")
 
     def test_round3_real_gates_match_ledger_records(self):
-        r3 = {k: v for k, v in ledger_tool.REAL_GATES.items() if int(k[3:]) >= 302}
+        r3 = {k: v for k, v in ledger_tool.REAL_GATES.items() if 302 <= int(k[3:]) <= 581}
         self.assertEqual(len(r3), 16)
-        with_gate = {f["id"] for f in self.d["features"][301:] if f["real_validation"]["state"] != "not_applicable"}
+        with_gate = {f["id"] for f in self.d["features"][301:581] if f["real_validation"]["state"] != "not_applicable"}
         self.assertEqual(set(r3), with_gate)
         for fid, scope in r3.items():
             self.assertEqual(rec(self.d, fid)["real_validation"]["scope"], scope, fid)
@@ -295,7 +305,8 @@ class Round3LedgerChangesTest(unittest.TestCase):
         self.assertEqual([e.split(":")[0].split()[-1] for e in errs], ["MG-523"], r.stdout)
 
     def test_owner_review_title_is_cumulative(self):
-        title = "# Cumulative owner review (Rounds 1–3)"
+        # MG-582: the title names Round 4 once the ledger declares it
+        title = f"# Cumulative owner review (Rounds 1–{4 if 'round4' in self.d else 3})"
         self.assertEqual(ledger_tool.render_owner_review(self.d).splitlines()[0], title)
         committed = (ROOT / "docs" / "round2-owner-review.md").read_text(encoding="utf-8").splitlines()[0]
         self.assertEqual(committed, title)
