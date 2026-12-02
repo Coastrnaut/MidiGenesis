@@ -9,44 +9,45 @@ implementation is done. Generated unchecked for the lead; `/speckit-implement` r
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does the spec require every package element (build commands, layout, executables, runtime files, never-shipped items, re-check commands) to be documented? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are all five owner decisions OD-1..OD-5 named with the words that must appear? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Are all owner-only checks enumerated (clean VM, power cut, MIDI devices, GPU console, speakers, Narrator)? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Are the README statements that must change named explicitly (planned/not implemented, DAW never observed, unconditional CI promise)? [Completeness, Spec §US4]
+- [x] CHK001 - Does the spec require every package element (build commands, layout, executables, runtime files, never-shipped items, re-check commands) to be documented? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are all five owner decisions OD-1..OD-5 named with the words that must appear? [Completeness, Spec §FR-004]
+- [x] CHK003 - Are all owner-only checks enumerated (clean VM, power cut, MIDI devices, GPU console, speakers, Narrator)? [Completeness, Spec §FR-005]
+- [x] CHK004 - Are the README statements that must change named explicitly (planned/not implemented, DAW never observed, unconditional CI promise)? [Completeness, Spec §US4]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is the source of truth for the Qt module list defined precisely (which build files, which group each lands in)? [Clarity, Clarifications]
-- [ ] CHK006 - Is "forbidden claim" defined by concrete phrases and by the ledger sub-gate that would allow it? [Clarity, Spec §FR-008]
-- [ ] CHK007 - Is "owner-pending" defined in terms of the ledger real-validation state? [Clarity, Spec §FR-005]
+- [x] CHK005 - Is the source of truth for the Qt module list defined precisely (which build files, which group each lands in)? [Clarity, Clarifications]
+- [x] CHK006 - Is "forbidden claim" defined by concrete phrases and by the ledger sub-gate that would allow it? [Clarity, Spec §FR-008]
+- [x] CHK007 - Is "owner-pending" defined in terms of the ledger real-validation state? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Do the packaging document requirements agree with the MG-299 packaging review rather than restating decisions differently? [Consistency, Clarifications]
-- [ ] CHK009 - Is the release hold worded consistently with MG-571 (HOLD, OD-4, reaffirmed 2026-12-01)? [Consistency]
-- [ ] CHK010 - Is the treatment of the VC++ runtime (app-local, OD-2) consistent with the recorded Microsoft guidance caveat? [Consistency, Research D2]
+- [x] CHK008 - Do the packaging document requirements agree with the MG-299 packaging review rather than restating decisions differently? [Consistency, Clarifications]
+- [x] CHK009 - Is the release hold worded consistently with MG-571 (HOLD, OD-4, reaffirmed 2026-12-01)? [Consistency]
+- [x] CHK010 - Is the treatment of the VC++ runtime (app-local, OD-2) consistent with the recorded Microsoft guidance caveat? [Consistency, Research D2]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 - Are SC-001..SC-004 countable (0 missing/extra modules, 5/5 decisions, 0 unverified claims, 0 missed defects)? [Measurability]
-- [ ] CHK012 - Does each self-test defect class trace to FR-002 or FR-004..FR-008? [Traceability, Spec §FR-008]
+- [x] CHK011 - Are SC-001..SC-004 countable (0 missing/extra modules, 5/5 decisions, 0 unverified claims, 0 missed defects)? [Measurability]
+- [x] CHK012 - Does each self-test defect class trace to FR-002 or FR-004..FR-008? [Traceability, Spec §FR-008]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 - Are conditional (optional) and test-only Qt modules covered as separate groups? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 - Is the known gap (workspace CLI and MCP server not installed) required to be stated rather than silently omitted? [Coverage, Spec §FR-003]
-- [ ] CHK015 - Is the case "a claim becomes true later" (sub-gate turns pass) addressed so the check does not block accurate updates? [Edge Case, Spec §FR-008]
+- [x] CHK013 - Are conditional (optional) and test-only Qt modules covered as separate groups? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 - Is the known gap (workspace CLI and MCP server not installed) required to be stated rather than silently omitted? [Coverage, Spec §FR-003]
+- [x] CHK015 - Is the case "a claim becomes true later" (sub-gate turns pass) addressed so the check does not block accurate updates? [Edge Case, Spec §FR-008]
 
 ## Non-Functional Requirements
 
-- [ ] CHK016 - Is the absence of e-mail addresses and personal paths in the documents a stated requirement? [Privacy, Spec §FR-004]
-- [ ] CHK017 - Is "no publication, no tag, no upload" stated as a non-goal of this feature? [Scope, Spec §Dependency]
+- [x] CHK016 - Is the absence of e-mail addresses and personal paths in the documents a stated requirement? [Privacy, Spec §FR-004]
+- [x] CHK017 - Is "no publication, no tag, no upload" stated as a non-goal of this feature? [Scope, Spec §Dependency]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK018 - Is the assumption that no package was rebuilt (DLL statements are expectations) recorded? [Assumption]
-- [ ] CHK019 - Is deferring the install-rule change justified and traced to a backlog item? [Assumption, Clarifications]
+- [x] CHK018 - Is the assumption that no package was rebuilt (DLL statements are expectations) recorded? [Assumption]
+- [x] CHK019 - Is deferring the install-rule change justified and traced to a backlog item? [Assumption, Clarifications]
 
 ## Notes
 
 - Generated by `/speckit-checklist` for the lead's review; all items unchecked.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; scripted journeys and recorded-evidence tooling; owner-pending items listed as pending; release on hold
