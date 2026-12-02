@@ -1,0 +1,118 @@
+// MG-590 wiring of the persistent AI connection status (see the header).
+#include "ai_connection_wiring.h"
+
+#include <QApplication>
+#include <QFutureWatcher>
+#include <QSettings>
+#include <QStatusBar>
+#include <QtConcurrent/QtConcurrentRun>
+#include <atomic>
+#include <memory>
+
+#include "accessible_alerts.h"
+#include "connection_status_indicator.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/providersettings.h"
+
+namespace mg::gui {
+
+namespace {
+QString providerLabel(mg::ai::ProviderKind k) {
+    switch (k) {
+        case mg::ai::ProviderKind::Claude: return QObject::tr("Claude");
+        case mg::ai::ProviderKind::LocalCompatible: return QObject::tr("Local model");
+        case mg::ai::ProviderKind::Mock: return QObject::tr("Test provider");
+        default: return QObject::tr("Offline");
+    }
+}
+}  // namespace
+
+AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
+    : QObject(window), window_(window), settingsFile_(std::move(settingsFile)) {
+    setObjectName(QStringLiteral("aiConnectionWiring"));
+    auto post = [w = QPointer<MainWindow>(window)](const QString& text, bool assertive) {
+        if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
+    };
+    indicator_ = new ConnectionStatusIndicator(post, window);
+    window->statusBar()->addPermanentWidget(indicator_);
+    connect(indicator_, &ConnectionStatusIndicator::retryRequested, this, &AiConnectionWiring::runCheck);
+    // Real exchanges feed the status. The observer runs on the sending (job) thread: the event is queued to the
+    // application's thread, where the QPointer is checked (the wiring may be gone by then).
+    QPointer<AiConnectionWiring> self(this);
+    window->providerFactory().setOutcomeObserver([self](const qt::ChainOutcome& o) {
+        QMetaObject::invokeMethod(qApp, [self, o] { if (self) self->apply(o); }, Qt::QueuedConnection);
+    });
+}
+
+AiConnectionWiring::~AiConnectionWiring() = default;
+
+void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
+    if (!indicator_ || o.kind == mg::ai::ProviderKind::Offline) return;
+    const auto& st = indicator_->status();
+    if (!o.finished) {
+        const bool same = st.provider == o.kind && st.model == o.model &&
+                          (st.state == mg::ai::ConnectionState::Connected || st.state == mg::ai::ConnectionState::Connecting);
+        if (!same) indicator_->onConnectRequested(static_cast<int>(o.kind), providerLabel(o.kind), QString::fromStdString(o.model));
+        return;
+    }
+    if (st.provider != o.kind) indicator_->onConnectRequested(static_cast<int>(o.kind), providerLabel(o.kind), QString::fromStdString(o.model));
+    if (o.ok) indicator_->onConnected(QString::fromStdString(o.model));
+    else indicator_->onFailure(o.failure);
+}
+
+AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
+    CheckResult r;
+    std::unique_ptr<QSettings> settings(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    const auto p = qt::loadProviderSettings(*settings);
+    if (p.provider != qt::ProviderChoice::LocalCompatible || p.localEndpoint.trimmed().isEmpty() || !qt::endpointIsLoopback(p.localEndpoint)) {
+        r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "status.no_local_connection",
+                                        "no local connection on this computer is configured");
+        return r;
+    }
+    qt::NetworkSettings net;
+    net.mode = qt::NetworkMode::LocalOnly;
+    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    const auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
+    std::atomic<bool> cancel{false};
+    const auto list = qt::listCompatibleModels(cfg, cancel);
+    if (!list.ok) {
+        r.failure = list.failure;
+        return r;
+    }
+    for (const auto& m : list.chatModels)
+        if (m == p.localModel) {
+            r.ok = true;
+            r.model = p.localModel.toStdString();
+            return r;
+        }
+    r.failure = mg::ai::makeFailure(mg::ai::FailureKind::NotFound, "status.model_not_listed", "the selected local model is not listed by the server");
+    return r;
+}
+
+void AiConnectionWiring::runCheck(int providerKind) {
+    const auto kind = static_cast<mg::ai::ProviderKind>(providerKind);
+    Checker check;
+    if (kind == mg::ai::ProviderKind::LocalCompatible) check = localChecker_ ? localChecker_ : Checker([this] { return localCheck(); });
+    else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_;
+    if (!check) return;  // Claude without a checker: the person's next AI request reports the outcome
+    ++checks_;
+    auto* watcher = new QFutureWatcher<CheckResult>(this);
+    connect(watcher, &QFutureWatcher<CheckResult>::finished, this, [this, watcher] {
+        const auto r = watcher->result();
+        watcher->deleteLater();
+        if (!indicator_) return;
+        if (r.ok) indicator_->onConnected(QString::fromStdString(r.model));
+        else indicator_->onFailure(r.failure);
+    });
+    watcher->setFuture(QtConcurrent::run(check));
+}
+
+AiConnectionWiring* installAiConnectionStatus(MainWindow* window, const QString& settingsFile) {
+    if (!window) return nullptr;
+    if (auto* existing = window->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly)) return existing;
+    return new AiConnectionWiring(window, settingsFile);
+}
+
+}  // namespace mg::gui

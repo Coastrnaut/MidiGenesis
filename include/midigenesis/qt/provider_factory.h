@@ -139,6 +139,20 @@ struct ChainRecord {
     std::string retryOwner = "pipeline";  // MG-494: pipeline | durable_policy
 };
 
+// MG-590: what the optional outcome observer sees around every send of a chain (the studio's connection status): the
+// entry point, provider kind, model and, when finished, success or the typed failure (already redacted by the chain).
+// No URL, credential, prompt or response text.
+struct ChainOutcome {
+    ProviderEntryPoint entry = ProviderEntryPoint::Test;
+    mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
+    bool finished = false;  // false: the send is starting
+    bool ok = false;
+    bool mockAdapter = false;
+    std::string model;
+    mg::ai::ProviderFailure failure;
+};
+using ChainOutcomeObserver = std::function<void(const ChainOutcome&)>;
+
 class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
 public:
     ~ProviderChain() override;
@@ -201,6 +215,9 @@ private:
     std::optional<ClaudeConfig> claudeCfg_;  // MG-487: the adapter configuration, for previews
     std::optional<LlmEndpointConfig> localCfg_;
     mg::ai::PrivacyPolicy policy_;
+    ChainOutcomeObserver outcome_;  // MG-590; called on the sending thread
+    mg::ai::ProviderKind kind_ = mg::ai::ProviderKind::Offline;
+    bool mock_ = false;
 };
 
 class ProviderFactory {
@@ -210,6 +227,9 @@ public:
     void setAdapterBuilder(AdapterBuilder b);
     // Called once per successfully built chain, under a mutex (build() may run on job threads).
     void setObserver(std::function<void(const ChainRecord&)> o);
+    // MG-590: called before and after every send of chains built after this call (on the sending thread; the observer
+    // must be thread-safe). Adds no layer and changes nothing that is sent. Empty: no calls.
+    void setOutcomeObserver(ChainOutcomeObserver o);
     // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
     // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
     // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
@@ -219,6 +239,7 @@ private:
     mutable std::mutex m_;
     AdapterBuilder builder_;
     std::function<void(const ChainRecord&)> observer_;
+    ChainOutcomeObserver outcomeObserver_;
 };
 
 }  // namespace mg::qt

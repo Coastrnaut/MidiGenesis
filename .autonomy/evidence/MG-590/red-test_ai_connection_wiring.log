@@ -1,0 +1,15 @@
+MG-590 red: test_ai_connection_wiring against stubs (one process per slot; mock adapters only)
+source revision: 186a0788afc5580c142b15c51ab82f807376e64f
+---- statusBarShowsOfflineAtStart (exit 1)
+QWARN  : TestAiConnectionWiring::statusBarShowsOfflineAtStart() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+FAIL!  : TestAiConnectionWiring::statusBarShowsOfflineAtStart() 'wiring' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_connection_wiring.cpp(68) : failure location
+---- realSendsFeedTheStatus (exit 1)
+QWARN  : TestAiConnectionWiring::realSendsFeedTheStatus() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+FAIL!  : TestAiConnectionWiring::realSendsFeedTheStatus() 'wiring' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_connection_wiring.cpp(80) : failure location
+---- retryRunsOneCheckOfTheSameProvider (exit 1)
+QWARN  : TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+FAIL!  : TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider() 'wiring' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\gui\test_ai_connection_wiring.cpp(117) : failure location
+slots passed: 0, slots failed: 3

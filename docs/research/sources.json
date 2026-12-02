@@ -14077,6 +14077,31 @@
       "informs": [
         "MG-589"
       ]
+    },
+    {
+      "id": "S1042",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 4.1.3: Status Messages",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023",
+      "venue": "Understanding WCAG 2.2 (W3C)",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-590 research); Intent and Status message examples read",
+      "claim": "Level AA: status messages must be programmatically determinable through role or properties so assistive technology can present them without moving focus; errors and warnings (Situation B), results and progress are status messages; changes of context such as dialogs are excluded.",
+      "locator": "Intent; Examples > Status message examples; Techniques Situation B",
+      "method": "Standards explanatory document.",
+      "limitations": "Written for web content; desktop toolkits map it through their accessibility APIs (Qt announcement events, S714), which the document does not cover; no evidence about how specific screen readers voice the messages.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A text status with an accessible description plus an announcement for each change tells a screen-reader user about the offline fallback without stealing focus from the composition.",
+      "alternatives": "Modal message box on failure (a change of context that interrupts work); colour-only indicator (fails use of colour).",
+      "test": "test_connection_status_indicator startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry; test_ai_connection_wiring realSendsFeedTheStatus",
+      "decision": "MG-590: the connection status is a keyboard-reachable status-bar text with its accessible description, and every fallback is announced through the MG-537 alert center (assertive) without moving focus.",
+      "informs": [
+        "MG-590"
+      ]
     }
   ],
   "feature_map": {
@@ -16838,6 +16863,11 @@
       "sources": [
         "S1040",
         "S1041"
+      ]
+    },
+    "MG-590": {
+      "sources": [
+        "S1042"
       ]
     }
   },

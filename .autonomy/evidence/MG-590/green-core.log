@@ -1,0 +1,4 @@
+MG-590 green: core.connection_status (Release)
+source revision: 186a0788afc5580c142b15c51ab82f807376e64f
+connection_status_check: OK
+exit code: 0

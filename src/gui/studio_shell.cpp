@@ -8,6 +8,7 @@
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
 #include "accessible_alerts.h"
+#include "ai_connection_wiring.h"
 #include <QDir>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
@@ -148,6 +149,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     w_->setCentralWidget(central_);
     buildShellDocks();  // MG-395
     consolidateDocks();  // MG-399
+    installAiConnectionStatus(w_, w_->opt_.settingsFile);  // MG-590: persistent AI connection status with Retry
     // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
     fitTimer_ = new QTimer(this);
     fitTimer_->setSingleShot(true);

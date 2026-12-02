@@ -1,0 +1,12 @@
+MG-590 red: core.connection_status against stubs
+source revision: 186a0788afc5580c142b15c51ab82f807376e64f
+connection_status_check.exe : CHECK failed: connectionStatusText(m.status()) == "AI: offline" 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a25b68b1ff8e79da6\tests\core_standalone\connection_status_check.cpp:24)
+At C:\Users\rpanc\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\a25b-runte
+st.ps1:7 char:64
++ ... est) { & $Exe -o "$tmp,txt" 2>&1 | Out-Null } else { & $Exe *> $tmp }
++                                                          ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: c...s_check.cpp:24):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit code: 1
