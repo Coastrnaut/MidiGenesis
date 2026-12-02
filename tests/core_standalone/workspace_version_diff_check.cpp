@@ -340,7 +340,9 @@ int checkLarge() {
     CHECK(d.notes.size() == 1000);
     std::printf("100k-note diff: %.1f ms\n", ms);
 #ifdef NDEBUG
+#ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
     CHECK(ms < 2000.0);
+#endif
 #endif
     return 0;
 }
