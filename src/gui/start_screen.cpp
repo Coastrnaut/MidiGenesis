@@ -17,6 +17,7 @@
 
 #include "ai_connection_flow.h"
 #include "mainwindow.h"
+#include "midigenesis/shell/guided_tour.h"
 #include "midigenesis/shell/start_screen.h"
 #include "online_offer_store.h"
 #include "studio_shell.h"
@@ -141,16 +142,34 @@ StartScreenDialog::StartScreenDialog(MainWindow* window, StudioShell* shell) : Q
     row->addWidget(close_);
     lay->addLayout(row);
 
+    // MG-603: the guided tour is offered once, as a secondary choice, while the person has never answered it.
+    tour_ = new QPushButton(tr("Take a short &tour"), this);
+    tour_->setObjectName(QStringLiteral("startTour"));
+    tour_->setAccessibleName(tr("Take a short tour"));
+    tour_->setAccessibleDescription(tr("Seven short steps: the start screen, AI composing, editing, the Panels tab and Review. "
+                                       "Offered once; Help > Guided tour... shows it any time."));
+    tour_->setAutoDefault(false);
+    tour_->setFlat(true);
+    {
+        auto st = shell_->userSettings();
+        const auto state = st ? shell::parseTourState(st->value(qs(shell::kTourStateKey)).toString().toStdString()) : shell::TourState::Declined;
+        tourOffered_ = shell::shouldOfferTour(state, false);
+    }
+    tour_->setVisible(tourOffered_);
+    lay->addWidget(tour_, 0, Qt::AlignLeft);
+
     setTabOrder(ai_, offline_);
     setTabOrder(offline_, recent_);
     setTabOrder(recent_, open_);
     setTabOrder(open_, dontShow_);
     setTabOrder(dontShow_, close_);
+    setTabOrder(close_, tour_);
 
     connect(ai_, &QPushButton::clicked, this, &StartScreenDialog::composeWithAi);
     connect(offline_, &QPushButton::clicked, this, &StartScreenDialog::composeOffline);
     connect(open_, &QPushButton::clicked, this, [this] { (void)openSelectedRecent(); });
     connect(close_, &QPushButton::clicked, this, &QDialog::reject);
+    connect(tour_, &QPushButton::clicked, this, &StartScreenDialog::takeTour);
     connect(recent_, &QListWidget::currentRowChanged, this, [this] { refresh(); });
     connect(recent_, &QListWidget::itemActivated, this, [this] { (void)openSelectedRecent(); });
 
@@ -289,7 +308,23 @@ void StartScreenDialog::reachComposing() {
     emit composingReached();
 }
 
+void StartScreenDialog::takeTour() {
+    // MG-603: closes the start screen without recording any start-screen choice and opens the tour at step 1.
+    tookTour_ = true;
+    reject();
+    (void)shell_->openGuidedTour();
+}
+
 void StartScreenDialog::done(int result) {
+    // MG-603: a start screen that offered the tour and closed any other way records "declined" (offered once).
+    if (tourOffered_ && !tookTour_) {
+        if (auto s = shell_->userSettings()) {
+            const auto state = shell::parseTourState(s->value(qs(shell::kTourStateKey)).toString().toStdString());
+            const auto after = shell::stateAfterStartScreen(state, false);
+            if (after != state) s->setValue(qs(shell::kTourStateKey), qs(shell::tourStateText(after)));
+        }
+        tourOffered_ = false;
+    }
     // Only a changed check box is written: closing records nothing else.
     if (auto s = shell_->userSettings()) {
         const bool stored = shell::parseDontShow(s->value(qs(shell::kStartDontShowKey)).toString().toStdString());

@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc
+    Start  419: test_guided_tour
+1/2 Test  #419: test_guided_tour .................***Failed   60.46 sec
+
+    Start 1028: core.shell_guided_tour
+2/2 Test #1028: core.shell_guided_tour ...........***Failed  Required regular expression not found. Regex=[shell_guided_tour_check: OK
+]  0.04 sec
+CHECK failed: parseTourState("declined") == TourState::Declined (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa4d529d9876b6ee6\tests\core_standalone\shell_guided_tour_check.cpp:22)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =  60.71 sec
+
+The following tests FAILED:
+	419 - test_guided_tour (Failed)
+	1028 - core.shell_guided_tour (Failed)
+ctest : Errors while running CTest
+At line:1 char:496
++ ... offscreen"; ctest --preset windows-msvc-release -R "^(core\.shell_gui ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

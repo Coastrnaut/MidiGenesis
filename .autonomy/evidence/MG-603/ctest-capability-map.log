@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa4d529d9876b6ee6/build/windows-msvc
+    Start 645: ux.capability_map
+    Start 646: ux.capability_map_negative
+1/2 Test #645: ux.capability_map ................   Passed    0.24 sec
+2/2 Test #646: ux.capability_map_negative .......   Passed   16.00 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  16.08 sec

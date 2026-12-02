@@ -30,6 +30,7 @@ public:
     QPushButton* openRecentButton() const { return open_; }
     QCheckBox* dontShowBox() const { return dontShow_; }
     QPushButton* closeButton() const { return close_; }
+    QPushButton* tourButton() const { return tour_; }  // MG-603: visible only while the tour is offered
     QLabel* stateLabel() const { return state_; }
     QLabel* announcementLabel() const { return announcement_; }
     bool flowRunning() const { return flowRunning_; }
@@ -39,6 +40,7 @@ public slots:
     void composeOffline();      // records "offline", announces, composing state
     bool openSelectedRecent();  // false (with the reason shown) when nothing usable is selected
     void refresh();             // connection state, recent list, Open availability
+    void takeTour();            // MG-603: closes this screen (no choice recorded) and opens the guided tour
 
 signals:
     void composingReached();  // emitted once the composing state is reached (dialog accepted)
@@ -58,6 +60,9 @@ private:
     QLabel* state_ = nullptr;
     QLabel* announcement_ = nullptr;
     bool flowRunning_ = false;
+    QPushButton* tour_ = nullptr;  // MG-603 offer
+    bool tourOffered_ = false;
+    bool tookTour_ = false;
     QString lastProvider_;
     bool lastMock_ = false;
     void onOutcome(const ConnectionOutcome& o);
