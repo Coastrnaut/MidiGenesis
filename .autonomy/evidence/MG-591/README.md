@@ -22,3 +22,5 @@ policy value and checks every generated statement against it; the page shows the
 Not done here: the key check against Claude (MG-587, parallel) — the page uses the `KeyTester` seam and says "stored but
 untested" without it; no request was sent to Anthropic or to LM Studio. The spec directory was created with
 `create_new_feature.py --number 591` (no Round 4 ledger records for the binder).
+
+- `post-merge-targeted.log`: after `git merge main` (MG-582 bootstrap and the Round 4 ledger extend), 107/109 of the governance/docs/ux selection plus the MG-589..591 suites. `ux.studio2_first_song` failed once under host load and passed on rerun; `governance.ledger_extend_negative` fails in `test_pre_extend_valid_with_round4_planned` ('current feature invalid'): it comes from main's ledger/tooling state (this branch changes no ledger script or the ledger), for the lead.
