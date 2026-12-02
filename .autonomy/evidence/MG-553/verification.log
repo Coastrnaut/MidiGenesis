@@ -1,0 +1,32 @@
+MG-553 New user workflow - verification (2026-12-01, worktree on c8b31c5f (main merged) + working tree)
+
+Builds
+  cmake --preset windows-msvc                          -> configured
+  cmake --build --preset windows-msvc-release -j 6     -> exit 0 (/W4 /WX clean). -j 6 instead of -j 16 on the lead's
+                                                          instruction after host commit-memory exhaustion.
+  Qt-free core: not rebuilt for MG-553. MG-553 changes only the test harness (tests/tools/task_harness), the report
+  checker, fixtures, CMake test registration and documents; no core or library source changed. The core Release build
+  and core tests of MG-552 cover the shared library state before the merge.
+
+Tests
+  ctest --preset windows-msvc-release -R "^usability\." -j 6 -> 100% tests passed out of 4
+    (usability.task_success_checker selftest cases=14, usability.task_success_smoke with all 8 journeys,
+     usability.task_success_record, usability.new_user_record)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy)\." -j 6 -> 100% tests passed out of 58
+
+Checkers
+  python -I scripts/task_success_check.py --selftest tests/fixtures/usability -> selftest OK cases=14
+  python -I scripts/task_success_check.py .autonomy/evidence/MG-553/new-user.json --record --require new_user,new_user_workspace
+    --require-acceptance "new_user:no_credentials=met;new_user:workspace_before_compose=gap;new_user_workspace:no_credentials=met;new_user_workspace:workspace_before_compose=met"
+    -> OK journeys=2 runs=3 (usability.new_user_record)
+  python -I scripts/research_check.py -> OK (S932 added)
+
+Recorded run (scripted automation of the UI; not a usability result)
+  task_success_harness --journeys new_user,new_user_workspace --runs 3 --revision c8b31c5f+working-tree
+  No other benchmark or harness process was running (tasklist check first; the harness checks too).
+  Host busy fraction 0.97 before the timed runs (other checkouts building; LM Studio resident).
+
+Red phase: .autonomy/evidence/MG-553/red-phase.log (MG-552 checker accepts the new negative fixture; acceptance
+requirement fails on a report without the new journeys).
+Checklists left unchecked for the lead: requirements.md (16), new-user.md (16).
+Not run: Debug build/tests (owner rule); no provider calls; offscreen only.

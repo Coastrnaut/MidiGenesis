@@ -1,0 +1,5 @@
+journey collaborative run 0: completed
+journey collaborative run 1: completed
+journey collaborative run 2: completed
+task_success_harness: OK journeys=1 runs=3 stable=yes (scripted automation of the UI; not a usability result)
+harness exit 0

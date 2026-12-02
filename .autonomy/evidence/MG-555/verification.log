@@ -1,0 +1,25 @@
+MG-555 Guided workflow - verification (2026-12-01, worktree on 86399ee7 (main merged) + working tree)
+
+Builds
+  cmake --build --preset windows-msvc-release -j 6 --target task_success_harness -> exit 0 (/W4 /WX clean; -j 6 per the
+  lead). MG-555 changes only the test harness, CMake test registration and documents (no studio or core source). The
+  merge of main before MG-555 brought no source changes (ledger, evidence and reconciliation files only). Qt-free core
+  not rebuilt.
+
+Tests
+  ctest --preset windows-msvc-release -R "^usability\." -j 6 -> 100% tests passed out of 6
+    (checker selftest cases=14, smoke with 10 journeys, records of MG-552, MG-553, MG-554, MG-555)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy)\." -j 6 -> 100% tests passed out of 58
+
+Checkers
+  task_success_check.py .autonomy/evidence/MG-555/guided.json --record --require guided
+    --require-acceptance "guided:main_only_when_authorized=met;guided:decisions_saved=met" -> OK journeys=1 runs=3
+
+Recorded run (scripted automation of the UI; not a usability result; agent side is a scripted MOCK, no provider)
+  task_success_harness --journeys guided --runs 3 --revision 86399ee7+working-tree
+  No other benchmark or harness process was running (tasklist check first). Host busy fraction 0.12 before the runs.
+
+Red phase: .autonomy/evidence/MG-555/red-phase.log (record check fails without the record; the MG-554 build reports
+the journey as unknown).
+Checklists left unchecked for the lead: requirements.md (16), guided.md (15).
+Not run: Debug build/tests (owner rule); no provider calls; offscreen only.

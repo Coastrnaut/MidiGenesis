@@ -1,0 +1,7 @@
+== red phase: MG-552 checker on the MG-553 acceptance fixtures (rules absent) ==
+task_success_check: selftest FAIL task_success_accept_gap.json accepted
+exit 1
+
+== red phase: acceptance requirement against a report without the new-user journeys (MG-552 record) ==
+task_success_check: FAIL missing journey new_user
+exit 1

@@ -66,6 +66,10 @@ public slots:
 
 private:
     StudioDocument* doc_;
+    // The song object the view was last bound to. In a song workspace the document shows a pending edit until the
+    // autosave stores it and then the stored score (another object, same content, no changed() signal); the view
+    // holds pointers into the shown song, so the editor rebinds when the object changes (found by MG-552).
+    const Composition* shown_ = nullptr;
     LayeredRollWidget* view_;
     mg::roll::TrackLayerModel layers_;
     std::shared_ptr<const mg::roll::Scene> scene_;
