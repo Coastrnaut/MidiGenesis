@@ -1849,4 +1849,6 @@ void MainWindow::openTranscriptControls() {
     dlg.exec();
 }
 
+bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
+
 }  // namespace mg::gui

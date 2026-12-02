@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a11159ec0b945714f/build/windows-msvc
+    Start 370: test_ai_song_flow
+1/2 Test #370: test_ai_song_flow ................***Failed    0.46 sec
+
+    Start 989: core.ai_song_flow
+2/2 Test #989: core.ai_song_flow ................***Failed  Required regular expression not found. Regex=[ai_song_flow_check: OK
+]  0.05 sec
+ai_song_flow_check: FAIL aiFlowStepName(AiFlowStep::Review) == "review" && aiFlowStepNumber(AiFlowStep::Approve) == 5 (line 41)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.75 sec
+
+The following tests FAILED:
+	370 - test_ai_song_flow (Failed)
+	989 - core.ai_song_flow (Failed)
+ctest : Errors while running CTest
+At line:1 char:637
++ ... TEXITCODE"; ctest --preset windows-msvc-release -R "^(core\.ai_song_f ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
