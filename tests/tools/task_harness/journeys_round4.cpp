@@ -566,7 +566,7 @@ void aiSongRun(Harness& h) {
     const int row = approvableRow(p);
     const bool unchanged = mainToken(h) == before;
     h.acceptance(QStringLiteral("main_unchanged_until_approval"), unchanged && row >= 0 ? QStringLiteral("met") : QStringLiteral("not_met"),
-                 QStringLiteral("main head unchanged after generation: %1; first approvable staged change: row %2").arg(unchanged).arg(row));
+                 QStringLiteral("main head unchanged after generation: %1; first approvable staged change: row %2").arg(unchanged ? "yes" : "no").arg(row));
     if (row < 0) return h.error(QStringLiteral("no staged change to approve"));
     h.step("show_changes", "click", false);
     gui::AiSongFlowPanel* panel = aiPanel(h);
