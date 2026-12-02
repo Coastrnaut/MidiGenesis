@@ -23,10 +23,12 @@ class QPushButton;
 class QStackedWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
+class QVBoxLayout;
 
 namespace mg::gui {
 
 class MainWindow;
+class PanelHelpHeader;
 
 class PanelsTab : public QWidget {
     Q_OBJECT
@@ -66,7 +68,11 @@ public:
     QTreeWidget* tree() const { return tree_; }
     QLabel* titleLabel() const { return title_; }
     QLabel* purposeLabel() const { return purpose_; }
-    QLabel* helpLabel() const { return help_; }
+    QLabel* introLabel() const { return help_; }  // how the tab works; shown while no panel is open
+    // The catalogue help line of the open panel (MG-599 PanelHelpHeader): the dock's own header, which moves here with
+    // the panel's content (installPanelHelp), or one made for the anchor when the content has none. Null when no panel
+    // is open. A tab anchor's tab help follows the tab in front.
+    PanelHelpHeader* helpHeader() const;
     QPushButton* showOnPageButton() const { return showOnPage_; }
     QWidget* host() const;  // the area that holds the open panel's content
 
@@ -83,6 +89,8 @@ private:
     QLabel* title_ = nullptr;
     QLabel* purpose_ = nullptr;
     QLabel* help_ = nullptr;
+    QVBoxLayout* topCol_ = nullptr;
+    QPointer<PanelHelpHeader> ownHeader_;  // made for an anchor whose content has no header of its own
     QPushButton* showOnPage_ = nullptr;
     QStackedWidget* stack_ = nullptr;
     QWidget* empty_ = nullptr;

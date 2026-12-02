@@ -1,5 +1,6 @@
 // MG-595 AI activity view. See ai_activity_view.h.
 #include "ai_activity_view.h"
+#include "panel_help.h"
 #include "status_bar_fit.h"
 
 #include <QDockWidget>
@@ -174,7 +175,13 @@ AiActivityView* installAiActivity(MainWindow* w) {
     if (w->studioShell()) {
         auto* dock = new QDockWidget(QObject::tr("AI activity"), w);
         dock->setObjectName(QStringLiteral("dockAiActivity"));
-        dock->setWidget(view);
+        // MG-599: like every dock, the view sits in a frameless PanelScrollArea that carries its catalogue help line.
+        auto* scroll = new PanelScrollArea(dock);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->setWidget(view);
+        dock->setWidget(scroll);
         w->addDockWidget(Qt::RightDockWidgetArea, dock);
         dock->hide();
         QObject::connect(dock, &QDockWidget::visibilityChanged, view, [view](bool visible) {

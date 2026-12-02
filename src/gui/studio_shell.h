@@ -219,6 +219,9 @@ public:
     void panelRequestedFromPage(const QString& dockName);
     // "Show on its page" / "Show here": back into its dock, the Studio tab and the page that shows it.
     void showPanelOnPage(const QString& dockName);
+    // MG-598 palette route ("Open panel: ..."): a panel shown by a page opens on that page (its tab in front); a panel
+    // anchored only in the Panels tab opens there. False for an id that is not a catalogued panel of this window.
+    bool openCataloguePanel(const QString& catalogueId);
 
 signals:
     void workspaceChanged(int workspace);

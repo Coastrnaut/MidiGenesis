@@ -18,6 +18,7 @@
 #include "mainwindow.h"
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/pages.h"
+#include "panel_help.h"
 
 namespace mg::gui {
 
@@ -40,7 +41,7 @@ PanelsTab::~PanelsTab() { returnAll(); }
 
 void PanelsTab::addCatalogueAnchors() {
     const auto& cat = shell::iaCatalogue();
-    for (const auto& g : cat.groups)
+    for (const auto& g : cat.panelsGroups)
         for (const shell::IaItem* it : cat.panelsIn(g.id)) {
             auto ref = shell::panelRefForItem(it->id);
             if (!ref) continue;  // shell_pages_check proves every catalogued panel resolves
@@ -66,6 +67,7 @@ void PanelsTab::buildUi() {
     split->addWidget(tree_);
     auto* right = new QWidget(split);
     auto* col = new QVBoxLayout(right);
+    topCol_ = col;
     col->setContentsMargins(8, 4, 8, 4);
     title_ = new QLabel(right);
     title_->setObjectName(QStringLiteral("panelsTitle"));
@@ -81,7 +83,7 @@ void PanelsTab::buildUi() {
     purpose_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     col->addWidget(purpose_);
     help_ = new QLabel(right);
-    help_->setObjectName(QStringLiteral("panelsHelp"));
+    help_->setObjectName(QStringLiteral("panelsIntro"));
     help_->setWordWrap(true);
     help_->setTextFormat(Qt::PlainText);
     help_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
@@ -136,7 +138,7 @@ void PanelsTab::rebuildTree() {
     selecting_ = true;
     tree_->clear();
     const auto& cat = shell::iaCatalogue();
-    for (const auto& g : cat.groups) {
+    for (const auto& g : cat.panelsGroups) {
         auto* gi = new QTreeWidgetItem(tree_, {qs(g.name)});
         gi->setToolTip(0, qs(g.purpose));
         gi->setData(0, Qt::AccessibleDescriptionRole, qs(g.purpose));
@@ -165,7 +167,7 @@ const PanelsTab::Anchor* PanelsTab::findAnchor(const QString& panelId) const {
 
 QStringList PanelsTab::groupIds() const {
     QStringList out;
-    for (const auto& g : shell::iaCatalogue().groups) out << qs(g.id);
+    for (const auto& g : shell::iaCatalogue().panelsGroups) out << qs(g.id);
     return out;
 }
 
@@ -208,6 +210,12 @@ QTreeWidgetItem* PanelsTab::itemFor(const QString& panelId) const {
 
 QWidget* PanelsTab::host() const { return hostArea_; }
 
+PanelHelpHeader* PanelsTab::helpHeader() const {
+    if (!held_) return nullptr;
+    if (ownHeader_) return ownHeader_.data();
+    return held_->findChild<PanelHelpHeader*>();
+}
+
 QString PanelsTab::heldDock() const { return heldFrom_ && held_ ? heldFrom_->objectName() : QString(); }
 
 void PanelsTab::showAnchorText(const Anchor* a) {
@@ -215,13 +223,14 @@ void PanelsTab::showAnchorText(const Anchor* a) {
         title_->setText(tr("Panels"));
         purpose_->setText(tr("Every panel of the studio, grouped by task."));
         help_->setText(tr("Pick a panel to open it here. Ctrl+Tab goes back to the Studio pages."));
+        help_->show();
         showOnPage_->setEnabled(false);
         stack_->setCurrentWidget(empty_);
         return;
     }
     title_->setText(a->name);
     purpose_->setText(tr("What it is for: %1").arg(a->purpose));
-    help_->setText(tr("When you need it: %1").arg(a->help));
+    help_->hide();  // the panel's own help line (MG-599 header) is on top of its content
     showOnPage_->setEnabled(held_ != nullptr);
 }
 
@@ -286,6 +295,15 @@ bool PanelsTab::open(const QString& panelId) {
         held_ = content;
         placeholder_ = ph;
     }
+    // MG-599 reuse: the dock's help header came along with its content; a content without one gets a header for the
+    // anchor here (never a second copy of the text).
+    if (ownHeader_) ownHeader_->deleteLater();
+    ownHeader_ = nullptr;
+    if (held_ && !held_->findChild<PanelHelpHeader*>()) {
+        ownHeader_ = new PanelHelpHeader(a->id, this);
+        ownHeader_->setObjectName(QStringLiteral("panelsHelpHeader"));
+        topCol_->insertWidget(topCol_->indexOf(stack_), ownHeader_);
+    }
     selectTab(held_, a->tab);
     current_ = panelId;
     message_.clear();
@@ -309,6 +327,8 @@ bool PanelsTab::returnToPage(const QString& dockName) {
     dock->setWidget(content);  // back into its dock, same object and state
     content->show();
     if (ph) ph->deleteLater();
+    if (ownHeader_) ownHeader_->deleteLater();
+    ownHeader_ = nullptr;
     heldFrom_ = nullptr;
     held_ = nullptr;
     placeholder_ = nullptr;

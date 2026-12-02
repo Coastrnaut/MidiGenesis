@@ -1,0 +1,19 @@
+********* Start testing of TestPanelHelp *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPanelHelp::initTestCase()
+QWARN  : TestPanelHelp::everyDockHasCatalogueHelp() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestPanelHelp::everyDockHasCatalogueHelp() This plugin does not support propagateSizeHints()
+FAIL!  : TestPanelHelp::everyDockHasCatalogueHelp() 'without.isEmpty()' returned FALSE. (studio2 docks without help: dockTracks dockChords dockQuality dockVariations dockEvaluation dockMgl dockGenerators instrumentPreviewDock instrumentBrowserDock trackMixerDock dockJobs dockLibrary dockTrackManager dockSectionEdit dockHarmonyLane dockMotifLane dockEnergyCurve dockInspector dockNotifications dockRoles dockProviders dockComposer dockCompare)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_panel_help.cpp(159) : failure location
+FAIL!  : TestPanelHelp::everyCataloguePanelHasOneEmptyRule() 'missing.isEmpty()' returned FALSE. (panels without an empty-state rule: tab:dockRoles/stages tab:dockCompare/side_by_side tab:dockRoles/findings tab:dockRoles/catalog dock:dockMotifLane dock:dockRoles tab:dockRoles/handoffs panel:TimelineComparePanel panel:RegionLockPanel tab:dockCompare/ranking dock:dockEvaluation tab:dockComposer/cost_tokens tab:dockComposer/proposal dock:dockEnergyCurve dock:dockQuality tab:dockComposer/regions tab:dockComposer/run_controls tab:dockProviders/setup tab:dockComposer/approvals tab:dockCompare/preferences tab:dockComposer/templates tab:dockComposer/correction dock:dockMgl tab:dockProviders/providerStudio tab:dockRoles/filters tab:dockRoles/results dock:trackMixerDock tab:dockComposer/plan_card dock:instrumentBrowserDock dock:dockCompare tab:dockCompare/browser panel:ArrangementTemplatePanel tab:dockRoles/cards dock:dockComposer tab:dockCompare/metrics dock:dockNotifications tab:dockCompare/diff dock:dockHarmonyLane tab:dockComposer/variants panel:AgentOverlayPanel dock:dockLibrary tab:dockRoles/conflicts tab:dockCompare/notes dock:dockProviders dock:instrumentPreviewDock tab:dockCompare/ab tab:dockComposer/history tab:dockComposer/session tab:dockRoles/progress tab:dockComposer/next_step dock:dockVariations dock:dockTracks dock:dockSectionEdit dock:dockTrackManager dock:dockGenerators dock:dockChords tab:dockComposer/plan_editor tab:dockComposer/brief tab:dockRoles/coverage dock:dockJobs tab:dockComposer/run_policy tab:dockCompare/revision tab:dockComposer/offline_fallback tab:dockRoles/settings dock:dockInspector tab:dockComposer/workbench tab:dockRoles/queue)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_panel_help.cpp(188) : failure location
+QWARN  : TestPanelHelp::emptyStatesGuideAndClear() This plugin does not support propagateSizeHints()
+QWARN  : TestPanelHelp::emptyStatesGuideAndClear() This plugin does not support propagateSizeHints()
+FAIL!  : TestPanelHelp::emptyStatesGuideAndClear() 'h' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_panel_help.cpp(204) : failure location
+FAIL!  : TestPanelHelp::helpButtonAndComponent() 'h->known()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\gui\test_panel_help.cpp(240) : failure location
+PASS   : TestPanelHelp::cleanupTestCase()
+Totals: 2 passed, 4 failed, 0 skipped, 0 blacklisted, 232ms
+********* Finished testing of TestPanelHelp *********

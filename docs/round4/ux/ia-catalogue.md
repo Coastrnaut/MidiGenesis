@@ -24,7 +24,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
 | Song, files and history | Library, backups and versions. | Library |
-| Status and tasks | Background jobs and notifications. | Jobs, Notifications |
+| Status and tasks | Background jobs and notifications. | Jobs, AI activity, Notifications |
 
 ## Counts by home
 
@@ -34,7 +34,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | In Arrange:  | 12 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
-| In Header:  | 54 |
+| In Header:  | 55 |
 | In Review:  | 41 |
 | In Start:  | 18 |
 | Panels > AI roles | 6 |
@@ -74,7 +74,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Task event strip (`area:taskStrip`) | AI task events on the arrangement bar axis. | composer, reviewer | sometimes | review | no | Under the Arrange timeline | In Arrange: below timeline | - | Tab from the timeline | MG-595 | Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details. |
 | AI action keys (`area:aiActionKeys`) | Window-wide keys for the AI actions on the current selection, section or track. | composer, producer | sometimes | edit | no | AI actions toolbar and editor context menus | In Edit: selection actions | - | Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E | MG-594 | Regenerate, vary or revise the selection with AI. You see a preview first and approve every change. |
 
-## Docks (23)
+## Docks (24)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -89,6 +89,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Instrument browser (`dock:instrumentBrowserDock`) | Find a General MIDI instrument and set it on a track. | new_user, composer, producer | sometimes | arrange | yes | Shown on the Arrange page (professional level) (MG-596) | In Arrange: sound | Arrange and sound | Ctrl+3, then F6 | MG-596 | Search instruments by name or family, hear one, and set it on a track as one change. |
 | Track mixer (`dock:trackMixerDock`) | Volume, pan, mute and solo per track. | composer, producer | sometimes | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: mixer | Arrange and sound | Ctrl+3, then F6 | MG-596 | Set volume and pan of each track, and mute or solo it. |
 | Jobs (`dock:dockJobs`) | Background jobs with their real states; cancel. | composer, producer, reviewer | sometimes | status | no | Shown on the Create page (professional level); Review > History page (professional level) (MG-596) | In Header: activity | Status and tasks | Click the task status in the header | MG-595 | Lists what the studio is doing in the background and lets you cancel it. Only real states are shown. |
+| AI activity (`dock:dockAiActivity`) | What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595). | composer, reviewer | sometimes | status | no | Right dock opened from the AI button in the status bar (classic studio: a tool window) | In Header: activity | Status and tasks | Click the AI button in the status bar | MG-595 | Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing. |
 | Library (`dock:dockLibrary`) | Songs stored on this computer: open, search, delete. | new_user, composer | sometimes | song | no | Shown on the Review > History page (both levels) (MG-596) | In Start: recent songs | Song, files and history | On the start screen, Tab to the list | MG-586 | Your songs on this computer. Open one to continue; deleting asks first. |
 | Compare candidates (`dock:dockCompare`) | Compare stored candidates with their base: differences, side by side, A/B, metrics, notes, ranking. | composer, reviewer | sometimes | review | yes | Shown on the Review (overview) page (professional level) (MG-596) | Studio > Review | Review and compare | Ctrl+4, then Compare | MG-600 | Compare a proposed version with the song before you decide: differences, side by side, listening A/B and figures. |
 | AI composer (`dock:dockComposer`) | Brief, plan, session, proposals and run controls of AI composition (MG-399, MG-465). | new_user, composer | every session | create | yes | Shown on the Create page at the professional level, and at both levels by the Create page card Compose with AI (MG-596) | Studio > Create | Create and AI composer | Ctrl+1 | MG-592 | Everything for composing with AI: describe the song, review the plan, run and follow the work. |
