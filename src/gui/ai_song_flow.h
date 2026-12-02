@@ -42,6 +42,7 @@ public:
         std::shared_ptr<ai::ModelProvider> provider;
         QString unavailable;
         QString model;  // "" = provider default
+        int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
     };
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;

@@ -193,7 +193,8 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
     }
     // MG-588: the parameters come from the model's loaded context and reported tool flag (saved with the metadata).
     qt::ProviderParameterStore params(settingsFile_);
-    auto derived = params.deriveAndApply(mg::ai::metadataFromLocalModel(offer.model.id.toStdString(), offer.params.contextTokens, offer.model.toolUse));
+    auto derived = params.deriveAndApply(
+        mg::ai::metadataFromLocalModel(offer.model.id.toStdString(), offer.params.contextTokens, offer.model.toolUse, std::nullopt, offer.model.reasoning));
     if (!derived.ok()) return derived.error();
     {
         auto s = openSettings(settingsFile_);
@@ -345,7 +346,11 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
 
 AiSongFlow::Connection StudioAiConnection::songConnection() {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
-    return AiSongFlow::Connection{r.provider, r.unavailable, r.model};
+    AiSongFlow::Connection c{r.provider, r.unavailable, r.model};
+    // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
+    // fixed 4096, so a local reasoning model is not cut off by its reasoning.
+    if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
+    return c;
 }
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
