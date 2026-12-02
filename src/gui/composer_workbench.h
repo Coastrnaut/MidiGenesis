@@ -49,6 +49,10 @@ public:
     bool compareSelected();
     bool reviseSelected(const orch::wb::OpRevision& r);
     bool approveSelected();
+    // MG-568 follow-up (KJ-F3/F4): the person rejects the selected proposal. It leaves the list and the song is
+    // unchanged (no undo step). In workspace mode a compared, stored candidate gets an MG-509 rejection record: its
+    // music is kept and the rejection can be withdrawn in Candidate decisions.
+    bool rejectSelected();
     bool auditionCandidate();
     bool auditionCurrent();
     const std::vector<orch::wb::Proposal>& proposals() const { return proposals_; }
@@ -60,6 +64,7 @@ public:
     QPushButton* generateButton() const { return generateBtn_; }
     QPushButton* compareButton() const { return compareBtn_; }
     QPushButton* approveButton() const { return approveBtn_; }
+    QPushButton* rejectButton() const { return rejectBtn_; }
     QPushButton* reviseButton() const { return reviseBtn_; }
     QSpinBox* reviseOpBox() const { return reviseOp_; }
     QLineEdit* reviseChordsEdit() const { return reviseChords_; }
@@ -90,7 +95,7 @@ private:
     QTabWidget* tabs_;
     QPlainTextEdit *planView_, *planInput_, *diagnostics_, *compareView_;
     QTreeWidget* outline_;
-    QPushButton *loadBtn_, *generateBtn_, *compareBtn_, *approveBtn_, *auditionCandBtn_, *auditionCurBtn_, *reviseBtn_, *removeOpBtn_;
+    QPushButton *loadBtn_, *generateBtn_, *compareBtn_, *approveBtn_, *rejectBtn_, *auditionCandBtn_, *auditionCurBtn_, *reviseBtn_, *removeOpBtn_;
     QSpinBox *seed_, *reviseOp_, *reviseBar_, *reviseVelocity_, *reviseTranspose_, *reviseProgram_, *reviseSeed_;
     QLineEdit *reviseChords_, *toolFilter_;
     QComboBox* reviseMute_;

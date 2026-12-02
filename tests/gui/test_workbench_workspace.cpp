@@ -10,6 +10,8 @@
 #include "document.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include <QPushButton>
 
 using namespace mg;
 using namespace mg::gui;
@@ -35,6 +37,7 @@ class TestWorkbenchWorkspace : public QObject {
 private slots:
     void approveInstallsExactlyThePreview();
     void staleAfterHandEdit();
+    void rejectKeepsTheStoredCandidate();  // MG-568 follow-up (KJ-F3/F4)
 };
 
 void TestWorkbenchWorkspace::approveInstallsExactlyThePreview() {
@@ -89,6 +92,34 @@ void TestWorkbenchWorkspace::staleAfterHandEdit() {
     QVERIFY(!w.approveSelected());
     QCOMPARE(doc.revisionToken(), head);
     QVERIFY(!w.lastError().isEmpty());
+}
+
+// MG-568 follow-up (KJ-F3/F4): Reject on the compared proposal records an MG-509 rejection of the stored candidate
+// (its music is kept, the rejection can be withdrawn in Candidate decisions), removes the proposal from the list and
+// leaves the song unchanged.
+void TestWorkbenchWorkspace::rejectKeepsTheStoredCandidate() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerWorkbench w(&doc, nullptr);
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 5));
+    QVERIFY(w.generateProposals());
+    const int row = compareFirstUsable(w);
+    QVERIFY(row >= 0);
+    const auto pv = *w.workspacePreview();
+    QVERIFY(pv.saved && pv.candidateRevision.has_value());
+    const std::size_t before = w.proposals().size();
+    const QString head = doc.revisionToken();
+    QVERIFY(w.rejectButton()->isEnabled());
+    w.rejectButton()->click();
+    QVERIFY2(w.lastError().isEmpty(), qPrintable(w.lastError()));
+    QCOMPARE(w.proposals().size(), before - 1);
+    QCOMPARE(doc.revisionToken(), head);
+    QVERIFY(!w.currentPreview().has_value());
+    auto disp = mg::orch::candidateDisposition(*doc.workspaceService(), *pv.candidateRevision);
+    QVERIFY(disp.ok());
+    QVERIFY(disp->rejected);
+    QVERIFY(w.statusText().contains(QStringLiteral("Rejected")));
 }
 
 QTEST_MAIN(TestWorkbenchWorkspace)
