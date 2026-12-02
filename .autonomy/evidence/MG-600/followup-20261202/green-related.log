@@ -1,0 +1,79 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a71009c9ede44f501/build/windows-msvc
+      Start  495: test_review_hub
+ 1/37 Test  #495: test_review_hub ............................   Passed    7.11 sec
+      Start   75: cli.preview_export
+      Start   76: cli.preview_pins
+      Start   77: cli.preview_reject
+      Start   78: cli.preview_pins_bad
+      Start  229: test_mgl_preview
+      Start  340: test_streaming_preview
+ 2/37 Test   #75: cli.preview_export .........................   Passed    0.34 sec
+ 3/37 Test   #76: cli.preview_pins ...........................   Passed    0.28 sec
+ 4/37 Test   #77: cli.preview_reject .........................   Passed    0.27 sec
+      Start  428: test_journey_followups
+      Start  496: test_reviewer_dashboard_panel
+      Start  580: governance.keyboard_journey
+ 5/37 Test   #78: cli.preview_pins_bad .......................   Passed    0.58 sec
+ 6/37 Test  #229: test_mgl_preview ...........................   Passed    0.54 sec
+      Start  581: governance.keyboard_journey_negative
+      Start  595: governance.owner_review
+ 7/37 Test  #496: test_reviewer_dashboard_panel ..............   Passed    0.22 sec
+      Start  620: governance.accessibility_review
+ 8/37 Test  #580: governance.keyboard_journey ................   Passed    0.18 sec
+      Start  621: governance.accessibility_review_negative
+ 9/37 Test  #595: governance.owner_review ....................   Passed    0.22 sec
+      Start  651: docs.round4_scripted_journeys
+10/37 Test  #620: governance.accessibility_review ............   Passed    0.23 sec
+      Start  652: docs.round4_scripted_journeys_negative
+11/37 Test  #340: test_streaming_preview .....................   Passed    0.76 sec
+      Start  673: research.review_gate
+12/37 Test  #651: docs.round4_scripted_journeys ..............   Passed    0.15 sec
+      Start  674: research.review_gate_negative
+13/37 Test  #581: governance.keyboard_journey_negative .......   Passed    0.48 sec
+      Start  825: core.pianoroll_palette
+14/37 Test  #652: docs.round4_scripted_journeys_negative .....   Passed    0.25 sec
+      Start  826: core.pianoroll_palette_oracle
+15/37 Test  #673: research.review_gate .......................   Passed    0.21 sec
+      Start  888: core.comparison_journey_standalone
+16/37 Test  #825: core.pianoroll_palette .....................   Passed    0.15 sec
+      Start  889: test_comparison_journey_sqlite
+17/37 Test  #621: governance.accessibility_review_negative ...   Passed    0.56 sec
+      Start  924: core.reviewer_dashboard
+18/37 Test  #888: core.comparison_journey_standalone .........   Passed    0.20 sec
+      Start  970: core.shell_palette
+19/37 Test  #826: core.pianoroll_palette_oracle ..............   Passed    0.42 sec
+      Start  981: core.shell_palette_catalogue
+20/37 Test  #924: core.reviewer_dashboard ....................   Passed    0.86 sec
+21/37 Test  #889: test_comparison_journey_sqlite .............   Passed    0.93 sec
+      Start 1025: usability.round4_journeys_record
+      Start 1049: core.shell_review_hub
+22/37 Test  #970: core.shell_palette .........................   Passed    0.89 sec
+23/37 Test  #674: research.review_gate_negative ..............   Passed    1.36 sec
+      Start 1051: core.shell_levels
+24/37 Test  #981: core.shell_palette_catalogue ...............   Passed    0.56 sec
+25/37 Test #1049: core.shell_review_hub ......................   Passed    0.10 sec
+26/37 Test #1051: core.shell_levels ..........................   Passed    0.05 sec
+27/37 Test #1025: usability.round4_journeys_record ...........   Passed    0.20 sec
+28/37 Test  #428: test_journey_followups .....................   Passed    3.31 sec
+      Start  374: test_accessibility_review
+29/37 Test  #374: test_accessibility_review ..................   Passed    0.57 sec
+      Start  398: test_command_palette
+30/37 Test  #398: test_command_palette .......................   Passed    2.61 sec
+      Start  401: test_composer_journey
+31/37 Test  #401: test_composer_journey ......................   Passed    7.03 sec
+      Start  427: test_instrument_preview
+32/37 Test  #427: test_instrument_preview ....................   Passed    1.39 sec
+      Start  432: test_keyboard_journey
+33/37 Test  #432: test_keyboard_journey ......................   Passed    6.02 sec
+      Start  453: test_levels
+34/37 Test  #453: test_levels ................................   Passed    1.75 sec
+      Start  468: test_palette_catalogue
+35/37 Test  #468: test_palette_catalogue .....................   Passed    2.20 sec
+      Start  470: test_panels_tab
+36/37 Test  #470: test_panels_tab ............................   Passed    4.49 sec
+      Start  526: test_studio_pages
+37/37 Test  #526: test_studio_pages ..........................   Passed    6.25 sec
+
+100% tests passed out of 37
+
+Total Test time (real) =  43.82 sec

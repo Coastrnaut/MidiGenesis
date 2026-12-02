@@ -1,0 +1,14 @@
+﻿Red phase (MG-600 follow-up 2026-12-02): src/gui/studio_shell.cpp reverted to main (hub built without the shell
+settings), new tests shellSectionSurvivesRestart and simpleLevelHistoryByCtrl5 present; Release target test_review_hub
+rebuilt; QT_QPA_PLATFORM=offscreen; ctest --preset windows-msvc-release -R "^test_review_hub$" -V (environment lines
+omitted).
+
+    Start 495: test_review_hub
+1/1 Test #495: test_review_hub ..................***Failed    3.78 sec
+
+0% tests passed, 1 tests failed out of 1
+
+The following tests FAILED:
+	495 - test_review_hub (Failed)
+
+With the fix restored the same target passes (see green-*.log).
