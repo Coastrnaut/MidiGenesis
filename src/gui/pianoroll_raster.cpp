@@ -44,6 +44,8 @@ void QPainterRollBackend::begin(int width, int height) {
     p_.save();
     p_.setRenderHint(QPainter::Antialiasing, false);  // integer rects: exact pixel coverage (S424)
     p_.setClipRect(QRect(0, 0, width, height));
+    clipW_ = width;
+    clipH_ = height;
 }
 
 void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<const RectCmd> cmds) {
@@ -51,6 +53,12 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
     const bool filled = s.fill.a != 0;
     const QColor fill = qcolor(s.fill);
     const QColor stroke = qcolor(s.stroke);
+    const QTransform& dt = p_.deviceTransform();
+    const bool unscaled = dt.type() <= QTransform::TxTranslate && dt.dx() == std::floor(dt.dx()) && dt.dy() == std::floor(dt.dy());
+    const bool strips = (s.outline == Outline::Thin || s.outline == Outline::Thick) && s.stroke.a == 255 && unscaled &&
+                        p_.compositionMode() == QPainter::CompositionMode_SourceOver && p_.device() != nullptr;
+    const int dx = strips ? int(dt.dx()) : 0, dy = strips ? int(dt.dy()) : 0;
+    const int devW = strips ? p_.device()->width() : 0, devH = strips ? p_.device()->height() : 0;
     for (const auto& c : cmds) {
         const QRect r(c.x, c.y, c.w, c.h);
         if (filled) {
@@ -58,7 +66,28 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
             p_.fillRect(r, fill);
             if (s.pattern != FillPattern::Solid) p_.fillRect(r, QBrush(stroke, brushFor(s.pattern)));
         }
-        if (s.outline != Outline::None) {
+        const int ow = outlineWidth(s.outline);
+        // MG-551 follow-up: an opaque solid outline of a rectangle that lies wholly inside the clip and the device, on
+        // an unscaled painter, is filled as the exact strips the aliased inset drawRect below covers, at a fraction of
+        // the cost per note. Degenerate sizes (Thick narrower than 3 px) and clipped rectangles keep the drawRect path,
+        // whose rasterization there is irregular. Pixel identity: TestLayeredRollRaster::outlineStripsMatchDrawRect.
+        const bool inside = strips && c.x >= 0 && c.y >= 0 && c.x + c.w <= clipW_ && c.y + c.h <= clipH_ && c.x + dx >= 0 &&
+                            c.y + dy >= 0 && c.x + dx + c.w <= devW && c.y + dy + c.h <= devH;
+        if (inside && s.outline == Outline::Thin && (c.w == 1 || c.h == 1) && c.w != 2 && c.h != 2) {
+            // The pen rectangle has zero width or height: the raster engine draws the line without its first pixel
+            // (a 1x1 rectangle draws nothing; 1x2 and 2x1 differ again and keep the drawRect path).
+            if (c.w == 1 && c.h >= 3) p_.fillRect(QRect(c.x, c.y + 1, 1, c.h - 1), stroke);
+            else if (c.h == 1 && c.w >= 3) p_.fillRect(QRect(c.x + 1, c.y, c.w - 1, 1), stroke);
+        } else if (inside && c.w >= ow + 1 && c.h >= ow + 1 && (s.outline == Outline::Thin || (c.w >= 3 && c.h >= 3))) {
+            if (c.w <= 2 * ow || c.h <= 2 * ow) {
+                p_.fillRect(r, stroke);
+            } else {
+                p_.fillRect(QRect(c.x, c.y, c.w, ow), stroke);
+                p_.fillRect(QRect(c.x, c.y + c.h - ow, c.w, ow), stroke);
+                p_.fillRect(QRect(c.x, c.y + ow, ow, c.h - 2 * ow), stroke);
+                p_.fillRect(QRect(c.x + c.w - ow, c.y + ow, ow, c.h - 2 * ow), stroke);
+            }
+        } else if (s.outline != Outline::None) {
             const int w = outlineWidth(s.outline);
             QPen pen(stroke, w, s.outline == Outline::Dashed ? Qt::DashLine : Qt::SolidLine);
             pen.setJoinStyle(Qt::MiterJoin);

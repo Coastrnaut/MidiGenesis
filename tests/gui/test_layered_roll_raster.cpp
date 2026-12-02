@@ -4,12 +4,14 @@
 // QOpenGLWidget backend would reuse); sampled pixels match the draw list; the widget paints the same list.
 #include <QImage>
 #include <QPainter>
+#include <QPen>
 #include <QPicture>
 #include <QtTest>
 
 #include <cstdlib>
 #include <map>
 #include <set>
+#include <span>
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "midigenesis/pianoroll/palette.h"
@@ -72,6 +74,7 @@ private slots:
     void multiTrackPixelFixture();  // MG-411
     void widgetUsesLayerModel();    // MG-411
     void ghostOverlapOutlines();    // MG-412
+    void outlineStripsMatchDrawRect();  // MG-551 follow-up
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -333,6 +336,60 @@ void TestLayeredRollRaster::ghostOverlapOutlines() {
     const QColor pa = img.pixelColor(20, y);
     QVERIFY(std::abs(pa.red() - onlyA.r) <= 2 && std::abs(pa.green() - onlyA.g) <= 2 && std::abs(pa.blue() - onlyA.b) <= 2);
     QVERIFY(px != pa);
+}
+
+// MG-551 follow-up: the backend fills an opaque Thin/Thick outline as border strips instead of an aliased pen drawRect.
+// Reference: the drawRect path reproduced here exactly as it was (inset pen rectangle, MiterJoin, no antialiasing).
+// Every size 1..14 x 1..14, at positions inside, on and beyond the image edges (guard band), over a patterned
+// background, gives identical pixels; a translated painter too; alpha strokes, dashed outlines and scaled painters keep
+// the drawRect path (identical by construction).
+void TestLayeredRollRaster::outlineStripsMatchDrawRect() {
+    auto reference = [](QImage& img, const DrawStyle& s, const RectCmd& c, QPoint offset) {
+        QPainter p(&img);
+        p.translate(offset);
+        p.setRenderHint(QPainter::Antialiasing, false);
+        p.setClipRect(QRect(0, 0, img.width(), img.height()));
+        if (s.fill.a != 0) p.fillRect(QRect(c.x, c.y, c.w, c.h), QColor(s.fill.r, s.fill.g, s.fill.b, s.fill.a));
+        const int w = s.outline == Outline::Thick ? 2 : 1;
+        QPen pen(QColor(s.stroke.r, s.stroke.g, s.stroke.b, s.stroke.a), w, Qt::SolidLine);
+        pen.setJoinStyle(Qt::MiterJoin);
+        p.setPen(pen);
+        p.setBrush(Qt::NoBrush);
+        const qreal inset = w / 2.0;
+        p.drawRect(QRectF(c.x + inset, c.y + inset, c.w - w, c.h - w));
+    };
+    auto background = [](QImage& img) {
+        for (int y = 0; y < img.height(); ++y)
+            for (int x = 0; x < img.width(); ++x) img.setPixelColor(x, y, QColor((x * 37) % 256, (y * 53) % 256, ((x + y) * 11) % 256));
+    };
+    int compared = 0;
+    for (Outline o : {Outline::Thin, Outline::Thick})
+        for (std::uint8_t fillA : {std::uint8_t(0), std::uint8_t(96), std::uint8_t(255)})
+            for (QPoint offset : {QPoint(0, 0), QPoint(3, -2)})
+                for (int w = 1; w <= 14; ++w)
+                    for (int h = 1; h <= 14; ++h)
+                        for (QPoint at : {QPoint(5, 6), QPoint(-3, 4), QPoint(24, -5), QPoint(30, 27), QPoint(-6, -6)}) {
+                            const DrawStyle s{{10, 200, 40, fillA}, {250, 20, 90, 255}, FillPattern::Solid, o};
+                            const RectCmd c{at.x(), at.y(), w, h, 1};
+                            QImage want(36, 32, QImage::Format_ARGB32_Premultiplied), got(36, 32, QImage::Format_ARGB32_Premultiplied);
+                            background(want);
+                            background(got);
+                            reference(want, s, c, offset);
+                            {
+                                QPainter p(&got);
+                                p.translate(offset);
+                                mg::gui::QPainterRollBackend backend(p);
+                                backend.begin(got.width(), got.height());
+                                backend.rects(DrawLayer::GhostEdge, s, std::span<const RectCmd>(&c, 1));
+                                backend.end();
+                            }
+                            if (want != got)
+                                QFAIL(qPrintable(QString("outline %1 fill alpha %2 rect %3,%4 %5x%6 offset %7,%8 differs")
+                                                     .arg(int(o)).arg(fillA).arg(at.x()).arg(at.y()).arg(w).arg(h)
+                                                     .arg(offset.x()).arg(offset.y())));
+                            ++compared;
+                        }
+    QCOMPARE(compared, 2 * 3 * 2 * 14 * 14 * 5);
 }
 
 QTEST_MAIN(TestLayeredRollRaster)

@@ -48,6 +48,7 @@ public:
 private:
     QPainter& p_;
     mg::roll::RenderBackend* tee_;
+    int clipW_ = 0, clipH_ = 0;  // MG-551 follow-up: the clip set by begin()
 };
 
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
