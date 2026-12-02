@@ -1,0 +1,158 @@
+#pragma once
+// One-step Claude connect (MG-587). Pure C++20 in the composition core: no Qt, no network, no I/O. Owns every decision of
+// "paste the API key and you are connected": the local key shape check, parsing of the official List Models pages
+// (GET /v1/models; fields as documented on the official API reference, read 2026-12-01, register S1030), selection of
+// the newest Opus by the provider's own line, lifecycle, release date and list order (never a built-in model id), the
+// typed error mapping (S1031), the commit order (store key -> record consent -> apply profile) with rollback, and key
+// redaction of every message. I/O lives behind two ports implemented by the service layer (mg_qtsupport):
+// ClaudeModelsPort fetches one page, ClaudeConnectCommitPort writes the Credential Manager, consent and settings.
+#include <atomic>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+inline constexpr int kModelsPageLimit = 1000;  // the documented maximum page size of GET /v1/models
+inline constexpr int kMaxModelsPages = 10;     // bound against a server that never stops paginating
+inline constexpr std::size_t kMaxListedModelIdLength = 128;
+inline constexpr std::size_t kMaxListedModelNameLength = 128;
+inline constexpr std::size_t kMinClaudeKeyLength = 20;   // same shape rule as mg::qt::validateApiKey (MG-169)
+inline constexpr std::size_t kMaxClaudeKeyLength = 512;
+inline constexpr const char* kKeyRedactionMarker = "[REDACTED]";
+
+// Trims ASCII whitespace; then 20..512 printable ASCII characters without spaces. Code connect.key_format. The returned
+// error message never contains the key.
+Result<std::string> validateKeyShape(std::string_view key);
+// Replaces every occurrence of `key` (when non-empty) and of key-like tokens (sk-ant-..., Bearer <token>) with
+// [REDACTED]. Safe on any text.
+std::string redactKey(std::string text, std::string_view key);
+
+// One entry of the official model list.
+struct ListedClaudeModel {
+    std::string id;
+    std::string displayName;
+    std::string createdAt;        // RFC 3339 as given
+    std::int64_t createdEpoch = 0;  // UTC seconds; 0 when missing, unparsable or the documented epoch placeholder
+    std::string lifecycle = "active";  // active | deprecated | retired
+    std::string line;             // e.g. opus, sonnet, haiku; empty when null or absent
+    bool lineKnown = false;       // true when the response carries a "line" key (even null)
+    std::int64_t maxInputTokens = 0;  // 0 = not reported
+    std::int64_t maxTokens = 0;       // 0 = not reported
+    Json capabilities;            // raw capabilities object or null (MG-588 derives parameters from it)
+    int listIndex = 0;            // position across all pages in the provider's order (newest first)
+};
+
+struct ClaudeModelsPage {
+    std::vector<ListedClaudeModel> models;
+    bool hasMore = false;
+    std::string lastId;
+};
+// Parses one page; entries without a usable id (empty, longer than 128 chars or with control characters) are skipped.
+// Code connect.malformed when the body is not a JSON object with a "data" array, or has_more without last_id.
+Result<ClaudeModelsPage> parseModelsPage(std::string_view body, int indexBase);
+// "limit=1000" plus "&after_id=<percent-encoded id>" when afterId is non-empty.
+std::string modelsPageQuery(std::string_view afterId);
+// RFC 3339 (YYYY-MM-DDTHH:MM:SS[.frac](Z|+HH:MM|-HH:MM)) -> UTC seconds since 1970; 0 when unparsable.
+std::int64_t parseRfc3339(std::string_view text);
+
+enum class ModelLine { Opus, Sonnet, Haiku, Other, None };
+// The provider's "line" when the key is present (null -> None); otherwise (older API versions) the display name.
+ModelLine modelLineOf(const ListedClaudeModel& m);
+std::string modelLineName(ModelLine l);  // opus | sonnet | haiku | other | none
+
+struct ModelSelection {
+    bool found = false;
+    ListedClaudeModel model;
+    bool isOpus = false;
+    std::string reason;  // human sentence (no secret)
+};
+// Newest Opus: retired excluded, active before deprecated, newest createdEpoch, then the provider's list order.
+ModelSelection selectNewestOpus(const std::vector<ListedClaudeModel>& models);
+// Best available: line rank Opus > Sonnet > Haiku > other/none, then the same order as above.
+ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models);
+
+enum class ConnectErrorKind {
+    None, KeyFormat, ConsentMissing, InvalidKey, NoAccess, Network, RateLimited, ProviderError, Malformed, NoOpus,
+    NoModels, StoreFailed, Cancelled
+};
+std::string connectErrorName(ConnectErrorKind k);  // snake_case, e.g. invalid_key
+struct ConnectError {
+    ConnectErrorKind kind = ConnectErrorKind::None;
+    std::string code;     // connect.<name>
+    std::string message;  // user-facing, redacted
+    int httpStatus = 0;
+};
+// The fixed user-facing sentence of a kind (what happened and what to do).
+std::string connectErrorMessage(ConnectErrorKind k);
+ConnectError makeConnectError(ConnectErrorKind k, std::string detail = {}, int httpStatus = 0);
+// Maps a provider failure of the model list request to a connect error kind (401 invalid key, 403 no access, 429/529
+// rate limited, transport failures network, ...).
+ConnectErrorKind classifyModelsFailure(const ProviderFailure& f);
+
+// --- Ports ---------------------------------------------------------------------------------------------------------
+
+struct ModelsPageResponse {
+    ProviderFailure failure;  // kind None -> body holds the page
+    std::string body;
+};
+// Fetches one page of GET /v1/models with the key; never logs, stores or echoes the key. May run on a worker thread.
+class ClaudeModelsPort {
+public:
+    virtual ~ClaudeModelsPort() = default;
+    virtual ModelsPageResponse fetchPage(const std::string& key, const std::string& afterId, const std::atomic<bool>& cancel) = 0;
+    virtual bool isMock() const = 0;  // a scripted/mock transport is never a real connection
+};
+// Persists a successful connect. Called on the owning (window) thread in the order storeKey, recordConsent,
+// applyProfile; rollback() undoes every step since the last storeKey (previous key, consent and settings restored).
+class ClaudeConnectCommitPort {
+public:
+    virtual ~ClaudeConnectCommitPort() = default;
+    virtual Status storeKey(const std::string& key) = 0;
+    virtual Status recordConsent(const ListedClaudeModel& model) = 0;
+    virtual Status applyProfile(const ListedClaudeModel& model) = 0;
+    virtual void rollback() = 0;
+    // MG-588: notices from the last successful applyProfile (e.g. saved parameter overrides reset for the new model).
+    virtual std::vector<std::string> notices() const { return {}; }
+};
+
+struct ValidationOutcome {
+    bool ok = false;                 // true: selection holds the newest Opus
+    ConnectError error;              // NoOpus: selection holds the offered best available model
+    std::vector<ListedClaudeModel> models;
+    int pages = 0;
+    int requests = 0;                // page requests sent (0 for a key-format or consent refusal)
+    ModelSelection selection;
+    bool mockTransport = false;
+};
+struct ConnectResult {
+    bool connected = false;
+    ConnectError error;
+    ListedClaudeModel model;
+    bool isOpus = false;
+    std::string statusText;  // "Connected: <display name>" or the error message
+    bool mockTransport = false;
+    std::vector<std::string> notices;  // MG-588: from the commit port after a successful connect
+};
+
+class ClaudeConnector {
+public:
+    ClaudeConnector(ClaudeModelsPort& models, ClaudeConnectCommitPort& commit) : models_(models), commit_(commit) {}
+    // Network phase (thread-safe with respect to the commit port: it is not touched). Refuses before any request when the
+    // key shape is invalid, consent was not accepted or cancel is already set.
+    ValidationOutcome validate(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel) const;
+    // Commit phase. acceptAlternative: commit the offered model of a NoOpus outcome (the person confirmed the offer).
+    ConnectResult commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative = false);
+    ConnectResult connect(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel, bool acceptAlternative = false);
+
+private:
+    ClaudeModelsPort& models_;
+    ClaudeConnectCommitPort& commit_;
+};
+
+}  // namespace mg::ai

@@ -499,6 +499,10 @@ them to be non-empty.
 | S1007 | Bitwig Studio User Guide: The Window Footer | official page | 2026-12-01 | MG-583, MG-584, MG-597 |
 | S1008 | A Survey of Software Learnability: Metrics, Methodologies and Guidelines | abstract | 2026-12-01 | MG-583, MG-584, MG-597, MG-598, MG-602, MG-607 |
 | S1009 | Mental Models (People + AI Guidebook) | official page | 2026-12-01 | MG-583, MG-584, MG-585, MG-586, MG-592, MG-602, MG-604 |
+| S1030 | List Models | official page | 2026-12-01 | MG-587, MG-588 |
+| S1031 | Claude API errors | official page | 2026-12-01 | MG-587 |
+| S1032 | Models overview | official page | 2026-12-01 | MG-588 |
+| S1033 | Effort | official page | 2026-12-01 | MG-588 |
 
 ## URL equivalences
 

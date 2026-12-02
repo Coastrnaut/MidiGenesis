@@ -1,0 +1,63 @@
+#pragma once
+// MG-588 Advanced provider parameters: every derived value (context window, model output maximum, output limit per
+// request, effort, structured output, tool use, timeout, requests and token budget per session) with where it came from,
+// an editor for each editable value, Apply (validated; an invalid value is refused with a message and nothing changes)
+// and Reset to automatic. Reusable for Claude (Connect Claude dialog) and local models (MG-589/590). Keyboard operable;
+// every value, source and editor has an accessible name.
+#include <QWidget>
+#include <map>
+#include <memory>
+#include <string>
+
+#include "midigenesis/ai/model_parameters.h"
+
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QPushButton;
+class QSpinBox;
+
+namespace mg::qt {
+class ProviderParameterStore;
+}
+
+namespace mg::gui {
+
+class ProviderParametersPanel : public QWidget {
+    Q_OBJECT
+public:
+    ProviderParametersPanel(std::shared_ptr<qt::ProviderParameterStore> store, mg::ai::ProviderKind kind, QWidget* parent = nullptr);
+    void refresh();           // reload the derived values and overrides from the store
+    bool apply();             // = Apply: the editors' values that differ from automatic become overrides
+    void resetToAutomatic();  // = Reset to automatic
+    QString message() const;
+    bool hasModel() const { return hasModel_; }
+    QString valueText(const QString& key) const;
+    QString sourceText(const QString& key) const;
+
+signals:
+    void applied();
+
+private:
+    mg::ai::ParameterOverrides collect() const;
+    void showValues(const mg::ai::DerivedParameters& p);
+
+    std::shared_ptr<qt::ProviderParameterStore> store_;
+    mg::ai::ProviderKind kind_;
+    bool hasModel_ = false;
+    mg::ai::DerivedParameters automatic_;  // derived without overrides (what "automatic" means for each editor)
+    std::map<std::string, QLabel*> values_, sources_;
+    QSpinBox* context_ = nullptr;
+    QSpinBox* output_ = nullptr;
+    QComboBox* effort_ = nullptr;
+    QCheckBox* structured_ = nullptr;
+    QCheckBox* tools_ = nullptr;
+    QSpinBox* timeout_ = nullptr;
+    QSpinBox* requests_ = nullptr;
+    QSpinBox* budget_ = nullptr;  // thousands of tokens
+    QLabel* message_ = nullptr;
+    QPushButton* apply_ = nullptr;
+    QPushButton* reset_ = nullptr;
+};
+
+}  // namespace mg::gui

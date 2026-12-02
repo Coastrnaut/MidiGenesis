@@ -1,0 +1,428 @@
+// MG-587: one-step Claude connect through the service layer. Every exchange is with a scripted MOCK transport (or, in one
+// case, a 127.0.0.1 mock server through the real guarded transport); bodies are hand-written in the shapes documented by
+// the official List Models and errors references (read 2026-12-01, register S1030/S1031). No real network call, no real
+// key: every key-shaped text below contains "fake". A real connect is MG-606 and is not claimed here.
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <deque>
+
+#include "../support/mock_http_server.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/qt/providersettings.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+
+namespace {
+const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-connect-service-0000000000");
+
+class MemoryStore : public CredentialStore {
+public:
+    std::map<QString, QString> items;
+    bool failWrites = false;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        if (failWrites) return Result<bool>::fail("cred.write_failed", "simulated Credential Manager failure");
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+QByteArray modelJson(const QString& id, const QString& name, const QString& created, const QString& line, const QString& lifecycle = "active") {
+    QJsonObject o{{"type", "model"}, {"id", id}, {"display_name", name}, {"created_at", created}, {"lifecycle", lifecycle},
+                  {"max_input_tokens", 200000}, {"max_tokens", 64000}};
+    o["line"] = line.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(line);
+    return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+QByteArray pageJson(const QList<QByteArray>& models, bool hasMore, const QString& lastId) {
+    QJsonArray data;
+    for (const auto& m : models) data.append(QJsonDocument::fromJson(m).object());
+    QJsonObject o{{"data", data}, {"has_more", hasMore}};
+    o["last_id"] = lastId.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(lastId);
+    o["first_id"] = QJsonValue(QJsonValue::Null);
+    return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+QByteArray errorBody(const QString& type, const QString& msg) {
+    return QJsonDocument(QJsonObject{{"type", "error"}, {"error", QJsonObject{{"type", type}, {"message", msg}}}, {"request_id", "req_fake_1"}})
+        .toJson(QJsonDocument::Compact);
+}
+
+const QByteArray kPage1 = pageJson({modelJson("claude-sonnet-x", "Claude Sonnet X", "2026-10-01T00:00:00Z", "sonnet"),
+                                    modelJson("claude-opus-old", "Claude Opus Old", "2026-03-01T00:00:00Z", "opus")},
+                                   true, "claude-opus-old");
+const QByteArray kPage2 = pageJson({modelJson("claude-opus-new", "Claude Opus New", "2026-09-21T00:00:00Z", "opus"),
+                                    modelJson("claude-haiku-y", "Claude Haiku Y", "2026-08-01T00:00:00Z", "haiku")},
+                                   false, "claude-haiku-y");
+
+// Scripted MOCK transport: records every request it is handed and answers from the script.
+struct ScriptedTransport {
+    struct Reply {
+        int status = 200;
+        QByteArray body;
+        bool networkError = false;
+        bool policyRefused = false;
+    };
+    std::deque<Reply> script;
+    std::vector<GuardedHttpRequest> seen;
+    std::vector<PolicyDecision> decisions;
+    ModelsTransport fn() {
+        return [this](const GuardedHttpRequest& r, const std::atomic<bool>&) {
+            seen.push_back(r);
+            GuardedHttpResult res;
+            res.decision = evaluateEndpoint(r.url, r.network);  // the same policy the real transport applies first
+            decisions.push_back(res.decision);
+            if (!res.decision.allowed) return res;
+            Reply rep;
+            if (!script.empty()) {
+                rep = script.front();
+                script.pop_front();
+            } else {
+                rep.networkError = true;
+            }
+            if (rep.policyRefused) {
+                res.decision.allowed = false;
+                res.decision.code = "net.not_allowlisted";
+                res.decision.reason = "refused (mock)";
+                return res;
+            }
+            if (rep.networkError) {
+                res.networkError = true;
+                res.errorString = "connection refused (mock) " + kFakeKey;  // a transport text that echoes the key
+                return res;
+            }
+            res.status = rep.status;
+            res.body = rep.body;
+            return res;
+        };
+    }
+};
+
+struct Fixture {
+    QTemporaryDir dir;
+    QString settingsFile, consentFile, workspaceDir;
+    std::shared_ptr<MemoryStore> store = std::make_shared<MemoryStore>();
+    std::shared_ptr<ConsentStore> consent;
+    ScriptedTransport transport;
+    std::unique_ptr<HttpClaudeModelsPort> models;
+    std::unique_ptr<StudioConnectCommitPort> commit;
+    Fixture() {
+        settingsFile = dir.filePath("studio.ini");
+        consentFile = dir.filePath("consent.ini");
+        workspaceDir = dir.filePath("workspace");
+        QDir().mkpath(workspaceDir);
+        consent = std::make_shared<ConsentStore>(consentFile);
+        ClaudeModelsHttpConfig cfg;  // official base URL; transport is the scripted mock
+        cfg.transport = transport.fn();
+        cfg.transportIsMock = true;
+        models = std::make_unique<HttpClaudeModelsPort>(cfg);
+        commit = std::make_unique<StudioConnectCommitPort>(store, consent, settingsFile);
+    }
+    ClaudeConnector connector() { return ClaudeConnector(*models, *commit); }
+};
+
+QStringList g_log;  // every Qt message emitted while the tests run
+void captureMessages(QtMsgType, const QMessageLogContext&, const QString& msg) { g_log << msg; }
+
+// Every byte of every file under `root` and every captured log line, checked for the key (raw and UTF-16).
+int keyOccurrences(const QString& root) {
+    int n = 0;
+    QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        const QByteArray all = f.readAll();
+        n += all.count(kFakeKey.toUtf8());
+        QByteArray utf16(reinterpret_cast<const char*>(kFakeKey.utf16()), kFakeKey.size() * 2);
+        n += all.count(utf16);
+    }
+    for (const auto& l : g_log) n += l.count(kFakeKey);
+    return n;
+}
+std::atomic<bool> g_noCancel{false};
+}  // namespace
+
+class TestClaudeConnect : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() { qInstallMessageHandler(captureMessages); }
+    void cleanupTestCase() { qInstallMessageHandler(nullptr); }
+    void requestScopedNetworkAdmitsOnlyTheOfficialOrigin();
+    void connectsNewestOpusAcrossPages();
+    void updatesAnExistingConnection();
+    void typedFailuresStoreNothing();
+    void refusalsSendNothing();
+    void storeFailureRollsBack();
+    void noOpusOffersBestAvailable();
+    void realGuardedTransportOnLoopback();
+    void keyNeverLeaksAnywhere();
+};
+
+void TestClaudeConnect::requestScopedNetworkAdmitsOnlyTheOfficialOrigin() {
+    const auto n = connectCheckNetwork(kAnthropicApiBase);
+    QCOMPARE(int(n.mode), int(NetworkMode::ApprovedRemote));
+    QCOMPARE(int(n.allowlist.size()), 1);
+    QVERIFY(evaluateEndpoint("https://api.anthropic.com/v1/models?limit=1000", n).allowed);
+    QVERIFY(!evaluateEndpoint("https://example.com/v1/models", n).allowed);
+    QVERIFY(!evaluateEndpoint("http://api.anthropic.com/v1/models", n).allowed);  // TLS only
+    const auto other = connectCheckNetwork("https://example.com");
+    QVERIFY(other.allowlist.empty());
+    QVERIFY(!evaluateEndpoint("https://example.com/v1/models", other).allowed);
+    QCOMPARE(int(connectCheckNetwork("http://127.0.0.1:9").mode), int(NetworkMode::LocalOnly));
+}
+
+void TestClaudeConnect::connectsNewestOpusAcrossPages() {
+    Fixture fx;
+    {  // pre-existing unrelated allowlist entry and a local profile must survive
+        QSettings s(fx.settingsFile, QSettings::IniFormat);
+        NetworkSettings n;
+        n.allowlist.push_back({"llm.example.org", 443, "my host", false});
+        saveNetworkSettings(s, n);
+        s.setValue("studio/unrelated", "kept");
+    }
+    fx.transport.script = {{200, kPage1}, {200, kPage2}};
+    auto conn = fx.connector();
+    const auto r = conn.connect(kFakeKey.toStdString(), true, g_noCancel);
+    QVERIFY2(r.connected, r.statusText.c_str());
+    QVERIFY(r.mockTransport);  // labelled mock: never a real connection
+    QCOMPARE(QString::fromStdString(r.model.id), QString("claude-opus-new"));
+    QCOMPARE(QString::fromStdString(r.statusText), QString("Connected: Claude Opus New"));
+    // Two GET requests with the documented query, pinned version and bearer key, through the scoped policy.
+    QCOMPARE(int(fx.transport.seen.size()), 2);
+    QCOMPARE(fx.transport.seen[0].url, QString("https://api.anthropic.com/v1/models?limit=1000"));
+    QCOMPARE(fx.transport.seen[1].url, QString("https://api.anthropic.com/v1/models?limit=1000&after_id=claude-opus-old"));
+    QCOMPARE(fx.transport.seen[0].method, QByteArray("GET"));
+    QVERIFY(fx.transport.seen[0].body.isEmpty());
+    QCOMPARE(fx.transport.seen[0].maxResponseBytes, kConnectModelsMaxBytes);
+    bool version = false, bearer = false;
+    for (const auto& [k, v] : fx.transport.seen[0].headers) {
+        version = version || (k == "anthropic-version" && v == kAnthropicApiVersion);
+        bearer = bearer || (k == "authorization" && v == "Bearer " + kFakeKey.toUtf8());
+    }
+    QVERIFY(version && bearer);
+    QVERIFY(fx.transport.decisions[0].allowed);
+    QCOMPARE(fx.transport.decisions[0].code, QString("net.ok_allowlisted"));
+    // The key is in the credential store only.
+    QCOMPARE(fx.store->read(kClaudeCredentialTarget).value_or(""), kFakeKey);
+    // Settings: provider claude, model, official endpoint; network allowlist gained the official origin; old entry kept.
+    QSettings s(fx.settingsFile, QSettings::IniFormat);
+    const auto p = loadProviderSettings(s);
+    QCOMPARE(int(p.provider), int(ProviderChoice::Claude));
+    QCOMPARE(p.claudeModel, QString("claude-opus-new"));
+    QVERIFY(p.claudeEndpoint.isEmpty());
+    const auto n = loadNetworkSettings(s);
+    QCOMPARE(int(n.mode), int(NetworkMode::ApprovedRemote));
+    QStringList hosts;
+    for (const auto& e : n.allowlist) hosts << e.host;
+    QVERIFY(hosts.contains("api.anthropic.com") && hosts.contains("llm.example.org"));
+    QCOMPARE(s.value("studio/unrelated").toString(), QString("kept"));
+    // Provider profile and persistent consent for exactly this destination and model.
+    const auto reg = loadProviderProfiles(s);
+    const auto prof = profileFromSettings(p);
+    QVERIFY(prof.ok() && reg.find(prof.value().id) != nullptr);
+    QCOMPARE(int(fx.consent->grantFor(consentRequestFor(p))), int(ConsentScope::Persistent));
+    // The adapter configuration the studio builds from these settings is ready to send (consent check passes).
+    const auto cc = claudeConfigFrom(p, n, makeCredentialSource(fx.store, {}), consentCheckFor(*fx.consent, consentRequestFor(p)));
+    QVERIFY(cc.consent && cc.consent());
+    QCOMPARE(cc.model, QString("claude-opus-new"));
+}
+
+void TestClaudeConnect::updatesAnExistingConnection() {
+    Fixture fx;
+    fx.transport.script = {{200, kPage1}, {200, kPage2}};
+    QVERIFY(fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel).connected);
+    const QString newKey = QStringLiteral("sk-ant-api03-fake-second-key-11111111111");
+    fx.transport.script = {{200, pageJson({modelJson("claude-opus-next", "Claude Opus Next", "2026-11-30T00:00:00Z", "opus")}, false, "")}};
+    const auto r = fx.connector().connect(newKey.toStdString(), true, g_noCancel);
+    QVERIFY(r.connected);
+    QCOMPARE(fx.store->read(kClaudeCredentialTarget).value_or(""), newKey);
+    QSettings s(fx.settingsFile, QSettings::IniFormat);
+    QCOMPARE(loadProviderSettings(s).claudeModel, QString("claude-opus-next"));
+}
+
+void TestClaudeConnect::typedFailuresStoreNothing() {
+    struct Case {
+        ScriptedTransport::Reply reply;
+        ConnectErrorKind expect;
+    };
+    const QList<Case> cases = {
+        {{401, errorBody("authentication_error", "invalid x-api-key " + kFakeKey)}, ConnectErrorKind::InvalidKey},
+        {{403, errorBody("permission_error", "no permission")}, ConnectErrorKind::NoAccess},
+        {{429, errorBody("rate_limit_error", "slow down")}, ConnectErrorKind::RateLimited},
+        {{529, errorBody("overloaded_error", "overloaded")}, ConnectErrorKind::RateLimited},
+        {{500, errorBody("api_error", "internal")}, ConnectErrorKind::ProviderError},
+        {{402, errorBody("billing_error", "billing")}, ConnectErrorKind::ProviderError},
+        {{0, {}, true}, ConnectErrorKind::Network},
+        {{0, {}, false, true}, ConnectErrorKind::Network},
+        {{200, "not json"}, ConnectErrorKind::Malformed},
+        {{200, pageJson({}, false, "")}, ConnectErrorKind::NoModels},
+    };
+    for (const auto& c : cases) {
+        Fixture fx;
+        fx.transport.script = {c.reply};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        QVERIFY(!r.connected);
+        QCOMPARE(int(r.error.kind), int(c.expect));
+        QVERIFY(!QString::fromStdString(r.statusText).contains(kFakeKey));
+        QVERIFY(fx.store->items.empty());
+        QSettings s(fx.settingsFile, QSettings::IniFormat);
+        QVERIFY(s.allKeys().isEmpty());
+        QCOMPARE(int(fx.transport.seen.size()), 1);  // no automatic retry
+    }
+    // Endless pagination stops at the bound.
+    Fixture fx;
+    for (int i = 0; i < kMaxModelsPages + 3; ++i)
+        fx.transport.script.push_back({200, pageJson({modelJson(QString("m%1").arg(i), "M", "2026-01-01T00:00:00Z", "opus")}, true, QString("m%1").arg(i))});
+    const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    QCOMPARE(int(r.error.kind), int(ConnectErrorKind::Malformed));
+    QCOMPARE(int(fx.transport.seen.size()), kMaxModelsPages);
+    QVERIFY(fx.store->items.empty());
+}
+
+void TestClaudeConnect::refusalsSendNothing() {
+    Fixture fx;
+    auto conn = fx.connector();
+    QCOMPARE(int(conn.connect("fake", true, g_noCancel).error.kind), int(ConnectErrorKind::KeyFormat));
+    QCOMPARE(int(conn.connect(kFakeKey.toStdString() + " x", true, g_noCancel).error.kind), int(ConnectErrorKind::KeyFormat));
+    QCOMPARE(int(conn.connect(kFakeKey.toStdString(), false, g_noCancel).error.kind), int(ConnectErrorKind::ConsentMissing));
+    std::atomic<bool> cancelled{true};
+    QCOMPARE(int(conn.connect(kFakeKey.toStdString(), true, cancelled).error.kind), int(ConnectErrorKind::Cancelled));
+    QVERIFY(fx.transport.seen.empty());
+    QVERIFY(fx.store->items.empty());
+}
+
+void TestClaudeConnect::storeFailureRollsBack() {
+    // A previous connection exists; the Credential Manager write fails: everything stays as it was.
+    Fixture fx;
+    fx.transport.script = {{200, kPage1}, {200, kPage2}};
+    QVERIFY(fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel).connected);
+    QSettings before(fx.settingsFile, QSettings::IniFormat);
+    QMap<QString, QVariant> snapshot;
+    for (const auto& k : before.allKeys()) snapshot[k] = before.value(k);
+    fx.store->failWrites = true;
+    fx.transport.script = {{200, pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "")}};
+    const auto r = fx.connector().connect("sk-ant-api03-fake-other-key-22222222222", true, g_noCancel);
+    QVERIFY(!r.connected);
+    QCOMPARE(int(r.error.kind), int(ConnectErrorKind::StoreFailed));
+    QCOMPARE(fx.store->read(kClaudeCredentialTarget).value_or(""), kFakeKey);
+    QSettings after(fx.settingsFile, QSettings::IniFormat);
+    QMap<QString, QVariant> now;
+    for (const auto& k : after.allKeys()) now[k] = after.value(k);
+    QCOMPARE(now, snapshot);
+
+    // Settings step fails (invalid model id from the server): the new key is removed again and consent revoked.
+    Fixture fx2;
+    fx2.transport.script = {{200, pageJson({modelJson("claude opus bad id", "Claude Opus Bad", "2026-11-30T00:00:00Z", "opus")}, false, "")}};
+    const auto r2 = fx2.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    QCOMPARE(int(r2.error.kind), int(ConnectErrorKind::StoreFailed));
+    QVERIFY(fx2.store->items.empty());
+    QSettings s2(fx2.settingsFile, QSettings::IniFormat);
+    QVERIFY(s2.allKeys().isEmpty());
+}
+
+void TestClaudeConnect::noOpusOffersBestAvailable() {
+    Fixture fx;
+    fx.transport.script = {{200, pageJson({modelJson("claude-haiku-n", "Claude Haiku N", "2026-11-01T00:00:00Z", "haiku"),
+                                           modelJson("claude-sonnet-a", "Claude Sonnet A", "2026-05-01T00:00:00Z", "sonnet")},
+                                          false, "")}};
+    auto conn = fx.connector();
+    const auto v = conn.validate(kFakeKey.toStdString(), true, g_noCancel);
+    QCOMPARE(int(v.error.kind), int(ConnectErrorKind::NoOpus));
+    QCOMPARE(QString::fromStdString(v.selection.model.id), QString("claude-sonnet-a"));
+    QVERIFY(QString::fromStdString(v.error.message).contains("Claude Sonnet A"));
+    QVERIFY(fx.store->items.empty());
+    const auto declined = conn.commit(kFakeKey.toStdString(), v, false);
+    QVERIFY(!declined.connected && fx.store->items.empty());
+    const auto accepted = conn.commit(kFakeKey.toStdString(), v, true);
+    QVERIFY(accepted.connected && !accepted.isOpus);
+    QCOMPARE(int(fx.transport.seen.size()), 1);  // accepting does not ask again
+    QSettings s(fx.settingsFile, QSettings::IniFormat);
+    QCOMPARE(loadProviderSettings(s).claudeModel, QString("claude-sonnet-a"));
+}
+
+void TestClaudeConnect::realGuardedTransportOnLoopback() {
+    // The real guarded transport against a 127.0.0.1 MOCK server (protocol only; never a real model).
+    mgtest::MockHttpServer server;
+    server.script = {{200, "OK", kPage1, {}}, {200, "OK", kPage2, {}}};
+    ClaudeModelsHttpConfig cfg;
+    cfg.baseUrl = QString("http://127.0.0.1:%1").arg(server.port());
+    cfg.timeoutMs = 5000;
+    HttpClaudeModelsPort models(cfg);
+    QVERIFY(!models.isMock());  // the transport is real; the server is the mock
+    auto store = std::make_shared<MemoryStore>();
+    QTemporaryDir dir;
+    auto consent = std::make_shared<ConsentStore>(dir.filePath("consent.ini"));
+    StudioConnectCommitPort commit(store, consent, dir.filePath("studio.ini"));
+    ClaudeConnector conn(models, commit);
+    const auto v = conn.validate(kFakeKey.toStdString(), true, g_noCancel);
+    QVERIFY2(v.ok, v.error.message.c_str());
+    QCOMPARE(QString::fromStdString(v.selection.model.id), QString("claude-opus-new"));
+    QCOMPARE(server.requests.size(), 2);
+    QVERIFY(server.requests[0].startsWith("GET /v1/models?limit=1000 "));
+    QVERIFY(server.requests[1].startsWith("GET /v1/models?limit=1000&after_id=claude-opus-old "));
+    QVERIFY(server.requests[0].toLower().contains("anthropic-version: " + QByteArray(kAnthropicApiVersion)));
+    // A 401 through the real transport is typed and redacted.
+    mgtest::MockHttpServer bad;
+    bad.status = 401;
+    bad.reason = "Unauthorized";
+    bad.body = errorBody("authentication_error", "bad key " + kFakeKey);
+    cfg.baseUrl = QString("http://127.0.0.1:%1").arg(bad.port());
+    HttpClaudeModelsPort badModels(cfg);
+    ClaudeConnector badConn(badModels, commit);
+    const auto r = badConn.connect(kFakeKey.toStdString(), true, g_noCancel);
+    QCOMPARE(int(r.error.kind), int(ConnectErrorKind::InvalidKey));
+    QVERIFY(!QString::fromStdString(r.statusText).contains(kFakeKey));
+    QVERIFY(store->items.empty());
+}
+
+void TestClaudeConnect::keyNeverLeaksAnywhere() {
+    // Success and every failure path with error bodies that echo the key; then scan logs, settings, consent file,
+    // provider profile JSON and the (untouched) workspace directory. The credential store is the only holder.
+    Fixture fx;
+    QFile wsFile(fx.workspaceDir + "/song.mgws");
+    QVERIFY(wsFile.open(QIODevice::WriteOnly));
+    wsFile.write("workspace placeholder");
+    wsFile.close();
+    const QList<QList<ScriptedTransport::Reply>> scripts = {
+        {{401, errorBody("authentication_error", "invalid key " + kFakeKey)}},
+        {{403, errorBody("permission_error", kFakeKey)}},
+        {{429, errorBody("rate_limit_error", kFakeKey)}},
+        {{500, "Bearer " + kFakeKey.toUtf8()}},
+        {{0, {}, true}},
+        {{200, "{" + kFakeKey.toUtf8()}},
+        {{200, kPage1}, {200, kPage2}},
+    };
+    std::vector<std::string> texts;
+    for (const auto& sc : scripts) {
+        fx.transport.script.assign(sc.begin(), sc.end());
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        texts.push_back(r.statusText);
+        texts.push_back(r.error.message);
+        texts.push_back(r.error.code);
+    }
+    fx.store->failWrites = true;  // and a store failure
+    fx.transport.script = {{200, kPage1}, {200, kPage2}};
+    const auto failed = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    texts.push_back(failed.statusText);
+    for (const auto& t : texts) QVERIFY(!QString::fromStdString(t).contains(kFakeKey));
+    QSettings s(fx.settingsFile, QSettings::IniFormat);
+    QVERIFY(!s.allKeys().isEmpty());  // the success path wrote settings
+    QVERIFY(!QString::fromStdString(loadProviderProfiles(s).toJson().dump()).contains(kFakeKey));
+    s.sync();
+    QCOMPARE(keyOccurrences(fx.dir.path()), 0);
+    QCOMPARE(fx.store->read(kClaudeCredentialTarget).value_or(""), kFakeKey);
+}
+
+QTEST_GUILESS_MAIN(TestClaudeConnect)
+#include "test_claude_connect.moc"

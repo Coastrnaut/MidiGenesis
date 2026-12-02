@@ -29,6 +29,10 @@ invoked owner smoke tool. Provider, orchestration, resume and recovery code can 
 reopening a project or resuming a task never re-authorizes network use. Whether consent is required is decided by the
 single Qt-free rule `mg::ai::consentRequired` (loopback exempt by default, gated under the explicit "require" policy).
 
+MG-587 amendment (2026-12-01): the one-step Claude connect (`src/qt/claude_connect_service.cpp`, called only from the
+"Connect Claude" dialog after the person pressed Connect with the consent statement shown) records that answer as a
+persistent grant for the official destination and the selected model; it is rolled back when the connect fails.
+
 ## Rules
 - provider-adapter-factory-only
 - network-objects-transport-only
