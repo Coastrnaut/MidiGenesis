@@ -1,0 +1,23 @@
+********* Start testing of TestReviewHub *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestReviewHub::initTestCase()
+QWARN  : TestReviewHub::defaultsAndPreference() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestReviewHub::defaultsAndPreference()
+QWARN  : TestReviewHub::reachabilityByKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestReviewHub::reachabilityByKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestReviewHub::reachabilityByKeyboard() This plugin does not support propagateSizeHints()
+QWARN  : TestReviewHub::reachabilityByKeyboard() This plugin does not support propagateSizeHints()
+QINFO  : TestReviewHub::reachabilityByKeyboard() reachability: 46/46 Review items within 2 steps by keyboard, 0 pointer events
+PASS   : TestReviewHub::reachabilityByKeyboard()
+QWARN  : TestReviewHub::inboxAndHistoryCommands() This plugin does not support propagateSizeHints()
+QWARN  : TestReviewHub::inboxAndHistoryCommands() This plugin does not support propagateSizeHints()
+PASS   : TestReviewHub::inboxAndHistoryCommands()
+QWARN  : TestReviewHub::movesAndPlaceholders() This plugin does not support propagateSizeHints()
+QWARN  : TestReviewHub::movesAndPlaceholders() This plugin does not support propagateSizeHints()
+PASS   : TestReviewHub::movesAndPlaceholders()
+QWARN  : TestReviewHub::commandKeyPathAndLevel() This plugin does not support propagateSizeHints()
+PASS   : TestReviewHub::commandKeyPathAndLevel()
+PASS   : TestReviewHub::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 2630ms
+********* Finished testing of TestReviewHub *********

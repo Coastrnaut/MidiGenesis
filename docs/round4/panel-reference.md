@@ -29,7 +29,7 @@ Every panel has one anchor group in the Panels tab.
 | AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [AI work overlay](#ref-panel-agentoverlaypanel) |
 | AI setup and cost | Providers, consent, budgets and cost. | [AI providers](#ref-dock-dockproviders), [AI setup (Models)](#ref-tab-dockproviders-setup), [Provider studio](#ref-tab-dockproviders-providerstudio), [Cost and tokens](#ref-tab-dockcomposer-cost-tokens) |
 | Song, files and history | Library, backups and versions. | [Library](#ref-dock-docklibrary) |
-| Status and tasks | Background jobs and notifications. | [Jobs](#ref-dock-dockjobs), [Notifications](#ref-dock-docknotifications) |
+| Status and tasks | Background jobs and notifications. | [Jobs](#ref-dock-dockjobs), [AI activity](#ref-dock-dockaiactivity), [Notifications](#ref-dock-docknotifications) |
 
 ## Start
 
@@ -1343,6 +1343,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Bottom dock
 - **Moved by:** MG-595
 
+<a id="ref-dock-dockaiactivity"></a>
+### AI activity
+
+- **Id:** `dock:dockAiActivity` (panel (dock))
+- **What it does:** What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595).
+- **When you need it:** Sometimes; task: status; for composer, reviewer
+- **On the Studio tab:** The studio header, on every page; region: activity
+- **In the Panels tab:** Group Status and tasks
+- **Keys:** Click the AI button in the status bar
+- **Help line:** Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing.
+- **Today:** Right dock opened from the AI button in the status bar (classic studio: a tool window)
+- **Moved by:** MG-595
+
 <a id="ref-dock-docknotifications"></a>
 ### Notifications
 
@@ -1537,6 +1550,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Type what you want to do and press Enter.
 - **Today:** Tools > Command palette
 - **Moved by:** MG-598
+
+<a id="ref-dialog-settingswindow"></a>
+### Settings window
+
+- **Id:** `dialog:SettingsWindow` (window or dialog)
+- **What it does:** All settings in five sections with search; menu commands remain shortcuts into it.
+- **When you need it:** Sometimes; task: settings; for new user, composer, producer, reviewer, developer
+- **On the Studio tab:** The studio header, on every page; region: settings window
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Ctrl+F searches; Enter opens the first result
+- **Help line:** Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.
+- **Today:** Tools > Settings... (MG-601)
+- **Moved by:** MG-601
 
 ## Panels tab only
 

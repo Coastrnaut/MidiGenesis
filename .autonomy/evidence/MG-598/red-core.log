@@ -1,0 +1,25 @@
+﻿62370c57fad2a3f40719edb6d13c24103f25b51e
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/build/windows-msvc
+    Start 458: test_palette_catalogue
+1/2 Test #458: test_palette_catalogue ...........***Timeout 299.99 sec
+
+    Start 958: core.shell_palette_catalogue
+2/2 Test #958: core.shell_palette_catalogue .....***Failed  Required regular expression not found. Regex=[shell_palette_catalogue_check: OK
+]  0.03 sec
+CHECK failed: parsed.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\tests\core_standalone\shell_palette_catalogue_check.cpp:84)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) = 300.30 sec
+
+The following tests FAILED:
+	458 - test_palette_catalogue (Timeout)
+	958 - core.shell_palette_catalogue (Failed)
+ctest : Errors while running CTest
+At line:1 char:387
++ ... d-core.log; ctest --preset windows-msvc-release -R "core.shell_palett ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

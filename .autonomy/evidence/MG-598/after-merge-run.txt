@@ -1,0 +1,62 @@
+********* Start testing of TestPaletteCatalogue *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPaletteCatalogue::initTestCase()
+PASS   : TestPaletteCatalogue::embeddedEqualsSource()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support raise()
+QINFO  : TestPaletteCatalogue::everyInventoryCommandAndDescription() palette catalogue studio2: 154 entries, 0 missing, 0 description differences, 0 uncatalogued
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::everyInventoryCommandAndDescription() This plugin does not support raise()
+QINFO  : TestPaletteCatalogue::everyInventoryCommandAndDescription() palette catalogue classic: 82 entries, 0 missing, 0 description differences, 0 uncatalogued
+PASS   : TestPaletteCatalogue::everyInventoryCommandAndDescription()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::openPanelApprovalsDefaultRoute() This plugin does not support raise()
+PASS   : TestPaletteCatalogue::openPanelApprovalsDefaultRoute()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::installedRoutesReceiveIds() This plugin does not support raise()
+PASS   : TestPaletteCatalogue::installedRoutesReceiveIds()
+QWARN  : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() This plugin does not support propagateSizeHints()
+QWARN  : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() This plugin does not support raise()
+QWARN  : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() This plugin does not support grabbing the keyboard
+QWARN  : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() This plugin does not support raise()
+PASS   : TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys()
+PASS   : TestPaletteCatalogue::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 1447ms
+********* Finished testing of TestPaletteCatalogue *********

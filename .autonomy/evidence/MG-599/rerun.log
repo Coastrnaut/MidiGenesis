@@ -1,0 +1,36 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/build/windows-msvc
+    Start 370: test_accessibility_gate
+1/9 Test #370: test_accessibility_gate ..........   Passed    1.04 sec
+    Start 374: test_accessible_naming
+2/9 Test #374: test_accessible_naming ...........   Passed    0.62 sec
+    Start 422: test_keyboard_action_map
+3/9 Test #422: test_keyboard_action_map .........***Failed    1.98 sec
+
+    Start 494: test_session_view_restore
+4/9 Test #494: test_session_view_restore ........***Failed    5.12 sec
+
+    Start 504: test_studio
+5/9 Test #504: test_studio ......................   Passed    2.79 sec
+    Start 423: test_keyboard_journey
+6/9 Test #423: test_keyboard_journey ............   Passed    3.40 sec
+    Start 459: test_panel_help
+7/9 Test #459: test_panel_help ..................   Passed    0.62 sec
+    Start 392: test_command_palette
+8/9 Test #392: test_command_palette .............   Passed    1.23 sec
+    Start 458: test_palette_catalogue
+9/9 Test #458: test_palette_catalogue ...........   Passed    0.81 sec
+
+78% tests passed, 2 tests failed out of 9
+
+Total Test time (real) =  18.01 sec
+
+The following tests FAILED:
+	422 - test_keyboard_action_map (Failed)
+	494 - test_session_view_restore (Failed)
+ctest : Errors while running CTest
+At line:1 char:553
++ ... t -First 5; ctest --preset windows-msvc-release -R "test_panel_help|t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

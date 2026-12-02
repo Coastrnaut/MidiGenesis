@@ -863,6 +863,36 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockAiActivity",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI activity",
+   "purpose": "What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595).",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "status",
+   "primary": false,
+   "current": "Right dock opened from the AI button in the status bar (classic studio: a tool window)",
+   "home": {
+    "type": "contextual",
+    "target": "header/activity"
+   },
+   "panels_group": "status",
+   "routes": [
+    "Status bar > AI"
+   ],
+   "keys": "Click the AI button in the status bar",
+   "help": "Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockLibrary",
    "kind": "dock",
    "shells": [
@@ -6846,6 +6876,72 @@
    "covers": [
     "window"
    ],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSettings",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings",
+   "purpose": "Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Settings..."
+   ],
+   "keys": "Ctrl+,",
+   "help": "Opens all settings in one window. Search with Ctrl+F to find any setting by name.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:SettingsWindow",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings window",
+   "purpose": "All settings in five sections with search; menu commands remain shortcuts into it.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/settings window"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+F searches; Enter opens the first result",
+   "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
+   "moved_by": "MG-601",
+   "covers": [],
    "reachable_today": true
   }
  ]

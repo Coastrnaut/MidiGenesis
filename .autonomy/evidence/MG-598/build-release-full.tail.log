@@ -1,0 +1,6 @@
+  mocs_compilation_Release.cpp
+  Generating Code...
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc\Release\workspace_selective_merge_core_check.exe
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a525bca8ca3659539\build\windows-msvc\Release\workspace_storage_budget_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a525bca8ca3659539/CMakeLists.txt
+exit 0 (full Release build, -j 6)

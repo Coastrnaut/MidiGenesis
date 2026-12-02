@@ -1,0 +1,70 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/build/windows-msvc
+      Start  551: ux.inventory_drift
+ 1/27 Test  #551: ux.inventory_drift ...............   Passed    2.54 sec
+      Start  486: test_review_hub
+ 2/27 Test  #486: test_review_hub ..................   Passed    2.20 sec
+      Start  499: test_settings_window
+ 3/27 Test  #499: test_settings_window .............   Passed    0.66 sec
+      Start  951: core.shell_notifications
+      Start  952: core.shell_palette
+      Start  550: ux.inventory_negative
+      Start  954: core.shell_icons
+      Start  949: core.shell_inspector
+      Start  953: core.shell_responsive
+ 4/27 Test  #951: core.shell_notifications .........   Passed    0.92 sec
+ 5/27 Test  #952: core.shell_palette ...............   Passed    0.70 sec
+ 6/27 Test  #550: ux.inventory_negative ............   Passed    0.64 sec
+ 7/27 Test  #954: core.shell_icons .................   Passed    0.56 sec
+      Start  955: core.shell_theme
+      Start  950: core.shell_consolidation
+      Start  948: core.shell_header
+      Start  957: core.shell_view_session
+ 8/27 Test  #949: core.shell_inspector .............   Passed    1.12 sec
+      Start 1027: core.shell_review_hub
+ 9/27 Test  #953: core.shell_responsive ............   Passed    0.94 sec
+10/27 Test  #955: core.shell_theme .................   Passed    0.71 sec
+11/27 Test  #950: core.shell_consolidation .........   Passed    0.68 sec
+12/27 Test  #948: core.shell_header ................   Passed    0.60 sec
+      Start  959: core.shell_integration
+      Start  958: core.shell_aux_windows
+      Start  942: core.shell_presentation
+      Start  947: core.shell_transport
+13/27 Test  #957: core.shell_view_session ..........   Passed    0.62 sec
+      Start  946: core.shell_layout
+14/27 Test #1027: core.shell_review_hub ............   Passed    0.37 sec
+15/27 Test  #959: core.shell_integration ...........   Passed    0.33 sec
+16/27 Test  #958: core.shell_aux_windows ...........   Passed    0.28 sec
+17/27 Test  #942: core.shell_presentation ..........   Passed    0.17 sec
+      Start  945: core.shell_first_run
+      Start  943: core.shell_switcher
+      Start  944: core.shell_simple
+      Start 1028: core.shell_settings
+18/27 Test  #947: core.shell_transport .............   Passed    0.30 sec
+      Start 1024: core.shell_start_screen
+19/27 Test  #946: core.shell_layout ................   Passed    0.29 sec
+20/27 Test  #945: core.shell_first_run .............   Passed    0.24 sec
+21/27 Test  #943: core.shell_switcher ..............   Passed    0.18 sec
+22/27 Test  #944: core.shell_simple ................   Passed    0.11 sec
+      Start 1029: core.shell_levels
+23/27 Test #1028: core.shell_settings ..............   Passed    0.13 sec
+24/27 Test #1024: core.shell_start_screen ..........   Passed    0.09 sec
+25/27 Test #1029: core.shell_levels ................   Passed    0.06 sec
+      Start  425: test_keyboard_action_map
+26/27 Test  #425: test_keyboard_action_map .........***Failed    1.49 sec
+
+      Start  447: test_levels
+27/27 Test  #447: test_levels ......................   Passed    0.71 sec
+
+96% tests passed, 1 tests failed out of 27
+
+Total Test time (real) =  10.35 sec
+
+The following tests FAILED:
+	425 - test_keyboard_action_map (Failed)
+ctest : Errors while running CTest
+At line:1 char:643
++ ... ct -Last 2; ctest --preset windows-msvc-release -R "^(ux\.inventory|t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

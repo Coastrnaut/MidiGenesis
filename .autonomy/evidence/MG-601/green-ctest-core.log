@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad68b278e94473813/build/windows-msvc-core
+    Start 542: core.shell_review_hub
+    Start 543: core.shell_settings
+1/2 Test #542: core.shell_review_hub ............   Passed    0.09 sec
+2/2 Test #543: core.shell_settings ..............   Passed    0.04 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.17 sec
