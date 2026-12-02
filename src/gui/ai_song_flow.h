@@ -1,0 +1,146 @@
+#pragma once
+// AI song creation flow (MG-592, Round 4): the guided "Compose with AI" path - brief, LLM plan, plan review (plan card
+// and plan editor), full-song generation through the roles, approval - as one controller plus a small step panel.
+// It reuses the existing panels and services; it owns no musical state:
+// - Brief: the MG-447 Brief tab; the brief is saved (composer::saveForDispatch) before anything is asked.
+// - AI plan: MG-593 SongSessionPlanner over the provider chain the studio supplies (AiSongFlow::ProviderSource is the
+//   seam for the Round 4 connection work MG-587..MG-590; by default the composer session's provider with its consent).
+//   The request is recorded before it is sent; the send runs off the GUI thread; the checked plan is stored before the
+//   flow shows it. When no model is connected or the request fails, the fallback is announced in the step panel (and
+//   to the MG-537 alert center); only the person's "Continue offline" makes the built-in plan.
+// - Plan review: the stored proposal is shown in the MG-451 plan card and opened in the MG-452 plan editor.
+// - Generate: approval adopts the reviewed plan (MG-593: saved plan, started session, guided plan approval, ready tasks)
+//   and starts the MG-221/MG-330 composer session from its MGL plan; the roles run off the GUI thread and every staged
+//   proposal is persisted (MG-330) before the session view lists it.
+// - Approve: the person approves or rejects each change in the composer Session tab (or the Approvals tab).
+// The current step is derived from the durable records on (re)open (composer::flowSnapshot); nothing is sent on reopen.
+#include <QFutureWatcher>
+#include <QObject>
+#include <QWidget>
+#include <functional>
+#include <memory>
+#include <optional>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+
+class QLabel;
+class QPushButton;
+
+namespace mg::gui {
+
+class StudioDocument;
+class ComposerSessionService;
+
+class AiSongFlow : public QObject {
+    Q_OBJECT
+public:
+    // The connected model, or why there is none (the reason is announced as the fallback reason).
+    struct Connection {
+        std::shared_ptr<ai::ModelProvider> provider;
+        QString unavailable;
+        QString model;  // "" = provider default
+    };
+    using ProviderSource = std::function<Connection()>;
+    using BriefSource = std::function<composer::SongBrief()>;
+    using SessionsSource = std::function<orch::SessionService*()>;
+    using DraftSource = std::function<std::optional<orch::PlanDraft>()>;
+
+    AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent = nullptr);
+    ~AiSongFlow() override;
+
+    void setProviderSource(ProviderSource f) { provider_ = std::move(f); }
+    void setBriefSource(BriefSource f) { brief_ = std::move(f); }
+    void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
+    // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
+    void setReviewSource(DraftSource f) { review_ = std::move(f); }
+
+    composer::AiFlowStep step() const { return step_; }
+    QString statusText() const { return status_; }
+    bool isBusy() const;
+    void waitForIdle();
+    bool fallbackAnnounced() const { return !fallbackReason_.isEmpty(); }
+    QString fallbackReason() const { return fallbackReason_; }
+    // The presentation calls this once the fallback notice is visible to the person (MG-590 seam).
+    void noteFallbackShown() { fallbackShown_ = fallbackAnnounced(); }
+    const std::optional<orch::LlmPlanOutcome>& proposal() const { return proposal_; }
+    QString attempt() const { return attempt_; }
+
+public slots:
+    // Re-reads the durable records and shows the step they reached (no provider contact).
+    bool begin();
+    // Saves the brief, then asks the connected model for the plan (or announces the fallback).
+    bool askForPlan();
+    // Only after an announced, shown fallback: the built-in plan.
+    bool continueOffline();
+    // The person's approval of the reviewed plan; starts the generation through the roles.
+    bool approvePlan();
+    void cancel();
+
+signals:
+    void stepChanged(mg::composer::AiFlowStep step);
+    void statusChanged(const QString& text);
+    void planReady(const mg::orch::PlanDraft& draft, const QString& mgl, const QString& source);
+    void fallbackRequired(const QString& reason);
+    void generationStarted();
+
+private:
+    void setStep(composer::AiFlowStep s);
+    void setStatus(const QString& s);
+    void announceFallback(const QString& reason);
+    void sendAsync();
+    void onReply();
+    void showOutcome(const orch::LlmPlanOutcome& out);
+    void composerUpdated();
+    ws::WorkspaceService* song() const;
+    std::string branch() const;
+
+    StudioDocument* doc_;
+    ComposerSessionService* composer_;
+    ProviderSource provider_;
+    BriefSource brief_;
+    SessionsSource sessions_;
+    DraftSource review_;
+    composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
+    QString status_;
+    QString fallbackReason_;
+    bool fallbackShown_ = false;
+    std::optional<orch::PlanDraft> base_;
+    std::string briefHash_;
+    std::unique_ptr<orch::SongSessionPlanner> planner_;
+    std::shared_ptr<ai::ModelProvider> inFlight_;
+    std::optional<orch::PlanAsk> ask_;
+    std::optional<orch::LlmPlanOutcome> proposal_;
+    QString attempt_;
+    bool generating_ = false;
+    QFutureWatcher<ai::StructuredResponse>* watcher_;
+};
+
+// The step panel of the AI composer's "Compose with AI" tab: the five steps as text (current, done, to do - not colour
+// alone), the status line (also the fallback announcement), the next action and "Continue offline" when announced.
+class AiSongFlowPanel : public QWidget {
+    Q_OBJECT
+public:
+    AiSongFlowPanel(AiSongFlow* flow, QWidget* parent = nullptr);
+    QPushButton* primaryButton() const { return primary_; }
+    QPushButton* offlineButton() const { return offline_; }
+    QLabel* stepsLabel() const { return steps_; }
+    QLabel* statusLabel() const { return status_; }
+    // Runs the action the primary button offers for the current step.
+    bool triggerPrimary();
+
+protected:
+    void showEvent(QShowEvent* e) override;
+
+private:
+    void refresh();
+    AiSongFlow* flow_;
+    QLabel* steps_;
+    QLabel* status_;
+    QPushButton* primary_;
+    QPushButton* offline_;
+};
+
+}  // namespace mg::gui
