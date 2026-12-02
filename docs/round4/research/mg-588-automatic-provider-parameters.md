@@ -22,7 +22,7 @@ read-only, on 2026-12-01. No API request was made.
 
 | Setting | Claude | Local |
 |---|---|---|
-| Output tokens per request | 8,192 | 4,096 |
+| Output tokens per request | 8,192 | min(max(context/4, 8,192), 32,768); reasoning: min(max(context/2, 16,384), 32,768); at least max(1,024, context/4) left for input; 8,192 unknown (owner follow-up 2026-12-02, was 4,096) |
 | Timeout | 120 s | 300 s (MG-178 first-token latency) |
 | Requests per session | 50 | no limit |
 | Tokens per session | 2,000,000 | no limit |

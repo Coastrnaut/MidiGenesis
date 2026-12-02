@@ -1,0 +1,17 @@
+********* Start testing of TestProviderParameters *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestProviderParameters::initTestCase()
+PASS   : TestProviderParameters::claudeDerivationAppliedToSettings()
+PASS   : TestProviderParameters::connectStoresDerivedValuesWithoutManualEntry()
+PASS   : TestProviderParameters::overridesValidatedAndPersisted()
+PASS   : TestProviderParameters::overridesRevalidatedForNewModel()
+PASS   : TestProviderParameters::malformedStoredDataLoadsAsNone()
+FAIL!  : TestProviderParameters::localModelUsesSameDerivation() Compared values are not the same
+   Actual   (p.local.timeoutSeconds): 300
+   Expected (469)                   : 469
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab8b62d04e4e95e1c\tests\qt\test_provider_parameters.cpp(255) : failure location
+PASS   : TestProviderParameters::nothingSecretPersisted()
+PASS   : TestProviderParameters::connectReportsResetOverrides()
+PASS   : TestProviderParameters::cleanupTestCase()
+Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 288ms
+********* Finished testing of TestProviderParameters *********

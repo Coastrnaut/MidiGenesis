@@ -1,0 +1,24 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab8b62d04e4e95e1c/build/windows-msvc-core
+    Start   4: core.claude_connect
+    Start   5: core.model_parameters
+    Start 115: core.connection_status
+    Start 530: core.llm_song_plan
+    Start 531: core.ai_song_flow
+    Start 537: core.online_offer
+1/9 Test   #4: core.claude_connect ..............   Passed    0.61 sec
+2/9 Test   #5: core.model_parameters ............   Passed    0.45 sec
+3/9 Test #115: core.connection_status ...........   Passed    0.38 sec
+    Start 539: core.shell_start_screen
+    Start 540: core.contextual_actions
+    Start 541: core.ai_activity
+4/9 Test #530: core.llm_song_plan ...............   Passed    0.49 sec
+5/9 Test #531: core.ai_song_flow ................   Passed    0.39 sec
+6/9 Test #539: core.shell_start_screen ..........   Passed    0.28 sec
+7/9 Test #537: core.online_offer ................   Passed    0.33 sec
+8/9 Test #540: core.contextual_actions ..........   Passed    0.16 sec
+9/9 Test #541: core.ai_activity .................   Passed    0.08 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   1.16 sec
+exit 0

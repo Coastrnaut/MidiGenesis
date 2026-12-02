@@ -298,6 +298,8 @@ and the header To start button.
 | `actionShowCompare` | View > Compare candidates | window | none | Alt+V, C |
 | `actionNewSong` | File > New song... | window | none | Alt+F, W |
 | `actionStartScreen` | File > Start screen... | window | none | Alt+F, R |
+| `actionComposeWithAi` | File > Compose with AI | window | none | Alt+F, P |
+| `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches

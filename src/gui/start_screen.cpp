@@ -238,7 +238,11 @@ void StartScreenDialog::onOutcome(const ConnectionOutcome& o) {
     if (auto s = shell_->userSettings()) saveOfferChoice(*s, mg::ai::OfferChoice::Ai);
     const QString state = qs(shell::connectionStateText(p.mode(), o.target.name, o.isMock, {}));
     w_->statusBar()->showMessage(state);
-    reachComposing();
+    // Round 4 integration: connected -> the AI composer (MG-592 composeWithAi), then the composing state.
+    accept();
+    (void)shell_->composeWithAi();
+    shell_->enterComposing();
+    emit composingReached();
 }
 
 void StartScreenDialog::composeOffline() {

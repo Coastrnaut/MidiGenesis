@@ -40,6 +40,7 @@ struct ModelMetadata {
     std::int64_t maxOutputTokens = 0;    // Claude: max_tokens
     std::optional<bool> structuredOutput;
     std::optional<bool> toolUse;
+    std::optional<bool> reasoning;       // local: the server reports a reasoning (thinking) model; reasoning counts as output
     bool effortKnown = false;            // the metadata says whether effort is supported
     bool effortSupported = false;
     std::vector<std::string> effortLevels;  // supported levels (low..max) when known
@@ -48,7 +49,7 @@ ModelMetadata metadataFromListedModel(const ListedClaudeModel& m);
 // MG-589 helper: a local OpenAI-compatible model with the context length the server reports (0 = unknown) and optional
 // capability flags (nullopt = not reported).
 ModelMetadata metadataFromLocalModel(std::string_view modelId, std::int64_t contextTokens, std::optional<bool> toolUse = std::nullopt,
-                                     std::optional<bool> structuredOutput = std::nullopt);
+                                     std::optional<bool> structuredOutput = std::nullopt, std::optional<bool> reasoning = std::nullopt);
 
 // One row of the documented per-family table (fallback when the Models API omits a field). Keyed by the display-name
 // family (e.g. "Claude Opus 4.5") the provider reports, never by a model id: product sources hold no model ids (MG-172).
@@ -68,7 +69,19 @@ inline constexpr const char* kCapabilityTableCitation =
 
 // Modest, editable defaults.
 inline constexpr int kClaudeDefaultRequestOutputTokens = 8192;
-inline constexpr int kLocalDefaultRequestOutputTokens = 4096;
+// Local output limit (owner follow-up 2026-12-02, after the measured MG-375 runs where a local reasoning model filled
+// max_tokens 8192 with reasoning on many answers): from the LOADED context, min(max(context/4, 8192), 32768); a model
+// that reports reasoning gets min(max(context/2, 16384), 32768). Always leaving max(1024, context/4) tokens for the
+// input (else context/2). Unknown context: 8192 (16384 for a reasoning model).
+inline constexpr int kLocalDefaultRequestOutputTokens = 8192;
+inline constexpr int kLocalReasoningRequestOutputTokens = 16384;
+inline constexpr int kLocalMaxRequestOutputTokens = 32768;
+inline constexpr int kLocalMinInputReserveTokens = 1024;
+// Local timeout follows the output: 60 s + output / 40 tokens per second, within 300..900 s (MG-375 measured about 70
+// output tokens per second on the owner's computer; 40 is the conservative rate; 900 s = the MG-178 maximum).
+inline constexpr int kLocalTimeoutTokensPerSecond = 40;
+inline constexpr int kLocalTimeoutBaseSeconds = 60;
+inline constexpr int kLocalMaxDerivedTimeoutSeconds = 900;
 inline constexpr int kClaudeDefaultTimeoutSeconds = 120;
 inline constexpr int kLocalDefaultTimeoutSeconds = 300;
 inline constexpr int kClaudeDefaultMaxRequestsPerSession = 50;

@@ -1,0 +1,8 @@
+FAIL local output and timeout
+FAIL local ceiling is the loaded context
+FAIL owner context 66048
+FAIL reasoning model at 66048
+FAIL reasoning model, unknown context
+FAIL 8192 context
+FAIL 2048 context
+FAIL large context capped

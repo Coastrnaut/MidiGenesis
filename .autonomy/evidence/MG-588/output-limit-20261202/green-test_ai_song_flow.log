@@ -1,0 +1,20 @@
+********* Start testing of TestAiSongFlow *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAiSongFlow::initTestCase()
+QWARN  : TestAiSongFlow::journey() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::journey() This plugin does not support propagateSizeHints()
+QINFO  : TestAiSongFlow::journey() ai song flow: brief saved, request recorded, plan stored before display, adopted (edited), generated through the roles, one approval; reopen sent nothing. Provider: scripted mock (not a real model); network requests: 0
+PASS   : TestAiSongFlow::journey()
+QWARN  : TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() This plugin does not support propagateSizeHints()
+QWARN  : TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() This plugin does not support propagateSizeHints()
+PASS   : TestAiSongFlow::fallbackIsAnnouncedBeforeOffline()
+PASS   : TestAiSongFlow::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1358ms
+********* Finished testing of TestAiSongFlow *********

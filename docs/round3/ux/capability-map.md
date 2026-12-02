@@ -1260,19 +1260,31 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `dockArrangementTemplates` | dock | Studio 2.0 shell, right (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-442 arrangement template panel |
 | `dockAgentOverlay` | dock | Studio 2.0 shell, bottom (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-444 AI work overlay panel (recorded work only) |
 | `dockTimelineCompare` | dock | Studio 2.0 shell, bottom (Review > History, professional level) | History | Professional | Review > History (Ctrl+5) at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-445 timeline comparison panel |
-| `aiSongFlow` | control | AI composer > Compose with AI (Studio 2.0) | Compose | Both | Create page > Compose with AI, or the start screen | 1 | MG-592 flow object (step state derived from saved work) |
-| `connectClaudeDialog` | control | Connect Claude dialog (MG-587) | Global | Both | Opened by the AI connection step | 2 | MG-587: paste a key, consent, newest Opus; nothing is sent before Connect |
-| `connectClaudeKey` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, first field | 2 | MG-587: key field; the key is never shown in texts or logs |
-| `connectClaudeConsent` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, then Tab | 2 | MG-587: explicit consent before the key check |
-| `connectClaudeStatus` | control | Connect Claude dialog | Global | Both | Connect Claude dialog | 2 | MG-587: the check state in words |
-| `connectClaudeUseOffered` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, after a key check | 2 | MG-587: "Use <model>" for the newest Opus the models list offers |
-| `connectClaudeConnect` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, Alt+C | 2 | MG-587: checks the key with the models list and stores it |
-| `connectClaudeClose` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, Esc | 2 | MG-587: Cancel or Close; a running check stops |
-| `connectClaudeAdvanced` | control | Connect Claude dialog | Global | Both | Connect Claude dialog, Alt+V | 2 | MG-588: shows the advanced provider parameters |
-| `providerParametersPanel` | control | Connect Claude dialog > Advanced parameters | Global | Both | Connect Claude dialog, Advanced parameters | 3 | MG-588: derived values with their source |
-| `paramsEdit_effort` | control | Advanced provider parameters | Global | Both | Advanced parameters, then Tab | 3 | MG-588: effort editor |
-| `paramsEdit_structured_output` | control | Advanced provider parameters | Global | Both | Advanced parameters, then Tab | 3 | MG-588: structured output editor |
-| `paramsEdit_tool_use` | control | Advanced provider parameters | Global | Both | Advanced parameters, then Tab | 3 | MG-588: tool use editor |
-| `paramsMessage` | control | Advanced provider parameters | Global | Both | Advanced parameters | 3 | MG-588: validation message (an invalid value changes nothing) |
-| `paramsReset` | control | Advanced provider parameters | Global | Both | Advanced parameters, then Tab | 3 | MG-588: reset to automatic |
-| `paramsApply` | control | Advanced provider parameters | Global | Both | Advanced parameters, then Tab | 3 | MG-588: validated apply |
+| `actionComposeWithAi` | action | File > Compose with AI (Studio 2.0 shell) | Compose | AI-first | File menu > Compose with AI (Alt+F, P); command palette | 1 | Round 4 integration of MG-592: opens the AI composer on its Compose with AI tab; the step comes from the saved work, nothing is sent |
+| `actionConnectAi` | action | File > Connect AI... (Studio 2.0 shell) | Global | Both | File menu > Connect AI... (Alt+F, E); command palette | 1 | Round 4 integration of MG-586: the start screen's connection flow (local model on this computer first, else Connect Claude); a failure is announced and the studio composes offline |
+| `studioAiConnection` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: the AI connection behind Compose with AI, the AI composer and the AI actions | 0 | Round 4 integration: the configured Claude or local model through the provider chain with consent, budget and audit; MG-587 key check for Retry and Test key |
+| `localModelOfferDialog` | control | Dialog over the start screen or the studio window | Global | Both | Compose with AI or File > Connect AI..., when a model is running on this computer | 1 | Round 4 integration of MG-589: offered only after you chose AI; loopback only |
+| `localModelOfferText` | control | Local model found dialog | Global | Both | Compose with AI, local model found | 1 | Model name, loaded context and output limit in words |
+| `localModelOfferUse` | control | Local model found dialog | Global | Both | Compose with AI, local model found; default button (Enter) | 1 | "Use local model <name>": stores the connection with the derived parameters; nothing is sent |
+| `localModelOfferClaude` | control | Local model found dialog | Global | Both | Compose with AI, local model found; Alt+C | 1 | Opens Connect Claude instead |
+| `localModelOfferCancel` | control | Local model found dialog | Global | Both | Compose with AI, local model found; Escape | 1 | Closes without connecting |
+| `connectClaudeDialog` | control | Connect Claude dialog (start screen, File > Connect AI...) | Global | Both | Compose with AI or File > Connect AI..., when no local model is used | 1 | MG-587: one key field, the consent statement and Connect; newest Opus chosen automatically |
+| `connectClaudeKey` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+K | 1 | MG-587: password field; the key is never shown again |
+| `connectClaudeConsent` | control | Connect Claude dialog | Global | Both | Connect Claude | 1 | MG-587: what connecting allows, in words |
+| `connectClaudeStatus` | control | Connect Claude dialog | Global | Both | Connect Claude; Tab reads the outcome | 1 | MG-587: checking, connected model or the typed error (redacted) |
+| `connectClaudeConnect` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+C (never the default button) | 1 | MG-587: checks the key with the model list, then stores it and records consent |
+| `connectClaudeClose` | control | Connect Claude dialog | Global | Both | Connect Claude; Escape (Stop while checking) | 1 | MG-587: cancels a running check first |
+| `connectClaudeUseOffered` | control | Connect Claude dialog | Global | Both | Connect Claude, after a key without Opus access | 2 | MG-587: second explicit confirm for the best available model |
+| `connectClaudeAdvanced` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+V after connecting | 2 | MG-588: shows every derived parameter with its source |
+| `providerParametersPanel` | control | Connect Claude dialog, Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: derived parameters, sources and overrides |
+| `paramsRow_*` | control-family | Advanced parameters (one value cell per parameter) | Global | Both | Connect Claude > Advanced parameters | 2 | Dynamic family (MG-588) |
+| `paramsSource_*` | control-family | Advanced parameters (one source cell per parameter) | Global | Both | Connect Claude > Advanced parameters | 2 | Dynamic family (MG-588): where each value came from |
+| `paramsEdit_*` | control-family | Advanced parameters (one editor per overridable parameter) | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | Dynamic family (MG-588) |
+| `paramsEdit_effort` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: effort override (empty = the model's own default) |
+| `paramsEdit_structured_output` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: structured output override |
+| `paramsEdit_tool_use` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: tool use override |
+| `paramsApply` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: validates and saves the overrides |
+| `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
+| `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
+| `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
+| `statusBarFit` | control | Status bar (both shells) | Global | Both | Not a visible control: switches status-bar controls to short texts when the bar is crowded | 0 | MG-536 follow-up: full texts stay in the tooltip and the accessible description or name |

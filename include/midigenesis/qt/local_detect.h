@@ -53,6 +53,7 @@ struct LocalModelFacts {
     int loadedContextTokens = 0;   // the LOADED context length; 0 = unknown
     int maxContextTokens = 0;      // the model's maximum; 0 = unknown
     std::optional<bool> toolUse;   // v1 capabilities.trained_for_tool_use
+    std::optional<bool> reasoning; // v1 capabilities.reasoning (a bool, or an options object = reasoning model)
     QString baseUrl;               // http://127.0.0.1:<port>/v1 (the compatible chat base)
     ListSource source = ListSource::OpenAiCompatible;
     QString note;                  // why it is not offered (embedding, not loaded, invalid id)
@@ -65,10 +66,15 @@ struct DerivedLocalParameters {
     int timeoutSeconds = 300;
     bool supportsTools = true;
     bool supportsStructuredOutput = true;
-    QString origin = QStringLiteral("interim");  // "interim" until the MG-588 deriver replaces it
+    QString origin = QStringLiteral("interim");  // "mg-588" from deriveLocalParameters; "interim" for the fallback rule
 };
-// MG-588 seam: the shared derivation. Empty -> interimDeriveLocalParameters.
+// MG-588 seam: the shared derivation. Empty -> deriveLocalParameters (the MG-588 rule; Round 4 integration).
 using LocalParameterDeriver = std::function<DerivedLocalParameters(const LocalModelFacts&)>;
+// Round 4 integration (MG-588 as MG-589's parameter seam): mg::ai::metadataFromLocalModel + mg::ai::deriveParameters
+// over the LOADED context and the reported tool flag; origin "mg-588". A context above kMaxLocalContextTokens counts
+// as unknown. Falls back to interimDeriveLocalParameters only when the derivation refuses (a context too small to leave
+// room for input). Invariant as above: the result passes validateLimits() and validateLocalModelSettings().
+DerivedLocalParameters deriveLocalParameters(const LocalModelFacts& m);
 // Interim rule (spec clarification 5): output = context/4 clamped to 1024..16384 and below the context; 2048 when the
 // context is unknown; timeout 300 s; tools = the server's flag when reported, else on; structured output on.
 DerivedLocalParameters interimDeriveLocalParameters(const LocalModelFacts& m);
