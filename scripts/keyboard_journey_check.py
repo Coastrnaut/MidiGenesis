@@ -205,7 +205,7 @@ def self_test():
         "pointer events": lambda t: re.sub(r"^(\| studio2 \|[^|]*\|[^|]*\|[^|]*\| )0( \|)", r"\g<1>3\2", t, count=1, flags=re.M),
         "register step": lambda t: t.replace(sec_head + "\n", sec_head + "\n", 1).replace("| KJ-F1 | classic | KJ-", "| KJ-F1 | classic | KJ-9", 1),
         "register owner": lambda t: re.sub(r"^(\| KJ-F1 \|(?:[^|]*\|){3}) MG-\d{3} ", r"\1 none ", t, count=1, flags=re.M),
-        "register status": lambda t: re.sub(r"^(\| KJ-F1 \|.*\| )open( \|)$", r"\1fixed\2", t, count=1, flags=re.M),
+        "register status": lambda t: re.sub(r"^(\| KJ-F1 \|.*\| )(?:open|closed)( \|)$", r"\1fixed\2", t, count=1, flags=re.M),
         "owner pending": lambda t: re.sub(r"^(\| NR3 \|.*\| owner-walkthrough \| )pending( \|)$", r"\1passed\2", t, count=1, flags=re.M),
         "owner record missing": lambda t: re.sub(r"^(\| HC1 \|.*\| owner-walkthrough \| )pending( \|)$",
                                                  r"\1performed (see records/HC1-2027-01-01.md)\2", t, count=1, flags=re.M),
