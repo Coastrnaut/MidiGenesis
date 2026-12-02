@@ -4,7 +4,8 @@
 // - catalogue item ids -> dock and tab (dock:, tab:, panel:), the four built panels hosted in docks of their own;
 // - the embedded ia-catalogue.json parses; every catalogued panel resolves to a dock the shell manages (layout table)
 //   or a dock tab of a managed dock; every managed dock is on a page or anchored only in the Panels tab;
-// - parseIaCatalogue refuses broken input (missing sections, duplicate id, unknown group, panel without help);
+// - parseIaCatalogue refuses broken input (not JSON, no items) and validateIaCatalogue duplicate ids, unknown groups and
+//   missing help;
 // - design-target steps: a page panel is 0 or 1 step away, a Panels-tab-only panel 2 steps.
 #include <cstdio>
 #include <set>
@@ -100,12 +101,12 @@ int main() {
     CHECK(!embeddedIaCatalogueText().empty());
     CHECK(cat.pages.size() == 4);
     for (std::size_t i = 0; i < 4; ++i) CHECK(cat.pages[i].id == ids[i] && cat.pages[i].key == "Ctrl+" + std::to_string(i + 1));
-    CHECK(cat.groups.size() == 8);
+    CHECK(cat.panelsGroups.size() == 8);
     CHECK(cat.items.size() >= 215);
-    const auto panels = cat.panels();
+    const auto panels = cat.panels("studio2");
     CHECK(panels.size() >= 67);
     std::size_t perGroup = 0;
-    for (const auto& g : cat.groups) perGroup += cat.panelsIn(g.id).size();
+    for (const auto& g : cat.panelsGroups) perGroup += cat.panelsIn(g.id).size();
     CHECK(perGroup == panels.size());
     std::size_t tabs = 0;
     for (const IaItem* it : panels) {
@@ -116,7 +117,10 @@ int main() {
             std::fprintf(stderr, "no anchor for %s\n", it->id.c_str());
             return 1;
         }
-        if (!findPanel(ref->dock)) {
+        // A dock the page layouts do not manage is allowed only for header and start-screen homes (e.g. the MG-595 AI
+        // activity dock opened from the status bar); it is still anchored in the Panels tab.
+        const bool headerHome = it->homeType == "contextual" && (it->homeTarget.rfind("header/", 0) == 0 || it->homeTarget.rfind("start/", 0) == 0);
+        if (!findPanel(ref->dock) && !headerHome) {
             std::fprintf(stderr, "panel %s lives in unmanaged dock %s\n", it->id.c_str(), ref->dock.c_str());
             return 1;
         }
@@ -134,16 +138,23 @@ int main() {
     CHECK(!parseIaCatalogue("{}").ok());
     std::string dup = kMinimal;
     dup.replace(dup.rfind("]}"), 2, R"(,{"id":"dock:dockTracks","kind":"dock","name":"T","purpose":"p","help":"h","home":{"type":"panels","target":"edit"},"panels_group":"edit"}]})");
-    auto d = parseIaCatalogue(dup);
+    auto vd = parseIaCatalogue(dup);
+    CHECK(vd.ok());
+    auto d = validateIaCatalogue(vd.value());
     CHECK(!d.ok() && d.error().code == "shell.ia.duplicate");
     std::string badGroup = kMinimal;
     badGroup.replace(badGroup.find(R"("panels_group":"edit")"), 21, R"("panels_group":"zzz")");
-    auto g = parseIaCatalogue(badGroup);
+    auto vg = parseIaCatalogue(badGroup);
+    CHECK(vg.ok());
+    auto g = validateIaCatalogue(vg.value());
     CHECK(!g.ok() && g.error().code == "shell.ia.group");
     std::string noHelp = kMinimal;
     noHelp.replace(noHelp.find(R"("help":"Tracks help.")"), 21, R"("help":"")");
-    auto h = parseIaCatalogue(noHelp);
+    auto vh = parseIaCatalogue(noHelp);
+    CHECK(vh.ok());
+    auto h = validateIaCatalogue(vh.value());
     CHECK(!h.ok() && h.error().code == "shell.ia.help");
+    CHECK(validateIaCatalogue(parseIaCatalogue(kMinimal).value()).ok());
     std::printf("shell_pages_check: OK (%zu catalogue items, %zu panels, %zu dock tabs)\n", cat.items.size(), panels.size(), tabs);
     return 0;
 }

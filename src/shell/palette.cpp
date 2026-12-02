@@ -3,6 +3,9 @@
 
 #include <algorithm>
 #include <cctype>
+#include <set>
+
+#include "midigenesis/shell/ia_catalogue.h"
 
 namespace mg::shell {
 
@@ -13,6 +16,7 @@ std::string_view matchFieldId(MatchField f) {
         case MatchField::Alias: return "alias";
         case MatchField::Menu: return "menu";
         case MatchField::Letters: return "letters";
+        case MatchField::Description: return "description";
     }
     return "all";
 }
@@ -93,7 +97,8 @@ PaletteMatch scoreEntry(const PaletteEntry& e, std::string_view rawQuery) {
         if (al.rfind(q, 0) == 0 || wordPrefix(al, q)) aliasPrefix = true;
     }
     if (aliasPrefix) return {0, kScoreAliasPrefix, MatchField::Alias};
-    if (wordPrefix(lower(e.menuPath), q)) return {0, kScoreMenuWord, MatchField::Menu};
+    if (wordPrefix(lower(e.menuPath), q) || (!e.category.empty() && wordPrefix(lower(e.category), q))) return {0, kScoreMenuWord, MatchField::Menu};
+    if (!e.description.empty() && wordPrefix(lower(e.description), q)) return {0, kScoreDescription, MatchField::Description};
     const std::size_t span = letterSpan(label, q);
     if (span != std::string::npos) {
         const std::size_t extra = std::min<std::size_t>(99, span - q.size());
@@ -176,6 +181,108 @@ std::vector<std::string> aliasesFor(std::string_view id) {
     const auto& k = paletteAliases();
     auto it = k.find(id);
     return it == k.end() ? std::vector<std::string>{} : it->second;
+}
+
+std::string_view paletteKindId(PaletteKind k) {
+    switch (k) {
+        case PaletteKind::Command: return "command";
+        case PaletteKind::Panel: return "panel";
+        case PaletteKind::Setting: return "setting";
+    }
+    return "command";
+}
+
+bool isTransientDialog(const IaItem& item) {
+    if (item.kind != "dialog") return false;
+    const std::string_view id(item.id);
+    return id.rfind("dialog:QFileDialog", 0) == 0 || id.rfind("dialog:QMessageBox", 0) == 0 || id.rfind("dialog:QInputDialog", 0) == 0;
+}
+
+CataloguePalette buildCataloguePalette(const IaCatalogue& catalogue, std::string_view shell, const std::vector<LiveCommand>& live,
+                                       const PanelReason& panelReason) {
+    CataloguePalette out;
+    // Panel entries first (commands covered by a panel are absorbed into its entry).
+    std::vector<PaletteEntry> panels;
+    std::map<std::string, std::size_t, std::less<>> panelIndex;
+    for (const IaItem* p : catalogue.panels(shell)) {
+        PaletteEntry e;
+        e.kind = p->inSettings() ? PaletteKind::Setting : PaletteKind::Panel;
+        e.id = p->id;
+        e.label = p->name;
+        e.category = std::string(p->inSettings() ? kCategorySettings : kCategoryPanel);
+        e.section = p->inSettings() ? p->homeTarget : std::string();
+        e.menuPath = e.category + " > " + e.label;
+        e.description = p->help;
+        e.catalogueId = p->id;
+        const std::string why = panelReason ? panelReason(*p) : std::string();
+        e.available = why.empty();
+        e.reason = why;
+        panelIndex.emplace(p->id, panels.size());
+        panels.push_back(std::move(e));
+    }
+    std::vector<PaletteEntry> commands;
+    for (const LiveCommand& l : live) {
+        const std::string full = "action:" + l.id;
+        const IaItem* o = catalogue.owner(full, shell);
+        if (o && o->isPanel()) {
+            auto it = panelIndex.find(o->id);
+            if (it != panelIndex.end()) {
+                PaletteEntry& pe = panels[it->second];
+                pe.commandIds.push_back(l.id);
+                pe.aliases.push_back(l.label);
+                for (auto& a : aliasesFor(l.id)) pe.aliases.push_back(std::move(a));
+                if (pe.keyPath.empty()) pe.keyPath = l.keyPath;
+                continue;
+            }
+        }
+        PaletteEntry e;
+        e.id = l.id;
+        e.label = l.label;
+        e.menuPath = l.menuPath;
+        e.keyPath = l.keyPath;
+        e.aliases = aliasesFor(l.id);
+        e.available = l.available;
+        e.reason = l.reason;
+        e.commandIds = {l.id};
+        e.category = l.topMenu;
+        if (!o) o = catalogue.find(full);  // a retired or other-shell item still describes its command
+        if (o) {
+            e.description = o->help;
+            e.catalogueId = o->id;
+            if (o->inSettings() && !o->retired()) {
+                e.kind = PaletteKind::Setting;
+                e.category = std::string(kCategorySettings);
+                e.section = o->homeTarget;
+            }
+        } else {
+            out.uncatalogued.push_back(l.id);
+        }
+        commands.push_back(std::move(e));
+    }
+    std::vector<PaletteEntry> settings;
+    for (const IaItem& i : catalogue.items) {
+        if (!i.inShell(shell) || i.retired() || !i.inSettings() || i.kind != "dialog" || isTransientDialog(i)) continue;
+        PaletteEntry e;
+        e.kind = PaletteKind::Setting;
+        e.id = i.id;
+        e.label = i.name;
+        e.category = std::string(kCategorySettings);
+        e.section = i.homeTarget;
+        e.menuPath = e.category + " > " + e.label;
+        e.description = i.help;
+        e.catalogueId = i.id;
+        settings.push_back(std::move(e));
+    }
+    for (auto* part : {&commands, &panels, &settings})
+        for (auto& e : *part) out.entries.push_back(std::move(e));
+    std::set<std::string, std::less<>> reached;
+    for (std::size_t i = 0; i < out.entries.size(); ++i) {
+        out.entries[i].order = i;
+        for (const auto& c : out.entries[i].commandIds) reached.insert(c);
+    }
+    for (const auto& c : catalogue.inventoryCommands(shell))
+        if (!reached.count(c)) out.missing.push_back(c);
+    return out;
 }
 
 }  // namespace mg::shell

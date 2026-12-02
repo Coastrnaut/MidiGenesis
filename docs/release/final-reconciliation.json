@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "69620ddd053c5c9b22acff3a3462d554b5a61bd2",
+  "revision": "08d92cff7125a312170fdd079cb8a6e0d04b81c3",
   "result": "incomplete",
   "plan_count": 610,
   "ledger_count": 610,
@@ -9,12 +9,12 @@
     "round1": 136,
     "round2": 165,
     "round3": 280,
-    "round4": 1
+    "round4": 14
   },
   "states": {
     "blocked": 2,
-    "pass": 579,
-    "pending": 29
+    "pass": 593,
+    "pending": 15
   },
   "not_passed": [
     {
@@ -28,90 +28,6 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
-    },
-    {
-      "id": "MG-582",
-      "name": "Round 4 tooling bootstrap",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-583",
-      "name": "AI-first onboarding research",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-584",
-      "name": "Information architecture",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-585",
-      "name": "Online-offer default policy",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-586",
-      "name": "Start screen",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-587",
-      "name": "One-step Claude connect",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-588",
-      "name": "Automatic provider parameters",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-589",
-      "name": "Local model auto-detect",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-590",
-      "name": "Connection status and fallback",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-591",
-      "name": "Key and account management",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-592",
-      "name": "AI song creation flow",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-593",
-      "name": "LLM planning in song sessions",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-594",
-      "name": "Contextual AI actions",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-595",
-      "name": "AI activity view",
-      "state": "pending",
-      "spec_dir": false
     },
     {
       "id": "MG-596",
@@ -205,9 +121,9 @@
     }
   ],
   "evidence": {
-    "passed": 579,
-    "checks_verified": 4116,
-    "logs_verified": 355,
+    "passed": 593,
+    "checks_verified": 4214,
+    "logs_verified": 362,
     "real_passes": 12,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -623,28 +539,14 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29)"
   },
   "history": {
-    "revision": "69620ddd053c5c9b22acff3a3462d554b5a61bd2",
-    "commits": 844,
+    "revision": "08d92cff7125a312170fdd079cb8a6e0d04b81c3",
+    "commits": 889,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-582 (Round 4 tooling bootstrap); ledger state is pending.",
-    "Lead: land, gate and record MG-583 (AI-first onboarding research); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-584 (Information architecture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-585 (Online-offer default policy); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-586 (Start screen); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-587 (One-step Claude connect); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-588 (Automatic provider parameters); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-589 (Local model auto-detect); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-590 (Connection status and fallback); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-591 (Key and account management); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-592 (AI song creation flow); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-593 (LLM planning in song sessions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-594 (Contextual AI actions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-595 (AI activity view); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-596 (Main window layout redesign); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-597 (Panels tab); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-598 (Command palette); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -734,10 +636,11 @@
       "ids": "MG-582..MG-610",
       "plan": "autocreator.md",
       "states": {
-        "pending": 29
+        "pass": 14,
+        "pending": 15
       },
-      "passed": 0,
-      "source_revisions": 0
+      "passed": 14,
+      "source_revisions": 1
     }
   ],
   "evidence_index": {

@@ -25,6 +25,7 @@
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
+#include "panel_help.h"
 #include "panels_tab.h"
 #include "studio_pages.h"
 #include "studio_shell.h"
@@ -93,6 +94,7 @@ private slots:
     void studioDocksComeBack();
     void resetLayoutReturnsPanels();
     void anchorSeam();
+    void paletteRouteOpensPageOrAnchor();
     void classicHasNoTopTabs();
 };
 
@@ -147,7 +149,7 @@ void TestPanelsTab::everyCataloguedPanelAnchored() {
     PanelsTab* p = w.studioShell()->panelsTab();
     QVERIFY(p);
     const auto& cat = shell::iaCatalogue();
-    const auto panels = cat.panels();
+    const auto panels = cat.panels("studio2");
     QVERIFY(panels.size() >= 67);
     QStringList missing;
     for (const shell::IaItem* it : panels) {
@@ -161,10 +163,10 @@ void TestPanelsTab::everyCataloguedPanelAnchored() {
     QVERIFY2(missing.isEmpty(), qPrintable(missing.join(", ")));
     // the tree shows the eight groups in catalogue order, each panel under its group
     QTreeWidget* tree = p->tree();
-    QCOMPARE(tree->topLevelItemCount(), int(cat.groups.size()));
+    QCOMPARE(tree->topLevelItemCount(), int(cat.panelsGroups.size()));
     int leaves = 0;
     for (int g = 0; g < tree->topLevelItemCount(); ++g) {
-        QCOMPARE(tree->topLevelItem(g)->text(0), q(cat.groups[std::size_t(g)].name));
+        QCOMPARE(tree->topLevelItem(g)->text(0), q(cat.panelsGroups[std::size_t(g)].name));
         leaves += tree->topLevelItem(g)->childCount();
         for (int i = 0; i < tree->topLevelItem(g)->childCount(); ++i)
             QVERIFY(!tree->topLevelItem(g)->child(i)->toolTip(0).isEmpty());  // the one-line purpose
@@ -196,7 +198,12 @@ void TestPanelsTab::openMovesContentAndKeepsState() {
     const shell::IaItem* it = shell::iaCatalogue().find("dock:dockMgl");
     QCOMPARE(p->titleLabel()->text(), q(it->name));
     QVERIFY(p->purposeLabel()->text().contains(q(it->purpose)));
-    QVERIFY(p->helpLabel()->text().contains(q(it->help)));
+    // MG-599 reuse: the dock's own help header moved here with the content; exactly one help line for the panel
+    QVERIFY(p->helpHeader());
+    QCOMPARE(p->helpHeader()->helpText(), q(it->help));
+    QVERIFY(p->host()->isAncestorOf(p->helpHeader()));
+    QCOMPARE(p->findChildren<PanelHelpHeader*>().size(), qsizetype(1));
+    QVERIFY(p->introLabel()->isHidden());
     // it stays across tab switches
     QVERIFY(s->showTopTab(TopTab::Studio));
     QVERIFY(s->showTopTab(TopTab::Panels));
@@ -261,7 +268,10 @@ void TestPanelsTab::tabAnchorSelectsItsTab() {
     QVERIFY(p->open("tab:dockComposer/brief"));  // same dock: stays here, other tab
     QCOMPARE(tabs->currentWidget()->property("mgTab").toString(), QString("brief"));
     QVERIFY(p->host()->isAncestorOf(tabs));
-    QVERIFY(p->helpLabel()->text().contains(q(shell::iaCatalogue().find("tab:dockComposer/brief")->help)));
+    settle();  // the dock help follows the tab in front (queued)
+    QVERIFY(p->helpHeader());
+    QCOMPARE(p->helpHeader()->tabId(), QString("tab:dockComposer/brief"));
+    QCOMPARE(p->helpHeader()->tabHelpText(), q(shell::iaCatalogue().find("tab:dockComposer/brief")->help));
     QVERIFY(p->open("tab:dockCompare/diff"));
     QVERIFY(w.findChild<QDockWidget*>("dockComposer")->isAncestorOf(tabs));  // the composer went back
 }
@@ -347,6 +357,24 @@ void TestPanelsTab::anchorSeam() {
     QVERIFY(p->holds("dockTestSeam"));
     QVERIFY(p->returnToPage("dockTestSeam"));
     QVERIFY(!p->returnToPage("dockTestSeam"));
+}
+
+void TestPanelsTab::paletteRouteOpensPageOrAnchor() {
+    // MG-598 seam: "Open panel: ..." goes to the panel's Studio page, or to its Panels-tab anchor when no page shows it.
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    QVERIFY(s->openCataloguePanel("dock:dockMgl"));  // anchored only in the Panels tab
+    settle();
+    QCOMPARE(s->topTab(), TopTab::Panels);
+    QCOMPARE(s->panelsTab()->currentPanel(), QString("dock:dockMgl"));
+    QVERIFY(s->openCataloguePanel("dock:dockTracks"));  // shown by the Edit page
+    settle();
+    QCOMPARE(s->topTab(), TopTab::Studio);
+    QCOMPARE(s->workspace(), Workspace::Edit);
+    QVERIFY(!w.findChild<QDockWidget*>("dockTracks")->isHidden());
+    QVERIFY(s->panelsTab()->currentPanel() == QString("dock:dockMgl"));  // still held: opened from another page's panel
+    QVERIFY(!s->openCataloguePanel("dock:nope"));
 }
 
 void TestPanelsTab::classicHasNoTopTabs() {

@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "command_palette.h"
+#include "panel_help.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
@@ -176,6 +177,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         applyFollowPlayhead(prefs.followPlayhead());
     }
     if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
+    installPanelHelp(*this);  // MG-599: every panel's catalogue help line and guided empty state (all docks exist now)
 }
 
 MainWindow::~MainWindow() {
@@ -323,7 +325,7 @@ void MainWindow::build() {
         d->setObjectName(name);
         // MG-534: each panel sits in a frameless scroll area, so a tall panel (large font or display scale) scrolls
         // inside its dock instead of forcing the window taller than the screen; it never shrinks below its minimum size.
-        auto* scroll = new QScrollArea(d);
+        auto* scroll = new PanelScrollArea(d);  // MG-599: a QScrollArea with a strip for the panel's help line
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setFocusPolicy(Qt::NoFocus);
@@ -808,10 +810,7 @@ void MainWindow::buildMenus() {
         StorageDialog dlg(doc_, this);
         dlg.exec();
     });
-    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] {
-        if (!palette_) palette_ = new CommandPalette(this);
-        palette_->open();
-    });
+    act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { commandPalette()->open(); });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
         dlg.exec();
@@ -950,6 +949,11 @@ void MainWindow::buildMenus() {
 
 bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback
     return (nav_ && nav_->focusNextPrev(next)) || QMainWindow::focusNextPrevChild(next);
+}
+
+CommandPalette* MainWindow::commandPalette() {  // MG-598 (MG-401 palette, created on first use)
+    if (!palette_) palette_ = new CommandPalette(this);
+    return palette_;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527

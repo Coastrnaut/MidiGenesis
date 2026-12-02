@@ -11,6 +11,7 @@
 #include <QDockWidget>
 #include <QLabel>
 #include <QListWidget>
+#include <QPlainTextEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -164,8 +165,12 @@ void TestStudioPages::createIsAiFirst() {
     QVERIFY(card && button && words);
     QVERIFY(create->isAncestorOf(s->composePage()));  // the offline path beside the AI card
     QVERIFY(card->isVisible() && s->composePage()->isVisible());
-    // AI first: the card comes before the offline form in reading order (left of it)
-    QVERIFY(card->mapTo(create, QPoint(0, 0)).x() < s->composePage()->mapTo(create, QPoint(0, 0)).x());
+    // AI first: the card comes before the offline form in reading order (above it) and in Tab order
+    QVERIFY(card->mapTo(create, QPoint(0, 0)).y() < s->composePage()->mapTo(create, QPoint(0, 0)).y());
+    QWidget* next = button->nextInFocusChain();
+    QVERIFY(next == s->composePage() || s->composePage()->isAncestorOf(next));
+    // the card never widens the page (docks beside it keep their room)
+    QCOMPARE(card->sizePolicy().horizontalPolicy(), QSizePolicy::Ignored);
     QVERIFY(!button->accessibleName().isEmpty());
     QVERIFY(!words->text().isEmpty());  // the connection state in words
     QVERIFY(button->text().contains("Compose with AI"));

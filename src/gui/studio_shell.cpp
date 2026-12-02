@@ -3,12 +3,15 @@
 #include "consentdialog.h"
 #include "ai_connection_flow.h"
 #include "online_offer_store.h"
+#include "panel_help.h"
 #include "start_screen.h"
 #include "midigenesis/shell/start_screen.h"
 #include <QPlainTextEdit>
 #include "role_views_host.h"
 #include "studio_pages.h"
 #include "panels_tab.h"
+#include "command_palette.h"
+#include "palette_routes.h"
 #include <QTreeWidget>
 #include "region_lock_panel.h"
 #include "arrangement_template_panel.h"
@@ -127,7 +130,7 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
     d->setObjectName(QString::fromLatin1(name));
     // MG-402 (as MG-534 for the classic docks): the panel sits in a frameless scroll area, so a wide or tall panel
     // scrolls inside its dock instead of forcing the window past 1280x720; it never shrinks below its minimum size.
-    auto* scroll = new QScrollArea(d);
+    auto* scroll = new PanelScrollArea(d);  // MG-599: a QScrollArea with a strip for the panel's help line
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setFocusPolicy(Qt::NoFocus);
@@ -449,43 +452,44 @@ QWidget* StudioShell::buildArrangePage() {
 
 QWidget* StudioShell::buildCreatePage() {
     // MG-596: Create puts the AI song flow first (the MG-592 Compose with AI flow, the same entry the MG-586 start screen
-    // uses) with the offline form beside it. Showing the card contacts nothing; the flow asks before any request.
+    // uses): a compact card on top, the offline form under it. The card adds no width to the page (docks beside the
+    // page keep their room at 1280x720). Showing the card contacts nothing; the flow asks before any request.
     auto* page = new QWidget(pages_);
     page->setObjectName(QStringLiteral("createPage"));
-    auto* row = new QHBoxLayout(page);
-    row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(0);
+    auto* column = new QVBoxLayout(page);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
     auto* card = new QFrame(page);
     card->setObjectName(QStringLiteral("createAiCard"));
     card->setAccessibleName(tr("Compose with AI"));
+    card->setAccessibleDescription(tr("Describe the song, review the plan the AI proposes, then approve what it writes. Nothing "
+                                      "is sent until you connect and agree. The form below composes offline."));
     card->setFrameShape(QFrame::StyledPanel);
-    card->setMaximumWidth(340);
-    auto* col = new QVBoxLayout(card);
-    auto* title = new QLabel(tr("<b>Compose with AI</b> (recommended)"), card);
+    card->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Maximum);  // never widens the page
+    auto* row = new QHBoxLayout(card);
+    auto* texts = new QVBoxLayout;
+    auto* title = new QLabel(tr("<b>Compose with AI</b> (recommended): describe the song, review the AI's plan, approve what it "
+                                "writes. Or use the offline form below."), card);
     title->setObjectName(QStringLiteral("createAiTitle"));
-    col->addWidget(title);
-    auto* what = new QLabel(tr("Describe the song, review the plan the AI proposes, then approve what it writes. Nothing is "
-                               "sent until you connect and agree."), card);
-    what->setWordWrap(true);
-    col->addWidget(what);
+    title->setWordWrap(true);
+    title->setMinimumWidth(1);
+    texts->addWidget(title);
     createAiWords_ = new QLabel(card);
     createAiWords_->setObjectName(QStringLiteral("createAiConnection"));
     createAiWords_->setWordWrap(true);
+    createAiWords_->setMinimumWidth(1);
     createAiWords_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
-    col->addWidget(createAiWords_);
+    texts->addWidget(createAiWords_);
+    row->addLayout(texts, 1);
     auto* go = new QPushButton(tr("Compose with AI"), card);
     go->setObjectName(QStringLiteral("createComposeWithAi"));
     go->setAccessibleName(tr("Compose with AI (recommended)"));
     go->setToolTip(tr("Opens the AI composer on its first step; nothing is sent until you agree"));
     connect(go, &QPushButton::clicked, this, [this] { (void)composeWithAi(); });
-    col->addWidget(go);
-    auto* offline = new QLabel(tr("Or compose offline with the form beside this card: it never contacts a provider."), card);
-    offline->setWordWrap(true);
-    col->addWidget(offline);
-    col->addStretch(1);
-    row->addWidget(card);
+    row->addWidget(go, 0, Qt::AlignVCenter);
+    column->addWidget(card);
     composePage_->setParent(page);
-    row->addWidget(composePage_, 1);
+    column->addWidget(composePage_, 1);
     QWidget::setTabOrder(go, composePage_->promptEdit());
     exposeLabelTextTree(card);
     refreshCreateCard();
@@ -571,6 +575,19 @@ void StudioShell::panelRequestedFromPage(const QString& dockName) {
     if (const auto r = shell::redirectFor(dockName.toStdString())) name = QString::fromUtf8(r->mergedDock.data(), int(r->mergedDock.size()));
     if (topTab_ != shell::TopTab::Studio) applyTopTab(shell::TopTab::Studio);
     if (panelsTab_) (void)panelsTab_->returnToPage(name);
+}
+
+bool StudioShell::openCataloguePanel(const QString& catalogueId) {
+    const shell::IaItem* item = shell::iaCatalogue().find(catalogueId.toStdString());
+    const auto ref = shell::panelRefForItem(catalogueId.toStdString());
+    if (!item || !ref || !w_->findChild<QDockWidget*>(QString::fromStdString(ref->dock))) return item ? openPanelDefault(*w_, *item) : false;
+    if (shell::panelsTabOnlyDock(ref->dock)) {
+        if (!showTopTab(shell::TopTab::Panels, CommandSource::Search)) return false;
+        return panelsTab_ && panelsTab_->open(catalogueId);
+    }
+    showPanelOnPage(QString::fromStdString(ref->dock));  // its page, the Studio tab in front, the dock shown
+    (void)openPanelDefault(*w_, *item);                  // and the tab of a tab anchor in front
+    return true;
 }
 
 void StudioShell::showPanelOnPage(const QString& dockName) {
@@ -1148,6 +1165,8 @@ void StudioShell::installMenus() {
     topTab->setShortcutContext(Qt::WindowShortcut);
     topTab->setStatusTip(tr("Switch between the Studio pages and the Panels tab; the song, selection and transport stay as they are"));
     connect(topTab, &QAction::triggered, this, [this] { toggleTopTab(triggerSource()); });
+    // MG-598 seam: "Open panel: ..." in the command palette goes to the panel's page or its Panels-tab anchor.
+    w_->commandPalette()->setPanelRoute([this](const QString& id) { return openCataloguePanel(id); });
     // MG-395: level and layout commands.
     view->addSeparator();
     QAction* levelAction = shellAction(view, "actionToggleLevel", tr("Profession&al level"));

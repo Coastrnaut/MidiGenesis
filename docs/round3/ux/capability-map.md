@@ -1242,13 +1242,21 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `panelsTree` | control | Panels tab, left | Global | Both | Panels tab (focus starts here) | 1 | MG-597 eight groups from the IA catalogue, purpose as description |
 | `panelsTitle` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 catalogue name |
 | `panelsPurpose` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 "What it is for" from the catalogue |
-| `panelsHelp` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 "When you need it" from the catalogue |
+| `panelsIntro` | control | Panels tab, top | Global | Both | Panels tab with no panel open | 1 | MG-597 how the tab works; hidden while a panel is open |
+| `panelsHelpHeader` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel whose content has no help header | 2 | MG-597 MG-599 PanelHelpHeader for the anchor (docks bring their own) |
 | `panelsShowOnPage` | control | Panels tab, under the help line | Global | Both | Panels tab, then Tab | 2 | MG-597 puts the panel back on its page and goes there |
 | `panelsStack` | control | Panels tab, main area | Global | Both | Panels tab | 1 | MG-597 empty text or the open panel |
 | `panelsEmpty` | control | Panels tab, main area | Global | Both | Panels tab with no panel open | 1 | MG-597 says how moving works; sends nothing |
 | `panelsHost` | control | Panels tab, main area | Global | Both | Panels tab, pick a panel | 2 | MG-597 the moved panel (same widget, same state) |
 | `panelsPlaceholder` | control | A dock whose panel is in the Panels tab | Global | Both | Shown in the dock while its panel is in the Panels tab | 1 | MG-597 says where the panel is |
 | `panelsShowHere` | control | A dock whose panel is in the Panels tab | Global | Both | In the dock's placeholder | 1 | MG-597 brings the panel back into its dock |
+| `panelHelpHeader` | control | Top of every catalogued panel (both shells) | Global | Both | Shown on the panel | 0 | MG-599 catalogue help line of the panel |
+| `panelHelpText` | control | Panel help header | Global | Both | Shown on the panel | 0 | MG-599 "<panel name>: <help>" from the catalogue |
+| `panelHelpButton` | control | Panel help header | Global | Both | Tab to the help button | 1 | MG-599 opens the longer help of the panel or its tab |
+| `panelHelpTabText` | control | Panel help header | Global | Both | Shown for tabbed panels | 0 | MG-599 help of the tab in front |
+| `panelHelpEmpty` | control | Panel help header | Global | Both | Shown when the panel has nothing to show | 0 | MG-599 guided empty state |
+| `panelHelpEmptyReason` | control | Panel help header, empty state | Global | Both | Shown when the panel is empty | 0 | MG-599 why the panel is empty |
+| `panelHelpPrimary` | control | Panel help header, empty state | Global | Both | Tab to it when shown | 1 | MG-599 at most one primary action (an existing command) |
 | `createPage` | control | Studio 2.0 shell, Create page (Compose workspace) | Compose | Both | Create tab or Ctrl+1 | 0 | MG-596: Compose with AI card first, the offline compose page beside it |
 | `createAiCard` | control | Create page, left of the offline form | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the AI song flow comes first; showing it contacts nothing |
 | `createAiTitle` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: "Compose with AI (recommended)" |

@@ -8,12 +8,21 @@
 // ones. Nothing is stored: no history, no usage ranking.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace mg::shell {
+
+struct IaCatalogue;
+struct IaItem;
+
+// MG-598: what an entry opens. Commands run a window command; panels open a catalogued panel through the panel route;
+// settings open a settings place through the settings route.
+enum class PaletteKind : std::uint8_t { Command, Panel, Setting };
+std::string_view paletteKindId(PaletteKind k);  // command | panel | setting
 
 struct PaletteEntry {
     std::string id;        // command id (action object name), e.g. "actionUndo"
@@ -24,10 +33,51 @@ struct PaletteEntry {
     bool available = true;
     std::string reason;    // why not available (empty when available)
     std::size_t order = 0; // menu order
+    // MG-598 (catalogue palette; MG-401 entries keep the defaults: a command with no description).
+    PaletteKind kind = PaletteKind::Command;
+    std::string category;     // top menu name ("Edit"), "Open panel" or "Settings"
+    std::string description;  // catalogue help text of the owner item (verbatim); empty when uncatalogued
+    std::string catalogueId;  // owner item id ("action:actionUndo", "tab:dockComposer/approvals"); empty when uncatalogued
+    std::string section;      // settings section id (Setting entries)
+    std::vector<std::string> commandIds;  // inventory command ids this entry reaches
 };
 
-enum class MatchField : std::uint8_t { All, Label, Alias, Menu, Letters };
-std::string_view matchFieldId(MatchField f);  // all | label | alias | menu | letters
+// A window command as the studio sees it at open time (from its QAction and the keyboard action map).
+struct LiveCommand {
+    std::string id;        // action object name
+    std::string label;     // menu text without access keys
+    std::string menuPath;  // "Edit > Undo"
+    std::string topMenu;   // "Edit"
+    std::string keyPath;   // keyboard path from the key map (may be empty)
+    bool available = true;
+    std::string reason;    // why not available
+};
+
+// The catalogue palette of one shell.
+struct CataloguePalette {
+    std::vector<PaletteEntry> entries;
+    std::vector<std::string> missing;       // inventory commands of the shell no entry reaches
+    std::vector<std::string> uncatalogued;  // live commands without a catalogue owner (listed without description)
+};
+
+inline constexpr std::string_view kCategoryPanel = "Open panel";
+inline constexpr std::string_view kCategorySettings = "Settings";
+inline constexpr int kScoreDescription = 300;
+
+// Returns why a panel cannot be opened now ("" = it can).
+using PanelReason = std::function<std::string(const IaItem&)>;
+
+// Transient dialogs (QFileDialog, QMessageBox, QInputDialog items): never palette entries.
+bool isTransientDialog(const IaItem& item);
+
+// Builds the palette entries of `shell` from the catalogue and the live commands (contract "Building"):
+// commands absorbed by their panel owner, settings-homed commands as Settings entries, one entry per panel and per
+// non-transient settings dialog; `missing` lists unreachable inventory commands.
+CataloguePalette buildCataloguePalette(const IaCatalogue& catalogue, std::string_view shell, const std::vector<LiveCommand>& live,
+                                       const PanelReason& panelReason);
+
+enum class MatchField : std::uint8_t { All, Label, Alias, Menu, Letters, Description };
+std::string_view matchFieldId(MatchField f);  // all | label | alias | menu | letters | description
 
 struct PaletteMatch {
     std::size_t index = 0;  // into the entries
