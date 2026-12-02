@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+#include "ai_connection.h"
+#include "consentdialog.h"
 #include "ai_connection_flow.h"
 #include "online_offer_store.h"
 #include "start_screen.h"
@@ -161,6 +163,16 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     buildShellDocks();  // MG-395
     consolidateDocks();  // MG-399
     installAiConnectionStatus(w_, w_->opt_.settingsFile);  // MG-590: persistent AI connection status with Retry
+    // Round 4 integration: the real AI connection behind Compose with AI (MG-586 flow: online offer first, loopback model
+    // offer, Connect Claude), the provider route of the AI song flow and the AI actions, and the MG-587 key check.
+    if (StudioAiConnection* ai = installStudioAiConnection(w_, offer_.get(), w_->opt_.settingsFile, w_->opt_.credentialStore,
+                                                            [w = w_](const qt::ConsentRequest& r) {
+                                                                if (w->consentPrompter_) return w->consentPrompter_(r);
+                                                                ConsentDialog dlg(r, w);
+                                                                dlg.exec();
+                                                                return dlg.chosenScope();
+                                                            }))
+        setConnectionFlow(makeStudioConnectionFlow(ai));
     // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
     fitTimer_ = new QTimer(this);
     fitTimer_->setSingleShot(true);
@@ -192,6 +204,10 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
 }
 
 StudioShell::~StudioShell() {
+    // Round 4 integration: the AI connection's cached chain holds a consent gate registered on the window's consent
+    // store; drop it (and the connection flow's dialogs) while that store still exists.
+    flow_.reset();
+    delete findStudioAiConnection(w_);
     // MG-405: auxiliary windows are views of this song; they close with the main window (placement saved).
     const auto wins = auxWins_;
     auxWins_.clear();
@@ -571,21 +587,15 @@ void StudioShell::consolidateDocks() {
             auto b = composer::parseBrief(text.toStdString());
             if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the new song's brief"));
         };
-        // MG-592 wiring: the flow reads the Brief tab, plans through the composer session's provider (consent as in
-        // MG-221; MG-587..MG-590 replace this source), adopts through the composer services' session service and reviews
+        // MG-592 wiring: the flow reads the Brief tab, plans through the studio's AI connection (Round 4 integration of
+        // MG-587..MG-590), adopts through the composer services' session service and reviews
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
-        flow->setProviderSource([composerService]() -> AiSongFlow::Connection {
-            AiSongFlow::Connection c;
-            if (!composerService) {
-                c.unavailable = tr("no AI connection is set up");
-                return c;
-            }
-            auto g = composerService->grantProvider();
-            c.provider = g.provider;
-            c.unavailable = g.notice.startsWith(QStringLiteral("Offline: ")) ? g.notice.mid(9) : g.notice;
-            if (c.unavailable.endsWith(QLatin1Char('.'))) c.unavailable.chop(1);
-            return c;
+        flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
+            // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482
+            // chain with consent, budget and audit, gated by the MG-585 online offer), not the composer session default.
+            if (StudioAiConnection* c = findStudioAiConnection(w)) return c->songConnection();
+            return AiSongFlow::Connection{nullptr, QObject::tr("no AI connection is set up"), {}};
         });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
@@ -993,6 +1003,17 @@ void StudioShell::installMenus() {
         file->removeAction(startScreenAction);
         file->insertAction(newSong, startScreenAction);
         connect(startScreenAction, &QAction::triggered, this, [this] { (void)openStartScreen(); });
+        // Round 4 integration: Compose with AI (MG-592) and Connect AI... (MG-586 flow) as commands for menus and palette.
+        QAction* composeAiAction = shellAction(file, "actionComposeWithAi", tr("Com&pose with AI"));
+        composeAiAction->setStatusTip(tr("Open the AI composer: brief, AI plan, review, generation through the roles, approval"));
+        file->removeAction(composeAiAction);
+        file->insertAction(newSong, composeAiAction);
+        connect(composeAiAction, &QAction::triggered, this, [this] { (void)composeWithAi(); });
+        QAction* connectAiAction = shellAction(file, "actionConnectAi", tr("Conn&ect AI..."));
+        connectAiAction->setStatusTip(tr("Connect Claude with your API key or use a model running on this computer; nothing is sent until you agree"));
+        file->removeAction(connectAiAction);
+        file->insertAction(newSong, connectAiAction);
+        connect(connectAiAction, &QAction::triggered, this, [this] { (void)connectAi(); });
     }
     // MG-481: View > Roles opens the Roles dock at one role view (literal names for the UX inventory).
     auto* roles = new QMenu(tr("&Roles"), view);
@@ -1072,6 +1093,39 @@ void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
     flow_ = flow ? std::move(flow) : makeUnavailableConnectionFlow();
 }
 
+StudioAiConnection* StudioShell::aiConnection() const { return findStudioAiConnection(w_); }
+
+bool StudioShell::connectAi() {
+    if (!flow_) return false;
+    QPointer<StudioShell> self(this);
+    flow_->start(w_, *offer_, [self](const ConnectionOutcome& o) {
+        if (!self) return;
+        auto& p = *self->offer_;
+        auto post = [self](const QString& text, bool assertive) {
+            self->w_->statusBar()->showMessage(text);
+            if (auto* alerts = self->w_->alertCenter()) alerts->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
+        };
+        switch (o.kind) {
+            case ConnectionOutcome::Kind::Cancelled: return;
+            case ConnectionOutcome::Kind::Failed: {
+                // Announced, never silent (MG-585); the studio composes offline.
+                const auto a = p.fallback(o.reason);
+                const auto& all = p.announcements();
+                if (a) post(QString::fromStdString(a->message + " " + a->retryHint), true);
+                else if (!all.empty()) post(QString::fromStdString(all.back().message), true);
+                return;
+            }
+            case ConnectionOutcome::Kind::Connected:
+                if (!p.target() || !mg::ai::sameTarget(*p.target(), o.target)) (void)p.accept(o.target);
+                (void)p.connected();
+                if (auto s = self->userSettings()) saveOfferChoice(*s, mg::ai::OfferChoice::Ai);
+                post(QString::fromStdString(shell::connectionStateText(p.mode(), o.target.name, o.isMock, {})), false);
+                return;
+        }
+    });
+    return true;
+}
+
 StartScreenDialog* StudioShell::openStartScreen() {
     if (start_ && start_->isVisible()) {
         start_->raise();
@@ -1097,9 +1151,37 @@ StartScreenDialog* StudioShell::showStartScreenOnLaunch(bool smoke) {
     return openStartScreen();
 }
 
+namespace {
+// MG-586 recent songs live in their own per-user store, never in the view-preference settings: MG-404 keeps every song
+// location (file paths included) out of the user settings. Next to an explicit settings file: <name>.recent.ini; else
+// the per-user "<application>-recent" INI. A list an older build wrote into the user settings is moved over once.
+std::unique_ptr<QSettings> recentStore(const QString& settingsFile) {
+    if (!settingsFile.isEmpty()) {
+        const QFileInfo fi(settingsFile);
+        return std::make_unique<QSettings>(fi.absoluteDir().filePath(fi.completeBaseName() + QStringLiteral(".recent.ini")), QSettings::IniFormat);
+    }
+    return std::make_unique<QSettings>(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::organizationName(),
+                                       QCoreApplication::applicationName() + QStringLiteral("-recent"));
+}
+QString recentKey() { return QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size())); }
+std::unique_ptr<QSettings> migratedRecentStore(const QString& settingsFile, QSettings& user) {
+    auto store = recentStore(settingsFile);
+    if (user.contains(recentKey())) {
+        auto r = shell::RecentSongs::decode(store->value(recentKey()).toString().toStdString());
+        const auto old = shell::RecentSongs::decode(user.value(recentKey()).toString().toStdString());
+        const auto entries = old.entries();
+        for (auto it = entries.rbegin(); it != entries.rend(); ++it) (void)r.add(it->location);  // oldest first keeps the order
+        store->setValue(recentKey(), QString::fromStdString(r.encode()));
+        user.remove(recentKey());
+    }
+    return store;
+}
+}  // namespace
+
 QStringList StudioShell::recentSongs() const {
-    auto s = settings();
-    const auto r = shell::RecentSongs::decode(s->value(QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size()))).toString().toStdString());
+    auto user = settings();
+    auto s = migratedRecentStore(w_->opt_.settingsFile, *user);
+    const auto r = shell::RecentSongs::decode(s->value(recentKey()).toString().toStdString());
     QStringList out;
     for (const auto& e : r.entries()) out << QString::fromStdString(e.location);
     return out;
@@ -1110,10 +1192,10 @@ void StudioShell::recordRecentSong() {
     if (!doc) return;
     const QString loc = doc->attached() ? doc->workspaceFolder() : doc->path();
     if (loc.isEmpty()) return;
-    auto s = settings();
-    const QString key = QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size()));
-    auto r = shell::RecentSongs::decode(s->value(key).toString().toStdString());
-    if (r.add(QDir::toNativeSeparators(loc).toStdString())) s->setValue(key, QString::fromStdString(r.encode()));
+    auto user = settings();
+    auto s = migratedRecentStore(w_->opt_.settingsFile, *user);
+    auto r = shell::RecentSongs::decode(s->value(recentKey()).toString().toStdString());
+    if (r.add(QDir::toNativeSeparators(loc).toStdString())) s->setValue(recentKey(), QString::fromStdString(r.encode()));
 }
 
 void StudioShell::enterComposing() {

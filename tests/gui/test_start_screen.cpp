@@ -275,7 +275,10 @@ void TestStartScreen::failingFlowAnnouncesAndStays() {
 
 void TestStartScreen::unavailableFlowAnnounces() {
     QTemporaryDir d;
-    MainWindow w(opts(d));  // no flow registered: the default "not available" flow
+    MainWindow w(opts(d));
+    // Round 4 integration: the shell installs the real "studio" flow; clearing it restores the "not available" default.
+    QCOMPARE(w.studioShell()->connectionFlow()->name(), QString("studio"));
+    w.studioShell()->setConnectionFlow(nullptr);
     QCOMPARE(w.studioShell()->connectionFlow()->name(), QString("unavailable"));
     StartScreenDialog* s = launchScreen(w);
     QVERIFY(s);
