@@ -6,6 +6,7 @@
 // over any network.
 #include <QCheckBox>
 #include <QPlainTextEdit>
+#include <QSpinBox>
 #include <QtTest>
 
 #include "../core_standalone/session_mode_fixture.h"

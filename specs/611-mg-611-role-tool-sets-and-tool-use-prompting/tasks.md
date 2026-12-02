@@ -49,7 +49,7 @@ Test-first: the constitution requires tests and a red-phase log before implement
 
 ## Phase 8: Polish
 
-- [ ] T019 Update existing tests for v2: tests/core_standalone/role_tools_check.cpp, tests/unit/test_role_context.cpp, tests/unit/test_mcp_role_tools.cpp (and any other failing role-tool test)
+- [X] T019 Update existing tests for v2: tests/core_standalone/role_tools_check.cpp, tests/unit/test_role_context.cpp, tests/unit/test_mcp_role_tools.cpp (and any other failing role-tool test)
 - [ ] T020 Release + core-release builds, targeted ctest (core.role_tool_use, core.role_tools, unit role/mcp tests, gui.composer_role_tools, governance/docs); logs in .autonomy/evidence/MG-611/
 - [ ] T021 Merge latest main, resolve, rebuild and rerun the targeted tests
 
@@ -61,3 +61,7 @@ with each other once T009 lands.
 ## Implementation Strategy
 
 MVP = Phase 2 + US1 (core loop and proposals); then UI (US3), prompts (US4, already part of T006), documentation.
+
+## Phase 9: Convergence
+
+- [X] T022 Name tool use and the 12-call generation budget in the AI song flow step-4 status (src/gui/ai_song_flow.cpp) per FR-010 (partial)

@@ -299,6 +299,10 @@ bool AiSongFlow::approvePlan() {
     // all (the connection's spend limit still applies); without tool use the old single requests stay within the same cap.
     p.useTools = true;
     p.providerCalls = 12;
+    if (roleProvider && roleProvider->capabilities().toolUse)  // MG-611 T022: say so, with the cost note
+        generationNote += tr(" The roles may use musical tools: up to %1 provider calls (%2).")
+                              .arg(p.providerCalls)
+                              .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.value().start.session.record.id);
     const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
