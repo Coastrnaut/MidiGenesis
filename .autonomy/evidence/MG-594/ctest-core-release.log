@@ -1,0 +1,17 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a04dd2e31acd58331/build/windows-msvc-core
+    Start 433: core.region_instructions
+    Start 434: core.approval_inbox
+    Start 436: core.inline_correction
+    Start 484: core.variant_jobs
+    Start 524: core.revision_request
+    Start 526: core.contextual_actions
+1/6 Test #433: core.region_instructions .........   Passed    0.72 sec
+2/6 Test #434: core.approval_inbox ..............   Passed    0.51 sec
+3/6 Test #436: core.inline_correction ...........   Passed    0.45 sec
+4/6 Test #484: core.variant_jobs ................   Passed    0.23 sec
+5/6 Test #524: core.revision_request ............   Passed    0.17 sec
+6/6 Test #526: core.contextual_actions ..........   Passed    0.09 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   1.08 sec

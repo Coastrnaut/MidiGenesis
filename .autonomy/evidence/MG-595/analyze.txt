@@ -1,0 +1,13 @@
+MG-595 /speckit-analyze report (2026-12-02, read-only pass over spec.md, plan.md, tasks.md, constitution)
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+|----|----------|----------|----------|---------|----------------|
+| F1 | Inconsistency | LOW | spec.md FR-012 listed before FR-011 | Numbering out of order | Cosmetic; keep IDs stable |
+| U1 | Underspecification | MEDIUM | checklist CHK017 (privacy) | Spec does not state that prompts, transcripts and keys are never shown | Covered by design: the view shows only recorded labels from existing read models (no prompt or transcript fields exist in them) |
+| C1 | Coverage | LOW | SC-001 one step | Measured only by the GUI test | T009 clicks the status-bar button once |
+
+Coverage: FR-001 T005-T008; FR-002 T005; FR-003 T005/T003; FR-004 T006; FR-005 T007; FR-006 T008; FR-007 T006/T008/T010;
+FR-008 T010/T011; FR-009 T003; FR-010 T009/T010; FR-011 T008; FR-012 T005. SC-001..SC-004 T003/T009.
+
+Metrics: 12 FR, 4 SC, 15 tasks, coverage 100 %, ambiguity 0, duplication 0, critical 0, high 0.
+Constitution: no conflicts. Next: /speckit-implement.

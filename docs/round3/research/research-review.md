@@ -507,6 +507,12 @@ them to be non-empty.
 | S1041 | REST API v0 (LM Studio) | official page | 2026-12-01 | MG-589 |
 | S1042 | Understanding Success Criterion 4.1.3: Status Messages | official page | 2026-12-01 | MG-590 |
 | S1043 | CredDeleteW function (wincred.h) | official page | 2026-12-01 | MG-591 |
+| S1060 | Menus and context menus - Windows apps | official page | 2026-12-01 | MG-594 |
+| S1061 | QContextMenuEvent Class | official page | 2026-12-01 | MG-594 |
+| S1062 | HAX Toolkit Design Library: Guidelines for Human-AI Interaction (... | official page | 2026-12-01 | MG-594, MG-595 |
+| S1063 | QStatusBar Class | official page | 2026-12-01 | MG-595 |
+| S1064 | Visibility of System Status (Usability Heuristic #1) | official page | 2026-12-01 | MG-595 |
+| S1065 | Guidelines for progress controls - Windows apps | official page | 2026-12-01 | MG-595 |
 
 ## URL equivalences
 
