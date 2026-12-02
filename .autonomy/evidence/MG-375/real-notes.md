@@ -1,4 +1,4 @@
-﻿# MG-375 real plan-only vs tool-use comparison: evidence notes
+# MG-375 real plan-only vs tool-use comparison: evidence notes
 
 Tool: `real_validation fullsong` (tests/tools/real_validation.cpp, developer tool, never run by CTest), Release build
 on this branch; the workflow is `orch::runFullSongWorkflow` with the new optional `providerWindows` selection
