@@ -10,6 +10,7 @@
 
 #include "accessible_naming.h"
 #include "brief_panel.h"
+#include "midigenesis/mgl/editor.h"
 
 namespace mg::gui {
 
@@ -130,6 +131,27 @@ bool PlanCardPanel::previewFromBrief() {
     }
     card_ = std::move(c).take();
     showCard();
+    return true;
+}
+
+bool PlanCardPanel::showProposedPlan(const QString& mglText, const QString& source) {
+    auto loaded = mgl::loadPlanSource(mglText.toStdString());
+    if (!loaded.document) {
+        card_.reset();
+        showCard();
+        source_->setText(tr("The proposed plan could not be shown: it does not load as MGL."));
+        return false;
+    }
+    auto c = composer::buildPlanCard(*loaded.document, composer::PlanSource::Preview);
+    if (!c.ok()) {
+        card_.reset();
+        showCard();
+        source_->setText(tr("The proposed plan could not be shown: %1").arg(qs(c.error().message)));
+        return false;
+    }
+    card_ = std::move(c).take();
+    showCard();
+    source_->setText(tr("Proposed plan from %1, stored in the song and not applied yet. Review it here and in Plan editor.").arg(source));
     return true;
 }
 

@@ -58,6 +58,7 @@ class TrackManagerPanel;
 class AuxWindow;
 class ExpressionLaneWidget;
 class CompareDock;
+class AiSongFlow;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -165,6 +166,11 @@ public:
     // F6: the studio document follows a version that another front end committed on the same workspace service.
     void followStoredSong();
 
+    // MG-592: the AI song creation flow ("Compose with AI"): shows the AI composer on its first tab and derives the
+    // step from the saved work (no provider contact). The entry point for the start screen (MG-586), menus and palette.
+    bool composeWithAi();
+    AiSongFlow* aiSongFlow() const;
+
 signals:
     void workspaceChanged(int workspace);
 
@@ -185,6 +191,7 @@ private:
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
     QPointer<CompareDock> compare_;                // journey follow-up: Compare dock
+    QPointer<AiSongFlow> aiFlow_;                  // MG-592 AI song creation flow
     std::unique_ptr<QSettings> wizardSettings_;    // MG-448 wizard draft settings (alive while a wizard is open)
     std::function<void(const QString& briefText)> planFromBrief_;  // opens the plan editor on a brief
     QPointer<TaskEventStrip> taskStrip_;          // MG-481 MG-470 strip under the arrangement timeline
