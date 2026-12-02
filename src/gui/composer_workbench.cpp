@@ -22,6 +22,10 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/qt/transport.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::gui {
@@ -122,9 +126,10 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     generateBtn_ = named(new QPushButton(tr("Generate proposals"), props), "wbGenerate", tr("Generate offline proposals"));
     compareBtn_ = named(new QPushButton(tr("Compare"), props), "wbCompare", tr("Compare selected proposal with the piece"));
     approveBtn_ = named(new QPushButton(tr("Approve"), props), "wbApprove", tr("Approve the compared proposal"));
+    rejectBtn_ = named(new QPushButton(tr("Reject"), props), "wbReject", tr("Reject the selected proposal"));
     auditionCandBtn_ = named(new QPushButton(tr("Audition candidate"), props), "wbAuditionCandidate", tr("Audition the compared candidate"));
     auditionCurBtn_ = named(new QPushButton(tr("Audition current"), props), "wbAuditionCurrent", tr("Audition the current piece"));
-    for (auto* b : {generateBtn_, compareBtn_, approveBtn_, auditionCandBtn_, auditionCurBtn_}) btnRow->addWidget(b);
+    for (auto* b : {generateBtn_, compareBtn_, approveBtn_, rejectBtn_, auditionCandBtn_, auditionCurBtn_}) btnRow->addWidget(b);
     prl->addLayout(btnRow);
     proposalList_ = named(new QListWidget(props), "wbProposals", tr("Proposals"));
     prl->addWidget(proposalList_, 2);
@@ -204,6 +209,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     connect(generateBtn_, &QPushButton::clicked, this, [this] { generateProposals(); });
     connect(compareBtn_, &QPushButton::clicked, this, [this] { compareSelected(); });
     connect(approveBtn_, &QPushButton::clicked, this, [this] { approveSelected(); });
+    connect(rejectBtn_, &QPushButton::clicked, this, [this] { rejectSelected(); });
     connect(auditionCandBtn_, &QPushButton::clicked, this, [this] { auditionCandidate(); });
     connect(auditionCurBtn_, &QPushButton::clicked, this, [this] { auditionCurrent(); });
     connect(reviseBtn_, &QPushButton::clicked, this, [this] { reviseFromForm(); });
@@ -543,6 +549,41 @@ bool ComposerWorkbench::approveSelected() {
     return true;
 }
 
+bool ComposerWorkbench::rejectSelected() {
+    if (selected_ < 0 || selected_ >= static_cast<int>(proposals_.size())) {
+        refuse("workbench.no_selection", tr("Select a proposal first."));
+        return false;
+    }
+    const auto& p = proposals_[static_cast<std::size_t>(selected_)];
+    const QString label = QString("%1 [%2] %3").arg(qs(p.id), qs(p.role), qs(p.title));
+    QString kept;
+    if (auto* svc = doc_->workspaceService(); svc && wsPreview_ && wsPreview_->saved && wsPreview_->candidateRevision) {
+        // MG-509 reject and retain: one append-only record; the stored candidate's music is kept.
+        auto r = orch::rejectCandidate(*svc, ws::processIdGenerator(), {wsPreview_->candidateRevision->str(), wsPreview_->previewHash}, {},
+                                       ws::Actor::user(), ws::utcNow());
+        if (!r.ok()) {
+            refuse(qs(r.error().code), qs(r.error().message));
+            return false;
+        }
+        kept = tr(" The stored candidate keeps its music; Candidate decisions can withdraw the rejection.");
+    }
+    proposals_.erase(proposals_.begin() + selected_);
+    delete proposalList_->takeItem(selected_);
+    preview_.reset();
+    wsPreview_.reset();
+    dropCandidateAudio();  // MG-518: the rejected candidate's audition audio is dropped
+    selected_ = -1;
+    proposalList_->blockSignals(true);
+    proposalList_->setCurrentRow(-1);
+    proposalList_->blockSignals(false);
+    refreshOps();
+    compareView_->clear();
+    refreshButtons();
+    lastError_.clear();
+    setStatus(tr("Rejected %1; the song is unchanged.%2").arg(label, kept));
+    return true;
+}
+
 bool ComposerWorkbench::auditionCandidate() {
     if (!preview_ || !preview_->ok || !preview_->candidate) {
         refuse("workbench.no_preview", tr("Compare a proposal before auditioning its candidate."));
@@ -593,6 +634,7 @@ void ComposerWorkbench::refreshButtons() {
     generateBtn_->setEnabled(hasPlan);
     const bool sel = selected_ >= 0 && selected_ < static_cast<int>(proposals_.size());
     compareBtn_->setEnabled(sel);
+    rejectBtn_->setEnabled(sel);
     reviseBtn_->setEnabled(sel);
     removeOpBtn_->setEnabled(sel);
     const bool candidate = preview_ && preview_->ok && preview_->candidate;
