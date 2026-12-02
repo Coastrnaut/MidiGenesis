@@ -5,6 +5,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -12,6 +13,8 @@
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_parameters.h"
+#include "provider_parameters_panel.h"
 
 namespace mg::gui {
 
@@ -72,9 +75,27 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     row->addWidget(close_);
     row->addWidget(connect_);
     lay->addLayout(row);
+    // MG-588 Advanced section: collapsed; available once a Claude model is connected.
+    advanced_ = new QToolButton(this);
+    advanced_->setObjectName("connectClaudeAdvanced");
+    advanced_->setText(tr("Ad&vanced parameters"));
+    advanced_->setAccessibleName(tr("Show advanced parameters"));
+    advanced_->setCheckable(true);
+    advanced_->setArrowType(Qt::RightArrow);
+    advanced_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    advanced_->setVisible(false);
+    lay->addWidget(advanced_);
+    QObject::connect(advanced_, &QToolButton::toggled, this, [this](bool on) {
+        advanced_->setArrowType(on ? Qt::DownArrow : Qt::RightArrow);
+        if (panel_) {
+            panel_->refresh();
+            panel_->setVisible(on);
+        }
+    });
     setTabOrder(key_, connect_);
     setTabOrder(connect_, close_);
     setTabOrder(close_, useOffered_);
+    setTabOrder(useOffered_, advanced_);
     QObject::connect(connect_, &QPushButton::clicked, this, &ConnectClaudeDialog::startConnect);
     QObject::connect(useOffered_, &QPushButton::clicked, this, &ConnectClaudeDialog::acceptOffered);
     QObject::connect(close_, &QPushButton::clicked, this, &ConnectClaudeDialog::reject);
@@ -90,7 +111,26 @@ ConnectClaudeDialog::~ConnectClaudeDialog() {
 ConnectClaudeDialog* ConnectClaudeDialog::forStudio(QWidget* parent) {
     auto models = std::make_shared<qt::HttpClaudeModelsPort>();
     auto commit = std::make_shared<qt::StudioConnectCommitPort>(std::make_shared<qt::WindowsCredentialStore>(), std::make_shared<qt::ConsentStore>());
-    return new ConnectClaudeDialog(models, commit, parent);
+    auto* d = new ConnectClaudeDialog(models, commit, parent);
+    d->setParameterStore(std::make_shared<qt::ProviderParameterStore>());
+    return d;
+}
+
+void ConnectClaudeDialog::setParameterStore(std::shared_ptr<qt::ProviderParameterStore> store) {
+    params_ = std::move(store);
+    if (panel_) {
+        panel_->deleteLater();
+        panel_ = nullptr;
+    }
+    if (!params_) {
+        advanced_->setVisible(false);
+        return;
+    }
+    panel_ = new ProviderParametersPanel(params_, mg::ai::ProviderKind::Claude, this);
+    panel_->setVisible(false);
+    layout()->addWidget(panel_);
+    setTabOrder(advanced_, panel_);
+    advanced_->setVisible(panel_->hasModel());
 }
 
 QString ConnectClaudeDialog::statusText() const { return status_->text(); }
@@ -170,6 +210,15 @@ void ConnectClaudeDialog::showResult(const mg::ai::ConnectResult& r) {
     const QString details = r.connected ? tr("Model id: %1").arg(QString::fromStdString(r.model.id)) : QString();
     status_->setToolTip(details);
     status_->setAccessibleDescription(details);
+    if (r.connected && !r.notices.empty()) {
+        QString text = status_->text();
+        for (const auto& n : r.notices) text += QLatin1Char('\n') + QString::fromStdString(n);
+        status_->setText(text);
+    }
+    if (r.connected && panel_) {
+        panel_->refresh();
+        advanced_->setVisible(true);
+    }
     if (r.connected) {
         key_->clear();  // nothing of the key stays in the window once it is in the Credential Manager
         connect_->setText(tr("&Connect again"));

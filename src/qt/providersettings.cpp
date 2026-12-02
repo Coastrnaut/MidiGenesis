@@ -22,6 +22,7 @@ constexpr const char* kLimitTokens = "providers/limits/maxOutputTokens";
 constexpr const char* kLimitTimeout = "providers/limits/timeoutSeconds";
 constexpr const char* kLimitRequests = "providers/limits/maxRequestsPerSession";
 constexpr const char* kClaudeStream = "providers/claude/stream";
+constexpr const char* kClaudeEffort = "providers/claude/effort";  // MG-588
 // MG-178 local model settings
 constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
@@ -145,6 +146,7 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.limits.timeoutSeconds = intOr(s, kLimitTimeout, def.timeoutSeconds, 1, 600);
     p.limits.maxRequestsPerSession = intOr(s, kLimitRequests, def.maxRequestsPerSession, 0, 10000);
     p.streaming = s.value(kClaudeStream).toString() == "true";
+    if (auto e = validateEffort(s.value(kClaudeEffort).toString()); e.ok()) p.claudeEffort = e.value();  // MG-588: invalid -> empty
     LocalModelSettings local;
     local.contextTokens = intOr(s, kLocalContext, 0, 0, kMaxLocalContextTokens);
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
@@ -172,6 +174,8 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLimitTimeout, v.timeoutSeconds);
     s.setValue(kLimitRequests, v.maxRequestsPerSession);
     s.setValue(kClaudeStream, p.streaming ? "true" : "false");
+    if (validateEffort(p.claudeEffort).ok()) s.setValue(kClaudeEffort, p.claudeEffort);  // MG-588
+    else s.remove(kClaudeEffort);
     const auto loc = validateLocalModelSettings(p.local, v.maxOutputTokens);
     const LocalModelSettings lv = loc ? loc.value() : LocalModelSettings{};
     s.setValue(kLocalContext, lv.contextTokens);
@@ -272,6 +276,7 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
     c.consent = std::move(consent);
     c.workspaceId = p.workspaceId;
     c.stream = p.streaming;
+    if (validateEffort(p.claudeEffort).ok()) c.effort = p.claudeEffort;  // MG-588: derived or overridden effort; empty = not sent
     return c;
 }
 

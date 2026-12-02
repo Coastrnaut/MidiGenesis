@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
 
@@ -153,8 +154,21 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
 Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& model) {
     auto idCheck = validateModelId(QString::fromStdString(model.id));
     if (!idCheck.ok()) return Status::fail(idCheck.error().code, idCheck.error().message);
+    lastNotices_.clear();
+    {
+        auto s = open();
+        settingsWritten_ = true;
+        saveProviderSettings(*s, withModel(loadProviderSettings(*s), model));
+        s->sync();
+    }
+    // MG-588: derive the output limit, timeout, request cap, effort and the session budget from the model's own metadata
+    // (documented family table or defaults where it is silent), with the person's saved overrides re-validated.
+    ProviderParameterStore params(settingsFile_);
+    auto derived = params.deriveAndApply(mg::ai::metadataFromListedModel(model));
+    if (!derived.ok()) return Status::fail(derived.error().code, derived.error().message);
+    lastNotices_ = derived.value().notices;
     auto s = open();
-    const ProviderSettings p = withModel(loadProviderSettings(*s), model);
+    const ProviderSettings p = loadProviderSettings(*s);
     auto profile = profileFromSettings(p);
     if (!profile.ok()) return Status::fail(profile.error().code, profile.error().message);
     auto reg = loadProviderProfiles(*s);
@@ -167,13 +181,17 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     if (!listed)
         for (const auto& e : knownProviderEntries())
             if (e.host == official.host()) n.allowlist.push_back(e);
-    settingsWritten_ = true;
-    saveProviderSettings(*s, p);
     saveNetworkSettings(*s, n);
     saveProviderProfiles(*s, reg);
     s->sync();
     if (s->status() != QSettings::NoError) return Status::fail("connect.settings_write", "the provider settings could not be written");
     return okStatus();
+}
+
+std::vector<std::string> StudioConnectCommitPort::notices() const {
+    std::vector<std::string> out;
+    for (const auto& n : lastNotices_) out.push_back(n.toStdString());
+    return out;
 }
 
 void StudioConnectCommitPort::rollback() {
