@@ -65,8 +65,8 @@ class ResearchBacklogTest(unittest.TestCase):
 
     def test_unregistered_source(self):
         it = self.item()
-        it["sources"] = ["S999"]
-        self.assertFails("S999 is not in the research register")
+        it["sources"] = ["S000"]  # MG-583: S999 is now registered
+        self.assertFails("S000 is not in the research register")
 
     def test_unknown_status(self):
         it = self.item()

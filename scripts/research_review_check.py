@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/research_review_check.py [--sources PATH] [--review PATH] [--plan PATH]
 
-Checks the Round 3 part of docs/research/sources.json (IDs S300 and above) against
+Checks the Round 3 part of docs/research/sources.json (IDs S300 and above, three or four digits since MG-583) against
 docs/research/../round3/research/research-review.md and the section-3 evidence table of autocreator.md:
   count       >= 40 Round 3 sources whose verification level is not "bibliographic record", and >= 40 distinct
               URLs among them (duplicate registrations do not count twice)
@@ -37,7 +37,7 @@ REQUIRED_HEADINGS = ("Scope and method", "Source inventory", "URL equivalences",
                      "Decision map", "Limitations", "Contradicting evidence", "Independent review findings")
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing", "legally cleared", "royalty-free guarantee")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-SID_RE = re.compile(r"\bS(\d{3})\b")
+SID_RE = re.compile(r"\bS(\d{3,4})\b")
 MG_RE = re.compile(r"\bMG-(\d{3})\b")
 DEC_RE = re.compile(r"^D-([3-6])(\d{2})$")
 URL_RE = re.compile(r"\((https?://[^)\s]+)\)")
@@ -90,7 +90,7 @@ def check(sources_data, review_text, plan_text):
     errs = []
     srcs = sources_data.get("sources", []) if isinstance(sources_data, dict) else []
     r3 = {s["id"]: s for s in srcs if isinstance(s, dict) and isinstance(s.get("id"), str)
-          and re.match(r"^S\d{3}$", s["id"]) and int(s["id"][1:]) >= 300}
+          and re.match(r"^S\d{3,4}$", s["id"]) and int(s["id"][1:]) >= 300}
     verified = {k for k, s in r3.items() if s.get("verification_level") != UNVERIFIED}
 
     # fields
@@ -116,7 +116,7 @@ def check(sources_data, review_text, plan_text):
     # inventory
     inv = {}
     for r in table(sec.get("Source inventory", [])):
-        m = re.fullmatch(r"S\d{3}", r[0]) if r else None
+        m = re.fullmatch(r"S\d{3,4}", r[0]) if r else None
         if m and len(r) >= 3:
             inv[r[0]] = r[2]
     for k in sorted(set(r3) - set(inv)):
@@ -130,7 +130,7 @@ def check(sources_data, review_text, plan_text):
     # cocreation
     co = []
     for r in table(sec.get("Primary music co-creation studies", [])):
-        if not r or not re.fullmatch(r"S\d{3}", r[0]):
+        if not r or not re.fullmatch(r"S\d{3,4}", r[0]):
             continue
         sid = r[0]
         if sid not in r3:
