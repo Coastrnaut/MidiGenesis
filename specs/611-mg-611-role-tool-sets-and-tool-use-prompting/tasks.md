@@ -1,0 +1,63 @@
+# Tasks: Role tool sets and tool-use prompting
+
+**Input**: Design documents from `specs/611-mg-611-role-tool-sets-and-tool-use-prompting/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/role-tool-use.md
+
+Test-first: the constitution requires tests and a red-phase log before implementation.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the new Qt-free check `core.role_tool_use` (tests/core_standalone/role_tool_use_check.cpp, links mg_mcp) and the GUI test `gui.composer_role_tools` in tests/CMakeLists.txt and tests/round4_ai_song.cmake
+
+## Phase 2: Foundational (tests first, then table v2 and song tools)
+
+- [ ] T002 Write tests/core_standalone/role_tool_use_check.cpp covering: kinds of all 20 roles; each provider role set non-empty, ≤ 16 entries, contains `song.check_draft` and a read tool; propose present iff planning/generation; registry entries admissible ("the registry's own metadata"); session and workspace bindings within 20 strict tools; prompt guidance names every offered tool and passes minimization; askProvider uses the tool loop with a tool-capable mock and toolsEnabled, single send otherwise (tools off, provider without tool use, < 2 calls left); budget refusal mid-loop sends nothing further; a propose call becomes a staged session proposal; a locked change is refused; an analysis role offered no propose tool
+- [ ] T003 Record the red-phase log (build failure of the new check) in .autonomy/evidence/MG-611/red-phase.log
+- [ ] T004 Extend include/midigenesis/orchestration/role_tools.h and src/orchestration/role_tools.cpp: `RoleToolKind`, `roleToolKind`, `ToolSource {Registry, Song}`, `ToolAvailability {Both, WorkspaceOnly, SessionOnly}`, `kRoleToolSetVersion = 2`, `kMaxRoleTools = 16`, v2 table, rules (kind consistency, Song entries exist with their class), JSON adds kind/source/availability
+- [ ] T005 Create include/midigenesis/orchestration/song_tools.h and src/orchestration/song_tools.cpp: song tool specs (strict schemas, every property required) and `runSongTool` for summary, sections, notes (≤ 200 notes), harmony, motifs, plan, metrics, check_draft (answer|transaction|plan), propose_change (transaction|plan) using `footprintOf` dry run; errors `orch.songtool.*`
+
+## Phase 3: User Story 1 - Generation roles compose with tools (P1)
+
+**Goal**: tool loop for provider roles with tool-capable providers; propose → staged proposal.
+**Independent test**: core.role_tool_use scenarios for loop selection, propose, locks.
+
+- [ ] T006 [US1] Create include/midigenesis/orchestration/role_tool_session.h and src/orchestration/role_tool_session.cpp: `RoleToolPolicy` (enabled default true, disabledRoles, maxTurnsPerRole default 4 range 2..8, registryTool, runner), `RoleToolSession` (session-binding tools, proposals, calls), `ToolLoopRunner`, budget guard provider (refuses unsent when calls, output tokens or time are spent or the session is cancelled)
+- [ ] T007 [US1] Add the tool path to `askProvider` (optional `RoleToolSession*`) in include/midigenesis/orchestration/role.h and src/orchestration/role.cpp; provenance `toolCalls`, `toolLoop`
+- [ ] T008 [US1] Pass `ctx.tools` at the call sites in src/orchestration/lead_composer.cpp, melody_specialist.cpp, specialist_util.cpp, theorist.cpp; add `RoleContext::tools`
+- [ ] T009 [US1] Coordinator: `SessionConfig::tools`, `contextFor` grants a session (turn bound within the session budget), drain tool proposals after each role step in src/orchestration/coordinator.cpp
+- [ ] T010 [US1] mg_mcp: song tools in `buildRoleClientTools` (Both entries, bound to the main head project), WorkspaceOnly registry entries kept, `registryToolResolver`, v2 validation of both sources and bindings in src/mcp/role_tools.cpp and include/midigenesis/mcp/role_tools.h
+
+## Phase 4: User Story 2 - Analysis roles measure before they claim (P1)
+
+- [ ] T011 [US2] Analysis role sets (read + `song.metrics` + `metrics.catalog` + draft check, no propose) in src/orchestration/role_tools.cpp; covered by T002 assertions
+
+## Phase 5: User Story 3 - Person controls tool use and cost (P2)
+
+- [ ] T012 [US3] Composer session: checkbox "Let the AI use musical tools" default on with cost note, policy with registry resolver, per-role off from stored role configurations, durable runner when the AI flow hands its adopted session over, in src/gui/composer_session.h and src/gui/composer_session.cpp
+- [ ] T013 [US3] AI song flow hands the adopted durable session to the composer in src/gui/ai_song_flow.cpp
+- [ ] T014 [US3] Roles panel cost note beside the tools checkbox in src/gui/role_config_panel.cpp
+- [ ] T015 [US3] GUI test tests/gui/test_composer_role_tools.cpp (checkbox default on, cost note text, policy reaches the session config, Roles panel note)
+- [ ] T016 [US3] Update the capability map / IA catalogue / UX inventory rows for the new checkbox (docs/round4/ux/ia-catalogue.json and the inventories their checkers require)
+
+## Phase 6: User Story 4 - Prompts make models use the tools (P2)
+
+- [ ] T017 [US4] `roleToolGuidance(role, toolNames)` per kind (inspect, draft, check draft and fix, propose / measure, answer) in src/orchestration/role_tool_session.cpp; asserted in T002
+
+## Phase 7: User Story 5 - Documented and checked tool sets (P3)
+
+- [ ] T018 [US5] scripts/role_toolsets_doc.py (write|check) generating docs/round4/role-toolsets.md from the table JSON printed by role_tool_use_check `--json`, with per-role rationale; CTest `docs.role_toolsets`
+
+## Phase 8: Polish
+
+- [ ] T019 Update existing tests for v2: tests/core_standalone/role_tools_check.cpp, tests/unit/test_role_context.cpp, tests/unit/test_mcp_role_tools.cpp (and any other failing role-tool test)
+- [ ] T020 Release + core-release builds, targeted ctest (core.role_tool_use, core.role_tools, unit role/mcp tests, gui.composer_role_tools, governance/docs); logs in .autonomy/evidence/MG-611/
+- [ ] T021 Merge latest main, resolve, rebuild and rerun the targeted tests
+
+## Dependencies
+
+T001 → T002 → T003 → T004/T005 → T006 → T007/T008 → T009 → T010 → US2..US5 → Polish. T014/T016/T018 are parallel [P]-able
+with each other once T009 lands.
+
+## Implementation Strategy
+
+MVP = Phase 2 + US1 (core loop and proposals); then UI (US3), prompts (US4, already part of T006), documentation.
