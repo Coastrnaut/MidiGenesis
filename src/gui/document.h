@@ -29,6 +29,8 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
+class QTimer;
+
 namespace mg::tl {
 class SharedSelection;
 struct CarriedSelection;
@@ -338,9 +340,9 @@ private:
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
-    class QTimer* saveTimer_ = nullptr;
-    class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
-    class QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request
+    QTimer* saveTimer_ = nullptr;
+    QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
+    QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request
 };
 
 }  // namespace mg::gui

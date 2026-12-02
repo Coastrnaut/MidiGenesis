@@ -32,6 +32,7 @@
 
 class QPainter;
 class QListWidget;
+class QTimer;
 
 namespace mg::gui {
 
@@ -294,7 +295,7 @@ private:
     bool glSurfaceEnabled_ = true;              // MG-549 test hook
     bool remoteNow_ = false;                    // MG-549: the watch saw a remote session
     std::function<bool()> remoteReader_;        // MG-549: empty = gui::isRemoteSessionNow
-    class QTimer* remoteTimer_ = nullptr;       // MG-549: kRemoteRecheckMs while accelerated
+    QTimer* remoteTimer_ = nullptr;             // MG-549: kRemoteRecheckMs while accelerated
     void applyRenderDecision();
     void onContextLost();
     mg::roll::PlayheadView playhead_;       // MG-428

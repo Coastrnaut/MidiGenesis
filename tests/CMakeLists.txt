@@ -1096,6 +1096,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.owner_walkthrough PROPERTIES PASS_REGULAR_EXPRESSION "owner_walkthrough_check: OK")
     add_test(NAME governance.owner_walkthrough_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py" --self-test)
     set_tests_properties(governance.owner_walkthrough_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # CI fix (Qt 6.8): no elaborated 'class QXxx*' inside a namespace (it declares a namespace-local QXxx when no Qt
+    # header pre-declared ::QXxx); the self-test runs the planted and clean fixtures of tests/fixtures/qt_forward_decl
+    add_test(NAME governance.qt_forward_decl COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py")
+    set_tests_properties(governance.qt_forward_decl PROPERTIES PASS_REGULAR_EXPRESSION "qt_forward_decl_check: OK")
+    add_test(NAME governance.qt_forward_decl_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py" --self-test)
+    set_tests_properties(governance.qt_forward_decl_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
     # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
     # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
     # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
