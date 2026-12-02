@@ -143,10 +143,10 @@ Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_context_ai
 
 *Screenshot pending (MG-609): the Round 4 review screens have no native capture yet.*
 
-**View > Compare candidates** puts the current song and a candidate side by side with A/B listening and metrics, and
-**View > Workspaces > Analyze** (<kbd>Ctrl+4</kbd>) shows quality and analysis; **View > Workspaces > History**
-(<kbd>Ctrl+5</kbd>) lists every version. The Round 4 layout gathers these into one Review page with approvals,
-compare, alternatives, analysis, AI findings and history; this guide names it once that page is in the studio.
+The Review page (the page tab Review, <kbd>Ctrl+4</kbd>; mirror: **View > Workspaces > Review**) gathers approvals,
+proposals, compare, alternatives, analysis, AI findings and history; <kbd>Ctrl+5</kbd> opens its History section
+(**View > Workspaces > Review > History**), which lists every version. **View > Compare candidates** opens its Compare
+section: the current song and a candidate side by side with A/B listening and metrics.
 
 Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_compare_panel`.
 

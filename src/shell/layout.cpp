@@ -26,6 +26,10 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
         {"dockNotifications", "Notifications", PanelArea::Bottom, true},  // MG-400
         {"dockRoles", "Roles", PanelArea::Right, true},                  // MG-481 role views
+        {"dockCompare", "Compare candidates", PanelArea::Right, true},   // MG-511 follow-up; MG-596 on Review
+        {"dockRegionLocks", "Region locks", PanelArea::Right, true},     // MG-443 panel, MG-596 hosted on Edit
+        {"dockArrangementTemplates", "Arrangement templates", PanelArea::Right, true},  // MG-442, MG-596 on Arrange
+        {"dockAgentOverlay", "AI work overlay", PanelArea::Bottom, true},               // MG-444, MG-596 on Arrange
     };
     return k;
 }
@@ -48,22 +52,26 @@ std::string_view centralPage(Workspace w) {
 }
 
 std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
+    // MG-596 page table (docs/round4/ux/ia-catalogue.json homes; specs/596-mg-596-main-window-layout-redesign/data-model.md).
+    // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles and AI
+    // providers are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
+    // adopts are shown in Review, not by a layout (reviewHubDock); a panel may show on several pages.
     const bool pro = l == Level::Professional;
     switch (w) {
         case Workspace::Compose:
-            if (!pro) return {};
-            return {"dockComposer", "dockMgl", "dockGenerators", "dockProviders", "dockVariations", "dockJobs", "dockNotifications", "dockRoles"};
+            if (!pro) return {};  // the Create page alone at Simple: its Compose with AI card opens the AI composer
+            return {"dockComposer", "dockJobs", "dockNotifications"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockRegionLocks"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
-            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockHarmonyLane", "dockMotifLane",
-                    "dockEnergyCurve", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
-        case Workspace::Analyze:
-            if (!pro) return {"dockQuality"};
-            return {"dockQuality", "dockEvaluation"};
-        case Workspace::History:
+            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockArrangementTemplates", "dockHarmonyLane",
+                    "dockMotifLane", "dockEnergyCurve", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock", "dockAgentOverlay"};
+        case Workspace::Analyze:  // the Review hub (MG-600) holds quality, evaluation, variations, compare and findings
+            if (!pro) return {};
+            return {"dockJobs", "dockNotifications"};
+        case Workspace::History:  // the hub's History section holds versions and the timeline comparison
             if (!pro) return {"dockLibrary"};
             return {"dockLibrary", "dockJobs", "dockNotifications"};
     }

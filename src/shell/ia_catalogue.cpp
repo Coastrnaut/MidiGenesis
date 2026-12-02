@@ -65,6 +65,30 @@ std::vector<const IaItem*> IaCatalogue::panels(std::string_view shell) const {
     return out;
 }
 
+const IaSection* IaCatalogue::group(std::string_view id) const {
+    for (const auto& g : panelsGroups)
+        if (g.id == id) return &g;
+    return nullptr;
+}
+
+std::vector<const IaItem*> IaCatalogue::panelsIn(std::string_view g, std::string_view shell) const {
+    std::vector<const IaItem*> out;
+    for (const auto& i : items)
+        if (i.isPanel() && i.panelsGroup == g && i.inShell(shell) && !i.retired()) out.push_back(&i);
+    return out;
+}
+
+Status validateIaCatalogue(const IaCatalogue& c) {
+    std::set<std::string, std::less<>> ids;
+    for (const auto& i : c.items) {
+        if (!ids.insert(i.id).second) return Status::fail("shell.ia.duplicate", "the IA catalogue lists " + i.id + " twice");
+        if (!i.retired() && i.help.empty()) return Status::fail("shell.ia.help", i.id + " has no help text");
+        if (!i.panelsGroup.empty() && !c.group(i.panelsGroup))
+            return Status::fail("shell.ia.group", i.id + " names the unknown Panels group " + i.panelsGroup);
+    }
+    return okStatus();
+}
+
 namespace {
 std::string str(const Json& j) { return j.isString() ? j.asString() : std::string(); }
 
@@ -92,6 +116,8 @@ Result<IaCatalogue> parseIaCatalogue(std::string_view json) {
     IaCatalogue c;
     c.settingsSections = sections(root["settings_sections"]);
     c.panelsGroups = sections(root["panels_groups"]);
+    if (root["studio_pages"].isArray())
+        for (const Json& p : root["studio_pages"].asArray()) c.pages.push_back({str(p["id"]), str(p["name"]), str(p["key"]), str(p["purpose"])});
     for (const Json& it : root["items"].asArray()) {
         IaItem i;
         i.id = str(it["id"]);
@@ -107,6 +133,9 @@ Result<IaCatalogue> parseIaCatalogue(std::string_view json) {
         i.covers = strings(it["covers"]);
         i.reachableToday = it.contains("reachable_today") ? it["reachable_today"].asBool(true) : true;
         i.primary = it["primary"].asBool(false);
+        i.purpose = str(it["purpose"]);
+        i.current = str(it["current"]);
+        i.movedBy = str(it["moved_by"]);
         c.items.push_back(std::move(i));
     }
     return c;
@@ -119,6 +148,19 @@ std::string_view embeddedIaCatalogueText() {
 const Result<IaCatalogue>& embeddedIaCatalogue() {
     static const Result<IaCatalogue> r = parseIaCatalogue(embeddedIaCatalogueText());
     return r;
+}
+
+const IaCatalogue& iaCatalogue() {
+    static const IaCatalogue empty;
+    const auto& r = embeddedIaCatalogue();
+    return r.ok() ? r.value() : empty;
+}
+
+std::string iaCatalogueError() {
+    const auto& r = embeddedIaCatalogue();
+    if (!r.ok()) return r.error().code + ": " + r.error().message;
+    const Status v = validateIaCatalogue(r.value());
+    return v.ok() ? std::string() : v.error().code + ": " + v.error().message;
 }
 
 }  // namespace mg::shell

@@ -67,7 +67,9 @@ void TestSimpleMode::pageIsTheComposeWorkspace() {
     StudioShell* s = w.studioShell();
     SimpleComposePage* p = s->composePage();
     QVERIFY(p);
-    QCOMPARE(s->page(shell::Workspace::Compose), static_cast<QWidget*>(p));
+    // MG-596: the Compose workspace is the Create page; the offline compose page sits beside the Compose with AI card.
+    QCOMPARE(s->page(shell::Workspace::Compose)->objectName(), QString("createPage"));
+    QVERIFY(s->page(shell::Workspace::Compose)->isAncestorOf(p));
     QCOMPARE(p->objectName(), QString("composePage"));
     for (QWidget* c : std::initializer_list<QWidget*>{p->promptEdit(), p->styleBox(), p->tempoBox(), p->lengthBox(), p->keyBox(), p->createButton()})
         QVERIFY2(!c->accessibleName().isEmpty(), qPrintable(c->objectName()));

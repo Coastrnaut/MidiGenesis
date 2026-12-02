@@ -187,6 +187,21 @@ void KeyActionMap::discover() {
             bindings_.append(b);
         }
     }
+    // MG-596 x MG-600: a panel that moved out of its dock (into the Review page's hub) keeps its panel shortcut and scope:
+    // its shortcuts carry "mgKeyScope" ("panel:<dock>").
+    for (auto* s : window_->findChildren<QShortcut*>()) {
+        const QString scope = s->property("mgKeyScope").toString();
+        if (scope.isEmpty() || find(s->property("mgKeyId").toString())) continue;
+        KeyBinding b;
+        b.defaultKey = b.key = keyOf(s);
+        b.id = s->property("mgKeyId").toString();
+        if (b.id.isEmpty()) continue;
+        b.label = s->property("mgKeyLabel").toString();
+        if (b.label.isEmpty()) b.label = b.id;
+        b.scope = scope;
+        b.target = s;
+        bindings_.append(b);
+    }
 }
 
 const KeyBinding* KeyActionMap::find(const QString& id) const {

@@ -322,7 +322,9 @@ void ReviewHub::bindCommand(const QString& objectName, QAction* a) {
 
 ApprovalInboxPanel* ReviewHub::inbox() const {
     QWidget* w = view(QStringLiteral("approvals"));
-    if (auto* host = qobject_cast<WorkspacePanelHost*>(w)) w = host->panel() ? host->panel() : host->ensurePanel();
+    // MG-596 join: never create the inbox here (the hub refreshes its actions while the window is built, before a song
+    // session exists); it is created when its view is shown, as in the AI composer.
+    if (auto* host = qobject_cast<WorkspacePanelHost*>(w)) w = host->panel();
     return qobject_cast<ApprovalInboxPanel*>(w);
 }
 

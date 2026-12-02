@@ -970,25 +970,25 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `keymapClear` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
 | `keymapReset` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
 | `keymapStatus` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Text reason for every refusal |
-| `actionWorkspaceCompose` | action | View > Workspaces > Compose (Studio 2.0 shell, `--shell=studio2`) | Global | Both | Compose tab, Ctrl+1 or View menu > Workspaces | 1 | MG-393; switching changes only what is shown |
+| `actionWorkspaceCompose` | action | View > Workspaces > Create (Studio 2.0 shell) | Global | Both | Create page tab, Ctrl+1 or View menu > Workspaces | 1 | MG-393; MG-596 Create page; switching changes only what is shown |
 | `actionWorkspaceEdit` | action | View > Workspaces > Edit (Studio 2.0 shell) | Global | Both | Edit tab, Ctrl+2 or View menu > Workspaces | 1 | MG-393 |
 | `actionWorkspaceArrange` | action | View > Workspaces > Arrange (Studio 2.0 shell) | Global | Both | Arrange tab, Ctrl+3 or View menu > Workspaces | 1 | MG-393 |
-| `actionWorkspaceAnalyze` | action | View > Workspaces > Analyze (Studio 2.0 shell) | Global | Both | Analyze tab, Ctrl+4 or View menu > Workspaces | 1 | MG-393 |
-| `actionWorkspaceHistory` | action | View > Workspaces > History (Studio 2.0 shell) | Global | Both | History tab, Ctrl+5 or View menu > Workspaces | 1 | MG-393 |
+| `actionWorkspaceAnalyze` | action | View > Workspaces > Review (Studio 2.0 shell) | Global | Both | Review page tab, Ctrl+4 or View menu > Workspaces | 1 | MG-393; MG-596 Review page (MG-600 hub; Approvals from History) |
+| `actionWorkspaceHistory` | action | View > Workspaces > Review > History (Studio 2.0 shell) | Global | Both | Ctrl+5, or Review page tab then History section | 1 | MG-393; MG-596 Review > History |
 | `studioShell` | control | Studio 2.0 shell central area (header above the workspace pages) | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-393 container |
 | `shellHeader` | control | Studio 2.0 shell header | Global | Both | Always visible in the Studio 2.0 shell; F6 reaches it | 0 | MG-393 workspace tabs (MG-396 adds the transport) |
-| `workspaceTabs` | control | Studio 2.0 shell header | Global | Both | Always visible; Tab to the bar, Left/Right switch | 0 | MG-393 Compose, Edit, Arrange, Analyze, History |
+| `workspaceTabs` | control | Studio 2.0 shell header | Global | Both | Always visible; Tab to the bar, Left/Right switch | 0 | MG-393; MG-596 pages Create, Edit, Arrange, Review |
 | `workspacePages` | control | Studio 2.0 shell central area | Global | Both | Always visible; shows the current workspace | 0 | MG-393 |
-| `composePage` | control | Studio 2.0 shell, Compose workspace | Compose | Both | Compose tab or Ctrl+1 | 1 | MG-393 page; MG-394 Simple mode content |
+| `composePage` | control | Studio 2.0 shell, Create page beside the Compose with AI card | Compose | Both | Create tab or Ctrl+1 | 1 | MG-393 page; MG-394 Simple mode content; MG-596 the offline path |
 | `editPage` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab or Ctrl+2 | 1 | MG-393 |
 | `editViews` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; Layered roll and Single-track roll tabs | 1 | MG-393 keeps the classic single-track roll and timeline |
 | `layeredRollArea` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab (default editor) | 1 | MG-393 hosts `layeredPianoRoll` with `pianoKeyboard` |
 | `arrangePage` | control | Studio 2.0 shell, Arrange workspace | Arrange | Both | Arrange tab or Ctrl+3 | 1 | MG-393 hosts `arrangementTimelineView` |
-| `analyzePage` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab or Ctrl+4 | 1 | MG-393 |
+| `analyzePage` | control | Review page, Analysis section, Summary view (MG-600 hub) | Analyze | Both | Review tab, then Alt+5 | 2 | MG-393; MG-596 x MG-600 Review hub view |
 | `analyzeSummary` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab | 1 | Song summary at the current revision |
 | `analyzeShowQuality` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show quality | 2 | Opens the Quality panel |
 | `analyzeShowEvaluation` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show evaluation | 2 | Opens the Evaluation panel |
-| `historyPage` | control | Studio 2.0 shell, History workspace | History | Both | History tab or Ctrl+5 | 1 | MG-393 |
+| `historyPage` | control | Review page, History section | History | Both | Ctrl+5, or Review tab then History | 1 | MG-393; MG-596 Review section |
 | `historyRevision` | control | Studio 2.0 shell, History workspace | History | Both | History tab | 1 | Current revision and where it is saved |
 | `historyUndo` | control | Studio 2.0 shell, History workspace | History | Both | History tab > Undo; also Ctrl+Z | 2 | Same command as Edit > Undo (dispatcher) |
 | `historyRedo` | control | Studio 2.0 shell, History workspace | History | Both | History tab > Redo; also Ctrl+Y | 2 | Same command as Edit > Redo (dispatcher) |
@@ -1039,7 +1039,6 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `dockEnergyCurve` | dock | Studio 2.0 shell, bottom (Arrange, Professional level) | Arrange | Professional | View menu > Panels > Energy curve; level switch | 2 | MG-395 hosts `energyCurvePanel` |
 | `levelToggle` | control | Studio 2.0 shell header | Global | Both | Always visible in the header; Ctrl+Shift+L | 1 | MG-395 Professional level button |
 | `editTimeline` | control | Studio 2.0 shell, Edit workspace above the layered roll (Professional level) | Edit | Professional | Edit tab at the Professional level; level switch | 2 | Second read-only `arrangementTimelineView` sharing selection and playhead |
-| `actionTransportToStart` | action | Transport > Return to start (Studio 2.0 shell) | Global | Both | Header To start button or Transport menu | 1 | MG-396 seeks the loaded song to its start |
 | `actionTransportLoop` | action | Transport > Loop (Studio 2.0 shell) | Global | Both | Header Loop button, Ctrl+L or Transport menu | 1 | MG-396 selected bars or whole song; again turns it off |
 | `globalTransport` | control | Studio 2.0 shell header | Global | Both | Always visible in every workspace | 0 | MG-396 one transport bar for all workspaces |
 | `transportToStart` | control | Studio 2.0 shell header transport | Global | Both | Header; Tab to the button | 1 | Same command as Transport > Return to start |
@@ -1130,7 +1129,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `guidedTourSkip` | control | Guided tour (MG-603) | Global | Both | Guided tour > Skip tour (Alt+S), or Escape | 1 | Records "skipped"; never offered again by itself |
 | `startConnectionState` | control | Start screen (MG-586) | Global | Both | Start screen | 0 | Connection state in words (not connected, connecting, connected, offline) |
 | `startAnnouncement` | control | Start screen (MG-586) | Global | Both | Start screen after a failed or unavailable connection | 0 | The announced offline fallback with its reason and how to retry |
-| `dockCompare` | dock | Studio 2.0 shell, right (tabbed with the AI composer) | Compose | Both | View menu > Compare candidates | 1 | Hosts `compareDock` |
+| `dockCompare` | dock | Studio 2.0 shell, right (Review page, professional level) | Analyze | Both | Review page at the professional level, or View menu > Compare candidates | 1 | Hosts `compareDock`; MG-596 placed on Review |
 | `actionShowRoleCatalog` | action | View > Roles > Catalog (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at catalog |
 | `actionShowRoleTaskCards` | action | View > Roles > Task cards (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at task cards |
 | `actionShowProgressMap` | action | View > Roles > Progress map (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at progress map |
@@ -1254,6 +1253,32 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiLocalUseDetected` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, after a detection | 1 | MG-591/MG-589: "Use local model <name>"; nothing is sent |
 | `aiLocalSave` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: saves address, model and context length |
 | `aiLocalRemove` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: removes the local connection and its token |
+| `actionSwitchStudioPanels` | action | View > Studio or Panels tab (Studio 2.0 shell) | Global | Both | Ctrl+Tab, the Studio and Panels tabs or View menu | 1 | MG-597 view switch; song, selection and transport unchanged |
+| `studioPanelsTabs` | control | Studio 2.0 header, left of the page tabs | Global | Both | Always visible; Tab to the bar, Left/Right switch, Ctrl+Tab | 0 | MG-597 top-level tabs Studio and Panels |
+| `topLevelStack` | control | Studio 2.0 shell centre | Global | Both | Studio and Panels tabs | 0 | MG-597 holds the Studio pages and the Panels tab |
+| `panelsTab` | control | Panels tab | Global | Both | Panels tab or Ctrl+Tab | 1 | MG-597 every catalogued panel by task |
+| `panelsSplitter` | control | Panels tab | Global | Both | Panels tab | 1 | MG-597 list and open panel |
+| `panelsTree` | control | Panels tab, left | Global | Both | Panels tab (focus starts here) | 1 | MG-597 eight groups from the IA catalogue, purpose as description |
+| `panelsTitle` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 catalogue name |
+| `panelsPurpose` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel | 2 | MG-597 "What it is for" from the catalogue |
+| `panelsIntro` | control | Panels tab, top | Global | Both | Panels tab with no panel open | 1 | MG-597 how the tab works; hidden while a panel is open |
+| `panelsHelpHeader` | control | Panels tab, top of the open panel | Global | Both | Panels tab, pick a panel whose content has no help header | 2 | MG-597 MG-599 PanelHelpHeader for the anchor (docks bring their own) |
+| `panelsShowOnPage` | control | Panels tab, under the help line | Global | Both | Panels tab, then Tab | 2 | MG-597 puts the panel back on its page and goes there |
+| `panelsStack` | control | Panels tab, main area | Global | Both | Panels tab | 1 | MG-597 empty text or the open panel |
+| `panelsEmpty` | control | Panels tab, main area | Global | Both | Panels tab with no panel open | 1 | MG-597 says how moving works; sends nothing |
+| `panelsHost` | control | Panels tab, main area | Global | Both | Panels tab, pick a panel | 2 | MG-597 the moved panel (same widget, same state) |
+| `panelsPlaceholder` | control | A dock whose panel is in the Panels tab | Global | Both | Shown in the dock while its panel is in the Panels tab | 1 | MG-597 says where the panel is |
+| `panelsShowHere` | control | A dock whose panel is in the Panels tab | Global | Both | In the dock's placeholder | 1 | MG-597 brings the panel back into its dock |
+| `createPage` | control | Studio 2.0 shell, Create page (Compose workspace) | Compose | Both | Create tab or Ctrl+1 | 0 | MG-596: Compose with AI card first, the offline compose page beside it |
+| `createAiCard` | control | Create page, left of the offline form | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the AI song flow comes first; showing it contacts nothing |
+| `createAiTitle` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: "Compose with AI (recommended)" |
+| `createAiConnection` | control | Create page, Compose with AI card | Compose | AI-first | Create tab or Ctrl+1 | 0 | MG-596: the connection state in words (MG-586 wording) |
+| `createComposeWithAi` | control | Create page, Compose with AI card | Compose | AI-first | Create tab, then Tab | 1 | MG-596: opens the MG-592 flow in the AI composer (same entry as the start screen); asks before anything is sent |
+| `reviewPage` | control | Studio 2.0 shell, Review page (Analyze and History workspaces) | Analyze | Both | Review tab, Ctrl+4 or Ctrl+5 | 1 | MG-596 (owner decision 2026-12-02): one Review page |
+| `reviewScroll` | control | Review page, around the MG-600 Review hub | Analyze | Both | Review tab or Ctrl+4 | 1 | MG-596: the hub scrolls instead of widening the window past 1280x720 |
+| `dockRegionLocks` | dock | Studio 2.0 shell, right (Edit page, professional level) | Edit | Professional | Edit page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-443 region lock panel; locks only by the person |
+| `dockArrangementTemplates` | dock | Studio 2.0 shell, right (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-442 arrangement template panel |
+| `dockAgentOverlay` | dock | Studio 2.0 shell, bottom (Arrange page, professional level) | Arrange | Professional | Arrange page at the professional level (level switch, Ctrl+Shift+L) | 2 | MG-596 hosts the MG-444 AI work overlay panel (recorded work only) |
 | `reviewHub` | control | Review page content (MG-600; joins the MG-596 Review page) | Global | Both | Review page; Ctrl+5 opens its History section | 1 | MG-600: seven sections; views are the studio's own panels moved in |
 | `reviewSections` | control | Review hub, left list of sections | Global | Both | Alt+1..Alt+7 or arrow keys | 1 | MG-600: Approvals, Proposals, Compare, Alternatives, Analysis, AI findings, History |
 | `reviewPages` | control | Review hub, section pages | Global | Both | Shown with its section | 1 | MG-600 |

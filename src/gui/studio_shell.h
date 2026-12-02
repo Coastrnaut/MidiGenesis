@@ -19,6 +19,7 @@
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/commands.h"
+#include "midigenesis/shell/pages.h"
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
 #include "midigenesis/shell/view_session.h"
@@ -37,6 +38,7 @@ class QTabWidget;
 class QTimer;
 class QToolButton;
 class QWidget;
+class QVBoxLayout;
 class QDockWidget;
 
 namespace mg::gui {
@@ -66,6 +68,9 @@ class StartScreenDialog;
 class GuidedTourDialog;
 
 class AiSongFlow;
+class StudioPages;
+class ReviewHub;
+class PanelsTab;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -204,11 +209,47 @@ public:
     bool composeWithAi();
     AiSongFlow* aiSongFlow() const;
 
+    // ---- MG-596 Studio tab task pages (Create, Edit, Arrange, Review) ----
+    StudioPages* studioPages() const { return studioPages_; }
+    mg::shell::StudioPage currentPage() const;
+
+    // ---- MG-597 top-level tabs Studio | Panels (Ctrl+Tab or one click) ----
+    QTabBar* topTabs() const { return topTabs_; }  // objectName studioPanelsTabs
+    PanelsTab* panelsTab() const { return panelsTab_; }
+    mg::shell::TopTab topTab() const { return topTab_; }
+    // View state only: never changes the song, revision, selection, locks or transport. Leaving the Studio tab hides
+    // its docks and remembers them; coming back shows exactly those again.
+    bool showTopTab(mg::shell::TopTab t, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    void toggleTopTab(mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    // A panel is asked for from its page (MainWindow::showPanel, the View menu mirror, buttons): the Studio tab comes to
+    // the front and a panel held in the Panels tab goes back into its dock first (owner decision 2026-12-02).
+    void panelRequestedFromPage(const QString& dockName);
+    // "Show on its page" / "Show here": back into its dock, the Studio tab and the page that shows it.
+    void showPanelOnPage(const QString& dockName);
+    // MG-598 palette route ("Open panel: ..."): a panel shown by a page opens on that page (its tab in front); a panel
+    // anchored only in the Panels tab opens there. False for an id that is not a catalogued panel of this window.
+    bool openCataloguePanel(const QString& catalogueId);
+    // MG-600 join: the Review page's hub (null in tests that run without it), and showing a dock whose content the hub
+    // adopted: the Review page with that view in front (false when the hub does not hold the dock's content).
+    ReviewHub* reviewHub() const;
+    bool showInReviewHub(const QString& dockName);
+    static QString reviewViewFor(const QString& dock, const QString& tab = {});
+
 signals:
     void workspaceChanged(int workspace);
+    void topTabChanged(int tab);  // MG-597
 
 private:
+    friend class StudioPages;
     MainWindow* w_;
+    StudioPages* studioPages_ = nullptr;           // MG-596
+    PanelsTab* panelsTab_ = nullptr;               // MG-597
+    QTabBar* topTabs_ = nullptr;                   // MG-597
+    QStackedWidget* topStack_ = nullptr;           // MG-597: Studio pages | Panels tab
+    mg::shell::TopTab topTab_ = mg::shell::TopTab::Studio;
+    QStringList studioDocks_;                      // MG-597: docks open in the Studio tab when it was left
+    bool syncingTop_ = false;                      // MG-597
+    void applyTopTab(mg::shell::TopTab t);         // MG-597: the view change itself (command handler)
     std::unique_ptr<mg::ai::OnlineOfferPolicy> offer_;  // MG-585/586
     std::unique_ptr<AiConnectionFlow> flow_;            // MG-586 seam
     QPointer<StartScreenDialog> start_;                 // MG-586
@@ -296,6 +337,14 @@ private:
     std::unique_ptr<QSettings> settings() const;
     void buildHeader();
     void buildPages();
+    QWidget* buildCreatePage();   // MG-596
+    QWidget* buildReviewPage();   // MG-596
+    void buildReviewHub();        // MG-596 x MG-600
+    QPointer<ReviewHub> reviewHub_;
+    QVBoxLayout* reviewLayout_ = nullptr;
+    void refreshCreateCard();     // MG-596: connection words on the Create card
+    QLabel* createAiWords_ = nullptr;
+    int lastPage_ = -1;           // MG-596: page shown last (pageChanged)
     QWidget* buildEditPage(QWidget* legacyEditors);
     QWidget* buildArrangePage();
     QWidget* buildAnalyzePage();

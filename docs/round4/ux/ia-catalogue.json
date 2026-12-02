@@ -1,7 +1,11 @@
 {
  "schema_version": 1,
  "feature": "MG-584",
- "status": "Design data, not built UI (2026-12-01). Homes are targets for Round 4 features MG-585..MG-602; nothing has moved yet.",
+ "status": "Design data (MG-584) with built state: MG-596 placed the Studio pages and their panels, MG-597 built the Panels tab (current and reachable_today say where each item is now); later homes are targets for MG-598..MG-602.",
+ "built_features": [
+  "MG-596",
+  "MG-597"
+ ],
  "studio_pages": [
   {
    "id": "create",
@@ -108,7 +112,7 @@
    "frequency": "every_session",
    "task": "create",
    "primary": true,
-   "current": "Not built (MG-586); today the studio opens on the Compose page",
+   "current": "Start screen shown on launch when no song is open, and File > Start screen... (MG-586)",
    "home": {
     "type": "contextual",
     "target": "start/screen"
@@ -119,7 +123,7 @@
    "help": "Start here: compose with AI, compose offline, or open a recent song. Nothing connects until you choose AI and agree.",
    "moved_by": "MG-586",
    "covers": [],
-   "reachable_today": false
+   "reachable_today": true
   },
   {
    "id": "page:compose",
@@ -136,7 +140,7 @@
    "frequency": "every_session",
    "task": "create",
    "primary": true,
-   "current": "Studio 2.0 Compose workspace, page 'Create a song'",
+   "current": "Create page (Ctrl+1): Compose with AI card first (it opens the AI composer), the offline form beside it (MG-596)",
    "home": {
     "type": "studio",
     "target": "create"
@@ -169,7 +173,7 @@
    "frequency": "every_session",
    "task": "edit",
    "primary": true,
-   "current": "Studio 2.0 Edit workspace",
+   "current": "Edit page (Ctrl+2) (MG-596)",
    "home": {
     "type": "studio",
     "target": "edit"
@@ -201,7 +205,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": true,
-   "current": "Studio 2.0 Arrange workspace",
+   "current": "Arrange page (Ctrl+3) (MG-596)",
    "home": {
     "type": "studio",
     "target": "arrange"
@@ -233,7 +237,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "Studio 2.0 Analyze workspace",
+   "current": "Review page, Overview section (Ctrl+4) (MG-596)",
    "home": {
     "type": "studio",
     "target": "review"
@@ -265,7 +269,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "Studio 2.0 History workspace",
+   "current": "Review page, History section (Ctrl+5) (MG-596)",
    "home": {
     "type": "studio",
     "target": "review"
@@ -329,7 +333,7 @@
    "frequency": "every_session",
    "task": "navigate",
    "primary": true,
-   "current": "Workspace tabs under the header",
+   "current": "Page tabs Create, Edit, Arrange, Review under the header (Ctrl+1..Ctrl+4; Ctrl+5 Review > History) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "header/page tabs"
@@ -363,18 +367,20 @@
    "frequency": "every_session",
    "task": "navigate",
    "primary": true,
-   "current": "Not built (MG-597)",
+   "current": "Top-level tabs Studio | Panels left of the page tabs; Ctrl+Tab or one click (MG-597)",
    "home": {
     "type": "contextual",
     "target": "header/top-level tabs"
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Ctrl+0 toggles Studio and Panels",
+   "keys": "Ctrl+Tab toggles Studio and Panels",
    "help": "Studio is where you work; Panels lists every panel by task. One key switches; nothing in the song changes.",
    "moved_by": "MG-597",
-   "covers": [],
-   "reachable_today": false
+   "covers": [
+    "action:actionSwitchStudioPanels"
+   ],
+   "reachable_today": true
   },
   {
    "id": "area:transport",
@@ -392,7 +398,7 @@
    "frequency": "every_session",
    "task": "edit",
    "primary": true,
-   "current": "Transport row in the header",
+   "current": "Transport row in the header, on every page (MG-596)",
    "home": {
     "type": "contextual",
     "target": "header/transport"
@@ -452,7 +458,7 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Classic window centre",
+   "current": "Edit page > Single-track roll tab (Studio 2.0); classic window centre (classic)",
    "home": {
     "type": "studio",
     "target": "edit"
@@ -510,7 +516,7 @@
    "frequency": "every_session",
    "task": "edit",
    "primary": true,
-   "current": "Left dock",
+   "current": "Shown on the Edit page (both levels); Arrange page (both levels) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "edit/left"
@@ -543,7 +549,7 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Right dock (tabbed with Roles in Studio 2.0)",
+   "current": "Shown on the Edit page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "edit/right"
@@ -576,7 +582,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": true,
-   "current": "Bottom dock",
+   "current": "Review page > Analysis section (MG-600 hub on the MG-596 Review page)",
    "home": {
     "type": "studio",
     "target": "review"
@@ -609,7 +615,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "Bottom dock",
+   "current": "Review page > Alternatives section (MG-600 hub on the MG-596 Review page)",
    "home": {
     "type": "contextual",
     "target": "review/alternatives"
@@ -643,7 +649,7 @@
    "frequency": "rare",
    "task": "review",
    "primary": false,
-   "current": "Bottom dock",
+   "current": "Review page > Analysis section (MG-600 hub on the MG-596 Review page)",
    "home": {
     "type": "contextual",
     "target": "review/evaluation"
@@ -676,7 +682,7 @@
    "frequency": "rare",
    "task": "create",
    "primary": false,
-   "current": "Right dock",
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "create_ai"
@@ -686,7 +692,7 @@
     "View > Panels > MGL plan",
     "Command palette"
    ],
-   "keys": "Ctrl+0, then the Create and AI group",
+   "keys": "Ctrl+Tab, then the Create and AI group",
    "help": "Edit the song plan as text in the MidiGenesis language. Checked before use; unsaved text is not the stored plan.",
    "moved_by": "MG-597",
    "covers": [
@@ -710,7 +716,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Right dock",
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "create_ai"
@@ -720,7 +726,7 @@
     "View > Panels > Generators",
     "Command palette"
    ],
-   "keys": "Ctrl+0; Alt+P preview, Alt+A apply",
+   "keys": "Ctrl+Tab; Alt+P preview, Alt+A apply",
    "help": "Browse the composition strategies, preview one on a track and apply it as one change.",
    "moved_by": "MG-597",
    "covers": [
@@ -744,7 +750,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": false,
-   "current": "Bottom dock",
+   "current": "Shown on the Arrange page (both levels) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/sound"
@@ -778,7 +784,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": true,
-   "current": "Bottom dock",
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/sound"
@@ -811,7 +817,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": false,
-   "current": "Bottom dock",
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/mixer"
@@ -845,7 +851,7 @@
    "frequency": "sometimes",
    "task": "status",
    "primary": false,
-   "current": "Bottom dock",
+   "current": "Shown on the Create page (professional level); Review > History page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "header/activity"
@@ -908,7 +914,7 @@
    "frequency": "sometimes",
    "task": "song",
    "primary": false,
-   "current": "Right dock",
+   "current": "Shown on the Review > History page (both levels) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "start/recent songs"
@@ -940,7 +946,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": true,
-   "current": "Right dock (tabbed with AI composer)",
+   "current": "Review page > Compare section (MG-600 hub on the MG-596 Review page)",
    "home": {
     "type": "studio",
     "target": "review"
@@ -972,7 +978,7 @@
    "frequency": "every_session",
    "task": "create",
    "primary": true,
-   "current": "Right dock with 17 tabs",
+   "current": "Shown on the Create page at the professional level, and at both levels by the Create page card Compose with AI (MG-596)",
    "home": {
     "type": "studio",
     "target": "create"
@@ -1000,7 +1006,7 @@
    "frequency": "rare",
    "task": "arrange",
    "primary": false,
-   "current": "Bottom dock (professional)",
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/lanes"
@@ -1032,7 +1038,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": false,
-   "current": "Bottom dock (professional)",
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/lanes"
@@ -1064,7 +1070,7 @@
    "frequency": "rare",
    "task": "arrange",
    "primary": false,
-   "current": "Bottom dock (professional)",
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/lanes"
@@ -1096,7 +1102,7 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Right dock (professional)",
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "edit/right"
@@ -1129,7 +1135,7 @@
    "frequency": "sometimes",
    "task": "status",
    "primary": false,
-   "current": "Bottom dock (tabbed with Jobs)",
+   "current": "Shown on the Create page (professional level); Review > History page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "header/notifications"
@@ -1162,7 +1168,7 @@
    "frequency": "rare",
    "task": "ai_setup",
    "primary": false,
-   "current": "Right dock with tabs Setup and Provider studio",
+   "current": "No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597)",
    "home": {
     "type": "settings",
     "target": "ai"
@@ -1191,7 +1197,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "Right dock (tabbed with Chords)",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -1200,7 +1206,7 @@
    "routes": [
     "View > Roles"
    ],
-   "keys": "Ctrl+0, then the AI roles group",
+   "keys": "Ctrl+Tab, then the AI roles group",
    "help": "What each AI role does and did in this song: tasks, findings, hand-offs and results. Nothing here sends a request.",
    "moved_by": "MG-597",
    "covers": [
@@ -1223,7 +1229,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": false,
-   "current": "Right dock (professional)",
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/right"
@@ -1255,7 +1261,7 @@
    "frequency": "sometimes",
    "task": "arrange",
    "primary": false,
-   "current": "Left dock (professional)",
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/left"
@@ -1409,6 +1415,36 @@
     "dock:dockComposerWorkbench",
     "action:actionComposerWorkbench"
    ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/ai_song",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compose with AI steps",
+   "purpose": "The guided AI song steps and their status; Continue offline when AI is not available.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Compose with AI",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "File > Compose with AI"
+   ],
+   "keys": "Ctrl+1",
+   "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
+   "moved_by": "MG-592",
+   "covers": [],
    "reachable_today": true
   },
   {
@@ -2096,7 +2132,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Role catalogue",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2105,7 +2141,7 @@
    "routes": [
     "View > Roles > Role catalogue"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "The AI roles and what each one is for.",
    "moved_by": "MG-597",
    "covers": [
@@ -2129,7 +2165,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Task cards",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2138,7 +2174,7 @@
    "routes": [
     "View > Roles > Task cards"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "One card per AI task: role, region and state.",
    "moved_by": "MG-597",
    "covers": [
@@ -2171,7 +2207,7 @@
    "routes": [
     "View > Roles > Progress map"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Which part of the song each task works on and its real state. No invented progress.",
    "moved_by": "MG-595",
    "covers": [
@@ -2195,7 +2231,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Filters",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2204,7 +2240,7 @@
    "routes": [
     "View > Roles > Filters"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Narrow the task lists by role, state or part of the song.",
    "moved_by": "MG-597",
    "covers": [
@@ -2237,7 +2273,7 @@
    "routes": [
     "View > Roles > Role settings"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Choose which provider each role uses. A cloud provider needs your consent first.",
    "moved_by": "MG-601",
    "covers": [
@@ -2270,7 +2306,7 @@
    "routes": [
     "View > Roles > Review coverage"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Which parts of the song have been reviewed and which have not.",
    "moved_by": "MG-600",
    "covers": [
@@ -2303,7 +2339,7 @@
    "routes": [
     "View > Roles > Queue"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Tasks waiting to run. Hold or reorder them.",
    "moved_by": "MG-595",
    "covers": [
@@ -2336,7 +2372,7 @@
    "routes": [
     "View > Roles > Findings"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "What the reviewing roles found, linked to bars.",
    "moved_by": "MG-600",
    "covers": [
@@ -2360,7 +2396,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Hand-offs",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2369,7 +2405,7 @@
    "routes": [
     "View > Roles > Hand-offs"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "When work moved from one role or provider to another, and why.",
    "moved_by": "MG-597",
    "covers": [
@@ -2402,7 +2438,7 @@
    "routes": [
     "View > Roles > Conflicts"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "Tasks whose changes overlap. Choose which one to keep.",
    "moved_by": "MG-600",
    "covers": [
@@ -2435,7 +2471,7 @@
    "routes": [
     "View > Roles > Results"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "A summary of what the session produced.",
    "moved_by": "MG-600",
    "covers": [
@@ -2459,7 +2495,7 @@
    "frequency": "sometimes",
    "task": "create",
    "primary": false,
-   "current": "Roles > Stage history",
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
    "home": {
     "type": "panels",
     "target": "ai_roles"
@@ -2468,7 +2504,7 @@
    "routes": [
     "View > Roles > Stage history"
    ],
-   "keys": "Ctrl+0, then AI roles",
+   "keys": "Ctrl+Tab, then AI roles",
    "help": "The stages of the session in order, with times.",
    "moved_by": "MG-597",
    "covers": [
@@ -2491,7 +2527,7 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Built (MG-443), not reachable from a menu",
+   "current": "Hosted in its own panel on the Edit page, right (professional level), tabbed with Chords (MG-596)",
    "home": {
     "type": "contextual",
     "target": "edit/right"
@@ -2501,8 +2537,10 @@
    "keys": "Select bars, then Lock",
    "help": "Protect bars, tracks, chords or notes from changes, with a reason. Only you can add or remove a lock.",
    "moved_by": "MG-596",
-   "covers": [],
-   "reachable_today": false
+   "covers": [
+    "dock:dockRegionLocks"
+   ],
+   "reachable_today": true
   },
   {
    "id": "panel:ArrangementTemplatePanel",
@@ -2519,7 +2557,7 @@
    "frequency": "rare",
    "task": "arrange",
    "primary": false,
-   "current": "Built (MG-442), not reachable from a menu",
+   "current": "Hosted in its own panel on the Arrange page, right (professional level), tabbed with Section inspector (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/templates"
@@ -2529,8 +2567,10 @@
    "keys": "Ctrl+3, then Templates",
    "help": "Try the song in another arrangement template and keep it as an alternative. The song itself is not changed.",
    "moved_by": "MG-596",
-   "covers": [],
-   "reachable_today": false
+   "covers": [
+    "dock:dockArrangementTemplates"
+   ],
+   "reachable_today": true
   },
   {
    "id": "panel:TimelineComparePanel",
@@ -2547,7 +2587,7 @@
    "frequency": "rare",
    "task": "review",
    "primary": false,
-   "current": "Built (MG-445), not reachable from a menu",
+   "current": "Review > History, Timeline comparison view (MG-600 hub on the MG-596 Review page)",
    "home": {
     "type": "contextual",
     "target": "review/history"
@@ -2558,7 +2598,7 @@
    "help": "Compare two versions of the song on the timeline, side by side or overlaid.",
    "moved_by": "MG-600",
    "covers": [],
-   "reachable_today": false
+   "reachable_today": true
   },
   {
    "id": "panel:AgentOverlayPanel",
@@ -2575,7 +2615,7 @@
    "frequency": "sometimes",
    "task": "review",
    "primary": false,
-   "current": "Built (MG-444), not reachable from a menu",
+   "current": "Hosted in its own panel on the Arrange page, bottom (professional level) (MG-596)",
    "home": {
     "type": "contextual",
     "target": "arrange/timeline overlay"
@@ -2585,8 +2625,10 @@
    "keys": "Ctrl+3, then the overlay switch",
    "help": "Which tasks, proposals and candidates touch each part of the song, with exact note counts.",
    "moved_by": "MG-595",
-   "covers": [],
-   "reachable_today": false
+   "covers": [
+    "dock:dockAgentOverlay"
+   ],
+   "reachable_today": true
   },
   {
    "id": "menu:File",
@@ -2823,10 +2865,10 @@
    "frequency": "sometimes",
    "task": "navigate",
    "primary": false,
-   "current": "Menu bar",
+   "current": "Mirror only: every panel is placed on its page (MG-596) and anchored in the Panels tab (MG-597, Ctrl+Tab); the submenu still opens them on their page",
    "home": {
     "type": "retire",
-    "target": "Panels tab (Ctrl+0)",
+    "target": "Panels tab (Ctrl+Tab)",
     "reason": "the owner asked that no feature hide behind View > Panels; every panel is anchored in the Panels tab and placed on its page"
    },
    "panels_group": null,
@@ -2993,6 +3035,36 @@
    ],
    "keys": "Alt+F, W",
    "help": "Create a new song in a few steps. It is saved before anything is generated; offline unless you choose AI.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionStartScreen",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Start screen",
+   "purpose": "Open the start screen again: compose with AI, compose offline or open a recent song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "File > Start screen...",
+   "home": {
+    "type": "contextual",
+    "target": "start/screen"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Start screen..."
+   ],
+   "keys": "Alt+F, R",
+   "help": "Show the start screen again to compose with AI, compose offline or open a recent song.",
    "moved_by": "MG-586",
    "covers": [],
    "reachable_today": true
@@ -4320,7 +4392,7 @@
    "frequency": "rare",
    "task": "edit",
    "primary": false,
-   "current": "Transport > Return to start (second entry)",
+   "current": "Retired from the Transport menu (MG-596); the header To start button keeps the command",
    "home": {
     "type": "retire",
     "target": "Transport > Return to start (Ctrl+Home)",
@@ -4334,7 +4406,7 @@
    "help": "",
    "moved_by": "MG-596",
    "covers": [],
-   "reachable_today": true
+   "reachable_today": false
   },
   {
    "id": "action:actionTransportLoop",
@@ -5446,7 +5518,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Ctrl+0, Generators, Export",
+   "keys": "Ctrl+Tab, Generators, Export",
    "help": "Save the generator preview as a MIDI file.",
    "moved_by": "MG-597",
    "covers": [],
@@ -6725,36 +6797,6 @@
    "reachable_today": false
   },
   {
-   "id": "action:actionStartScreen",
-   "kind": "action",
-   "shells": [
-    "studio2"
-   ],
-   "name": "Start screen",
-   "purpose": "Open the start screen again: compose with AI, compose offline or open a recent song.",
-   "users": [
-    "new_user",
-    "composer"
-   ],
-   "frequency": "sometimes",
-   "task": "create",
-   "primary": false,
-   "current": "File > Start screen...",
-   "home": {
-    "type": "contextual",
-    "target": "start/screen"
-   },
-   "panels_group": null,
-   "routes": [
-    "File > Start screen..."
-   ],
-   "keys": "Alt+F, R",
-   "help": "Show the start screen again to compose with AI, compose offline or open a recent song.",
-   "moved_by": "MG-586",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
    "id": "action:actionComposeWithAi",
    "kind": "action",
    "shells": [
@@ -6813,36 +6855,6 @@
    "keys": "Alt+F, E",
    "help": "Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree.",
    "moved_by": "MG-586",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
-   "id": "tab:dockComposer/ai_song",
-   "kind": "tab",
-   "shells": [
-    "studio2"
-   ],
-   "name": "Compose with AI steps",
-   "purpose": "The guided AI song steps and their status; Continue offline when AI is not available.",
-   "users": [
-    "new_user",
-    "composer"
-   ],
-   "frequency": "every_session",
-   "task": "create",
-   "primary": true,
-   "current": "AI composer > Compose with AI",
-   "home": {
-    "type": "studio",
-    "target": "create"
-   },
-   "panels_group": "create_ai",
-   "routes": [
-    "File > Compose with AI"
-   ],
-   "keys": "Ctrl+1",
-   "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
-   "moved_by": "MG-592",
    "covers": [],
    "reachable_today": true
   },

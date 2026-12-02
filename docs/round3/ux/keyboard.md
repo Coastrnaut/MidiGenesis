@@ -253,15 +253,22 @@ and overridden, with the Studio 2.0 window (docs/round3/ux/shell-parity.md). CTe
 compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
 transport stay as they are.
 
+Round 4 Studio pages (MG-596): the page tabs under the header are Create (Ctrl+1), Edit (Ctrl+2), Arrange (Ctrl+3) and
+Review (Ctrl+4); Ctrl+5 opens Review > History. The commands keep their MG-393 ids. The Review page holds the MG-600
+Review hub: Alt+1..Alt+7 choose its sections (History is the History workspace, every other section the Analyze one);
+Ctrl+4 from History opens Approvals. On Create, Tab reaches the Compose with AI button first, then the offline song description.
+The second Transport > Return to start entry of the shell is retired: Return to start is Ctrl+Home (classic command)
+and the header To start button.
+
 | Id | Command | Scope | Default key | Keyboard path |
 |---|---|---|---|---|
-| `actionWorkspaceCompose` | View > Workspaces > Compose | window | Ctrl+1 | Ctrl+1 or Alt+V, O, C |
+| `actionWorkspaceCompose` | View > Workspaces > Create | window | Ctrl+1 | Ctrl+1 or Alt+V, O, C |
 | `actionWorkspaceEdit` | View > Workspaces > Edit | window | Ctrl+2 | Ctrl+2 or Alt+V, O, E |
 | `actionWorkspaceArrange` | View > Workspaces > Arrange | window | Ctrl+3 | Ctrl+3 or Alt+V, O, A |
-| `actionWorkspaceAnalyze` | View > Workspaces > Analyze | window | Ctrl+4 | Ctrl+4 or Alt+V, O, N |
-| `actionWorkspaceHistory` | View > Workspaces > History | window | Ctrl+5 | Ctrl+5 or Alt+V, O, H |
-| `actionTransportToStart` | Transport > Return to start | window | none | Alt+N, T |
+| `actionWorkspaceAnalyze` | View > Workspaces > Review | window | Ctrl+4 | Ctrl+4 or Alt+V, O, R |
+| `actionWorkspaceHistory` | View > Workspaces > Review > History | window | Ctrl+5 | Ctrl+5 or Alt+V, O, H |
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
+| `actionSwitchStudioPanels` | View > Studio or Panels tab | window | Ctrl+Tab | Ctrl+Tab |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
 | `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
@@ -297,9 +304,14 @@ transport stay as they are.
 | `actionGuidedTour` | Help > Guided tour... | window | none | Alt+H, G |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
 
-The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
-workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
-Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.
+The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches
+from anywhere in the window (it is the window's command, so the tabs inside a panel are changed with Left and Right on
+their focused tab row); F6 and Shift+F6 still move between regions. In the Panels tab the panel list takes focus: arrow keys move, Enter
+opens the panel there and puts the keyboard inside it; "Show on its page" (Tab to it) and a page key (Ctrl+1..Ctrl+5)
+go back to the Studio pages. A panel moved to the Panels tab shows "Show here" in its dock.
+The page tabs under the header take focus with Tab; Left and Right move between them (each move switches the
+page). The Professional button in the header is the same command as View > Professional level (MG-395); View >
+Save layout stores the panel arrangement of the current page and level, View > Reset layout restores its default.
 The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
 to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.
 The project header above the tabs (MG-397) is read-only text except Retry save, which appears only while saving has

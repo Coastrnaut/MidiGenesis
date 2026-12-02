@@ -1,0 +1,6 @@
+build 0
+100% tests passed out of 32
+core build 0
+100% tests passed out of 462
+
+[exited with code 0]

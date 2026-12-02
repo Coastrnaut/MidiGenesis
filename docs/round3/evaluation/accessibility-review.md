@@ -45,7 +45,7 @@ text (no sound needed); saving is announced or readable without leaving the page
 
 **Preconditions:** Narrator on; a project with three or more tracks open in the Studio 2.0 shell (create one with NR1).
 **Steps:**
-1. Press Ctrl+2 to open the Edit workspace; press F6 until the Tracks panel is announced.
+1. Press Ctrl+2 to open the Edit page; press F6 until the Tracks panel is announced.
 2. Move between tracks with the arrow keys; press Enter on a track to make it active.
 3. Move focus to the layered roll; listen to the roll's name and the announced active track.
 4. Use the roll's note-list keys (keyboard.md, Layered piano roll) to move between notes; listen to pitch, start, length and track for each note.
@@ -156,7 +156,7 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 
 | Object name | Shell | Role | Accessible name | Scripts |
 |---|---|---|---|---|
-| `workspaceTabs` | studio2 | PageTabList | Compose workspace | NR1, NR2 |
+| `workspaceTabs` | studio2 | PageTabList | Create page | NR1, NR2 |
 | `globalTransport` | studio2 | Client | Transport | NR1 |
 | `simplePrompt` | studio2 | EditableText | Describe your song | NR1 |
 | `simpleStyle` | studio2 | ComboBox | Style | NR1 |

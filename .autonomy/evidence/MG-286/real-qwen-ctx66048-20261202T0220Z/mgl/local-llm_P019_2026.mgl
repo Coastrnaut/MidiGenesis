@@ -1,0 +1,7 @@
+MGL 1
+COMPOSITION "Baroque-style two-part invention in A minor for harpsichord"
+KEY A_MINOR
+TEMPO 84
+METER 4/4
+SECTION EXPOSITION 8 BARS { ENERGY 0.55 }
+SECTION EPISODE 8 BARS { ENERGY 0.65 }

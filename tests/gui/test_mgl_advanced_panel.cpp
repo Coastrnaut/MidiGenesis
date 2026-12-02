@@ -5,6 +5,7 @@
 // kept as the workspace draft by the checkpoint and restored after reopening. In the professional Compose workspace of
 // the Studio 2.0 shell the MGL panel is visible and its controls are named and take Tab focus.
 // Automated offscreen checks only: not a screen-reader walkthrough and not user research.
+#include <QAction>
 #include <QDockWidget>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -14,6 +15,7 @@
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/shell/layout.h"
+#include "midigenesis/shell/pages.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -185,6 +187,11 @@ void TestMglAdvancedPanel::visibleInProfessionalCompose() {
     QCoreApplication::processEvents();
     auto* dock = w.findChild<QDockWidget*>("dockMgl");
     QVERIFY(dock);
+    // MG-596: the MGL plan is no longer in the Create page layout; it is anchored in the Panels tab and opened by the
+    // View > Panels mirror (actionShowMgl), professional level.
+    QVERIFY(shell::panelsTabOnlyDock("dockMgl"));
+    w.findChild<QAction*>("actionShowMgl")->trigger();
+    QCoreApplication::processEvents();
     QVERIFY(dock->isVisible());
     for (const char* name : {"mglText", "mglDiagnostics", "mglFormat", "mglPreviewButton", "mglApply", "mglSeed", "mglSaveDraft", "mglCheck"}) {
         auto* c = dock->findChild<QWidget*>(name);

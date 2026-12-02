@@ -27,6 +27,8 @@
 #include "composer_workbench.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/workspace/request_journal.h"
@@ -135,8 +137,9 @@ private slots:
         auto& song = *w.document()->workspaceService();
         auto g = guidedWithCandidates(song);
         QVERIFY2(g.ok(), g.ok() ? "" : g.error().message.c_str());
-        QTabWidget* tabs = composerTabs(w);
-        QVERIFY(showTab(tabs, "approvals"));
+        // MG-596 x MG-600: the Approvals tab lives in the Review page's hub; opened as the palette and menus do.
+        QVERIFY(w.studioShell()->openCataloguePanel("tab:dockComposer/approvals"));
+        QCoreApplication::processEvents();
         auto* panel = w.findChild<ApprovalInboxPanel*>("approvalInboxPanel");
         QVERIFY(panel);
         panel->refresh();
@@ -204,9 +207,11 @@ private slots:
         QVERIFY2(show, "View > Compare candidates is missing");
         QCOMPARE(menuOf(w, show).remove(QLatin1Char('&')), QStringLiteral("View"));
         QCOMPARE(show->text(), QStringLiteral("&Compare candidates"));
+        QVERIFY(w.studioShell()->setLevel(shell::Level::Professional));  // every Compare tab (MG-602 hides some at Simple)
         show->trigger();
         QCoreApplication::processEvents();
-        auto* dock = w.findChild<QDockWidget*>("dockCompare");
+        // MG-596 x MG-600: the Compare candidates panel lives in the Review page's hub (the dock says "Moved to Review").
+        QWidget* dock = w.studioShell()->reviewHub()->view("compare");
         QVERIFY(dock && dock->isVisible());
         auto* tabs = dock->findChild<QTabWidget*>("compareTabs");
         QVERIFY(tabs);

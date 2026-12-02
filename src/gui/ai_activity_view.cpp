@@ -1,5 +1,7 @@
 // MG-595 AI activity view. See ai_activity_view.h.
 #include "ai_activity_view.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 #include "panel_help.h"
 #include "status_bar_fit.h"
 
@@ -216,6 +218,11 @@ AiActivityView* installAiActivity(MainWindow* w) {
     });
     timer->start();
     auto composerTab = [w](const char* tab) {
+        // MG-596 x MG-600: the approvals now live in the Review page's hub; open them there.
+        if (auto* sh = w->studioShell(); sh && sh->reviewHub() && sh->reviewHub()->view(QString::fromLatin1(tab))) {
+            (void)sh->openCataloguePanel(QStringLiteral("tab:dockComposer/") + QString::fromLatin1(tab));
+            return;
+        }
         if (auto* tabs = w->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
             for (int i = 0; i < tabs->count(); ++i)
                 if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(tab)) tabs->setCurrentIndex(i);
