@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `b699fa7eca`.
+**Result: complete** at revision `04ae2f5c70`.
 
 ## Release hold
 
@@ -20,6 +20,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 - Spec directories: 136 round 1, 165 round 2, 280 round 3
 - States: blocked 2, pass 579
 - Scope: MG-001..MG-581 (ledger round3: 301 + 280)
+- Planned, not in the ledger yet: MG-582..MG-610 (29) in `autocreator.md`
 
 ## Rounds
 
@@ -27,7 +28,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 |---|---|---|---:|---|---:|
 | 1 | MG-001..MG-136 | `docs/archive/autocreator-round1.md` | 134 | blocked 2, pass 134 | 19 |
 | 2 | MG-137..MG-301 | `docs/archive/autocreator-round2.md` | 165 | pass 165 | 16 |
-| 3 | MG-302..MG-581 | `autocreator.md` | 280 | pass 280 | 15 |
+| 3 | MG-302..MG-581 | `docs/archive/autocreator-round3.md` | 280 | pass 280 | 15 |
 
 ## Evidence index and owner review
 
@@ -125,7 +126,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `b699fa7eca`; commits: 815; attribution findings: 0; forbidden-wording findings: 0.
+Revision `04ae2f5c70`; commits: 842; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

@@ -2,7 +2,11 @@
 """MidiGenesis execution ledger tool (MG-006). Standard library only.
 
 Commands:
-  init                      build ledger from archived rounds 1 and 2 and active autocreator.md (all features pending; never overwrite)
+  init                      build ledger from the archived rounds and active autocreator.md (all features pending; never overwrite)
+  extend --round 4 [--dry-run] [--baseline-rev REV] [--manifest P] [--write-manifest|--check-manifest]
+                            MG-582: append the Round 4 plan entries (MG-582..MG-610) as pending records after the 581
+                            existing ones, checked against the provenance manifest docs/round4/ledger-append.json, and
+                            declare `round4`; never alters an existing record, refuses a second run (lead only)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
   set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
@@ -11,7 +15,9 @@ Commands:
   summary                   print state counts
 
 Invariants checked by `validate`:
-  * exactly the ordered IDs from the archived and active AutoCreator plans, no duplicates, valid states
+  * exactly the ordered IDs from the archived and active AutoCreator plans, no duplicates, valid states; the ledger
+    holds the plan's first N IDs where N is the cumulative count its newest round block declares (MG-582: planned
+    entries beyond N are "planned, not appended" until the lead runs `extend`)
   * predecessor rule: a feature may be `pass` only if its predecessor is `pass`, unless an explicit
     `divergence` note records why it is independent of a blocked/failed predecessor
   * fake-pass rule: `pass` requires >=1 check, every check exit_code == 0, every log present with
@@ -44,6 +50,8 @@ LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / ".autonomy" / "ledger.json
 SPEC = ROOT / "autocreator.md"
 LEGACY_SPEC = ROOT / "docs" / "archive" / "autocreator-round1.md"
 ROUND2_SPEC = ROOT / "docs" / "archive" / "autocreator-round2.md"
+ROUND3_SPEC = ROOT / "docs" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
+REPO_LEDGER = ROOT / ".autonomy" / "ledger.json"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
 NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm", "real-integration", "real-desktop", "real-performance", "real-recovery", "real-midi-device"}
@@ -85,6 +93,10 @@ REAL_GATES = {
     "MG-569": "owner feedback/listening, optional",
     "MG-571": "owner release approvals and real validation",
     "MG-579": "clean Windows VM and distribution rights",
+    # Round 4 (MG-582 defaults, reversible by the lead before the extend; manifest and constant change together)
+    "MG-607": "approved real Claude and local Qwen connect run within the owner spend cap",
+    "MG-608": "owner Narrator checks",
+    "MG-609": "owner visual review of native screenshots",
 }
 
 
@@ -137,8 +149,27 @@ def save(d: dict) -> None:
     tmp.replace(LEDGER)
 
 
+def plan_docs() -> list[Path]:
+    """Cumulative plan documents in ID order. Without the Round 3 archive (checkouts before MG-582) the active
+    autocreator.md is the Round 3 plan."""
+    return [p for p in (LEGACY_SPEC, ROUND2_SPEC, ROUND3_SPEC, SPEC) if p is not ROUND3_SPEC or p.is_file()]
+
+
+def canon(obj) -> str:
+    """Canonical JSON used for record equality and the round4 baseline digest (same rule as the migration audits)."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def declared_total(d: dict) -> int | None:
+    """Cumulative feature count declared by the ledger's newest round block (`round<N>`), or None without one."""
+    tots = [b["baseline_count"] + b["new_count"] for k, b in d.items()
+            if re.fullmatch(r"round\d+", str(k)) and isinstance(b, dict)
+            and isinstance(b.get("baseline_count"), int) and isinstance(b.get("new_count"), int)]
+    return max(tots) if tots else None
+
+
 def parse_spec() -> list[dict]:
-    text = "\n".join(p.read_text(encoding="utf-8") for p in (LEGACY_SPEC, ROUND2_SPEC, SPEC))
+    text = "\n".join(p.read_text(encoding="utf-8") for p in plan_docs())
     phase = None
     feats = []
     for line in text.splitlines():
@@ -191,9 +222,13 @@ def find(d: dict, fid: str) -> dict:
 def validate(d: dict) -> list[str]:
     errs = []
     ids = [f["id"] for f in d["features"]]
-    expected = [f["id"] for f in parse_spec()]
-    if expected != [f"MG-{i:03d}" for i in range(1, len(expected) + 1)] or len(expected) < 581:
+    planned = [f["id"] for f in parse_spec()]
+    if planned != [f"MG-{i:03d}" for i in range(1, len(planned) + 1)] or len(planned) < 581:
         errs.append("plan IDs must be unique and contiguous from MG-001")
+    n = declared_total(d)
+    if n is not None and n > len(planned):
+        errs.append(f"plan defines {len(planned)} IDs but the ledger declares {n}")
+    expected = planned if n is None or n > len(planned) else planned[:n]
     if ids != expected:
         errs.append(f"feature IDs must be exactly {expected[0]}..{expected[-1]} in order" if expected else "feature IDs missing from plan")
     by = {f["id"]: f for f in d["features"]}
@@ -336,7 +371,7 @@ DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|bloc
 
 def render_owner_review(d: dict) -> str:
     feats = d["features"]
-    L = ["# Cumulative owner review (Rounds 1–3)", "",
+    L = [f"# Cumulative owner review (Rounds 1–{4 if 'round4' in d else 3})", "",
          "Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).",
          "Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.", "",
          "## Blocked features", "", "| Feature | Name | Blocker |", "|---|---|---|"]
@@ -481,8 +516,217 @@ def cmd_summary(_a) -> int:
         s = f["real_validation"]["state"]
         real[s] = real.get(s, 0) + 1
     print("current:", d["current"])
+    planned = [f["id"] for f in parse_spec()][len(d["features"]):]
+    if planned:
+        print(f"planned, not appended: {planned[0]}..{planned[-1]} ({len(planned)}); the lead appends them with `extend`")
     print("states:", json.dumps(counts, sort_keys=True))
     print("real-validation:", json.dumps(real, sort_keys=True))
+    return 0
+
+
+# --- MG-582 round extension ------------------------------------------------------------------------------------
+ROUND4 = {
+    "first": 582, "last": 610, "baseline_count": 581, "plan": "autocreator.md",
+    "historical_plan": "docs/archive/autocreator-round3.md", "manifest": "docs/round4/ledger-append.json",
+    "owner_plan": "docs/round4/round4-plan.md", "format": "midigenesis.round4.ledger_append_provenance",
+    "scope_note": ("Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as "
+                   "data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by "
+                   "`ledger.py extend --round 4`; never re-append."),
+}
+NEXT_ACTION_NEW = "bind feature and execute actual SpecKit workflow"
+
+
+def _mg(n: int) -> str:
+    return f"MG-{n:03d}"
+
+
+def _strip_period(s: str) -> str:
+    s = str(s).strip()
+    return s[:-1] if s.endswith(".") else s
+
+
+def build_record(e: dict) -> dict:
+    """A new pending ledger record from a plan entry: the field set and order of the Round 3 append."""
+    fid = e["id"]
+    return {
+        "id": fid, "name": e["name"], "phase": e["phase"], "predecessors": list(e.get("predecessors", [])),
+        "slug": e.get("slug"), "spec_path": f"specs/{int(fid[3:]):03d}-{e.get('slug')}",
+        "scope": _strip_period(e.get("scope", "")), "acceptance": _strip_period(e.get("acceptance", "")),
+        "state": "pending", "attempts": 0, "source_revision": None, "started_utc": None, "updated_utc": None,
+        "checks": [], "evidence": [], "blocker": None, "divergence": None, "notes": [],
+        "real_validation": ({"state": "pending", "scope": REAL_GATES[fid], "evidence": [], "note": None}
+                            if fid in REAL_GATES else {"state": "not_applicable"}),
+        "next_action": NEXT_ACTION_NEW,
+    }
+
+
+def _id_problems(got: list, expected: list, label: str) -> list[str]:
+    if got == expected:
+        return []
+    errs, seen = [], {}
+    for i in got:
+        seen[i] = seen.get(i, 0) + 1
+    errs += [f"{i} missing from {label}" for i in expected if i not in seen]
+    errs += [f"{i} duplicate in {label} ({n} times)" for i, n in seen.items() if n > 1]
+    errs += [f"{i} unexpected in {label} (expected {expected[0]}..{expected[-1]})" for i in seen if i not in expected]
+    if not errs:
+        k = next(k for k, (a, b) in enumerate(zip(got, expected)) if a != b)
+        errs.append(f"{got[k]} out of order in {label} at position {k + 1} (expected {expected[k]})")
+    return errs
+
+
+def round4_records(plan: list[dict], prior_ids: list) -> tuple[list[dict], list[str]]:
+    """The records the Round 4 extend appends, built from the plan entries after the prior ledger IDs."""
+    cfg, errs = ROUND4, []
+    n = cfg["baseline_count"]
+    if [e["id"] for e in plan[:n]] != list(prior_ids):
+        errs.append(f"plan MG-001..MG-{n:03d} differ from the prior ledger IDs")
+    entries = plan[n:]
+    errs += _id_problems([e["id"] for e in entries], [_mg(i) for i in range(cfg["first"], cfg["last"] + 1)],
+                         "the Round 4 plan")
+    known = set(prior_ids)
+    for e in entries:
+        if not e.get("slug") or "predecessors" not in e:
+            errs.append(f"{e['id']} has no dependency line in the plan")
+        for p in e.get("predecessors", []):
+            if p not in known:
+                errs.append(f"{e['id']}: predecessor {p} is unknown or not earlier in the plan")
+        known.add(e["id"])
+    if errs:
+        return [], errs
+    return [build_record(e) for e in entries], []
+
+
+def build_manifest(records: list[dict]) -> dict:
+    cfg = ROUND4
+    return {"format": cfg["format"], "historical_count": cfg["baseline_count"], "new_count": len(records),
+            "cumulative_count": cfg["baseline_count"] + len(records), "plan": cfg["plan"],
+            "owner_plan": cfg["owner_plan"],
+            "warning": "Applied once by the lead with `python scripts/ledger.py extend --round 4`; never re-append. "
+                       "Historical entries are authoritative in .autonomy/ledger.json.",
+            "features": records}
+
+
+def uncommitted_change(target: Path, current_text: str, committed_text: str | None) -> bool:
+    """True when target is the repository ledger and its content differs from the committed HEAD version (the
+    extend's baseline must be a committed revision the Round 4 audit can reproduce)."""
+    try:
+        is_repo = Path(target).resolve() == REPO_LEDGER.resolve()
+    except OSError:
+        is_repo = False
+    if not is_repo:
+        return False
+    norm = lambda t: t.replace("\r\n", "\n")  # noqa: E731
+    return committed_text is None or norm(current_text) != norm(committed_text)
+
+
+def plan_extend(d: dict, plan: list[dict], manifest: dict, baseline_rev: str) -> tuple[dict | None, list[str]]:
+    """Pure core of `extend --round 4`: returns (extended copy, []) or (None, refusals). Never mutates `d`."""
+    import copy
+    cfg = ROUND4
+    n = cfg["baseline_count"]
+    errs = []
+    if "round4" in d:
+        return None, ["round4 already declared; the Round 4 records were appended already (never re-append)"]
+    ids = [f.get("id") for f in d.get("features", [])]
+    later = [i for i in ids if isinstance(i, str) and re.fullmatch(r"MG-\d{3,}", i) and int(i[3:]) >= cfg["first"]]
+    if later:
+        errs.append(f"{later[0]} already in the ledger" if len(later) == 1 else
+                    f"{later[0]}..{later[-1]} already in the ledger ({len(later)} records)")
+    if not later and ids != [_mg(i) for i in range(1, n + 1)]:
+        errs.append(f"prior ledger is not MG-001..MG-{n:03d} in order ({len(ids)} records)")
+    if errs:
+        return None, errs
+    records, errs = round4_records(plan, ids)
+    if errs:
+        return None, errs
+    want = build_manifest(records)
+    for k in ("format", "historical_count", "new_count", "cumulative_count"):
+        if manifest.get(k) != want[k]:
+            errs.append(f"manifest {k}: {manifest.get(k)!r}, expected {want[k]!r}")
+    mf = manifest.get("features") or []
+    if [f.get("id") for f in mf] != [r["id"] for r in records]:
+        errs.append("manifest records are not MG-582..MG-610 in order")
+    else:
+        for m, r in zip(mf, records):
+            if canon(m) != canon(r):
+                diff = sorted(k for k in set(m) | set(r) if canon(m.get(k)) != canon(r.get(k)))
+                errs.append(f"{r['id']} differs from manifest ({', '.join(diff)})")
+    if errs:
+        return None, errs
+    before = [canon(f) for f in d["features"]]
+    out = copy.deepcopy(d)
+    out["features"] = out["features"] + copy.deepcopy(records)
+    out["round4"] = {"baseline_revision": baseline_rev, "baseline_count": n, "new_count": len(records),
+                     "baseline_records_sha256": hashlib.sha256(canon(d["features"]).encode("utf-8")).hexdigest(),
+                     "plan": cfg["plan"], "historical_plan": cfg["historical_plan"],
+                     "append_manifest": cfg["manifest"], "owner_plan": cfg["owner_plan"],
+                     "scope_note": cfg["scope_note"]}
+    errs += [f"validator: {e}" for e in validate(out)]
+    errs += [f"{f['id']}: prior record would change" for f, b in zip(out["features"], before) if canon(f) != b]
+    return (None, errs) if errs else (out, [])
+
+
+def cmd_extend(a) -> int:
+    if a.round != 4:
+        print(f"extend: only --round 4 is supported (got {a.round})", file=sys.stderr)
+        return 2
+    cfg = ROUND4
+    man_path = Path(a.manifest) if a.manifest else ROOT / cfg["manifest"]
+    plan = parse_spec()
+    if a.write_manifest or a.check_manifest:
+        records, errs = round4_records(plan, [_mg(i) for i in range(1, cfg["baseline_count"] + 1)])
+        for e in errs:
+            print("REFUSED", e)
+        if errs:
+            return 1
+        text = json.dumps(build_manifest(records), indent=2) + "\n"
+        if a.write_manifest:
+            man_path.parent.mkdir(parents=True, exist_ok=True)
+            man_path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {man_path} ({len(records)} records)")
+            return 0
+        try:
+            cur = json.loads(man_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"STALE {man_path}: unreadable ({e})")
+            return 1
+        if canon(cur) != canon(json.loads(text)):
+            print(f"STALE {man_path} differs from the plan; run `ledger.py extend --round 4 --write-manifest`")
+            return 1
+        print(f"manifest up to date ({len(records)} records)")
+        return 0
+    errs = []
+    try:
+        manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        manifest = {}
+        errs.append(f"manifest {man_path} unreadable ({e})")
+    rc, rev = git("rev-parse", "--verify", "--quiet", f"{a.baseline_rev}^{{commit}}")
+    if rc != 0 or not rev:
+        errs.append(f"baseline revision {a.baseline_rev} not found")
+    current = LEDGER.read_text(encoding="utf-8")
+    shown = subprocess.run(["git", "show", "HEAD:.autonomy/ledger.json"], cwd=ROOT, capture_output=True)
+    committed = shown.stdout.decode("utf-8", errors="replace") if shown.returncode == 0 else None
+    if uncommitted_change(LEDGER, current, committed):
+        errs.append("repository ledger has uncommitted changes; commit it first so the baseline revision reproduces it")
+    out = None
+    if not errs:
+        out, errs = plan_extend(json.loads(current), plan, manifest, rev)
+    if errs:
+        for e in errs:
+            print("REFUSED", e)
+        print(f"extend refused ({len(errs)} problem(s)); nothing written")
+        return 1
+    new = out["features"][cfg["baseline_count"]:]
+    span = f"{new[0]['id']}..{new[-1]['id']}"
+    if a.dry_run:
+        print(f"dry run: would append {len(new)} records ({span}); nothing written")
+        return 0
+    save(out)
+    print(f"extended round 4: {len(new)} records appended ({span}); {cfg['baseline_count']} prior records unchanged")
+    print("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+          "python -I scripts/round4_migration_check.py check")
     return 0
 
 
@@ -499,6 +743,11 @@ def main() -> int:
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)
+    p = sub.add_parser("extend", help="MG-582: append the next round's planned records (lead only)")
+    p.add_argument("--round", type=int, required=True); p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--baseline-rev", default="HEAD"); p.add_argument("--manifest", default=None)
+    g = p.add_mutually_exclusive_group(); g.add_argument("--write-manifest", action="store_true")
+    g.add_argument("--check-manifest", action="store_true"); p.set_defaults(fn=cmd_extend)
     p = sub.add_parser("owner-review", help="MG-146 owner-review report (print, --write or --check)")
     g = p.add_mutually_exclusive_group(); g.add_argument("--write", action="store_true"); g.add_argument("--check", action="store_true")
     p.set_defaults(fn=cmd_owner_review)

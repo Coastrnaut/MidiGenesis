@@ -3,8 +3,10 @@
 
 Proves that the Round 3 activation (owner commit e637254 on baseline c8955b1) kept the cumulative plan and ledger
 consistent:
-  * ledger and concatenated plans (round-1 archive, round-2 archive, active autocreator.md) hold exactly
-    MG-001..MG-581, unique, contiguous, in order, each plan document holding its own range;
+  * ledger and concatenated plans (round-1, round-2 and round-3 archives; MG-582: the Round 3 plan is archived as
+    docs/archive/autocreator-round3.md and the active autocreator.md is the Round 4 plan, audited by
+    round4_migration_check.py) hold exactly MG-001..MG-581, unique, contiguous, in order, each plan document holding
+    its own range; ledger records after MG-581 are accepted only when the ledger declares `round4`;
   * MG-001..MG-301 equal the baseline records as canonical JSON, except MG-301 and records whose state changed with
     strictly extended evidence (reported as `allowed:`); identity fields never change; no status reset;
   * MG-302..MG-581 at activation equal the current append manifest (all pending, no evidence), apart from documented
@@ -13,7 +15,7 @@ consistent:
   * the round-1 digest check and the ledger validator pass.
 
 Usage: python -I scripts/round3_migration_check.py check [--ledger P] [--manifest P] [--baseline-ledger P]
-       [--activation-ledger P] [--baseline-rev REV] [--activation-rev REV] [--plans R1 R2 ACTIVE] [--migration-note P]
+       [--activation-ledger P] [--baseline-rev REV] [--activation-rev REV] [--plans R1 R2 R3] [--migration-note P]
        [--no-validators]
 Exit 0 OK, 1 problems found, 2 unreadable input or unavailable git revision.
 """
@@ -32,8 +34,9 @@ BASELINE_REV = "c8955b1bd484df3ac33ce64a580a2ddfeb4e15bc"
 ACTIVATION_REV = "e6372543a118af25b01db88145dc710e148ffac8"
 MANIFEST_FORMAT = "midigenesis.round3.ledger_append_provenance"
 HIST_COUNT, NEW_COUNT, TOTAL = 301, 280, 581
-DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "active": (302, 581)}
-DEFAULT_PLANS = ("docs/archive/autocreator-round1.md", "docs/archive/autocreator-round2.md", "autocreator.md")
+DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581)}
+DEFAULT_PLANS = ("docs/archive/autocreator-round1.md", "docs/archive/autocreator-round2.md",
+                 "docs/archive/autocreator-round3.md")
 IDENTITY = ("id", "name", "phase", "predecessors", "slug", "spec_path", "scope", "acceptance")
 PLAN_FIELDS = ("name", "phase", "predecessors", "slug", "scope", "acceptance")
 RESET_TARGETS = {"pass": {"pending", "in_progress", "blocked", "failed"},
@@ -180,9 +183,14 @@ def regated(b: dict, c: dict) -> bool:
     return p.returncode == 0
 
 
-def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
-    base = baseline.get("features", [])
-    if not check_ids([f.get("id") for f in base], 1, HIST_COUNT, "baseline ledger", r):
+def audit_historical(cur: dict, baseline: dict, r: Report, count: int = HIST_COUNT, rev: str = BASELINE_REV,
+                     progress_id: str | None = None) -> None:
+    """Compare the first `count` baseline records with the current ledger. `progress_id` names a record that may
+    progress freely (identity still fixed): MG-301 for the Round 3 audit; MG-582 reuses this with count 581 and none."""
+    progress_id = mg(HIST_COUNT) if progress_id is None and count == HIST_COUNT else progress_id
+    allowed_before = len(r.allowed)
+    base = baseline.get("features", [])[:count]
+    if not check_ids([f.get("id") for f in base], 1, count, "baseline ledger", r):
         return
     unchanged = 0
     for b in base:
@@ -196,7 +204,7 @@ def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
         bad = False
         for k in IDENTITY:
             if canon(b.get(k)) != canon(c.get(k)):
-                r.problems.append(f"{fid} {k}: identity field changed since baseline {BASELINE_REV[:7]}")
+                r.problems.append(f"{fid} {k}: identity field changed since baseline {rev[:7]}")
                 bad = True
         bs, cs = b.get("state"), c.get("state")
         if cs in RESET_TARGETS.get(bs, ()):
@@ -207,7 +215,7 @@ def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
         changed = sorted(k for k in set(b) | set(c) if canon(b.get(k)) != canon(c.get(k)))
         be, ce = b.get("evidence") or [], c.get("evidence") or []
         extended = len(ce) > len(be) and ce[:len(be)] == be
-        if fid == mg(HIST_COUNT):
+        if fid == progress_id:
             r.allowed.append(f"{fid} final reconciliation record may progress (changed: {', '.join(changed)})")
         elif bs != cs and extended:
             r.allowed.append(f"{fid} state {bs} -> {cs} backed by {len(ce) - len(be)} new evidence entries "
@@ -228,8 +236,9 @@ def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
         else:
             r.problems.append(f"{fid} {', '.join(changed)}: changed without a state change backed by new evidence "
                               f"(tampered)")
-    r.info.append(f"historical: {HIST_COUNT} records, {unchanged} unchanged, {len(r.allowed)} allowed, "
-                  f"{HIST_COUNT - unchanged - len(r.allowed)} not accepted")
+    n_allowed = len(r.allowed) - allowed_before
+    r.info.append(f"historical: {count} records, {unchanged} unchanged, {n_allowed} allowed, "
+                  f"{count - unchanged - n_allowed} not accepted")
 
 
 def wording_edit_allowed(fid: str, diff: list, note: str, r: Report) -> bool:
@@ -299,6 +308,10 @@ def audit(ledger: dict, manifest: dict, baseline: dict, activation: dict, plans:
     r = Report()
     feats = ledger.get("features", [])
     ids = [f.get("id") for f in feats]
+    later = ids[TOTAL:]
+    if later and isinstance(ledger.get("round4"), dict) and all(num(i) > TOTAL for i in later):
+        ids = ids[:TOTAL]  # MG-582: Round 4 records follow; round4_migration_check.py audits them
+        r.info.append(f"later rounds: {len(later)} records after MG-{TOTAL:03d} (ledger declares round4)")
     if check_ids(ids, 1, TOTAL, "ledger", r):
         r.info.append(f"ids: ledger {TOTAL} MG-001..MG-{TOTAL:03d} contiguous")
     cur = {}
