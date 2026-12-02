@@ -9,42 +9,43 @@ implementation is done. Generated unchecked for the lead; `/speckit-implement` r
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does the spec require every one of MG-001..MG-581 to be checked in plans, ledger and spec directories? [Completeness, Spec §FR-001..FR-003]
-- [ ] CHK002 - Are all five reconciliation subjects named in the scope (ledger, real validation, source revisions, evidence index, owner review) covered by requirements? [Completeness, Spec §FR-005]
-- [ ] CHK003 - Are next actions required for open features, owner sub-gates, stale indexes and the final write/check sequence? [Completeness, Spec §FR-006]
+- [x] CHK001 - Does the spec require every one of MG-001..MG-581 to be checked in plans, ledger and spec directories? [Completeness, Spec §FR-001..FR-003]
+- [x] CHK002 - Are all five reconciliation subjects named in the scope (ledger, real validation, source revisions, evidence index, owner review) covered by requirements? [Completeness, Spec §FR-005]
+- [x] CHK003 - Are next actions required for open features, owner sub-gates, stale indexes and the final write/check sequence? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is the rule that selects the 581-ID scope stated precisely (which ledger fields, which types)? [Clarity, Spec §FR-001, Clarifications]
-- [ ] CHK005 - Is "complete" defined exactly (every feature pass or an owner hold, no integrity error)? [Clarity, Spec §FR-004]
-- [ ] CHK006 - Is the distinction between an error (missing ID in the index) and a next action (stale index) explicit? [Clarity, Clarifications]
+- [x] CHK004 - Is the rule that selects the 581-ID scope stated precisely (which ledger fields, which types)? [Clarity, Spec §FR-001, Clarifications]
+- [x] CHK005 - Is "complete" defined exactly (every feature pass or an owner hold, no integrity error)? [Clarity, Spec §FR-004]
+- [x] CHK006 - Is the distinction between an error (missing ID in the index) and a next action (stale index) explicit? [Clarity, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Is the MG-301 behaviour without the Round 3 declaration required to stay byte-identical, consistent with the existing suite? [Consistency, Spec §US2]
-- [ ] CHK008 - Is the role of the release readiness verdict consistent with MG-571 (reported, not decisive; release HOLD)? [Consistency, Clarifications]
-- [ ] CHK009 - Are owner holds (MG-010, MG-135) treated the same as in MG-301? [Consistency, Spec §FR-004]
+- [x] CHK007 - Is the MG-301 behaviour without the Round 3 declaration required to stay byte-identical, consistent with the existing suite? [Consistency, Spec §US2]
+- [x] CHK008 - Is the role of the release readiness verdict consistent with MG-571 (reported, not decisive; release HOLD)? [Consistency, Clarifications]
+- [x] CHK009 - Are owner holds (MG-010, MG-135) treated the same as in MG-301? [Consistency, Spec §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Are SC-001..SC-004 countable (581/581, 53/53 unchanged, 0 misses, 0 owner items passed)? [Measurability]
-- [ ] CHK011 - Is the expected live result ("incomplete" while features are pending) stated so a reviewer does not read it as a failure? [Clarity, Spec §Dependency]
+- [x] CHK010 - Are SC-001..SC-004 countable (581/581, 53/53 unchanged, 0 misses, 0 owner items passed)? [Measurability]
+- [x] CHK011 - Is the expected live result ("incomplete" while features are pending) stated so a reviewer does not read it as a failure? [Clarity, Spec §Dependency]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 - Are inconsistent Round 3 counts, misplaced or duplicated Round 3 headings, and missing readiness inputs addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 - Is the committed MG-301 report becoming stale after the scope change addressed (who rewrites it and when)? [Coverage, Clarifications]
+- [x] CHK012 - Are inconsistent Round 3 counts, misplaced or duplicated Round 3 headings, and missing readiness inputs addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 - Is the committed MG-301 report becoming stale after the scope change addressed (who rewrites it and when)? [Coverage, Clarifications]
 
 ## Non-Functional Requirements
 
-- [ ] CHK014 - Are read-only ledger, offline operation and no tag/publication stated as requirements? [Security, Spec §FR-007]
-- [ ] CHK015 - Is the live run expected to stay within the existing CTest timeout? [Performance, Plan §Technical Context]
+- [x] CHK014 - Are read-only ledger, offline operation and no tag/publication stated as requirements? [Security, Spec §FR-007]
+- [x] CHK015 - Is the live run expected to stay within the existing CTest timeout? [Performance, Plan §Technical Context]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK016 - Is the dependency on the ledger `round3` block (written at activation) documented as an assumption? [Assumption]
-- [ ] CHK017 - Is it stated that the lead, not this feature, records the last gate and writes the report? [Assumption, Spec §Assumptions]
+- [x] CHK016 - Is the dependency on the ledger `round3` block (written at activation) documented as an assumption? [Assumption]
+- [x] CHK017 - Is it stated that the lead, not this feature, records the last gate and writes the report? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Generated by `/speckit-checklist` for the lead's review; all items unchecked.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; scripted journeys and recorded-evidence tooling; owner-pending items listed as pending; release on hold
