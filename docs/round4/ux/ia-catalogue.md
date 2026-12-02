@@ -34,7 +34,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | In Arrange:  | 12 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
-| In Header:  | 55 |
+| In Header:  | 57 |
 | In Review:  | 41 |
 | In Start:  | 18 |
 | Panels > AI roles | 6 |
@@ -174,7 +174,7 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (67)
+## Menu commands (68)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -245,8 +245,9 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Start screen (`action:actionStartScreen`) | Open the start screen again: compose with AI, compose offline or open a recent song. | new_user, composer | sometimes | create | no | File > Start screen... | In Start: screen | - | Alt+F, R | MG-586 | Show the start screen again to compose with AI, compose offline or open a recent song. |
 | Compose with AI (`action:actionComposeWithAi`) | Open the AI composer on its guided steps: brief, AI plan, review, generation, approval. | new_user, composer | every session | create | yes | File > Compose with AI | Studio > Create | - | Alt+F, P | MG-592 | Compose a song with AI step by step: describe it, review the AI plan, then approve each change. |
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
+| Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (60)
+## Dialogs (61)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -310,3 +311,4 @@ Design document: [information-architecture.md](information-architecture.md). Che
 | Take review (`dialog:TakeReviewDialog`) | Keep, quantize or discard a recorded take. | composer, producer | rare | edit | no | Shown by Stop after recording | In Edit: recording | - | Shown after recording; Enter keeps | MG-596 | Listen to the recorded take, quantize it if you like, then keep or discard it. |
 | Command palette (`dialog:CommandPalette`) | Search and run commands. | new_user, composer, producer, reviewer | every session | navigate | no | Tools > Command palette | In Header: search | - | Ctrl+K | MG-598 | Type what you want to do and press Enter. |
 | Provider hand-off (`dialog:ProviderHandoffDialog`) | Move unfinished role tasks to another provider or to offline work, with consent and budget shown first. | composer, reviewer | rare | create | no | Built (MG-461), not opened from a menu | In Create: progress | - | Ctrl+1, then Hand off | MG-592 | Move unfinished AI tasks to another provider or offline. You see what moves first; done tasks are never re-sent. |
+| Settings window (`dialog:SettingsWindow`) | All settings in five sections with search; menu commands remain shortcuts into it. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: settings window | - | Ctrl+F searches; Enter opens the first result | MG-601 | Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once. |

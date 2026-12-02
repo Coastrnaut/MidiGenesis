@@ -141,6 +141,8 @@ public:
     ShellPresentation* presentation() { return presentation_; }
     // MG-393: the Studio 2.0 shell when started with shell "studio2", else null (classic studio).
     StudioShell* studioShell() { return shell_; }
+    // MG-601: the per-user settings file of this window (empty = the default QSettings location).
+    QString settingsFile() const { return opt_.settingsFile; }
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }

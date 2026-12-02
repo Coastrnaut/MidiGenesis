@@ -6819,6 +6819,72 @@
     "window"
    ],
    "reachable_today": true
+  },
+  {
+   "id": "action:actionSettings",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings",
+   "purpose": "Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Settings..."
+   ],
+   "keys": "Ctrl+,",
+   "help": "Opens all settings in one window. Search with Ctrl+F to find any setting by name.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:SettingsWindow",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings window",
+   "purpose": "All settings in five sections with search; menu commands remain shortcuts into it.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/settings window"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+F searches; Enter opens the first result",
+   "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
   }
  ]
 }
