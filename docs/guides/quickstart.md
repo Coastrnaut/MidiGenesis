@@ -20,8 +20,9 @@ Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt o
 
 *Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
-The studio opens on the Compose workspace (**View > Workspaces > Compose**, <kbd>Ctrl+1</kbd>) with the page
-"Create a song".
+The studio opens on the Create page (the page tab Create, <kbd>Ctrl+1</kbd>; mirror: **View > Workspaces > Create**)
+with "Compose with AI" first and the offline page "Create a song" beside it (MG-596; the capture above predates the
+Compose with AI card). The steps below use the offline page.
 
 1. Type what you want in "Describe your song", in your own words, for example `calm piano in C, about two minutes`.
    On a first run the cursor is already in this field.

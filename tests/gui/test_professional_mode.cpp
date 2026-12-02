@@ -15,6 +15,7 @@
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/layout.h"
+#include "midigenesis/shell/pages.h"
 #include "studio_shell.h"
 #include "timeline_view.h"
 #include "velocity_lane.h"
@@ -189,16 +190,29 @@ void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
                 settle();
                 if (!dock->isHidden()) { show = a; break; }
             }
+            // MG-596: the four built panels hosted on their pages have no View > Panels mirror; their page shows them.
+            bool built = false;
+            for (const auto& b : shell::builtPanelDocks()) built = built || b.dock == p.dock;
+            if (!show && built) {
+                const auto bp = std::find_if(shell::builtPanelDocks().begin(), shell::builtPanelDocks().end(), [&](const auto& b) { return b.dock == p.dock; });
+                QVERIFY(s->setLevel(Level::Professional));
+                QVERIFY(s->switchTo(bp->page == shell::StudioPage::Review ? Workspace::History : shell::workspaceForPage(bp->page)));
+                settle();
+                QVERIFY2(!dock->isHidden(), qPrintable(name + " not on its page"));
+                QVERIFY(s->setLevel(l));
+                ++opened;
+                continue;
+            }
             QVERIFY2(show, qPrintable("no View > Panels command opens " + name));
             ++opened;
         }
     }
     QVERIFY(opened >= 40);
-    // every panel has a professional home
+    // every panel has a professional home on a page, or (MG-596) its only anchor is the Panels tab
     std::set<std::string> homes;
     for (Workspace ws : shell::kWorkspaces)
         for (auto dname : shell::defaultPanels(ws, Level::Professional)) homes.insert(std::string(dname));
-    QCOMPARE(homes.size(), shell::panelCatalog().size());
+    for (const auto& p : shell::panelCatalog()) QVERIFY(homes.count(std::string(p.dock)) == 1 || shell::panelsTabOnlyDock(p.dock));
 }
 
 void TestProfessionalMode::professionalPartsOfTheEditPage() {

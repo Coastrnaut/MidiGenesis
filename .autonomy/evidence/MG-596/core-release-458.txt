@@ -1,0 +1,5 @@
+        Start 396: core.shell_layout
+389/458 Test #396: core.shell_layout ..................................   Passed    0.16 sec
+        Start 458: core.shell_pages
+449/458 Test #458: core.shell_pages ...................................   Passed    0.10 sec
+100% tests passed out of 458

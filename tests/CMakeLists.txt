@@ -1783,6 +1783,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_online.cmake")
 # Round 4 AI song flow (MG-594, MG-595): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_flow.cmake")
 
+# Round 4 workspace reorganization (MG-596 Studio pages, MG-597 Panels tab): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
+
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
 # (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following

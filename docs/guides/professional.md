@@ -16,13 +16,15 @@ guide gives the keys you need per task. Automated evidence only: no person has b
 
 Switch on **View > Professional level** (<kbd>Ctrl+Shift+L</kbd>), or tick Professional in the header. It adds the
 arrangement timeline above the roll and the velocity and expression lanes below it; the song is not changed. Move
-between **View > Workspaces > Compose** (<kbd>Ctrl+1</kbd>), **View > Workspaces > Edit** (<kbd>Ctrl+2</kbd>),
-**View > Workspaces > Arrange** (<kbd>Ctrl+3</kbd>), **View > Workspaces > Analyze** (<kbd>Ctrl+4</kbd>) and
-**View > Workspaces > History** (<kbd>Ctrl+5</kbd>); switching keeps the song, the selection and the transport as they
-are. **View > Save layout** keeps the panel arrangement of the current workspace and level, **View > Reset layout**
-restores its default.
+between the page tabs Create (<kbd>Ctrl+1</kbd>), Edit (<kbd>Ctrl+2</kbd>), Arrange (<kbd>Ctrl+3</kbd>) and Review
+(<kbd>Ctrl+4</kbd>; <kbd>Ctrl+5</kbd> opens its History section); the menu mirror is **View > Workspaces > Create**,
+**View > Workspaces > Edit**, **View > Workspaces > Arrange**, **View > Workspaces > Review** and
+**View > Workspaces > Review > History**. Switching keeps the song, the selection and the transport as they are. Each
+page shows the panels used there (MG-596): at the professional level Edit adds region locks and Arrange the arrangement
+templates and the AI work overlay. **View > Save layout** keeps the panel arrangement of the current page and level,
+**View > Reset layout** restores its default.
 
-Tested by `test_professional_mode`, `test_workspace_switcher` and `core.shell_switcher`.
+Tested by `test_professional_mode`, `test_workspace_switcher`, `test_studio_pages` and `core.shell_switcher`.
 
 ### Panel areas and extra windows
 

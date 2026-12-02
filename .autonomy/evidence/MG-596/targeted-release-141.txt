@@ -1,0 +1,5 @@
+build 0
+  2/141 Test  #523: test_text_scale ..............................***Failed    0.50 sec
+99% tests passed, 1 tests failed out of 141
+
+[exited with code 8]

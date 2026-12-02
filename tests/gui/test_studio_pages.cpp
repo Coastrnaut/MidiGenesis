@@ -1,0 +1,448 @@
+// MG-596 Studio tab task pages in the Studio 2.0 shell (default; classic via --shell=classic):
+// - four page tabs Create, Edit, Arrange, Review (Ctrl+1..Ctrl+4; Ctrl+5 = Review > History) with accessible names;
+// - Create puts Compose with AI first (MG-592 flow, the start screen's entry) with the offline form beside it;
+// - each page x level shows exactly its default panels (midigenesis/shell/layout.h table, from the IA catalogue);
+// - the four built panels that were unreachable are hosted on their pages;
+// - no primary catalogue item depends on the View menu;
+// - one Review page with sections (overview = Analyze workspace, History);
+// - switching pages and sections keeps song, revision, selection, locks and transport (playing);
+// - the page seam for MG-598..602 (addToPage, review sections); the classic shell has no pages.
+#include <QAction>
+#include <QDockWidget>
+#include <QLabel>
+#include <QListWidget>
+#include <QMenu>
+#include <QMenuBar>
+#include <QPushButton>
+#include <QSettings>
+#include <QStackedWidget>
+#include <QTabBar>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <set>
+
+#include "mainwindow.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/shell/ia_catalogue.h"
+#include "midigenesis/shell/layout.h"
+#include "midigenesis/shell/pages.h"
+#include "simple_compose_page.h"
+#include "studio_pages.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mg::shell::Level;
+using mg::shell::StudioPage;
+using mg::shell::Workspace;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d, const QString& shellName = QStringLiteral("studio2")) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = shellName;
+    return o;
+}
+Composition song() {
+    Composition c;
+    c.title = "Pages";
+    for (int k = 0; k < 2; ++k) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = k ? "Bass" : "Lead";
+        t.role = k ? TrackRole::Bass : TrackRole::Lead;
+        for (int i = 0; i < 16; ++i) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = i * 480;
+            n.duration = 480;
+            n.pitch = (k ? 40 : 64) + i % 5;
+            t.notes.push_back(n);
+        }
+        c.tracks.push_back(t);
+    }
+    return c;
+}
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+std::string canon(const Composition& c) { return toJson(c).dump(); }
+QString q(std::string_view s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
+// Menu path of every action reachable from the menu bar ("File", "View/Panels", ...).
+void collect(QMenu* m, const QString& path, std::map<QAction*, QStringList>& out) {
+    for (QAction* a : m->actions()) {
+        if (a->menu()) collect(a->menu(), path + "/" + a->menu()->title().remove('&'), out);
+        else if (!a->objectName().isEmpty()) out[a] << path;
+    }
+}
+std::map<QAction*, QStringList> menuPaths(MainWindow& w) {
+    std::map<QAction*, QStringList> out;
+    for (QAction* a : w.menuBar()->actions())
+        if (a->menu()) collect(a->menu(), a->menu()->title().remove('&'), out);
+    return out;
+}
+bool onSomePage(std::string_view dock) {
+    for (Workspace ws : shell::kWorkspaces)
+        for (Level l : {Level::Simple, Level::Professional})
+            for (auto d : shell::defaultPanels(ws, l))
+                if (d == dock) return true;
+    return false;
+}
+}  // namespace
+
+class TestStudioPages : public QObject {
+    Q_OBJECT
+private slots:
+    void fourPageTabs();
+    void createIsAiFirst();
+    void composeWithAiFromCreate();
+    void layoutPerPageAndLevel();
+    void builtPanelsHosted();
+    void primaryWithoutViewMenu();
+    void reviewSectionsAndKeys();
+    void switchingKeepsSongSelectionTransport();
+    void transportHasOneReturnToStart();
+    void addToPageSeam();
+    void classicHasNoPages();
+};
+
+void TestStudioPages::fourPageTabs() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    QVERIFY(s && s->studioPages());
+    QTabBar* tabs = s->studioPages()->pageTabs();
+    QCOMPARE(tabs, s->workspaceTabs());
+    QCOMPARE(tabs->count(), 4);
+    const QStringList labels{"Create", "Edit", "Arrange", "Review"};
+    const QStringList names{"createPage", "editPage", "arrangePage", "reviewPage"};
+    const char* actions[] = {"actionWorkspaceCompose", "actionWorkspaceEdit", "actionWorkspaceArrange", "actionWorkspaceAnalyze"};
+    for (int i = 0; i < 4; ++i) {
+        const StudioPage p = shell::kStudioPages[std::size_t(i)];
+        QCOMPARE(tabs->tabText(i), labels[i]);
+        QCOMPARE(tabs->accessibleTabName(i), labels[i] + " page");
+        QVERIFY(tabs->tabToolTip(i).contains(QString("Ctrl+%1").arg(i + 1)));
+        QCOMPARE(tabs->tabData(i).toString(), q(shell::pageId(p)));
+        QCOMPARE(s->studioPages()->pageWidget(p)->objectName(), names[i]);
+        auto* a = w.findChild<QAction*>(actions[i]);
+        QVERIFY2(a, actions[i]);
+        QCOMPARE(a->shortcut(), QKeySequence(QString("Ctrl+%1").arg(i + 1)));
+    }
+    auto* history = w.findChild<QAction*>("actionWorkspaceHistory");
+    QVERIFY(history);
+    QCOMPARE(history->shortcut(), QKeySequence("Ctrl+5"));
+    QVERIFY(history->text().remove('&').contains("History"));
+    QVERIFY(w.findChild<QAction*>("actionWorkspaceAnalyze")->text().remove('&').contains("Review"));
+    QVERIFY(w.findChild<QAction*>("actionWorkspaceCompose")->text().remove('&').contains("Create"));
+    // the same page widget for both Review workspaces
+    QCOMPARE(s->page(Workspace::Analyze), s->page(Workspace::History));
+    QCOMPARE(s->page(Workspace::Analyze)->objectName(), QString("reviewPage"));
+    QCOMPARE(s->currentPage(), StudioPage::Create);
+}
+
+void TestStudioPages::createIsAiFirst() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.resize(1600, 1000);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    QVERIFY(s->switchTo(Workspace::Compose));
+    settle();
+    QWidget* create = s->page(Workspace::Compose);
+    QCOMPARE(create->objectName(), QString("createPage"));
+    auto* card = create->findChild<QWidget*>("createAiCard");
+    auto* button = create->findChild<QPushButton*>("createComposeWithAi");
+    auto* words = create->findChild<QLabel*>("createAiConnection");
+    QVERIFY(card && button && words);
+    QVERIFY(create->isAncestorOf(s->composePage()));  // the offline path beside the AI card
+    QVERIFY(card->isVisible() && s->composePage()->isVisible());
+    // AI first: the card comes before the offline form in reading order (left of it)
+    QVERIFY(card->mapTo(create, QPoint(0, 0)).x() < s->composePage()->mapTo(create, QPoint(0, 0)).x());
+    QVERIFY(!button->accessibleName().isEmpty());
+    QVERIFY(!words->text().isEmpty());  // the connection state in words
+    QVERIFY(button->text().contains("Compose with AI"));
+    // Simple: the Create page alone (full window width, as before MG-596); the card opens the AI composer.
+    // Professional: the AI composer is shown on Create by default.
+    auto* composer = w.findChild<QDockWidget*>("dockComposer");
+    QVERIFY(composer && composer->isHidden());
+    QVERIFY(s->setLevel(Level::Professional));
+    settle();
+    QVERIFY(!composer->isHidden());
+}
+
+void TestStudioPages::composeWithAiFromCreate() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    QVERIFY(s->switchTo(Workspace::Edit));
+    QVERIFY(s->switchTo(Workspace::Compose));
+    settle();
+    auto* composer = w.findChild<QDockWidget*>("dockComposer");
+    auto* tabs = composer->findChild<QTabWidget*>("composerTabs");
+    QVERIFY(tabs);
+    tabs->setCurrentIndex(tabs->count() - 1);
+    const bool acceptedBefore = s->onlineOffer().aiRecommended();
+    QTest::mouseClick(s->page(Workspace::Compose)->findChild<QPushButton*>("createComposeWithAi"), Qt::LeftButton);
+    settle();
+    QVERIFY(!composer->isHidden());
+    // The MG-592 flow starts: its step tab, or the Brief tab when the flow's first step is writing the brief.
+    const QString front = tabs->currentWidget()->property("mgTab").toString();
+    QVERIFY2(front == "ai_song" || front == "brief", qPrintable(front));
+    QCOMPARE(s->workspace(), Workspace::Compose);
+    QCOMPARE(s->onlineOffer().aiRecommended(), acceptedBefore);  // showing the flow decides nothing
+}
+
+void TestStudioPages::layoutPerPageAndLevel() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));  // not shown: no automatic folding, the layout table alone decides
+    StudioShell* s = w.studioShell();
+    int checked = 0;
+    for (Level l : {Level::Simple, Level::Professional}) {
+        QVERIFY(s->setLevel(l));
+        for (Workspace ws : shell::kWorkspaces) {
+            QVERIFY(s->switchTo(ws));
+            settle();
+            QCOMPARE(s->currentPage(), shell::pageForWorkspace(ws));
+            QCOMPARE(s->pages()->currentWidget(), s->page(ws));
+            const auto defaults = shell::defaultPanels(ws, l);
+            for (const auto& p : shell::panelCatalog()) {
+                auto* dock = w.findChild<QDockWidget*>(q(p.dock));
+                if (!dock) continue;
+                const bool expected = std::find(defaults.begin(), defaults.end(), p.dock) != defaults.end();
+                QVERIFY2(dock->isHidden() != expected,
+                         qPrintable(QString("%1 on %2/%3: hidden=%4").arg(q(p.dock), q(shell::workspaceId(ws)), q(shell::levelId(l))).arg(dock->isHidden())));
+                ++checked;
+            }
+        }
+    }
+    QVERIFY(checked >= 2 * 5 * 25);
+}
+
+void TestStudioPages::builtPanelsHosted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    const std::map<std::string, const char*> cls{{"RegionLockPanel", "mg::gui::RegionLockPanel"},
+                                                 {"ArrangementTemplatePanel", "mg::gui::ArrangementTemplatePanel"},
+                                                 {"TimelineComparePanel", "mg::gui::TimelineComparisonPanel"},
+                                                 {"AgentOverlayPanel", "mg::gui::AgentOverlayPanel"}};
+    QVERIFY(s->setLevel(Level::Professional));
+    for (const auto& b : shell::builtPanelDocks()) {
+        auto* dock = w.findChild<QDockWidget*>(q(b.dock));
+        QVERIFY2(dock, qPrintable(q(b.dock)));
+        bool found = false;
+        for (QWidget* x : dock->findChildren<QWidget*>())
+            found = found || QString::fromLatin1(x->metaObject()->className()) == QLatin1String(cls.at(std::string(b.panelClass)));
+        QVERIFY2(found, qPrintable(q(b.panelClass)));
+        // shown on its page at the professional level
+        const Workspace ws = b.page == StudioPage::Review ? Workspace::History : shell::workspaceForPage(b.page);
+        QVERIFY(s->switchTo(ws));
+        settle();
+        QVERIFY2(!dock->isHidden(), qPrintable(q(b.dock)));
+        QVERIFY(!dock->accessibleName().isEmpty());
+    }
+}
+
+void TestStudioPages::primaryWithoutViewMenu() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    // Count every View menu action trigger: reaching the primary items must not need any.
+    int viewTriggers = 0;
+    const auto paths = menuPaths(w);
+    for (const auto& [a, ps] : paths)
+        for (const QString& p : ps)
+            if (p.startsWith("View")) connect(a, &QAction::triggered, this, [&viewTriggers] { ++viewTriggers; });
+    const shell::IaCatalogue& cat = shell::iaCatalogue();
+    QVERIFY(shell::iaCatalogueError().empty());
+    int primary = 0;
+    QStringList problems;
+    for (const auto& it : cat.items) {
+        if (!it.primary) continue;
+        if (it.movedBy == "MG-597" || it.movedBy == "MG-598") continue;  // the Panels tab and the palette are their own features
+        ++primary;
+        const QString id = QString::fromStdString(it.id);
+        if (it.kind == "page") {
+            if (it.homeType == "studio") {
+                auto p = shell::parsePage(it.homeTarget);
+                if (!p) { problems << id + ": unknown page"; continue; }
+                QTabBar* tabs = s->workspaceTabs();
+                tabs->setCurrentIndex(shell::pageDigit(*p) - 1);  // one click on the page tab (button source)
+                settle();
+                if (s->currentPage() != *p) problems << id + ": page tab did not switch";
+            } else if (it.homeTarget.rfind("start/", 0) == 0) {
+                if (!w.findChild<QAction*>("actionStartScreen")) problems << id + ": no start screen";
+            }
+        } else if (it.kind == "area") {
+            const std::map<std::string, const char*> widgets{{"area:header", "shellHeader"}, {"area:pageTabs", "workspaceTabs"}, {"area:transport", "transportRow"}};
+            auto f = widgets.find(it.id);
+            if (f == widgets.end() || !w.findChild<QWidget*>(f->second)) problems << id + ": header area missing";
+        } else if (it.kind == "dock" || it.kind == "tab" || it.kind == "panel") {
+            auto ref = shell::panelRefForItem(it.id);
+            if (!ref) { problems << id + ": no dock"; continue; }
+            if (shell::panelsTabOnlyDock(ref->dock) || !onSomePage(ref->dock)) problems << id + ": not on any page";
+        } else if (it.kind == "action") {
+            const QString name = id.mid(id.indexOf(':') + 1);
+            auto* a = w.findChild<QAction*>(name);
+            if (!a) { problems << id + ": action missing"; continue; }
+            auto pit = paths.find(a);
+            bool outsideView = false;
+            if (pit != paths.end())
+                for (const QString& p : pit->second) outsideView = outsideView || !p.startsWith("View");
+            if (!outsideView) problems << id + ": only in the View menu";
+        }
+    }
+    QVERIFY(primary >= 25);
+    QCOMPARE(viewTriggers, 0);
+    QVERIFY2(problems.isEmpty(), qPrintable(problems.join("; ")));
+}
+
+void TestStudioPages::reviewSectionsAndKeys() {
+    QTemporaryDir d;
+    {
+        MainWindow w(opts(d));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        StudioShell* s = w.studioShell();
+        StudioPages* pages = s->studioPages();
+        QTabWidget* sections = pages->reviewSections();
+        QVERIFY(sections);
+        QCOMPARE(sections->objectName(), QString("reviewSections"));
+        QCOMPARE(pages->reviewSectionIds(), (QStringList{"analyze", "history"}));
+        QVERIFY(pages->pageWidget(StudioPage::Review)->isAncestorOf(s->historyList()));
+        QVERIFY(pages->pageWidget(StudioPage::Review)->isAncestorOf(s->analyzeSummary()));
+        QTest::keyClick(&w, Qt::Key_5, Qt::ControlModifier);
+        settle();
+        QCOMPARE(s->workspace(), Workspace::History);
+        QCOMPARE(s->currentPage(), StudioPage::Review);
+        QCOMPARE(pages->reviewSection(), QString("history"));
+        QCOMPARE(s->workspaceTabs()->currentIndex(), 3);
+        QTest::keyClick(&w, Qt::Key_4, Qt::ControlModifier);  // the overview, even from History
+        settle();
+        QCOMPARE(s->workspace(), Workspace::Analyze);
+        QCOMPARE(pages->reviewSection(), QString("analyze"));
+        sections->setCurrentIndex(1);  // a click on the History section tab
+        settle();
+        QCOMPARE(s->workspace(), Workspace::History);
+        QVERIFY(pages->showReviewSection("analyze"));
+        QCOMPARE(s->workspace(), Workspace::Analyze);
+        QVERIFY(!pages->showReviewSection("nope"));
+        QVERIFY(pages->showReviewSection("history"));
+    }
+    MainWindow again(opts(d));  // restart: Review > History restored
+    QCOMPARE(again.studioShell()->workspace(), Workspace::History);
+    QCOMPARE(again.studioShell()->studioPages()->reviewSection(), QString("history"));
+}
+
+void TestStudioPages::switchingKeepsSongSelectionTransport() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    w.document()->setComposition(song(), "seed");
+    const std::string music = canon(w.document()->comp());
+    const QString rev = w.document()->revisionToken();
+    QVERIFY(s->selection().selectTrack(w.document()->comp().tracks[0].id));
+    const auto selSerial = s->selection().serial();
+    w.findChild<QAction*>("actionPlay")->trigger();
+    QVERIFY(w.transport()->isPlaying());
+    double last = w.transport()->snapshot().position;
+    for (int round = 0; round < 3; ++round) {
+        for (StudioPage p : shell::kStudioPages) {
+            QVERIFY(s->studioPages()->showPage(p, shell::CommandSource::Button));
+            settle();
+            QCOMPARE(s->currentPage(), p);
+            QVERIFY2(w.transport()->isPlaying(), "switching stopped playback");
+            const double pos = w.transport()->snapshot().position;
+            QVERIFY2(pos >= last, "switching rewound the playhead");
+            last = pos;
+            QCOMPARE(canon(w.document()->comp()), music);  // tracks, notes and locks are in the composition
+            QCOMPARE(w.document()->revisionToken(), rev);
+            QCOMPARE(s->selection().serial(), selSerial);
+        }
+        QVERIFY(s->studioPages()->showReviewSection("history"));
+        QVERIFY(s->studioPages()->showReviewSection("analyze"));
+        QCOMPARE(canon(w.document()->comp()), music);
+        QVERIFY(w.transport()->isPlaying());
+    }
+    w.findChild<QAction*>("actionStop")->trigger();
+}
+
+void TestStudioPages::transportHasOneReturnToStart() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    int count = 0;
+    for (const auto& [a, ps] : menuPaths(w))
+        for (const QString& p : ps)
+            if (p == "Transport" && a->text().remove('&').contains("Return to start")) ++count;
+    QCOMPARE(count, 1);
+    QVERIFY(w.findChild<QAction*>("actionReturnToStart"));
+    QCOMPARE(w.findChild<QAction*>("actionReturnToStart")->shortcut(), QKeySequence("Ctrl+Home"));
+    // the shell command id stays for scripts and the transport bar
+    QVERIFY(w.presentation()->dispatcher().has("actionTransportToStart"));
+}
+
+void TestStudioPages::addToPageSeam() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    StudioPages* pages = s->studioPages();
+    auto* dock = new QDockWidget(QStringLiteral("Seam"), &w);
+    dock->setObjectName(QStringLiteral("dockTestSeam"));
+    dock->setWidget(new QLabel(QStringLiteral("seam"), dock));
+    w.addDockWidget(Qt::RightDockWidgetArea, dock);
+    auto* unnamed = new QDockWidget(&w);
+    QVERIFY(!pages->addToPage(StudioPage::Arrange, nullptr, StudioPages::Area::Right));
+    QVERIFY(!pages->addToPage(StudioPage::Arrange, unnamed, StudioPages::Area::Right));
+    QVERIFY(pages->addToPage(StudioPage::Arrange, dock, StudioPages::Area::Right, StudioPages::Levels::ProfessionalOnly));
+    QCOMPARE(pages->addedPanels(StudioPage::Arrange, Level::Professional), QStringList{"dockTestSeam"});
+    QVERIFY(pages->addedPanels(StudioPage::Arrange, Level::Simple).isEmpty());
+    QVERIFY(s->setLevel(Level::Professional));
+    QVERIFY(s->switchTo(Workspace::Arrange));
+    settle();
+    QVERIFY(!dock->isHidden());
+    QVERIFY(s->switchTo(Workspace::Edit));
+    settle();
+    QVERIFY(dock->isHidden());
+    QVERIFY(s->setLevel(Level::Simple));
+    QVERIFY(s->switchTo(Workspace::Arrange));
+    settle();
+    QVERIFY(dock->isHidden());
+    // review sections
+    QSignalSpy sectionSpy(pages, &StudioPages::reviewSectionChanged);
+    auto* section = new QLabel(QStringLiteral("proposals"));
+    QVERIFY(pages->addReviewSection("proposals", "Proposals", section) == 2);
+    QCOMPARE(pages->addReviewSection("proposals", "Again", new QLabel), -1);
+    QCOMPARE(pages->addReviewSection("", "Empty", new QLabel), -1);
+    QCOMPARE(pages->addReviewSection("other", "Null", nullptr), -1);
+    QVERIFY(pages->showReviewSection("proposals"));
+    settle();
+    QCOMPARE(s->workspace(), Workspace::Analyze);
+    QCOMPARE(pages->reviewSection(), QString("proposals"));
+    QVERIFY(sectionSpy.count() >= 1);
+    QSignalSpy pageSpy(pages, &StudioPages::pageChanged);
+    QVERIFY(pages->showPage(StudioPage::Edit));
+    QCOMPARE(pageSpy.count(), 1);
+    QCOMPARE(pageSpy.takeFirst().at(0).toInt(), int(StudioPage::Edit));
+}
+
+void TestStudioPages::classicHasNoPages() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QStringLiteral("classic")));
+    QVERIFY(w.studioShell() == nullptr);
+    QVERIFY(!w.findChild<QWidget*>("reviewPage"));
+    QVERIFY(!w.findChild<QWidget*>("createPage"));
+    QVERIFY(!w.findChild<QTabBar*>("workspaceTabs"));
+    QVERIFY(!w.findChild<QDockWidget*>("dockRegionLocks"));
+    QVERIFY(w.findChild<QAction*>("actionReturnToStart"));
+}
+
+QTEST_MAIN(TestStudioPages)
+#include "test_studio_pages.moc"
