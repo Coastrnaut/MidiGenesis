@@ -1,9 +1,11 @@
 #include "midigenesis/core/validate.h"
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 #include <sstream>
+#include <string_view>
 
 namespace mg {
 
@@ -24,18 +26,70 @@ std::string formatDiagnostics(const std::vector<Diagnostic>& d) {
 
 static bool isDrumRole(TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; }
 
+namespace {
+// MG-551 follow-up (1M-note songs): true when every track and note id is non-zero and unique. Then the id tree below is
+// never needed (every insert would succeed), so the diagnostics are identical without it; otherwise the original
+// in-order checks run unchanged and report exactly what they reported before.
+bool idsUniqueAndNonZero(const Composition& c) {
+    std::vector<StableId> all;
+    std::size_t n = c.tracks.size();
+    for (const auto& t : c.tracks) n += t.notes.size();
+    all.reserve(n);
+    for (const auto& t : c.tracks) {
+        if (t.id == 0) return false;
+        all.push_back(t.id);
+        for (const auto& note : t.notes) {
+            if (note.id == 0) return false;
+            all.push_back(note.id);
+        }
+    }
+    std::sort(all.begin(), all.end());
+    return std::adjacent_find(all.begin(), all.end()) == all.end();
+}
+
+// Last note end per pitch of one track: a flat table for MIDI pitches with a map for out-of-range pitches (those are
+// reported as invalid and still take part in the overlap check, as before). Same values as std::map<int, Tick>.
+class LastEnds {
+public:
+    const Tick* find(int pitch) const {
+        if (pitch >= 0 && pitch < 128) return seen_[std::size_t(pitch)] ? &end_[std::size_t(pitch)] : nullptr;
+        auto it = other_.find(pitch);
+        return it == other_.end() ? nullptr : &it->second;
+    }
+    void raise(int pitch, Tick end) {  // map[pitch] = max(map[pitch], end), a missing entry counting as 0
+        if (pitch >= 0 && pitch < 128) {
+            Tick& v = end_[std::size_t(pitch)];
+            v = std::max(seen_[std::size_t(pitch)] ? v : Tick(0), end);
+            seen_[std::size_t(pitch)] = true;
+            return;
+        }
+        Tick& v = other_[pitch];
+        v = std::max(v, end);
+    }
+
+private:
+    std::array<Tick, 128> end_{};
+    std::array<bool, 128> seen_{};
+    std::map<int, Tick> other_;
+};
+}  // namespace
+
 std::vector<Diagnostic> validateComposition(const Composition& c, const ValidationOptions& opt) {
     std::vector<Diagnostic> out;
-    auto add = [&](Severity s, std::string code, std::string msg, StableId tr = 0, StableId nid = 0, Tick t = -1) {
-        out.push_back({s, std::move(code), std::move(msg), tr, nid, t});
+    // MG-551 follow-up: with errorsOnly, warnings and notes are not built at all (a 1M-note song can carry hundreds of
+    // thousands of overlap warnings); the errors are exactly those of a full run, in the same order.
+    auto add = [&](Severity s, std::string_view code, std::string_view msg, StableId tr = 0, StableId nid = 0, Tick t = -1) {
+        if (opt.errorsOnly && s != Severity::Error) return;
+        out.push_back({s, std::string(code), std::string(msg), tr, nid, t});
     };
     if (auto st = c.timeMap.validate(); !st) add(Severity::Error, st.error().code, st.error().message);
     if (c.key.tonic < 0 || c.key.tonic > 11) add(Severity::Error, "score.key", "key tonic out of range");
     std::size_t events = 0;
+    const bool idsClean = idsUniqueAndNonZero(c);
     std::set<StableId> ids;
     std::map<int, int> channelUse;
     for (const auto& t : c.tracks) {
-        if (!ids.insert(t.id).second || t.id == 0) add(Severity::Error, "score.duplicate_id", "track id duplicated or zero", t.id);
+        if (!idsClean && (!ids.insert(t.id).second || t.id == 0)) add(Severity::Error, "score.duplicate_id", "track id duplicated or zero", t.id);
         if (t.channel < 0 || t.channel > 15) add(Severity::Error, "score.invalid_channel", "channel outside 0..15", t.id);
         if (t.program < 0 || t.program > 127) add(Severity::Error, "score.invalid_program", "program outside 0..127", t.id);
         if (opt.requirePercussionChannel && isDrumRole(t.role) && t.channel != kPercussionChannel)
@@ -44,23 +98,24 @@ std::vector<Diagnostic> validateComposition(const Composition& c, const Validati
             add(Severity::Warning, "score.melodic_on_drum_channel", "melodic track on percussion channel", t.id);
         channelUse[t.channel]++;
         events += t.notes.size() * 2 + t.controls.size();
-        std::map<int, Tick> lastEndByPitch;
+        LastEnds lastEndByPitch;
         std::vector<const Note*> sorted;
+        sorted.reserve(t.notes.size());
         for (const auto& n : t.notes) sorted.push_back(&n);
         std::stable_sort(sorted.begin(), sorted.end(), [](const Note* a, const Note* b) { return a->start < b->start; });
         for (const Note* n : sorted) {
-            if (!ids.insert(n->id).second || n->id == 0) add(Severity::Error, "score.duplicate_id", "note id duplicated or zero", t.id, n->id, n->start);
+            if (!idsClean && (!ids.insert(n->id).second || n->id == 0)) add(Severity::Error, "score.duplicate_id", "note id duplicated or zero", t.id, n->id, n->start);
             if (n->pitch < 0 || n->pitch > 127) add(Severity::Error, "score.invalid_pitch", "pitch outside 0..127", t.id, n->id, n->start);
             if (n->velocity < 1 || n->velocity > 127) add(Severity::Error, "score.invalid_velocity", "velocity outside 1..127", t.id, n->id, n->start);
             if (n->start < 0) add(Severity::Error, "score.negative_time", "note starts before tick 0", t.id, n->id, n->start);
             if (n->duration <= 0) add(Severity::Error, "score.invalid_duration", "non-positive duration (hanging or zero note)", t.id, n->id, n->start);
             if (n->duration > opt.maxDuration) add(Severity::Error, "score.extreme_duration", "duration exceeds limit (hanging note)", t.id, n->id, n->start);
-            auto it = lastEndByPitch.find(n->pitch);
-            if (it != lastEndByPitch.end() && n->start < it->second) {
+            const Tick* last = lastEndByPitch.find(n->pitch);
+            if (last && n->start < *last) {
                 Severity s = opt.overlap == OverlapPolicy::Reject ? Severity::Error : Severity::Warning;
                 add(s, "score.overlap", "same-pitch overlap (collision)", t.id, n->id, n->start);
             }
-            lastEndByPitch[n->pitch] = std::max(lastEndByPitch[n->pitch], n->end());
+            lastEndByPitch.raise(n->pitch, n->end());
         }
         for (const auto& ce : t.controls) {
             if (ce.tick < 0) add(Severity::Error, "score.negative_time", "control before tick 0", t.id, 0, ce.tick);

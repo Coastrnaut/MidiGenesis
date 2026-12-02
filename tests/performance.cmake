@@ -60,6 +60,13 @@ target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)
 add_test(NAME core.project_large_import COMMAND project_large_import_check)
 set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200 RUN_SERIAL TRUE)
+# MG-551 follow-up ("Optimize 1M-note path"): the faster validation, envelope id check and in-place score reading give
+# the same results as before; notes1m timing smoke bounds in optimized builds only (serial: timing).
+add_executable(large_song_path_check core_standalone/large_song_path_check.cpp)
+target_link_libraries(large_song_path_check PRIVATE mg_core)
+mg_apply_flags(large_song_path_check)
+add_test(NAME core.large_song_path COMMAND large_song_path_check)
+set_tests_properties(core.large_song_path PROPERTIES PASS_REGULAR_EXPRESSION "large_song_path_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 if(WIN32)
     add_executable(stress_fixture_tool tools/stress_fixture_tool.cpp)
     target_link_libraries(stress_fixture_tool PRIVATE mg_core psapi)
