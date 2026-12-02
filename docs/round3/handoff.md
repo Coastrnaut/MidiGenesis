@@ -5,6 +5,9 @@ lists below are checked against the live ledger by `python -I scripts/handoff_ch
 an item that is not passed in the ledger but missing here fails the check, and items that pass after this was written
 are reported as information. Current numbers always come from the ledger and the generated reports, not from this page.
 
+> Round 4 (AI-first studio, MG-582..MG-611) continues from here: see the
+> [Round 4 handoff](../round4/handoff.md) for what changed, how to resume, the open Round 4 work and owner actions.
+
 ## Status
 
 - **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `6709f185`
