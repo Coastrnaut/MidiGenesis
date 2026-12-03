@@ -6,34 +6,34 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/`.
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [ ] T001 Confirm RP-094..RP-097 report "implemented, awaiting re-review" and re-read lit/C15.json (revised_claim, reason texts, argument notes) as the node's input snapshot
+- [X] T001 Confirm RP-094..RP-097 report "implemented, awaiting re-review" and re-read lit/C15.json (revised_claim, reason texts, argument notes) as the node's input snapshot
 
 ## Phase 2: Foundational
-- [ ] T002 [P] Extract the counted C15 links from claim-evidence-matrix.csv (rows with claim C15 and counted True) into the trace basis in specs/rp-132-c15-argument/trace.md
-- [ ] T003 [P] Read the C15 entry of counterarguments.md, the X1-X7 results in experiments.md (X6 table rows for harmony.chord_tone_ratio, melody.motif_recurrence, melody.phrase_development; X7 objective correlations) and the edge lines of argument-nodes/C01.md and argument-nodes/C03.md
-- [ ] T004 [P] Read the current claim text of lit/C13.json, lit/C14.json and lit/C17.json to decide the C13, C14 and C17 edges
+- [X] T002 [P] Extract the counted C15 links from claim-evidence-matrix.csv (rows with claim C15 and counted True) into the trace basis in specs/rp-132-c15-argument/trace.md
+- [X] T003 [P] Read the C15 entry of counterarguments.md, the X1-X7 results in experiments.md (X6 table rows for harmony.chord_tone_ratio, melody.motif_recurrence, melody.phrase_development; X7 objective correlations) and the edge lines of argument-nodes/C01.md and argument-nodes/C03.md
+- [X] T004 [P] Read the current claim text of lit/C13.json, lit/C14.json and lit/C17.json to decide the C13, C14 and C17 edges
 
 ## Phase 3: User Story 1 - A reader sees why C15 holds and how far (P1)
 Goal: argument-nodes/C15.md with final wording, warrant, qualifiers and experiments, all traced.
 Independent test: quickstart.md steps 1-4 and 6.
-- [ ] T005 [US1] Write "Final wording" in argument-nodes/C15.md: no more than the revised claim (controllable and checkable measures; checkable separation and crossing; no "better music", no "fewer collisions")
-- [ ] T006 [US1] Write "Warrant" in argument-nodes/C15.md in "C15, because R1..R4" form: R1-R3 carry the melody-measure clause (Yeh, Choi, Dai; Theme Transformer, MeloForm, SIARCT-CFP; Dai, Jazz Transformer, MeloForm), R4 the register clause (DeepBach, Fischer, McAdams); counted links only
-- [ ] T007 [US1] Write "Qualifiers" in argument-nodes/C15.md: human-referenced target ranges, not maxima; Western symbolic corpora; R4 perception orchestral, one lab (until re-review); no evidence that range bounds reduce collisions; cited listening results concern their own systems
-- [ ] T008 [US1] Write "Experiments" in argument-nodes/C15.md: X6 for measurability (chord-tone ratio 24/24, motif recurrence 24/24, phrase development 19/24 lower under pitch shuffle; invariant to tempo, velocity, transposition; construct checks only); X7 touching (chord-tone ratio one of five objectives, near-zero pairwise correlation); X1-X5 not bearing (X1 C01/C03/C20, X2 C01/C17, X3 C03/C16, X4 C07, X5 C08); no experiment varies an explicit chord or motif plan
+- [X] T005 [US1] Write "Final wording" in argument-nodes/C15.md: no more than the revised claim (controllable and checkable measures; checkable separation and crossing; no "better music", no "fewer collisions")
+- [X] T006 [US1] Write "Warrant" in argument-nodes/C15.md in "C15, because R1..R4" form: R1-R3 carry the melody-measure clause (Yeh, Choi, Dai; Theme Transformer, MeloForm, SIARCT-CFP; Dai, Jazz Transformer, MeloForm), R4 the register clause (DeepBach, Fischer, McAdams); counted links only
+- [X] T007 [US1] Write "Qualifiers" in argument-nodes/C15.md: human-referenced target ranges, not maxima; Western symbolic corpora; R4 perception orchestral, one lab (until re-review); no evidence that range bounds reduce collisions; cited listening results concern their own systems
+- [X] T008 [US1] Write "Experiments" in argument-nodes/C15.md: X6 for measurability (chord-tone ratio 24/24, motif recurrence 24/24, phrase development 19/24 lower under pitch shuffle; invariant to tempo, velocity, transposition; construct checks only); X7 touching (chord-tone ratio one of five objectives, near-zero pairwise correlation); X1-X5 not bearing (X1 C01/C03/C20, X2 C01/C17, X3 C03/C16, X4 C07, X5 C08); no experiment varies an explicit chord or motif plan
 
 ## Phase 4: User Story 2 - The counterargument is answered or conceded (P1)
 Independent test: the node names circularity, concedes control-not-merit and rebuts only in scope.
-- [ ] T009 [US2] Write "Counterargument" in argument-nodes/C15.md: the counterarguments.md C15 entry (circularity; good melodies depart from chords and literal repetition); concession (gains show control, not merit; Yeh conservative fit, MuseGAN overshoot, Theme Transformer recurrence without development); rebuttal by scope (the claim is controllability and checkability with target ranges)
+- [X] T009 [US2] Write "Counterargument" in argument-nodes/C15.md: the counterarguments.md C15 entry (circularity; good melodies depart from chords and literal repetition); concession (gains show control, not merit; Yeh conservative fit, MuseGAN overshoot, Theme Transformer recurrence without development); rebuttal by scope (the claim is controllability and checkability with target ranges)
 
 ## Phase 5: User Story 3 - Edges are explicit and non-circular (P2)
 Independent test: each edge has relation and one-line justification; P1 → P2 confirmed or revised.
-- [ ] T010 [US3] Write "Edges" in argument-nodes/C15.md: depends on C01 and C03 (consistent with their nodes' "supports C15"; P1 → P2 confirmed or revised), qualified by C13; C17 and C14 confirmed or dropped against T004 with a reason; relations limited to supports / depends on / qualifies; no circular support
-- [ ] T011 [US3] Add "Open items" (outside the six fields): links merged in RP-094..RP-097 pending re-review; C15-R3 revised_text "tend to lack" wording; and "Check: pending (lead adversarial check)" in argument-nodes/C15.md
+- [X] T010 [US3] Write "Edges" in argument-nodes/C15.md: depends on C01 and C03 (consistent with their nodes' "supports C15"; P1 → P2 confirmed or revised), qualified by C13; C17 and C14 confirmed or dropped against T004 with a reason; relations limited to supports / depends on / qualifies; no circular support
+- [X] T011 [US3] Add "Open items" (outside the six fields): links merged in RP-094..RP-097 pending re-review; C15-R3 revised_text "tend to lack" wording; and "Check: pending (lead adversarial check)" in argument-nodes/C15.md
 
 ## Phase 6: Polish
-- [ ] T012 Fill specs/rp-132-c15-argument/trace.md with one row per factual statement in the node (statement, source_type matrix|counterargument|experiment, source_ref); 0 untraced rows
-- [ ] T013 Count words of the six field bodies (labels, Open items and Check excluded): <= 250, hard limit 275; trim if needed
-- [ ] T014 Run quickstart.md steps 1-7; confirm argument-map.md, .specify/feature.json and git state are untouched; status for the lead: "node written, awaiting adversarial check"
+- [X] T012 Fill specs/rp-132-c15-argument/trace.md with one row per factual statement in the node (statement, source_type matrix|counterargument|experiment, source_ref); 0 untraced rows
+- [X] T013 Count words of the six field bodies (labels, Open items and Check excluded): <= 250, hard limit 275; trim if needed
+- [X] T014 Run quickstart.md steps 1-7; confirm argument-map.md, .specify/feature.json and git state are untouched; status for the lead: "node written, awaiting adversarial check"
 
 ## Dependencies
 T001 → T002..T004 (parallel) → T005..T008 → T009 → T010 → T011 → T012 → T013 → T014.

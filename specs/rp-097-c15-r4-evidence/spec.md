@@ -83,8 +83,8 @@ with `revision: 3`, `merged_from: "scout-theory"` and `music_domain: true`.
 ### User Story 2 - The argument note follows from counted or merged items and keeps the concession (Priority: P1)
 
 **Independent Test**: The note has 4 or fewer sentences, names only counted or merged items, and keeps the
-concession that no work shows range bounds reduce collisions in generated music; if the Sci Rep study is merged, the
-note may state that perceptual support is no longer from one lab only, while still pending re-review.
+concession that no work shows range bounds reduce collisions in generated music; the one-lab concession on
+perceptual support is kept until re-review even if the Sci Rep study is merged (named only "(pending re-review)").
 
 ### User Story 3 - Searches and decisions are logged (Priority: P2)
 

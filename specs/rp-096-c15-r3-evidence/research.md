@@ -27,9 +27,10 @@ No NEEDS CLARIFICATION remained after clarify. Decisions:
 ## D5 Argument note and reason wording
 - **Decision**: Keep the note's entailment on counted links (Dai and MeloForm measure repetition structure; the Jazz
   Transformer study shows one unconstrained generator falling short) and the concession (structure tokens did not
-  raise long-range repetition). Add merged items only as "(pending re-review)" if it fits in 4 sentences. Do not edit
-  `revised_text`; report its leftover "tend to lack" to the lead as an open item.
-- **Alternatives**: Edit `revised_text` (rejected: reason wording is lead-owned).
+  raise long-range repetition). Add merged items only as "(pending re-review)" if it fits in 4 sentences. Narrow
+  `revised_text` to the generator family the round-2 review found, with a dated `wording_log` entry (lead decision
+  2026-12-03, Phase B).
+- **Alternatives**: Leave `revised_text` unchanged and report it (Phase A default; superseded by the lead decision).
 
 ## D6 Cross-reason duplicate
 - **Decision**: Richards is also proposed for C15-R2 (RP-095); per-reason duplicate check only.

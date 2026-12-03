@@ -6,36 +6,36 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [ ] T001 Create scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
+- [X] T001 Create scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [ ] T002 Re-read lit/C15.json after "proceed" and save C15-R1's current links (work_key, directness), contrary keys and argument_note as a pre-merge snapshot in the scratch dir; confirm 3 counted / 2 direct against claim-evidence-matrix.csv
+- [X] T002 Re-read lit/C15.json after "proceed" and save C15-R1's current links (work_key, directness), contrary keys and argument_note as a pre-merge snapshot in the scratch dir; confirm 3 counted / 2 direct against claim-evidence-matrix.csv
 
 ## Phase 3: User Story 1 - Verified scout candidates are merged or dropped (P1)
 Goal: MPB Corpus and Classical NCT merged into links, Reed into contrary, or each dropped with a logged reason.
 Independent test: quickstart.md steps 1-3.
-- [ ] T003 [P] [US1] Resolve identity of doi:10.5334/tismir.357, doi:10.2197/ipsjjip.34.998 and doi:10.30535/mto.28.2.6 via Crossref (plain User-Agent `MidiGenesis-research/0.1`) and OpenAlex by DOI (bearer header from openalex_key, never printed); compare title, authors, year, venue with lit/candidates/scout-theory/C15-R1.json; registry values win; log each call to lit/search-log-C15.jsonl with notes starting "RP-094"
-- [ ] T004 [P] [US1] Recompute sha256 of docs/pdf/tismir2026-mpb-corpus.pdf (expect b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363), docs/pdf/jip2026-classical-nct.pdf (expect e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c) and docs/pdf/reed2022-mto-subcircle.pdf (expect edc506d3cb401ad598e2a6c867aaeec75c99171b9c7a407e3c9140e154159637)
-- [ ] T005 [P] [US1] Extract text of the three PDFs to the scratch dir and read the locators: MPB Sec 4 (pp. 572-573), Sec 5.4, Figs 11-12, Table 6 (pp. 577-579); Classical NCT abstract, Sec 2.2-3, Figs 6-7; Reed paras [1.1.1]-[1.2.4]; correct any paraphrase that the text does not support (quotes < 15 words)
-- [ ] T006 [US1] Duplicate check: work_key and DOI of each candidate against all C15-R1 links and contrary items in lit/C15.json
-- [ ] T007 [US1] For MPB and Classical NCT passing T003-T006, append to C15-R1.links in lit/C15.json keeping every candidate field, setting "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect" (scout label "direct" kept in a note, per research.md D2) and "verified" {identity, hash_match, locator_read, date}; fill openalex from T003
-- [ ] T008 [US1] For Reed passing T003-T006, append to C15-R1.contrary in lit/C15.json keeping every candidate field (bearing required), replacing `limitations: "None"` with a limitation read in T005, and adding "revision": 3, "merged_from": "scout-theory", "music_domain": true, "verified"
-- [ ] T009 [US1] For any candidate failing a check, do not merge; record the reason for the T012 screening row (decision=exclude)
+- [X] T003 [P] [US1] Resolve identity of doi:10.5334/tismir.357, doi:10.2197/ipsjjip.34.998 and doi:10.30535/mto.28.2.6 via Crossref (plain User-Agent `MidiGenesis-research/0.1`) and OpenAlex by DOI (bearer header from openalex_key, never printed); compare title, authors, year, venue with lit/candidates/scout-theory/C15-R1.json; registry values win; log each call to lit/search-log-C15.jsonl with notes starting "RP-094"
+- [X] T004 [P] [US1] Recompute sha256 of docs/pdf/tismir2026-mpb-corpus.pdf (expect b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363), docs/pdf/jip2026-classical-nct.pdf (expect e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c) and docs/pdf/reed2022-mto-subcircle.pdf (expect edc506d3cb401ad598e2a6c867aaeec75c99171b9c7a407e3c9140e154159637)
+- [X] T005 [P] [US1] Extract text of the three PDFs to the scratch dir and read the locators: MPB Sec 4 (pp. 572-573), Sec 5.4, Figs 11-12, Table 6 (pp. 577-579); Classical NCT abstract, Sec 2.2-3, Figs 6-7; Reed paras [1.1.1]-[1.2.4]; correct any paraphrase that the text does not support (quotes < 15 words)
+- [X] T006 [US1] Duplicate check: work_key and DOI of each candidate against all C15-R1 links and contrary items in lit/C15.json
+- [X] T007 [US1] For MPB and Classical NCT passing T003-T006, append to C15-R1.links in lit/C15.json keeping every candidate field, setting "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect" (scout label "direct" kept in a note, per research.md D2) and "verified" {identity, hash_match, locator_read, date}; fill openalex from T003
+- [X] T008 [US1] For Reed passing T003-T006, append to C15-R1.contrary in lit/C15.json keeping every candidate field (bearing required), adding a limitation read from the text in T005 (the candidate has no `limitations` field), and adding "revision": 3, "merged_from": "scout-theory", "music_domain": true, "verified"
+- [X] T009 [US1] For any candidate failing a check, do not merge; record the reason for the T012 screening row (decision=exclude)
 
 ## Phase 4: User Story 2 - Argument note follows from counted links and concedes (P1)
 Goal: C15-R1.argument_note, at most 4 sentences, entailment from Yeh, Choi, Dai; merged items only "(pending re-review)".
 Independent test: quickstart.md step 4.
-- [ ] T010 [US2] Check the Genchel contrary bearing and the current note in lit/C15.json against the reviewer wording ("conditioning that improved training loss did not necessarily improve the match to data statistics (MGEval)"); edit only if they differ (expected: no edit, lead pass 2026-12-03)
-- [ ] T011 [US2] Rewrite C15-R1.argument_note in lit/C15.json per research.md D6: Yeh and Choi (direct) define and compute chord-relative measures on generated melodies, Dai shows chord-relative melody structure in a corpus; concede maximal fit is not better (Yeh, MuseGAN), Genchel's loss-vs-statistics caveat and, if merged, Reed's stratified melody and harmony "(pending re-review)"; conclude checkability with human-referenced target ranges; at most 4 sentences
+- [X] T010 [US2] Check the Genchel contrary bearing and the current note in lit/C15.json against the reviewer wording ("conditioning that improved training loss did not necessarily improve the match to data statistics (MGEval)"); edit only if they differ (expected: no edit, lead pass 2026-12-03)
+- [X] T011 [US2] Rewrite C15-R1.argument_note in lit/C15.json per research.md D6: Yeh and Choi (direct) define and compute chord-relative measures on generated melodies, Dai shows chord-relative melody structure in a corpus; concede maximal fit is not better (Yeh, MuseGAN), Genchel's loss-vs-statistics caveat and, if merged, Reed's stratified melody and harmony "(pending re-review)"; conclude checkability with human-referenced target ranges; at most 4 sentences
 
 ## Phase 5: User Story 3 - Searches and decisions logged (P2)
 Independent test: quickstart.md step 5.
-- [ ] T012 [US3] Append one screening row per candidate to lit/screening-C15.csv (work_key, title, year, stage=full_text, decision include|exclude, reason, claim_reason=C15-R1)
-- [ ] T013 [US3] Confirm every T003 registry call has a search-log line tagged RP-094 in lit/search-log-C15.jsonl
+- [X] T012 [US3] Append one screening row per candidate to lit/screening-C15.csv (work_key, title, year, stage=full_text, decision include|exclude, reason, claim_reason=C15-R1)
+- [X] T013 [US3] Confirm every T003 registry call has a search-log line tagged RP-094 in lit/search-log-C15.jsonl
 
 ## Phase 6: Polish
-- [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
-- [ ] T015 Validate lit/C15.json parses and C15-R1 still has 3 counted links and 2 direct in claim-evidence-matrix.csv (unchanged); keep any audit trace table in specs/rp-094-c15-r1-evidence/; status for the lead: "implemented, awaiting re-review"
+- [X] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T015 Validate lit/C15.json parses and C15-R1 still has 3 counted links and 2 direct in claim-evidence-matrix.csv (unchanged); keep any audit trace table in specs/rp-094-c15-r1-evidence/; status for the lead: "implemented, awaiting re-review"
 
 ## Dependencies
 T001 → T002 → T003..T005 (parallel) → T006 → T007/T008/T009 → T010 → T011 → T012 → T013 → T014 → T015.

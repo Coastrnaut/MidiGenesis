@@ -16,7 +16,7 @@ focus verification and the reviewer's "one generator" caveat.
 - [ ] CHK001 - Are all three verification checks required for both candidates before any merge? [Completeness, Spec §FR-002]
 - [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
 - [ ] CHK003 - Is the logging requirement for a dropped candidate specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Is the requirement to report the leftover "tend to lack" wording to the lead stated with a destination (tasks.md, report)? [Completeness, Spec §FR-012]
+- [ ] CHK004 - Is the requirement to narrow the "tend to lack" wording to the studied generator family, with a dated wording_log entry, stated precisely? [Completeness, Spec §FR-012]
 
 ## Requirement Clarity
 - [ ] CHK005 - Is the reviewer caveat ("one unconstrained generator fell short") stated as a testable wording rule for the note? [Clarity, Spec §FR-006]
@@ -24,7 +24,7 @@ focus verification and the reviewer's "one generator" caveat.
 - [ ] CHK007 - Are the directness labels of both merged links and their rationale stated? [Clarity, Spec §FR-011]
 
 ## Requirement Consistency
-- [ ] CHK008 - Is leaving `revised_text` unchanged consistent with the reviewer caveat and with the lead's ownership of reason wording? [Consistency, Spec §FR-012]
+- [ ] CHK008 - Is narrowing `revised_text` (lead decision) consistent with the reviewer caveat and with the argument note? [Consistency, Spec §FR-012]
 - [ ] CHK009 - Is the Richards entry for C15-R3 kept separate from its C15-R2 entry consistently with RP-095? [Consistency, Spec §Edge Cases]
 - [ ] CHK010 - Are permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency]
 - [ ] CHK011 - Is the identity route for the Zenodo DOI (DataCite/OpenAlex, not Crossref) consistent with FR-002's wording? [Consistency, Spec §FR-002, plan.md]
