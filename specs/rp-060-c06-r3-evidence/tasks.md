@@ -11,43 +11,43 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 
 ## Phase 1: Setup
 
-- [ ] T001 Back up the three C06 lit files to `sk-c06/backup-rp060/` with sha256
-- [ ] T002 List existing C06-R3 `work_key`s (links and contrary) from `docs/lab/paper/lit/C06.json` into `sk-c06/rp060-existing.txt`
+- [X] T001 Back up the three C06 lit files to `sk-c06/backup-rp060/` with sha256
+- [X] T002 List existing C06-R3 `work_key`s (links and contrary) from `docs/lab/paper/lit/C06.json` into `sk-c06/rp060-existing.txt`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Load the five records from `docs/lab/paper/lit/candidates/scout-llm/C06-R3.json` into `sk-c06/rp060-candidates.json`, tagging the intended list per research D2 (links: 2026.emnlp-main.2337, arxiv:2410.08105, 2024.emnlp-main.714; contrary: arxiv:2408.03314, arxiv:2309.10691); skip and log any already present
+- [X] T003 Load the five records from `docs/lab/paper/lit/candidates/scout-llm/C06-R3.json` into `sk-c06/rp060-candidates.json`, tagging the intended list per research D2 (links: 2026.emnlp-main.2337, arxiv:2410.08105, 2024.emnlp-main.714; contrary: arxiv:2408.03314, arxiv:2309.10691); skip and log any already present
 
 ## Phase 3: User Story 1 - Candidates verified and placed (P1)
 
 **Goal**: five candidates decided; placement follows the finding as read.
 **Independent test**: quickstart steps 1, 2, 4.
 
-- [ ] T004 [P] [US1] Identity for arxiv:2410.08105, arxiv:2408.03314, arxiv:2309.10691 via OpenAlex into `sk-c06/rp060-verify.json`
-- [ ] T005 [P] [US1] Identity for doi:10.18653/v1/2024.emnlp-main.714 via Crossref and for doi:10.18653/2026.emnlp-main.2337 via Crossref, else OpenAlex title search or the ACL Anthology (record the resolving identifier, scout's as `scout_work_key`), into `sk-c06/rp060-verify.json`
-- [ ] T006 [US1] PDF in `docs/pdf/` with sha256 compare for all five; lawful re-fetch once if missing (arXiv >= 3 s spacing); record in `sk-c06/rp060-verify.json`
-- [ ] T007 [US1] Read each locator yourself (Another Turn Sec 4.1, Fig 3, 4, 7; multi-turn code Sec 3 Fig 2, Sec 5.2 Fig 7; ProCo Sec 5 Fig 3-4; Snell Sec 6.1 Fig 6 left; MINT Sec 3.2 Table 2); confirm findings, write `limitations` (uninformative feedback, math/QA tasks, fixed-budget framing), and confirm the placement in `sk-c06/rp060-verify.json`
-- [ ] T008 [US1] Merge verified supporting works into C06-R3 `links` in `docs/lab/paper/lit/C06.json` (all scout fields, `"revision": 3`, `"merged_from": "scout-llm"`, `"directness": "indirect"`, `scout_directness` if different, `verification`, `"review_status": "awaiting re-review"`)
-- [ ] T009 [US1] Merge verified Snell et al. and MINT into C06-R3 `contrary` in `docs/lab/paper/lit/C06.json` with a `bearing` (bound is task- and model-dependent) plus the same added fields
-- [ ] T010 [US1] Append one decision row per candidate to `docs/lab/paper/lit/screening-C06.csv` with `claim_reason` C06-R3
+- [X] T004 [P] [US1] Identity for arxiv:2410.08105, arxiv:2408.03314, arxiv:2309.10691 via OpenAlex into `sk-c06/rp060-verify.json`
+- [X] T005 [P] [US1] Identity for doi:10.18653/v1/2024.emnlp-main.714 via Crossref and for doi:10.18653/2026.emnlp-main.2337 via Crossref, else OpenAlex title search or the ACL Anthology (record the resolving identifier, scout's as `scout_work_key`), into `sk-c06/rp060-verify.json`
+- [X] T006 [US1] PDF in `docs/pdf/` with sha256 compare for all five; lawful re-fetch once if missing (arXiv >= 3 s spacing); record in `sk-c06/rp060-verify.json`
+- [X] T007 [US1] Read each locator yourself (Another Turn Sec 4.1, Fig 3, 4, 7; multi-turn code Sec 3 Fig 2, Sec 5.2 Fig 7; ProCo Sec 5 Fig 3-4; Snell Sec 6.1 Fig 6 left; MINT Sec 3.2 Table 2); confirm findings, write `limitations` (uninformative feedback, math/QA tasks, fixed-budget framing), and confirm the placement in `sk-c06/rp060-verify.json`
+- [X] T008 [US1] Merge verified supporting works into C06-R3 `links` in `docs/lab/paper/lit/C06.json` (all scout fields, `"revision": 3`, `"merged_from": "scout-llm"`, `"directness": "indirect"`, `scout_directness` if different, `verification`, `"review_status": "awaiting re-review"`)
+- [X] T009 [US1] Merge verified Snell et al. and MINT into C06-R3 `contrary` in `docs/lab/paper/lit/C06.json` with a `bearing` (bound is task- and model-dependent) plus the same added fields
+- [X] T010 [US1] Append one decision row per candidate to `docs/lab/paper/lit/screening-C06.csv` with `claim_reason` C06-R3
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Independent test**: quickstart step 5.
 
-- [ ] T011 [US2] Rewrite C06-R3 `argument_note` in `docs/lab/paper/lit/C06.json` in at most 4 sentences per research D6, naming at least one continued-gain contrary item and calling the bound a cost-quality setting to measure; merged support marked "pending re-review"
+- [X] T011 [US2] Rewrite C06-R3 `argument_note` in `docs/lab/paper/lit/C06.json` in at most 4 sentences per research D6, naming at least one continued-gain contrary item and calling the bound a cost-quality setting to measure; merged support marked "pending re-review"
 
 ## Phase 5: User Story 3 - Directness settled (P2)
 
 **Independent test**: quickstart step 3.
 
-- [ ] T012 [US3] Run >= 6 queries over >= 2 sources per research D5; append to `docs/lab/paper/lit/search-log-C06.jsonl` (tag `RP-060 no-direct`); screen hits into `lit/screening-C06.csv`
-- [ ] T013 [US3] Add `no_direct_search` to C06-R3 in `docs/lab/paper/lit/C06.json`
+- [X] T012 [US3] Run >= 6 queries over >= 2 sources per research D5; append to `docs/lab/paper/lit/search-log-C06.jsonl` (tag `RP-060 no-direct`); screen hits into `lit/screening-C06.csv`
+- [X] T013 [US3] Add `no_direct_search` to C06-R3 in `docs/lab/paper/lit/C06.json`
 
 ## Phase 6: Polish
 
-- [ ] T014 Validate `docs/lab/paper/lit/C06.json` parses; run `specs/rp-060-c06-r3-evidence/quickstart.md` checks
-- [ ] T015 During converge, record in `specs/rp-060-c06-r3-evidence/tasks.md` the flag that counted round-1 "direct" labels are not music, and status "implemented, awaiting re-review"
+- [X] T014 Validate `docs/lab/paper/lit/C06.json` parses; run `specs/rp-060-c06-r3-evidence/quickstart.md` checks
+- [X] T015 During converge, record in `specs/rp-060-c06-r3-evidence/tasks.md` the flag that counted round-1 "direct" labels are not music, and status "implemented, awaiting re-review"
 
 ## Dependencies
 
@@ -60,3 +60,7 @@ T004 and T005 identity lookups together; T012 queries while T007 reading proceed
 ## Implementation strategy
 
 MVP = US1 placements; then note; then trail. Mixed results go to contrary with both sides stated.
+
+## Phase 7: Convergence
+
+- [ ] T016 Lead re-review of the five C06-R3 merges (three links, Snell and MINT in contrary); flags: round-1 links CRITIC, Self-Refine and Self-Debug keep their "direct" label though none is music, and Another Turn was relabelled indirect (scout said direct); status "implemented, awaiting re-review" per FR-009, T015 (partial)

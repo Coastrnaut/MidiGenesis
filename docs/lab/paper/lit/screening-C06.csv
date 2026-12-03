@@ -17,3 +17,33 @@ arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_t
 arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,exclude,revision 2: selective cell; moved to contrary,C06-R4
 doi:10.1109/icst.2019.00020,You Cannot Fix What You Cannot Find! An Investigation of Fault Localization Bias in Benchmarking Automated Program Repair Systems,2019,full_text,include,revision 3: confining repair to known faulty lines doubles correct fixes,C06-R2
 arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,revision 3: most debugging gains in first one to three turns,C06-R3
+arxiv:2206.05802,Self-critiquing models for assisting human evaluators,2022,full_text,include,revision 3 (scout-hci): critique-conditioned vs direct refinement; finding narrowed,C06-R1
+arxiv:2310.08118,Can Large Language Models Really Improve by Self-critiquing Their Own Plans?,2023,full_text,include,revision 3 (scout-contra): binary verifier feedback gives most of the gain; contrary,C06-R1
+arxiv:2607.11334,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,full_text,include,"RP-058 no-direct search: direct music test; repair raised acceptance, not independent check; contrary",C06-R1
+arxiv:2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,full_text,exclude,RP-058: reviewer agent but no feedback ablation,C06-R1
+arxiv:2310.12404,Loop Copilot: Conducting AI Ensembles for Music Generation and Iterative Editing,2023,full_text,exclude,"RP-058: audio; usability questionnaire only, no feedback-effect measure",C06-R1
+doi:10.1109/cai54212.2023.00118,Autoregressive Self-Evaluation: A Case Study of Music Generation Using Large Language Models,2023,title_abstract,exclude,"RP-058: closed access (OpenAlex oa_status closed), no full text",C06-R1
+doi:10.31224/7995,Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs,2026,full_text,include,RP-058 citing-works chain: direct; localized vs generic feedback repair in LLM music programs,C06-R1
+arxiv:2610.10355,MIRA: A Musical Intent Refinement Agent for Aligning Text-to-Music Generation with User Intent,2026,title_abstract,exclude,"RP-058 chain: audio text-to-music, title/abstract only",C06-R1
+arxiv:2610.29093,Agentic Music Post-Production,2026,title_abstract,exclude,"RP-058 chain: audio post-production, title only",C06-R1
+arxiv:2610.33434,DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets,2026,title_abstract,exclude,"RP-058 chain: DJ set planning, not feedback-driven revision of generated music; title only",C06-R1
+arxiv:2607.24873,MusiChat: Vibe Composing for Music Creation,2026,full_text,include,revision 3 (scout-hci): halves both,C06-R2
+doi:10.1145/3313831.3376739,Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models,2020,full_text,include,revision 3 (scout-hci): halves confined,C06-R2
+doi:10.18653/2026.emnlp-main.2092,When Models Edit Too Much: On the Fidelity of Minimal Code Edits,2026,full_text,include,revision 3 (scout-llm): halves both,C06-R2
+arxiv:2604.17338,Precise Debugging Benchmark: Is Your Model Debugging or Regenerating?,2026,full_text,include,revision 3 (scout-llm): halves damage,C06-R2
+doi:10.18653/v1/2023.acl-long.910,"RARR: Researching and Revising What Language Models Say, Using Language Models",2023,full_text,include,revision 3 (scout-llm): halves confined,C06-R2
+arxiv:2408.03314,Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters,2025,full_text,include,revision 3 (scout-llm+scout-contra): halves damage,C06-R2
+doi:10.31224/7995,Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs,2026,full_text,include,revision 3 (found_by RP-058 search): halves both,C06-R2
+doi:10.18653/2026.emnlp-main.2337,"Another Turn, Better Output? A Turn-Wise Analysis of Iterative LLM Prompting",2026,full_text,include,revision 3 (scout-llm): diminishing returns or early stop,C06-R3
+arxiv:2410.08105,What Makes Large Language Models Reason in (Multi-Turn) Code Generation?,2025,full_text,include,revision 3 (scout-llm): diminishing returns or early stop,C06-R3
+doi:10.18653/v1/2024.emnlp-main.714,Large Language Models Can Self-Correct with Key Condition Verification,2024,full_text,include,revision 3 (scout-llm): diminishing returns or early stop,C06-R3
+arxiv:2408.03314,Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters,2025,full_text,include,"revision 3 (scout-llm): contrary, gains continue",C06-R3
+arxiv:2309.10691,MINT: Evaluating LLMs in Multi-turn Interaction with Tools and Language Feedback,2024,full_text,include,"revision 3 (scout-llm): contrary, gains continue",C06-R3
+arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,title_abstract,exclude,"RP-060: multi-agent music system, no round-count analysis in abstract",C06-R3
+doi:10.1145/3767308.3835589,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,title_abstract,exclude,"RP-060: trained edit-based generator (out of scope: no LLM revision rounds); possibly relevant to C06-R2 editing, not read",C06-R3
+arxiv:2601.01153,SongSage: A Large Musical Language Model with Lyric Generative Pre-training,2026,title_abstract,exclude,"RP-060 CRITIC chain: pretraining model, no revision rounds",C06-R3
+arxiv:2407.00215,LLM Critics Help Catch LLM Bugs,2024,full_text,include,revision 3 (scout-hci): independent critic catches inserted bugs,C06-R4
+doi:10.1145/3613904.3642495,Validating AI-Generated Code with Live Programming,2024,full_text,include,revision 3 (scout-hci): runtime-value validation vs reading; n.s.,C06-R4
+doi:10.1145/3654777.3676450,Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences,2024,full_text,include,"revision 3 (scout-hci): contrary, LLM graders need validation",C06-R4
+doi:10.31224/7995,Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs,2026,full_text,include,found by RP-058 search: contract execution vs compile signal; direct,C06-R4
+arxiv:2607.11334,Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation,2026,full_text,include,found by RP-058 search: independent check vs process acceptance; direct,C06-R4

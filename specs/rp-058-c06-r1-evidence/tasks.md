@@ -13,46 +13,46 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 1: Setup
 
-- [ ] T001 Back up `docs/lab/paper/lit/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv` to the scratch dir `sk-c06/backup-rp058/` and record their sha256
-- [ ] T002 Re-read the current C06-R1 object in `docs/lab/paper/lit/C06.json` (the other agent may have changed links or note) and list existing `work_key`s in `sk-c06/rp058-existing.txt`
+- [X] T001 Back up `docs/lab/paper/lit/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv` to the scratch dir `sk-c06/backup-rp058/` and record their sha256
+- [X] T002 Re-read the current C06-R1 object in `docs/lab/paper/lit/C06.json` (the other agent may have changed links or note) and list existing `work_key`s in `sk-c06/rp058-existing.txt`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Load both candidates from `docs/lab/paper/lit/candidates/scout-hci/C06-R1.json` (arxiv:2206.05802) and `lit/candidates/scout-contra/C06.json` (item with `target_reason` C06-R1, arxiv:2310.08118); skip any whose `work_key` is in `sk-c06/rp058-existing.txt` and log the skip in `lit/screening-C06.csv`
+- [X] T003 Load both candidates from `docs/lab/paper/lit/candidates/scout-hci/C06-R1.json` (arxiv:2206.05802) and `lit/candidates/scout-contra/C06.json` (item with `target_reason` C06-R1, arxiv:2310.08118); skip any whose `work_key` is in `sk-c06/rp058-existing.txt` and log the skip in `lit/screening-C06.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
 **Goal**: each candidate merged with `revision: 3`, `merged_from`, or dropped with a logged reason.
 **Independent test**: quickstart steps 2, 3, 6.
 
-- [ ] T004 [P] [US1] Verify identity of arxiv:2206.05802 via OpenAlex (bearer header from `openalex_key`, never printed) and record title, authors, year, venue in `sk-c06/rp058-verify.json`
-- [ ] T005 [P] [US1] Verify identity of arxiv:2310.08118 via OpenAlex the same way in `sk-c06/rp058-verify.json`
-- [ ] T006 [US1] Locate each candidate's PDF in `docs/pdf/`, recompute sha256 and compare with the scout's `cache_sha256`; if missing or different, fetch `https://arxiv.org/pdf/<id>` once (>= 3 s spacing, 60 s wait on 429) into `docs/pdf/` and re-hash; record result in `sk-c06/rp058-verify.json`
-- [ ] T007 [US1] Extract text and read each locator yourself (Saunders: Sec 1 contribution 3, Sec 4.3, Fig 6; Valmeekam: Sec 5.1-5.3, Tables 1-3); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c06/rp058-verify.json`
-- [ ] T008 [US1] Merge Saunders et al. into C06-R1 `links` in `docs/lab/paper/lit/C06.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-hci"`, `"directness": "indirect"`, `"scout_directness": "direct"`, `verification`, `"review_status": "awaiting re-review"` (only if T004, T006, T007 passed)
-- [ ] T009 [US1] Merge Valmeekam et al. into C06-R1 `contrary` in `docs/lab/paper/lit/C06.json` with all scout fields, `"revision": 3`, `"merged_from": "scout-contra"`, `verification`, `"review_status": "awaiting re-review"` (only if T005-T007 passed)
-- [ ] T010 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C06.csv` (`work_key,title,year,full_text,include|exclude,reason,C06-R1`)
+- [X] T004 [P] [US1] Verify identity of arxiv:2206.05802 via OpenAlex (bearer header from `openalex_key`, never printed) and record title, authors, year, venue in `sk-c06/rp058-verify.json`
+- [X] T005 [P] [US1] Verify identity of arxiv:2310.08118 via OpenAlex the same way in `sk-c06/rp058-verify.json`
+- [X] T006 [US1] Locate each candidate's PDF in `docs/pdf/`, recompute sha256 and compare with the scout's `cache_sha256`; if missing or different, fetch `https://arxiv.org/pdf/<id>` once (>= 3 s spacing, 60 s wait on 429) into `docs/pdf/` and re-hash; record result in `sk-c06/rp058-verify.json`
+- [X] T007 [US1] Extract text and read each locator yourself (Saunders: Sec 1 contribution 3, Sec 4.3, Fig 6; Valmeekam: Sec 5.1-5.3, Tables 1-3); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c06/rp058-verify.json`
+- [X] T008 [US1] Merge Saunders et al. into C06-R1 `links` in `docs/lab/paper/lit/C06.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-hci"`, `"directness": "indirect"`, `"scout_directness": "direct"`, `verification`, `"review_status": "awaiting re-review"` (only if T004, T006, T007 passed)
+- [X] T009 [US1] Merge Valmeekam et al. into C06-R1 `contrary` in `docs/lab/paper/lit/C06.json` with all scout fields, `"revision": 3`, `"merged_from": "scout-contra"`, `verification`, `"review_status": "awaiting re-review"` (only if T005-T007 passed)
+- [X] T010 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C06.csv` (`work_key,title,year,full_text,include|exclude,reason,C06-R1`)
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted or merged links and concedes the strongest counterevidence.
 **Independent test**: quickstart step 4.
 
-- [ ] T011 [US2] Rewrite C06-R1 `argument_note` in `docs/lab/paper/lit/C06.json` in at most 4 sentences per research D6: joint entailment (Self-Refine, CRITIC, Self-Debug; Saunders et al. pending re-review), concession to Huang, Stechly and Valmeekam (a sound external check carries much of the gain), why the narrowed wording survives, and no music study
+- [X] T011 [US2] Rewrite C06-R1 `argument_note` in `docs/lab/paper/lit/C06.json` in at most 4 sentences per research D6: joint entailment (Self-Refine, CRITIC, Self-Debug; Saunders et al. pending re-review), concession to Huang, Stechly and Valmeekam (a sound external check carries much of the gain), why the narrowed wording survives, and no music study
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Goal**: `no_direct_search` trail (no music link).
 **Independent test**: quickstart step 5.
 
-- [ ] T012 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search and Crossref; one chaining step from Self-Refine citations) per research D5; append each to `docs/lab/paper/lit/search-log-C06.jsonl` with notes tag `RP-058 no-direct`
-- [ ] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C06.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
-- [ ] T014 [US3] Add `no_direct_search` to C06-R1 in `docs/lab/paper/lit/C06.json` with query refs, sources, result and date
+- [X] T012 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search and Crossref; one chaining step from Self-Refine citations) per research D5; append each to `docs/lab/paper/lit/search-log-C06.jsonl` with notes tag `RP-058 no-direct`
+- [X] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C06.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified. Done: two direct music studies found and verified in full (identity, cached PDF hash, locators read): Ding 2026 doi:10.31224/7995 merged into links, Dai et al. 2026 arXiv 2607.11334 into contrary, both `found_by` the search and flagged to the lead
+- [X] T014 [US3] Add `no_direct_search` to C06-R1 in `docs/lab/paper/lit/C06.json` with query refs, sources, result and date. Superseded: a direct link (Ding 2026) now exists, so no `no_direct_search` field is kept; the 8-query trail stays in the search log tagged `RP-058 no-direct`
 
 ## Phase 6: Polish
 
-- [ ] T015 Validate `docs/lab/paper/lit/C06.json` parses and run all quickstart checks in `specs/rp-058-c06-r1-evidence/quickstart.md`
-- [ ] T016 Record in `specs/rp-058-c06-r1-evidence/tasks.md` (converge) the flag for the lead: counted Self-Refine and CRITIC are labelled direct under the round-1 reading but are not music; status "implemented, awaiting re-review"
+- [X] T015 Validate `docs/lab/paper/lit/C06.json` parses and run all quickstart checks in `specs/rp-058-c06-r1-evidence/quickstart.md`
+- [X] T016 Record in `specs/rp-058-c06-r1-evidence/tasks.md` (converge) the flag for the lead: counted Self-Refine and CRITIC are labelled direct under the round-1 reading but are not music; status "implemented, awaiting re-review"
 
 ## Dependencies
 
@@ -66,3 +66,7 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 ## Implementation strategy
 
 MVP = US1 (verified merges). Then US2 note, then US3 trail, then polish. Stop and report on any identity or locator failure instead of guessing.
+
+## Phase 7: Convergence
+
+- [ ] T017 Lead re-review: confirm or reject the two non-scout items added under C06-R1 with `found_by` (Ding 2026 doi:10.31224/7995 in `links`, Dai et al. 2026 arXiv 2607.11334 in `contrary`), found and verified during the directness search beyond the two scout candidates; status "implemented, awaiting re-review" per FR-003, FR-010 (unrequested)
