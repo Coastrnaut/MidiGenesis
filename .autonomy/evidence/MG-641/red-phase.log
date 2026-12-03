@@ -1,0 +1,24 @@
+MG-641 red phase 2026-12-03T12:27:40Z source 238dcc7d0cb7965c4510cc6a7f45cc884b1b222d
+== oracle checker before any oracle exists
+FAIL missing oracle song_claude_mock.json
+FAIL missing oracle song_local_refused_repair.json
+FAIL missing oracle provider_failure_offline.json
+FAIL missing oracle mcp_agent_song.json
+FAIL missing oracle album_sequence_export.json
+FAIL missing oracle cli_album_process.json
+FAIL stages not covered by any journey: brief_to_plan, lint, compile, metrics, critique, revision, album_sequencing, export
+exit=1
+
+== journey program before any oracle exists (release build at 238dcc7d + uncommitted MG-641 test files)
+ORACLE song_claude_mock: missing oracles/song_claude_mock.json
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+ORACLE song_local_refused_repair: missing oracles/song_local_refused_repair.json
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+ORACLE provider_failure_offline: missing oracles/provider_failure_offline.json
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+ORACLE mcp_agent_song: missing oracles/mcp_agent_song.json
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+ORACLE album_sequence_export: missing oracles/album_sequence_export.json
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+round5_journeys_check: FAILED 5 of 5 journeys
+exit=1
