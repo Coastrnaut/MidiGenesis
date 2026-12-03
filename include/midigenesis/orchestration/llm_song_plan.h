@@ -81,13 +81,14 @@ struct PlanReason {
 // MG-625 prompt options of the planner (contract specs/625-mg-625-prompt-kit-in-the-product/contracts/prompt-kit.md).
 inline constexpr int kPlanPromptVersionMg593 = 1;  // the MG-593 plan prompt and repair wording (historical)
 inline constexpr int kPlanPromptVersionKit = 2;    // the lab prompt kit K4 rules and repair wording
+inline constexpr int kPlanPromptVersionGuide = 3;  // MG-628: kit rules + songwriter guide (A/B arm B, opt-in; default stays 2)
 inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
 inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
 // Local reasoning default of the plan stage: low effort (research R4: pilot P1a F-P1-3 measured 94% of local output as
 // reasoning; register S1126 documents low as a supported level and `reasoning_effort` is the OpenAI-compatible field).
 inline constexpr const char* kDefaultPlanReasoning = "low";
 struct PlanPromptOptions {
-    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit
+    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
 };

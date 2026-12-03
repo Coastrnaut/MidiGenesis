@@ -1923,6 +1923,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
 # Round 5 prompt kit in the product (MG-625).
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_prompt_kit.cmake")
+# Round 5 songwriter guide in role prompts (MG-628).
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
 
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
