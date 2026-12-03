@@ -1,0 +1,262 @@
+{
+ "reviewer": "independent-review-round5-C15",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C15 (RP-094..RP-097, RP-132) for commit e7d66baa, which answers review-round4-C15.json: the corrected red-team merges (DeepChoir, Ji, Lehmkuhl, Wang-Kuo-Su, Music Transformer R2 and R3, Yin, Disbergen, Jhang), the Chen et al. 2019 and Popescu et al. 2021 rejections, the Genchel contrary provenance, the DeepBach caveat, the R3 status fix, the four argument_notes, the R4 no_direct_search addition (Huron 1989), every redteam_response item (answer_type), the cited code facts and argument-nodes/C15.md. Sorts after review-round4-C15.json, so its verdicts override earlier ones for the same reason and work_key; links not listed keep their earlier verdicts.",
+ "method": "Diffed C15.json, the node and search-log-C15.jsonl at e7d66baa^..e7d66baa. Recomputed sha256 of every cached file named by a revision>=3 link or contrary entry in C:/GIT/MidiGenesis/docs/pdf (20 entries with cache_file): all match. Checked source_url/cache_sha256/access on every revision>=3 entry by script. Text extracted with pdftotext -layout; the new or changed locators and numbers read by the reviewer (Music Transformer Sec 4.2.3 and App. B; Yin Sec 6.2.1 and note 23; Chen Sec III-B/IV-D and Table I; Disbergen abstract, aims and Exp. 2; Lehmkuhl Sec 3 and Conclusion; Ji pp. 74 and 78; DeepChoir Fig. 6). Identity: no new works in this commit; Crossref identities from round 4 stand; OpenAlex with bearer header returned 429 (daily budget exhausted), not retried, no keyless call. Code read-only in the research worktree at the commit's ancestry: src/analysis/analysis.cpp, src/analysis/metric_form.cpp, src/generators/genre_profiles.cpp and, because the R2 code sentence says 'none verifies realised notes against the planned motif', every src use of motifId (incl. src/composer/album_metrics.cpp, MG-630, commit 21f8be66, an ancestor of e7d66baa). Counts simulated by running tools/integrate.py on a scratch copy of lit/ and tools/ (no write to the paper tree). C15 directness rule: measured on symbolic music or music generation.",
+ "links": [
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1109/mmrp.2019.00022",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (Crossref, round 4: MMRP 2019 pp. 77-84; arXiv 1811.08380v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: arxiv-1811.08380.pdf sha256 004a66ce... matches; Sec III-B survey criteria, Table I (ANOVA p 3.02e-16, t-tests), n = 106, Sec IV-E and Fig. 10 text re-read",
+   "notes": "Real verdict recorded (the downgrade is not only in verdict_proposed; round 4 and this review both say partial). Corrected finding, entailment and limitation are accurate. Not countable: architectural structure encoding, not a structure plan. Record fix: the locator still reads 'Abstract (p. 1); results discussion and Fig. 10' although the finding now cites the survey; add 'Sec III-B and IV-D, Table I (survey, n = 106)'."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1038/s41598-021-82629-y",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (Crossref, round 4: Scientific Reports 11, 2021, Popescu, Widdess, Rohrmeier)",
+   "locator_checked": "yes (abstract)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: scirep-s41598-021-82629-y.pdf sha256 121e02ee... matches; source_url now the nature.com PDF",
+   "notes": "Real verdict recorded: partial, context only (boundary perception in audio of one style). Record fix: locator says 'Abstract and Results (p. 1 onward)' while verified.locator_read says the abstract was read; make them agree."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (prior rounds; Genchel et al.)",
+   "locator_checked": "yes (provenance only)",
+   "accurate": "yes",
+   "notes": "Provenance fix verified: source_url https://arxiv.org/pdf/1907.05208 and cache_sha256 bf02ec37... added; recomputed on docs/pdf/arxiv-1907.05208.pdf, matches. The entry has no 'access' field (other revision-3 contrary entries carry access full_text); add it for consistency. Contrary entries do not count."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.1109/icassp49357.2023.10096398",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (arxiv-2202.08423.pdf sha256 7b12377d... matches; Fig. 6 values 0.637/0.574/0.647 and 266 ratings re-found)",
+   "accurate": "yes",
+   "notes": "Strength caveat applied in bearing, limitations, R1 revised_text, argument_note, revised_claim, counterargument and node. Accepted."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.1145/3597493",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (arxiv-2011.06801.pdf sha256 bd53bf43... matches; 'lack of correlation' and 'indispensable' on p. 74, 'perform poorly' on p. 78)",
+   "accurate": "yes",
+   "notes": "Locator fix and 'narrative assertion' weighting applied. Accepted."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:2511.07268",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (2511.07268.pdf sha256 47fa229c... matches; 'five participants', 'FMD, KLD, and OA closely align', 'no metric fully captured' re-found)",
+   "accurate": "yes",
+   "notes": "Finding and bearing restated as round 4 asked; no longer called a survey. Accepted."
+  },
+  {
+   "reason": "C15-R2",
+   "work_key": "doi:10.5334/tismir.250",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (sha256 654b585c... matches; pages split 364/365/366)",
+   "accurate": "yes",
+   "notes": "Locator fix applied. Accepted."
+  },
+  {
+   "reason": "C15-R2",
+   "work_key": "arxiv:1809.04281",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (arxiv-1809.04281.pdf sha256 8e72d2b3... matches; Sec 4.2.3 and App. B read)",
+   "accurate": "yes",
+   "notes": "Verified: 180 comparisons (3 raters per pair), 'more musical' Likert question, relative Transformer over baseline Transformer p < 0.01/6, vs LSTM aggregate p = 0.018, LSTM beat the baseline Transformer, samples about 10-15 s 'half the length' of the analysed examples. Prime-supplies-the-motif caveat added. Accepted."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes, with locator fix (yin2023-shallow-gains-mlj.pdf sha256 65509fcd... matches)",
+   "accurate": "yes",
+   "notes": "Numbers verified (BF10 0.11, 100.58, 134.16; 56% of Music Transformer excerpts removed for copying; CSQ). Locator error: outcome #2 with the Bayes factors is in Sec 6.2.1 on journal p. 1805 (the page header 1805 precedes it, 1806 follows), not 'pp. 1806-1807' (the round-4 'region' was approximate and was copied). Note 23 and the 56% sentence are pp. 1813-1814 as recorded. Note 23 also argues the comparison is fair because both deep models claim long-term structure; harmless to add."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "arxiv:1809.04281",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (as R2)",
+   "accurate": "yes",
+   "notes": "Same correction as R2; bearing now says 'shown qualitatively in a figure; not matched repetition in measured terms'. Accepted."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "doi:10.52202/075280-3187",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (unchanged; sha256 d6db8d89... matches)",
+   "accurate": "yes",
+   "notes": "Only review_status changed. Text-only analogy, music_domain false. Accepted."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "doi:10.3389/fnins.2018.00121",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (disbergen2018-fnins-streams.pdf sha256 b1f204f9... matches; aims 'equating difficulty across conditions', Exp. 2 N = 19, 'timbre distance main effect was driven by the minimum' and task-difficulty correlation re-found)",
+   "accurate": "yes",
+   "notes": "Finding, bearing and limitations now state the timbre effect with its limits and give no attention reading in either direction. 'Attention' is gone from revised_claim, R4 revised_text, the R4 note and the node Qualifiers. Accepted."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "doi:10.1371/journal.pone.0323964",
+   "reviewer": "independent-review-round5-C15",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (sha256 256bd7e1... matches)",
+   "accurate": "yes",
+   "notes": "Extreme-contrast limitation added. Accepted."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C15-R1",
+   "countable_links": 5,
+   "direct_links": 5,
+   "comment": "Yeh, Choi, Dai, MPB corpus, Classical NCT (all direct under the C15 rule); Genchel partial. integrate.py on a scratch copy gives 5/5. The committed claim-evidence-matrix.csv is still stale (3 counted: Yeh, Choi, Dai only); regenerate. Under a stricter 'tested in generation' rule 5 / 2."
+  },
+  {
+   "id": "C15-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Theme Transformer, MeloForm, SIARCT-CFP; Richards partial. Unchanged. Code half of the note is wrong after MG-630 (see code_fact_checks)."
+  },
+  {
+   "id": "C15-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Dai, Jazz Transformer, MeloForm (direct), Richards (indirect). Chen 2019, Popescu 2021 and van Balen partial, not counted. Matches integrate.py on the scratch copy; committed matrix stale (3/3)."
+  },
+  {
+   "id": "C15-R4",
+   "countable_links": 3,
+   "direct_links": 2,
+   "comment": "DeepBach (direct, by construction), Fischer (direct), McAdams (indirect); Bogaard partial. integrate.py gives 3/2; committed matrix stale (DeepBach indirect, 1 direct)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C15-R1",
+   "verdict": "follows",
+   "comment": "Ji (narrative assertion), Lehmkuhl (distributional metrics tracked five raters' rankings, perplexity did not) and the DeepChoir size (about 0.06 on 0.2-1, no test) are now stated correctly; the note follows from the five counted links and answers the strongest counterevidence. The R1 must_answer answer outside the note is wrong, though (see redteam_response_review)."
+  },
+  {
+   "reason": "C15-R2",
+   "verdict": "literature half follows; code sentence wrong",
+   "comment": "The adopted round-4 sentence ('none verifies realised notes against the planned motif or reports a detection error') was already false at this commit and the round-4 reviewer missed it: MG-630 album metrics (src/composer/album_metrics.cpp, commit 21f8be66) search each track's top-note line for every album-bible motif in prime, inversion, retrograde and retrograde-inversion forms at any transposition, exact semitone intervals, any rhythm (album.motif_track_coverage, album.recurring_motifs, album.motif_spread.*). That is verification of realised notes against a planned motif, including three exact transformed forms, at album (cross-track) scope. Within a song the only plan-referenced check is longform.theme_recurrence (tag presence). Proposed: 'Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (prime, inversion, retrograde, retrograde inversion; MG-630); its plan-free recurrence measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error.' The same correction applies to the R2 must_answer response, which answers 'Partly, and only through tags'."
+  },
+  {
+   "reason": "C15-R3",
+   "verdict": "follows",
+   "comment": "Chen now described as an architecture without a plan and not counted; Yin balance, selection and string-quartet scope added; Music Transformer 'shown in a figure, not measured'. Says plainly that the reason passes 'why?' for checkability only and is near-redundant with R2. Status 'narrowed' is a schema value. Optional: also scope Yin in the R3 revised_text '(30 s string-quartet excerpts)' as the revised_claim does."
+  },
+  {
+   "reason": "C15-R4",
+   "verdict": "follows",
+   "comment": "DeepBach 'by construction, not measured'; Disbergen stated with its limits; Jhang 'extreme spectral contrast'. No unsupported 'attention'. Concessions (no collision study, DeepBach alone, one-lab orchestral evidence) are stated."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C15-R4",
+   "verdict": "adequate",
+   "comment": "Huron 1989 addition verified: search-log-C15.jsonl last line (Crossref 10.2307/40285438, publisher PDF only, HTTP 403, no licence) and screening-C15.csv row 49 (exclude, unread). Earlier trail lines unchanged. The claim-level gaps field still lists Huron 1989 as unread; consistent."
+  }
+ ],
+ "redteam_response_review": {
+  "answer_type_coverage": "Incomplete: 37 of 43 per-reason redteam_response items have no answer_type (R1 9 of 11, R2 8 of 10, R3 11 of 12, R4 9 of 10 missing); only the two must_answer items and the four new review-round4 items are coded. The claim-level strongest_counterargument response also has no answer_type (only claim_level CL-01 has one). C16, C18 and C19 code every item. Add codes per the legend in use (a = rebutted or already answered, b = narrowed or reworded, c = conceded or accepted incl. verified merges, d = dropped or replaced).",
+  "r1_must_answer_band": "Contradicted by the code and the records. The response says 'Compared like for like, the pop chord-tone band sits above Choi's 71.42% and NCT's about 89%'. (1) NCT's 88.9% chord tones (11.1% non-chord tones) lies inside the pop band 0.81-0.97 (observed 0.8655-0.9198), not below it. (2) It is not like for like: harmony.chord_tone_ratio (analysis.cpp 255-271) is the share of on-beat notes of all pitched tracks (chords, pads, bass included) that belong to the sounding chord; Choi's ratio is melody notes at their onset, and NCT annotates all voices at all onsets in classical scores. Accompaniment notes are chord tones by construction, so the MidiGenesis value is inflated relative to a melody ratio. Restate: 'No human reference on record uses the same measure: MidiGenesis's harmony.chord_tone_ratio counts on-beat notes of all pitched parts, Choi's 71.42% counts melody notes, and NCT's about 89% counts all voices at all onsets in classical scores; a like-for-like band needs the same measure computed on a human corpus of the style.' Same fix in redteam_response.strongest_counterargument.response and in the R1 'review-round4' item's response ('band compared with Choi and NCT only').",
+  "r2_must_answer": "Incomplete (MG-630 omitted); see argument_notes C15-R2.",
+  "other_items": "Disbergen, Huron 1989, overstated_links (R4) and the RP-152 'merged' summary responses are accurate after the commit. DeepBach directness_note still contains 'Awaiting re-review.' before 'Accepted in review-round4-C15'; drop the stale phrase."
+ },
+ "code_fact_checks": [
+  {
+   "fact": "longform.theme_recurrence uses plan tags, presence only (analysis.cpp ~477-496)",
+   "verdict": "correct",
+   "detail": "Lines 477-497: unknown if no motifs, no sections or no note tagged with a recorded motif; the 'main theme' is the recorded motif present in the most sections (ties: first); value = sections containing at least one note tagged with it (by onset) / all sections. One tagged note suffices; intervals of tagged notes are not checked."
+  },
+  {
+   "fact": "melody.motif_recurrence: share of 4-gram occurrences whose transposition-invariant interval 4-gram occurs more than once (~341-347)",
+   "verdict": "correct",
+   "detail": "Lines 342-347: counts over melody interval 4-grams (five notes), exact intervals, no plan."
+  },
+  {
+   "fact": "form.motif_recurrence: bars with Jaccard >= 0.75 to another bar on onset-position and relative-pitch sets, all pitched tracks (metric_form.cpp ~124)",
+   "verdict": "correct",
+   "detail": "Line 124 with kSsm (lines 40-42): material per bar = (sixteenth-grid onset, pitch minus the bar's lowest starting pitch) over non-drum pitched notes; no plan."
+  },
+  {
+   "fact": "Pop genre bands calibrated on engine output, seeds 1..8 widened by 0.05, not a quality target (genre_profiles.cpp 55-84)",
+   "verdict": "correct",
+   "detail": "Comment lines 55-57 and the pop entry line 60 (chord_tone_ratio 0.81-0.97, observed 0.8655..0.9198)."
+  },
+  {
+   "fact": "'none verifies realised notes against the planned motif' (R2 argument_note and must_answer)",
+   "verdict": "contradicted",
+   "detail": "src/composer/album_metrics.cpp (MG-630): findMotif matches exact semitone intervals of each bible motif in four forms against every non-drum track's top-note line; reported as album.motif_track_coverage (guard) and album.recurring_motifs / album.motif_spread.* (descriptors). Album scope; exact intervals only; rhythm labelled, not required; no detection error reported. section.motif_return (structure_adherence.cpp ~157-160) is tag-based like theme_recurrence."
+  },
+  {
+   "fact": "'pop chord-tone band sits above ... NCT's about 89%; compared like for like' (R1 must_answer, claim-level response)",
+   "verdict": "contradicted",
+   "detail": "0.889 is inside 0.81-0.97; harmony.chord_tone_ratio is on-beat notes of all pitched tracks (analysis.cpp 244-271), not melody notes."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C15.md",
+  "word_count": "275 for the whole file by wc (at the limit); six fields 266 (Final wording 44, Warrant 54, Qualifiers 29, Counterargument 81, Experiments 41, Edges 17)",
+  "follows_from_counted_links": "yes",
+  "issues": [
+   "No word headroom: any fix must be offset. The Counterargument's last sentence ('Re-review: DeepChoir, Wang, Yin verified; Chen, Popescu not counted.') is process bookkeeping, not argument; drop it (11 words) and keep it in trace.md.",
+   "Counterargument 'MidiGenesis's bands are self-calibrated, so they confirm plan execution only' is imprecise: a check against an engine-calibrated band confirms consistency with the engine's own output, not plan execution. Suggest 'so checks show consistency with the engine's own output, not human practice'.",
+   "Qualifiers 'transformed-occurrence counts carry detection error' should not imply MidiGenesis has none: its album motif search (MG-630) matches exact forms only and reports no error. Optional if words allow.",
+   "Experiments verified against experiments.md: X6 24/24 chord-tone ratio and motif recurrence, 19/24 phrase development, invariance yes/yes/yes for these three; X7 median |rho| <= 0.22. 'Exact-recurrence construct check' is correct.",
+   "Warrant lists counted links only and matches the per-reason counts; Edges unchanged."
+  ],
+  "verdict": "acceptable; trim the bookkeeping sentence and fix the band phrase"
+ },
+ "claim_wording": {
+  "claim": "C15",
+  "issues": "revised_claim is now accurate on DeepChoir, Yin scope and timbre. Its clause 'whose current genre bands are calibrated on its own output rather than on human corpora' is correct. No change needed to revised_claim; the band error is in the must_answer and strongest_counterargument responses only.",
+  "proposed_r1_band_response": "No human reference on record uses the same measure: MidiGenesis's harmony.chord_tone_ratio counts on-beat notes of all pitched parts against the sounding chord (pop band 0.81-0.97, engine-calibrated), Choi's 71.42% counts melody notes at their onset, and NCT's about 89% counts all voices at all onsets in classical scores. A like-for-like band needs the same measure computed on a human corpus of the style.",
+  "proposed_r2_code_sentence": "Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (MG-630); its plan-free measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error."
+ },
+ "claims": [
+  {
+   "id": "C15",
+   "comment": "Round 5: round-4 fixes applied and verified (hashes all match; Ji, Lehmkuhl, Music Transformer, Disbergen, Yin, Jhang, DeepChoir corrected; 'attention' removed; Chen and Popescu partial with real verdicts; R3 status a schema value; Genchel provenance). Counts R1 5/5, R2 3/3, R3 4/3, R4 3/2 (integrate.py on scratch); committed claim-evidence-matrix.csv still stale. New errors: R1 must_answer and claim-level response say the pop band sits above NCT's about 89% 'like for like' (0.89 is inside 0.81-0.97, and harmony.chord_tone_ratio counts all pitched parts, not melody); R2 code sentence 'none verifies realised notes against the planned motif' ignores MG-630 album motif search (four exact forms). 37 of 43 redteam_response items lack answer_type. Minor: Yin locator p. 1805 not 1806-1807; Chen locator omits the survey; Genchel contrary has no access field; stale 'Awaiting re-review' in DeepBach note; node at exactly 275 words with a bookkeeping sentence."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 0,
+  "partial": 2,
+  "contrary_entries_reviewed": 11,
+  "contrary_accurate": 11,
+  "contrary_partly_accurate": 0,
+  "directness_changed": [],
+  "provenance": "Every revision>=3 link has source_url, cache_sha256 and access full_text (MPB, NCT, Richards x2, van Balen, Chen, Popescu, Bogaard); every revision-3 contrary entry has source_url and cache_sha256, and all but Genchel (arxiv:1907.05208, no access field) record access full_text. All 20 cached files recomputed: sha256 match.",
+  "downgrades_only_in_verdict_proposed": "none: Chen and Popescu partial verdicts exist in review-round4-C15 and are restated here; Richards (R2), van Balen, Bogaard and Genchel partials come from earlier review files"
+ }
+}
