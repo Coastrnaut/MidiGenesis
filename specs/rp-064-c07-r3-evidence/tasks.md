@@ -51,3 +51,10 @@ MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only 
 ## Phase 7: Convergence
 
 - [ ] T010 Lead: independent re-review of the C07-R3 changes in `docs/lab/paper/lit/C07.json` (note qualified and dated directness sentence, argument note merged to 4 sentences with MOODS p. 232) and the 4 persistent-lock searches; the `cs542-20Spr`/`cs542-20spr` work-key case mismatch with the matrix is left for integrate.py normalisation; then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead)
+
+## Phase 8: Convergence
+
+- [X] T011 Add the reviewer-proposed one-line `no_direct_search` string to C07-R3 in `docs/lab/paper/lit/C07.json` (persistent user-set lock sub-question; 4 OpenAlex queries RP-064 plus 2 reviewer queries), per review-round3-C07.json no_direct_search_review C07-R3 and FR-005 (missing)
+- [X] T012 Screen arXiv 2609.34994 for C07-R3/R4: identity via OpenAlex (W7214754139); if open access, cache the PDF in `docs/pdf/` with sha256, read the locator, and either add it as a C07-R3 link (revision 3, music_domain true, unreviewed, full link fields) or record the exclusion reason; log queries in `docs/lab/paper/lit/search-log-C07.jsonl` and a row in `docs/lab/paper/lit/screening-C07.csv`, per review-round3-C07.json missed_candidates and FR-004/FR-005 (missing)
+- [X] T013 Add to C07-R3 `argument_note` that the persistent-lock gap rests on a logged search (RP-064), staying at 4 sentences, per review-round3-C07.json argument_notes C07-R3 (partial)
+- [ ] T014 Lead: re-check the round-3 C07-R3 fixes and any merged candidate, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead)
