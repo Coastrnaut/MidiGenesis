@@ -97,6 +97,38 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     (`shareTrackNames = false`) reach the provider. Engineering has accepted this as a Round 5 defect and is fixing
     it; the manuscript (Section 3.4) states it. [T10]
 
+## D. Added from code verification (research lead, 2026-12-03; lines read at main 85739b61)
+
+22. **C01-R4 / C03 / C13 key adherence and the key estimate** (extends item 11): the paper scores X2 key adherence and
+    reports it met in 24 of 24 briefs per arm (Section 5.2, Table 3; nodes C01, C17). The scorer compares the
+    project's declared key field (`docs/lab/paper/exp/common.py:51-52`, `exp/x12_run.py:51`; preregistered as
+    "project key tonic and mode"), not a key realised in the notes. The product's only note-based estimate,
+    `estimateKey` (`src/analysis/analysis.cpp:216-235`), builds a duration-weighted pitch-class histogram (bass x2) and
+    then multiplies the bin of the chord map's last root by 1.25 (`analysis.cpp:225`, "cadential emphasis"), so it
+    partly reads the declared chord map. In `section.key_estimate` the section copy keeps the whole song's chord list
+    and filters only notes (`src/analysis/structure_adherence.cpp:167-176`), so every section is weighted by the
+    song's final chord, not its own. `promptAdherence` shows the estimate but scores the declared key
+    (`analysis.cpp:567-571`, item 11). No X1-X7 number uses `estimateKey`, and `computeMetrics` reads the declared key
+    (`analysis.cpp:247`). Consequence: no paper number is wrong, but "key met" means "declared key equals requested"
+    and cannot be upgraded to "realised key" with the current estimator, which is not independent of the plan. Paper
+    fixed: Section 5.2 and Section 7.1 now say the key was the declared key and describe the estimator's chord-map
+    weighting; nodes C01 and C17 say "declared key". Code side: a note-only estimate (or report both, with and
+    without the chord-map weight) and section-local chords [R6-177]; measure estimator accuracy and chord-map
+    circularity on labelled fixtures [R6-180, E52].
+23. **MGL grammar contract coverage** (no paper sentence depends on it): the lexer accepts 53 keywords
+    (`src/mgl/lexer.cpp:16-22`). The MG-149 EBNF contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`)
+    names 32 of them; the other 21 (ARTICULATION, BEND, CADENCE, CC, CLEAR, DENSITY, IN, INSTRUMENT, INTERVALS, LENGTH,
+    LOCK, MODULATE, MUTE, NOTE, PATCH, PHRASE, REST, TO, TRANSFORM, VELOCITY, VOICING) came with MG-152..155
+    (`lexer.cpp:14-15`) and are described only in prose or tables in those features' contracts
+    (`specs/152-*/contracts/harmony-language.md`, `specs/153-*/contracts/motif-language.md`,
+    `specs/154-*/contracts/arrangement-language.md`, `specs/155-*/contracts/patch-directives.md`). The user reference
+    `docs/mgl/model-reference.md` does not mention BPM, CLEAR, LOCK or TENSION. (The reported "31 of 51" is a
+    miscount; the gap is real.) The paper calls MGL a typed plan language with a grammar (Section 1, contribution 4)
+    and counts 126 constructs from `mgl coverage` (Section 3.2); it does not claim a complete written grammar, so no
+    paper sentence changes. Consequence: there is no single grammar of the accepted language for readers, for
+    LLM prompts or for fuzzing; any claim that MGL is formally specified must wait. Fix: generate the grammar from the
+    parser [R6-166] (agent bundle R6-173, fuzz census R6-174/E49).
+
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).
 - C01-R3 and C01-R4 still lack their own blind red team.
