@@ -206,8 +206,10 @@ private slots:
             QCOMPARE(info.value().category, std::string("phrase"));
             QCOMPARE(info.value().version, 1);
             QVERIFY(info.value().provenance.find("original implementation") != std::string::npos);
-            QCOMPARE(info.value().params.size(), std::size_t(1));
+            QCOMPARE(info.value().params.size(), std::size_t(2));  // MG-621 added the opt-in chord_snap
             QCOMPARE(info.value().params[0].name, std::string("unit_bars"));
+            QCOMPARE(info.value().params[1].name, std::string("chord_snap"));
+            QVERIFY(info.value().params[1].optIn && info.value().params[1].def == 0.0);
             QCOMPARE(e.id, "phrase_" + ph::structureId(e.s));
         }
     }

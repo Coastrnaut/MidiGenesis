@@ -256,19 +256,24 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     // ---------------- motif family (MG-032..MG-035) ----------------
     auto motifStrategy = [&](const char* id, const char* name, const char* desc, std::function<Motif(const Motif&, int)> transformForRep) {
         add(r, S(id, name, "motif", kLead, desc, "Classical motivic development technique; original implementation", {{"length", 3, 8, 5, "motif length in notes", true}, chordSnapParam()}),
-            withChordSnap([transformForRep](const StrategyInput& in, RandomStream& rng) -> R {
+            // MG-621: chord_snap works per statement (chooseChordStatement): each copy of the motif moves as a whole, so
+            // the copies keep the motif's intervals; no note-level snap afterwards (it would break the repeated pattern).
+            [transformForRep](const StrategyInput& in, RandomStream& rng) -> R {
                 Motif m = makeMotif(rng, static_cast<int>(in.param("length")), beatOf(in));
                 V out;
                 Tick t = t0(in);
+                const bool snap = in.param("chord_snap") >= 0.5;
+                std::map<std::vector<int>, int> used;  // MG-621 statement snap: interval patterns already stated
                 for (int rep = 0; t < t1(in) && rep < 512; ++rep) {
                     Motif x = transformForRep(m, rep);
-                    auto notes = placeMotif(x, t, in.ctx, tonicIn(in));
+                    auto notes = snap ? chooseChordStatement([&](int k) { return placeMotif(k ? transpose(x, k) : x, t, in.ctx, tonicIn(in)); }, in.ctx, in.low, in.high, t1(in), used)
+                                      : placeMotif(x, t, in.ctx, tonicIn(in));
                     for (auto& n : notes) if (n.start < t1(in)) out.push_back(n);
                     Tick len = 0; for (auto d : x.durations) len += d;
                     t += std::max<Tick>(len, beatOf(in));
                 }
                 return out;
-            }));
+            });
     };
     motifStrategy("motif_repetition", "Motif repetition", "Repeats one generated motif, transposing every fourth statement by a scale step for light variety.",
                   [](const Motif& m, int rep) { return rep % 4 == 3 ? transpose(m, 1) : m; });

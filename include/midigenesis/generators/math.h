@@ -53,9 +53,16 @@ bool isStrongBeat(const Context& ctx, Tick t);
 // Moves each note whose onset is a strong beat and whose pitch is not a tone of the chord sounding there to the
 // nearest pitch in [low, high] with a chord pitch class (ties: nearer the previous note, then lower). Timing, velocity,
 // motif ids and other notes are unchanged; without a chord, or without a chord tone in the range, the note is kept.
-void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high);
+void snapStrongBeatsToChordTones(std::vector<Note>& notes, const Context& ctx, int low, int high, const std::vector<bool>* frozen = nullptr);
 // Wraps an engine: runs it unchanged and applies the snap afterwards when chord_snap >= 1 (no extra random draws).
 StrategyFn withChordSnap(StrategyFn fn);
+// MG-621 (statement snap): with chord_snap on, an engine that states a cell repeatedly places each statement through
+// this chooser. place(k) returns the statement transposed by k extra scale steps (k in -3..3). The chooser prefers, in
+// order: every note inside [low, high] (when k = 0 is), the most strong-beat chord tones among notes starting before
+// end, an interval pattern an earlier statement already used (recorded in `used`), then the smallest |k| (downwards
+// first). A whole statement moves together, so its interval pattern survives and repeated cells keep recurring.
+std::vector<Note> chooseChordStatement(const std::function<std::vector<Note>(int)>& place, const Context& ctx, int low, int high, Tick end,
+                                       std::map<std::vector<int>, int>& used);
 
 class GeneratorRegistry {
 public:

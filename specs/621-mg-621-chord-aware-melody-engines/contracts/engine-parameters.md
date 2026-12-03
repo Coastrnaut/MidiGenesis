@@ -27,6 +27,18 @@
 - A section whose last phrase would be one bar with a single (cadence) slot after a half cadence joins it to the
   previous phrase. All previously successful inputs produce identical notes.
 
+## Statement snap (lead follow-up, research.md D8)
+
+- Classic motif_* engines (motif_repetition, motif_sequence_up/down, inversion, retrograde, augmentation): with
+  `chord_snap = 1` each statement of the motif is placed through `chooseChordStatement` (extra diatonic shift
+  k in -3..3: every note in the register when k = 0 is; most strong-beat chord tones; an interval pattern already
+  stated; smallest |k|, downwards first). No note-level snap follows. No chords: the statement is unchanged.
+- phrase_* engines: per material (basic/contrasting/new idea, the continuation fragment) one shift k and per-note
+  semitone changes (|d| <= 5, in the register, shared by every statement of the material; most strong-beat chord tones,
+  then the fewest steps turned into leaps, then the smallest |d|); the statement notes are frozen and the note-level
+  snap handles the approach lines and cadences.
+- Other snap engines (phrase pairs, motif transforms) keep the note-level snap.
+
 ## Opt-in switches (decided during implementation)
 
 `chord_snap` and `span` carry `ParamSpec::optIn = true`: their default reproduces the earlier output, and parameter

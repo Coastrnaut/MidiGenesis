@@ -8,13 +8,13 @@ binary: C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\windows-msvc\Release\m
 | motif_interval_contraction | defaults | 0 | 12 | 0 | 0.575 | 0.474 | 0.919 | 0.639 | 0.637 | no |
 | motif_interval_contraction | defaults | 1 | 12 | 0 | 1.000 | 1.000 | 0.904 | 0.576 | 0.692 | yes |
 | motif_sequence_up | defaults | 0 | 12 | 0 | 0.563 | 0.438 | 0.907 | 0.500 | 0.749 | no |
-| motif_sequence_up | defaults | 1 | 12 | 0 | 1.000 | 1.000 | 0.615 | 0.471 | 0.782 | no |
+| motif_sequence_up | defaults | 1 | 12 | 0 | 0.881 | 0.794 | 0.707 | 0.483 | 0.741 | yes |
 | phrase_sentence | defaults | 0 | 12 | 0 | 0.499 | 0.448 | 0.702 | 0.649 | 0.644 | no |
-| phrase_sentence | defaults | 1 | 12 | 0 | 1.000 | 1.000 | 0.286 | 0.574 | 0.716 | no |
+| phrase_sentence | defaults | 1 | 12 | 0 | 0.884 | 0.734 | 0.481 | 0.588 | 0.742 | no |
 | motif_sequence_up | length 3 | 0 | 12 | 0 | 0.480 | 0.417 | 0.948 | 0.472 | 0.723 | no |
-| motif_sequence_up | length 3 | 1 | 12 | 0 | 1.000 | 1.000 | 0.725 | 0.420 | 0.780 | yes |
+| motif_sequence_up | length 3 | 1 | 12 | 0 | 0.958 | 0.932 | 0.713 | 0.450 | 0.722 | yes |
 | phrase_sentence | unit_bars 4 | 0 | 12 | 0 | 0.542 | 0.493 | 0.786 | 0.651 | 0.665 | no |
-| phrase_sentence | unit_bars 4 | 1 | 12 | 0 | 1.000 | 1.000 | 0.730 | 0.586 | 0.709 | yes |
+| phrase_sentence | unit_bars 4 | 1 | 12 | 0 | 0.985 | 0.969 | 0.651 | 0.621 | 0.722 | no |
 
 folk 3/4 search_cadence_target phrase_bars 3: 3 of 3 compiled
 fractional integer probes refused: 5 of 5
@@ -24,4 +24,4 @@ fractional integer probes refused: 5 of 5
   motif_sequence_up {'chord_snap': '0.5'}: rc=5 C:\GIT\MidiGenesis\.claude\worktrees\slot-6\out\mg621-measure\probes\motif_sequence_up.mgl: 24:1: error mgl.sem.param_integer: parameter 'chord_snap' = 0.5 must be a whole number (hint: use 0 or 1)
   contour_arch {'span': '6.5'}: rc=5 C:\GIT\MidiGenesis\.claude\worktrees\slot-6\out\mg621-measure\probes\contour_arch.mgl: 24:1: error mgl.sem.param_integer: parameter 'span' = 6.5 must be a whole number (hint: use 6 or 7)
 
-verdict (acceptance rows: defaults, or the ACCEPT parameters): snap acceptance met; 3/4 fix met
+verdict (acceptance rows: defaults, or the ACCEPT parameters): snap acceptance NOT met; 3/4 fix met
