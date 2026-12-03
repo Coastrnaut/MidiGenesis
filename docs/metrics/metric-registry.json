@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 110,
-  "distinct_after_dedup": 106,
+  "count": 118,
+  "distinct_after_dedup": 114,
   "metrics": [
     {
       "baseline": true,
@@ -2311,6 +2311,174 @@
       ],
       "units": "Hz",
       "unknown_when": "invalid or empty PCM (channels not 1/2, rate outside 8000..192000, no frames) or failed preview render; silent clip (every 10 ms window below -60 dBFS); no full 1024-frame block at or above -60 dBFS",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "longform",
+      "confidence": "min(1, later choruses / 2)",
+      "direction": "the chorus hook returns more exactly (transpositions included) in later choruses",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "melody line = MG-617 whole-song line (top note per onset); choruses = sections whose type is chorus (case-insensitive), start order; hook H = intervals of the first min(8, n) melody notes of the first chorus (n >= 4); match(S) = max over windows of S's interval sequence of (positions j with S[i + j] == H[j]) / |H| (a sequence shorter than H is compared at offset 0); raw = mean match over the later choruses",
+      "id": "song.hook_recurrence",
+      "kind": "descriptor",
+      "overlap": "shared-input: song.hook_distinctiveness, longform.theme_recurrence",
+      "scope": "chorus sections",
+      "source": "Hooked, Burgoyne et al. 2013 S1114; Van Balen et al. 2015 S1115; Margulis 2013 S1116 (MG-623, research EP-4); original symbolic implementation; a descriptor, not a quality score",
+      "target_range": [
+        0.6,
+        1.0
+      ],
+      "units": "share of hook interval positions 0..1",
+      "unknown_when": "no chorus section, first chorus melody shorter than four notes, or fewer than two choruses",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "longform",
+      "confidence": "min(1, hook intervals / 7)",
+      "direction": "the chorus hook appears less in verse, bridge and other non-chorus melody",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "hook H as in song.hook_recurrence; raw = 1 - max over non-chorus sections with at least two melody notes of match(section interval sequence)",
+      "id": "song.hook_distinctiveness",
+      "kind": "descriptor",
+      "overlap": "shared-input: song.hook_recurrence",
+      "scope": "chorus vs non-chorus sections",
+      "source": "Hooked, Burgoyne et al. 2013 S1114; Van Balen et al. 2015 S1115; Margulis 2013 S1116 (MG-623, research EP-4); original symbolic implementation; a descriptor, not a quality score",
+      "target_range": [
+        0.3,
+        1.0
+      ],
+      "units": "share 0..1",
+      "unknown_when": "no chorus section, first chorus melody shorter than four notes, or no non-chorus section with two melody notes",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "harmony",
+      "confidence": "min(1, melody notes / 64)",
+      "direction": "more melody time sits on chord tones (low values warn of a melody that ignores the harmony)",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "melody tracks = MG-617 melody source (all Lead-role tracks, else theme tracks, else the highest pitched track); chord at an onset = the last chord by start with start <= t < start + duration; chord tones = chord pitch classes plus (root + tension) mod 12 for each planned tension (metadata analysis.tensions); strong beat = bar start, or 2 * ppq after it when the bar's numerator is 4 (fit.py rule); raw = sum(duration of melody notes that are chord tones of the chord at their onset) / sum(duration of melody notes), pooled over the melody tracks (per track: melodyChordFitByTrack, fit.py chord_tone_time)",
+      "id": "song.melody_chord_tone_time",
+      "kind": "guard",
+      "overlap": "shared-input: harmony.chord_tone_ratio, song.melody_strong_beat_chord_tones",
+      "scope": "melody tracks",
+      "source": "rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score",
+      "target_range": [
+        0.5,
+        1.0
+      ],
+      "units": "share of melody note time 0..1",
+      "unknown_when": "no chord map, no melody notes, or melody notes without duration",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "harmony",
+      "confidence": "min(1, strong-beat melody notes / 32)",
+      "direction": "more strong-beat melody notes are chord tones (low values warn)",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "melody tracks = MG-617 melody source (all Lead-role tracks, else theme tracks, else the highest pitched track); chord at an onset = the last chord by start with start <= t < start + duration; chord tones = chord pitch classes plus (root + tension) mod 12 for each planned tension (metadata analysis.tensions); strong beat = bar start, or 2 * ppq after it when the bar's numerator is 4 (fit.py rule); raw = strong-beat melody notes that are chord tones / strong-beat melody notes, pooled over the melody tracks (fit.py strong_beat_chord_tones)",
+      "id": "song.melody_strong_beat_chord_tones",
+      "kind": "guard",
+      "overlap": "shared-input: song.melody_chord_tone_time, song.melody_fit_section_min",
+      "scope": "melody tracks",
+      "source": "rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score",
+      "target_range": [
+        0.7,
+        1.0
+      ],
+      "units": "share of strong-beat melody notes 0..1",
+      "unknown_when": "no chord map, or no melody note on a strong beat",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "melody",
+      "confidence": "min(1, melody notes / 64)",
+      "direction": "more melody time inside the declared scale (low values warn; chromatic styles differ)",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "melody tracks as for song.melody_chord_tone_time; raw = sum(duration of melody notes inside the key scale of Composition.key, fallback major) / sum(duration of melody notes) (fit.py in_scale_time)",
+      "id": "song.melody_in_scale_time",
+      "kind": "guard",
+      "overlap": "shared-input: harmony.scale_alignment",
+      "scope": "melody tracks",
+      "source": "rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score",
+      "target_range": [
+        0.85,
+        1.0
+      ],
+      "units": "share of melody note time 0..1",
+      "unknown_when": "no melody notes, or melody notes without duration",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "harmony",
+      "confidence": "min(1, qualifying sections / 4)",
+      "direction": "the weakest section's strong beats sit more on chord tones (low values name the section to revise)",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "melody tracks = MG-617 melody source (all Lead-role tracks, else theme tracks, else the highest pitched track); chord at an onset = the last chord by start with start <= t < start + duration; chord tones = chord pitch classes plus (root + tension) mod 12 for each planned tension (metadata analysis.tensions); strong beat = bar start, or 2 * ppq after it when the bar's numerator is 4 (fit.py rule); per declared section (start order) strong-beat chord-tone share of melody notes starting in it; raw = minimum over sections with at least 4 strong-beat melody notes (first on ties; the explanation names the section)",
+      "id": "song.melody_fit_section_min",
+      "kind": "guard",
+      "overlap": "shared-input: song.melody_strong_beat_chord_tones",
+      "scope": "section",
+      "source": "rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score",
+      "target_range": [
+        0.6,
+        1.0
+      ],
+      "units": "share 0..1",
+      "unknown_when": "no chord map, or no section with at least four strong-beat melody notes",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "arrangement",
+      "confidence": "min(1, measured bars / 64) x min(1, consecutive pairs / 3)",
+      "direction": "consecutive sections differ more in density, register and number of active parts",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "segments = declared sections (at least two, start-bar order), else consecutive 8-bar blocks from bar 0 to the bar of the last onset (trailing block kept from 4 bars; none below 16 bars); per segment with onsets: d = onsets (all tracks) / bars, p = mean pitch of pitched onsets, a = tracks with an onset; D(X, Y) = mean of |dX - dY| / max(dX, dY), min(1, |pX - pY| / 12) (when both have pitched onsets) and |aX - aY| / max(aX, aY); raw = mean D over consecutive segments with onsets",
+      "id": "song.section_contrast",
+      "kind": "descriptor",
+      "overlap": "shared-input: arrangement.section_contrast, form.section_contrast",
+      "scope": "section or 8-bar block",
+      "source": "research finding F6 (docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score",
+      "target_range": [
+        0.15,
+        0.6
+      ],
+      "units": "contrast 0..1",
+      "unknown_when": "fewer than two segments with onsets (no declared sections and fewer than 16 bars, or silent)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "category": "longform",
+      "confidence": "min(1, sections / 6)",
+      "direction": "the measured energy curve follows the shape of the planned ENERGY values more closely (low values warn)",
+      "family": "song",
+      "fixture": "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py (eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)",
+      "formula": "declared sections in start order; measured energy e = (d / max d + mean velocity / 127 + active tracks / tracks with notes) / 3 with d = onsets per bar and mean velocity 0 for a silent section; plan = section ENERGY; both curves min-max normalized (a flat measured curve normalizes to 0.5); raw = 1 - mean |plan - measured| (the explanation names the section with the largest gap, first on ties)",
+      "id": "song.energy_curve_fit",
+      "kind": "guard",
+      "overlap": "shared-input: longform.energy_arc_fit, expression.dynamic_arc_fit",
+      "scope": "section",
+      "source": "plan ENERGY values of MGL sections (research EP-4, docs/lab/engineering-plan.md); section roles differ systematically, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score",
+      "target_range": [
+        0.7,
+        1.0
+      ],
+      "units": "fit 0..1",
+      "unknown_when": "fewer than three sections, planned energy flat, or no note inside the sections",
       "version": 1
     }
   ],

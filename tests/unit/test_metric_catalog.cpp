@@ -67,13 +67,16 @@ private slots:
     }
     void shortfallDetected() {
         std::vector<MetricSpec> specs = metricRegistry();
+        // MG-623: remove just enough independent metrics to fall one below the target (7 before the song family).
+        const int need = int(metricCatalogSummary().distinctAfterDedup) - int(kMetricCatalogTarget) + 1;
+        QVERIFY(need >= 7);
         int removed = 0;
-        for (auto it = specs.begin(); it != specs.end() && removed < 7;) {
+        for (auto it = specs.begin(); it != specs.end() && removed < need;) {
             if (it->overlap == "independent" && !it->baseline) { it = specs.erase(it); ++removed; } else ++it;
         }
-        QCOMPARE(removed, 7);
+        QCOMPARE(removed, need);
         auto s = summarizeCatalog(specs);
-        QCOMPARE(s.distinctAfterDedup, metricCatalogSummary().distinctAfterDedup - 7);
+        QCOMPARE(s.distinctAfterDedup, metricCatalogSummary().distinctAfterDedup - std::size_t(need));
         QVERIFY(s.distinctAfterDedup < kMetricCatalogTarget);
         QVERIFY(!s.meetsTarget);
     }
@@ -161,6 +164,17 @@ private slots:
             collect(computeAudioPreviewDescriptors(c));
         }
         for (const auto& r : syntheticCalibrationSet()) collect(computeSymbolicMetrics(r.composition));
+        {  // MG-623: the song family needs chorus sections and a planned energy curve, absent from the frozen fixtures
+            auto c = testfx::fxBase(16);
+            c.sections = {{"v1", "verse", 0, 4, 0.3, 0.5, false}, {"c1", "chorus", 4, 4, 0.7, 0.5, false},
+                          {"v2", "verse", 8, 4, 0.4, 0.5, false}, {"c2", "chorus", 12, 4, 0.9, 0.5, false}};
+            Track lead = testfx::fxTrack(c, TrackRole::Lead, 0);
+            const int tune[] = {60, 62, 64, 65, 67, 65, 64, 62};
+            for (int b = 0; b < 16; ++b)
+                for (int i = 0; i < 4; ++i) testfx::fxNote(c, lead, b * 1920 + i * 480, 400, tune[(b * 4 + i) % 8] + (b / 4 % 2 ? 0 : 12), 70 + b);
+            c.tracks = {lead};
+            collect(computeSongDescriptors(c));
+        }
         for (const auto& m : metricRegistry()) QVERIFY2(known.count(m.id), m.id.c_str());
     }
 };

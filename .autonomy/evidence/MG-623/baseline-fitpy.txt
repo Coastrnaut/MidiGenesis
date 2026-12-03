@@ -1,0 +1,45 @@
+source 49a3f60a7a10f323b54c39db3ecf9d12efd8b1bd
+== folk_hill_road_E
+BASS {'role': 'bass', 'notes': 128, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 55]}
+GUITAR {'role': 'piano', 'notes': 504, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [21, 108]}
+FIDDLE {'role': 'lead', 'notes': 148, 'chord_tone_time': 0.426, 'strong_beat_chord_tones': 0.587, 'in_scale_time': 1.0, 'range': [62, 71]}
+== folk_hill_road_H
+BASS {'role': 'bass', 'notes': 128, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 55]}
+GUITAR {'role': 'piano', 'notes': 504, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [21, 108]}
+FIDDLE_A {'role': 'lead', 'notes': 76, 'chord_tone_time': 0.708, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [69, 79]}
+FIDDLE_B {'role': 'lead', 'notes': 76, 'chord_tone_time': 0.812, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [66, 76]}
+== lofi_window_seat_E
+BASS {'role': 'bass', 'notes': 168, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 0.933, 'range': [31, 53]}
+KEYS {'role': 'piano', 'notes': 797, 'chord_tone_time': 0.972, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [52, 74]}
+LEAD {'role': 'lead', 'notes': 224, 'chord_tone_time': 0.599, 'strong_beat_chord_tones': 0.7, 'in_scale_time': 1.0, 'range': [60, 72]}
+== lofi_window_seat_H
+BASS {'role': 'bass', 'notes': 168, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 0.933, 'range': [31, 53]}
+KEYS {'role': 'piano', 'notes': 797, 'chord_tone_time': 0.972, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [52, 74]}
+LEAD_A {'role': 'lead', 'notes': 168, 'chord_tone_time': 0.833, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 0.867, 'range': [64, 76]}
+LEAD_B {'role': 'lead', 'notes': 88, 'chord_tone_time': 0.767, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 0.9, 'range': [67, 79]}
+== pop_paper_planes_E
+BASS {'role': 'bass', 'notes': 416, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 52]}
+KEYS {'role': 'piano', 'notes': 832, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [60, 77]}
+PAD {'role': 'pad', 'notes': 224, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 81]}
+LEAD {'role': 'lead', 'notes': 290, 'chord_tone_time': 0.467, 'strong_beat_chord_tones': 0.689, 'in_scale_time': 1.0, 'range': [62, 83]}
+== pop_paper_planes_H
+BASS {'role': 'bass', 'notes': 416, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 52]}
+KEYS {'role': 'piano', 'notes': 832, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [60, 77]}
+PAD {'role': 'pad', 'notes': 224, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [36, 81]}
+VOX_VERSE {'role': 'lead', 'notes': 168, 'chord_tone_time': 0.786, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [59, 67]}
+VOX_PRE {'role': 'lead', 'notes': 42, 'chord_tone_time': 0.75, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [64, 77]}
+VOX_HOOK {'role': 'lead', 'notes': 264, 'chord_tone_time': 0.833, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [67, 79]}
+BRIDGE_LEAD {'role': 'lead', 'notes': 40, 'chord_tone_time': 0.321, 'strong_beat_chord_tones': 0.75, 'in_scale_time': 1.0, 'range': [67, 74]}
+== synthwave_night_drive_E
+BASS {'role': 'bass', 'notes': 640, 'chord_tone_time': 0.75, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [33, 45]}
+ARP {'role': 'arpeggio', 'notes': 1280, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [83, 93]}
+CHORDS {'role': 'chords', 'notes': 160, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [55, 64]}
+PAD {'role': 'pad', 'notes': 320, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [48, 65]}
+LEAD {'role': 'lead', 'notes': 184, 'chord_tone_time': 0.442, 'strong_beat_chord_tones': 0.455, 'in_scale_time': 1.0, 'range': [62, 74]}
+== synthwave_night_drive_H
+BASS {'role': 'bass', 'notes': 640, 'chord_tone_time': 0.75, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [33, 45]}
+ARP {'role': 'arpeggio', 'notes': 1280, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [83, 93]}
+CHORDS {'role': 'chords', 'notes': 160, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [55, 64]}
+PAD {'role': 'pad', 'notes': 320, 'chord_tone_time': 1.0, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [48, 65]}
+LEAD_V {'role': 'lead', 'notes': 112, 'chord_tone_time': 0.867, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [65, 76]}
+LEAD_C {'role': 'lead', 'notes': 104, 'chord_tone_time': 0.833, 'strong_beat_chord_tones': 1.0, 'in_scale_time': 1.0, 'range': [72, 83]}

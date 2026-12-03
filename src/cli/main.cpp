@@ -11,6 +11,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
@@ -198,6 +199,24 @@ int cmdAnalyze(const Args& a) {
         JsonArray names;
         for (const auto& t : src.tracks) names.emplace_back(t);
         out["melodySource"] = Json(JsonObject{{"kind", Json(analysis::melodySourceKindName(src.kind))}, {"tracks", Json(std::move(names))}, {"note", Json(src.note)}});
+    }
+    {  // MG-623: song-level metrics (descriptors and guards) and the per-track melody-chord fit (docs/lab/songs/fit.py fields)
+        Json sm = Json::object();
+        for (const auto& v : analysis::computeSongDescriptors(c.value())) {
+            const auto* spec = analysis::findMetricSpec(v.id);
+            sm[v.id] = Json(JsonObject{{"value", Json(v.value)}, {"raw", Json(v.raw)}, {"unknown", Json(v.unknown)}, {"confidence", Json(v.confidence)},
+                                       {"kind", Json(spec ? analysis::kindName(spec->kind) : std::string())}, {"explanation", Json(v.explanation)}});
+        }
+        out["songMetrics"] = sm;
+        JsonArray fits;
+        for (const auto& f : analysis::melodyChordFitByTrack(c.value(), analysis::harmonicSettingsFrom(c.value()))) {
+            JsonArray range{Json(static_cast<std::int64_t>(f.low)), Json(static_cast<std::int64_t>(f.high))};
+            fits.emplace_back(JsonObject{{"track", Json(f.track)}, {"role", Json(f.role)}, {"notes", Json(static_cast<std::int64_t>(f.notes))},
+                                         {"chord_tone_time", Json(f.chordToneTime)},
+                                         {"strong_beat_chord_tones", f.strongBeatChordTones ? Json(*f.strongBeatChordTones) : Json()},
+                                         {"in_scale_time", Json(f.inScaleTime)}, {"range", Json(std::move(range))}});
+        }
+        out["melodyChordFit"] = Json(std::move(fits));
     }
     std::string genre = a.get("weights");
     if (genre.empty()) { auto p = c.value().metadata.find("preset"); genre = p == c.value().metadata.end() ? "progressive_trance" : p->second; }

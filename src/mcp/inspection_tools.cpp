@@ -430,7 +430,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Lists the registered metrics (id, family, category, kind, units, what a higher value means, scope, advisory range) "
             "in registry order, optionally by family or kind; paged. Metrics describe measurable properties, not quality. Read only.",
             objectSchema({{"family", stringSchema(1, 64, "metric family, e.g. pitch")},
-                          {"kind", enumSchema({"conformance", "descriptor"}, "metric kind")}, {"offset", offset},
+                          {"kind", enumSchema({"conformance", "descriptor", "guard"}, "metric kind")}, {"offset", offset},
                           {"limit", limitSchema(kListMax, kListDefault)}},
                          {}),
             pageOut(R"({"type":"object","required":["id","family","category","kind","version","baseline","units","direction","scope","target_low","target_high"],"properties":{
