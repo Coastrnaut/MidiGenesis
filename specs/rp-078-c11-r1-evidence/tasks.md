@@ -71,3 +71,7 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 - [X] T030 Rewrite the C11-R1 note concession to lead with Gao et al. and Cai et al. Fig. 3, Reddy third as a preprint, "mostly in surface form", and name repeated runs, per review-round5 argument_notes C11-R1 and reddy_overweighting (partial)
 - [X] T031 Try the open-access journal version of Yang 2026 (Finance Research Letters doi:10.1016/j.frl.2026.110909); if only HTML or a bot challenge is returned, record it as an unread lead (no bypass) in search-log and screening, per review-round5 missed_contrary (missing)
 - [X] T032 Add answer_type codes (a-d) to every C11-R1 redteam_response item, per reconcile-brief answer-code legend (missing)
+
+## Phase 10: Convergence
+- [X] T033 R1 note: "the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured, except one empty-output case (Reddy, preprint), and repeated runs vary in accuracy by up to 15% (Atil et al.)"; mention Cai's "largely consistent" local cross-framework finding, per lit/review-round6-C11.json argument_notes (contradicts)
+- [X] T034 Reddy R1 finding: add "except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case)"; Yang response notes the journal version also returned a bot page; set Zhu et al. verdict_proposed partial, per review-round6 claim_wording and verdict_proposed_check (partial)

@@ -1,7 +1,7 @@
 {
  "claim": "C11",
  "claim_text": "A provider-neutral layer enables scoped local-versus-remote comparison.",
- "revised_claim": "Design rationale, not an empirical finding: a provider-neutral layer can make comparisons between stated configurations (model version, weight precision, runtime, hardware, provider) more interpretable; it does not isolate locality, because the local and remote arms differ below the layer and the same weights diverge across serving stacks, mostly in surface form (Gao et al.; Cai et al.; Reddy, preprint), so isolating local-versus-remote serving would need the same open weights run locally and through a hosted provider. No study found evaluates such a layer; the closest, HAL (Kapoor et al., ICLR 2026), runs a cross-provider harness with cost logging and failure rubrics but does not test whether it makes comparisons more interpretable. The cited work motivates its parts: a common task contract, per-provider and pinned-version capability checks backed by output validation, per-call cost and latency records, and failure categories reported both separately and inside model results; but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable); one provider documents its thinking budget as a guide rather than a cap and reports thought-token counts above its visible summarised output (Tran and Kiela), and hidden reasoning tokens are billed but not inspectable by the client (argued by CoIn), so cost records state that token counts come from the provider; token counts are not comparable across tokenizers; latency depends on the local runtime and precision and on provider cache state and load, so it is recorded with the stated configuration and reported cache counts and kept descriptive; and conclusions stay scoped to pinned model versions.",
+ "revised_claim": "Design rationale, not an empirical finding: a provider-neutral layer can make comparisons between stated configurations (model version, weight precision, runtime, hardware, provider) more interpretable; it does not isolate locality, because the local and remote arms differ below the layer and the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured (Reddy, preprint), so isolating local-versus-remote serving would need the same open weights run locally and through a hosted provider. No study found evaluates such a layer; the closest, HAL (Kapoor et al., ICLR 2026), runs a cross-provider harness with cost logging and failure rubrics but does not test whether it makes comparisons more interpretable. The cited work motivates its parts: a common task contract, per-provider and pinned-version capability checks backed by output validation, per-call cost and latency records, and failure categories reported both separately and inside model results; but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable); one provider documents its thinking budget as a guide rather than a cap and reports thought-token counts above its visible summarised output (Tran and Kiela), and hidden reasoning tokens are billed but not inspectable by the client (argued by CoIn), so cost records state that token counts come from the provider; token counts are not comparable across tokenizers; latency depends on the local runtime and weight format and on provider cache state and load, so it is recorded with the stated configuration and reported cache counts and kept descriptive; and conclusions stay scoped to pinned model versions.",
  "reasons": [
   {
    "id": "C11-R1",
@@ -168,7 +168,7 @@
      "cache_sha256": "6bee07172c55c1146fdc8a14e0a4839854f7b4be36616729fda3ee6d519a698b",
      "cache_file": "arxiv-2507.02825.pdf",
      "source_url": "https://arxiv.org/pdf/2507.02825",
-     "verdict_proposed": "supports",
+     "verdict_proposed": "partial",
      "revision": 3,
      "merged_from": "scout-llm",
      "music_domain": false,
@@ -180,7 +180,7 @@
       "by": "RP-078"
      },
      "directness_scout": "indirect",
-     "change": "RP-078: verified; venue from Crossref; \"33% in absolute terms\" per Sec 1; directness set to direct under the C10-C12 definition; round 3: partial (validated, not common, evaluation code); entailment narrowed",
+     "change": "RP-078: verified; venue from Crossref; \"33% in absolute terms\" per Sec 1; directness set to direct under the C10-C12 definition; round 3: partial (validated, not common, evaluation code); entailment narrowed; round 6: verdict_proposed aligned to the effective partial",
      "review_verdict": "partial",
      "lead_fix": "directness per C11 rule (round-3 review)"
     }
@@ -230,7 +230,7 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract; Sec 4.1-4.3 (pp. 6-8); Sec 5.3 Limitations",
-     "finding": "With the same declared open weights at temperature 0, inter-provider exact-output agreement on creative prompts was 0% for every model; agreement on code was 30-70%, which the Abstract calls semantic but Sec 4.2 reports as exact-match (the paper is inconsistent); exact repeats within a provider ranged from 67% to 100% per cell. Task correctness was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%) and at least 75% of factual prompts (Sec 4.1); the author says the creative divergence is not a model-quality finding, and semantic-match determinism exceeds 95% in most cells (Sec 4.3, non-determinism mostly format-level).",
+     "finding": "With the same declared open weights at temperature 0, inter-provider exact-output agreement on creative prompts was 0% for every model; agreement on code was 30-70%, which the Abstract calls semantic but Sec 4.2 reports as exact-match (the paper is inconsistent); exact repeats within a provider ranged from 67% to 100% per cell. Task correctness was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%) and at least 75% of factual prompts, except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case) (Sec 4.1); the author says the creative divergence is not a model-quality finding, and semantic-match determinism exceeds 95% in most cells (Sec 4.3, non-determinism mostly format-level).",
      "entailment": "contrary: The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
      "bearing": "The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
      "context": "3,564 temperature-zero completions through OpenRouter with provider pinning: 7 open-weight models in 22 (model, provider) cells (FP4 to BF16), 54 prompts, 3 repetitions.",
@@ -251,12 +251,12 @@
       "date": "2026-12-03",
       "by": "RP-078"
      },
-     "change": "round 5: Abstract vs Sec 4.2 inconsistency stated; correctness baseline, not-a-quality-finding and surface-form qualifiers added (review-round5-C11.json)"
+     "change": "round 5: Abstract vs Sec 4.2 inconsistency stated; correctness baseline, not-a-quality-finding and surface-form qualifiers added (review-round5-C11.json); round 6: arithmetic exception added"
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
-   "argument_note": "HELM, Biderman et al., OLMES and HAL show that implementation choices outside the model, such as scenarios, prompt formulation, scaffold and reasoning-effort settings, change scores by large margins and change models' relative standing; with the same model, HAL's task-specific scaffolds beat its generalist scaffold in 9 of 12 and 11 of 12 runs. Together they entail that a common task contract and shared evaluation code should hold these choices fixed and report them, so that results compare stated configurations; the shared code must itself be validated (Zhu et al., partial). Conceded: a fixed format is itself a treatment whose effect differs by model (Sclar et al., Mizrahi et al., Tam et al., OLMES), so comparisons vary prompt wording, allow model-appropriate formats and report spreads, and HAL treats the scaffold as one configuration to compare rather than a confound removed. Conceded also: the contract controls only the client side; differences below it remain, since endpoints serving the same named weights serve different output distributions (Gao et al.), greedy outputs for one open model agree below 5% across provider APIs (Cai et al., preprint, Fig. 3) and the same weights diverge across serving stacks and repeated runs mostly in surface form (Reddy, preprint; Atil et al.), so results report spreads over wordings and repeated runs.",
-   "argument_note_revision": 7,
+   "argument_note": "HELM, Biderman et al., OLMES and HAL show that implementation choices outside the model, such as scenarios, prompt formulation, scaffold and reasoning-effort settings, change scores by large margins and change models' relative standing; with the same model, HAL's task-specific scaffolds beat its generalist scaffold in 9 of 12 and 11 of 12 runs. Together they entail that a common task contract and shared evaluation code should hold these choices fixed and report them, so that results compare stated configurations; the shared code must itself be validated (Zhu et al., partial). Conceded: a fixed format is itself a treatment whose effect differs by model (Sclar et al., Mizrahi et al., Tam et al., OLMES), so comparisons vary prompt wording, allow model-appropriate formats and report spreads, and HAL treats the scaffold as one configuration to compare rather than a confound removed. Conceded also: the contract controls only the client side; differences below it remain, since the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint, Fig. 3, though local inference across frameworks was largely consistent), mostly in surface form where measured, except one empty-output case (Reddy, preprint), and repeated runs vary in accuracy by up to 15% (Atil et al.), so results report spreads over wordings and repeated runs.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "verdict concede; must_answer: delete 'so they are not confounded with the provider'; state that contract-model interaction and serving differences below the contract are not removed; report spreads",
@@ -278,7 +278,7 @@
     },
     {
      "finding": "missed_contrary (lead only): Yang 2026 SSRN, serving stack and reproducibility",
-     "response": "Full text is behind an SSRN bot check; not bypassed, not read.",
+     "response": "SSRN full text is behind a bot check; the open-access journal version (Finance Research Letters, doi:10.1016/j.frl.2026.110909, OpenAlex W7222906163) also returned a bot-challenge page; neither was bypassed, so it is unread.",
      "action": "Logged as a lead only; not merged and not cited.",
      "answer_type": "c"
     },
@@ -311,7 +311,7 @@
   {
    "id": "C11-R2",
    "text": "Because capability checks prevent unsupported requests.",
-   "revised_text": "Because providers and model versions differ in which structured-output and parameter features they actually support and in the behaviour served under a declared model name, declared capabilities are checked per provider and pinned version and backed by empirical probes and output validation; such checks reduce unsupported requests but cannot detect undeclared serving changes, model substitution or silent failures such as empty output returned as success, which only validating each output can catch (budget-control differences are documented by providers, not measured).",
+   "revised_text": "Because providers and model versions differ in which structured-output and parameter features they actually support and in the behaviour served under a declared model name, declared capabilities are checked per provider and pinned version and backed by empirical probes and output validation; such checks reduce unsupported requests but cannot detect undeclared serving changes, model substitution or silent failures such as empty output returned as success, which validating each output (or flagging finish_reason length with empty content) catches (budget-control differences are documented by providers, not measured).",
    "status": "narrowed",
    "links": [
     {
@@ -884,8 +884,8 @@
      "url": "https://arxiv.org/abs/2511.05502",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Abstract; results (p. 3, throughput ranking and long context)",
-     "finding": "On one Mac Studio (M2 Ultra) with Qwen-2.5 models, sustained throughput was MLX about 230 tok/s, MLC-LLM about 190, llama.cpp about 150 (short context), Ollama 20-40 and PyTorch MPS 7-9 tok/s (N = 10 trials); the runtimes ran different weight formats (MLX mixed 3/4/6/8-bit, MLC AWQ/GPTQ/FP16, llama.cpp and Ollama GGUF, MPS FP16/bf16), and PyTorch MPS often failed on 3B+ models at its 4 GB tensor cap.",
+     "locator": "Abstract; setup and supported formats (p. 2); Table 1; results (p. 3, throughput ranking, MPS 4 GB tensor cap)",
+     "finding": "On one Mac Studio (M2 Ultra) with Qwen-2.5 models, sustained throughput was MLX about 230 tok/s, MLC-LLM about 190, llama.cpp about 150 (short context), Ollama 20-40 and PyTorch MPS 7-9 tok/s (N = 10 trials); the paper does not hold the weight format fixed across runtimes, which support different formats (MLX mixed 3/4/6/8-bit, MLC AWQ/GPTQ/FP16, llama.cpp and Ollama GGUF, MPS FP16/bf16), and PyTorch MPS often failed on 3B+ models at its 4 GB tensor cap.",
      "entailment": "contrary: Local speed differs by up to about 30x across runtimes that also differ in weight format on one machine, so a local latency record describes a runtime, format and hardware configuration, not the model or locality.",
      "bearing": "Local speed differs by up to about 30x across runtimes that also differ in weight format on one machine, so a local latency record describes a runtime, format and hardware configuration, not the model or locality.",
      "context": "Five local runtimes on Apple Silicon; TTFT, throughput, latency percentiles and long context.",
@@ -902,11 +902,11 @@
      "verified": {
       "identity": "OpenAlex W7105244203 (title, 8 authors, 2025, arXiv)",
       "hash_match": true,
-      "locator_read": "Abstract; p. 3 throughput text",
+      "locator_read": "Abstract; setup (p. 2); Table 1; p. 3 throughput and MPS text",
       "date": "2026-12-03",
       "by": "RP-080"
      },
-     "change": "round 5: weight-format confound and MPS 4 GB cap added; \"depends mainly on the runtime\" dropped"
+     "change": "round 5: weight-format confound and MPS 4 GB cap added; \"depends mainly on the runtime\" dropped; round 6: format wording per review; locator extended to p. 2 setup and Table 1"
     },
     {
      "work_key": "arxiv:2402.18158",
@@ -1287,7 +1287,7 @@
      "finding": "overstated_links: Tam does not support that separation prevents misreading format effects",
      "response": "Agreed.",
      "action": "Tam proposed partial; entailment limited to separate parse-error counting; its model-dependent accuracy loss is conceded.",
-     "answer_type": "d"
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: none beyond round 3",
@@ -1304,7 +1304,7 @@
    ]
   }
  ],
- "counterargument": "Differences between a local and a remote model under one layer may reflect the layer's prompt/format choices, unequal feature support, provider accounting and run-to-run nondeterminism rather than model capability (Sclar et al. 2024; Tam et al. 2024; Tran and Kiela 2026 App. G; Atil et al.), and provider models drift over time (Chen et al. 2024). A single prompt template is itself a treatment (Mizrahi et al. TACL 2024), and token-based usage is tokenizer-dependent (Petrov et al. NeurIPS 2023). Red team RP-148 (strongest): the local and remote arms differ below the layer in model family, weight precision, runtime, hardware, tokenizer and serving stack; the same open weights diverge across serving stacks, mostly in surface form (Gao et al. 2025; Cai et al. 2025; Reddy 2026, preprint), local throughput varies up to about 30x across runtimes that also differ in weight format on one machine (Rajesh et al. 2025, preprint), and remote served identity and hidden-token counts cannot be verified from the client (Cai et al.; CoIn), so locality is confounded with model identity and the layer equalises the interface, not the conditions.",
+ "counterargument": "Differences between a local and a remote model under one layer may reflect the layer's prompt/format choices, unequal feature support, provider accounting and run-to-run nondeterminism rather than model capability (Sclar et al. 2024; Tam et al. 2024; Tran and Kiela 2026 App. G; Atil et al.), and provider models drift over time (Chen et al. 2024). A single prompt template is itself a treatment (Mizrahi et al. TACL 2024), and token-based usage is tokenizer-dependent (Petrov et al. NeurIPS 2023). Red team RP-148 (strongest): the local and remote arms differ below the layer in model family, weight precision, runtime, hardware, tokenizer and serving stack; the same open weights diverge across serving stacks (Gao et al. 2025; Cai et al. 2025, preprint), mostly in surface form where measured (Reddy 2026, preprint), local throughput varies up to about 30x across runtimes that also differ in weight format on one machine (Rajesh et al. 2025, preprint), and remote served identity and hidden-token counts cannot be verified from the client (Cai et al.; CoIn), so locality is confounded with model identity and the layer equalises the interface, not the conditions.",
  "closest_work": [
   {
    "work_key": "arxiv:2510.11977",
@@ -1338,7 +1338,8 @@
   "2026-12-03 RP-079 round 5: C11-R2 note \"one documented case\" with finish_reason length; Reddy R2 scope; Cai target_reason and locator; Zhang pages and hedge; JSONSchemaBench \"primarily\" (review-round5-C11.json)",
   "2026-12-03 RP-080 round 5: C11-R3 revised_text \"weight precision\" -> \"weight format\" for latency; note concession: Rajesh runtime and weight format (not runtime alone), Li size-dependent 4-bit qualifier (review-round5-C11.json)",
   "2026-12-03 RP-081 round 5: C11-R4 revised_text classifies empty or truncated success with finish_reason length as provider failures; note: sign of a format's effect (Tam; Fraile Navarro), Reddy one documented case with finish_reason signal; Tam partial effective (3/3); Fraile Navarro and Who&When indirect (review-round5-C11.json)",
-  "2026-12-03 RP-128 round 5: revised_claim adds \"mostly in surface form (Gao et al.; Cai et al.; Reddy, preprint)\"; counterargument field: Gao and Cai lead, Rajesh \"runtimes that also differ in weight format\" replaces \"runtime alone\"; claim-level redteam_response numbered CL-01..CL-04 with answer_type (review-round5-C11.json)"
+  "2026-12-03 RP-128 round 5: revised_claim adds \"mostly in surface form (Gao et al.; Cai et al.; Reddy, preprint)\"; counterargument field: Gao and Cai lead, Rajesh \"runtimes that also differ in weight format\" replaces \"runtime alone\"; claim-level redteam_response numbered CL-01..CL-04 with answer_type (review-round5-C11.json)",
+  "2026-12-03 RP-078..RP-081, RP-128 round 6: \"mostly in surface form\" attributed to Reddy only (Gao and Cai show divergence); R1 note adds the empty-output exception, Atil accuracy variation up to 15% and Cai's largely consistent local cross-framework inference; Reddy arithmetic exception; R2 revised_text names the finish_reason signal; revised_claim tail \"runtime and weight format\"; Rajesh format wording (review-round6-C11.json)"
  ],
  "redteam_response": [
   {
@@ -1366,7 +1367,7 @@
    "id": "CL-04",
    "finding": "review-round5 reddy_overweighting (claim level): serving-stack divergence should lead with Gao et al. and Cai et al., Reddy third, mostly in surface form",
    "response": "Accepted.",
-   "action": "revised_claim, counterargument field and node lead with Gao and Cai, Reddy third as a preprint, with 'mostly in surface form'; Rajesh worded as runtime plus weight format.",
+   "action": "revised_claim, counterargument field and node lead with Gao and Cai, Reddy third as a preprint, with 'mostly in surface form'; Rajesh worded as runtime plus weight format. Round 6: divergence cited to Gao and Cai (preprint); \"mostly in surface form where measured\" attributed to Reddy (preprint) only.",
    "answer_type": "b"
   }
  ]
