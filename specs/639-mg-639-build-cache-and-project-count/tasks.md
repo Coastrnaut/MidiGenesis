@@ -36,8 +36,8 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 - [X] T007 [US1] Implement `mg_sources_need_autogen(<out> <base-dir> <sources>...)` in tests/cmake/MidiGenesisTestRunners.cmake (FR-006)
 - [X] T008 [US1] `mg_test_program` sets AUTOMOC/AUTOUIC/AUTORCC OFF on each program right after add_library; runners get the same OFF; signature unchanged (FR-005, FR-007)
 - [X] T009 [US1] `mg_finalize_test_runners` guard: for Qt programs (level >= 1) with AUTOMOC OFF, fail with the contract message naming program, runner, file and fix (FR-006); for Qt-free programs (level 0) force AUTOMOC/AUTOUIC/AUTORCC OFF even if set (FR-005, analyze finding I1)
-- [ ] T010 [US1] Reconfigure the slot trees (`cmake --preset windows-msvc`, `cmake --preset windows-msvc-core`), build Release and core Release with -j 16, run `ctest -R "^build\."` in both (green)
-- [ ] T011 [US1] After project counts and equality: `ctest -N` and runner `--list` diffs vs the before files, saved to .autonomy/evidence/MG-639/<stamp>-after/ (SC-001, SC-002)
+- [X] T010 [US1] Reconfigure the slot trees (`cmake --preset windows-msvc`, `cmake --preset windows-msvc-core`) after merging main, build Release and core Release with -j 8 at below-normal priority (lead policy 2026-12-03), run `ctest -R "^build\."` in both (green)
+- [X] T011 [US1] After project counts and equality: `ctest -N` and runner `--list` diffs vs the before files, saved to .autonomy/evidence/MG-639/<stamp>-after/ (SC-001, SC-002)
 
 ## Phase 4: User Story 2 - Compiler cache when installed (Priority: P2)
 
@@ -55,22 +55,22 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 
 **Independent Test**: JSON files contain every step with exit code, seconds and host load.
 
-- [ ] T015 [US3] After measurement on the feature head: same script and steps, fresh dirs build/mg639-after-full and build/mg639-after-core, results in .autonomy/evidence/MG-639/<stamp>-after/ (FR-010, SC-004)
-- [ ] T016 [US3] Summary .autonomy/evidence/MG-639/README.md: table of before/after per step with load and concurrency, project counts, equality proof, suite results, limitations (loaded host; idle 500 s comparison open for the lead; cache-present path stub-only) (FR-013)
+- [X] T015 [US3] After measurement on the feature head: same script and steps, fresh dirs build/mg639-after-full and build/mg639-after-core (-j 8, below-normal, CL_MPCount 8), results in .autonomy/evidence/MG-639/<stamp>-after/ (FR-010, SC-004)
+- [X] T016 [US3] Summary .autonomy/evidence/MG-639/README.md: table of before/after per step with load and concurrency, project counts, equality proof, suite results, limitations (loaded host; idle 500 s comparison open for the lead; cache-present path stub-only) (FR-013)
 
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T017 [P] Document the cache option, statuses, generator limit, /Z7 vs /Zi, code-generation default and the guard, and the measuring script in docs/guides/build.md (FR-011)
 - [ ] T018 Full Release ctest and core Release ctest on the slot trees; logs to .autonomy/evidence/MG-639/ (SC-003)
-- [ ] T019 Remove the measurement build dirs build/mg639-* (feature-owned, gitignored); leave the slot clean and committed
+- [X] T019 Remove the measurement build dirs build/mg639-* (feature-owned, gitignored); leave the slot clean and committed
 
 ## Phase 7: Lead scope addition (parallel compile within projects) and policy change
 
 - [X] T020 Multi-ToolTask settings in mg_apply_flags with option MIDIGENESIS_VS_PARALLEL_COMPILE and cache MIDIGENESIS_VS_COMPILE_PROCESSES in cmake/MidiGenesisCompilerFlags.cmake (FR-014)
 - [X] T021 Test build.parallel_compile (tests/cmake/parallel_compile_test.cmake, registered in tests/build.cmake for Visual Studio generators) checking the generated mg_core project, incl. negative runs (FR-014)
 - [X] T022 Qt code generation off for every target that links no Qt in cmake/MidiGenesisAutogen.cmake, called at the end of CMakeLists.txt (FR-016)
-- [ ] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core; the Debug mg_core subset was cancelled by the owner rule of 2026-12-03: no Debug core builds outside CI) (FR-015)
-- [ ] T024 After measurements with the same steps (full, core), plus a cold Release mg_core build (core-release preset) with Multi-ToolTask ON and with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate its effect on the critical path (FR-015)
+- [X] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core; the Debug mg_core subset was cancelled by the owner rule of 2026-12-03: no Debug core builds outside CI) (FR-015)
+- [X] T024 After measurements with the same steps (full, core), plus a cold Release mg_core build (core-release preset) with Multi-ToolTask ON and with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate its effect on the critical path (FR-015)
 - [X] T025 Test scripts print OK only when no check failed (SEND_ERROR does not stop -P scripts; PASS_REGULAR_EXPRESSION would otherwise hide failures) in tests/cmake/*_test.cmake
 
 ## Optional real validation (not performed here)
