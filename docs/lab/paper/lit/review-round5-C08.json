@@ -1,0 +1,326 @@
+{
+ "reviewer": "independent-review-round5-C08",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C08 (RP-066..RP-069, RP-125; red team RP-145): everything changed in lit/C08.json and argument-nodes/C08.md since review-round4-C08.json was committed (af54999c), i.e. commit 9c130c74 (round-4 fixes: Beyer and Dai Table 5 corrected in the R2 and R3 links, the R2 contrary, R2/R3 revised_text and argument_notes; source_url added to both Beyer and Dai links; Borovik, PDMX, MusPyExpress, Beyer Table 3, Parada-Cabaleiro, TSM diff, Sheet Music Benchmark and Torras contrary entries; R4 revised_text, argument_note and why_because_test; counterargument; claim-level redteam_response CL-01..CL-03; answer_type codes; node rewrite) and commit 1d809e76 (code alignment: revised_claim tail, gaps sentence with src/export/package.cpp and src/midi/smf.cpp line numbers, node qualifier on MusicXML drops, manuscript Sec 3.8 sentence). Sorts after review-round4-*, so its verdicts override earlier ones per reason+work_key.",
+ "method": "Identity: OpenAlex with bearer header for W4403818828 (resolves to 10.48550/arxiv.2410.00210, Beyer and Dai 2024), W7224838453 (10.48550/arxiv.2610.38545, TSM diff) and W4417351608 (resolves to the Zenodo DOI 10.5281/zenodo.17811446 of the Sheet Music Benchmark, as in round 4); DataCite for 10.48550/arxiv.2410.00210 (Beyer, Tim; Dai, Angela; 2024); arXiv API for 2410.00210 lists v1 (2024-09-30) as the only version, and https://arxiv.org/pdf/2410.00210 answers 200 application/pdf with Content-Length 453059, equal to the byte size of the cached docs/pdf/arxiv-2410.00210.pdf. sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf: arxiv-2410.00210.pdf e7c1cfa0..., arxiv-2610.38545.pdf 8ae5b43c..., arxiv-2506.10488.pdf 336f44dd..., hajic2016-ismir.pdf 304f3b38..., all equal to the record. Full text: Beyer and Dai p. 5 Table 5 and footnote 3 and p. 6 Sec 3.3 read from pdftotext -raw (rows unambiguous: Suzuki, Octuple, Ours, MIDI score, MusicXML); TSM diff p. 2 Table 1 rendered with pdftoppm and read as an image; Sheet Music Benchmark Table 2 read from -raw output and every OMR-NED/SER ratio recomputed; Hajic jr. et al. Table 1 and the ceiling estimate (0.814/0.816) re-read for the new Spearman figure in the R4 argument_note. Code facts: git show origin/main (a3408665; src/export/package.cpp identical to 753a1b38) for src/export/package.cpp, src/midi/smf.cpp, include/midigenesis/midi/smf.h, include/midigenesis/core/score.h and src/mcp/export_tools.cpp; git grep for every call of checkMusicXmlStructure outside tests. Node words counted as in round 4 (whitespace tokens of the whole file, heading included). integrate.py simulated with this file added (load_reviews, countable, prov_ok, access full_text).",
+ "links": [
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (DataCite 10.48550/arxiv.2410.00210; OpenAlex W4403818828; arXiv v1 only)",
+   "locator_checked": "yes (Table 5 p. 5 rows Ours, MIDI score and the 0.00 MusicXML reference row; footnote 3 p. 5; Sec 3.3 p. 6)",
+   "finding_accurate": "yes: 3.04 missing, 4.64 extra, 13.63 duration, 3.41 staff, stems not representable for MuseScore 4.0 MIDI; Ours 2.64, 0.40, 3.72, 0.01, 1.54. The 0.00 row is now correctly described as the reference.",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2410.00210.pdf sha256 e7c1cfa0... matches; source_url https://arxiv.org/pdf/2410.00210 serves the same 453,059-byte v1",
+   "notes": "Round-4 blockers cleared (finding corrected, source_url present, so prov_ok is true). Counts for the narrowed duration clause only, as the entailment now says; the onset clause rests on Raffel and Ellis. The use of the same Table 5 row as an R2 contrary is consistent because that contrary's bearing now targets the original reading (tick timing preserves notated timing). Table 5 itself says only 'ground-truth scores'; ASAP is inferred from the paper's test set (Sec 3.1), which is acceptable."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (as above)",
+   "locator_checked": "yes (Table 5 p. 5; Sec 3.3 p. 6 'not supported by MIDI'; footnote 3)",
+   "finding_accurate": "yes: the authors' MusicXML-derived tokenization 2.64/0.40/3.72/0.01/1.54 against MuseScore MIDI 3.04/4.64/13.63/3.41 with no stems; 'fewer errors, not none' is the right reading.",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: sha256 e7c1cfa0... matches; source_url present",
+   "notes": "Now countable. Bearing limited, as recorded: the MusicXML-derived row is the authors' own tokenization reconstructed by their code, not a third-party MusicXML reader, and ScoreSimilarity does not cover slurs, dynamics or repeats. The counterevidence phrase 'Octuple (MIDI-like) tokens lost far more' is true against the MusicXML-derived row (17.51 duration, 16.34 staff, 30.94 stem) and should say 'than the MusicXML-derived tokenization' to avoid reading it as 'more than MIDI score' (also true for duration and staff, but not the intended comparison)."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 3)",
+   "locator_checked": "yes (round 3)",
+   "finding_accurate": "yes (round 3)",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes (round 3; abstract-length, sha256 d265c91b... unchanged)",
+   "notes": "Bookkeeping only. review-round3-C08.json recorded this link as 'partial' under the work_key 'url:music-encoding.org/conference/abstracts/abstracts_mec2019/napoles-lopez-translation', which does not match the C08.json work_key, so claim-evidence-matrix.csv shows the MEC 2019 abstract with no reviewer and no verdict. This entry restates the round-3 verdict under the exact work_key. Count unchanged (not counted)."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.48550/arxiv.2610.38545",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (OpenAlex W7224838453; DataCite as round 4)",
+   "locator_checked": "yes (Table 1 p. 2, rendered page)",
+   "accurate": "no, one count wrong",
+   "notes": "Table 1 has eight rows; seven have counts from both tools. TSM-diff vs MusicDiff: DCML1 min 1 vs 1 (equal); DCML1 max 19 vs 54 (2.84x); DCML2 min 73 vs 320 (4.38x); DCML2 max 304 vs 772 (2.54x); DCML3 min 432 vs 1166 (2.70x); DCML3 max 633 vs 1322 (2.09x); FiloSax min 323 vs 858 (2.66x); FiloSax max 645 vs no result (>15 min). So the counts differed 2.1-4.4x on six of seven pairs with both results and agreed on one; the finding itself lists six differing pairs and then calls them 'five of six'. The error originates in the round-4 review's own proposed wording ('five of six listed pairs'), which I withdraw. The ratio range 2.1-4.4x is right. Same fix needed in the bearing, R4 revised_text, R4 argument_note, R4 redteam_response[0], CL-02, wording_log is history (leave), and the node qualifier."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.48550/arxiv.2506.10488",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (OpenAlex W4417351608 -> Zenodo 10.5281/zenodo.17811446, the SMB record)",
+   "locator_checked": "yes (Table 2; Sec 1 'open problem' p. 2)",
+   "accurate": "yes, with one scope omission",
+   "notes": "Recomputed OMR-NED/SER: 1.65, 1.50, 1.83, 1.40, 2.32, 1.13, 1.49, 1.29, so 1.1-2.3x and above 2x only for quartet kern; correct. Both metrics give kern the lower error in all four textures; correct. The kern-ekern gap of 1.0 vs 43.1 points is the quartet texture only (monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2). The finding says 'quartet'; the R4 revised_text, R4 argument_note and the bearing ('1 vs 43 points') and the counterargument field drop 'quartet', which reads as a general gap. Add 'in the quartet texture'."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok",
+   "locator_checked": "yes (Table 3)",
+   "accurate": "yes",
+   "notes": "Limitations field no longer copied from the Table 5 use; now accurate (performance MIDI, 59 ASAP test performances)."
+  },
+  {
+   "reason": "C08-R2",
+   "work_key": "doi:10.48550/arxiv.2410.00210",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "notes": "Corrected to the Ours row; bearing targets the original reading. source_url added."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.5334/tismir.333",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (round 4)",
+   "accurate": "yes",
+   "notes": "208 MuseScore score files vs 94 human performance files now separated in both R1 and R2 copies; writer-vs-parser caveat stated. Round-4 correction applied."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (round 4)",
+   "accurate": "yes",
+   "notes": "Reframed as a statement by MusPy's group about MusicXML, not a measured rate; applied."
+  },
+  {
+   "reason": "C08-R1",
+   "work_key": "doi:10.1109/icassp49660.2025.10890217",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (round 4)",
+   "accurate": "yes",
+   "notes": "'Displaced into annotations, not deleted' added; applied."
+  },
+  {
+   "reason": "C08-R3",
+   "work_key": "doi:10.17613/qs67n-sf047",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (round 4)",
+   "accurate": "yes",
+   "notes": "'silently lost' replaced by 'lost by standard converters' with the **kern format-limit caveat; applied."
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1007/s10032-024-00485-8",
+   "reviewer": "independent-review-round5-C08",
+   "identity": "ok (round 4)",
+   "locator_checked": "yes (round 4)",
+   "accurate": "yes",
+   "notes": "Relabelled indirect and worded as the authors' argued position; applied."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C08-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Unchanged: Raffel and Ellis (direct, corpus count), MusPy and Partitura (indirect design statements). Polfreman partial. argument_note now says 'what files contain or what converters produce' and separates the MusPy-group statements; follows from counted links."
+  },
+  {
+   "id": "C08-R2",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Raffel and Ellis, Huang and Yang, Fradet et al. (indirect) plus Beyer and Dai Table 5 (direct, duration clause only), now countable. mirdata partial (round 4). argument_note follows: onset clause rests on the format statement, duration clause on the measurement."
+  },
+  {
+   "id": "C08-R3",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "MusPy, Partitura, music21 (indirect) plus Beyer and Dai Table 5 (direct, fewer errors, not none), now countable. argument_note follows; its code sentence is accurate against origin/main."
+  },
+  {
+   "id": "C08-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Foscarin, Hajic jr., Mayer, Napoles et al. 2018 (direct). MV2H, mir_eval, MEC 2019, Hentschel partial. The supporting side is sound; the TSM 'five of six' count and the unqualified '1 vs 43 points' need fixing in the text, neither changes a count."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C08-R1",
+   "verdict": "follows from counted links",
+   "comment": "Round-4 sentence fix applied verbatim. Concession honest."
+  },
+  {
+   "reason": "C08-R2",
+   "verdict": "follows from counted links",
+   "comment": "All three round-4 fixes applied (3.72% Ours row; '(direct; one exporter, one reconstruction)'; onset clause rests on Raffel and Ellis; missing/extra mixes pitch and onset errors)."
+  },
+  {
+   "reason": "C08-R3",
+   "verdict": "follows from counted links",
+   "comment": "Beyer and Dai sentence corrected; code sentence now matches origin/main: MusicXML 4.0 (package.cpp:189-190), listed drops percussion :195, controllers :213, velocities :214, microtiming :212, overlaps :225, legato :276; unlisted: tempo only bpmAt(0) :249-250, key only at bar 1 :244 although Composition has keyChanges (score.h:117) that the MIDI writer exports (smf.cpp:290), longest duration for each onset group :223, duplicate pitches removed :229; checkMusicXmlStructure called only at src/mcp/export_tools.cpp:116 outside tests."
+  },
+  {
+   "reason": "C08-R4",
+   "verdict": "follows from counted links; two contrary statements need fixing",
+   "comment": "(1) 'TSM-diff and MusicDiff differed 2.1-4.4x on five of six listed pairs and agreed on one' -> 'on six of seven pairs with results from both tools and agreed on one'. (2) 'the kern-ekern gap was 1 point under one metric and 43 under the other' -> add 'in the quartet texture'. The Hajic jr. figure (Spearman about 0.57 against a ceiling of about 0.82) matches Table 1 (TEDn 0.57) and the ceiling estimate (0.814 and 0.816). Severity term 'only moderately' is now consistent across revised_text, note and node."
+  }
+ ],
+ "why_because_review": {
+  "reason": "C08-R4",
+  "verdict": "passes, weakly (re-run against the current claim, as asked in round 4)",
+  "comment": "The recorded test now quotes the current claim and names the mechanism (canonical forms give fixed units). Accepted."
+ },
+ "redteam_coverage": {
+  "verdict": "every RP-145 finding has an answer with a valid answer_type; one answer repeats a wrong count",
+  "comment": "lit/redteam-C08.json is the only red-team file for C08. Its four reasons carry 7+4+3+5 evidence items, audits (cherry_picking, overstated_links, directness_disputes, base_rate), verdicts and must_answer; C08.json answers them in 12+9+9+12 redteam_response items, every one with answer_type (a/b/c/d), and the claim-level findings (claim_verdict, strongest_counterargument, proposed_claim_wording) in CL-01 (c), CL-02 (b), CL-03 (b). Codes are consistent with the reconcile definitions (d for mirdata dropped from counting and mir_eval removed from the counterargument; a for the SMB order rebuttal). Badly answered: C08-R4 redteam_response[0] and CL-02 say 'five of six pairs' (should be six of seven). No unanswered finding."
+ },
+ "code_alignment_review": {
+  "verdict": "true on origin/main with two precision fixes",
+  "checked": [
+   "src/export/package.cpp:223 longest duration used for the whole onset group - true",
+   "src/export/package.cpp:229 duplicate pitches removed (std::unique) - true",
+   "src/export/package.cpp:244 key and mode written only when b == 0 - true; Composition.keyChanges exists (include/midigenesis/core/score.h:104-117) and is written to MIDI (src/midi/smf.cpp:290), so key changes are real content that MusicXML drops",
+   "src/export/package.cpp:249-250 one metronome mark and sound tempo from bpmAt(0), rounded to an integer, in bar 1 of part 1 - true",
+   "src/export/package.cpp:186-310 unsupported set declared at :186 and returned at :310; none of the four drops is inserted - true; the bundle writes this list to quality_report.json musicxmlUnsupported (:537-542)",
+   "src/midi/smf.cpp resolveSameKeyOverlaps: comment :231, function :232-251, applied at :317 for every non-V1 export; it returns nothing, and the bundle manifest records only smf_export_version (src/export/production_midi.cpp:556-557), so 'without a per-file count' is true; the gaps cites :231-245, which cuts the function short",
+   "src/mcp/export_tools.cpp:116 is the only non-test call of checkMusicXmlStructure (git grep origin/main) - true"
+  ],
+  "precision_fixes": [
+   "'tempo changes after the first bar' (revised_claim, manuscript Sec 3.8) -> 'tempo changes after the first tick': the writer uses bpmAt(0) only, so a tempo change inside bar 1 is also dropped",
+   "gaps 'src/midi/smf.cpp:231-245' -> 'src/midi/smf.cpp:231-251 (applied at :317)'"
+  ]
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C08 reason carries a no_direct_search string; no new search-log lines since round 4."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C08.md",
+  "word_count": "274 including the heading, 272 without (limit 275; round-4 method)",
+  "follows_from_counted_links": "yes, once this review counts Beyer and Dai for R2 and R3; the MusicXML-drop sentence is a code fact verified above",
+  "issues": [
+   "Qualifiers: 'counts differ 2-4x on five of six pairs between diff tools' -> 'counts differ 2-4x on six of seven pairs between diff tools' (same word count).",
+   "Qualifiers: 'Our MusicXML silently drops tempo/key changes, chord-member durations, doubled pitches.' 'chord-member durations' are not dropped but replaced by the group's longest duration; propose 'Our MusicXML silently drops tempo/key changes and doubled pitches and unifies chord durations.' (+1 word, 275 total) or, to stay at 274, 'Our MusicXML silently drops tempo/key changes, doubled pitches, unequal chord durations.'",
+   "Final wording, warrant, counterargument and response match revised_claim and the counted links; the concession is honest.",
+   "Experiments: X5 (19/20, 2/24, 21/44, 2,521 same-pitch overlaps dropped, none added) and X1 (72/72, 60/60; one machine, fixed build, input and seed) match experiments.md. The node dropped 'No MIDI or MusicXML re-import was run' from Experiments but keeps it in the counterargument ('no MIDI or MusicXML roundtrip ran'); acceptable.",
+   "Edges unchanged and justified."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C08",
+  "comment": "revised_claim 'use formats that named tools read' adopted; code-alignment tail accurate except 'after the first bar' (use 'after the first tick'). counterargument field: '1 vs 43 points in the size of an encoding gap' -> add 'in the quartet texture'; 'differ 2.1-4.4x on five of six listed pairs' -> 'on six of seven pairs'."
+ },
+ "wording_proposals": [
+  {
+   "path": "reasons[C08-R4].contrary[doi:10.48550/arxiv.2610.38545].finding",
+   "from": "reported different numbers of differences on five of six listed pairs (",
+   "to": "reported different numbers of differences on six of seven pairs with results from both tools ("
+  },
+  {
+   "path": "reasons[C08-R4].contrary[doi:10.48550/arxiv.2610.38545].bearing",
+   "from": "differed 2.1-4.4x on five of six listed pairs and agreed on one",
+   "to": "differed 2.1-4.4x on six of seven pairs and agreed on one"
+  },
+  {
+   "path": "reasons[C08-R4].revised_text",
+   "from": "two diff tools differed 2.1-4.4x on five of six listed pairs and agreed on one; OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other",
+   "to": "two diff tools differed 2.1-4.4x on six of seven pairs and agreed on one; OMR-NED was 1.1-2.3 times SER, and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other"
+  },
+  {
+   "path": "reasons[C08-R4].argument_note",
+   "from": "differed 2.1-4.4x on five of six listed pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and the kern-ekern gap was 1 point under one metric and 43 under the other",
+   "to": "differed 2.1-4.4x on six of seven pairs and agreed on one (Wang and Jacquemard 2026), OMR-NED was 1.1-2.3 times SER and in the quartet texture the kern-ekern gap was 1 point under one metric and 43 under the other"
+  },
+  {
+   "path": "reasons[C08-R4].contrary[doi:10.48550/arxiv.2506.10488].bearing",
+   "from": "especially the size of an encoding difference (1 vs 43 points)",
+   "to": "especially the size of an encoding difference (quartet: 1 vs 43 points)"
+  },
+  {
+   "path": "reasons[C08-R4].redteam_response[0].response",
+   "from": "differed 2.1-4.4x on five of six listed pairs (not 2.2-4.4x)",
+   "to": "differed 2.1-4.4x on six of seven pairs (not 2.2-4.4x)"
+  },
+  {
+   "path": "redteam_response[CL-02].response",
+   "from": "TSM-diff vs MusicDiff 2.1-4.4x on five of six pairs",
+   "to": "TSM-diff vs MusicDiff 2.1-4.4x on six of seven pairs"
+  },
+  {
+   "path": "counterargument",
+   "from": "two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap",
+   "to": "two score-diff tools differ 2.1-4.4x on six of seven pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and, in the quartet texture, 1 vs 43 points in the size of an encoding gap"
+  },
+  {
+   "path": "revised_claim",
+   "from": "tempo changes after the first bar",
+   "to": "tempo changes after the first tick"
+  },
+  {
+   "path": "gaps",
+   "from": "src/midi/smf.cpp:231-245",
+   "to": "src/midi/smf.cpp:231-251, applied at :317"
+  },
+  {
+   "path": "reasons[C08-R3].links[doi:10.48550/arxiv.2410.00210].counterevidence",
+   "from": "Octuple (MIDI-like) tokens lost far more",
+   "to": "Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff)"
+  },
+  {
+   "path": "argument-nodes/C08.md Qualifiers",
+   "from": "counts differ 2-4x on five of six pairs between diff tools",
+   "to": "counts differ 2-4x on six of seven pairs between diff tools"
+  },
+  {
+   "path": "argument-nodes/C08.md Qualifiers",
+   "from": "Our MusicXML silently drops tempo/key changes, chord-member durations, doubled pitches.",
+   "to": "Our MusicXML silently drops tempo/key changes, doubled pitches, unequal chord durations."
+  },
+  {
+   "path": "manuscript.md Sec 3.8 (outside C08 scope, same fact)",
+   "from": "drops tempo changes after the\nfirst bar",
+   "to": "drops tempo changes after the\nfirst tick"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C08",
+   "comment": "Round 5: R1 3/1, R2 4/1, R3 4/1, R4 4/4 (Beyer and Dai Table 5 now countable in R2 and R3). All round-4 fixes applied. Remaining text fixes, none count-changing: TSM diff 'five of six' is six of seven (error introduced by the round-4 review's own proposal); the 1 vs 43 point SMB gap is quartet-only; 'tempo changes after the first bar' should be 'after the first tick'; smf.cpp range; node 'chord-member durations'. C08 can close after these wording fixes without another re-review round; no new red team needed (no reason replaced or materially reworded since RP-145; R4's because-version is the round-4 reviewer's mechanism wording of the same reason)."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv shows R2 and R3 Beyer and Dai counted False (round-4 state) and the MEC 2019 abstract with no reviewer. After integrate.py with this file: R1 3/1, R2 4/1, R3 4/1, R4 4/4, and the MEC 2019 row shows partial.",
+ "closure": {
+  "verdict": "can close after wording fixes",
+  "fixes_required": [
+   "TSM five of six -> six of seven (8 places: R4 contrary finding and bearing, R4 revised_text, R4 argument_note, R4 redteam_response[0], CL-02, counterargument, node)",
+   "SMB 1 vs 43 qualified as quartet (4 places)",
+   "tempo 'after the first bar' -> 'after the first tick' (revised_claim; manuscript Sec 3.8)",
+   "gaps smf.cpp range",
+   "node 'chord-member durations'"
+  ],
+  "new_red_team_needed": false,
+  "rereview_needed": "no; lead can verify the string replacements mechanically"
+ },
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 2,
+  "partial": 1,
+  "contrary_entries_reviewed": 9,
+  "countable_added": [
+   "C08-R2 Beyer and Dai 2024",
+   "C08-R3 Beyer and Dai 2024"
+  ],
+  "countable_removed": [],
+  "directness_changed": []
+ }
+}
