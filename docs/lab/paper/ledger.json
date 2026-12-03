@@ -1631,7 +1631,7 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1645,7 +1645,7 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
    },
    "spec": "specs/rp-082-c12-r1-evidence"
   },
@@ -1659,7 +1659,7 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1673,7 +1673,7 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
    },
    "spec": "specs/rp-083-c12-r2-evidence"
   },
@@ -1687,7 +1687,7 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1701,7 +1701,7 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
    },
    "spec": "specs/rp-084-c12-r3-evidence"
   },
@@ -1715,7 +1715,7 @@
     "direct": 0
    },
    "acceptance": "Raise C12-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1729,7 +1729,7 @@
      "claim-evidence-matrix.csv",
      "lit/C12.json"
     ],
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
    },
    "spec": "specs/rp-085-c12-r4-evidence"
   },
@@ -2811,14 +2811,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-149 (lit/redteam-C12.json) is answered in the node and in lit/C12.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [
     "RP-149 red team"
    ],
    "spec": "specs/rp-129-c12-argument",
    "progress": {
-    "speckit": "applying round-4 re-review fixes"
+    "speckit": "C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
    }
   },
   {
@@ -3836,6 +3836,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-090,RP-091,RP-092,RP-093,RP-131: in_progress - applying round-4 re-review fixes"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-082,RP-083,RP-084,RP-085,RP-129: implemented_awaiting_review - C12 round-4 review applied; counts R1 10/5 R2 6/4 R3 6/2 R4 7/5; awaits re-review"
   }
  ]
 }
