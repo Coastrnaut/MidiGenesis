@@ -97,7 +97,7 @@ private:
 
 // Registers a built-in tool; a refusal is a programming error and throws std::logic_error with the refusal code.
 void addBuiltin(ToolRegistry& r, ToolSpec spec);
-void registerMglTools(ToolRegistry& r);  // mgl.validate, mgl.format (MG-183)
+void registerMglTools(ToolRegistry& r);  // mgl.validate, mgl.format (MG-183), mgl.lint (MG-619)
 ToolRegistry builtinRegistry();          // every built-in tool
 
 }  // namespace mg::mcp
