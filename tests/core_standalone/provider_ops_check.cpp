@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <set>
 #include <string>
 #include <thread>
 
@@ -179,6 +180,24 @@ int auditLatencyStep() {
     CHECK(old.ok() && old.value().version == 1 && !old.value().records[0].latencyMs.has_value());
     CHECK(old.value().records[0].stopReasonRaw.empty() && old.value().records[0].stopReason == "max_tokens");
     CHECK(auditToJson(old.value()).dump().find("latency_ms") == std::string::npos);  // unknown is never written as 0
+    // Recorded fields (mismatch item 4): a record writes exactly kAuditRecordFields plus, only with the opt-in
+    // transcript, a "transcript" object with exactly kAuditTranscriptFields.
+    {
+        auto keys = [](const Json& o) {
+            std::set<std::string> k;
+            for (const auto& kv : o.asObject()) k.insert(kv.first);
+            return k;
+        };
+        std::set<std::string> recordFields(std::begin(kAuditRecordFields), std::end(kAuditRecordFields));
+        const std::set<std::string> transcriptFields(std::begin(kAuditTranscriptFields), std::end(kAuditTranscriptFields));
+        SessionAudit plain;
+        RecordingProvider noText(slow, plain, false, PrivacyPolicy{});
+        CHECK(noText.send(request()).ok);
+        CHECK(keys(auditToJson(plain)["records"].asArray()[0]) == recordFields);
+        recordFields.insert("transcript");
+        CHECK(keys(j["records"].asArray()[0]) == recordFields);
+        CHECK(keys(j["records"].asArray()[0]["transcript"]) == transcriptFields);
+    }
     // A newer format is still refused.
     auto newer = j.asObject();
     newer["version"] = Json(kAuditFormatVersion + 1);

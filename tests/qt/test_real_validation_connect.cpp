@@ -11,6 +11,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <iterator>
+#include <set>
+
 #include "../support/mock_http_server.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/core/json.h"
@@ -172,6 +175,27 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     QVERIFY(r["generation"]["proposals"]["approved"].asInt() >= 1);
     QCOMPARE(r["wire"]["charged_usd_this_run"].asDouble(), 0.0);
     QCOMPARE(r["transport_attempts_delta"].asInt(), std::int64_t(0));  // the mock adapter never touches the transport
+    // Recorded fields (mismatch item 4): every wire line carries exactly the documented fields.
+    const std::set<std::string> dispatchFields(std::begin(mgrv::kWireDispatchFields), std::end(mgrv::kWireDispatchFields));
+    const std::set<std::string> resultFields(std::begin(mgrv::kWireResultFields), std::end(mgrv::kWireResultFields));
+    std::set<std::string> resultAllowed = resultFields;
+    resultAllowed.insert(std::begin(mgrv::kWireResultOptionalFields), std::end(mgrv::kWireResultOptionalFields));
+    int dispatches = 0, results = 0;
+    for (const auto& line : readLines(QDir(out).filePath("wire.jsonl"))) {
+        const Json o = Json::parse(line.toStdString()).value();
+        std::set<std::string> keys;
+        for (const auto& kv : o.asObject()) keys.insert(kv.first);
+        if (o["event"].asString() == "dispatch") {
+            ++dispatches;
+            QVERIFY2(keys == dispatchFields, line.toUtf8().constData());
+        } else if (o["event"].asString() == "result") {
+            ++results;
+            for (const auto& f : resultFields) QVERIFY2(keys.count(f), (f + " missing").c_str());
+            for (const auto& k : keys) QVERIFY2(resultAllowed.count(k), (k + " is not documented").c_str());
+        }
+    }
+    QVERIFY(dispatches >= 2);
+    QCOMPARE(results, dispatches);
 }
 
 void TestRealValidationConnect::aisongPlanFailureIsRecordedNoFallback() {
