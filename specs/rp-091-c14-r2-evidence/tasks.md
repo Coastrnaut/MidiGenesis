@@ -107,3 +107,9 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 - [X] T041 Kurin et al. (doi:10.52202/068431-0884) contrary: "plain sum of task losses" -> "unitary scalarization with standard regularization" in `finding` per review-round5-C14.json contrary_reviews (partial)
 - [X] T042 Hu et al. (doi:10.52202/075280-2106) link: refresh stale `status` (drop "awaiting re-review": reviewed, supports, indirect, countable) and add Sec 4.1-4.2 and App. D.3 to `verification` per review-round5-C14.json links[] (partial)
 - [X] T043 RT2-01 in C14-R2 `redteam_response`: status field is "narrowed"; concede is the red-team verdict, per review-round5-C14.json redteam_answers_review (partial)
+
+## Phase 14: Convergence
+
+- [X] T044 RT2-05 (Royer et al., doi:10.52202/075280-0740) in C14-R2 `redteam_response`: add to the answer that Sec 5 Tables 1-2 (pp. 9-10) and Sec 6 were read in round 5 (CelebA: PB2-tuned weights and CAGrad best and comparable, PBT below uniform) per review-round6-C14.json redteam_answers_review (partial)
+- [X] T045 RT2-04 (Jakob and Blume, doi:10.3390/a7010166) in C14-R2 `redteam_response`: add Sec 4.3.3 (journal p. 181) to the sections read per review-round6-C14.json redteam_answers_review (partial)
+- [X] T046 Optional precision: Royer et al. contrary `finding` notes GradDrop also averages 91.27 on CelebA (Table 2), re-read in the cached PDF; add a C14 `review_response` item for the round-6 findings per review-round6-C14.json contrary_reviews (partial)
