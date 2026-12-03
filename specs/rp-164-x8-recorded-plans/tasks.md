@@ -49,3 +49,8 @@ T009 and T011 touch analysis code only and can be written while T004/T005/T008 r
 ## Implementation strategy
 
 MVP = US1 (m1-m4). Then US2 comparison, then US3 constructs, then polish.
+
+## Phase 7: Convergence
+
+- [X] T014 Assert unique (provider, arm, prompt, seed) keys for recorded LLM cells and record the check in x8-results.json in docs/lab/paper/exp/x8_analyze.py per spec Clarifications Q3 (partial)
+- [X] T015 Align field names in specs/rp-164-x8-recorded-plans/contracts/x8-results.schema.md with x8-results.json (stated_attributes, per_arm, nonzero_exit_commands) per contracts/x8-results.schema.md (partial)
