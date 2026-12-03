@@ -646,7 +646,7 @@ void TestMglCompiler::overrideThemeRoundTrips() {
     QVERIFY2(fo.ok() && fo.text->find("IN A { ENGINE bass_octave; THEME T; DENSITY 0.5 }") != std::string::npos, fo.text ? fo.text->c_str() : "");
     // JSON form round trip and schema
     const Json j = mgl::toJson(d);
-    QCOMPARE(j["tracks"][0]["overrides"][0]["theme"].asString(), std::string("H"));
+    QCOMPARE(j["tracks"].asArray()[0]["overrides"].asArray()[0]["theme"].asString(), std::string("H"));
     const auto back = mgl::fromJson(j);
     QVERIFY2(back.ok(), describe(back.diagnostics).c_str());
     QVERIFY(mgl::sameAst(d, *back.document));
