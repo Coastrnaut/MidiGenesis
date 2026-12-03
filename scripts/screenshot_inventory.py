@@ -95,6 +95,7 @@ REASONS = {
     "dialog:HistorySearchDialog": "needs an attached song workspace with history",
     "dialog:MergeDialog": "needs a second branch to merge from",
     "dialog:StorageDialog": "needs an attached song workspace",
+    "dialog:RegisterPlannerDialog": "added by MG-638 after the latest native capture run; recorded at the next native re-capture",
     "dialog:TranscriptControlsDialog": "Tools > Transcripts was triggered in both shells; the transcript store was not connected in this run (status message: no workspace project is open), so the dialog did not open",
 }
 
