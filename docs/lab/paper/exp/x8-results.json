@@ -1,0 +1,2849 @@
+{
+ "inputs_coverage": {
+  "claude-direct-mgl": {
+   "plan_files": 54,
+   "plan_sha256_matches_record": 54,
+   "recorded_cells": 56,
+   "recorded_ok": 54
+  },
+  "claude-tools": {
+   "plan_files": 55,
+   "plan_sha256_matches_record": 55,
+   "recorded_cells": 55,
+   "recorded_ok": 55
+  },
+  "local-llm": {
+   "plan_files": 46,
+   "plan_sha256_matches_record": 46,
+   "recorded_cells": 59,
+   "recorded_ok": 46
+  },
+  "local-llm-tools": {
+   "plan_files": 28,
+   "plan_sha256_matches_record": 28,
+   "recorded_cells": 59,
+   "recorded_ok": 28
+  }
+ },
+ "m1_acceptance": {
+  "claude-direct-mgl": {
+   "compile_ok": 54,
+   "diag_code_counts": {
+    "mgl.arr.instrument_role": 26,
+    "mgl.compile.unrealized": 38,
+    "mgl.sem.role_mismatch": 5
+   },
+   "plans": 54,
+   "plans_with_fallback_lines": 0,
+   "rejected": [],
+   "validate_ok": 54
+  },
+  "claude-tools": {
+   "compile_ok": 55,
+   "diag_code_counts": {
+    "mgl.arr.instrument_role": 16,
+    "mgl.compile.unrealized": 23,
+    "mgl.sem.role_mismatch": 5
+   },
+   "plans": 55,
+   "plans_with_fallback_lines": 0,
+   "rejected": [],
+   "validate_ok": 55
+  },
+  "local-llm": {
+   "compile_ok": 46,
+   "diag_code_counts": {
+    "mgl.arr.instrument_role": 3,
+    "mgl.compile.unrealized": 5,
+    "mgl.sem.role_mismatch": 2
+   },
+   "plans": 46,
+   "plans_with_fallback_lines": 0,
+   "rejected": [],
+   "validate_ok": 46
+  },
+  "local-llm-tools": {
+   "compile_ok": 28,
+   "diag_code_counts": {
+    "mgl.arr.instrument_role": 6,
+    "mgl.compile.unrealized": 13,
+    "mgl.sem.role_mismatch": 2
+   },
+   "plans": 28,
+   "plans_with_fallback_lines": 0,
+   "rejected": [],
+   "validate_ok": 28
+  }
+ },
+ "m2_determinism": {
+  "claude-direct-mgl": {
+   "identical_bytes": 54,
+   "identical_events": 54,
+   "pairs": 54
+  },
+  "claude-tools": {
+   "identical_bytes": 55,
+   "identical_events": 55,
+   "pairs": 55
+  },
+  "local-llm": {
+   "identical_bytes": 46,
+   "identical_events": 46,
+   "pairs": 46
+  },
+  "local-llm-tools": {
+   "identical_bytes": 28,
+   "identical_events": 28,
+   "pairs": 28
+  }
+ },
+ "m3_roundtrip": {
+  "claude-direct-mgl": {
+   "events_added_total": 0,
+   "events_lost_total": 0,
+   "identical_events": 54,
+   "median_preserved_fraction": 1.0,
+   "min_preserved_fraction": 1.0,
+   "non_identical_ids": [],
+   "overlap_notes_dropped_total": 0,
+   "overlap_warnings_total": 0,
+   "realised": 54,
+   "rt_ok": 54
+  },
+  "claude-tools": {
+   "events_added_total": 0,
+   "events_lost_total": 0,
+   "identical_events": 55,
+   "median_preserved_fraction": 1.0,
+   "min_preserved_fraction": 1.0,
+   "non_identical_ids": [],
+   "overlap_notes_dropped_total": 0,
+   "overlap_warnings_total": 0,
+   "realised": 55,
+   "rt_ok": 55
+  },
+  "local-llm": {
+   "events_added_total": 0,
+   "events_lost_total": 0,
+   "identical_events": 46,
+   "median_preserved_fraction": 1.0,
+   "min_preserved_fraction": 1.0,
+   "non_identical_ids": [],
+   "overlap_notes_dropped_total": 0,
+   "overlap_warnings_total": 0,
+   "realised": 46,
+   "rt_ok": 46
+  },
+  "local-llm-tools": {
+   "events_added_total": 0,
+   "events_lost_total": 8,
+   "identical_events": 26,
+   "median_preserved_fraction": 1.0,
+   "min_preserved_fraction": 0.989209,
+   "non_identical_ids": [
+    "qwen_local-llm-tools_P012_2026",
+    "qwen_local-llm-tools_P025_7"
+   ],
+   "overlap_notes_dropped_total": 8,
+   "overlap_warnings_total": 2,
+   "realised": 28,
+   "rt_ok": 28
+  }
+ },
+ "m4_census": {
+  "drift_rows": [],
+  "identical_direct": 181,
+  "identical_via_v1_reencoding": 2,
+  "not_comparable_rows": [],
+  "overlap_rows_cli_v2_equals_recorded": 0,
+  "per_arm": {
+   "claude-direct-mgl": {
+    "drift": 0,
+    "identical": 54,
+    "not_comparable": 0
+   },
+   "claude-tools": {
+    "drift": 0,
+    "identical": 55,
+    "not_comparable": 0
+   },
+   "local-llm": {
+    "drift": 0,
+    "identical": 46,
+    "not_comparable": 0
+   },
+   "local-llm-tools": {
+    "drift": 0,
+    "identical": 28,
+    "not_comparable": 0
+   }
+  },
+  "py_v2_selfcheck": {
+   "checked": 183,
+   "matched": 183,
+   "mismatched_ids": []
+  },
+  "re_encoder_trusted": true,
+  "realisations_with_same_pitch_overlaps": 2,
+  "rule": "recorded hash is SMF export v1; pinned CLI writes v2; see x8-plan.md measure 4"
+ },
+ "m5_adherence": {
+  "not_estimable": [
+   {
+    "arm": "A0, A1, A2, A3",
+    "measure": "stated-attribute adherence",
+    "reason": "the recorded report keeps only O1-O5 and a MIDI hash per cell; the arms run in bench::generateArm, reachable only from developer tools that are not in the pinned build output"
+   },
+   {
+    "arm": "A4",
+    "measure": "all",
+    "reason": "critique refinement after the Claude plan is not exposed by the pinned CLI"
+   },
+   {
+    "arm": "all LLM arms",
+    "measure": "genre adherence",
+    "reason": "MGL has no genre field"
+   }
+  ],
+  "pairs": [
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 27,
+    "mcnemar_exact_p": 1.49e-08,
+    "n": 30,
+    "neither": 2,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 27,
+    "mcnemar_exact_p": 1.49e-08,
+    "n": 28,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 18,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.0386,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 2,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 18,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 28,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 25,
+    "mcnemar_exact_p": 5.96e-08,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 25,
+    "mcnemar_exact_p": 5.96e-08,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 17,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 17,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 28,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 0.5,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 2,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 28,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 28,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 18,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.0386,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 2,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 18,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 28,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 26,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 26,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 17,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 17,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 26,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-direct-mgl",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 29,
+    "mcnemar_exact_p": 3.73e-09,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 29,
+    "mcnemar_exact_p": 3.73e-09,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 20,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 20,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 24,
+    "mcnemar_exact_p": 1.19e-07,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 24,
+    "mcnemar_exact_p": 1.19e-07,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 30,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 30,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 20,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 20,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 10,
+    "mcnemar_exact_p": 0.00195,
+    "n": 30,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 25,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 25,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 9,
+    "mcnemar_exact_p": 0.00391,
+    "n": 25,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "claude-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "claude",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 22,
+    "mcnemar_exact_p": 4.77e-07,
+    "n": 30,
+    "neither": 7,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 22,
+    "mcnemar_exact_p": 4.77e-07,
+    "n": 23,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "local-llm",
+    "llm_only_b": 7,
+    "mcnemar_exact_p": 0.549,
+    "n": 30,
+    "neither": 3,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 4,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "local-llm",
+    "llm_only_b": 7,
+    "mcnemar_exact_p": 0.0156,
+    "n": 23,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 18,
+    "mcnemar_exact_p": 7.63e-06,
+    "n": 25,
+    "neither": 6,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 18,
+    "mcnemar_exact_p": 7.63e-06,
+    "n": 19,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 13,
+    "llm_arm": "local-llm",
+    "llm_only_b": 6,
+    "mcnemar_exact_p": 0.508,
+    "n": 25,
+    "neither": 3,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 3,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 13,
+    "llm_arm": "local-llm",
+    "llm_only_b": 6,
+    "mcnemar_exact_p": 0.0312,
+    "n": 19,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 23,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 0.0156,
+    "n": 30,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 7,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 23,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 23,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "local-llm",
+    "llm_only_b": 7,
+    "mcnemar_exact_p": 0.549,
+    "n": 30,
+    "neither": 3,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 4,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 16,
+    "llm_arm": "local-llm",
+    "llm_only_b": 7,
+    "mcnemar_exact_p": 0.0156,
+    "n": 23,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 2,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 19,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 0.0312,
+    "n": 25,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 6,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 19,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 19,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 13,
+    "llm_arm": "local-llm",
+    "llm_only_b": 6,
+    "mcnemar_exact_p": 0.508,
+    "n": 25,
+    "neither": 3,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 3,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 13,
+    "llm_arm": "local-llm",
+    "llm_only_b": 6,
+    "mcnemar_exact_p": 0.0312,
+    "n": 19,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 12,
+    "mcnemar_exact_p": 0.000488,
+    "n": 30,
+    "neither": 17,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 12,
+    "mcnemar_exact_p": 0.000488,
+    "n": 13,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 4,
+    "mcnemar_exact_p": 0.118,
+    "n": 30,
+    "neither": 6,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 11,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 4,
+    "mcnemar_exact_p": 0.125,
+    "n": 13,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 1,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 11,
+    "mcnemar_exact_p": 0.000977,
+    "n": 25,
+    "neither": 13,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 11,
+    "mcnemar_exact_p": 0.000977,
+    "n": 12,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 3,
+    "mcnemar_exact_p": 0.344,
+    "n": 25,
+    "neither": 6,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 7,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 3,
+    "mcnemar_exact_p": 0.25,
+    "n": 12,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 0,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 1,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 0,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 0,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-text",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 13,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.53e-05,
+    "n": 30,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 17,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 13,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 13,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 4,
+    "mcnemar_exact_p": 0.118,
+    "n": 30,
+    "neither": 6,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 11,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 4,
+    "mcnemar_exact_p": 0.125,
+    "n": 13,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 2,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 1,
+    "seed": 2026,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 1,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 2026,
+    "set": "PP"
+   },
+   {
+    "attribute": "tempo",
+    "both": 12,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 0.000244,
+    "n": 25,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 13,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "tempo",
+    "both": 12,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 12,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 3,
+    "mcnemar_exact_p": 0.344,
+    "n": 25,
+    "neither": 6,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 7,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "key",
+    "both": 9,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 3,
+    "mcnemar_exact_p": 0.25,
+    "n": 12,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   },
+   {
+    "attribute": "metre",
+    "both": 0,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 1,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 1,
+    "seed": 7,
+    "set": "ITT"
+   },
+   {
+    "attribute": "metre",
+    "both": 0,
+    "llm_arm": "local-llm-tools",
+    "llm_only_b": 0,
+    "mcnemar_exact_p": 1.0,
+    "n": 0,
+    "neither": 0,
+    "provider": "qwen",
+    "proxy": "P-hint",
+    "proxy_only_c": 0,
+    "seed": 7,
+    "set": "PP"
+   }
+  ],
+  "per_arm": {
+   "P-hint, seed 2026": {
+    "cells": 30,
+    "genre": {
+     "itt_satisfied": 10,
+     "pp_n": 10,
+     "pp_satisfied": 10,
+     "stated": 10
+    },
+    "key": {
+     "itt_satisfied": 20,
+     "pp_n": 30,
+     "pp_satisfied": 20,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 2,
+     "pp_n": 2,
+     "pp_satisfied": 2,
+     "stated": 2
+    },
+    "realised": 30,
+    "tempo": {
+     "itt_satisfied": 30,
+     "pp_n": 30,
+     "pp_satisfied": 30,
+     "stated": 30
+    }
+   },
+   "P-hint, seed 7": {
+    "cells": 26,
+    "genre": {
+     "itt_satisfied": 10,
+     "pp_n": 10,
+     "pp_satisfied": 10,
+     "stated": 10
+    },
+    "key": {
+     "itt_satisfied": 17,
+     "pp_n": 26,
+     "pp_satisfied": 17,
+     "stated": 26
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 1
+    },
+    "realised": 26,
+    "tempo": {
+     "itt_satisfied": 26,
+     "pp_n": 26,
+     "pp_satisfied": 26,
+     "stated": 26
+    }
+   },
+   "P-text, seed 2026": {
+    "cells": 30,
+    "genre": {
+     "itt_satisfied": 3,
+     "pp_n": 10,
+     "pp_satisfied": 3,
+     "stated": 10
+    },
+    "key": {
+     "itt_satisfied": 20,
+     "pp_n": 30,
+     "pp_satisfied": 20,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 2,
+     "pp_n": 2,
+     "pp_satisfied": 2,
+     "stated": 2
+    },
+    "realised": 30,
+    "tempo": {
+     "itt_satisfied": 1,
+     "pp_n": 30,
+     "pp_satisfied": 1,
+     "stated": 30
+    }
+   },
+   "P-text, seed 7": {
+    "cells": 26,
+    "genre": {
+     "itt_satisfied": 3,
+     "pp_n": 10,
+     "pp_satisfied": 3,
+     "stated": 10
+    },
+    "key": {
+     "itt_satisfied": 17,
+     "pp_n": 26,
+     "pp_satisfied": 17,
+     "stated": 26
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 1
+    },
+    "realised": 26,
+    "tempo": {
+     "itt_satisfied": 1,
+     "pp_n": 26,
+     "pp_satisfied": 1,
+     "stated": 26
+    }
+   },
+   "claude-direct-mgl, seed 2026": {
+    "cells": 30,
+    "key": {
+     "itt_satisfied": 28,
+     "pp_n": 28,
+     "pp_satisfied": 28,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 2,
+     "pp_n": 2,
+     "pp_satisfied": 2,
+     "stated": 2
+    },
+    "realised": 28,
+    "tempo": {
+     "itt_satisfied": 28,
+     "pp_n": 28,
+     "pp_satisfied": 28,
+     "stated": 30
+    }
+   },
+   "claude-direct-mgl, seed 7": {
+    "cells": 26,
+    "key": {
+     "itt_satisfied": 26,
+     "pp_n": 26,
+     "pp_satisfied": 26,
+     "stated": 26
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 1
+    },
+    "realised": 26,
+    "tempo": {
+     "itt_satisfied": 26,
+     "pp_n": 26,
+     "pp_satisfied": 26,
+     "stated": 26
+    }
+   },
+   "claude-tools, seed 2026": {
+    "cells": 30,
+    "key": {
+     "itt_satisfied": 30,
+     "pp_n": 30,
+     "pp_satisfied": 30,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 2,
+     "pp_n": 2,
+     "pp_satisfied": 2,
+     "stated": 2
+    },
+    "realised": 30,
+    "tempo": {
+     "itt_satisfied": 30,
+     "pp_n": 30,
+     "pp_satisfied": 30,
+     "stated": 30
+    }
+   },
+   "claude-tools, seed 7": {
+    "cells": 25,
+    "key": {
+     "itt_satisfied": 25,
+     "pp_n": 25,
+     "pp_satisfied": 25,
+     "stated": 25
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 1
+    },
+    "realised": 25,
+    "tempo": {
+     "itt_satisfied": 25,
+     "pp_n": 25,
+     "pp_satisfied": 25,
+     "stated": 25
+    }
+   },
+   "local-llm, seed 2026": {
+    "cells": 30,
+    "key": {
+     "itt_satisfied": 23,
+     "pp_n": 23,
+     "pp_satisfied": 23,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 2,
+     "pp_n": 2,
+     "pp_satisfied": 2,
+     "stated": 2
+    },
+    "realised": 23,
+    "tempo": {
+     "itt_satisfied": 23,
+     "pp_n": 23,
+     "pp_satisfied": 23,
+     "stated": 30
+    }
+   },
+   "local-llm, seed 7": {
+    "cells": 25,
+    "key": {
+     "itt_satisfied": 19,
+     "pp_n": 19,
+     "pp_satisfied": 19,
+     "stated": 25
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 1
+    },
+    "realised": 19,
+    "tempo": {
+     "itt_satisfied": 19,
+     "pp_n": 19,
+     "pp_satisfied": 19,
+     "stated": 25
+    }
+   },
+   "local-llm-tools, seed 2026": {
+    "cells": 30,
+    "key": {
+     "itt_satisfied": 13,
+     "pp_n": 13,
+     "pp_satisfied": 13,
+     "stated": 30
+    },
+    "metre": {
+     "itt_satisfied": 1,
+     "pp_n": 1,
+     "pp_satisfied": 1,
+     "stated": 2
+    },
+    "realised": 13,
+    "tempo": {
+     "itt_satisfied": 13,
+     "pp_n": 13,
+     "pp_satisfied": 13,
+     "stated": 30
+    }
+   },
+   "local-llm-tools, seed 7": {
+    "cells": 25,
+    "key": {
+     "itt_satisfied": 12,
+     "pp_n": 12,
+     "pp_satisfied": 12,
+     "stated": 25
+    },
+    "metre": {
+     "itt_satisfied": 0,
+     "pp_n": 0,
+     "pp_satisfied": 0,
+     "stated": 1
+    },
+    "realised": 12,
+    "tempo": {
+     "itt_satisfied": 12,
+     "pp_n": 12,
+     "pp_satisfied": 12,
+     "stated": 25
+    }
+   }
+  },
+  "proxies": {
+   "P-hint": "generate --prompt TEXT --tempo HINT [--preset HINT if the hint is a preset] --seed S",
+   "P-text": "generate --prompt TEXT --seed S"
+  },
+  "proxy_key_misses_seed2026": [
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 9,
+    "prompt": "P007",
+    "proxy": "P-text",
+    "stated_mode": null,
+    "stated_tonic_pc": 4
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P008",
+    "proxy": "P-text",
+    "stated_mode": "minor",
+    "stated_tonic_pc": 10
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P010",
+    "proxy": "P-text",
+    "stated_mode": "major",
+    "stated_tonic_pc": 3
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P011",
+    "proxy": "P-text",
+    "stated_mode": null,
+    "stated_tonic_pc": 0
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P012",
+    "proxy": "P-text",
+    "stated_mode": "minor",
+    "stated_tonic_pc": 6
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P014",
+    "proxy": "P-text",
+    "stated_mode": "major",
+    "stated_tonic_pc": 10
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P017",
+    "proxy": "P-text",
+    "stated_mode": null,
+    "stated_tonic_pc": 8
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P018",
+    "proxy": "P-text",
+    "stated_mode": null,
+    "stated_tonic_pc": 7
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P024",
+    "proxy": "P-text",
+    "stated_mode": null,
+    "stated_tonic_pc": 5
+   },
+   {
+    "declared_mode": "minor",
+    "declared_tonic_pc": 2,
+    "prompt": "P030",
+    "proxy": "P-text",
+    "stated_mode": "major",
+    "stated_tonic_pc": 3
+   }
+  ],
+  "stated_attributes": {
+   "P001": {
+    "genre": "ambient",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 66,
+    "tonic_pc": 2
+   },
+   "P002": {
+    "genre": "pop",
+    "metre": null,
+    "mode": "major",
+    "tempo": 112,
+    "tonic_pc": 7
+   },
+   "P003": {
+    "genre": "cinematic",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 140,
+    "tonic_pc": 4
+   },
+   "P004": {
+    "genre": "jazz",
+    "metre": null,
+    "mode": null,
+    "tempo": 92,
+    "tonic_pc": 5
+   },
+   "P005": {
+    "genre": "house",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 124,
+    "tonic_pc": 9
+   },
+   "P006": {
+    "genre": "lullaby",
+    "metre": null,
+    "mode": "major",
+    "tempo": 72,
+    "tonic_pc": 0
+   },
+   "P007": {
+    "genre": "rock",
+    "metre": null,
+    "mode": null,
+    "tempo": 128,
+    "tonic_pc": 4
+   },
+   "P008": {
+    "genre": "funk",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 104,
+    "tonic_pc": 10
+   },
+   "P009": {
+    "genre": "folk",
+    "metre": null,
+    "mode": "major",
+    "tempo": 96,
+    "tonic_pc": 7
+   },
+   "P010": {
+    "genre": "chorale",
+    "metre": null,
+    "mode": "major",
+    "tempo": 70,
+    "tonic_pc": 3
+   },
+   "P011": {
+    "genre": "minimal",
+    "metre": null,
+    "mode": null,
+    "tempo": 120,
+    "tonic_pc": 0
+   },
+   "P012": {
+    "genre": "electronic",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 90,
+    "tonic_pc": 6
+   },
+   "P013": {
+    "genre": "bossa",
+    "metre": null,
+    "mode": null,
+    "tempo": 118,
+    "tonic_pc": 2
+   },
+   "P014": {
+    "genre": "cinematic",
+    "metre": null,
+    "mode": "major",
+    "tempo": 108,
+    "tonic_pc": 10
+   },
+   "P015": {
+    "genre": "indie",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 76,
+    "tonic_pc": 9
+   },
+   "P016": {
+    "genre": "chiptune",
+    "metre": null,
+    "mode": "major",
+    "tempo": 150,
+    "tonic_pc": 0
+   },
+   "P017": {
+    "genre": "swing",
+    "metre": null,
+    "mode": null,
+    "tempo": 160,
+    "tonic_pc": 8
+   },
+   "P018": {
+    "genre": "reggae",
+    "metre": null,
+    "mode": null,
+    "tempo": 76,
+    "tonic_pc": 7
+   },
+   "P019": {
+    "genre": "baroque",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 84,
+    "tonic_pc": 9
+   },
+   "P020": {
+    "genre": "hiphop",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 86,
+    "tonic_pc": 0
+   },
+   "P021": {
+    "genre": "celtic",
+    "metre": "6/8",
+    "mode": "mixolydian",
+    "tempo": 116,
+    "tonic_pc": 2
+   },
+   "P022": {
+    "genre": "ambient",
+    "metre": null,
+    "mode": "major",
+    "tempo": 60,
+    "tonic_pc": 4
+   },
+   "P023": {
+    "genre": "tango",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 120,
+    "tonic_pc": 2
+   },
+   "P024": {
+    "genre": "gospel",
+    "metre": null,
+    "mode": null,
+    "tempo": 84,
+    "tonic_pc": 5
+   },
+   "P025": {
+    "genre": "synthwave",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 100,
+    "tonic_pc": 5
+   },
+   "P026": {
+    "genre": "pastoral",
+    "metre": null,
+    "mode": "major",
+    "tempo": 80,
+    "tonic_pc": 5
+   },
+   "P027": {
+    "genre": "latin",
+    "metre": null,
+    "mode": "minor",
+    "tempo": 100,
+    "tonic_pc": 7
+   },
+   "P028": {
+    "genre": "metal",
+    "metre": "7/8",
+    "mode": "minor",
+    "tempo": 132,
+    "tonic_pc": 4
+   },
+   "P029": {
+    "genre": "children",
+    "metre": null,
+    "mode": "major",
+    "tempo": 110,
+    "tonic_pc": 2
+   },
+   "P030": {
+    "genre": "lofi",
+    "metre": null,
+    "mode": "major",
+    "tempo": 80,
+    "tonic_pc": 3
+   }
+  }
+ },
+ "m6_constructs": {
+  "constructs": {
+   "DENSITY": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 50,
+     "share": 0.9091
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 37,
+     "share": 0.8043
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 22,
+     "share": 0.7857
+    }
+   },
+   "ENERGY_ramp (TO)": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 20,
+     "share": 0.3704
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 9,
+     "share": 0.1636
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 3,
+     "share": 0.0652
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 9,
+     "share": 0.3214
+    }
+   },
+   "ENGINE (explicit)": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 55,
+     "share": 1.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 45,
+     "share": 0.9783
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 28,
+     "share": 1.0
+    }
+   },
+   "HARMONY": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 55,
+     "share": 1.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 45,
+     "share": 0.9783
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 28,
+     "share": 1.0
+    }
+   },
+   "INSTRUMENT": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 48,
+     "share": 0.8889
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 39,
+     "share": 0.7091
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 14,
+     "share": 0.3043
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 18,
+     "share": 0.6429
+    }
+   },
+   "IN_section_override": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 53,
+     "share": 0.9815
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 51,
+     "share": 0.9273
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 33,
+     "share": 0.7174
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 28,
+     "share": 1.0
+    }
+   },
+   "MOTIF": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 40,
+     "share": 0.7273
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 26,
+     "share": 0.5652
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 17,
+     "share": 0.6071
+    }
+   },
+   "MUTE": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 51,
+     "share": 0.9444
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 44,
+     "share": 0.8
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 29,
+     "share": 0.6304
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 22,
+     "share": 0.7857
+    }
+   },
+   "PATCH": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 7,
+     "share": 0.1296
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 2,
+     "share": 0.0364
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 4,
+     "share": 0.087
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 5,
+     "share": 0.1786
+    }
+   },
+   "PHRASE": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 29,
+     "share": 0.537
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 1,
+     "share": 0.0182
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 1,
+     "share": 0.0217
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 0,
+     "share": 0.0
+    }
+   },
+   "PPQ": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 29,
+     "share": 0.6304
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 6,
+     "share": 0.2143
+    }
+   },
+   "REGISTER": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 55,
+     "share": 1.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 44,
+     "share": 0.9565
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 28,
+     "share": 1.0
+    }
+   },
+   "RHYTHM": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 40,
+     "share": 0.7273
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 26,
+     "share": 0.5652
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 17,
+     "share": 0.6071
+    }
+   },
+   "ROLE": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 55,
+     "share": 1.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 45,
+     "share": 0.9783
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 28,
+     "share": 1.0
+    }
+   },
+   "THEME": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 54,
+     "share": 1.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 40,
+     "share": 0.7273
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 26,
+     "share": 0.5652
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 17,
+     "share": 0.6071
+    }
+   },
+   "THEME_FROM (derived)": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 47,
+     "share": 0.8704
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 25,
+     "share": 0.4545
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 2,
+     "share": 0.0435
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 5,
+     "share": 0.1786
+    }
+   },
+   "TRANSFORM": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 47,
+     "share": 0.8704
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 25,
+     "share": 0.4545
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 2,
+     "share": 0.0435
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 5,
+     "share": 0.1786
+    }
+   },
+   "metre_not_4/4": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 7,
+     "share": 0.1296
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 7,
+     "share": 0.1273
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 5,
+     "share": 0.1087
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 2,
+     "share": 0.0714
+    }
+   },
+   "multiple_HARMONY": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 21,
+     "share": 0.3889
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 15,
+     "share": 0.2727
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 11,
+     "share": 0.2391
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 21,
+     "share": 0.75
+    }
+   },
+   "multiple_METER": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 0,
+     "share": 0.0
+    }
+   },
+   "tempo_change (>1 TEMPO)": {
+    "claude-direct-mgl": {
+     "plans": 54,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "claude-tools": {
+     "plans": 55,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "local-llm": {
+     "plans": 46,
+     "plans_using": 0,
+     "share": 0.0
+    },
+    "local-llm-tools": {
+     "plans": 28,
+     "plans_using": 1,
+     "share": 0.0357
+    }
+   }
+  },
+  "sizes": {
+   "claude-direct-mgl": {
+    "median_sections": 5.0,
+    "median_tracks": 5.0
+   },
+   "claude-tools": {
+    "median_sections": 5.0,
+    "median_tracks": 5.0
+   },
+   "local-llm": {
+    "median_sections": 5.0,
+    "median_tracks": 5.0
+   },
+   "local-llm-tools": {
+    "median_sections": 5.0,
+    "median_tracks": 5.0
+   }
+  }
+ },
+ "manifest": {
+  "binaries": {
+   "midigenesis.exe": "d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7",
+   "midigenesis_ws.exe": "69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371"
+  },
+  "commands": 1036,
+  "first_command_utc": "2026-12-03T23:54:48Z",
+  "inputs": {
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/cells.jsonl": "838bf15877b510fb40e679fc9a9b3e1d92bfe2214c3c687d7a88a81f199941bb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P001_2026.mgl": "57b66b078fd4c2714af8107e5b5ec644b9760c6b3c9068471f005f7b7692a385",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P001_7.mgl": "0a2fdbc442707febfe563e1e17de17c0d843294ff608c1e412dce61a5b787d56",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P002_2026.mgl": "402dfc592e4cc03fec6883d8130efe9cf573f70ad20a0b3f7ec570b168d285d7",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P002_7.mgl": "9b6c9002a4b0b98dd8c57648934abd07a90819210933bc8b63e111e96fe8d47b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P003_2026.mgl": "34541bd86d71fad8c2639f7c32f29a8274a546dec091f8bb27190d493bc3f508",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P003_7.mgl": "284011e6cfd6f571b6da200c2a845feeaeb7da81f8b6b4149e0ce28c5bcdd89a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P004_2026.mgl": "a103fce26df94485edc0eb61de1aacd45d025cdb636c01c22b99625a6cdd7e8e",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P004_7.mgl": "891ba7319c466bc36350fb450badb2d87d4dc65c651304f6463630004d7ccbe2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P005_2026.mgl": "ce12fe6f6f5421c236b13c6ef74f58ad477b801d30ce2450250dc10d37d777b9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P005_7.mgl": "50c7c6bdc97a814ffda636a24ebce4e4bb57cd5d7a4242e0db617131ea9e531c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P006_2026.mgl": "6040666238a38c06f6504aafe480a6c0fbe3a57d3175833fb00b0b3303ab8a4c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P006_7.mgl": "6c80b6e9d3182e5dfa36d6b0261353f63cbddc358b09d97258540bcdccb617d3",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P007_2026.mgl": "e7f8d5c437b2056fcbfeab90e3a3c664fae4b17640372b9eb833f37c8a54d9db",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P007_7.mgl": "a5e852f189fb4746774f82b01bfd7a59b0e2c6085fc964380c1194f627cf4aa0",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P008_2026.mgl": "acce11f17ed498e8c4464392436335a0e3ccd9d797b674b60427aea1ef99222f",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P008_7.mgl": "84add3eb4b9ce7aeca174fc34f8f2f7ee1be36735694cfb1b05627249aed96f4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P009_2026.mgl": "65bf1c5ce74fe4b8e4ad45d2f9d32d1c29996cc9337ba8eabf13483e4335ab9a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P009_7.mgl": "1ead6a6e2fb2f83db9ebbb8f2981a372c9d2c41ffdab48467c49bcc6be412a83",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P010_2026.mgl": "c49d67cc25ac980d7bd173fcea85eeeeeb734a3e590dbefd3ac26eb028f2b632",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P010_7.mgl": "52c0041adfaa49a18d67e57404831af31616616a33176185737156ae6c58b82a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P011_2026.mgl": "13a75c326fc47dd22791ee6af39bebeb05b158b68669dbda776b466586a6cc3b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P011_7.mgl": "2dbae43e10ddc507cb1bf6d85bf6f881c1a2612f1c0064193ba083e6e1c90978",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P012_2026.mgl": "074c0e66440adb473b88c34bfb4ace41ede34f4d2c793fa2528131089713eb58",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P012_7.mgl": "26cc352f3926bc1f2fa2084cd0ebc1d697a77d6ad1ff4589717173abda47c11c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P013_2026.mgl": "e0babca0533eb2665088014ad899849759341b82eaaaddf7a8befa975b745fbb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P013_7.mgl": "56f2cd86b31f9687bf0aa43d0f1dceb20d357999b9f82aa84be9d6f19a412448",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P014_2026.mgl": "c17d7b75bc10adc3bda78548a20317e8951a974b9e68c266b502244a8bf8d5d9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P014_7.mgl": "e6efb36cb290875e34df88da4f1bbc1dccf6b86648dadf7b1a8ab19fcea99e22",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P015_2026.mgl": "7c06e4da76a592e8ebadb2ca4994f72ec27a08c6a5d2f402944858e477b6cd4b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P015_7.mgl": "21b182a64e7e4780d43ba867c013c2249e104cb59c8f4c700f9bdf3c0c3db380",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P016_2026.mgl": "1947444246850c2aea71538e9862999b7b92ef18ed69c238efc06c0739f18cbc",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P016_7.mgl": "45fc05d2871d921cf5b0ea8058211cc7098a7089b32b616bf3c357c1b7c0b7af",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P017_2026.mgl": "f4a2f9fabc663207adbeedd51634ae3fb8c2485dcecf0c6f0910f2c9cc368e5c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P017_7.mgl": "0815354464221ff0046466e02ab6f870202f02c540eff87c50fe7501e13884d4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P018_2026.mgl": "d53c46603ff24897b9f4bd929b21e374586fbb3b2245aedaff96897c7046ef51",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P018_7.mgl": "db5fc2f5bc9feb45a9d5da520bda4f3a4ab018260478ccb2fda947974e892c06",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P019_7.mgl": "34e478f4584b0722f29c401ea38008476cfc8eebd3a11568bc0edd36e2bb4a19",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P020_2026.mgl": "427819b096ee6bd2f40692e88ad1e122aa42d0acc84c75e5e0f4568998749c5c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P020_7.mgl": "f3c5cf6c8a36c03933df50572e3f66e2dcf8d33a1e17d1463e745c52d3a6e490",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P021_2026.mgl": "64d8cdf5d6f6a7eaf3c321577338e3417214219f8a580ed5e27254ccadd8704f",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P021_7.mgl": "74f8aa04b24d2d96181df4bc217ac3b2f94b4d1cadb481c270bd6b5f49a79e02",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P022_2026.mgl": "54de181e58ecc3667bb5ecaac6fd30608e81af28616b0207d36309aac22cea59",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P022_7.mgl": "a64f48885b896d43d6da5327ac320dff7095e0b630650ddbf1bba63350df3b4e",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P023_7.mgl": "6e79d1a6cd488501981a9daee925503075b080d0c87a398ef8ccae0797ebd2ef",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P024_2026.mgl": "da19bf26d2e30f2a70cb9b70dc1a39350cad4e770534f7654e8de2fe6199e3d6",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P024_7.mgl": "5a52e018bd0affdfd3aa4aff4a0f1ba3af4a7c4bfcc1b14ba3f34b8e1725edb4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P025_2026.mgl": "3b95fd30b4a0b17a9a6c843f360996ec2d495aded919f32b6873b919b460bd29",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P025_7.mgl": "27e21fc7d8e9bc4de1097787c63e68b8d4645a07e89f0d2e4b416dcc9654b256",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P026_2026.mgl": "882975a76fa5b33f4e3c505387cc85c62eea6db220d2b1ad09781e8ef7edc557",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P026_7.mgl": "15824213c3db39957207721d17867276c6b792b104d37c1eab0c178c1b5e4aa2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P027_2026.mgl": "2bb787eafe280db764c08dc35b7ae380c98743fb0da533a757b652677b2bad39",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P028_2026.mgl": "9a504dd77b944beb038a0364cca805dddf61fd70537a41a66092127865238c1c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P029_2026.mgl": "6b045c12132c398dcc1586fdf79197af7138d9189e478a85d52df869b6459715",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-direct-mgl_P030_2026.mgl": "84d4fdcdbe50a829a222c189cac8a192e312dfcfc93b3642dcba70fc88568a74",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P001_2026.mgl": "dd731392095610279ead967f023de423dfef38ecae2b07f441553ef159a24fa2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P001_7.mgl": "5546f8e448fc026ef3f3c5d33345658eaf6c43ed0dc983d1e7f4c4314b791c5a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P002_2026.mgl": "07a0f4d59b5663304b5a0d6e89d1b3e51dd97ce92d366e8da06e94cecad53558",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P002_7.mgl": "98b901ecd1149f6c474922ed055727fa1249568bdd86ccdf78c68124af187fe4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P003_2026.mgl": "b691dc50d63e1d5dce5080ab8344e7a46e949f9209eabf584012a6ef9ccc8a42",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P003_7.mgl": "2946f23cbec407551d99156e2014da56b983e985a9479bc069374e1afcfb7294",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P004_2026.mgl": "44fe4b3eb96e04726401145a01256420d39a02dcee64f67af2385aa5400a48ad",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P004_7.mgl": "de3042fc78e541e3b644ba4a806c3238169ccf22a3cd9e3bea97108b6dcde459",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P005_2026.mgl": "0d3b40a11620dac2e0e8b120f16cf1e19228265a73a775531e5ee50b652831bc",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P005_7.mgl": "a32a7fc6820267b31888cf7d372d46e81aa78ff85d4e877c6ea198ff012691b3",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P006_2026.mgl": "fc262e04964d4f823a60733ade6f7554b0a21c8dae98a5479cd16033a9071766",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P006_7.mgl": "66ca297ff686b90948ccc44cfee6bbae551ec0997ca2e992f0cabb51a51c484f",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P007_2026.mgl": "08094ccc55532036dcea71e6ea2a136af6f1008a8fe63cd1ff6ee04374466256",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P007_7.mgl": "ce0bc8adcfc2599fdf52ab8776e41645406703399170b9aad0374fe40dd6e22a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P008_2026.mgl": "9647230386cbfc0a272e26d200deba96bded2f663a5c770af4c05a5e10ce7c62",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P008_7.mgl": "d91a53cec6ccda575bbc99098a59eb55aa029aa6af77ba1be1417dda3018fbe5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P009_2026.mgl": "86af59d78204a8cf6047a28dd1962950e5ecfb070bac303451d118a205c5d1d0",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P009_7.mgl": "6a88d61e43ecc7c117bbb9ddcdb49846546457e2b3691e8a7f38e99452c8e2cb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P010_2026.mgl": "68a88ec2106e5e3071bbb792d379d05fa1be75be05ea5bfb26c1a928e0860dc4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P010_7.mgl": "fc6de818648ffd0e846ea7d795bad7d9a9e14cd291f187ce995c6bde725aabfb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P011_2026.mgl": "16c834c9427f743254c22384e0cb5275feda1fd8bd84b6162106a568c6d70298",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P011_7.mgl": "85dc44431a783c870ebf10dcf2b290611a200406e17a1c1acc28778dc7dd3f13",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P012_2026.mgl": "b48aa708813b435cb5f69527272c6fca6e43fbce789a40059b1ee499c0d703d5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P012_7.mgl": "d35b2a5c36dc9c6f45364f2fb8545d0d0b6563891c120f135f1307c6ddb52dac",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P013_2026.mgl": "de21e7c9b54c826a981769b269326e8c88831c4c58f9f1dc130da82054185114",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P013_7.mgl": "de871a32f4f0874c5c62433fd5002268e4601acd82c7216152edec610b57ae07",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P014_2026.mgl": "41713a5f16227355e282adcdce514fb4a5b025d0ad6b43b269ecb39c3395793e",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P014_7.mgl": "7fa8f166f9aecab67e820103a938cbd8007dfc78e080fa2952443897743a6400",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P015_2026.mgl": "874420301db5e36266317dc9c0e21e13b02940c17be12470dfce5e345aba6d4b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P015_7.mgl": "5e099fc977f4e052ab75f152d692cdbdf68a8e20f99cc06b68cff114565ff138",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P016_2026.mgl": "692fe2344bec1e40df5b43724b57481bf7a00ef4bb1f3d32be65e93ff327183a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P016_7.mgl": "31a9904018efa25004325219e0f0e02526d395050d0cc829b74065957637e603",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P017_2026.mgl": "770eca3b6c4f88a42e0da89b4705b0283c04d8f281c13f6b313c15603ac9ebfa",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P017_7.mgl": "df2ea458db403340e26a914c0e5db035c3f246e8f3c20d1fddd9c844b7151acb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P018_2026.mgl": "2207c01ec08a075ef6ad3ea9cd91041213dbb58294faf4b2d2d8dd3f6633c0ca",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P018_7.mgl": "4d5b57cb767524771e4183e8f274e4ce2aa6c58c730c612f9ae13121c9baf5ef",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P019_2026.mgl": "1d54d4164c2e7c1e0edbfbf57ad601f7e55e48168a879244fc6741cecc87fb3c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P019_7.mgl": "1a1f249c952583d8b1fa3ead8b0cbb91d3f6fffee33df22a38452d572048fca2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P020_2026.mgl": "6ca935c37dcedb4b603b0115dce22a596e08f6bccab95cb1953c7dd8418c58cf",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P020_7.mgl": "30d9ebe3b73ff9b9ca268f440488ca6b132c665419551dc53264c8b51f426c55",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P021_2026.mgl": "dd3d7d5a318b7bb27889aeea302d4a8ecdb8a2d40dd9cf1a9442c4cf4aa2029c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P021_7.mgl": "4eb855e8a36f9fff6e9f48e6e57544eea938bce264385cd5a9da28f48de67abe",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P022_2026.mgl": "3223ff98268866fc36cff1308e4fbdf1e1cb7735bf6efdd45347b283180bdbc9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P022_7.mgl": "365db13f35192e5f359211f4d6cf0bdee8b79fe9f1fbc0e1752524b0695c0045",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P023_2026.mgl": "234c069f4e1cb523d6502c24142976ec44bea753e784df534d45e61de86f0640",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P023_7.mgl": "5ab06760b49dfff07f3a889abf921ec1d1480c4b3d598102fa41d2b1eaade4d3",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P024_2026.mgl": "f78cd5be47442ff316dd61ff8f6f4da563c67334b7d0a04feafd855ff38ca9f2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P024_7.mgl": "d612421f4f455ce5266b2ea230f412bf30f26e16d24d9e190fcdd7e4aa321854",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P025_2026.mgl": "1aa05f2f2e2847b4e2c2f94651dda0090e0c57d9a2a3944d2c47d74601f1fe30",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P025_7.mgl": "ab3585790ac380061da7f7a04b6d0a2854a0ccb71dc1ed7d933272d3bc7b02d6",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P026_2026.mgl": "a2540179d9d6d55409996567abc550911423ec7da8bd2905ceafbd2de05c0db8",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P027_2026.mgl": "c87ebbb9250272acdeeec088b5d196cddd8d756d1382c2e51941f733b83f41de",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P028_2026.mgl": "b21e03d2ccdca695bda05d4082d0a736163f623766198f6369251acf7af307f9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P029_2026.mgl": "dcba8596aafc0a6f542931b636b0780edeacae6c065acbcc5f94bfc1b35f42ea",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/claude-tools_P030_2026.mgl": "35202c8d8b26edbbd626f7cbb09598b17a67dc2ec451dac22cf66b0b56f270a5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-comparative-report-20261202.json": "3c33a5f32a0dd4e8c2e4d8e9c2277eb19df157c280e4a8534ea067b006a93929",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/cells.jsonl": "b16f7cc81025945394e3aa4ae8a6d044b40cf01a2eb0aeb38f369a2974c49617",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P001_7.mgl": "ce885f1993dc0714adc85165715fae6c80703cc4a3f9c23e4c34c12e888ce6d2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P001_99.mgl": "27ffe07af2fc59fd89fbe01f314d92c3e6c5bf124c5fd92e2a4a1e0faf1a64a6",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P002_2026.mgl": "fd76458e8dca4fdd4cfca51016772cfe4ed34464eea855b6f3c307597c1cb9e4",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P002_99.mgl": "e06373c539cb719a745d0f600dba4747fe331416b852317072846e81a2421fe7",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P003_7.mgl": "ce60eb45b34df6f53b0e2f41f50f8d196dd7466ed021570894e6dd3d9eb0fc5f",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P004_2026.mgl": "ae5c678626a3f22d5f3fcd6350335a153691fdab52229fd3dbd3e5d10c928dba",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P004_7.mgl": "7b307f352b0983677e04511ab878bc245bb3706a1d551067388d4947b16ec62e",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P004_99.mgl": "6979e4a4c3ca86921b8788d98b95c0c315a046ce5b24ad5105449daf91449d32",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P005_7.mgl": "ecc0dbb608db01858cd5779d042c7f9780d12b7c310e3ed0f21dce65bb948eab",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P007_2026.mgl": "5dfbe51f73d67e96f5ead6534337b4043ed3b3079844141a424e2bf2a88bf7ff",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P007_7.mgl": "f942d0a8eddecd720a74ccab19664dd558623f64b6d88e3d6e2dadf23be71ad7",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P008_2026.mgl": "dfcaaac3e79c2750f142ea20e2d8afd4bcb17aae2b0ae246f407766b2f9122cb",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P008_7.mgl": "ab6134f838367e596e83492eee2513b4daecc09edcc214a27ec36e0739a0a718",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P012_2026.mgl": "7163622cd1dd48e0c80bb2541426d912a82a960d6cec464a0551e38fe46f20db",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P012_7.mgl": "45ff43986ef836f6e2beb0a1a957a7251ab131deca4ba3da79a99511b1c90d6a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P013_7.mgl": "25b7c0a6ed1c6a06c1977ed0f99a644940574149a26526875d74f2e697f2f857",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P015_7.mgl": "76b98d37911192b8f61e1eee2a75bf6631421cdf7077a15540eff10a23949922",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P016_2026.mgl": "c50fd8b345e94a25ce688f1ccf7fa6ad79d0e0f2f0a704ec8326ccf81860ce4b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P020_2026.mgl": "d787ce6bb4e8c77f79fd6c7337515daa9edc6488fffdc73aa0d3c68ff932a5bd",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P020_7.mgl": "a58acb390559987f5b5971a2c858b54899c05a770fc0314d2041aa4122161f24",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P022_2026.mgl": "fd9765e60bfce97f27c502488438881a6d3818c12f79b53066ad4e421ae798da",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P022_7.mgl": "3fa49cfa0db301a4f0df4c4603077f05657125ac8340d2a242d44c9812d53603",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P023_2026.mgl": "5a8788fde88bf6db1acda8a2089f634d747dfc5042ad0054fed0a82272f0c559",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P025_2026.mgl": "de349bd220bbc33a43bb04d44e1305a128633ef3a8756be9ab0b4d79f54901d5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P025_7.mgl": "2fe5230e60d6ad9794821bfdd6b908ffa56c21f366928c86cf5026feffdbc545",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P027_2026.mgl": "48796d0682cf19ee7df705ce6f6261a5088505e3debe0acc2bb722f06114a2a3",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P028_2026.mgl": "21791bc2dba376e2ef0310de45e00bddec9f47261cf5dae4db3ab028429e0684",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm-tools_P030_2026.mgl": "0a00c133dd440f3ab575984854982b72c6e27987b8474ebd10ac6b189621e723",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P001_7.mgl": "b3c1bcf0237d8ffba1a72c9c0a9b51021c1d0dbdc8acc9bc6c9fbd1773272d34",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P001_99.mgl": "1a00e624785c8e6cf7231754f0134fff5654891a76446e98cd7baec391b96170",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P002_2026.mgl": "3aa12a2eed96feef5795f5c124cf76632f16b4aaf3bcdfc6daa728cb8bc8f6c2",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P002_7.mgl": "ee70ee0b9a91c5ecf8a9480c03f19815a2cbdd5100f6fcbea4726b9b349d5058",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P002_99.mgl": "309b63b18645890965b4107531da0f117cdcfcabc51a89e964d53e2253274146",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P003_2026.mgl": "825d26f47ecfde1ebfb78287348582ba3759e3713421907312de388ecd3c4374",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P003_99.mgl": "e73491c0d3d69edd5b40254e72470b46977364087e5ba474920699539c2c4958",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P004_2026.mgl": "58b2188be1448bfdbe043eb61741e0715c22a76164b5afb7742675038b9bdcd0",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P004_7.mgl": "1738d0f6f0524a6448d4ce3f001f0d1816acd850d679dfefac457c2c25fe6d0b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P004_99.mgl": "1eb0f97b081f0c3899cb219ce939c115397616a96c4858a31834571276ca2407",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P005_2026.mgl": "fe1e940c8aa731b10fa897d719b5410d6241f02648a164c9e96427ce2f9b4c71",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P005_7.mgl": "fa0ba5cd345fcc0f7c6385cf2e57f392a0751463052eba500c5c51ee4a14e877",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P006_7.mgl": "58a988397d1629ed3d8bac05fca57b35e7eefff77cd60963ec2c8188a76db02c",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P007_2026.mgl": "5b1803e8ac396f99623e37a4107767b47d7b4f93712df254143fb95f79fa4019",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P007_7.mgl": "907d551292caade723f752b2113ea31be7cd4ac4951ea3840871a1b63914083a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P009_2026.mgl": "9f28753ed110dc62a923f5486388ad9a6ccc3f387b8f084f79408e45ec195b73",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P009_7.mgl": "2c49c7f8f122cd04fa6c30e463fc49efcb949152c07cd467c54ae8c6f96f4286",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P010_2026.mgl": "d9e44f37d06fb35680b81425da8ab12733bcc1b77cf3cd60db5a6bf53b052cbd",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P010_7.mgl": "97566f39875340bc9ce418747af7d1dc2367036102549f10e66579530a0b3990",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P011_2026.mgl": "91119ab65d5c6fef0ed33fbd76ff1b4094336e8d42cafd6dd931d8dade43bff8",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P012_2026.mgl": "c9a6f9430234445027a519b4fe61e978268cef3b8d3d64b1b99a347614ae37c7",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P012_7.mgl": "de38ef9880f3d07abe386412d792a754633cec9843f0066fc51747c5a15d9f07",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P013_2026.mgl": "b017601e9f2fa470c0416eb30c5b30f724b5afa690e65dc1a31e105c919a00b1",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P013_7.mgl": "1363190dd4ca6d3916e7e5fd791dc07584bb3011136bce050aea1b8ad628af22",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P015_2026.mgl": "5cdf3cae5b992bd0d1b72109802be690bd54bfc3935ba164dc0e736f9fdec122",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P015_7.mgl": "3b6dfae611c676bad1c258adadc5c6dd09cc293127f5d959f5496d0d11d1438a",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P016_2026.mgl": "774f26a88d3bf41331a7ee583ff92f47fd00e5f7ddc318ccf35eb01e5db3b351",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P016_7.mgl": "2dc92f67ad27f492c6eb97076a934bdbbb71df9284861d0613dcc615c597eeb8",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P017_2026.mgl": "a37ddf9d209b572a4b1aa66b75add80ec6d8992b16b917ae8c0d5f1a5dda84da",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P017_7.mgl": "b59b07d08f268da3bb03ce8fe5b44408ffc66d4a86b9f8cd8921b245536b67fc",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P018_7.mgl": "8a355f1a480aca94e429991b66384fdc959a45d1a83c5403f1d4690e903f30af",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P019_2026.mgl": "b5912055e570d1fb413d9a2dceec55df86735b029e0111e51a3672a08e806c53",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P020_2026.mgl": "dfc121608969dc39c04477e323e4b0cded8d43957ccb5bfc88ee182d55e4e6ab",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P020_7.mgl": "74f247bdcb050a56b3ce0213a3c16e22ca259c38e3f8c3e2725fbb6167dd40c5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P021_2026.mgl": "a0eaaf2d54379c23ae7ce6ef1a766edbdd9ad1385b10428cdbebbe4207240283",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P021_7.mgl": "4ab90deddc22be61468450629ae930929774b5d3a309d6b67f1c60de4083c3a9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P022_2026.mgl": "5d8b3a96eb654e3fe48ca8d7ca81ec51942ee9760c5a37ea52db40939b3d1eed",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P022_7.mgl": "f272ba8911a80fe7b97000f3c8b6c9aa178c6004d72d8ad40054be68ea0771b9",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P024_2026.mgl": "6a6d54fa0d7fd91e242d0f451bd1c8ba929d812e7e5c09bfea9308224a51ef28",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P024_7.mgl": "c40dfc571fd923fe14029fd33e0779f95c9e39a85f5ae1db508ceacaecc38fe3",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P025_2026.mgl": "57b0b13fc8f8afaef60af005cafcfe0c0ceaf7cb0b443eae68a3517e02e44de1",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P025_7.mgl": "c29c6ca6190d9340fe20267c1b9f42c329886ac493700dd34943e10fd2a94b2d",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P026_2026.mgl": "e739b19100d32827b3acd00acce8257140da8fcb21989ea5f1c772c72b98037b",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P028_2026.mgl": "ff16d2f7329631f245b29d906f5725e111014ee7df57cfd2ebcdaefff8ffffa5",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P029_2026.mgl": "e92729bccbc628ba6e99617984ce6c4e4d6c7558d6178f928c87c9fab04d3467",
+   "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/local-llm_P030_2026.mgl": "db99c94f6ef83dea85cc0a7a6f7a6648b9903fec61b404d27462cacb76928ddb",
+   "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/docs/protocol/prompts/tuning.json": "9e7b95a7be40cf33b36b74996ea788038b1160575e3f84e07203b6c9c1ecbdc0"
+  },
+  "last_command_utc": "2026-12-03T23:55:14Z",
+  "nonzero_exit_commands": 0,
+  "plan_commit": "582394f21c3706941ce496ee42bb42eaf65ecad6",
+  "plan_commit_time": "2026-12-03T18:53:39-05:00",
+  "presets": 52,
+  "provider_calls": 0,
+  "provider_note": "constant: x8_run.py and x8_analyze.py contain no provider or network path",
+  "scripts": {
+   "common.py": "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
+   "stats.py": "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
+   "x8-plan.md": "f121287d88e127070b1d1a06a7320ac5d7242d245eed0a8ec8d2005eb677b87c",
+   "x8_analyze.py": "f57667c0bbc16ff629aad6e235216ce71a078a6e40f06cdd3a90950c220d3c56",
+   "x8_run.py": "d666df97e016464ae31da83a9fbba36287c23f2b78be659a22200df085122cb1"
+  },
+  "usd": 0
+ },
+ "notes": [
+  "Descriptive study on 30 tuning prompts; one recorded LLM sample per cell; plans were generated on an earlier build (MG-286, 2026-12-01/02).",
+  "Recorded A0-A3 stated-attribute adherence and A4 are not_estimable; P-text and P-hint are pinned-build parser-only proxies, not the recorded arms.",
+  "P-text receives only the prompt text (the tempo hint is not in the text); P-hint receives the tempo hint and, for 10 of 30 prompts, the genre hint as a preset; LLM arms received text and hints.",
+  "Tempo and metre of an accepted LLM plan are whatever the plan declares; the pinned compiler does not check them against the brief.",
+  "P-hint genre is satisfied by construction (the hint is passed as --preset); P-text genre is the parser's own reading.",
+  "McNemar p values are exploratory (no correction, no intervals); deterministic measures 1-4 are counts.",
+  "Claude and Qwen cells are never contrasted with each other."
+ ],
+ "schema": "midigenesis.paper.x8.v1"
+}
