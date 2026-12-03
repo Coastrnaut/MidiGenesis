@@ -42,6 +42,13 @@ The analysts, the reviewer, the critic and the coordinator propose nothing.
 Within a stage, roles run in configuration order. The default session is: harmonic_analyst, rhythmic_analyst,
 mix_texture_reviewer, music_theorist, transition_specialist, independent_critic, revision_specialist, reviewer.
 
+MG-614: the generation specialists form_specialist, melody_specialist, bass_specialist, rhythm_specialist and
+orchestrator are runnable in the proposal stage (after music_theorist, before transition_specialist) but are not in the
+default session; a session runs them when it lists them. The AI song flow lists them (`aiSongSessionRoles()`). Each
+gets one (track, section) window by track role (`assignSpecialists`), the guard facts of that track (guards, not
+quality judgements) in its provider request and the run log, and stages its native candidate for the window as a
+proposal. `stagedByRole()` and the report's `staged_by_role` give the staged count per role.
+
 With a brief, `lead_composer` comes first. `run()` stages only the lead plan and returns `awaiting_approval`. The
 user approves or rejects it in the state, and the next `run()` continues on the then-current score.
 

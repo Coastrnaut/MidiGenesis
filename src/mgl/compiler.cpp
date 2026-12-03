@@ -8,6 +8,7 @@
 #include <cmath>
 #include <tuple>
 #include <map>
+#include <optional>
 #include <set>
 
 #include "midigenesis/core/project.h"
@@ -127,6 +128,38 @@ struct Cell {
     SourceLocation loc;
     std::vector<Note> notes;
 };
+
+// MG-615: diatonic degree of a pitch in the key (octave-aware; a chromatic pitch takes the scale degree below it).
+int absoluteDegree(int pitch, int tonic, const theory::Scale& s) {
+    const int n = static_cast<int>(s.intervals.size());
+    const int rel = pitch - tonic;
+    const int oct = rel >= 0 ? rel / 12 : -((-rel + 11) / 12);
+    const int r = rel - oct * 12;
+    int idx = 0;
+    for (int i = 0; i < n; ++i)
+        if (s.intervals[static_cast<std::size_t>(i)] <= r) idx = i;
+    return oct * n + idx;
+}
+
+// MG-615: a played theme or phrase as a project motif: pitched notes only, degree offsets from the first pitched note in
+// the start key (semitone offsets if the key's scale is unknown), tick lengths, provenance with the content identity.
+MotifDef themeMotif(const std::string& name, const char* kind, const std::string& identity, const std::vector<MotifNote>& notes,
+                    const KeySignature& key, int ppq) {
+    MotifDef m;
+    m.id = name;
+    m.provenance = std::string("mgl ") + kind + " " + name + " " + identity;
+    const auto scale = theory::findScale(key.scale);
+    std::optional<int> first;
+    for (const auto& mn : notes) {
+        if (!mn.pitch) continue;
+        const int deg = scale.ok() && !scale.value().intervals.empty() ? absoluteDegree(*mn.pitch, key.tonic, scale.value()) : *mn.pitch;
+        if (!first) first = deg;
+        m.degrees.push_back(deg - *first);
+        const Rational ticks = mn.length * Rational(4LL * ppq, 1);
+        m.durations.push_back(ticks.den == 1 ? static_cast<Tick>(ticks.num) : 0);
+    }
+    return m;
+}
 
 }  // namespace
 
@@ -283,11 +316,16 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         } else if (ts.theme) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way.
             const std::vector<MotifNote>* material = nullptr;
+            const char* kind = "theme";
+            const std::string* identity = nullptr;
             if (auto m = motifs.motifs.find(*ts.theme); m != motifs.motifs.end()) {
                 material = &m->second.notes;
+                identity = &m->second.identity;
                 out1.origin = "theme:" + *ts.theme;
             } else if (auto ph = motifs.phrases.find(*ts.theme); ph != motifs.phrases.end()) {
                 material = &ph->second.notes;
+                identity = &ph->second.identity;
+                kind = "phrase";
                 out1.origin = "phrase:" + *ts.theme;
             }
             if (!material) continue;  // unresolvable themes and phrases are reported by resolveMotifs
@@ -304,6 +342,9 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 cycle += ticks.num;
             }
             if (cycle <= 0) continue;
+            // MG-615: the played theme or phrase is a project motif (once, first use) and its tiled notes carry its id.
+            if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == *ts.theme; }))
+                c.motifs.push_back(themeMotif(*ts.theme, kind, *identity, *material, c.key, tl.ppq()));
             for (Tick pos = s0; pos < s1;) {
                 for (const auto& [pitch, len] : items) {
                     if (pos >= s1) break;
@@ -313,6 +354,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         n.duration = std::min(len, s1 - pos);
                         n.pitch = *pitch;
                         n.velocity = 90;
+                        n.motifId = *ts.theme;
                         out1.notes.push_back(n);
                         if (total + out1.notes.size() > options.limits.maxNotes) break;
                     }

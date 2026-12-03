@@ -21,6 +21,8 @@ MG-610, when the ledger declares Round 4, docs/round4/handoff.md is checked the 
   H11 "## Owner actions" names every pending or blocked Round 4 real-validation sub-gate and every owner check key of
       final_reconcile.ROUND4_OWNER_CHECKS in a table row
   H12 the Round 3 handoff links the Round 4 handoff, and a checkpoint links it with the first resume command
+MG-612: once the ledger declares Round 5, the Round 4 handoff covers MG-582..MG-<round5.baseline_count> (MG-611); later
+records are information lines, never Round 4 open work.
 IDs listed as open that have passed since are reported as 'info' lines, never as errors (the lead keeps recording).
 Exit 0 OK, 1 violations ('ERROR H<n> ...' lines), 2 missing input. Never touches the network; never edits the ledger.
 """
@@ -207,8 +209,16 @@ def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: lis
         return
     r4 = data["round4"]
     first = (r4.get("baseline_count") or 581) + 1
+    r5 = data.get("round5") if isinstance(data.get("round5"), dict) else {}
+    last = r5.get("baseline_count") if isinstance(r5.get("baseline_count"), int) else None
     feats = [f for f in data["features"] if re.fullmatch(r"MG-\d{3,}", str(f.get("id")))
              and int(str(f["id"])[3:]) >= first]
+    if last is not None:
+        later = [f for f in feats if int(str(f["id"])[3:]) > last]
+        feats = [f for f in feats if int(str(f["id"])[3:]) <= last]
+        if later:
+            info.append(f"info: later-round records {later[0]['id']}..{later[-1]['id']} ({len(later)}) are outside the "
+                        f"Round 4 handoff (MG-{first:03d}..MG-{last:03d}); their plan is autocreator.md")
     text = rp.read_text(encoding="utf-8")
     secs = {h: section(text, h) for h in SECTIONS + SECTIONS4}
     for h, body in secs.items():
