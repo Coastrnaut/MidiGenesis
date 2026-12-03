@@ -1,0 +1,43 @@
+# Tasks: Evidence C16-R3 (RP-100)
+
+**Input**: specs/rp-100-c16-r3-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C16.json).
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+Every shell command sets `SPECIFY_FEATURE_DIRECTORY=specs/rp-100-c16-r3-evidence SPECIFY_FEATURE_NO_PERSIST=1`.
+
+## Phase 1: Setup
+- [ ] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c16/ (create if missing)
+
+## Phase 2: Foundational
+- [ ] T002 Re-read lit/C16.json after "proceed" and save C16-R3's links (3 counted, 2 direct), contrary keys and argument_note as the pre-merge snapshot in the scratch dir
+
+## Phase 3: User Story 1 - Scout candidates verified and merged or dropped (P1)
+Goal: Nelias (link), Datseris and Senn (contrary) verified and merged once each, or dropped with logged reasons.
+Independent test: quickstart.md steps 1-3.
+- [ ] T003 [US1] Resolve identity via Crossref (plain User-Agent) for doi:10.1038/s42005-022-00995-z, doi:10.1038/s41598-019-55981-3 and doi:10.3389/fpsyg.2016.01487 (OpenAlex where available, bearer header never printed); compare with lit/candidates/scout-theory/C16-R3.json and lit/candidates/scout-contra/C16.json; log each call to lit/search-log-C16.jsonl with notes starting "RP-100"
+- [ ] T004 [P] [US1] Recompute sha256: docs/pdf/nelias2022-commphys-swing.pdf vs `248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113`; docs/pdf/datseris2019-scirep-swing.pdf vs `21648f17718d49d255e2ebffd364a7f742d229c3e415fa757a75ab39d7298142`; docs/pdf/senn2016-fpsyg-microtiming.pdf and docs/pdf/fpsyg-2016.01487.pdf vs `905733c1cb5a9683711943cbf2b3aa311d47d13061b9b1b9f0f21345327760a4` ; on mismatch re-fetch from the candidate's recorded open-access source_url (>= 3 s between fetches, 60 s on HTTP 429), re-hash and log both hashes, else drop (spec Edge Cases)
+- [ ] T005 [P] [US1] Extract text of the three PDFs to the scratch dir; read Nelias Abstract and Results pp. 1-4 (456 solos, listening experiment), Datseris Abstract and Results pp. 4-5 (160 listeners; natural/quantized/expanded/inverted), Senn Abstract, Sec 3 and Fig. 3 (79 expert, 81 non-expert); correct findings if needed; decide Nelias directness per research.md R3 (direct if the delay measurements are on symbolic transcriptions)
+- [ ] T006 [US1] Duplicate check of the three works against C16-R3 links and contrary in lit/C16.json
+- [ ] T007 [US1] If checks pass, append Nelias to C16-R3.links (all fields, "revision": 3, "merged_from": "scout-theory", "music_domain": true, "verified" {...}; scout label in a note if directness changes)
+- [ ] T008 [US1] If checks pass, append Datseris to C16-R3.contrary ("merged_from": "scout-theory") and Senn once ("merged_from": "scout-contra", note naming scout-theory and both cache files); "revision": 3, "music_domain": true, "verified" {...}; fill empty entailment/bearing/limitations from the text read
+- [ ] T009 [US1] For any failure, do not merge; record the reason (T011 row decision=exclude); fill the audit trace rows in specs/rp-100-c16-r3-evidence/research.md
+
+## Phase 4: User Story 2 - Argument note follows from counted or merged items (P1)
+Goal: C16-R3.argument_note, at most 4 sentences.
+Independent test: quickstart.md step 4.
+- [ ] T010 [US2] Update C16-R3.argument_note in lit/C16.json per research.md R6: GrooVAE, Cancino-Chacón and Oore (counted) show velocity/timing encode and evaluate performance variation; Nelias pending re-review (systematic delays relate to a perceived property); concede Senn/Datseris (quantized rated as well or better) and small-dataset transfer limits: the reason supports control and measurement, not quality gains
+
+## Phase 5: User Story 3 - Verification queries and decisions logged (P2)
+Independent test: quickstart.md step 5.
+- [ ] T011 [US3] Append one screening row per work (3 rows) to lit/screening-C16.csv (stage=full_text, decision include|exclude, reason, claim_reason=C16-R3)
+- [ ] T012 [US3] Confirm every T003 registry call has an RP-100 line in lit/search-log-C16.jsonl
+
+## Phase 6: Polish
+- [ ] T013 Run quickstart.md steps 1-7 and fix any failure in the three lit files only
+- [ ] T014 Validate lit/C16.json parses and C16-R3 still has 3 counted links (2 direct); report "counted 3 + merged pending M", status "implemented, awaiting re-review"
+
+## Dependencies
+T001 → T002 → T003..T006 (T004, T005 parallel with T003) → T007/T008/T009 → T010 → T011 → T012 → T013 → T014.
+RP-101 also merges Nelias (different finding) under C16-R4; run RP-100 and RP-101 writes sequentially on lit/C16.json.
+MVP: US1.
