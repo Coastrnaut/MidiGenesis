@@ -12,6 +12,6 @@ Host: shared build PC with other slots building; timings are indicative only.
 - core-release-targeted.txt: windows-msvc-core-release, 56/56 (song|metric|oracle|mcp|analysis|calibration).
 - release-full.txt: windows-msvc-release full suite minus benchmarks, 1040/1042; the two failures (ux.capability_map,
   ux.capability_map_negative) are pre-existing orphans from MG-624's refused-plan dialog controls (src/gui), outside
-  this feature; they fail identically without MG-623 changes (no GUI file touched here).
+  this feature (the orphaned controls are in src/gui files this branch does not touch; not re-run on a pre-feature tree).
 - fixture-hashes.txt: changed generated docs and MCP interop expected files with old/new SHA-256.
 - Not done: no listening, no provider calls, no calibration; values are descriptors and guards, not quality.
