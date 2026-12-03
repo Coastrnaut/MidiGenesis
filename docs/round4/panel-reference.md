@@ -221,12 +221,12 @@ Every panel has one anchor group in the Panels tab.
 ### Composer session
 
 - **Id:** `tab:dockComposer/session` (panel (tab inside a dock))
-- **What it does:** In-memory role session from a brief with staged changes to approve (older composer surface).
+- **What it does:** In-memory role session from a brief with staged changes to approve (older composer surface); the musical tools switch lets roles use tools (MG-611).
 - **When you need it:** Sometimes; task: create; for composer, reviewer
 - **On the Studio tab:** The Create page (Ctrl+1); region: session
 - **In the Panels tab:** Group Create and AI composer
 - **Keys:** Ctrl+1, then Session
-- **Help line:** Run the AI roles on a brief without a song workspace. Staged changes apply only when you approve them.
+- **Help line:** Run the AI roles on a brief without a song workspace. With tools on, roles may use musical tools (about 2x the cost). Changes apply only when you approve them.
 - **Today:** AI composer > Session (classic: dock)
 - **Moved by:** MG-592
 
@@ -1728,12 +1728,12 @@ Every panel has one anchor group in the Panels tab.
 ### Role settings
 
 - **Id:** `tab:dockRoles/settings` (panel (tab inside a dock))
-- **What it does:** Provider and settings per role.
+- **What it does:** Provider, budgets and the musical tools switch per role (MG-611).
 - **When you need it:** Sometimes; task: create; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: the Settings window, section AI
 - **In the Panels tab:** Group AI roles
 - **Keys:** Ctrl+Tab, then AI roles
-- **Help line:** Choose which provider each role uses. A cloud provider needs your consent first.
+- **Help line:** Choose which provider each role uses and whether it may use musical tools (about 2x the cost). A cloud provider needs your consent first.
 - **Today:** Roles > Role settings
 - **Moved by:** MG-601
 

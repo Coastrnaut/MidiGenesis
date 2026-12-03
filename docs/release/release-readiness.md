@@ -19,7 +19,7 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | Area | Status | Passed | Pending | Failed | Holds | Owner-pending |
 |---|---|---:|---|---|---|---:|
 | Workspace and durability (MG-317..MG-356) | go | 40/40 | - | - | - | 1 |
-| Provider safety and privacy (MG-357..MG-376, MG-566, MG-576) | go | 22/22 | - | - | - | 2 |
+| Provider safety and privacy (MG-357..MG-376, MG-566, MG-576) | go | 22/22 | - | - | - | 0 |
 | Performance (MG-542..MG-551) | no-go | 10/10 | - | - | - | 1 |
 | Accessibility (MG-537..MG-541, MG-568) | go | 6/6 | - | - | - | 2 |
 | Fault suites (MG-558..MG-567) | go | 10/10 | - | - | - | 1 |
@@ -27,6 +27,7 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | Documentation (MG-572..MG-578) | go | 7/7 | - | - | - | 0 |
 | Continuous integration (MG-570) | no-go | 1/1 | - | - | - | 0 |
 | Licensing and distribution (MG-123, MG-133, MG-135, MG-299) | hold | 3/4 | - | - | MG-135 | 4 |
+| Round 4 AI-first studio (MG-582..MG-611) | pending | 27/30 | MG-607, MG-609, MG-610 | - | - | 3 |
 
 ## Findings and context
 
@@ -42,7 +43,6 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 - ci (blocking): newest CI verdict refused: ci: run 46697726807 conclusion failure; ci: job build-test failure (steps: Test Release (headless)); ci: step 'Test Release (headless)' failure; ci test log: summary 99% passed, 3 failed; ci test log: not passed: test_accessibility_review, test_accessible_alerts, test_layered_roll_accessibility
 - ci (context): newest gate evidence report: .autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json (MG-461, run 20261201T165902Z, verdict refused, hosted CI failure)
 - ci (context): hosted CI workflow installs Qt 6.8.3
-- licensing (not blocking): OD-3 open: Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page) covers the deployed modules and plugins of the final release...
 
 ## Owner-pending real validation (never counted as passed)
 
@@ -54,13 +54,11 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | MG-127 | human listening review | pending | Human listening review not performed. |
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | - |
-| MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-299 | clean Windows VM | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 | MG-302 | native actual GUI screenshot inventory | pending | - |
 | MG-314 | native measured task baseline | pending | - |
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run |
-| MG-375 | approved real Claude/Qwen full-song run | pending | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-r... |
 | MG-429 | native GPU and remote desktop evidence | pending | RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-521 | actual MIDI input device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
@@ -72,13 +70,17 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | MG-569 | owner feedback/listening, optional | pending | - |
 | MG-571 | owner release approvals and real validation | pending | - |
 | MG-579 | clean Windows VM and distribution rights | pending | - |
+| MG-607 | approved real Claude and local Qwen connect run within the owner spend cap | pending | - |
+| MG-608 | owner Narrator checks | pending | - |
+| MG-609 | owner visual review of native screenshots | pending | - |
 
 ## Owner decisions (packaging review)
 
-- Open: OD-3 - Qt third-party attribution completeness (claim DC-15): confirm that `Qt-third-party-attributions.html` (Qt's "licenses used in Qt" page) covers the deployed modules and plugins of the final release...
+- Open: none
 - Decided: OD-1 - LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in the notices and checked element by element. Counsel review is still advised before public re...
 - Decided: OD-2 - Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official Visual Studio 2026 distributable-code list (S200) and the byte-identical provenance of the 8 CR...
 - Decided: OD-4 - Publication of a binary package and the `v0.1.0` tag (claim DC-18, MG-135): **hold for now**; no tag, no release, no publication. Revisit after MG-301, the clean Windows Sandbox install test (DC-17...
+- Decided: OD-3 - Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **"Generate full page"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as th...
 - Decided: OD-5 - Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link.
 
 ## Integrity errors

@@ -1,7 +1,8 @@
 // real_validation: owner-approved real-provider validation runs (owner, 2026-12-01: "Qwen + capped Claude", hard total
 // Claude spend cap of 10 USD across every run; raised the same day to a hard total of 30 USD including the earlier spend:
 // MG-375 "Qwen + raise cap", MG-286 "Build + Qwen + Claude"; raised again on 2026-12-02 by another 50 USD for the MG-375
-// effort-medium tool-use run, a hard total of 79.231769 USD). Developer tool, never run by CTest: it contacts LM Studio on loopback
+// effort-medium tool-use run, a hard total of 79.231769 USD; set on 2026-12-02 for MG-607 to a hard total of 71.711733 USD =
+// 61.711733 spent + the owner's 10 USD for the real provider connect check). Developer tool, never run by CTest: it contacts LM Studio on loopback
 // (qwen/qwen3.8-27b) and, when asked, the Claude API (first key-file account only). Every chain comes from the shared
 // MG-482 provider factory; directly around the adapter sits a wire guard that
 //   - computes each Claude request's worst case before sending (pessimistic input estimate plus 400 tokens, priced at
@@ -16,6 +17,11 @@
 //   resolve  MG-494: the person's decision on an unknown turn (retry with the duplicate-charge acknowledgement, or abandon).
 //   fullsong MG-375: one full-song workflow variant against a real provider.
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
+//   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
+//            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
+//   aisong   MG-607: one AI song end to end (brief, MG-593 plan, approval, MG-218 coordinator with the MG-611 role tool
+//            loop, approval of every staged proposal, final song) against one real provider.
+// --mock yes (tests only): scripted adapter / model list; the result is labelled mock and is never real evidence.
 // Checkpoint (--checkpoint FILE): every answer is saved before the run proceeds; a restarted run replays saved answers
 // instead of sending again, and a request that was dispatched without a saved answer (outcome unknown) is never resent
 // (that request fails and its window or cell is recorded as failed with real.uncertain; the rest of the run continues).
@@ -29,6 +35,7 @@
 #include <QFileInfo>
 #include <QStringList>
 #include <QTemporaryDir>
+#include <QUrl>
 
 #include <windows.h>
 
@@ -38,6 +45,7 @@
 #include <set>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -48,6 +56,22 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/model_parameters.h"
+#include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/role_tool_session.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/song_tools.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/qt/local_detect.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/ai/privacy.h"
@@ -73,6 +97,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "provider_smoke_lib.h"
+#include "real_validation.h"
 
 using namespace mg;
 
@@ -85,8 +110,9 @@ constexpr const char* kApproval =
     "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD), raised the same day: MG-375 \"Qwen + raise cap\", "
     "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
     "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
-    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50)";
-constexpr double kHardCapUsd = 79.231769;
+    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50); 2026-12-02 MG-607: spend cap \"$10\" for the real "
+    "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10)";
+constexpr double kHardCapUsd = 71.711733;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
@@ -595,6 +621,7 @@ struct ChainBuilder {
     int maxTokens = 2048;
     QString effort;
     int timeoutSeconds = 600;
+    QString localEndpoint = kLocalEndpoint;  // MG-607: --local-url (loopback)
     std::shared_ptr<WireState> wire;
     qt::ProviderFactory factory;
     // Claude
@@ -612,7 +639,7 @@ struct ChainBuilder {
             qt::ProviderSettings ps;
             ps.provider = qt::ProviderChoice::LocalCompatible;
             ps.localModel = QString::fromStdString(model);
-            ps.localEndpoint = kLocalEndpoint;
+            ps.localEndpoint = localEndpoint;
             ps.limits.maxOutputTokens = maxTokens;
             ps.limits.timeoutSeconds = std::min(timeoutSeconds, 600);
             ps.local.timeoutSeconds = std::min(timeoutSeconds, qt::kMaxLocalTimeoutSeconds);
@@ -1639,13 +1666,669 @@ int cmdBench(const Args& a) {
     return stopReason.empty() ? 0 : 3;
 }
 
+// ---------------- MG-607 real provider connect check ----------------
+// Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
+struct MockAdapterState {
+    std::string script = "ok";  // ok | plan_fail
+    std::atomic<int> calls{0};
+    std::mutex m;
+    bool planSent = false;
+};
+
+std::string mockPlanMgl() {
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") return e.text;
+    return {};
+}
+
+// Scripted tool-capable adapter: the first request without tools gets the MGL plan (plan_fail: every request without
+// tools gets text without a plan); a request offering song_summary gets one song_summary call, the follow-up with the
+// tool result an end turn.
+class MockAdapter : public ai::ModelProvider {
+public:
+    MockAdapter(ai::ProviderKind kind, std::shared_ptr<MockAdapterState> s) : kind_(kind), s_(std::move(s)) {}
+    std::string name() const override { return kind_ == ai::ProviderKind::Claude ? "scripted-claude-mock" : "scripted-local-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = kind_ == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
+        c.toolUse = true;
+        return c;
+    }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++s_->calls;
+        std::lock_guard<std::mutex> lk(s_->m);
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = kind_;
+        out.isMock = true;
+        out.model = r.model;
+        out.ok = true;
+        out.requestId = "mock-" + std::to_string(s_->calls.load());
+        out.usage.inputTokens = 100;
+        out.usage.outputTokens = 20;
+        out.usage.reported = true;
+        out.stopReason = ai::StopReason::EndTurn;
+        out.stopReasonRaw = "end_turn";
+        const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
+        bool offersSummary = false;
+        for (const auto& t : r.tools) offersSummary = offersSummary || t.name == "song_summary";
+        if (r.tools.empty() && s_->script == "plan_fail") {
+            out.text = "No plan from this scripted mock.";
+        } else if (r.tools.empty() && !s_->planSent) {
+            s_->planSent = true;
+            out.text = mockPlanMgl();
+        } else if (offersSummary && !followUp) {
+            out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "song_summary", Json::object()}};
+            out.stopReason = ai::StopReason::ToolUse;
+            out.stopReasonRaw = "tool_use";
+        } else {
+            out.text = R"({"commentary":"Checked the song with the studio tools (scripted mock)."})";
+        }
+        return out;
+    }
+
+private:
+    ai::ProviderKind kind_;
+    std::shared_ptr<MockAdapterState> s_;
+};
+
+// Scripted model list (mock connect): a newer Sonnet first, then two Opus entries; the newest Opus is mock-8.
+qt::GuardedHttpResult mockModelsReply(const qt::GuardedHttpRequest&, const std::atomic<bool>&) {
+    auto entry = [](const char* id, const char* name, const char* created, const char* line) {
+        return std::string("{\"id\":\"") + id + "\",\"display_name\":\"" + name + "\",\"created_at\":\"" + created + "\",\"line\":\"" + line +
+               "\",\"lifecycle\":\"active\",\"max_input_tokens\":200000,\"max_tokens\":64000,\"type\":\"model\"}";
+    };
+    qt::GuardedHttpResult r;
+    r.decision.allowed = true;
+    r.decision.code = "net.ok_allowlisted";
+    r.status = 200;
+    r.body = QByteArray::fromStdString("{\"data\":[" + entry("claude-sonnet-mock-9", "Claude Sonnet Mock 9", "2026-11-25T00:00:00Z", "sonnet") + "," +
+                                       entry("claude-opus-mock-8", "Claude Opus Mock 8", "2026-11-20T00:00:00Z", "opus") + "," +
+                                       entry("claude-opus-mock-7", "Claude Opus Mock 7", "2026-06-01T00:00:00Z", "opus") +
+                                       "],\"has_more\":false,\"first_id\":\"claude-sonnet-mock-9\",\"last_id\":\"claude-opus-mock-7\"}");
+    return r;
+}
+
+const char* kMockNote = "mock run (scripted adapter / model list / loopback mock server): not a real model result, never real evidence";
+const char* kRealNote = "real providers (owner-approved run)";
+
+Json listedModelJson(const ai::ListedClaudeModel& m) {
+    Json j = Json::object();
+    j["id"] = m.id;
+    j["display_name"] = m.displayName;
+    j["line"] = m.line;
+    j["created_at"] = m.createdAt;
+    j["lifecycle"] = m.lifecycle;
+    j["max_input_tokens"] = m.maxInputTokens;
+    j["max_tokens"] = m.maxTokens;
+    return j;
+}
+
+// The port of a loopback URL such as http://127.0.0.1:1234 (default 1234).
+int localPortOf(const QString& url) {
+    const QUrl u(url);
+    return u.port(qt::kLmStudioDefaultPort);
+}
+
+int cmdConnect(const Args& a) {
+    const QString outDir = a.get("out");
+    if (outDir.isEmpty()) return 2;
+    QDir().mkpath(outDir);
+    const bool mock = a.get("mock") == "yes";
+    const bool doClaude = a.get("claude", "yes") != "no";
+    const bool doLocal = a.get("local", "yes") != "no";
+    const auto before = qt::transportCounters();
+    Json out = Json::object();
+    out["command"] = "connect";
+    out["approval"] = kApproval;
+    out["mock"] = mock;
+    out["note"] = mock ? kMockNote : kRealNote;
+    bool failed = false;
+
+    if (doClaude) {
+        Json c = Json::object();
+        c["requests"] = 0;
+        std::string key;
+        auto kf = qt::loadKeyFile(a.get("key-file"));
+        if (!kf || kf.value().accounts.empty()) {
+            c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
+            failed = true;
+        } else {
+            const auto& acct = kf.value().accounts.front();  // the first account only
+            ai::registerSessionSecret(acct.key);
+            ai::registerSessionSecret(acct.email);
+            key = acct.key;
+            Json k = Json::object();
+            k["masked"] = acct.masked();
+            k["length"] = static_cast<std::int64_t>(acct.key.size());
+            k["source"] = "first account of --key-file";
+            out["key"] = k;
+        }
+        if (!key.empty()) {
+            QTemporaryDir tmp;
+            const QString target = QStringLiteral("MidiGenesis/test/mg-607-connect-%1-%2")
+                                       .arg(QCoreApplication::applicationPid())
+                                       .arg(QDateTime::currentMSecsSinceEpoch());
+            auto store = std::make_shared<qt::WindowsCredentialStore>();
+            auto consent = std::make_shared<qt::ConsentStore>(tmp.filePath("consent.ini"));  // never the studio's
+            qt::StudioConnectCommitPort commit(store, consent, tmp.filePath("settings.ini"), target);
+            qt::ClaudeModelsHttpConfig mc;
+            if (mock) {
+                mc.transport = mockModelsReply;
+                mc.transportIsMock = true;
+            }
+            qt::HttpClaudeModelsPort models(mc);
+            ai::ClaudeConnector connector(models, commit);
+            std::atomic<bool> cancel{false};
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto v = connector.validate(key, true, cancel);
+            ai::ConnectResult res;
+            if (v.ok) res = connector.commit(key, v);
+            c["wall_ms"] = static_cast<std::int64_t>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+            c["requests"] = v.requests;
+            c["pages"] = v.pages;
+            c["models_listed"] = static_cast<std::int64_t>(v.models.size());
+            c["mock_transport"] = v.mockTransport;
+            c["connected"] = res.connected;
+            if (!v.ok) {
+                c["error_code"] = v.error.code;
+                c["error_kind"] = ai::connectErrorName(v.error.kind);
+                c["error_message"] = ai::redactKey(v.error.message, key);
+                c["http_status"] = v.error.httpStatus;
+            } else if (!res.connected) {
+                c["error_code"] = res.error.code;
+                c["error_kind"] = ai::connectErrorName(res.error.kind);
+                c["error_message"] = ai::redactKey(res.error.message, key);
+            }
+            if (v.selection.found) {
+                Json s = listedModelJson(v.selection.model);
+                s["is_opus"] = v.selection.isOpus;
+                s["reason"] = v.selection.reason;
+                c["selected"] = s;
+                auto d = ai::deriveParameters(ai::metadataFromListedModel(v.selection.model));
+                if (d.ok()) c["derived"] = ai::derivedToJson(d.value());
+                else c["derived_error"] = d.error().code;
+                c["price_confirmed"] = claudePrice(v.selection.model.id).has_value();
+            }
+            Json notes = Json::array();
+            for (const auto& n : res.notices) notes.push(Json(n));
+            c["notices"] = notes;
+            c["status_text"] = ai::redactKey(res.statusText, key);
+            c["consent_recorded"] = res.connected;  // recordConsent is the commit's second step (temporary consent store)
+            // Credential: the commit stored the key under the test-scoped target; remove it and verify with a fresh read.
+            Json cr = Json::object();
+            cr["target_scope"] = "test";
+            cr["target"] = target.toStdString();
+            const bool stored = store->read(target).has_value();
+            cr["stored"] = stored;
+            auto removed = store->remove(target);
+            cr["deleted"] = removed.ok() && (removed.value() || !stored);
+            const bool absent = !qt::WindowsCredentialStore().read(target).has_value();
+            cr["verified_absent"] = absent;
+            c["credential"] = cr;
+            if (!res.connected || !absent) failed = true;
+        }
+        out["claude"] = c;
+    }
+
+    if (doLocal) {
+        Json l = Json::object();
+        const QString url = a.get("local-url", "http://127.0.0.1:1234");
+        const int port = localPortOf(url);
+        l["url"] = QStringLiteral("http://127.0.0.1:%1").arg(port).toStdString();
+        qt::LocalDetectOptions o;
+        o.trigger = qt::ProbeTrigger::AiSettingsOpened;  // the person opened the AI settings (no start-screen gate)
+        o.ports = {port};                                // only this loopback port (never another host or port)
+        o.configuredEndpoint = qt::detectBaseUrl(port);
+        std::atomic<bool> cancel{false};
+        const auto r = qt::detectLocalModels(o, cancel);
+        l["state"] = qt::detectStateName(r.state).toStdString();
+        l["state_text"] = qt::detectStateText(r.state).toStdString();
+        l["requests"] = r.requests;
+        l["elapsed_ms"] = static_cast<std::int64_t>(r.elapsedMs);
+        Json probed = Json::array();
+        for (const auto& p : r.probed) probed.push(Json(p.toStdString()));
+        l["probed"] = probed;
+        Json notOffered = Json::array();
+        for (const auto& m : r.models) {
+            if (r.offer && m.id == r.offer->model.id) continue;
+            Json x = Json::object();
+            x["id"] = m.id.toStdString();
+            x["type"] = m.type.toStdString();
+            x["chat"] = m.chat;
+            x["note"] = m.note.toStdString();
+            notOffered.push(x);
+        }
+        l["not_offered"] = notOffered;
+        if (r.offer) {
+            const auto& m = r.offer->model;
+            Json x = Json::object();
+            x["id"] = m.id.toStdString();
+            x["display_name"] = m.displayName.toStdString();
+            x["type"] = m.type.toStdString();
+            x["loaded_context"] = m.loadedContextTokens;
+            x["max_context"] = m.maxContextTokens;
+            if (m.toolUse) x["tool_use"] = *m.toolUse;
+            if (m.reasoning) x["reasoning"] = *m.reasoning;
+            x["source"] = qt::listSourceName(m.source).toStdString();
+            x["label"] = r.offer->label.toStdString();
+            l["offer"] = x;
+            const auto& p = r.offer->params;
+            Json d = Json::object();
+            d["context"] = p.contextTokens;
+            d["max_output"] = p.maxOutputTokens;
+            d["timeout"] = p.timeoutSeconds;
+            d["tools"] = p.supportsTools;
+            d["structured_output"] = p.supportsStructuredOutput;
+            d["origin"] = p.origin.toStdString();
+            l["derived_local"] = d;
+            auto dp = ai::deriveParameters(ai::metadataFromLocalModel(m.id.toStdString(), m.loadedContextTokens, m.toolUse, std::nullopt, m.reasoning));
+            if (dp.ok()) l["derived"] = ai::derivedToJson(dp.value());
+        } else {
+            failed = true;
+        }
+        if (!r.detail.isEmpty()) l["detail"] = r.detail.toStdString();
+        out["local"] = l;
+    }
+    const auto after = qt::transportCounters();
+    out["transport_attempts_delta"] = static_cast<std::int64_t>(after.attempts - before.attempts);
+    out["utc"] = nowUtc();
+    const std::string text = out.dump();
+    writeFile(QDir(outDir).filePath("result.json"), text);
+    std::printf("%s\n", text.c_str());
+    return failed ? 3 : 0;
+}
+
+// The checkpoint key of an aisong request: "single" (plan and single role requests) or "tools" (tool loop turns); the
+// n-th request of a kind is keyed n (the run is deterministic for the same answers).
+std::string aisongKeyOf(const ai::StructuredRequest& req) { return req.tools.empty() ? "single" : "tools"; }
+
+Json compositionCounts(const Composition& c) {
+    Json j = Json::object();
+    j["bars"] = c.totalBars();
+    j["tracks"] = static_cast<std::int64_t>(c.tracks.size());
+    std::int64_t notes = 0;
+    for (const auto& t : c.tracks) notes += static_cast<std::int64_t>(t.notes.size());
+    j["notes"] = notes;
+    j["sections"] = static_cast<std::int64_t>(c.sections.size());
+    j["chords"] = static_cast<std::int64_t>(c.chords.size());
+    return j;
+}
+
+Json metricsSummary(const Composition& c) {
+    std::int64_t known = 0, unknown = 0;
+    std::map<std::string, std::int64_t> families;
+    Json values = Json::object();
+    for (const auto& v : analysis::computeSymbolicMetrics(c)) {
+        if (v.unknown || !std::isfinite(v.value)) {
+            ++unknown;
+            continue;
+        }
+        ++known;
+        if (const auto* s = analysis::findMetricSpec(v.id)) ++families[s->family];
+        values[v.id] = v.value;
+    }
+    Json j = Json::object();
+    j["known"] = known;
+    j["unknown"] = unknown;
+    Json f = Json::object();
+    for (const auto& [k, n] : families) f[k] = n;
+    j["families"] = f;
+    j["values"] = values;
+    j["aesthetic_judgement"] = false;
+    return j;
+}
+
+int cmdAiSong(const Args& a) {
+    const QString outDir = a.get("out"), workDir = a.get("work");
+    const std::string provider = a.get("provider", "local").toStdString();
+    if (outDir.isEmpty() || workDir.isEmpty() || (provider != "claude" && provider != "local")) return 2;
+    const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    const bool mock = a.get("mock") == "yes";
+    QDir().mkpath(outDir);
+    QDir().mkpath(workDir);
+    // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it).
+    const QString dbPath = QDir(workDir).filePath("aisong.sqlite");
+    for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
+        if (QFileInfo::exists(f)) QFile::remove(f);
+    auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
+    if (!opened.ok()) return 4;
+    auto store = std::move(opened).take();
+    ws::IdGenerator ids;
+    auto songR = ws::WorkspaceService::create(*store, "MG-607 AI song", ids);
+    if (!songR.ok()) return 4;
+    ws::WorkspaceService song = std::move(songR).take();
+
+    Args wa = a;
+    if (wa.get("target").isEmpty()) wa.v["target"] = QString::fromStdString("MG-607/aisong/" + provider + (mock ? "/mock" : ""));
+    ChainBuilder cb;
+    cb.provider = provider;
+    cb.model = model;
+    cb.maxTokens = a.num("max-tokens", 8192);
+    cb.effort = a.get("effort", provider == "claude" ? "medium" : "");
+    cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
+    cb.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
+    cb.wire = makeWire(wa, provider, model, outDir);
+    auto mockState = std::make_shared<MockAdapterState>();
+    mockState->script = a.get("mock-script", "ok").toStdString();
+    if (mock)
+        cb.factory.setAdapterBuilder([mockState](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
+            return std::make_unique<MockAdapter>(s.kind, mockState);
+        });
+    Json out = Json::object();
+    out["command"] = "aisong";
+    out["approval"] = kApproval;
+    out["mock"] = mock;
+    out["note"] = mock ? kMockNote : kRealNote;
+    out["provider"] = provider;
+    out["model"] = model;
+    out["max_tokens"] = cb.maxTokens;
+    out["effort"] = cb.effort.toStdString();
+    out["cap_usd"] = cb.wire->cap;
+    out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
+    auto finish = [&](int code) {
+        out["wire"] = wireSummary(*cb.wire);
+        out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
+        if (mock) out["mock_adapter_calls"] = mockState->calls.load();
+        out["utc"] = nowUtc();
+        const std::string text = out.dump();
+        writeFile(QDir(outDir).filePath("result.json"), text);
+        std::printf("%s\n", text.c_str());
+        return code;
+    };
+    if (!cb.init(a.get("key-file"))) {
+        out["error"] = "blocked: " + cb.error;
+        return finish(3);
+    }
+    const double remaining = cb.wire->cap - (provider == "claude" ? spendTotal(cb.wire->spendFile) : 0.0);
+    out["committed_before_usd"] = provider == "claude" ? spendTotal(cb.wire->spendFile) : 0.0;
+    auto chainR = cb.build(remaining);
+    if (!chainR.ok()) {
+        out["error"] = "chain: " + chainR.error().code;
+        return finish(3);
+    }
+    std::unique_ptr<qt::ProviderChain> chain = std::move(chainR).take();
+    Json layers = Json::array();
+    for (const auto& l : chain->layers()) layers.push(Json(l));
+    out["chain_layers"] = layers;
+    const auto checkpoint = makeCheckpoint(a);
+    std::unique_ptr<ReplayProvider> replay;
+    if (checkpoint) replay = std::make_unique<ReplayProvider>(*chain, checkpoint, cb.wire, aisongKeyOf);
+    ai::ModelProvider& p = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
+
+    const auto before = qt::transportCounters();
+    const auto t0 = std::chrono::steady_clock::now();
+    auto wallNow = [&] {
+        return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    };
+    auto done = [&](int code) {
+        out["wall_ms"] = wallNow();
+        out["transport_attempts_delta"] = static_cast<std::int64_t>(qt::transportCounters().attempts - before.attempts);
+        out["checkpoint"] = checkpointSummary(checkpoint);
+        return finish(code);
+    };
+
+    // 1. Brief (saved before any request, as the studio's flow does).
+    composer::SongBrief brief;
+    brief.prompt = a.get("brief", "A short, bright pop song with a warm bass line, a simple drum groove and a singable melody.").toStdString();
+    brief.durationSeconds = a.dbl("duration", 60.0);
+    auto ticket = composer::saveForDispatch(song, "main", brief);
+    if (!ticket.ok()) {
+        out["error"] = "brief: " + ticket.error().code;
+        return done(4);
+    }
+    Json bj = Json::object();
+    bj["prompt"] = brief.prompt;
+    bj["duration_seconds"] = *brief.durationSeconds;
+    bj["hash"] = ticket.value().hash;
+    out["brief"] = bj;
+
+    // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
+    orch::SongSessionPlanner planner(song, ids);
+    const orch::PlanDraft base = composer::planDraftFromBrief(brief);
+    auto planned = planner.run(p, base, ticket.value().hash, model, a.num("plan-max-tokens", orch::kDefaultLlmPlanMaxTokens));
+    Json pj = Json::object();
+    pj["offline_fallback_used"] = false;
+    if (!planned.ok()) {
+        pj["status"] = "error";
+        pj["error"] = planned.error().code;
+        pj["real_path"] = "failed";
+        out["plan"] = pj;
+        return done(3);
+    }
+    const orch::LlmPlanOutcome& plan = planned.value();
+    pj["status"] = std::string(orch::llmPlanStatusName(plan.status));
+    pj["attempt"] = plan.attempt;
+    pj["provenance"] = plan.provenance.toJson();
+    pj["sections"] = static_cast<std::int64_t>(plan.draft.sections.size());
+    if (!plan.failureCode.empty()) {
+        pj["failure_kind"] = plan.failureKind;
+        pj["failure_code"] = plan.failureCode;
+    }
+    Json reasons = Json::array();
+    for (const auto& r : plan.reasons) reasons.push(Json(r.code + (r.where.empty() ? "" : " (" + r.where + ")")));
+    pj["reasons"] = reasons;
+    const bool planOk = plan.status == orch::LlmPlanStatus::Proposed && plan.provenance.source == orch::kPlanSourceModel;
+    pj["real_path"] = planOk ? "ok" : "failed";
+    out["plan"] = pj;
+    if (!planOk) return done(3);
+
+    // 3. Approval: the generation plan must validate, then adopt and start the durable session (guided, main).
+    auto planText = composer::generationPlanText(plan.mgl, plan.draft);
+    if (!planText.ok()) {
+        out["error"] = "generation plan: " + planText.error().code;
+        return done(3);
+    }
+    orch::SessionService sessions(song.store(), ids);
+    orch::DurableSessionConfig dcfg;
+    dcfg.mode = ws::SessionMode::Guided;
+    dcfg.branch = "main";
+    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user());
+    if (!adopted.ok()) {
+        out["error"] = "adopt: " + adopted.error().code;
+        return done(3);
+    }
+    const ws::SessionId sessionId = adopted.value().start.session.record.id;
+    Json aj = Json::object();
+    aj["session"] = sessionId.str();
+    aj["readied"] = static_cast<std::int64_t>(adopted.value().readied.size());
+    out["adoption"] = aj;
+
+    // 4. Generation: the coordinator over the compiled plan with the MG-611 role tool loop on.
+    auto parsed = mgl::parseText(planText.value());
+    if (!parsed.ok()) {
+        out["error"] = "generation plan does not parse";
+        return done(3);
+    }
+    mgl::Project project;
+    project.plan = *parsed.document;
+    auto compiled = mgl::compile(project.plan);
+    if (!compiled.ok()) {
+        out["error"] = "generation plan does not compile";
+        return done(3);
+    }
+    project.score = *compiled.composition;
+    auto created = orch::CompositionState::create(std::move(project));
+    if (!created.ok()) {
+        out["error"] = "state: " + created.error.code;
+        return done(4);
+    }
+    orch::CompositionState& state = *created.state;
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    auto policy = std::make_shared<orch::RoleToolPolicy>();
+    auto resolve = mcp::registryToolResolver(registry);
+    policy->registryTool = [resolve](const orch::RoleToolEntry& e) { return resolve(e); };
+    policy->loopLabel = "durably on the AI song session's task of the role (in memory when the role has no task)";
+    auto toolNames = std::make_shared<std::map<std::string, int>>();
+    auto loops = std::make_shared<int>(0);
+    auto durableLoops = std::make_shared<int>(0);
+    auto loopFailures = std::make_shared<std::vector<std::string>>();
+    ws::WorkspaceStore* storePtr = &song.store();
+    policy->runner = [storePtr, sessionId, toolNames, loops, durableLoops, loopFailures](std::string_view role, ai::ModelProvider& provider,
+                                                                                         const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& offered,
+                                                                                         const ai::ToolLoopOptions& opts) {
+        ++*loops;
+        std::vector<ai::ClientTool> tools = offered;
+        for (auto& t : tools) {
+            auto inner = t.handler;
+            const std::string name = t.definition.name;
+            t.handler = [inner, name, toolNames](const Json& in) {
+                ++(*toolNames)[name];
+                return inner(in);
+            };
+        }
+        auto note = [&](const ai::ToolLoopResult& r) {
+            if (!r.ok) loopFailures->push_back(std::string(role) + ": " + r.failure.code);
+            return r;
+        };
+        auto view = orch::SessionService(*storePtr).load(sessionId);
+        const orch::SessionTaskView* task = nullptr;
+        if (view.ok())
+            for (const auto& t : view.value().tasks)
+                if (t.assignment.role == role || t.record.role == role) {
+                    task = &t;
+                    break;
+                }
+        if (!task) return note(ai::runToolLoop(provider, req, tools, opts));
+        ws::DurableLoopOptions o;
+        o.loop = opts;
+        o.rerunSafe = [](std::string_view tool) { return tool != orch::songToolProviderName(orch::kSessionProposeTool); };
+        const std::string loopId = "mg607-" + std::to_string(*loops);
+        auto r = ws::runDurableToolLoop(*storePtr, task->record.id, loopId, provider, req, tools, o);
+        if (!r.ok()) {
+            ai::ToolLoopResult failed;
+            failed.ok = false;
+            failed.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, r.error().code, r.error().message);
+            return note(failed);
+        }
+        ++*durableLoops;
+        return note(r.value().result);
+    };
+    orch::SessionConfig cfg;
+    cfg.seed = 1;
+    cfg.budget.maxSteps = 16;
+    cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 12), 0, 32);
+    cfg.provider = &p;
+    cfg.model = model;
+    cfg.tools = policy;
+    if (auto bad = orch::validateSessionConfig(cfg)) {
+        out["error"] = "session config: " + *bad;
+        return done(4);
+    }
+    orch::Coordinator coord(state, cfg);
+    const auto status = coord.run();
+    Json g = Json::object();
+    g["status"] = orch::sessionStatusName(status);
+    g["error"] = coord.error();
+    g["max_calls"] = cfg.budget.providerCallsPerSession;
+    g["steps"] = coord.usage().steps;
+    g["provider_calls"] = coord.usage().providerCalls;
+    Json usage = Json::object();
+    usage["reported"] = coord.usage().tokensReported;
+    usage["input_tokens"] = coord.usage().inputTokens;
+    usage["output_tokens"] = coord.usage().outputTokens;
+    g["usage"] = usage;
+    Json roles = Json::array();
+    for (const auto& r : coord.roleOrder()) roles.push(Json(r));
+    g["role_order"] = roles;
+    std::map<std::string, std::int64_t> perRole;
+    Json toolLog = Json::array();
+    for (const auto& e : coord.log().entries()) {
+        if (e.event == "provider") perRole[e.role] += std::atoll(e.message.c_str());
+        if (e.event == "tools") toolLog.push(Json(e.role + ": " + e.message));
+    }
+    Json pr = Json::object();
+    for (const auto& [k, n] : perRole) pr[k] = n;
+    g["per_role_calls"] = pr;
+    g["tool_decisions"] = toolLog;
+    Json tn = Json::object();
+    std::int64_t toolCalls = 0;
+    for (const auto& [k, n] : *toolNames) {
+        tn[k] = n;
+        toolCalls += n;
+    }
+    g["tool_calls_by_name"] = tn;
+    g["tool_calls"] = toolCalls;
+    g["tool_loops"] = *loops;
+    g["tool_loops_durable"] = *durableLoops;
+    Json lf = Json::array();
+    for (const auto& f : *loopFailures) lf.push(Json(f));
+    g["tool_loop_failures"] = lf;
+
+    // 5. Approval of every staged proposal (the person's decision for this run), refreshed after each approval.
+    std::int64_t staged = 0, approved = 0, refused = 0;
+    std::map<std::string, std::int64_t> decisions;
+    for (const auto& prop : coord.proposals()) {
+        ++decisions[orch::mergeDecisionName(prop.decision)];
+        staged += prop.decision == orch::MergeDecision::Kept && !prop.pendingId.empty() ? 1 : 0;
+    }
+    std::set<std::string> tried;
+    Json refusals = Json::array();
+    for (int guard = 0; guard < 128; ++guard) {
+        std::optional<orch::SessionProposal> next;
+        for (const auto& prop : coord.proposals())
+            if (!prop.pendingId.empty() && !tried.count(prop.pendingId) &&
+                (prop.status == orch::ProposalStatus::Staged || prop.status == orch::ProposalStatus::Restaged)) {
+                next = prop;
+                break;
+            }
+        if (!next) break;
+        tried.insert(next->pendingId);
+        std::string baseRev;
+        for (const auto& info : state.pending())
+            if (info.id == next->pendingId) baseRev = info.baseRevision;
+        const auto res = state.approve({next->pendingId, baseRev, orch::kUserAuthor});
+        if (res.ok()) ++approved;
+        else {
+            ++refused;
+            refusals.push(Json(next->id + " (" + next->role + "): " + res.error.code));
+        }
+        coord.refresh();
+    }
+    Json props = Json::object();
+    props["total"] = static_cast<std::int64_t>(coord.proposals().size());
+    props["staged"] = staged;
+    props["approved"] = approved;
+    props["refused"] = refused;
+    props["refusals"] = refusals;
+    Json dj = Json::object();
+    for (const auto& [k, n] : decisions) dj[k] = n;
+    props["merge_decisions"] = dj;
+    std::map<std::string, std::int64_t> statuses;
+    for (const auto& prop : coord.proposals()) ++statuses[orch::proposalStatusName(prop.status)];
+    Json sj = Json::object();
+    for (const auto& [k, n] : statuses) sj[k] = n;
+    props["final_status"] = sj;
+    g["proposals"] = props;
+    out["generation"] = g;
+
+    // 6. Final song: one version of the durable workspace (the person's approved result).
+    const Composition finalScore = state.current()->project.score;
+    Json fj = compositionCounts(finalScore);
+    auto bridge = ws::DocumentBridge::attach(song, "main");
+    if (bridge.ok()) {
+        auto committed = bridge.value().edit(finalScore, "MG-607 AI song: approved proposals");
+        fj["committed"] = committed.ok();
+        if (!committed.ok()) fj["commit_note"] = committed.error().code;
+    }
+    if (auto head = song.snapshot("main"); head.ok()) {
+        fj["revision"] = head.value().revision.id.str();
+        fj["score_hash"] = head.value().revision.scoreHash;
+    }
+    fj["metrics"] = metricsSummary(finalScore);
+    out["final"] = fj;
+    const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;
+    return done(ok ? 0 : 3);
+}
+
 }  // namespace
 
-int main(int argc, char** argv) {
-    QCoreApplication app(argc, argv);
-    const QStringList args = app.arguments();
+namespace mgrv {
+int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong --key value ...\n");
         return 2;
     }
     Args a;
@@ -1658,5 +2341,8 @@ int main(int argc, char** argv) {
     if (cmd == "resolve") return cmdResolve(a);
     if (cmd == "fullsong") return cmdFullSong(a);
     if (cmd == "bench") return cmdBench(a);
+    if (cmd == "connect") return cmdConnect(a);
+    if (cmd == "aisong") return cmdAiSong(a);
     return 2;
 }
+}  // namespace mgrv
