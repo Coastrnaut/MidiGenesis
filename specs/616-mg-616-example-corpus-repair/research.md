@@ -70,8 +70,24 @@ leap share on these songs).
 - Pop HOOK theme (3/2-bar theme over a 4-bar loop, strong-beat chord tones 0.49) stays as written: MG-620 measures its
   harmony-following option on the pinned pre-repair copy.
 - Lofi MELODY copied verbatim B1 to B2 (trial) is not a gate/range/degenerate failure; unchanged.
-- Accompaniment tracks keep no REGISTER: engine minimum widths (24 semitones for groove/accompaniment textures,
-  songs2 notes) and whole-mix layout are MG-619/EP-17 territory and cannot be judged without listening. If the MG-619
-  lint warns on melodic tracks without REGISTER, the lead decides whether the corpus or the lint baseline changes.
+- Accompaniment REGISTERs: superseded by R5 (MG-619 lint merged during this feature; lead asked for a lint-clean
+  corpus).
 - `docs/benchmarks/perf-baseline-v1.json` times compiling `jazz_late_set.mgl`; the SAX engine change alters that
   workload (no hash pinned there).
+
+## R5 Lint-driven accompaniment registers (after MG-619 merged; `.autonomy/evidence/MG-616/lint-*.txt`, `collsweep.py`)
+
+Decision: give every melodic engine track a two-octave REGISTER below or around the lead so lint reports no register or
+band finding, then tune with whole-mix collisions (lab `collide.py`) because a lead moved into the middle register can
+sit on the comping part.
+
+- First pass (bands chosen from the lint hint): jazz collisions 0.10 -> 0.30, latin 0.09 -> 0.17, rock 0.04 -> 0.06.
+- Tuning: jazz PIANO F2..F4 with SAX D4..D5 (0.13), latin FLUTE A4..A5 (0.08), rock GUITAR E2..E4 (0.01). Final:
+  every song's collisions fall or rise at most 0.03 (jazz). Comping engines voice near the top of their register, so
+  the register top sets where the chords sit.
+- Remaining lint: 19 `lint.theme.*` warnings on the pop, cinematic, folk and lofi themes (bar sums, a bar-line
+  crossing, loop/section length and strong-beat chord tones). Kept: rewriting melodies is outside the repair; MG-620
+  adds harmony-following themes. Exercises other than ex11 keep 11 findings (not repaired).
+
+Alternatives: `REGISTER A0..C8` (the default range) silences the lint with identical bytes (rejected: it games the
+rule); muting the pop PAD where KEYS plays (rejected: removes texture the song plans).
