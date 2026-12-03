@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <limits>
 #include <set>
 #include <utility>
 
@@ -364,7 +365,19 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
         const std::string k = "section:" + sec.label;
         if (!sec.locked || isExempt(k)) continue;
         auto it = std::find_if(after.sections.begin(), after.sections.end(), [&](const Section& x) { return x.label == sec.label; });
-        if (it == after.sections.end() || !(*it == sec)) out.push_back(k);
+        if (it == after.sections.end() || !(*it == sec)) {
+            out.push_back(k);
+            continue;
+        }
+        // FR-006 (Round 5 fix): a locked section also locks the material in its bar range on every track, with the
+        // MG-443 region bounds (notes by sounding interval, controller events by tick, chords by interval), so a
+        // whole-score change cannot rewrite the notes of a locked section while keeping its record.
+        if (sec.startBar < 0 || sec.bars <= 0 || sec.startBar > std::numeric_limits<int>::max() - sec.bars) continue;
+        RegionLock span;
+        span.start = before.timeMap.barToTick(sec.startBar);
+        span.end = before.timeMap.barToTick(sec.startBar + sec.bars);
+        span.kinds = kRegionAllKinds;
+        if (regionMaterialChanged(before, after, span)) out.push_back(k);
     }
     for (auto& v : regionLockViolations(before, after, exempt)) out.push_back(std::move(v));  // MG-443
     return out;
