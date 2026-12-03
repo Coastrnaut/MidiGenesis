@@ -26,7 +26,9 @@ ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
 # notes live in docs/round4/research/).
 # MG-587: Round 4 source ids may have four digits (S1000+).
 ROUND4 = [f"MG-{n:03d}" for n in range(582, 612)]
-ALLOWED_SET = ACTIVE_SET | set(ROUND3) | set(ROUND4)
+# MG-613: Round 5 (MG-612..MG-643) is informed the same way (Round 5 notes live in docs/round5/research/).
+ROUND5 = [f"MG-{n:03d}" for n in range(612, 644)]
+ALLOWED_SET = ACTIVE_SET | set(ROUND3) | set(ROUND4) | set(ROUND5)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
             "verification_level", "verified_via", "claim", "locator", "limitations",
             "provenance_license", "decision")
@@ -99,7 +101,7 @@ def check(data):
             inf = []
         for fid in inf:
             if fid not in ALLOWED_SET:
-                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-611)")
+                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-643)")
         informs_of[s.get("id")] = set(inf)
         for f, v in s.items():
             for p in _forbidden(v):
@@ -118,8 +120,8 @@ def check(data):
         fmap = {}
     for fid in fmap:
         if fid not in ALLOWED_SET:
-            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-611)")
-    for fid in ACTIVE + [f for f in ROUND3 + ROUND4 if f in fmap]:
+            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-643)")
+    for fid in ACTIVE + [f for f in ROUND3 + ROUND4 + ROUND5 if f in fmap]:
         e = fmap.get(fid)
         if not isinstance(e, dict):
             errs.append(f"ERROR feature_map.{fid}: not covered")
