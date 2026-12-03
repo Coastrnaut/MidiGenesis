@@ -96,6 +96,7 @@ void TestProviderSettings::roundTripAndInvalidValues() {
     p.localModel = "local-model";
     p.localEndpoint = "http://127.0.0.1:1234/v1";
     p.limits = {2048, 90, 25};
+    p.claudePinnedModel = "pinned-model_7";  // fix 2026-12-03: pin beside the newest-Opus default
     {
         QSettings s(path, QSettings::IniFormat);
         saveProviderSettings(s, p);
@@ -112,6 +113,8 @@ void TestProviderSettings::roundTripAndInvalidValues() {
         QCOMPARE(q.limits.maxOutputTokens, 2048);
         QCOMPARE(q.limits.timeoutSeconds, 90);
         QCOMPARE(q.limits.maxRequestsPerSession, 25);
+        QCOMPARE(q.claudePinnedModel, QString("pinned-model_7"));
+        QCOMPARE(s.value("providers/claude/pinnedModel").toString(), QString("pinned-model_7"));
         QCOMPARE(s.value("providers/version").toInt(), kProviderSettingsVersion);
     }
     {  // wrong types and unknown values load as defaults
@@ -121,6 +124,7 @@ void TestProviderSettings::roundTripAndInvalidValues() {
         s.setValue("providers/limits/timeoutSeconds", 100000);
         s.setValue("providers/claude/model", "bad model id");
         s.setValue("providers/claude/workspaceId", "workspace-1");
+        s.setValue("providers/claude/pinnedModel", "bad pinned id");
         s.sync();
         const auto q = loadProviderSettings(s);
         QCOMPARE(q.provider, ProviderChoice::Offline);
@@ -128,6 +132,12 @@ void TestProviderSettings::roundTripAndInvalidValues() {
         QCOMPARE(q.limits.timeoutSeconds, 60);
         QVERIFY(q.claudeModel.isEmpty());
         QVERIFY(q.workspaceId.isEmpty());
+        QVERIFY(q.claudePinnedModel.isEmpty());  // an invalid pin loads as "no pin" (the newest-Opus default)
+    }
+    {  // settings written before the pin existed load with no pin
+        QSettings s(path, QSettings::IniFormat);
+        s.remove("providers/claude/pinnedModel");
+        QVERIFY(loadProviderSettings(s).claudePinnedModel.isEmpty());
     }
 }
 
