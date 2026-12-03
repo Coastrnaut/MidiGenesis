@@ -92,7 +92,7 @@ std::vector<ConstructInfo> build() {
     // ---- tracks ----
     v.push_back(c("track.declaration", K::Statement, "/tracks/*/name", "TRACK LEAD { ... }", "Declares a composition track.", R::Compiled, "MG-147"));
     v.push_back(c("track.engine", K::Field, "/tracks/*/engine", "ENGINE bass_octave", "Registered generator strategy that writes the track's notes per active section.", R::Compiled, "MG-147"));
-    v.push_back(c("track.follow_target", K::Field, "/tracks/*/follow/target", "FOLLOW HARMONY main", "Names the harmony or track followed (FOLLOW HARMONY without a name means main); unknown targets and follow cycles are errors (engines follow the plan harmony regardless).", R::Validated, "MG-147"));
+    v.push_back(c("track.follow_target", K::Field, "/tracks/*/follow/target", "FOLLOW HARMONY main", "Names the harmony or track followed (FOLLOW HARMONY without a name means main); unknown targets and follow cycles are errors (engines follow the plan harmony regardless; an engine-less THEME track realizes FOLLOW HARMONY against the sounding chords, MG-620).", R::Validated, "MG-147"));
     v.push_back(c("track.register_low", K::Field, "/tracks/*/register/low", "REGISTER D2..D3", "Lowest pitch generated notes may use.", R::Compiled, "MG-147"));
     v.push_back(c("track.register_high", K::Field, "/tracks/*/register/high", "REGISTER D2..D3", "Highest pitch generated notes may use.", R::Compiled, "MG-147"));
     v.push_back(c("track.theme", K::Field, "/tracks/*/theme", "THEME MAIN", "Theme or phrase an engine-less track tiles from each active section start (ignored with an ENGINE).", R::Compiled, "MG-147"));
@@ -177,6 +177,9 @@ std::vector<ConstructInfo> build() {
     values("follow", "/tracks/*/follow/kind", "FOLLOW ", R::Validated, "MG-147",
            {{"harmony", "The target must name a declared harmony (mgl.sem.unknown_reference otherwise)."},
             {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});
+    values("follow_mode", "/tracks/*/follow/mode", "FOLLOW HARMONY main ", R::Compiled, "MG-620",
+           {{"snap", "Default on a THEME track: strong-beat theme notes (beat 1, and beat 3 in 4/4) that are not chord tones move to the nearest chord tone."},
+            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."}});
     // Track roles: score roles with role defaults (instrument program/range, drum channel 10), validated against TrackRole.
     for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
         const auto role = static_cast<TrackRole>(i);
